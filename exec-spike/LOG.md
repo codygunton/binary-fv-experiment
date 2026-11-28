@@ -1661,3 +1661,13 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   Assertions 102 of 104 fit; leaves 92 of 245 (37.6%; 95 of 258 with `scratch_arena.alloc`).
   Decision: stop S24 and S25 (leaves below 40%); S26–S28 with Prop assertions. Main swing: 52
   `sizeClassOfBytes` leaves (would fit if `leaf_check` split `if` chains).
+- S18 census (S18Census, tier 2, branch s18): `map/census.json` via `zmap census run|diag|show`
+  (`ZesuExec/Census/*`, `lake exe zesu-census`, `census_diag`). Runs: 204 of 204 runnable target
+  functions finish (18 skipped for CSR/compressed/ecall forms), 10,356 of 10,489 cut points
+  (98.7%), 28,381 leaves = 2.74 per cut point (61% pass an access only a contract region could
+  place). `leaf_diag` per leaf under the contract-free census plan: 201 of 204 functions within
+  1 h (7,817 cut points, 74.5%); classes cut 21,723 (head `Env.WF`), callee-pre 2,752 (`False`),
+  oblig 1,161, auto 236, timeout 90 (20 hangs the cancel token does not reach), exit 50; peak
+  6.4 GiB; ≤ 99 GiB MemoryMax in total. Not finished (time): computeHash__anon_5051,
+  transitionWithContext__anon_2321, sort.block.block__anon_11541. `Test/Census.lean`: `run`
+  equals the census leaves on 25 exact cut points.

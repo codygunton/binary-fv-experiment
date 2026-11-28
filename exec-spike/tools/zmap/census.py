@@ -216,7 +216,7 @@ def direct_calls(f):
     return ', '.join(out)
 
 
-CLASS = re.compile(r'class (\S+)(?: (\S+))?')
+CLASS = re.compile(r'class ([^\s;]+)(?: ([^\s;]+))?')
 
 
 def parse_diag(lines):

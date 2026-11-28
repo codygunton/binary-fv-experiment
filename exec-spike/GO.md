@@ -409,3 +409,85 @@ are not built; S26 step 4 is skipped; S26–S28 continue with Prop assertions. S
 (245 basis): counting `len_round`/`strOk_round` applied once per compared element as one
 application gives 100/245 (40.8%; 103/258 = 39.9%); counting a piecewise model function
 (`sizeClassOfBytes`, `remapOut`) evaluated by `if` splits as linear gives 157/245 (64.1%).
+
+## S18
+
+**Whole-target run census, tier 2, S18Census, 2026-11-28.** No proofs. Tooling:
+`ZesuExec/Census/Exec.lean` (`censusGo`: `Sym.go` from a contract-free start state),
+`ZesuExec/Census/Main.lean` (`lake exe zesu-census`, phase A), `ZesuExec/Census/Plan.lean`
+(census plan and `census_diag`, phase B), `ZesuExec/Test/Census.lean`, `tools/zmap/census.py`
+(`zmap census run|diag|show`), output `map/census.json` (read it with `zmap census show [fn]`).
+
+How it runs (every choice mechanical, no address or function named):
+
+- Functions: the 222 target functions minus those with an `unsupported-form`, `compressed` or
+  `ecall` blocker (18 skipped, 133 cut points). Cut points: the map's.
+- Start state at every cut point (`censusState`): every register its variable; `sp` the frame
+  region (size from the straight-line prologue: `addi sp,sp,-k`, `sub sp,sp,r` with `r` a
+  constant), its top at entry and its base after; `s0` its prologue offset when the prologue sets
+  it. No other region: a contract would supply them.
+- `censusGo` is `Sym.go` with census-only differences, each counted per leaf: a load/store the
+  generic state cannot place writes a fresh variable / is dropped (`havoc`; `run` would return
+  `none`), a jump out of the function stops (`outside`), fuel or another `stepI` refusal stops
+  (`fuel`, `stuck`). A leaf with none of these (`exact`) is a leaf of `Sym.run`;
+  `Test/Census.lean` checks that `run` returns exactly the census leaves on the 25 cut points of
+  six closed functions where every leaf is exact. Calls end the leaf (`run` already does).
+- Phase B plan per function: assertion = the generic state matches (`Env.WF`, `Match`,
+  `RodataLoaded`, `pc`), budget constant 2^40, every direct call to a placeholder callee at its
+  target with precondition `False` (indirect: entry 0), postcondition `True`. `leaf_diag` (the
+  shared tactic, unchanged, default 200000 heartbeats) runs on every leaf; a heartbeat limit is
+  recorded as class `timeout`. Per leaf, `census.json` stores `<class> <head>` (revision 3).
+- Fences: each function one job, `systemd-run --scope -p MemoryMax=… -p MemorySwapMax=0`,
+  `timeout -s KILL 3600`; peak RSS from `/usr/bin/time`.
+  The per-leaf wall limit is 120 s (cancel token); a leaf whose hang the token does not reach
+  (no output for 300 s) is recorded as class `timeout` head `hang` and the job restarts after it.
+
+**Measurements (phase A, all 204 functions, 8 workers, 4 s wall in total).**
+
+- Every run finished: 204 of 204 functions, 0 over 64 GiB or 1 h (largest peak 74 MiB, compiled
+  executor). Share of target cut points where the run finishes: 10,356 of 10,489 (98.7%); the
+  other 133 belong to the 18 skipped functions (`memcpy`, `memmove`, `memset`, `zkvm_sha256`,
+  `zkvm_keccak256`, `zkvm_secp256k1_ecrecover`, `read_input`, `write_output`, `_start`,
+  `zkvm_abort`, `zkvm_log` and 7 ziskos helpers: CSR, compressed or `ecall` forms).
+- Leaves: 28,381, **2.74 per cut point** (replaces `leaves_estimate`). By size band (functions,
+  cut points, leaves, per cut): ≤150 89/434/1,034 (2.38); 151–600 85/1,170/3,325 (2.84);
+  601–3,000 15/1,100/3,237 (2.94); >3,000 15/7,652/20,785 (2.72). Irreducible 8 functions 4,385
+  cuts 12,508 leaves; jump-table 15/7,488/20,239; recursive 7/497/1,289. Most leaves from one cut
+  point: 71 (`transitionWithContext__anon_2321`).
+- Leaves by exit: next cut 24,208 (2.34 per cut point), call 2,939 (0.28), indirect call
+  560, return 284, indirect jump 370, out of the function 10, stuck 9 (misaligned literal
+  target), `unreachable` 1, fuel 0. 11,097 leaves (39%) are exact `Sym.run` leaves; 17,269 (61%)
+  passed a load or store the generic state cannot place (a contract region is needed there).
+
+**Measurements (phase B, `leaf_diag` per leaf, 16 workers × MemoryMax 6 GiB = 96 GiB, then the
+reruns: 4 × 14 GiB, 9 × 11 GiB = 99 GiB).**
+
+- Finished within 1 h (last rerun capped at 3,500 s): 201 of 204 functions, 7,817 of 10,489
+  target cut points (74.5%). Not finished (time; the 64 GiB limit never reached):
+  `BaTracker.computeHash__anon_5051` (1,723 of 2,632
+  leaves), `transitionWithContext__anon_2321` (1,525 of 2,002), `sort.block.block__anon_11541`
+  (1,303 of 2,284). Largest finished: `block__anon_10892` 1,774 leaves in 3,200 s. Peak memory:
+  largest 6,386 MiB (first run, at the 6 GiB cap, OOM), 5,648 MiB in the reruns; about 1.4 GiB
+  plus 2 to 3 MiB per leaf. Seconds per leaf about 1 to 2;
+  heartbeat-limited leaves 10 s.
+- Residual classes over 26,014 leaves (per target cut point): next cut's assertion 21,723
+  (2.10), callee contract 2,752 (0.27; `False` 2,745, indirect entry `Eq` 7), obligation 1,161
+  (0.11; head `?`, a `∀` over the obligation list), closed automatically 236 (0.02), no cut or
+  callee for the exit 50, heartbeat limit 70, hang 20, error 2.
+- Head of the first open goal: `cut` leaves stop at `Env.WF` of the next cut's region facts
+  (21,717; 6 at `Match`): the generic assertion carries no fact that the frame base moved
+  consistently, so the shape S24 would count is "region facts first". The class mix is the
+  census plan's, not a contract's: with no assertion, nearly every leaf is a `cut` leaf.
+- Hangs: 20 leaves (first run lost 1 h on each of 8 large functions to one such leaf; the
+  watchdog fixed it): `leaf_diag`'s infeasibility stage on conditions such as
+  `(v *hu 0x68) == 0 ∧ (v * 0x68) == 0` over a fresh variable runs in code that neither
+  heartbeats nor the cancel token interrupt.
+
+**Gate S18.** Census recorded for every target function whose forms are supported (204) in
+`map/census.json`; run share finished 98.7% of target cut points (100% of the runnable ones);
+leaves per cut point 2.74, per class above; not finished: none for the runs, 3 for `leaf_diag`
+(time). Workers sized from the measured large function (`block__anon_10553`: 987 leaves,
+2.4 GiB): ≤ 99 GiB of MemoryMax in total. Fallbacks: per contingency, the three are recorded as
+not finished with leaves done; no cut point added. Not done here: the forecast (S29's
+`metrics.py`/`costmodel.py`) still reads `leaves_estimate`; switching it to
+`census.json` leaves is a change in the tracking files.

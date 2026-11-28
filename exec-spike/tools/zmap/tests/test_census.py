@@ -27,6 +27,8 @@ class CensusParse(unittest.TestCase):
         self.assertEqual(census.residual(ok), ('auto', ''))
         r = {'ok': False, 'residual': '1 goal; head @Vc.LeafGoal; class cut ZesuExec.Sym.Env.WF'}
         self.assertEqual(census.residual(r), ('cut', 'ZesuExec.Sym.Env.WF'))
+        r = {'ok': False, 'residual': 'class timeout heartbeats; (deterministic) timeout'}
+        self.assertEqual(census.residual(r), ('timeout', 'heartbeats'))
         r = {'ok': False, 'residual': '1 goal; head @Vc.LeafGoal; class exit'}
         self.assertEqual(census.residual(r), ('exit', ''))
 
