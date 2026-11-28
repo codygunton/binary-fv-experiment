@@ -1,0 +1,1442 @@
+[
+ {
+  "sample": "leaf",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.leaf_80042494_2",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.leaf_80042760_1",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.leaf_80042494_20",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.leaf_80042680_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001d88_3",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001aa4_3",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000069c_0",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80000830_3",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002754_0",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002654_0",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001940_2",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000065c_2",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800024d0_0",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002f90_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800010b8_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800026d4_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800018a4_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000252c_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001400_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800006b0_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001650_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80000ed0_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80000dd8_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000155c_2",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002c94_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002378_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000221c_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000071c_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001ccc_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80000d6c_2",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002f90_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800007dc_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000059c_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_800016a4_0",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002004_1",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002350_0",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80001e48_0",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80000f9c_0",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002868_4",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002cfc_1",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_80002350_1",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.leaf_8000134c_1",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.F1.leaf_800cb40c_5",
+  "kind": "leaf",
+  "class": "@LeafGoalC"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.F1.leaf_800cb588_1",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.F1.leaf_800cb588_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.F1.leaf_800cb40c_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d6960",
+  "fn_name": "F2",
+  "item": "ZesuExec.Fn.F2.F2.leaf_800d6a24_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d6960",
+  "fn_name": "F2",
+  "item": "ZesuExec.Fn.F2.F2.leaf_800d6960_3",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d6960",
+  "fn_name": "F2",
+  "item": "ZesuExec.Fn.F2.F2.leaf_800d6a24_1",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5f88_1",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5fb8_3",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d611c_1",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d6020_5",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5fb8_1",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5f1c_1",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5d38_1",
+  "kind": "leaf",
+  "class": "tail"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5cf8_3",
+  "kind": "leaf",
+  "class": "tail"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.leaf_800d5d38_2",
+  "kind": "leaf",
+  "class": "tail"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800db904",
+  "fn_name": "FS",
+  "item": "ZesuExec.Fn.Scratch.FS.leaf_800db904_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80041f38",
+  "fn_name": "FreeF",
+  "item": "ZesuExec.Fn.Alloc.FreeF.leaf_80041f38_11",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80041f38",
+  "fn_name": "FreeF",
+  "item": "ZesuExec.Fn.Alloc.FreeF.leaf_80042130_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80041f38",
+  "fn_name": "FreeF",
+  "item": "ZesuExec.Fn.Alloc.FreeF.leaf_80041f38_20",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.leaf_8007cd80_0",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.leaf_8007ccb0_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.leaf_8007cd1c_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.leaf_8007cdac_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_8009941c_1",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_80098e8c_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_80099188_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_800996f8_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_80098ddc_2",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_800996c4_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.leaf_80099708_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_800a8f70_4",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_800a8f70_3",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_800a8f70_0",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_800a8f30_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_800a9054_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004f4d0_1",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004f6c4_0",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004fa78_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004f460_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004f460_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004f388_0",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_8004fb54_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.leaf_8006476c_2",
+  "kind": "leaf",
+  "class": "budget"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.leaf_8006469c_4",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.leaf_8006469c_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.leaf_80064798_0",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800db944",
+  "fn_name": "RS",
+  "item": "ZesuExec.Fn.Scratch.RS.leaf_800db944_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800db7a4",
+  "fn_name": "SA",
+  "item": "ZesuExec.Fn.Scratch.SA.leaf_800db7e4_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_800db7a4",
+  "fn_name": "SA",
+  "item": "ZesuExec.Fn.Scratch.SA.leaf_800db87c_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_80000068_2",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_80000340_2",
+  "kind": "leaf",
+  "class": "callee-pre"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_8000015c_3",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_8000025c_1",
+  "kind": "leaf",
+  "class": "cut"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_80000000_0",
+  "kind": "leaf",
+  "class": "none"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_8000010c_3",
+  "kind": "leaf",
+  "class": "oblig"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_8000010c_1",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "leaf",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.leaf_80000068_1",
+  "kind": "leaf",
+  "class": "post"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.cut_80042494",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.cut_80042708",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_8000075c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800017c4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_8000211c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80000dd8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_8000081c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80003064",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80000e48",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80000a00",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80000830",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_8000069c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800005f0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800020c0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800029c4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80002db8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800016a4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800024d0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80001a34",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800029c8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80001ec4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_8000065c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80002ecc",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80000ac4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80001084",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800021b0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800012f0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_800018fc",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8000050c",
+  "fn_name": "DTF",
+  "item": "ZesuExec.Fn.DTF.DTF.cut_80001254",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.F1.cut_800cb40c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d6960",
+  "fn_name": "F2",
+  "item": "ZesuExec.Fn.F2.F2.cut_800d6ac4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.cut_800d6054",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.cut_800d5f88",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.cut_800d611c",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.cut_800d5ef4",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800d5cb8",
+  "fn_name": "F6",
+  "item": "ZesuExec.Fn.F6.F6.cut_800d6220",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800db904",
+  "fn_name": "FS",
+  "item": "ZesuExec.Fn.Scratch.FS.cut_800db904",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80041f38",
+  "fn_name": "FreeF",
+  "item": "ZesuExec.Fn.Alloc.FreeF.cut_80041f38",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80041f38",
+  "fn_name": "FreeF",
+  "item": "ZesuExec.Fn.Alloc.FreeF.cut_80042134",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.cut_8007ccb0",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R10572.cut_8007cd6c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.cut_80098e60",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.cut_80098ddc",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.cut_80098ea4",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80098ddc",
+  "fn_name": "R11564",
+  "item": "ZesuExec.Fn.MergeInPlace.C11564.R11564.cut_800993e8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.cut_800a8fbc",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R12629.cut_800a8f70",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_8004f3f8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_8004f4ac",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_8004f69c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_8004f460",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.cut_8006476c",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.R8330.cut_800646f8",
+  "kind": "cut_lemma",
+  "class": "@CutOK"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800db944",
+  "fn_name": "RS",
+  "item": "ZesuExec.Fn.Scratch.RS.cut_800db944",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800db7a4",
+  "fn_name": "SA",
+  "item": "ZesuExec.Fn.Scratch.SA.cut_800db87c",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_800db7a4",
+  "fn_name": "SA",
+  "item": "ZesuExec.Fn.Scratch.SA.cut_800db7e4",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.cut_80000000",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.cut_800000d8",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.cut_80000068",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "cut_lemma",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.TX.cut_800004a0",
+  "kind": "cut_lemma",
+  "class": "none"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800e06f0",
+  "fn_name": "memset",
+  "item": "ZesuExec.Fn.Memset.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_80000000",
+  "fn_name": "TX",
+  "item": "ZesuExec.Fn.TX.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800d677c",
+  "fn_name": "F4",
+  "item": "ZesuExec.Fn.F4.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800d6554",
+  "fn_name": "F5",
+  "item": "ZesuExec.Fn.F5.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8004f388",
+  "fn_name": "R7964",
+  "item": "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8006464c",
+  "fn_name": "R8330",
+  "item": "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800cb40c",
+  "fn_name": "F1",
+  "item": "ZesuExec.Fn.F1.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_80042494",
+  "fn_name": "AllocF",
+  "item": "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800db7a4",
+  "fn_name": "SA",
+  "item": "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800db904",
+  "fn_name": "FS",
+  "item": "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
+  "kind": "nonvacuity",
+  "class": "nonvacuity"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.eqO1",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.eqO2",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.eqO3",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_8007cc68",
+  "fn_name": "R10572",
+  "item": "ZesuExec.Fn.Rotate.C10572.R1",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.eqO1",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.eqO2",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.eqO3",
+  "kind": "config",
+  "class": "config"
+ },
+ {
+  "sample": "other",
+  "fn": "f_800a8f30",
+  "fn_name": "R12629",
+  "item": "ZesuExec.Fn.Rotate.C12629.R1",
+  "kind": "config",
+  "class": "config"
+ }
+]
