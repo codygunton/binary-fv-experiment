@@ -5,16 +5,16 @@
 * 100 manual leaves, stratified by (function, residual class): one per stratum, the rest in
   proportion to stratum size (largest remainders);
 * 60 manual cut lemmas, stratified the same way;
-* 20 others: 12 non-vacuity theorems and the 8 configuration definitions of `pack.CONFIGS`.
+* 20 others: 12 non-vacuity theorems and the 8 configuration definitions of `pack.CONFIG_DEFS`.
 
 Seeded (`--seed`, default 26), so the sample is reproducible from `map/status.json`.
 
-`zmap replay collect --dispatch D --attempts A` turns one replay run into rows of
-`map/replay.jsonl` (one per item; fields `fn item kind class hit attempts tokens usd minutes`
-plus `tier sample agent ledger_id wall_s`): hit and attempts from `prove_item.py`'s attempts log
-`A` (non-original rows), tokens, dollars and minutes from the item's ledger record costed from the
-session logs (`cost.attribute`), the dispatch file `D` (JSONL: item, fn, agent, ledger_id, tier)
-written by the dispatcher.
+`zmap replay collect --dispatch D --attempts A --run N [--out F]` turns one replay run into rows
+(default `map/replay.jsonl`; one per item; fields `fn item kind class hit attempts tokens usd
+minutes` plus `tier run sample agent ledger_ids wall_s requests model`): hit and attempts from
+`prove_item.py`'s attempts log `A` (non-original rows), tokens, dollars and minutes from the
+item's ledger records costed from the session logs (`cost.attribute`), the dispatch file `D`
+(JSONL: item, fn, agent, ledger_id, tier) written by the dispatcher (`PROMPT`).
 
 `zmap replay table` prints step 5's table (per kind and residual class: items, hits, hit rate,
 mean attempts, tier-1 $ per item, tier-2 $ per item from the ledger). Tier-2 cost per item: the
@@ -38,6 +38,43 @@ from . import pack
 N_LEAF, N_CUT, N_NONVAC = 100, 60, 12
 TIER1_ATTEMPTS = 5
 KIND_LEDGER = {'leaf': 'leaf', 'cut_lemma': 'cut_lemma'}
+
+# The tier-1 dispatch of S26 run 2 (rule 15: the goal pack and the check command, nothing else).
+# Spawned as agent `sonic` (model `anthropic/claude-haiku-5-5`, the `prover` role's model) with
+# its effort set to `high` (`agent://<id>/effort`) before its second request.
+PROMPT = """# Role
+Tier-1 prover for one Lean 4 proof item (S26 replay). Your inputs are ONE goal pack and ONE check
+command. Nothing else.
+
+# Target
+The item in the goal pack `{pack}` (read it whole with `read`).
+
+# Rules (strict)
+- Use ONLY: `read` on that pack file; `write` to files `{cand_dir}/{name}_<n>.lean`; `bash` to run
+  exactly the check command below. Do NOT read, grep, glob or list any other file or directory; no
+  lean-mcp, no web, no other commands. The existing proof is hidden on purpose.
+- A candidate file holds {what}.
+- Check command (one call = one attempt; at most 5; the tool refuses after 5):
+  `python3 {prove_item} --fn {fn} --item {item} --proof <candidate file> --attempts-log {log} --max-attempts 5 --tag {tag}`
+  `--tag {tag}` is a fixed label: keep it as written. The tool prints `ok` or Lean's errors with
+  line numbers relative to your candidate. An `unsolved goals` error prints the goal state:
+  leaving a goal open on purpose shows it, but costs an attempt.
+- Use all 5 attempts unless one prints `ok`: a best guess or a probe that shows the goal state is
+  better than stopping. Before each attempt, look in the pack for definitions and lemma
+  statements that match the open goal (sections "Definitions the goal mentions" and "Shared
+  tactics and lemmas"), and at the examples.
+
+# Acceptance
+Final message: exactly `HIT <n>` if attempt n printed `ok`, else `MISS` and one line on what
+blocked you."""
+
+
+def prompt(name, pack_path, fn, item, kind, tag, prove_item, log, cand_dir):
+    what = ('the definition body (the text after `:=`)' if kind == 'config' else
+            'the text that goes after `:=` in the statement (e.g. `by` followed by tactic lines '
+            'indented 2 spaces, or a term)')
+    return PROMPT.format(pack=pack_path, cand_dir=cand_dir, name=name, what=what,
+                         prove_item=prove_item, fn=fn, item=item, log=log, tag=tag)
 
 
 def stratified(population, n, key, rng):
@@ -89,8 +126,10 @@ def _read_jsonl(path):
         return []
 
 
-def collect(package, dispatch_path, attempts_path, out_path):
-    """Append one row per dispatched item not yet in `out_path`."""
+def collect(package, dispatch_path, attempts_path, out_path, run):
+    """Append one row per dispatched item not yet in `out_path`. An item may have several
+    dispatch rows (a continuation of the same agent is its own ledger item): its tokens, dollars
+    and minutes are the sums over them; `wall_s` is the Lean check time."""
     from . import cost, ledger
     mp = os.path.join(package, 'map')
     disp = _read_jsonl(dispatch_path)
@@ -101,21 +140,25 @@ def collect(package, dispatch_path, attempts_path, out_path):
     by_led = {(i['agent'], i.get('id')): i for i in items if not i['backfill']}
     done = {r['item'] for r in _read_jsonl(out_path)}
     smp = {s['item']: s for s in _read_jsonl_or_json(os.path.join(mp, 'replay_sample.json'))}
-    rows = []
+    groups = collections.OrderedDict()
     for d in disp:
-        if d['item'] in done or 'ledger_id' not in d:
-            continue
-        a = [r for r in att if r['item'] == d['item'] and r.get('tag') == d.get('tag', '')]
-        li = by_led.get((d['agent'], d['ledger_id']))
-        c = (li or {}).get('cost') or {}
-        s = smp.get(d['item'], {})
-        rows.append({'fn': d['fn'], 'item': d['item'], 'kind': s.get('kind'),
+        if d['item'] not in done and 'ledger_id' in d:
+            groups.setdefault(d['item'], []).append(d)
+    rows = []
+    for item, ds in groups.items():
+        a = [r for r in att if r['item'] == item]
+        lis = [by_led.get((d['agent'], d['ledger_id'])) or {} for d in ds]
+        cs = [li.get('cost') or {} for li in lis]
+        tot = lambda k: round(sum(c.get(k) or 0 for c in cs), 4)  # noqa: E731
+        s = smp.get(item, {})
+        rows.append({'fn': ds[0]['fn'], 'item': item, 'kind': s.get('kind'),
                      'class': s.get('class'), 'hit': any(r['ok'] for r in a),
-                     'attempts': len(a), 'tokens': c.get('totalTokens'), 'usd': c.get('usd'),
-                     'minutes': (li or {}).get('minutes'), 'tier': d.get('tier', 1),
-                     'sample': s.get('sample'), 'agent': d['agent'], 'ledger_id': d['ledger_id'],
+                     'attempts': len(a), 'tokens': tot('totalTokens'), 'usd': tot('usd'),
+                     'minutes': round(sum(li.get('minutes') or 0 for li in lis), 2),
+                     'tier': ds[0].get('tier', 1), 'run': run, 'sample': s.get('sample'),
+                     'agent': ds[0]['agent'], 'ledger_ids': [d['ledger_id'] for d in ds],
                      'wall_s': round(sum(r.get('wall_s') or 0 for r in a), 1),
-                     'requests': c.get('requests'), 'model': d.get('model')})
+                     'requests': tot('requests'), 'model': ds[0].get('model')})
     with open(out_path, 'a') as fh:
         for r in rows:
             fh.write(json.dumps(r) + '\n')
@@ -251,9 +294,10 @@ def register(sub, package):
     c.add_argument('--dispatch', required=True)
     c.add_argument('--attempts', required=True)
     c.add_argument('--out', default=os.path.join(mp, 'replay.jsonl'))
+    c.add_argument('--run', type=int, required=True, help='replay run number')
 
     def go_collect(a):
-        rows = collect(package, a.dispatch, a.attempts, a.out)
+        rows = collect(package, a.dispatch, a.attempts, a.out, a.run)
         print(f'zmap: {len(rows)} replay rows -> {a.out}')
     c.set_defaults(func=go_collect)
 

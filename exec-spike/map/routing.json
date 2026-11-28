@@ -1,0 +1,167 @@
+{
+ "schema": 1,
+ "rule": "plan S26 step 6: a (kind, class) starts at tier 1 when tier-1 $/item < hit rate x tier-2 $/item; unlisted kinds and classes start at tier 2",
+ "tiers": {
+  "1": "role prover (anthropic/claude-haiku-5-5), highest effort",
+  "2": "strongest model (anthropic/claude-opus-5-5)"
+ },
+ "default": {
+  "tier": 2,
+  "attempts_before_escalation": 0
+ },
+ "replay_items": 180,
+ "kinds": {
+  "config": {
+   "config": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 8,
+     "hits": 8,
+     "hit_rate": 1.0,
+     "tier1_usd_per_item": 0.0083,
+     "tier2_usd_per_item": 0.5749,
+     "tier2_source": "ledger leaf+cut_lemma (476)"
+    }
+   }
+  },
+  "cut_lemma": {
+   "@CutOK": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 43,
+     "hits": 41,
+     "hit_rate": 0.953,
+     "tier1_usd_per_item": 0.011,
+     "tier2_usd_per_item": 0.1573,
+     "tier2_source": "ledger cut_lemma/@CutOK (117)"
+    }
+   },
+   "none": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 17,
+     "hits": 10,
+     "hit_rate": 0.588,
+     "tier1_usd_per_item": 0.013,
+     "tier2_usd_per_item": 0.5956,
+     "tier2_source": "ledger cut_lemma/none (9)"
+    }
+   }
+  },
+  "leaf": {
+   "@LeafGoalC": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 1,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0122,
+     "tier2_usd_per_item": 0.6979,
+     "tier2_source": "ledger leaf (347)"
+    }
+   },
+   "budget": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 7,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0182,
+     "tier2_usd_per_item": 0.6979,
+     "tier2_source": "ledger leaf (347)"
+    }
+   },
+   "callee-pre": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 15,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0195,
+     "tier2_usd_per_item": 0.7187,
+     "tier2_source": "ledger leaf/callee-pre (93)"
+    }
+   },
+   "cut": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 39,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0164,
+     "tier2_usd_per_item": 0.7184,
+     "tier2_source": "ledger leaf/cut (111)"
+    }
+   },
+   "none": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 12,
+     "hits": 2,
+     "hit_rate": 0.167,
+     "tier1_usd_per_item": 0.0156,
+     "tier2_usd_per_item": 0.6979,
+     "tier2_source": "ledger leaf (347)"
+    }
+   },
+   "oblig": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 11,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0191,
+     "tier2_usd_per_item": 0.3131,
+     "tier2_source": "ledger leaf/oblig (115)"
+    }
+   },
+   "post": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 12,
+     "hits": 6,
+     "hit_rate": 0.5,
+     "tier1_usd_per_item": 0.014,
+     "tier2_usd_per_item": 0.959,
+     "tier2_source": "ledger leaf/post (17)"
+    }
+   },
+   "tail": {
+    "tier": 2,
+    "attempts_before_escalation": 0,
+    "replay": {
+     "items": 3,
+     "hits": 0,
+     "hit_rate": 0.0,
+     "tier1_usd_per_item": 0.0165,
+     "tier2_usd_per_item": 0.6979,
+     "tier2_source": "ledger leaf (347)"
+    }
+   }
+  },
+  "nonvacuity": {
+   "nonvacuity": {
+    "tier": 1,
+    "attempts_before_escalation": 5,
+    "replay": {
+     "items": 12,
+     "hits": 11,
+     "hit_rate": 0.917,
+     "tier1_usd_per_item": 0.0086,
+     "tier2_usd_per_item": 0.5749,
+     "tier2_source": "ledger leaf+cut_lemma (476)"
+    }
+   }
+  }
+ }
+}

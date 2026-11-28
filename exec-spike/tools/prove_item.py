@@ -11,8 +11,9 @@ the candidate file. `ok` needs: no error, no `sorry`, no banned word in the cand
 `#print axioms` of the item listing only `propext`, `Classical.choice`, `Quot.sound`.
 
 Attempt budget: with `--attempts-log PATH`, every call appends one JSON row (fn, item, ok, wall
-seconds, time, `--tag`); with `--max-attempts N` a call refuses once N rows exist for the item and
-tag. `--original` checks the item's existing proof (tool self-test; never given to a prover).
+seconds, time, `--tag` as a label); with `--max-attempts N` a call refuses once N non-original rows
+exist for the item in that log, whatever their tag (one log per replay run). `--original` checks
+the item's existing proof (tool self-test; never given to a prover).
 """
 import argparse
 import datetime
@@ -26,13 +27,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from zmap import pack  # noqa: E402
 
 
-def _attempts(path, it, tag):
+def _attempts(path, it):
     try:
         with open(path) as fh:
             rows = [json.loads(x) for x in fh if x.strip()]
     except FileNotFoundError:
         return 0
-    return sum(1 for r in rows if r.get('item') == it['name'] and r.get('tag') == tag)
+    return sum(1 for r in rows if r.get('item') == it['name'] and not r.get('original'))
 
 
 def _log(path, row):
@@ -114,7 +115,7 @@ def main(argv=None):
         with open(a.proof) as fh:
             cand = fh.read()
     if a.attempts_log and a.max_attempts is not None \
-            and _attempts(a.attempts_log, it, a.tag) >= a.max_attempts:
+            and _attempts(a.attempts_log, it) >= a.max_attempts:
         print(f'refused: {a.max_attempts} attempts used for {it["name"]}')
         sys.exit(3)
     ok, txt, wall = check(it, cand, a.timeout)

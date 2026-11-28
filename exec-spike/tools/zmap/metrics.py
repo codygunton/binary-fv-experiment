@@ -761,10 +761,17 @@ def render_group(name, g):
 
 # ---------------------------------------------------------------------------------- brief
 
-def brief(m, fid_or_name, items):
-    """At most 60 lines for a subagent (plan S10.7)."""
+def brief(m, fid_or_name, items, routing=None):
+    """At most 60 lines for a subagent (plan S10.7); each open item carries its starting tier
+    and attempts before escalation from `map/routing.json` (plan S26 step 6)."""
     from . import workqueue
     from .costmodel import residual_class as rc
+    from .replay import route
+    routing = routing or {}
+
+    def tier(kind, cls):
+        t, k = route(routing, kind, cls)
+        return f'  [tier {t}' + (f', {k} attempts then tier 2]' if t == 1 else ']')
     by_id = {f['id']: f for f in m['functions']}
     f = workqueue.find(m, fid_or_name)
     L = [f'{f["id"]} {f["name"]}  state {f["state"]}  meaning {f["meaning"]}  '
@@ -786,12 +793,14 @@ def brief(m, fid_or_name, items):
     opens = []
     for cu in f['vc_cuts']:
         if cu.get('cut_lemma') == 'open':
-            opens.append(f'  cut {cu["pc"]:#x}: {rc(cu.get("residual"))}')
+            k = rc(cu.get('residual'))
+            opens.append(f'  cut {cu["pc"]:#x}: {k}' + tier('cut_lemma', k))
         for lf in cu['leaves']:
             if lf.get('state') == 'open':
+                k = rc(lf.get('residual'))
                 opens.append(f'  leaf {cu["pc"]:#x}_{lf["i"]} -> {lf.get("exit")} '
                              f'{hex(lf["target"]) if lf.get("target") is not None else lf.get("target_sym")}: '
-                             f'{rc(lf.get("residual"))}')
+                             f'{k}' + tier('leaf', k))
     L.append(f'open items ({len(opens)}):')
     L += opens[:20] + ([f'  … {len(opens) - 20} more (zmap show)'] if len(opens) > 20 else [])
     # cheapest comparable closed items: same kind as the open work, in functions sharing a class
@@ -939,7 +948,8 @@ def register(sub, package, load):
         items, _ = cost.attribute(ledger.read(os.path.join(mp, 'ledger.jsonl')),
                                   cost.read_backfill(os.path.join(mp, 'backfill.jsonl')), agents)
         try:
-            print(brief(m, a.fn, items))
+            rp = os.path.join(mp, 'routing.json')
+            print(brief(m, a.fn, items, load(rp) if os.path.exists(rp) else None))
         except KeyError as e:
             sys.exit(f'zmap: no function {e}')
     br.set_defaults(func=go_brief)

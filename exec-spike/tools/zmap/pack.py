@@ -231,10 +231,11 @@ def split_at_body(lines, lo, hi):
     raise ValueError('no `:=` in the declaration')
 
 
-def scratch_source(it, candidate, probe=None):
-    """(source, first candidate line (1-based), item name) of the scratch file that checks
-    `candidate` as the item's body. The module is cut after the item, except configuration
-    items, which keep their module and the modules of `check_with` (imports dropped)."""
+def scratch_source(it, candidate, probe=False):
+    """(source, first candidate line (1-based)) of the scratch file that checks `candidate` as
+    the item's body, then `#print axioms` of the item. The module is cut after the item, except
+    configuration items, which keep their module and the modules of `check_with` (imports
+    dropped). `probe`: the goal-pack probe instead (elaborator inserted, no `#print axioms`)."""
     lines = read_lines(it['file'])
     lo, hi = it['lines']
     head, _ = split_at_body(lines, lo, hi)
@@ -248,7 +249,7 @@ def scratch_source(it, candidate, probe=None):
         text += '\n'.join(lines[hi:]) + '\n'
         for rel in it.get('check_with', []):
             text += '\n'.join(ln for ln in read_lines(rel) if not ln.startswith('import ')) + '\n'
-    else:
+    elif not probe:
         text += f'\n#print axioms {it["name"]}\n'
     return text, first
 
@@ -256,16 +257,23 @@ def scratch_source(it, candidate, probe=None):
 PROBE = r'''
 section zpack
 open Lean Elab Tactic Meta
-/-- Goal pack: the `ZesuExec` constants of the goal and context with their declaration ranges. -/
+/-- Goal pack: the `ZesuExec` constants of the goal and context with their declaration ranges
+(`ZPACK`), then the `ZesuExec.Fn` constants that the values of the goal's `ZesuExec.Fn`
+definitions use (`ZPACK2`: one level further, e.g. the predicates inside a cut's assertion). -/
 elab "zpack_consts" : tactic => withMainContext do
   let mut cs : Array Name := (← instantiateMVars (← getMainTarget)).getUsedConstants
   for d in (← getLCtx) do
     if !d.isImplementationDetail then
       cs := cs ++ (← instantiateMVars d.type).getUsedConstants
   let env ← getEnv
+  let mut deeper : Array Name := #[]
+  for c in cs do
+    if (`ZesuExec.Fn).isPrefixOf c then
+      if let some v := (env.find? c).bind (·.value?) then
+        deeper := deeper ++ v.getUsedConstants.filter (fun x => (`ZesuExec.Fn).isPrefixOf x)
   let mut out : Array String := #[]
   let mut seen : Std.HashSet Name := {}
-  for c in cs do
+  for (tag, c) in cs.map (("ZPACK", ·)) ++ deeper.map (("ZPACK2", ·)) do
     if seen.contains c then continue
     seen := seen.insert c
     unless (`ZesuExec).isPrefixOf c do continue
@@ -273,7 +281,7 @@ elab "zpack_consts" : tactic => withMainContext do
       let mod := match env.getModuleIdxFor? c with
         | some i => env.header.moduleNames[i.toNat]!.toString
         | none => "_"
-      out := out.push s!"ZPACK {c} {mod} {r.range.pos.line} {r.range.endPos.line}"
+      out := out.push s!"{tag} {c} {mod} {r.range.pos.line} {r.range.endPos.line}"
   logInfo (String.intercalate "\n" out.toList)
 end zpack
 '''
@@ -333,7 +341,6 @@ PROBE_TAC = {
 def probe_goal(it):
     """(goal text, [(const, module, lo, hi)]) from Lean."""
     src, _ = scratch_source(it, PROBE_TAC[it['kind']], probe=True)
-    src = src.split('\n#print axioms')[0] + '\n'
     path = write_scratch(src, 'pack_' + it['name'])
     try:
         msgs, _, _ = run_lean(path)
@@ -343,10 +350,10 @@ def probe_goal(it):
     for m in msgs:
         d = m.get('data', '')
         if m.get('severity') == 'information':
-            if d.startswith('ZPACK '):
+            if d.startswith('ZPACK'):
                 for ln in d.splitlines():
-                    _, c, mod, a, b = ln.split(' ')
-                    consts.append((c, mod, int(a), int(b)))
+                    tag, c, mod, a, b = ln.split(' ')
+                    consts.append((c, mod, int(a), int(b), 1 if tag == 'ZPACK' else 2))
             else:
                 goal.append(d)
         elif m.get('severity') == 'error':
@@ -378,11 +385,13 @@ def _src_block(rel, lo, hi, per):
     return body
 
 
-def definitions(it, consts, limit=400, per=40):
-    """Source of the goal's constants: `ZesuExec.*`, the item's lines never, a declaration
-    inside another one's range (constructors, fields) folded into it, instances dropped."""
+def definitions(it, consts, limit=600, per=40):
+    """Source of the goal's constants (first level), then of the `ZesuExec.Fn` constants their
+    values use (second level): `ZesuExec.*`, the item's lines never, a declaration inside another
+    one's range (constructors, fields) folded into it, instances dropped; a block that does not
+    fit the line budget is skipped and named."""
     cand = []
-    for c, mod, lo, hi in consts:
+    for c, mod, lo, hi, level in sorted(consts, key=lambda x: x[4]):
         rel = _mod_rel(mod, it)
         last = c.split('.')[-1]
         if (not rel or '._' in c or '.match_' in c or '.proof_' in c or c in SKIP_CONSTS
@@ -399,14 +408,16 @@ def definitions(it, consts, limit=400, per=40):
             continue
         seen.add((rel, lo))
         keep.append((c, rel, lo, hi))
-    out, n = [], 0
+    out, n, skipped = [], 0, []
     for c, rel, lo, hi in keep:
         block = [f'-- {c}  ({rel}:{lo})'] + _src_block(rel, lo, hi, per)
         if n + len(block) > limit:
-            out.append(f'-- … further definitions omitted ({c} and later)')
-            break
+            skipped.append(c)
+            continue
         out += block + ['']
         n += len(block) + 1
+    if skipped:
+        out.append('-- not shown (line budget): ' + ', '.join(skipped))
     return '\n'.join(out)
 
 
@@ -474,9 +485,9 @@ def _header(lines, d):
 
 
 def doc_headers(lines, upto=None, skip=()):
-    """Module docs, tactic macros and the declarations of `lines[:upto]`: doc comment (if any) +
-    header (statement up to `:=`/`where`, at most 6 lines), never a proof. `skip`: 1-based line
-    ranges whose declarations are hidden items."""
+    """Blocks of `lines[:upto]`: ('doc', lines) for module docs and tactic macros, ('decl', lines)
+    for a declaration's doc comment (if any) + header (statement up to `:=`/`where`, at most 6
+    lines), never a proof. `skip`: 1-based line ranges whose declarations are hidden items."""
     lines = lines[:upto] if upto else lines
     out, k = [], 0
     while k < len(lines):
@@ -485,7 +496,7 @@ def doc_headers(lines, upto=None, skip=()):
             j = k
             while j < len(lines) and '-/' not in lines[j][(3 if j == k else 0):]:
                 j += 1
-            out += lines[k:j + 1] + ['']
+            out.append(('doc', lines[k:j + 1]))
             k = j + 1
             continue
         if ln.startswith('/--'):
@@ -496,19 +507,23 @@ def doc_headers(lines, upto=None, skip=()):
             while d < len(lines) and (lines[d].startswith('@[') and not DECL.match(lines[d])):
                 d += 1
             if d < len(lines) and not any(a <= d + 1 <= b for a, b in skip):
-                out += lines[k:j + 1] + _header(lines, d) + ['']
+                kind = 'doc' if re.match(r'^(macro|syntax|elab)\s', lines[d]) else 'decl'
+                out.append((kind, lines[k:j + 1] + _header(lines, d)))
             k = d + 1
             continue
         if re.match(r'^(macro|syntax|elab)\s+"', ln):
-            out += [ln.split('=>')[0].rstrip(), '']
+            out.append(('doc', [ln.split('=>')[0].rstrip()]))
         elif DECL.match(ln) and not any(a <= k + 1 <= b for a, b in skip):
-            out += _header(lines, k) + ['']
+            out.append(('decl', _header(lines, k)))
         k += 1
     return out
 
 
-def tactic_docs(it, all_items, glob_limit=180, limit=450):
-    """Shared tactic docs: the framework's, then the item's family and module (headers only)."""
+def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
+    """Shared tactic docs: the framework's tactic docs, then the module docs and tactic macros of
+    the item's family modules and of its own module before the item, then their declaration
+    headers ranked by how many of the `relevant` names (the goal's constants) they mention, up to
+    `limit` lines, printed by file in source order."""
     glob = []
     tl = read_lines('ZesuExec/Vc/Tactics.lean')
     a = next(i for i, ln in enumerate(tl) if ln.startswith('/-!'))
@@ -527,25 +542,45 @@ def tactic_docs(it, all_items, glob_limit=180, limit=450):
                         s -= 1
                     doc = ls[s:j + 1]
                 glob += doc + [ln.split('=>')[0].rstrip(), '']
-    fam = []
     parts = it['file'].split('/')
     famdir = '/'.join(parts[:3]) + '/' if parts[:2] == ['ZesuExec', 'Fn'] else None
     hidden = {}
     for x in all_items:
         hidden.setdefault(x['file'], []).append(tuple(x['lines']))
-    own = doc_headers(read_lines(it['file']), it['lines'][0] - 1, hidden.get(it['file'], ()))
-    if own:
-        fam += [f'-- {it["file"]} (before the item)'] + own
+    files = [(it['file'] + ' (before the item)',
+              doc_headers(read_lines(it['file']), it['lines'][0] - 1, hidden.get(it['file'], ())))]
     if famdir:
         for rel in closure(it['file']):
             if rel.startswith(famdir) or rel == 'ZesuExec/Fn/Common.lean':
-                d = doc_headers(read_lines(rel), None, hidden.get(rel, ()))
-                if d:
-                    fam += [f'-- {rel}'] + d
-    out = glob[:glob_limit]
-    if len(fam) > limit:
-        fam = fam[:limit] + ['-- … (truncated)']
-    return '\n'.join(out + [''] + fam)
+                files.append((rel, doc_headers(read_lines(rel), None, hidden.get(rel, ()))))
+    rel_re = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, relevant))) + r')\b') \
+        if relevant else None
+    chosen, n = set(), 0
+    for fi, (_, blocks) in enumerate(files):  # module docs and macros first
+        for bi, (kind, ls) in enumerate(blocks):
+            if kind == 'doc':
+                chosen.add((fi, bi))
+                n += len(ls) + 1
+    decls = [(fi, bi, ls) for fi, (_, blocks) in enumerate(files)
+             for bi, (kind, ls) in enumerate(blocks) if kind == 'decl']
+    score = lambda ls: len(set(rel_re.findall('\n'.join(ls)))) if rel_re else 0  # noqa: E731
+    left_out = 0
+    for fi, bi, ls in sorted(decls, key=lambda x: (-score(x[2]), x[0], x[1])):
+        if n + len(ls) + 1 > limit:
+            left_out += 1
+            continue
+        chosen.add((fi, bi))
+        n += len(ls) + 1
+    fam = []
+    for fi, (name, blocks) in enumerate(files):
+        sel = [ls for bi, (_, ls) in enumerate(blocks) if (fi, bi) in chosen]
+        if sel:
+            fam.append(f'-- {name}')
+            for ls in sel:
+                fam += ls + ['']
+    if left_out:
+        fam.append(f'-- … {left_out} further declaration headers of these modules not shown')
+    return '\n'.join(glob[:glob_limit] + [''] + fam)
 
 
 def item_text(it):
@@ -613,7 +648,8 @@ def config_pack(it):
          f'### {CONFIG_FIRST}/Runs.lean', '', '```lean',
          '\n'.join(read_lines(CONFIG_FIRST + '/Runs.lean')), '```', '',
          f'### Shared definitions: ZesuExec/Fn/Rotate/Cuts.lean (doc comments and headers)', '',
-         '```lean', '\n'.join(doc_headers(read_lines('ZesuExec/Fn/Rotate/Cuts.lean'))[:250]),
+         '```lean', '\n'.join([x for _, ls in doc_headers(read_lines('ZesuExec/Fn/Rotate/Cuts.lean'))
+                               for x in ls + ['']][:250]),
          '```', '',
          f'### Disassembly of this copy ({it["fn"]})', '', '```', disasm(it['fn']), '```', '',
          f'### Disassembly of the first copy ({first_id})', '', '```', disasm(first_id), '```']
@@ -626,6 +662,7 @@ def build(it, all_items):
         return config_pack(it)
     head, _ = split_at_body(read_lines(it['file']), *it['lines'])
     goal, consts = probe_goal(it)
+    relevant = {c.split('.')[-1] for c, *_ in consts if c.startswith('ZesuExec.Fn.')}
     S = [f'# Goal pack: {it["name"]}', '',
          f'Function `{it["fn"]}` ({it["fn_name"]}); kind `{it["kind"]}`; residual class '
          f'`{it["cls"]}`; module `{it["file"]}` (your proof replaces the hole; everything above '
@@ -637,7 +674,7 @@ def build(it, all_items):
          plan_cuts(it) or '(the plan is not written as a list of cut definitions)', '```', '',
          '## Definitions the goal mentions', '', '```lean', definitions(it, consts), '```', '',
          '## Shared tactics and lemmas (doc comments and statements)', '', '```lean',
-         tactic_docs(it, all_items), '```', '',
+         tactic_docs(it, all_items, relevant), '```', '',
          '## Closed items of the same kind and class from other functions', '']
     for x in examples(it, all_items):
         S += [f'### {x["name"]} ({x["fn_name"]}, {x["file"]})', '', '```lean', item_text(x),
