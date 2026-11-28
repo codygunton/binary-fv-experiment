@@ -25,9 +25,15 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.Rotate
 instance (E n : Nat) (p : Word) (m : Machine) (G : Nat → Nat → Byte) :
     Decidable (SliceIs E n p m G) := by unfold SliceIs; infer_instance
 
-/-! ## For `leaf_check`: a fact `Pre` gives (the step lemmas of `Rotate/Cuts` are tagged there) -/
+/-! ## For `leaf_check`: a fact `Pre` gives, the inner loops' region bases (the step lemmas of
+`Rotate/Cuts` are tagged there) -/
 
 @[zesu_fact] theorem pre_amt {c : Cfg} {m : Machine} (h : Pre c m) : amt m ≤ len m := h.2.2.2.1
+
+@[zesu_simp] theorem envI_base0 (lo hi : Nat) (mh : Machine) :
+    (envI lo hi mh).base 0 = mh.reg (Fin.ofNat 32 lo) := rfl
+@[zesu_simp] theorem envI_base1 (lo hi : Nat) (mh : Machine) :
+    (envI lo hi mh).base 1 = mh.reg (Fin.ofNat 32 hi) := rfl
 
 /-! ## Register equations (`p` = `a0`, `n` = `a1`, `a` = `a2` at entry) -/
 

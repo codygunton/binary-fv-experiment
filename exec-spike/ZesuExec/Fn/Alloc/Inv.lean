@@ -1,5 +1,6 @@
 import ZesuExec.Fn.Common
 import ZesuExec.Fn.Preserve
+import ZesuExec.Vc.Form
 
 /-!
 # The free-list invariant of `alt_fl_alloc` (programme plan S13)
@@ -49,7 +50,7 @@ def heapTop : Nat := 0xbfff0000
 
 /-- `sizeClassOfBytes` of `alt_fl_alloc.zig`, line for line: `ceilLog2(size) - 3` clamped at 0,
 `22` (the oversized sentinel) above 16 MiB. -/
-def sizeClassOfBytes (size : Nat) : Nat :=
+@[zesu_piecewise] def sizeClassOfBytes (size : Nat) : Nat :=
   if size ≤ 2048 then
     if size ≤ 64 then
       if size ≤ 16 then (if size ≤ 8 then 0 else 1)

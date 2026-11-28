@@ -96,6 +96,9 @@ macro_rules | `(tactic| cut_auto) => `(tactic| fail "cut_auto: no automation bef
 /-- `leaf_auto`'s stages in one pass (implemented in `Vc/Tactics`): closes the goal when they all
 close, else fails with the residual class of the first stage left open as its message. -/
 syntax (name := leafDiagCmd) "leaf_diag" : tactic
+/-- A leaf whose two ends are `Vc.Form`s (implemented in `Vc/LeafCheck`; programme plan S25):
+`leaf_auto` and `leaf_diag` try it; without `Vc/LeafCheck` imported it fails. -/
+syntax (name := leafCheckCmd) "leaf_check" : tactic
 
 def parseTxt (cat : Name) (s : String) : CoreM Syntax := do
   match Parser.runParserCategory (← getEnv) cat s with
@@ -155,8 +158,9 @@ unsafe def elabZesuPlan : CommandElab := fun stx => do
   logInfo msg
 
 /-- Try `tac` on the goal `goalTxt`; on success add theorem `name`. A proof with a placeholder (an
-error recovered inside the tactic) is a failure. A failure leaves no messages and records the
-remaining goals' count and the first one's head symbol, or the tactic's error. -/
+error recovered inside the tactic) is a failure, and so is a tactic stopped by a runtime limit
+(heartbeats, recursion depth). A failure leaves no messages and records the remaining goals'
+count and the first one's head symbol, or the tactic's error. -/
 def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) : CommandElabM Unit := do
   let (ok, residual) ← liftTermElabM do
     let ty ← elabClosed goalTxt (mkSort .zero)
@@ -165,11 +169,12 @@ def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) : CommandElabM Un
     let msgs := (← getThe Core.State).messages
     let fail (r : String) : TermElabM (Bool × String) := do
       saved.restore; modifyThe Core.State ({ · with messages := msgs }); return (false, r)
-    let res ← try
+    let res ← tryCatchRuntimeEx
+      (do
         let gs ← Term.withoutErrToSorry <| Tactic.run mv.mvarId! <|
           Tactic.withoutRecover (Tactic.evalTactic tac)
-        pure (Except.ok gs)
-      catch e => pure (Except.error e)
+        pure (Except.ok gs))
+      fun e => pure (Except.error e)
     match res with
     | .ok [] =>
       let v ← instantiateMVars mv

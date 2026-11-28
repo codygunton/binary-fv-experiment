@@ -602,6 +602,14 @@ def hand_facts(package, rel):
     at_body = _defs(text, r'def (At) \(pc : Nat\) \(m mh : Machine\) : Prop :=').get('At', '')
     bodies = list(_defs(text, r'def (\w+) \(m mh : Machine\) : Prop :=').values())
     bodies += [mt.group(1) for mt in re.finditer(r'\n  A := ([^\n]*)', text)]
+    # assertions written as `Vc.Form`s (S24): `outerF`/`innerF`/`epiF` mean `OuterA`/`InnerA`/
+    # `EpiA` with the same arguments; an entry form has `pc := …` and the fact `mh = m`
+    for mt in re.finditer(r'def \w+ : Form Machine := (outerF|innerF|epiF) ([^\n]*)', text):
+        kind = {'outerF': 'OuterA', 'innerF': 'InnerA', 'epiF': 'EpiA'}[mt.group(1)]
+        bodies.append(f'{kind} cfg {mt.group(2)}')
+    for mt in re.finditer(r'def \w+ : Form Machine where\n  pc := (\w+)\n  facts := ([^\n]*)', text):
+        if re.search(r'\bmh = m\b', mt.group(2)):
+            bodies.append(f'mh = m ∧ mh.pc.toNat = {mt.group(1)}')
     facts, done = [], set()
 
     def add(pc_name, kind, loc, size, value, cls):

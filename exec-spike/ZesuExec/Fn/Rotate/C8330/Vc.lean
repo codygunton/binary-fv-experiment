@@ -1,41 +1,17 @@
-import ZesuExec.Fn.Rotate.C8330.Runs
+import ZesuExec.Fn.Rotate.C8330.Forms
 import ZesuExec.Fn.Rotate.Tac
+import ZesuExec.Vc.LeafCheck
 
 /-!
 # `mem.rotate__anon_8330` in the obligation framework
 
-The assertions are `Rotate.OuterA`/`InnerA`/`EpiA` with this copy's register equations; the
-budgets count `7` per byte, `7·48 + 9 = 345` per element pair and the joins between the
-reversals.
+The assertions are the forms of `C8330/Forms.lean` (`Rotate.OuterA`/`InnerA`/`EpiA` with this
+copy's register equations, written as `Vc.Form`s); the budgets count `7` per byte,
+`7·48 + 9 = 345` per element pair and the joins between the reversals.
 -/
 
 namespace ZesuExec.Fn.Rotate.C8330
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.Rotate
-
-/-! ## Register equations (`p` = `a0`, `n` = `a1`, `a` = `a2` at entry) -/
-
-/-- The word `-48`. -/
-def mE : Word := w (2 ^ 64 - 48)
-
-@[rot_simp] def eqO1 (m : Machine) (i : Nat) : List (Nat × Word) :=
-  [(10, ptr m), (11, w (len m)), (12, w (amt m)), (15, w (amt m / 2)), (16, w i),
-   (13, w (16 * amt m)), (14, w (64 * amt m)), (17, w (48 * amt m)),
-   (5, ptr m + w (48 * (amt m - 1 - i))), (6, mE), (7, ptr m + w (48 * i))]
-@[rot_simp] def eqI1 (m : Machine) (i _k : Nat) : List (Nat × Word) :=
-  eqO1 m i ++ [(28, ptr m + w (48 * (amt m - i)))]
-
-@[rot_simp] def eqO2 (m : Machine) (i : Nat) : List (Nat × Word) :=
-  [(10, ptr m), (11, w (len m)), (17, w i), (16, w ((len m - amt m) / 2)), (12, w (16 * len m)),
-   (15, w (64 * len m)), (13, w (48 * len m)), (14, ptr m + w (48 * (amt m + i))),
-   (5, ptr m + w (48 * (len m - 1 - i))), (6, mE)]
-@[rot_simp] def eqI2 (m : Machine) (i _k : Nat) : List (Nat × Word) :=
-  eqO2 m i ++ [(7, ptr m + w (48 * (len m - i)))]
-
-@[rot_simp] def eqO3 (m : Machine) (i : Nat) : List (Nat × Word) :=
-  [(10, ptr m), (13, w i), (11, w (len m / 2)), (15, w (48 * len m)),
-   (12, ptr m + w (48 * (len m - 1 - i))), (14, mE), (16, ptr m + w (48 * i))]
-@[rot_simp] def eqI3 (m : Machine) (i _k : Nat) : List (Nat × Word) :=
-  eqO3 m i ++ [(17, ptr m + w (48 * (len m - i)))]
 
 /-! ## Budgets -/
 
@@ -78,56 +54,56 @@ end
 def cE : Cut Machine where
   pc := entry
   S := S0 cfg
-  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ Pre cfg m
+  A := fE.A
   env := fun m _ => env0 cfg m
   budget := fun _ _ => bound
 
 def cO1 : Cut Machine where
   pc := o1
   S := SO
-  A := OuterA cfg .one o1 eqO1
+  A := fO1.A
   env := fun _ mh => envO mh
   budget := bO H1 R1 16
 
 def cI1 : Cut Machine where
   pc := i1
   S := SI 29 30
-  A := InnerA cfg .one i1 29 30 eqI1
+  A := fI1.A
   env := fun _ mh => envI 29 30 mh
   budget := bI H1 R1 16 29 7
 
 def cO2 : Cut Machine where
   pc := o2
   S := SO
-  A := OuterA cfg .two o2 eqO2
+  A := fO2.A
   env := fun _ mh => envO mh
   budget := bO H2 R2 17
 
 def cI2 : Cut Machine where
   pc := i2
   S := SI 28 29
-  A := InnerA cfg .two i2 28 29 eqI2
+  A := fI2.A
   env := fun _ mh => envI 28 29 mh
   budget := bI H2 R2 17 28 14
 
 def cO3 : Cut Machine where
   pc := o3
   S := SO
-  A := OuterA cfg .three o3 eqO3
+  A := fO3.A
   env := fun _ mh => envO mh
   budget := bO H3 R3 13
 
 def cI3 : Cut Machine where
   pc := i3
   S := SI 5 6
-  A := InnerA cfg .three i3 5 6 eqI3
+  A := fI3.A
   env := fun _ mh => envI 5 6 mh
   budget := bI H3 R3 13 5 16
 
 def cEp : Cut Machine where
   pc := epi
   S := SE cfg
-  A := EpiA cfg epi
+  A := fEp.A
   env := fun m mh => envE cfg m mh
   budget := fun _ _ => 5
 
@@ -143,7 +119,5 @@ def vcPlan : Plan Machine zesuImage where
   Post := Post cfg
 
 zesu_plan R8330 := vcPlan
-
-zesu_auto R8330
 
 end ZesuExec.Fn.Rotate.C8330

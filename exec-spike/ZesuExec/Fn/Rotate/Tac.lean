@@ -12,7 +12,9 @@ closes its goal (or, for the `*prep` ones, leaves the goal in the stated form).
 
 * `iprep`, `oprep`, `eprep`: open a leaf goal of an inner loop head, an outer loop head, the
   entry: name the assertion's parts, the register facts as `hR` (normalised `mh.reg r = …`), the
-  leaf's conditions as `Nat` facts `hc`, the slice bounds.
+  leaf's conditions as `Nat` facts `hc`, the slice bounds. `iprep via h`, `eprep via h`: the
+  cut's assertion is a `Vc.Form`, turned into the `Prop` assertion by `h.mp` (`h` an `_iff`
+  lemma of the copy's forms) first.
 * `rgoal`: `m'.reg r = v` from the leaf's symbolic value of `r` and `hR`.
 * `wgoal`: a word equation or a `Nat` goal through `toNat` and `omega`.
 * `regs_tac`: `RegsAre m' L` for a literal `L`, register by register.
@@ -49,10 +51,18 @@ macro "conds_tac" : tactic => `(tactic| (
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, mE] at hc
   try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod] at hc))
 
+syntax "iprep" (" via " term)? : tactic
+
 set_option hygiene false in
-macro "iprep" : tactic => `(tactic| (
+macro_rules
+  | `(tactic| iprep $[via $h]?) => do
+  let conv ← match h with
+    | some h => `(tactic| replace hA := ($h).mp hA)
+    | none => `(tactic| skip)
+  `(tactic| (
   leaf_intro
   intro m mh hA hc
+  $conv:tactic
   obtain ⟨hpre, hpc, hcom, i, k, hi2, hk, hs, hlo, hhi, hRr⟩ := hA
   have hfit : (ptr m).toNat + cfg.E * len m < 2 ^ 64 := pre_hfit hpre
   have hram := pre_ram hpre
@@ -82,10 +92,18 @@ macro "oprep" : tactic => `(tactic| (
 theorem entry_regs (m : Machine) : m.reg 10 = ptr m ∧ m.reg 11 = w (len m) ∧ m.reg 12 = w (amt m) :=
   ⟨rfl, by simp [len], by simp [amt]⟩
 
+syntax "eprep" (" via " term)? : tactic
+
 set_option hygiene false in
-macro "eprep" : tactic => `(tactic| (
+macro_rules
+  | `(tactic| eprep $[via $h]?) => do
+  let conv ← match h with
+    | some h => `(tactic| replace hA := ($h).mp hA)
+    | none => `(tactic| skip)
+  `(tactic| (
   leaf_intro
   intro m mh hA hc
+  $conv:tactic
   obtain ⟨rfl, hpc, hpre⟩ := hA
   have hfit : (ptr mh).toNat + cfg.E * len mh < 2 ^ 64 := pre_hfit hpre
   have hram := pre_ram hpre

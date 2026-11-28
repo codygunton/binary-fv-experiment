@@ -384,6 +384,60 @@ data yet on this branch. Unattributed share 27%.
 **Gate S29.** `make -C tools/zmap map test`: 86 tests OK; `zmap check: pass`; the forecast shows
 tokens. Cost: ledger item S29Tracking 42.
 
+## S25
+
+**Leaf check, tier 2, S24S25Form then S25LeafCheck, 2026-11-28** (S24 step 2 ruled continue;
+built with the amendment).
+
+- `ZesuExec/Vc/LeafCheck.lean`: `leaf_check`. It opens the cut's form (variables as locals, one
+  hypothesis per register, slot and fact; a machine equation `m = g.m` or `mh = m` substituted)
+  and gives the target form one metavariable per variable. Facts close by a hypothesis or by one
+  `@[zesu_step]` lemma whose conclusion head (or that head unfolded once, for a return's
+  postcondition shown unfolded) matches; its premises come from the hypotheses, the rest by
+  `decide`. A variable still open is read off a register equation. The rest (pc, registers,
+  slots, linear facts, budget) goes to `omega`/`word_omega` after the leaf's register values and
+  the source's register equations are rewritten into goal and hypotheses; a `@[zesu_piecewise]`
+  function is unfolded and the `if`s of goal and conditions split, at most 64 cases. Obligations
+  by `oblig_auto`. `leaf_auto` and `leaf_diag` (so `zesu_auto`) try it; syntax in
+  `Vc/Assemble.lean`. No backtracking beyond the tagged lemmas for a head.
+- Tags (by hand): `@[zesu_step]` `inner_step`, `outer_step`, `entry_step`, `epi_post`
+  (`Rotate/Cuts.lean`) and `fe_saved`, `fj_saved` (`FreeLeaves.lean`: the frame steps of the old
+  whole-leaf lemmas `leafFE`/`leafFJ2F`, split out); `@[zesu_piecewise]` `sizeClassOfBytes`;
+  `@[zesu_fact]` `pre_hfit`, `pre_amt`; `@[zesu_simp]` region bases (`baseF*` in `FreeVc.lean`,
+  `envI_base0/1` in `C8330/Forms.lean`).
+- Forms: `FreeVc.lean` (`fFE` … `fFF` with `*_iff` to `AFE` … `AFF`), `C8330/Forms.lean` (S24).
+  `FreeF.freef_spec` and `r8330_spec` keep their statements (entry through `fFE_iff`/`fE_iff`).
+  The remaining hand leaves go through the `*_iff` lemmas (`iprep via`, `eprep via` in
+  `Rotate/Tac.lean`).
+- `zesu_auto`: an item stopped by a runtime limit (heartbeats, recursion) is a failed item; it no
+  longer aborts the command. `FreeProof.lean` runs `zesu_auto FreeF` at 400000 heartbeats.
+- `Test/Auto.lean` (step 3): the toy with form assertions (`ToyF`), `zesu_auto` closes its 3
+  leaves by `leaf_check`; with the false invariant `n ≤ 2` `leaf_check` fails
+  (`fail_if_success`).
+
+**Gate S25.**
+
+- Closed by `leaf_check`: **36 of 52** (free 29 of 32, rotate 7 of 20); at least 27, so S28
+  writes its assertions in the form from the start. `FIT.md` predicted 36 (free 28, rotate 8).
+  In the build: `FreeF: zesu_auto closed 29 of 29`, `R8330: zesu_auto closed 7 of 7`.
+- Seconds per leaf: 3.6 mean over the 52, 4.5 over the 36 closed (free 0.8 to 10.5, rotate 0.4
+  to 2.6): wall time of a one-leaf file minus the 0.7 s import, 24 files at once on a loaded
+  host. Below 10 s; no reflective checker.
+- Hand lines deleted (against `42a1687d`): free 406 (`FreeE.lean` 246, the 26 entry leaves;
+  `FreeLeaves.lean` 117; `FreeProof.lean` 43; 61 added back there), rotate `C8330/Leaves.lean`
+  116 (49 added back). The forms cost `FreeVc.lean` +130/−11 and `C8330/Forms.lean` 145 (24 of
+  them the register equations moved out of `C8330/Vc.lean`, −39/+13).
+- Missed, with the reason:
+  - free `80042134_0`, `_3` (oversized block: return) and `80042170_0` (push): `oblig_auto` does
+    not prove the frame loads and free-list stores; hand-written `leafFRet`, `leafFPush`.
+  - rotate, 13: each needs a slice lemma after the step lemma, two applications, which
+    `leaf_check` does not chain. Entry `8006464c_0`–`_3`: `entry_step` then `rev_short`/
+    `revAt_zero`; next element pair `8006469c_1`, `8006470c_1`, `8006476c_1`: `inner_step` then
+    `slice_next`; reversal end `8006469c_2`–`_4`, `8006470c_2`, `_3`, `8006476c_2`: `inner_step`
+    then `slice_end` and `rev_short`/`revAt_zero`.
+
+Cost: ledger items 44 (S24S25Form) and 45 (S25LeafCheck).
+
 ## S24
 
 **Step 1 (fit count), tier 2, S24Fit, 2026-11-28.** `OPEN/checkable/FIT.md` lists every cut
@@ -409,6 +463,21 @@ are not built; S26 step 4 is skipped; S26–S28 continue with Prop assertions. S
 (245 basis): counting `len_round`/`strOk_round` applied once per compared element as one
 application gives 100/245 (40.8%; 103/258 = 39.9%); counting a piecewise model function
 (`sizeClassOfBytes`, `remapOut`) evaluated by `if` splits as linear gives 157/245 (64.1%).
+
+**Addendum, 2026-11-28: ruling continue (see the plan's S24 step 2), steps 3–5 built (S24S25Form,
+tier 2).** `ZesuExec/Vc/Form.lean`: the form as data, `Form.A : σ → Machine → Prop` usable as a
+cut's `A`, the untrusted evaluator `Form.check`, the attributes `@[zesu_step]`,
+`@[zesu_piecewise]`. `tools/snap.py --cuts`: every visit of every cut point into
+`map/snaps/<symbol>/<input>.json.gz`, at most 50 per cut point and input (the first 25, then
+every 23rd); `mem.rotate__anon_8330`: 9 inputs, 40 KB. `lake exe zesu-assert-test`
+(`Vc/AssertTest.lean`): variables solved from the register equations; passed (partly tested
+when a fact has no evaluator), failed with the first failing snapshot, or not tested.
+`C8330/Forms.lean`: the eight assertions as forms with `*_iff` lemmas, and the wrong `fI1_bad`.
+
+Gate S24: all eight true forms pass on 9 to 205 visits each (partly tested: `Pre` and `Common`
+have no evaluator); `fI1_bad` fails at input `n4_a4`, visit 0, on its slice fact. Deviation
+reported by S24S25Form: `Forms.lean` was once edited by a script and `tools/snap.py` by
+`sed`/`python`; the committed content was rebuilt afterwards.
 
 ## S23
 

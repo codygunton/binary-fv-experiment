@@ -1,4 +1,6 @@
 import ZesuExec.Fn.Rotate.Spec
+import ZesuExec.Vc.Form
+import ZesuExec.Vc.Facts
 import ZesuExec.Fn.Stage
 import ZesuExec.Vc.Goals
 
@@ -112,7 +114,7 @@ theorem pre_ram (h : Pre c m) : Layout.ramLo ≤ (ptr m).toNat ∧
   have := h.2.2.2.2.1
   simp [Machine.writable, Machine.inRange] at this; exact ⟨this.1, this.2⟩
 
-theorem pre_hfit (h : Pre c m) : (ptr m).toNat + c.E * len m < 2 ^ 64 := by
+@[zesu_fact] theorem pre_hfit (h : Pre c m) : (ptr m).toNat + c.E * len m < 2 ^ 64 := by
   have := (pre_ram h).2; unfold Layout.ramHi at this; omega
 
 theorem Ph.lo_L_le (φ : Ph) (h : Pre c m) : φ.lo m + φ.L m ≤ len m := by
@@ -262,6 +264,7 @@ theorem swap_mem {lo hi : Nat} {mh m' : Machine} {lS : SState} (hm : Match (envI
   exact ⟨h0, h1⟩
 
 /-- One byte of swap `i` of reversal `φ`: the slice moves to `revAt … (k+1)`, `Common` holds. -/
+@[zesu_step]
 theorem inner_step {c : Cfg} {φ : Ph} {lo hi : Nat} {m mh m' : Machine} {lS : SState} {i k : Nat}
     (h : Pre c m) (hc : Common c m mh) (hi2 : 2 * i + 2 ≤ φ.L m) (hk : k < c.E)
     (hs : SliceIs c.E (len m) (ptr m) mh (revAt (φ.lo m) (φ.L m) i k (φ.G c m)))
@@ -294,7 +297,7 @@ theorem inner_step {c : Cfg} {φ : Ph} {lo hi : Nat} {m mh m' : Machine} {lS : S
     · rw [hs2, e1]; rfl
 
 /-- A run with no region: memory unchanged. -/
-theorem outer_step {c : Cfg} {m mh m' : Machine} {lS : SState} {G : Nat → Nat → Byte}
+@[zesu_step] theorem outer_step {c : Cfg} {m mh m' : Machine} {lS : SState} {G : Nat → Nat → Byte}
     (h : Pre c m) (hc : Common c m mh) (hs : SliceIs c.E (len m) (ptr m) mh G)
     (hm : Match (envO mh) lS m') (hso : SameOutside (InWritable (envO mh) SO) mh m')
     (hkeep : keepsB lS ([1, 2, 8] ++ c.kept) = true) :
@@ -372,7 +375,7 @@ theorem s0_eval (c : Cfg) (b : Word) : b - w c.fs + BitVec.ofInt 64 (c.fs : Int)
   rw [BitVec.ofInt_natCast]; exact BitVec.sub_add_cancel b _
 
 /-- The entry run: the prologue stores the saved registers; the slice is the entry's. -/
-theorem entry_step {c : Cfg} {m m' : Machine} {lS : SState} (h : Pre c m)
+@[zesu_step] theorem entry_step {c : Cfg} {m m' : Machine} {lS : SState} (h : Pre c m)
     (hm : Match (env0 c m) lS m') (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hw : lS.mem = c.saved.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write))
     (hr : lS.regions.length = 1) (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs)
@@ -417,6 +420,7 @@ def retRegsB (c : Cfg) (lS : SState) : Bool :=
       (c.kept.contains i.val && lS.reg i.val == .var i.val)
 
 /-- The epilogue's return is `Post`. -/
+@[zesu_step]
 theorem epi_post {c : Cfg} {m mh m' : Machine} {lS : SState} (h : Pre c m) (hc : Common c m mh)
     (hs : SliceIs c.E (len m) (ptr m) mh (G3 c m)) (hm : Match (envE c m mh) lS m')
     (hso : SameOutside (InWritable (envE c m mh) (SE c)) mh m')

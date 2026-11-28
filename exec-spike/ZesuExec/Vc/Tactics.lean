@@ -560,6 +560,7 @@ macro_rules
                 simp at hc
                 simp only [*] at hc
                 first | (simp at hc; done) | (simp_all; done)))
+        | leaf_check
         | (refine ⟨?_, ?_, fun m' hm' he hso => ?_⟩
            · oblig_auto
            · budget_auto
@@ -618,6 +619,18 @@ it, so a leaf that fails runs each stage once and stops at its first open conjun
            first | (simp at hc; done) | (simp_all; done))))) g then
     replaceMainGoal []
     return
+  -- both ends forms (S25): `leaf_check`; its message is the residual when the cut is a form
+  let s ← saveState
+  try
+    if (← evalTacticAt (← `(tactic| leaf_check)) g).isEmpty then
+      replaceMainGoal []
+      return
+    s.restore
+  catch e =>
+    let msg := ((← e.toMessageData.toString).splitOn "\n").headD ""
+    s.restore
+    if msg.startsWith "leaf_check:" && !msg.startsWith "leaf_check: the cut's assertion is not" then
+      throwError "class check {String.ofList (msg.toList.take 160)}"
   evalTactic (← `(tactic| refine ⟨?_, ?_, fun m' hm' he hso => ?_⟩))
   let [gO, gB, gE] ← getGoals | throwError "class other: leaf goal shape"
   close (← `(tactic| oblig_auto)) gO "oblig"

@@ -1669,3 +1669,15 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   the hand-written assertions of `mem.rotate__anon_8330`, `mergeInPlace__anon_7964`,
   `__anon_11564`: 155 of 520 register/slot facts supplied (29.8%; plain-variable facts 104/217),
   3 of the 155 stale (11564 slot `0x38`). `make -C tools/zmap map test` 100 OK.
+- S24 steps 3–5 (S24S25Form, tier 2, branch s24b, after the ruling "continue"): `Vc/Form.lean`,
+  `tools/snap.py --cuts` (`map/snaps/mem.rotate__anon_8330`, 9 inputs, 40 KB),
+  `lake exe zesu-assert-test`, `C8330/Forms.lean`. Gate: the eight true forms pass (partly
+  tested: `Pre`, `Common` have no evaluator); `fI1_bad` fails at `n4_a4` visit 0.
+- S25 gate (S24S25Form, S25LeafCheck, tier 2, branch s24b): `Vc/LeafCheck.lean` `leaf_check`
+  in `leaf_auto`/`leaf_diag`; free and `mem.rotate__anon_8330` assertions as forms. Closed by
+  `leaf_check`: 36 of 52 (free 29 of 32, rotate 7 of 20; predicted 36), so ≥ 27: S28 writes its
+  assertions in the form. 3.6 s per leaf (4.5 s over the closed; max 10.5 s). Hand lines
+  deleted: free 406 (`FreeE.lean` removed), rotate 116; the forms cost 264 lines net. Misses:
+  free 3 (obligations), rotate 13 (step lemma plus a slice lemma). `Test/Auto`: `ToyF` 3 of 3,
+  false invariant rejected. Locked full `lake build` 465 jobs OK; `make -C tools/zmap map test`
+  100 OK (`varloc.hand_facts` reads the forms); `tools/verify.sh` PASS, `zmap check: pass`.
