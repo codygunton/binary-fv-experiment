@@ -95,6 +95,7 @@ import ZesuExec.Sym.Tactic
 import ZesuExec.Sym.Summary
 import ZesuExec.Sym.Types
 import ZesuExec.Test.Budget
+import ZesuExec.Test.Census
 import ZesuExec.Test.Decode
 import ZesuExec.Test.Sym
 import ZesuExec.Compliance.F3
