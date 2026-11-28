@@ -43,7 +43,7 @@ None.
 | 26 | f_8001150c | builder.encodeRlpBytes | 128 | 12 | 2 | True |
 | 27 | f_8001170c | builder.encodeRlpList | 107 | 12 | 5 | True |
 | 28 | f_80099744 | mem.swap__anon_11546 | 126 | 1 | 0 | True |
-| 29 | f_8007cdbc | transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan | 247 | 21 | 0 | True |
+| 29 | f_80076ed0 | sort.block.block__anon_10553 | 5990 | 465 | 192 | True |
 | 30 | f_8008abc4 | mem.swap__anon_10898 | 126 | 1 | 0 | True |
 | 31 | f_800c94bc | array_list.Aligned(u256,null).ensureTotalCapacity | 107 | 9 | 0 | True |
 | 32 | f_80064a44 | main.updRlpBytes | 128 | 12 | 2 | True |
