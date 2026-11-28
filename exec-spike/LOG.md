@@ -1703,3 +1703,7 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   6.4 GiB; ≤ 99 GiB MemoryMax in total. Not finished (time): computeHash__anon_5051,
   transitionWithContext__anon_2321, sort.block.block__anon_11541. `Test/Census.lean`: `run`
   equals the census leaves on 25 exact cut points.
+- S29b (branch s29b): census leaves replace leaves_estimate in the forecast (p50 $22,908, 64.6G
+  tokens over 27,708 open leaves; per cut point p50 $22,166) and cost model; `census` metric group
+  (98.7% cut points finished, 2.74 leaves/cut, per-class leaves and residual classes, not finished
+  and why); map functions carry `census`. `make -C tools/zmap map test` 116 OK, `zmap check: pass`.

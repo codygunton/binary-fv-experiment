@@ -759,3 +759,39 @@ leaves per cut point 2.74, per class above; not finished: none for the runs, 3 f
 not finished with leaves done; no cut point added. Not done here: the forecast (S29's
 `metrics.py`/`costmodel.py`) still reads `leaves_estimate`; switching it to
 `census.json` leaves is a change in the tracking files.
+
+## S29b (census in the forecast)
+
+**Built.** `metrics.py`, `costmodel.py`, tests. The S18 census replaces `leaves_estimate`:
+
+- Forecast unit is the census leaf when `map/census.json` exists (else cut points, as in S29).
+  Sample rate per fully ledgered function = its ledger dollars (tokens) / its census leaves.
+  Open leaves: the census leaves of an unproved function; for a plan, the census leaves at its
+  open cut points; for a function the census did not run or finish, open cut points x census
+  leaves per cut point over finished target functions. The cut-point forecast stays beside it
+  under `forecast.per_cut`.
+- New `census` metric group: share of target cut points whose run finished, leaves per cut point
+  and diagnosed residual classes per cut point per structural class, functions not finished
+  (run or diagnosis) or skipped, with the reason.
+- Each map function carries `census` (finished, leaves, seconds, peak MiB, diagnosis finished,
+  leaves diagnosed, residual classes; or `skipped` blockers); `site.py` already passes it to the
+  viewer's index (the viewer does not draw a Census layer yet).
+- `COSTMODEL.md`: feature columns use `census_leaves` (summed per state, `not in census`
+  counted) in place of `leaves_estimate`.
+
+**Measured (exec-spike 9c872a15 + this branch).**
+
+| | p25 | p50 | p75 |
+|---|---:|---:|---:|
+| Forecast dollars, 27,708 open leaves (10,130 open cut points) | 16,630 | 22,908 | 46,065 |
+| Forecast tokens | 49.4 G | 64.6 G | 135.9 G |
+| Per cut point instead, dollars | 16,234 | 22,166 | 38,869 |
+
+Sample (7 functions, now including `mergeInPlace__anon_10916`) $/leaf: 0.42 to 2.62; the
+>3,000-instruction band (20,785 open leaves, pooled) $17,188 at p50. 125 open cut points lie
+outside the census (skipped functions). 78% of open leaves are in a class with no closed sample.
+Census: 98.7% of target cut points finished, 28,381 leaves, 2.74 per cut point; 18 functions
+skipped (forms), 3 diagnoses stopped on time. Leaves per cut point by size band: 2.38, 2.84,
+2.94, 2.72, so leaf and cut-point forecasts agree within 3% at p50.
+
+**Gate.** `make -C tools/zmap map test`: 116 tests OK; `zmap check: pass`. Ledger item 489.

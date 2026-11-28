@@ -340,17 +340,6 @@ def map_precision(m, target):
             'recursive_through_direct_calls_fns': [by_id[x]['name'] for x in surviving]}
 
 
-def census(package_dir):
-    p = os.path.join(package_dir, 'map', 'census.json')
-    if not os.path.exists(p):
-        return {'note': 'no data: census.json is written by S18'}
-    with open(p) as f:
-        c = json.load(f)
-    rows = c.get('functions', c) if isinstance(c, dict) else c
-    return {'functions': len(rows),
-            'finished': sum(1 for r in rows if r.get('finished'))}
-
-
 def fragility(m, package_dir):
     rows = []
     for f in m['functions']:
@@ -391,86 +380,224 @@ def fully_ledgered(m, led, excluded=()):
             and any(i.get('kind') == 'contract' for i in led.get(f['id'], ()))]
 
 
-def forecast(m, target, items, excluded=()):
-    """Open cut points x measured dollars and tokens per cut point (plan S10.4, S29).
+def forecast(m, target, items, excluded=(), census_by_id=None):
+    """Open work x measured dollars and tokens per unit of work (plan S10.4, S18, S29).
 
     Sample: the fully ledgered functions; each gives one rate, all its items' dollars (tokens)
-    over its cut points. Totals sum over size bands (a function is in exactly one) the band's
-    open cut points times the 25th/50th/75th percentile of the band's sample rates; a band
-    without a sample takes the pooled sample. A function's open cut points are all its cuts
-    when unproved, the cuts with an open item when it has a plan."""
+    over its units. Totals sum over size bands (a function is in exactly one) the band's open
+    units times the 25th/50th/75th percentile of the band's sample rates; a band without a
+    sample takes the pooled sample.
+
+    Two units. Cut points: a function's open cut points are all its cuts when unproved, the cuts
+    with an open item when it has a plan. Leaves (the S18 census, `census_by_id`: census.json
+    records by id): a function's open leaves are its census leaves, or for a plan those at its
+    open cut points; a function the census did not finish takes its open cut points times the
+    census leaves per cut point over finished target functions (`open_leaves_from_cuts`). The
+    headline (`totals_usd`, `totals_tokens`, `by_band`, `by_class`, each function's `forecast`)
+    is in leaves when there is a census, else in cut points; `per_cut` always has cut points."""
     led = ledger_by_fn(m, items)
-    sample = fully_ledgered(m, led, excluded)
     band = {f['id']: f['classes'][0] for f in m['functions']}
-    sampled_classes = {c for f in sample for c in f['classes']}
-
-    def rate(f, key):
-        return sum((i.get('cost') or {}).get(key) or 0 for i in led[f['id']]) / max(len(f['cuts']), 1)
-
-    def rates(fs):
-        return [rate(f, 'usd') for f in fs], [rate(f, 'totalTokens') for f in fs]
-
-    pooled = rates(sample)
-
-    def rates_for(fs):
-        return (rates(fs), True) if fs else (pooled, False)
+    tids = {f['id'] for f in target}
 
     def open_cuts(f):
         if f['state'] in PROVED or f['service']:
             return 0
         return f['open_cuts'] if f['vc_cuts'] else len(f['cuts'])
 
-    def q(vals, p):
-        return pct(vals, p) if vals else None
+    cuts_unit = {'name': 'cut', 'size': lambda f: len(f['cuts']), 'open': open_cuts}
+    units = {'cut': cuts_unit}
+    estimated = 0
+    if census_by_id:
+        fin = {k: r for k, r in census_by_id.items() if (r.get('run') or {}).get('finished')}
+        ft = [f for f in target if f['id'] in fin]
+        fc = sum(len(f['cuts']) for f in ft)
+        lpc = sum(fin[f['id']]['run']['leaves'] for f in ft) / fc if fc else 0
 
-    def row(label, oc, fs):
-        (usd, tok), has = rates_for(fs)
-        u = {p: q(usd, p) for p in PCTS}
-        t = {p: q(tok, p) for p in PCTS}
-        return ([label, oc, len(fs) if has else 'pooled']
-                + [_r(u[50], 2), None if t[50] is None else round(t[50])]
-                + [None if u[p] is None else round(oc * u[p]) for p in PCTS]
-                + [None if t[p] is None else round(oc * t[p]) for p in PCTS]), u, t
+        def leaves_of(f):
+            r = fin.get(f['id'])
+            return r['run']['leaves'] if r else None
 
-    tot_usd = {p: 0.0 for p in PCTS}
-    tot_tok = {p: 0.0 for p in PCTS}
-    by_band = []
-    band_rates = {}
-    for b in sorted({band[f['id']] for f in target}):
-        oc = sum(open_cuts(f) for f in target if band[f['id']] == b)
-        r, u, t = row(b, oc, [f for f in sample if band[f['id']] == b])
-        band_rates[b] = (u, t)
-        by_band.append(r)
-        for p in PCTS:
-            tot_usd[p] += oc * (u[p] or 0)
-            tot_tok[p] += oc * (t[p] or 0)
-    open_total = unsampled = 0
-    for f in target:
-        oc = open_cuts(f)
-        open_total += oc
-        if any(c not in sampled_classes for c in f['classes']):
-            unsampled += oc
-        u, t = band_rates[band[f['id']]]
-        f['forecast'] = (dict({f'p{p}': round(oc * u[p], 2) for p in PCTS},
-                              **{f'tokens_p{p}': round(oc * t[p]) for p in PCTS})
-                         if oc and u[50] is not None else None)
-    by_class = [row(c, sum(open_cuts(f) for f in target if c in f['classes']),
-                    [f for f in sample if c in f['classes']])[0] for c in CLASSES]
-    rate_rows = [[f['id'], f['name'], f['state'], len(f['cuts']), len(led[f['id']]),
-                  round(sum((i.get('cost') or {}).get('usd') or 0 for i in led[f['id']]), 2),
-                  _r(rate(f, 'usd'), 2), round(rate(f, 'totalTokens'))] for f in sample]
-    cols = ('open cut points', 'sample functions', '$/cut p50', 'tokens/cut p50',
-            '$ p25', '$ p50', '$ p75', 'tokens p25', 'tokens p50', 'tokens p75')
-    return {'sample_functions': [f['id'] for f in sample],
-            'excluded': sorted(excluded),
+        def open_leaves(f):
+            oc = open_cuts(f)
+            r = fin.get(f['id'])
+            if not oc or r is None:
+                return oc * lpc
+            if not f['vc_cuts']:
+                return r['run']['leaves']
+            per = {x[0]: x[1] for x in r['run'].get('per_cut') or ()}
+            pcs = [c['pc'] for c in f['vc_cuts'] if c.get('cut_lemma') == 'open'
+                   or any(lf.get('state') == 'open' for lf in c['leaves'])]
+            return sum(per[pc] if pc in per else lpc for pc in pcs)
+        estimated = sum(open_cuts(f) for f in target if open_cuts(f) and f['id'] not in fin)
+        units['leaf'] = {'name': 'leaf', 'size': leaves_of, 'open': open_leaves,
+                         'per_cut': lpc}
+
+    def project(unit):
+        sample = [f for f in fully_ledgered(m, led, excluded) if unit['size'](f)]
+        sampled_classes = {c for f in sample for c in f['classes']}
+
+        def rate(f, key):
+            return sum((i.get('cost') or {}).get(key) or 0 for i in led[f['id']]) / unit['size'](f)
+
+        def rates(fs):
+            return [rate(f, 'usd') for f in fs], [rate(f, 'totalTokens') for f in fs]
+        pooled = rates(sample)
+
+        def q(vals, p):
+            return pct(vals, p) if vals else None
+
+        def row(label, ou, fs):
+            (usd, tok), has = (rates(fs), True) if fs else (pooled, False)
+            u = {p: q(usd, p) for p in PCTS}
+            t = {p: q(tok, p) for p in PCTS}
+            return ([label, round(ou), len(fs) if has else 'pooled']
+                    + [_r(u[50], 3), None if t[50] is None else round(t[50])]
+                    + [None if u[p] is None else round(ou * u[p]) for p in PCTS]
+                    + [None if t[p] is None else round(ou * t[p]) for p in PCTS]), u, t
+
+        tot_usd = {p: 0.0 for p in PCTS}
+        tot_tok = {p: 0.0 for p in PCTS}
+        by_band, band_rates = [], {}
+        for b in sorted({band[f['id']] for f in target}):
+            ou = sum(unit['open'](f) for f in target if band[f['id']] == b)
+            r, u, t = row(b, ou, [f for f in sample if band[f['id']] == b])
+            band_rates[b] = (u, t)
+            by_band.append(r)
+            for p in PCTS:
+                tot_usd[p] += ou * (u[p] or 0)
+                tot_tok[p] += ou * (t[p] or 0)
+        open_total = unsampled = 0
+        per_fn = {}
+        for f in target:
+            ou = unit['open'](f)
+            open_total += ou
+            if any(c not in sampled_classes for c in f['classes']):
+                unsampled += ou
+            u, t = band_rates[band[f['id']]]
+            per_fn[f['id']] = (dict({f'p{p}': round(ou * u[p], 2) for p in PCTS},
+                                    **{f'tokens_p{p}': round(ou * t[p]) for p in PCTS})
+                               if ou and u[50] is not None else None)
+        by_class = [row(c, sum(unit['open'](f) for f in target if c in f['classes']),
+                        [f for f in sample if c in f['classes']])[0] for c in CLASSES]
+        n = unit['name']
+        ns = {'leaf': 'leaves', 'cut': 'cuts'}[n]
+        cols = (f'open {ns}', 'sample functions', f'$/{n} p50', f'tokens/{n} p50',
+                '$ p25', '$ p50', '$ p75', 'tokens p25', 'tokens p50', 'tokens p75')
+        rate_rows = [[f['id'], f['name'], f['state'], unit['size'](f), len(led[f['id']]),
+                      round(sum((i.get('cost') or {}).get('usd') or 0 for i in led[f['id']]), 2),
+                      _r(rate(f, 'usd'), 3), round(rate(f, 'totalTokens'))] for f in sample]
+        return per_fn, {
+            'unit': n, 'sample_functions': [f['id'] for f in sample],
             'totals_usd': {f'p{p}': round(tot_usd[p]) for p in PCTS},
             'totals_tokens': {f'p{p}': round(tot_tok[p]) for p in PCTS},
-            'open_cut_points': open_total,
+            f'open_{ns}': round(open_total),
             'unsampled_share': _r(unsampled / open_total) if open_total else None,
-            'sample': table(('fn', 'name', 'state', 'cut points', 'items', 'usd', 'usd/cut',
-                             'tokens/cut'), rate_rows),
+            'sample': table(('fn', 'name', 'state', ns, 'items', 'usd', f'usd/{n}',
+                             f'tokens/{n}'), rate_rows),
             'by_band': table(('size band',) + cols, by_band),
             'by_class': table(('class',) + cols, by_class)}
+
+    per_fn_cut, cut = project(cuts_unit)
+    if 'leaf' in units:
+        per_fn, out = project(units['leaf'])
+        out['open_cut_points'] = cut['open_cuts']
+        out['census_leaves_per_cut'] = _r(units['leaf']['per_cut'], 3)
+        out['open_leaves_from_cuts'] = estimated
+    else:
+        per_fn, out = per_fn_cut, dict(cut)
+        out['open_cut_points'] = cut['open_cuts']
+    for f in target:
+        f['forecast'] = per_fn[f['id']]
+    out['excluded'] = sorted(excluded)
+    out['per_cut'] = {k: cut[k] for k in ('totals_usd', 'totals_tokens', 'unsampled_share',
+                                          'sample_functions', 'by_band')}
+    return out
+
+
+# ---------------------------------------------------------------------------------- census
+
+def load_census(package_dir):
+    """`map/census.json` records by function id (S18), or None."""
+    c = _read_json(os.path.join(package_dir, 'map', 'census.json'))
+    if not isinstance(c, dict):
+        return None
+    return c
+
+
+def attach_census(m, c):
+    """Each map function the census ran gets `census`: run finished, leaves, seconds, peak MiB,
+    and the `leaf_diag` phase's finished flag, leaves diagnosed and residual class counts (the
+    viewer's Census layer)."""
+    by = {r['id']: r for r in (c or {}).get('functions', [])}
+    skipped = {s['id']: s for s in (c or {}).get('skipped', [])}
+    for f in m['functions']:
+        r = by.get(f['id'])
+        if r:
+            run, dg = r.get('run') or {}, r.get('diag') or {}
+            f['census'] = {'finished': bool(run.get('finished')), 'leaves': run.get('leaves'),
+                           'seconds': run.get('seconds'), 'peak_mib': run.get('peak_mib'),
+                           'killed': run.get('killed'),
+                           'diag_finished': dg.get('finished'),
+                           'diag_leaves': dg.get('leaves_done'), 'classes': dg.get('classes')}
+        elif f['id'] in skipped:
+            f['census'] = {'finished': False, 'skipped': skipped[f['id']].get('blockers')}
+        else:
+            f['census'] = None
+    return by
+
+
+def census(m, target, c):
+    """S18 measures over the target set: share of cut points where the run finished; leaves
+    (and diagnosed residual classes) per cut point per structural class; functions not finished
+    (run or diagnosis) and why, and functions the census skipped with their blockers."""
+    if not c:
+        return {'note': 'no data: census.json is written by S18'}
+    by = {r['id']: r for r in c.get('functions', [])}
+    skipped = {s['id']: s for s in c.get('skipped', [])}
+    cuts = sum(len(f['cuts']) for f in target)
+    fin = [f for f in target if (by.get(f['id'], {}).get('run') or {}).get('finished')]
+    fin_cuts = sum(len(f['cuts']) for f in fin)
+    leaves = sum(by[f['id']]['run']['leaves'] for f in fin)
+    res = sorted({k for r in by.values() for k in ((r.get('diag') or {}).get('classes') or {})})
+    rows = []
+    for cl in CLASSES:
+        fs = [f for f in fin if cl in f['classes']]
+        fc = sum(len(f['cuts']) for f in fs)
+        dg = [f for f in fs if (by[f['id']].get('diag') or {}).get('finished')]
+        dc = sum(len(f['cuts']) for f in dg)
+        rc = Counter()
+        for f in dg:
+            rc.update(by[f['id']]['diag'].get('classes') or {})
+        rows.append([cl, len(fs), fc, sum(by[f['id']]['run']['leaves'] for f in fs),
+                     _r(sum(by[f['id']]['run']['leaves'] for f in fs) / fc, 3) if fc else None]
+                    + [_r(rc[k] / dc, 3) if dc else None for k in res])
+    nf = []
+    for f in target:
+        r = by.get(f['id'])
+        if r is None:
+            why = ('skipped: ' + ', '.join(skipped[f['id']].get('blockers') or [])
+                   if f['id'] in skipped else 'not in census')
+            nf.append([f['id'], f['name'], len(f['cuts']), 'run', why])
+            continue
+        run, dg = r.get('run') or {}, r.get('diag') or {}
+        if not run.get('finished'):
+            nf.append([f['id'], f['name'], len(f['cuts']), 'run',
+                       f'{run.get("killed")}; last cut {run.get("last_cut")}, paths {run.get("paths")}'])
+        elif dg and not dg.get('finished'):
+            nf.append([f['id'], f['name'], len(f['cuts']), 'diag',
+                       f'{dg.get("killed")}; {dg.get("leaves_done")} of {dg.get("leaves_total")} leaves'])
+    rc_all = Counter()
+    for r in by.values():
+        rc_all.update((r.get('diag') or {}).get('classes') or {})
+    return {'target_functions': len(target), 'functions_run': sum(f['id'] in by for f in target),
+            'functions_finished': len(fin), 'functions_skipped': sum(f['id'] in skipped for f in target),
+            'cut_points': cuts, 'cut_points_finished': fin_cuts,
+            'cut_share_finished': _r(fin_cuts / cuts) if cuts else None,
+            'leaves': leaves, 'leaves_per_cut': _r(leaves / fin_cuts, 3) if fin_cuts else None,
+            'residual_classes': dict(rc_all.most_common()),
+            'by_class': table(('class', 'finished functions', 'cut points', 'leaves',
+                               'leaves/cut') + tuple(f'{k}/cut' for k in res), rows),
+            'not_finished': table(('fn', 'name', 'cut points', 'phase', 'why'), nf)}
 
 
 # ---------------------------------------------------------------------------------- S29 groups
@@ -668,12 +795,16 @@ def load_waivers(package_dir):
 
 
 def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=None,
-            history=None):
+            history=None, census_json=False):
+    """`census_json`: the census (`census.json` contents, or None for none); by default read from
+    `package_dir`. Sets each map function's `census` and `forecast`."""
     target = [f for f in m['functions'] if f['set'] == 'target']
     if history is None:
         history = read_history(os.path.join(package_dir, 'map', 'history.jsonl'))
     waivers = load_waivers(package_dir)
     pre = set(waivers.get('pre_revision', []))
+    cen = load_census(package_dir) if census_json is False else census_json
+    cen_by_id = attach_census(m, cen)
     if reviews_csr is None:
         rp = os.path.join(package_dir, 'map', 'reviews.json')
         reviews_csr = {}
@@ -690,9 +821,10 @@ def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=N
             'effort': effort(m, items, per_agent),
             'build': build(m, build_json),
             'map_precision': map_precision(m, target),
-            'census': census(package_dir),
+            'census': census(m, target, cen),
             'fragility': fragility(m, package_dir),
-            'forecast': forecast(m, target, items, set(waivers.get('not_fully_ledgered', {}))),
+            'forecast': forecast(m, target, items, set(waivers.get('not_fully_ledgered', {})),
+                                 cen_by_id),
             'tiers': tiers(m, items),
             'replay': replay(package_dir, items),
             'reuse': reuse(m, items),

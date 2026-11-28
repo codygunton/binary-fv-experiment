@@ -22,15 +22,18 @@ import statistics
 
 from .merge import CLASSES, PROVED
 
-FEATURES = ('cuts', 'loops', 'calls', 'joins', 'leaves_estimate', 'n_instr')
+FEATURES = ('cuts', 'loops', 'calls', 'joins', 'census_leaves', 'n_instr')
 SHARE_RE = re.compile(r'auto_share\s+(\S+)\s+(\d+)/(\d+)\s*->\s*(\d+)/(\d+)')
 
 
 def features(f):
-    """The static feature vector of a map function."""
+    """The feature vector of a map function: static counts and the S18 census leaf count (None
+    when the census did not finish the function or did not run it)."""
+    cen = f.get('census') or {}
     return {'cuts': len(f.get('cuts') or []), 'loops': len(f.get('loops') or []),
             'calls': len(f.get('calls') or []), 'joins': len(f.get('joins') or []),
-            'leaves_estimate': f.get('leaves_estimate') or 0, 'n_instr': f.get('n_instr') or 0}
+            'census_leaves': cen.get('leaves') if cen.get('finished') else None,
+            'n_instr': f.get('n_instr') or 0}
 
 
 def residual_class(residual):
@@ -158,7 +161,7 @@ def render(m, items, rows, met):
             continue
         fv = features(f)
         lines.append(f'| {f["id"]} {f.get("name", "")} | {f.get("state", "")} | '
-                     + ' | '.join(str(fv[k]) for k in FEATURES)
+                     + ' | '.join(_fmt(fv[k]) for k in FEATURES)
                      + f' | {lv.get("auto", "-")}/{lv.get("manual", "-")}/{lv.get("open", "-")}'
                      + f' | {c.get("items", 0)} | {_fmt(c.get("minutes", 0))} | '
                      + f'{_fmt(c.get("usd", 0))} |')
@@ -169,22 +172,20 @@ def render(m, items, rows, met):
         lines.append(f'| {ts} | {item} | {fn} | {a0}/{t0} ({_pct(a0, t0)}) | '
                      f'{a1}/{t1} ({_pct(a1, t1)}) |')
 
-    summed = [k for k in FEATURES if k != 'leaves_estimate']
     lines += ['', '## Target set: functions and features by state', '',
-              'Feature sums per state; `leaves_estimate` is the median (path counts grow '
-              'exponentially, so a sum says nothing).', '',
-              '| state | functions | ' + ' | '.join(summed) + ' | median leaves_estimate |',
-              '|---|---:|' + '---:|' * (len(summed) + 1)]
+              'Feature sums per state. `census_leaves` sums the S18 census leaves of the functions '
+              'it finished; `not in census` counts the others.', '',
+              '| state | functions | ' + ' | '.join(FEATURES) + ' | not in census |',
+              '|---|---:|' + '---:|' * (len(FEATURES) + 1)]
     by_state = {}
     for f in m.get('functions', []):
         if f.get('set') != 'target':
             continue
         by_state.setdefault(f.get('state', '?'), []).append(features(f))
     for st, fvs in sorted(by_state.items()):
-        sums = [sum(fv[k] for fv in fvs) for k in summed]
-        med = statistics.median(fv['leaves_estimate'] for fv in fvs)
+        sums = [sum(fv[k] or 0 for fv in fvs) for k in FEATURES]
         lines.append(f'| {st} | {len(fvs)} | ' + ' | '.join(str(x) for x in sums)
-                     + f' | {_fmt(med)} |')
+                     + f' | {sum(fv["census_leaves"] is None for fv in fvs)} |')
 
     lines += ['', '## Cost drivers', '',
               'Dollars per cut point in proved functions with the class, against proved functions '
@@ -210,19 +211,30 @@ def render(m, items, rows, met):
     fc = (met or {}).get('forecast') or {}
     tot = fc.get('totals_usd') or {}
     tok = fc.get('totals_tokens') or {}
+    unit = 'leaves' if fc.get('unit') == 'leaf' else 'cut points'
+    pc = fc.get('per_cut') or {}
+    pu, pt = pc.get('totals_usd') or {}, pc.get('totals_tokens') or {}
     lines += ['', '## Forecast', '',
-              'Open cut points x dollars and tokens per cut point, measured only on functions '
-              'whose whole proof is in the ledger (plan S29: proved or conditional, with a '
-              '`contract` item, not in `waivers.json` `not_fully_ledgered`; sample: '
-              f'{", ".join(fc.get("sample_functions") or []) or "none"}). Totals sum the size '
-              'bands; a band without a sample uses the pooled sample. Revision 2 lifts the '
-              '"no extrapolated total" rule.', '',
+              f'Open {unit} x dollars and tokens per {unit[:-1] if unit == "leaves" else "cut point"}'
+              ', measured only on functions whose whole proof is in the ledger (plan S29: proved '
+              'or conditional, with a `contract` item, not in `waivers.json` `not_fully_ledgered`; '
+              f'sample: {", ".join(fc.get("sample_functions") or []) or "none"}). Leaves are the '
+              'S18 census counts (open leaves of a plan: those at its open cut points; a function '
+              'the census did not finish: its open cut points x the census leaves per cut point, '
+              f'{_fmt(fc.get("census_leaves_per_cut"))}). Totals sum the size bands; a band without '
+              'a sample uses the pooled sample. Revision 2 lifts the "no extrapolated total" rule.',
+              '',
               f'Totals: p25 ${_fmt(tot.get("p25"))}, p50 ${_fmt(tot.get("p50"))}, '
               f'p75 ${_fmt(tot.get("p75"))}; tokens p25 {_fmt(tok.get("p25"))}, '
               f'p50 {_fmt(tok.get("p50"))}, p75 {_fmt(tok.get("p75"))}; '
-              f'for {fc.get("open_cut_points", "-")} open cut points; '
-              f'share of open cut points in a class with no closed sample: '
-              f'{"-" if fc.get("unsampled_share") is None else f"{100 * fc["unsampled_share"]:.0f}%"}.']
+              f'for {_fmt(fc.get("open_leaves"))} open leaves '
+              f'({_fmt(fc.get("open_leaves_from_cuts"))} open cut points outside the census) and '
+              f'{fc.get("open_cut_points", "-")} open cut points; '
+              f'share in a class with no closed sample: '
+              f'{"-" if fc.get("unsampled_share") is None else f"{100 * fc["unsampled_share"]:.0f}%"}.',
+              '',
+              f'Per cut point instead: p25 ${_fmt(pu.get("p25"))}, p50 ${_fmt(pu.get("p50"))}, '
+              f'p75 ${_fmt(pu.get("p75"))}; tokens p50 {_fmt(pt.get("p50"))}.']
     for key in ('sample', 'by_band', 'by_class'):
         t = fc.get(key) or {'columns': [], 'rows': []}
         if t['columns']:

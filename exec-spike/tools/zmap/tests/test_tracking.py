@@ -354,7 +354,7 @@ class Metrics(unittest.TestCase):
             items_for('F3', 1, 0.0, kind='contract') + items_for('F0', 1, 0.0, kind='run')
         self.m = merged(with_alloc_hyp(STATUS, 'f_800d677c'), self.items, reviews=alloc_assumed())
         self.met = metrics.compute(self.m, self.items, PER_AGENT, None, PACKAGE,
-                                   reviews_csr={}, history=[])
+                                   reviews_csr={}, history=[], census_json=None)
 
     def test_groups(self):
         self.assertEqual(set(metrics.GROUPS) <= set(self.met), True)
@@ -373,13 +373,14 @@ class Metrics(unittest.TestCase):
 
     def test_forecast(self):
         fc = self.met['forecast']
+        self.assertEqual(fc['unit'], 'cut')  # no census: cut points
         self.assertEqual(set(fc['sample_functions']), {'f_800d6960', 'f_800d6274'})
         by = {f['id']: f for f in self.m['functions']}
         # rate = all the function's dollars (tokens) over its cut points, whatever the item count
         rates = {r[0]: r for r in fc['sample']['rows']}
         for fid, usd, tok in (('f_800d6960', 4.0, 50), ('f_800d6274', 4.0, 30)):
             cuts = len(by[fid]['cuts'])
-            self.assertAlmostEqual(rates[fid][6], round(usd / cuts, 2))
+            self.assertAlmostEqual(rates[fid][6], round(usd / cuts, 3))
             self.assertEqual(rates[fid][7], round(tok / cuts))
         t = fc['totals_usd']
         self.assertTrue(0 < t['p25'] <= t['p50'] <= t['p75'])
@@ -403,9 +404,63 @@ class Metrics(unittest.TestCase):
         cuts = len(next(f for f in m['functions'] if f['id'] == 'f_800d6960')['cuts'])
         big = next(r for r in fc['by_band']['rows'] if r[0] == 'size:>3000')
         self.assertEqual(big[2], 'pooled')
-        self.assertEqual(big[3], round(100.0 / cuts, 2))
+        self.assertEqual(big[3], round(100.0 / cuts, 3))
         self.assertEqual(big[5], round(big[1] * 100.0 / cuts))
         self.assertEqual(metrics.forecast(m, [], items, excluded={'f_800d6960'})['sample_functions'], [])
+
+    def test_forecast_and_census_from_census(self):
+        target = [f for f in self.m['functions'] if f['set'] == 'target']
+        by = {f['id']: f for f in target}
+        # census: F2 (sample, 10 leaves), every other target function 3 leaves per cut point
+        # except TX (run not finished) and DTF-like plan handling via per_cut; skip memcpy
+        skip = 'f_800e06c0'
+        tx = 'f_80000000'
+
+        def rec(f, leaves, finished=True):
+            return {'id': f['id'], 'name': f['name'], 'entry': f['entry'], 'cuts': len(f['cuts']),
+                    'run': {'finished': finished, 'leaves': leaves, 'seconds': 1.0, 'peak_mib': 10,
+                            'killed': None if finished else 'memory', 'last_cut': 1, 'paths': 9,
+                            'per_cut': [[c, 3] for c in f['cuts']]},
+                    'diag': {'finished': True, 'leaves_done': leaves, 'leaves_total': leaves,
+                             'classes': {'cut': leaves - 1, 'oblig': 1}}}
+        recs = []
+        for f in target:
+            if f['id'] == skip:
+                continue
+            n = 10 if f['id'] == 'f_800d6960' else 3 * len(f['cuts'])
+            recs.append(rec(f, n, finished=f['id'] != tx))
+        c = {'functions': recs, 'skipped': [{'id': skip, 'name': 'memcpy', 'cuts': 1,
+                                             'blockers': ['unsupported-form']}]}
+        met = metrics.compute(self.m, self.items, PER_AGENT, None, PACKAGE, reviews_csr={},
+                              history=[], census_json=c)
+        fc = met['forecast']
+        self.assertEqual(fc['unit'], 'leaf')
+        rates = {r[0]: r for r in fc['sample']['rows']}
+        self.assertEqual(rates['f_800d6960'][3], 10)
+        self.assertAlmostEqual(rates['f_800d6960'][6], 0.4)  # $4 over 10 census leaves
+        # TX (run not finished) and memcpy (skipped): open cut points x census leaves per cut
+        self.assertEqual(fc['open_leaves_from_cuts'], sum(
+            len(by[x]['cuts']) for x in (tx, skip)
+            if by[x]['state'] not in merge.PROVED and not by[x]['service']))
+        self.assertGreater(fc['open_leaves_from_cuts'], 0)
+        self.assertIn('per_cut', fc)
+        self.assertTrue(0 < fc['totals_tokens']['p50'])
+        self.assertEqual(by['f_800d6960']['census']['leaves'], 10)
+        self.assertEqual(by[skip]['census'], {'finished': False, 'skipped': ['unsupported-form']})
+        cs = met['census']
+        self.assertEqual(cs['functions_skipped'], 1)
+        self.assertEqual(cs['functions_finished'], len(target) - 2)
+        self.assertEqual(cs['cut_points_finished'],
+                         sum(len(f['cuts']) for f in target if f['id'] not in (skip, tx)))
+        why = {r[0]: r[4] for r in cs['not_finished']['rows']}
+        self.assertEqual(why[skip], 'skipped: unsupported-form')
+        self.assertTrue(why[tx].startswith('memory'))
+        rows = {r[0]: r for r in cs['by_class']['rows']}
+        self.assertEqual(cs['by_class']['columns'][5:], ['cut/cut', 'oblig/cut'])
+        self.assertIsNotNone(rows['size:<=150'][4])
+        md = costmodel.render(self.m, self.items, [], met)
+        self.assertIn('census_leaves', md)
+        self.assertIn('Per cut point instead', md)
 
     def test_s29_groups(self):
         items = [dict(i, tier=t, id=k, backfill=False, ts=f'2026-01-0{k + 1}T00:00:00Z',

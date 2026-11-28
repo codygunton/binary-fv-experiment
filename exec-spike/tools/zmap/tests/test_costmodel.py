@@ -14,13 +14,15 @@ def leaf(state, residual=''):
 
 MAP = {'functions': [
     {'id': 'f_1', 'name': 'one', 'set': 'target', 'state': 'closed', 'registered': True,
-     'cuts': [{}, {}], 'loops': [{}], 'calls': [{}], 'joins': [], 'leaves_estimate': 4,
+     'cuts': [{}, {}], 'loops': [{}], 'calls': [{}], 'joins': [], 'leaves_estimate': 99,
+     'census': {'finished': True, 'leaves': 4},
      'n_instr': 40, 'leaves': {'auto': 1, 'manual': 2, 'open': 0}, 'classes': ['size:<=150'],
      'cost': {'all': {'items': 2, 'minutes': 30.0, 'usd': 1.5}},
      'vc_cuts': [{'leaves': [leaf('auto'), leaf('manual', '2 goals; head Reaches'),
                              leaf('manual', '1 goal; head ExitGoal; x')]}]},
     {'id': 'f_2', 'name': 'two', 'set': 'target', 'state': 'ready', 'cuts': [{}], 'loops': [],
-     'calls': [], 'joins': [{}], 'leaves_estimate': 2, 'n_instr': 10, 'classes': ['size:<=150']},
+     'calls': [], 'joins': [{}], 'leaves_estimate': 2, 'n_instr': 10, 'classes': ['size:<=150'],
+     'census': {'finished': False, 'skipped': ['compressed']}},
     {'id': 'f_3', 'name': 'three', 'set': 'out', 'state': 'out', 'n_instr': 99},
 ]}
 
@@ -55,8 +57,8 @@ class CostModel(unittest.TestCase):
         self.assertIn('| leaf | 2 | 15 | 30 | 0.75 | 1.50 | 400 | 6 | 1 |', md)
         self.assertIn('| f_1 one | closed | 2 | 1 | 1 | 0 | 4 | 40 | 1/2/0 | 2 | 30 | 1.50 |', md)
         self.assertIn('| 2026-01-01T00:02:00Z | joins | F1 | 2/21 (10%) | 5/21 (24%) |', md)
-        self.assertIn('| closed | 1 | 2 | 1 | 1 | 0 | 40 | 4 |', md)
-        self.assertIn('| ready | 1 | 1 | 0 | 0 | 1 | 10 | 2 |', md)
+        self.assertIn('| closed | 1 | 2 | 1 | 1 | 0 | 4 | 40 | 0 |', md)
+        self.assertIn('| ready | 1 | 1 | 0 | 0 | 1 | 0 | 10 | 1 |', md)
         self.assertNotIn('| out |', md)
         self.assertNotIn('f_2 two', md.split('## Auto-closed')[0])
         self.assertIn('| size:<=150 | 1 | 0.75 | - | - |', md)

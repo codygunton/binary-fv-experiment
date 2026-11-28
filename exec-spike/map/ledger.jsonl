@@ -2745,3 +2745,5 @@
 {"schema": 2, "rec": "start", "id": 45, "ts": "2026-11-28T20:59:36Z", "fn": null, "item": "S25: leaf_check on free (32) and rotate 8330 (20) leaves", "kind": "form", "agent": "S25LeafCheck", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 45, "agent": "S25LeafCheck", "ts": "2026-11-28T22:29:09Z", "outcome": "closed", "note": "S25: leaf_check closes 36 of 52 (free 29/32, rotate 7/20); 3.6 s/leaf; hand lines deleted free 406, rotate 116"}
 {"schema": 2, "rec": "stop", "id": 42, "agent": "S18Census", "ts": "2026-11-28T23:23:55Z", "outcome": "closed", "note": null}
+{"schema": 2, "rec": "start", "id": 489, "ts": "2026-11-28T23:36:36Z", "fn": null, "item": "S29b census replaces leaves_estimate in forecast and cost model; census metric group; map census field", "kind": "infra", "agent": "S29Tracking", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 489, "agent": "S29Tracking", "ts": "2026-11-28T23:41:58Z", "outcome": "closed", "note": "S29b: census leaves in forecast and cost model, census group, map census field; 116 tests OK; check pass"}
