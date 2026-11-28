@@ -1707,3 +1707,10 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   tokens over 27,708 open leaves; per cut point p50 $22,166) and cost model; `census` metric group
   (98.7% cut points finished, 2.74 leaves/cut, per-class leaves and residual classes, not finished
   and why); map functions carry `census`. `make -C tools/zmap map test` 116 OK, `zmap check: pass`.
+- S28 (S28SortBlock, tier 2, branch s28): zesu-status name table now lists the mergeInPlace
+  copies (f_8008a26c, f_80098ddc, f_8004f388 → closed+sail); image extended with both block copies
+  and their callees (functions > 1,024 words as split segments); comparator `computeHash…lessThan`
+  (f_8007cdbc) closed: `Fn/BaLessThan`, plan L5392 20 cuts / 81 leaves, `l5392_spec`/`_sail`,
+  `pre_nonvacuous`; `Fn/SortBlock` Model (SortedPerm, 2- and 3-element arms), Spec (Cfg), C10553
+  runs (465 cut pcs; entry run 4 leaves). 0 of 465 block cut points closed; checkpoint not
+  reached. `__anon_9057` element size 24 B. Hand-off in GO.md `## S28`.

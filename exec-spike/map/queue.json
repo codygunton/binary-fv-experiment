@@ -337,14 +337,14 @@
  },
  {
   "type": "function",
-  "fn": "f_8007cdbc",
-  "name": "transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan",
-  "n_instr": 247,
-  "order": 110,
-  "cuts_needing_assertions": 21,
-  "loops_needing_measure": 0,
+  "fn": "f_80076ed0",
+  "name": "sort.block.block__anon_10553",
+  "n_instr": 5990,
+  "order": 111,
+  "cuts_needing_assertions": 465,
+  "loops_needing_measure": 192,
   "contract_missing": true,
-  "leaves_estimate": 86,
+  "leaves_estimate": 987,
   "rank": 29
  },
  {

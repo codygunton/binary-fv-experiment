@@ -86,6 +86,20 @@
       "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
       "source": "S16 sort.block.mergeInPlace__anon_11564: the shared merge contract (ZesuExec/Fn/MergeInPlace/Spec.lean), key = the byte slice an element points to; STATEMENTS.md S16 merge"
     },
+    "f_8008a26c": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
+      "source": "S27 sort.block.mergeInPlace__anon_10916: the shared merge contract (ZesuExec/Fn/MergeInPlace/Spec.lean), key = the u256 value of an element (ltBy_u256), configuration generated from map/varloc by tools/zmap/famconf.py; STATEMENTS.md S16 merge"
+    },
+    "f_8007cdbc": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.lexLt",
+      "source": "S28 step 1 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan: no zesislar contract; drafted from transition.zig computeHash (std.mem.lessThan(u8, &x.address, &y.address), address at offset 80 of bal.EncodeEntry, 104 B) and the binary; ZesuExec/Fn/BaLessThan/Spec.lean; Pre needs the two address fields disjoint; STATEMENTS.md S28"
+    },
     "f_800e06d0": {
       "contract": "draft",
       "review": "unreviewed",

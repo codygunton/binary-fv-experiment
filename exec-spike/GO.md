@@ -795,3 +795,69 @@ skipped (forms), 3 diagnoses stopped on time. Leaves per cut point by size band:
 2.94, 2.72, so leaf and cut-point forecasts agree within 4% at p50 ($22,908 against $22,166).
 
 **Gate.** `make -C tools/zmap map test`: 116 tests OK; `zmap check: pass`. Ledger item 489.
+
+## S28
+
+Branch `s28` (agent S28SortBlock, tier 2). **State at hand-off: step 1 done; step 2 started
+(library skeleton, 0 of 465 cut points of `__anon_10553` closed); checkpoint (100 cut points)
+not reached; steps 3–5 not started.** No $6/cut-point stop condition was triggered, because no
+`__anon_10553` cut point has been closed yet.
+
+**Small fix (before S28).** `zmap show f_8008a26c` showed spec=no/sail=no because the
+`mergeInPlace` plans `R<n>` prove `m<n>_spec`/`m<n>_sail` and zesu-status looked for
+`r<n>_spec`. The three copies (7964, 10916, 11564) are now in the name table of
+`ZesuExec/Vc/Legacy.lean`, which `planSpec` already reads for plans. `reviews.json` has an entry
+for `f_8008a26c`. After the fix, `zmap show` reports `closed+sail` for f_8008a26c, f_80098ddc and
+f_8004f388.
+
+**Image.** `tools/gen_image.sh` adds `sort.block.block__anon_10553`, the comparator,
+`sort.block.block__anon_9057`, `main.buildAccessedEntries__struct_5732.lt`,
+`mem.swap__anon_9080` and `sort.block.mergeInPlace__anon_9098`, plus the two 5-entry jump tables
+(`0x80110418` for 10553, `0x801103f0` for 9057). A single 5,990-word list literal exceeds the
+elaborator's recursion depth, so `tools/gen_image.py` now writes any function above 1,024 words
+as consecutive segments `<ident>_p<k>`. `Test/Decode.lean` covers the 23,706-entry table.
+
+**Step 1: comparator closed** (`f_8007cdbc`, `ZesuExec/Fn/BaLessThan/`). The contract reads
+`a0 = 1 ⇔ lexLt` of the 20-byte `address` fields (offset 80 of `bal.EncodeEntry`). `Pre`
+requires the two fields to be disjoint: executor regions must be disjoint, so every caller must
+show its two arguments are different elements. Plan `L5392`: 20 cuts and 81 leaves, of which 23
+are infeasible. A run from the entry alone does not terminate: the executor does not know
+`sltu ∈ {0,1}`, so the paths double at each byte. The fix is a cut at each byte comparison.
+Built: `l5392_spec`, `l5392_sail`, `pre_nonvacuous`, `post_snapshot` (sitting 2), and
+`Axioms.lean` entries. The assertions are Prop, not Form: there is one generic lemma per leaf kind
+(`B_next`, `B_epi`, `E_*`, `E_post`), and every byte leaf is one tactic line (`bleaf`). Cost:
+the S28SortBlock session was $14.44 when the comparator closed (from `zmap cost agents`; it also
+includes the small fix and the image work). Only $3.74 is attributed to items, because the
+ledger item opened late. That is about $0.6 per cut point, or $0.15 per leaf.
+
+**Step 2 so far** (`ZesuExec/Fn/SortBlock/`):
+- `Model.lean`: the model `SortedPerm`; `sortedPerm_two` and `sortedPerm_three` (the
+  `items.len < 4` arms, `ins3` = the code's hard-coded insertion sort).
+- `Spec.lean`: the contract parameterised over the copy (`Cfg`: E, fs, stack, saved, key).
+  Stability is left out (see `STATEMENTS.md` S28; the caller sorts distinct addresses).
+- `C10553/Runs.lean`: `cfg` (E=104, fs=54800, stack=55008, saved slots `0xd608…0xd5a8`,
+  key `BaLessThan.key`), all 465 map cut points as `cutPcs`, and the entry state. `runE` gives 4
+  leaves: to the loop at `0x80077198` (len ≥ 4), two comparator calls, and to the epilogue.
+
+**Element size of `__anon_9057`** (STRATEGY §1 "32 B?"): **24 bytes**. The jump-table arm
+computes `items + s2·32 − s2·8`. Its callees `mergeInPlace__anon_9098`, `mem.swap__anon_9080`
+and `buildAccessedEntries.lt` are not closed, so the second copy cannot close until they are.
+
+**Hand-off: next steps.**
+1. In `C10553`, add `Vc.lean` with Form assertions for the short-input cuts: `0x80076f50/88/c0`
+   are call returns that carry the comparator result; `0x80076f5c/98/cc` are byte-swap loops with
+   a byte index (as in `Rotate.InnerA`); `0x8007cc00/08` are the two-element arm; `0x8007cc20` is
+   the epilogue (`SE`-like, saved slots known). Callee: `BaLessThan.l5392_spec`, consumed as
+   `Callee` (`X` = Unit). Append new cuts at the end of `cuts` so leaf indices stay stable.
+2. Then the network loop `0x80077198` (445 blocks). Its invariant is "ranges before `decimal`
+   sorted, items a permutation of the entry's". The comparator-call cuts dominate (211 calls).
+3. Open a ledger item at the start of each sitting; after 100 cut points, take $ and tokens per
+   cut point from `zmap cost agents` and record the checkpoint here.
+
+**Snapshot check (sitting 2, S28SortBlockB): closed.** `tools/snap.py --fn L5392`
+(`lessthan_profile`, 22 inputs `tools/snap_inputs/lessthan.json`: all bytes equal, the first
+difference at bytes 0–19 both ways, unsigned bytes, `b` before `a`) writes
+`test/snapshots/L5392`; `tools/snap_post.py --kind lessthan` renders
+`Fn/BaLessThan/Snaps.lean`; `BaLessThan.SnapOk` (`Snap.lean`) is `Post` on the snapshot values
+and `post_snapshot` (`decide +kernel`, axioms `[propext]`) is in `Proof.lean`. `tools/verify.sh`:
+every check passes, `zmap check: pass`.

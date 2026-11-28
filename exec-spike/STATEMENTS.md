@@ -834,3 +834,26 @@ entry machine; `pre`: those strings present, readable, disjoint from the items a
   `sparseRoot`, after the self-call, after `zkvm_sha256`), 6 leaves; `sparseRoot` a `CalleeD`;
   `Prog.progressiveRootAt_spec : ProgSpec` (budget `progCost n d`), `progressiveRootAt_sail`,
   `pre_nonvacuous`.
+
+## S28: `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan` (`0x8007cdbc`) — draft, unreviewed
+
+New contract, no zesislar counterpart, level `model`. Drafted from `transition.zig`
+(`BaTracker.computeHash`: `std.mem.sort(bal.EncodeEntry, …, lessThan)` with
+`lessThan(_, x, y) = std.mem.lessThan(u8, &x.address, &y.address)`) and the binary: the two
+104-byte `bal.EncodeEntry` values are passed by reference (`a0`, `a1`); `address` is the 20 bytes
+at offset 80. The comparator of `sort.block.block__anon_10553` (plan S28 step 1).
+
+- `Pre m` (`ZesuExec/Fn/BaLessThan/Spec.lean`): rodata loaded; `StackOk m 208`; `RetAligned`;
+  the 20 bytes at `a0 + 80` and at `a1 + 80` present and readable; those two fields disjoint
+  from each other and from the 208-byte frame below `sp`. The disjointness of the two fields is
+  a restriction: the executor's regions must be disjoint, so a call `lessThan(e, e)` with the same
+  element is outside the contract; every caller must show its two arguments are different
+  elements (elements are 104 bytes apart) or a frame copy and an element.
+- `Post m m'`: `Returns`; memory changed only in the frame; `a0 = 1` if `lexLt` (the model of
+  `Fn/MergeInPlace/Model.lean`) holds of the two address fields of the entry machine, else `0`.
+  `map/reviews.json` names `ZesuExec.Fn.MergeInPlace.lexLt` as the model.
+- **State:** proved. Plan `L5392` (20 cuts: the entry, the start of each byte comparison
+  `k = 2 … 19`, the epilogue join `0x8007d15c`; a run from the entry alone does not end, since
+  the executor does not know `sltu ∈ {0, 1}` and the paths double per byte), 81 leaves;
+  `l5392_spec`, `l5392_sail`, `pre_nonvacuous`. No snapshot test (`post_snapshot`) yet.
+
