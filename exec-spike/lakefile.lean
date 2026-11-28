@@ -15,3 +15,4 @@ lean_exe «zesu-difftest» where root := `ZesuExec.Test.Difftest
 lean_exe «zesu-status» where
   root := `ZesuExec.Vc.Status
   supportInterpreter := true
+lean_exe «zesu-assert-test» where root := `ZesuExec.Vc.AssertTest; supportInterpreter := true

@@ -5,6 +5,7 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
                  |M7964|M11564|M10916 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
+            [--cuts [--map MAP] [--max-visits 50]]
 
 Imports zesislar's Unicorn runner `run.py` as a module and runs its profile (`keysEnsureCapacity`
 for F1, `decodeItem` for F2, `txAccessList` for TX; DTF uses `dtf_profile` below, the runner has
@@ -33,10 +34,19 @@ Writes `DIR/<Fn>/<input id>.json`, schema `zesu-snap/1`:
 run reads or writes (including `memcpy` source, destination and the ZisK scratch word) or that holds
 an argument range or initialised ELF data. The machine's memory is partial, so this lists every
 byte the run needs present. `exit.changed`: the bytes of those pages that differ at the return.
+
+`--cuts` (programme plan S24 step 4, for `zesu-assert-test`): also records every visit of every
+cut point of the function (`vc_cuts` of its `map.json` record, else its `cuts`), at most
+`--max-visits` per cut point and input: the registers before the cut's instruction runs and the
+bytes written so far that differ from the entry. Writes `DIR/<symbol>/<input id>.json.gz`, schema
+`zesu-cutsnap/1`: the fields above plus `"cuts": [pc …]` and
+`"visits": [{"pc", "k", "regs": [x1..x31], "changed": [{"base", "hex"}]}]` (`k`: the visit's
+number at its cut point).
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import importlib.util
 import json
 import sys
@@ -400,7 +410,16 @@ def regs(r, m) -> list[int]:
     return [m.reg(r.XREG[i]) for i in range(1, 32)]
 
 
-def snapshot(r, elf, fn: str, row: dict, max_insns: int) -> dict:
+def cut_pcs(map_path: Path, symbol: str) -> list[int]:
+    """The cut points of `symbol` in `map.json`: its plan's (`vc_cuts`), else the static map's."""
+    for f in json.loads(map_path.read_text())['functions']:
+        if f['name'] == symbol:
+            return sorted({c['pc'] for c in (f.get('vc_cuts') or f['cuts'])})
+    raise SystemExit(f'{map_path}: no function {symbol!r}')
+
+
+def snapshot(r, elf, fn: str, row: dict, max_insns: int, cuts: list[int] | None = None,
+             max_visits: int = 50) -> dict:
     profile = profile_for(r, fn)
 
     def machine():
@@ -416,6 +435,39 @@ def snapshot(r, elf, fn: str, row: dict, max_insns: int) -> dict:
 
     m.uc.hook_add(r.UC_HOOK_MEM_READ | r.UC_HOOK_MEM_WRITE, on_access)
     entry = {'pc': m.reg(r.R.UC_RISCV_REG_PC), 'regs': regs(r, m)}
+    visits: list[dict] = []
+    if cuts:
+        written: set[int] = set()
+        seen = {pc: 0 for pc in cuts}
+
+        def on_write(uc, access, addr, size, value, _):
+            written.update(range(addr, addr + size))
+
+        def on_cut(uc, addr, size, _):
+            k = seen[addr]
+            seen[addr] += 1
+            # the first half of the budget, then every 23rd visit (spread over later loop rounds)
+            half = max_visits // 2
+            if k >= half and ((k - half) % 23 or k >= half + 23 * (max_visits - half)):
+                return
+            changed, run_base, run = [], None, bytearray()
+            for a in sorted(written):
+                b = m.read(a, 1)
+                if b == m0.read(a, 1):
+                    continue
+                if run_base is not None and a == run_base + len(run):
+                    run += b
+                else:
+                    if run_base is not None:
+                        changed.append({'base': run_base, 'hex': run.hex()})
+                    run_base, run = a, bytearray(b)
+            if run_base is not None:
+                changed.append({'base': run_base, 'hex': run.hex()})
+            visits.append({'pc': addr, 'k': k, 'regs': regs(r, m), 'changed': changed})
+
+        m.uc.hook_add(r.UC_HOOK_MEM_WRITE, on_write)
+        for pc in cuts:
+            m.uc.hook_add(r.UC_HOOK_CODE, on_cut, None, pc, pc)
     m.run()
     for c in m.memcpy:
         add_range(pages, c['src'], c['len'])
@@ -429,11 +481,14 @@ def snapshot(r, elf, fn: str, row: dict, max_insns: int) -> dict:
     spans = page_spans(pages)
     entry['mem'] = [row_ for lo, hi in spans for row_ in runs(lo, m0.read(lo, hi - lo))]
     changed = [c for lo, hi in spans for c in changed_runs(lo, m0.read(lo, hi - lo), m.read(lo, hi - lo))]
-    return {'schema': 'zesu-snap/1', 'fn': fn, 'symbol': profile.symbol, 'elf_sha256': elf.sha256,
-            'input': row['id'], 'stop': m.stop, 'unicorn_insns': m.insns,
-            'outcome': profile.outcome(m, row), 'unmapped': len(m.unmapped),
-            'entry': entry,
-            'exit': {'pc': m.reg(r.R.UC_RISCV_REG_PC), 'regs': regs(r, m), 'changed': changed}}
+    s = {'schema': 'zesu-snap/1', 'fn': fn, 'symbol': profile.symbol, 'elf_sha256': elf.sha256,
+         'input': row['id'], 'stop': m.stop, 'unicorn_insns': m.insns,
+         'outcome': profile.outcome(m, row), 'unmapped': len(m.unmapped),
+         'entry': entry,
+         'exit': {'pc': m.reg(r.R.UC_RISCV_REG_PC), 'regs': regs(r, m), 'changed': changed}}
+    if cuts:
+        s.update(schema='zesu-cutsnap/1', cuts=cuts, visits=visits)
+    return s
 
 
 def main(argv=None) -> int:
@@ -446,6 +501,11 @@ def main(argv=None) -> int:
     ap.add_argument('--input', action='append', help='only these input ids')
     ap.add_argument('--max-insns', type=int, default=1_000_000)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--cuts', action='store_true',
+                    help='record every cut point visit (DIR/<symbol>/<input>.json.gz)')
+    ap.add_argument('--map', type=Path, default=Path(__file__).parent.parent / 'map' / 'map.json',
+                    help='map.json with the cut points (default: map/map.json)')
+    ap.add_argument('--max-visits', type=int, default=50, help='visits kept per cut point and input')
     args = ap.parse_args(argv)
     r = load_runner(args.runner.resolve())
     elf = r.Elf(args.elf or r.DEFAULT_ELF)
@@ -457,16 +517,23 @@ def main(argv=None) -> int:
         if spec.get('function') != FNS[args.fn]:
             raise SystemExit(f'{f}: inputs are for {spec.get("function")!r}, not {FNS[args.fn]!r}')
         rows += [row for row in spec['inputs'] if not args.input or row['id'] in args.input]
-    out = args.out / args.fn
+    symbol = profile_for(r, args.fn).symbol
+    cuts = cut_pcs(args.map, symbol) if args.cuts else None
+    out = args.out / (symbol if args.cuts else args.fn)
     out.mkdir(parents=True, exist_ok=True)
     bad = 0
     for row in rows:
-        s = snapshot(r, elf, args.fn, row, args.max_insns)
-        (out / f"{row['id']}.json").write_text(json.dumps(s) + '\n')
+        s = snapshot(r, elf, args.fn, row, args.max_insns, cuts, args.max_visits)
+        if args.cuts:
+            with gzip.open(out / f"{row['id']}.json.gz", 'wt') as fh:
+                fh.write(json.dumps(s) + '\n')
+        else:
+            (out / f"{row['id']}.json").write_text(json.dumps(s) + '\n')
         nbytes = sum(len(x['hex']) // 2 for x in s['entry']['mem'])
         nchg = sum(len(x['hex']) // 2 for x in s['exit']['changed'])
         print(f"{args.fn}\t{row['id']}\t{s['stop']}\t{s['outcome'].get('kind')}\tinsns={s['unicorn_insns']}\t"
-              f"entry_bytes={nbytes}\tchanged={nchg}\tunmapped={s['unmapped']}")
+              f"entry_bytes={nbytes}\tchanged={nchg}\tunmapped={s['unmapped']}"
+              + (f"\tvisits={len(s['visits'])}" if args.cuts else ''))
         bad += s['stop'] != 'returned'
     return 1 if bad else 0
 

@@ -13,6 +13,8 @@ The leaf count is over the 245 leaves of the plan text: the map leaves of the fu
 
 Thresholds: at least 60% of the assertions and at least 40% of the leaves. Assertions 98.1% pass; leaves 37.6% (92/245; 36.8% over all 258) fail. **Decision: stop S24 and S25** (contingency "S24, S25": cheaper models are used for proofs only); continue with S26 to S28 using Prop assertions. S26 step 4 (assertion replay) is skipped.
 
+**Superseded by the ruling of 2026-11-28 (plan S24 step 2): continue**, S25 with the `if`-splitting amendment. The strict count above stays the recorded fit figure. **S25 measured** (`GO.md` `## S25`): `leaf_check` closes 36 of the 52 leaves of `free` and `mem.rotate__anon_8330` (free 29 of 32, rotate 7 of 20; predicted 36: free 2 + 26, rotate 8). Free: 26 entry leaves, the J1 leaf and the two J2 leaves to the push; misses the two oversized-block returns and the push (obligations). Rotate: the three outer-to-inner and three back-edge leaves and the epilogue; misses the 13 leaves needing a slice lemma after the step lemma.
+
 Sensitivity (leaves over 245; each line adds to the one above):
 
 | Reading | Fit | Share |

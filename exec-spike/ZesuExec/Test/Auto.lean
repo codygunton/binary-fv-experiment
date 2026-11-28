@@ -1,4 +1,5 @@
 import ZesuExec.Vc.Tactics
+import ZesuExec.Vc.LeafCheck
 import ZesuExec.Test.Vc
 
 /-!
@@ -15,6 +16,10 @@ import ZesuExec.Test.Vc
 5. `budget_auto` (a budget behind a definition and a table read at a literal address) and
    `oblig_auto` (an index bound and a masked return alignment over `rEnv`) close their goals
    and fail on false ones (`fail_if_success`) (programme plan S11, Verification item 3).
+6. `leaf_check` (programme plan S25 step 3): the toy with its assertions written as `Vc.Form`s
+   (`ToyF`): `zesu_auto` closes its three leaves by `leaf_check` (the loop counter a variable
+   read off `a0`); with the loop invariant `n ≤ 2` (false at the entry leaf, where `a0 = 3`)
+   `leaf_check` fails (`fail_if_success`).
 -/
 
 namespace ZesuExec.Test.AutoTest
@@ -219,6 +224,49 @@ example : True := by
           o.holds (rEnv m) := by
       intro m hra hal
       oblig_auto
+  trivial
+
+/-! ## `leaf_check` on forms (programme plan S25) -/
+
+/-- The toy's entry: `ra` is the return address. -/
+def fT0 : Form Unit where
+  pc := 0x80000000
+  regs := fun _ _ => [(1, retAddr)]
+
+/-- The loop head with `a0 = n`, `1 ≤ n ≤ hi`. -/
+def fT1 (hi : Nat) : Form Unit where
+  pc := 0x80000004
+  nv := 1
+  regs := fun _ x => [(1, retAddr), (10, BitVec.ofNat 64 (x 0))]
+  facts := [Fact.dec .lin "1 ≤ n" fun _ x _ => 1 ≤ x 0, Fact.dec .lin "n ≤ hi" fun _ x _ => x 0 ≤ hi]
+
+def formPlan (hi : Nat) : Plan Unit toyImage :=
+  { toyPlan with
+    cuts := [{ c0 with A := (fT0).A }, { c1 with A := (fT1 hi).A }] }
+
+zesu_plan ToyF := formPlan 3
+
+theorem ToyF.cut_80000000 : CutOK ToyF.plan ToyF.plan.cuts[0]! := by
+  cut_intro; intro _ m hA; exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
+
+theorem ToyF.cut_80000004 : CutOK ToyF.plan ToyF.plan.cuts[1]! := by
+  cut_intro; intro _ m hA; exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
+
+/-- info: ZesuExec.Test.AutoTest.ToyF: zesu_auto closed 3 of 3 items -/
+#guard_msgs in
+zesu_auto ToyF
+
+/-- info: ZesuExec.Test.AutoTest.ToyF: 5 items, 3 auto, 2 manual, 0 open -/
+#guard_msgs in
+zesu_assemble ToyF
+
+zesu_plan ToyFBad := formPlan 2
+
+/-- The entry leaf sets `a0 = 3`: not `n ≤ 2`. -/
+example : True := by
+  fail_if_success
+    have : LeafGoal ToyFBad.plan ToyFBad.plan.cuts[0]! ((ToyFBad.plan.leaves 0x80000000)[0]!) := by
+      leaf_check
   trivial
 
 end ZesuExec.Test.AutoTest

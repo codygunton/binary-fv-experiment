@@ -13,7 +13,8 @@ namespace ZesuExec.Fn.Rotate.C8330
 open ZesuExec ZesuExec.Vc ZesuExec.SailLink ZesuExec.Fn.Rotate
 
 theorem r8330_spec : Spec zesuImage entry bound (Pre cfg) (Post cfg) :=
-  fun m hpc hpre => R8330.reach cE (by simp [R8330.plan, vcPlan]) m m ⟨rfl, hpc, hpre⟩
+  fun m hpc hpre =>
+    R8330.reach cE (by simp [R8330.plan, vcPlan]) m m (fE_iff.mpr ⟨rfl, hpc, hpre⟩)
 
 theorem r8330_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage m s)
     (hpc : m.pc.toNat = entry) (hpre : Pre cfg m) :

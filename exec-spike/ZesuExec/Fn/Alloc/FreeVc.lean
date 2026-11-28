@@ -1,5 +1,7 @@
 import ZesuExec.Fn.Alloc.FreeRuns
 import ZesuExec.Fn.Alloc.AllocCuts
+import ZesuExec.Vc.Form
+import ZesuExec.Vc.Facts
 
 /-!
 # `alt_fl_alloc.free` in the obligation framework
@@ -10,15 +12,21 @@ two joins of the size-class search with `a2 = sizeClassOfBytes len`; the push cu
 (`0x80042170`) has `a0 = free_lists + 8 * class - 8` with the class exactly `sizeClassOfBytes len`
 (`FreePre` rules out a block of at most 8 bytes freed at alignment 16).
 
+The cut assertions are `Vc.Form`s (programme plan S25): `fFE`, `fJ1F`, `fJ2F`, `fFF` with the
+kept registers and the join's registers (a), `Saved` (b), the class facts (c) and `FreePre`
+(d); `fFE_iff` … `fFF_iff` give the propositions `AFE` … `AFF` they mean, which the hand-written
+leaves use. At the second join the conditional `alg = 4 → a3 = max class 1` is a variable
+`x 0` in `a3` with the linear fact `alg = 4 → x 0 = max class 1`.
+
 Budgets: entry (25) → `0x80042130` (1) → `0x80042134` (9) → `0x80042170` (7) = 42.
 -/
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
-def flen (g : Sig) : Nat := (g.m.reg 12).toNat
-def falg (g : Sig) : Nat := (g.m.reg 13).toNat
-def fsc (g : Sig) : Nat := sizeClassOfBytes (flen g)
+@[zesu_simp] def flen (g : Sig) : Nat := (g.m.reg 12).toNat
+@[zesu_simp] def falg (g : Sig) : Nat := (g.m.reg 13).toNat
+@[zesu_simp] def fsc (g : Sig) : Nat := sizeClassOfBytes (flen g)
 
 /-- `ra` and the callee-saved registers other than `sp` and `s0`. -/
 def fKeepRegs : List Nat := [1, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
@@ -56,10 +64,119 @@ def shapeFJ (m : Machine) : Shape := [((m.reg 2, 16), frameR)]
 def shapeFF (m : Machine) : Shape :=
   [((m.reg 10 + 8, 8), wordR), ((m.reg 11, 8), wordR), ((m.reg 2, 16), frameR)]
 
-def fE : Cut Sig := ⟨0x80041f38, SFE, AFE, envOf shapeFE, fun _ _ => 42⟩
-def fJ1 : Cut Sig := ⟨0x80042130, SFJ, AFJ1, envOf shapeFJ, fun _ _ => 17⟩
-def fJ2 : Cut Sig := ⟨0x80042134, SFJ, AFJ2, envOf shapeFJ, fun _ _ => 16⟩
-def fF : Cut Sig := ⟨0x80042170, SFF, AFF, envOf shapeFF, fun _ _ => 7⟩
+/-! ## The cut environments' variables and region bases (`zesu_simp`, for `leaf_check`) -/
+
+@[zesu_simp] theorem envOf_vars_reg (sh : Machine → Shape) (g : Sig) (m : Machine) (i : Nat) :
+    (envOf sh g m).vars i = m.reg (Fin.ofNat 32 i) := rfl
+@[zesu_simp] theorem baseFE (g : Sig) (m : Machine) : (envOf shapeFE g m).base 0 = m.reg 2 - 16 :=
+  rfl
+@[zesu_simp] theorem baseFJ (g : Sig) (m : Machine) : (envOf shapeFJ g m).base 0 = m.reg 2 := rfl
+@[zesu_simp] theorem baseFF0 (g : Sig) (m : Machine) : (envOf shapeFF g m).base 0 = m.reg 10 + 8 :=
+  rfl
+@[zesu_simp] theorem baseFF1 (g : Sig) (m : Machine) : (envOf shapeFF g m).base 1 = m.reg 11 := rfl
+@[zesu_simp] theorem baseFF2 (g : Sig) (m : Machine) : (envOf shapeFF g m).base 2 = m.reg 2 := rfl
+
+/-! ## The assertions as forms -/
+
+/-- The registers every cut after the prologue keeps: `ra` and the callee-saved ones, `sp` 16
+lower, `a1`. -/
+def keepEqs (g : Sig) : List (Nat × Word) :=
+  fKeepRegs.map (fun i => (i, g.m.reg (Fin.ofNat 32 i))) ++
+    [(2, g.m.reg 2 - 16), (11, g.m.reg 11)]
+
+def freePreF : Fact Sig := ⟨.atom, "FreePre", fun g _ _ => FreePre g.L g.m, none⟩
+def savedF : Fact Sig := ⟨.mem, "Saved", fun g _ m => Saved g m, none⟩
+
+def fFE : Form Sig where
+  pc := 0x80041f38
+  facts := [⟨.mem, "entry", fun g _ m => m = g.m, none⟩, freePreF]
+
+def fJ1F : Form Sig where
+  pc := 0x80042130
+  regs := fun g _ => keepEqs g ++
+    [(12, BitVec.ofNat 64 (fsc g)), (10, g.m.reg 13), (14, g.m.reg 13 - 3)]
+  facts := [freePreF, savedF,
+    Fact.dec .lin "alg = 4 → class ≤ 1" fun g _ _ => falg g = 4 → fsc g ≤ 1]
+
+def fJ2F : Form Sig where
+  pc := 0x80042134
+  nv := 1
+  regs := fun g x => keepEqs g ++
+    [(12, BitVec.ofNat 64 (fsc g)), (10, g.m.reg 13), (13, BitVec.ofNat 64 (x 0))]
+  facts := [freePreF, savedF,
+    Fact.dec .lin "alg = 4 → a3 = max class 1" fun g x _ => falg g = 4 → x 0 = max (fsc g) 1]
+
+def fFF : Form Sig where
+  pc := 0x80042170
+  regs := fun g _ => keepEqs g ++ [(10, BitVec.ofNat 64 (0xa0534000 + 8 * fsc g))]
+  facts := [freePreF, savedF, Fact.dec .lin "class < 22" fun g _ _ => fsc g < 22]
+
+theorem regs_append {m : Machine} :
+    ∀ {l₁ l₂ : List (Nat × Word)}, Regs m (l₁ ++ l₂) ↔ Regs m l₁ ∧ Regs m l₂
+  | [], _ => by simp [Regs]
+  | (_, _) :: _, _ => by simp only [List.cons_append, Regs, regs_append, and_assoc]
+
+theorem regs_keep {g : Sig} {m : Machine} : Regs m (keepEqs g) ↔ FKeep g m := by
+  simp only [keepEqs, fKeepRegs, regs_append, List.map_cons, List.map_nil, Regs, FKeep,
+    and_true, Fin.reduceOfNat, Fin.isValue]
+  constructor
+  · rintro ⟨⟨h1, h9, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27⟩, h2, h11⟩
+    refine ⟨fun i hi => ?_, h2, h11⟩
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hi
+    have : i = Fin.ofNat 32 i.val := Fin.ext (by simp [Fin.ofNat, Nat.mod_eq_of_lt i.isLt])
+    rcases hi with h | h | h | h | h | h | h | h | h | h | h | h <;> rw [this, h] <;> assumption
+  · rintro ⟨hk, h2, h11⟩
+    exact ⟨⟨hk 1 (by decide), hk 9 (by decide), hk 18 (by decide), hk 19 (by decide),
+      hk 20 (by decide), hk 21 (by decide), hk 22 (by decide), hk 23 (by decide),
+      hk 24 (by decide), hk 25 (by decide), hk 26 (by decide), hk 27 (by decide)⟩, h2, h11⟩
+
+variable {g : Sig} {m : Machine}
+
+theorem fFE_iff : fFE.A g m ↔ AFE g m :=
+  ⟨fun ⟨hpc, _, _, he, hp, _⟩ => ⟨he, hpc, hp⟩,
+    fun ⟨he, hpc, hp⟩ => ⟨hpc, trivial, trivial, he, hp, trivial⟩⟩
+
+theorem fJ1F_iff : fJ1F.A g m ↔ AFJ1 g m := by
+  show (_ ∧ Regs m (keepEqs g ++ _) ∧ _) ↔ _
+  rw [regs_append, regs_keep]
+  exact ⟨fun ⟨hpc, ⟨hk, h12, h10, h14, _⟩, _, hp, hs, ha, _⟩ =>
+      ⟨⟨hp, hpc, hk, hs⟩, h12, h10, h14, ha⟩,
+    fun ⟨⟨hp, hpc, hk, hs⟩, h12, h10, h14, ha⟩ =>
+      ⟨hpc, ⟨hk, h12, h10, h14, trivial⟩, trivial, hp, hs, ha, trivial⟩⟩
+
+theorem fJ2F_iff : fJ2F.A g m ↔ AFJ2 g m := by
+  show (_ ∧ ∃ a, Regs m (keepEqs g ++ _) ∧ _) ↔ _
+  simp only [regs_append, regs_keep]
+  have hsc := sc_le (flen g)
+  constructor
+  · rintro ⟨hpc, a, ⟨hk, h12, h10, h13, _⟩, _, hp, hs, ha, _⟩
+    refine ⟨⟨hp, hpc, hk, hs⟩, h12, h10, fun h4 => ?_⟩
+    rw [show (Fin.ofNat 32 13 : Fin 32) = 13 from rfl] at h13
+    rw [h13, ha h4]
+  · rintro ⟨⟨hp, hpc, hk, hs⟩, h12, h10, ha⟩
+    refine ⟨hpc, (m.reg 13).toNat, ⟨hk, h12, h10, by simp, trivial⟩, trivial, hp, hs, fun h4 => ?_,
+      trivial⟩
+    show (m.reg 13).toNat = max (fsc g) 1
+    have : max (fsc g) 1 < 2 ^ 64 := by
+      show max (sizeClassOfBytes (flen g)) 1 < 2 ^ 64; omega
+    rw [ha h4, BitVec.toNat_ofNat, Nat.mod_eq_of_lt this]
+
+theorem fFF_iff : fFF.A g m ↔ AFF g m := by
+  show (_ ∧ Regs m (keepEqs g ++ _) ∧ _) ↔ _
+  rw [regs_append, regs_keep]
+  exact ⟨fun ⟨hpc, ⟨hk, h10, _⟩, _, hp, hs, hc, _⟩ => ⟨⟨hp, hpc, hk, hs⟩, hc, h10⟩,
+    fun ⟨⟨hp, hpc, hk, hs⟩, hc, h10⟩ => ⟨hpc, ⟨hk, h10, trivial⟩, trivial, hp, hs, hc, trivial⟩⟩
+
+/-- `FreePre`'s arithmetic facts, for `leaf_check` (`zesu_facts`). -/
+@[zesu_fact] theorem freePre_arith {L : List (Word × Nat)} {m : Machine} (h : FreePre L m) :
+    0 < (m.reg 12).toNat ∧ (m.reg 12).toNat < 2 ^ 63 ∧ (m.reg 13).toNat ≤ 4 ∧
+    ((m.reg 13).toNat ≤ 3 ∨ 8 < (m.reg 12).toNat) :=
+  ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
+
+def fE : Cut Sig := ⟨0x80041f38, SFE, fFE.A, envOf shapeFE, fun _ _ => 42⟩
+def fJ1 : Cut Sig := ⟨0x80042130, SFJ, fJ1F.A, envOf shapeFJ, fun _ _ => 17⟩
+def fJ2 : Cut Sig := ⟨0x80042134, SFJ, fJ2F.A, envOf shapeFJ, fun _ _ => 16⟩
+def fF : Cut Sig := ⟨0x80042170, SFF, fFF.A, envOf shapeFF, fun _ _ => 7⟩
 
 def freePlan : Plan Sig allocImage where
   cuts := [fE, fJ1, fJ2, fF]
@@ -94,7 +211,7 @@ theorem cutOK_entryF {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
 
 theorem FreeF.cut_80041f38 : CutOK FreeF.plan FreeF.plan.cuts[0]! :=
   cutOK_entryF (sh := shapeFE) (fun _ => rfl) fun g m hA => by
-    obtain ⟨rfl, hpc, hpre⟩ := hA
+    obtain ⟨rfl, hpc, hpre⟩ := fFE_iff.mp hA
     have hstk := hpre.2.2.2.2.2.2.1
     refine ⟨by simp only [shapeFE, List.mem_singleton, forall_eq]; exact regionOk_frame hstk,
       by simp [shapeFE], fun i hi s hs => ?_, fun r j hr hj => ?_, hpc⟩
@@ -137,8 +254,10 @@ theorem cutFJ {pc : Nat} {A : Sig → Machine → Prop} {bud : Sig → Machine �
       simp only [Env.base, entryEnv, shapeFJ, List.map_cons, List.map_nil, List.getD_cons_zero, h2]
       exact saved_present hstk hs j hj16
 
-theorem FreeF.cut_80042130 : CutOK FreeF.plan FreeF.plan.cuts[1]! := cutFJ fun _ _ h => h.1
-theorem FreeF.cut_80042134 : CutOK FreeF.plan FreeF.plan.cuts[2]! := cutFJ fun _ _ h => h.1
+theorem FreeF.cut_80042130 : CutOK FreeF.plan FreeF.plan.cuts[1]! :=
+  cutFJ fun _ _ h => (fJ1F_iff.mp h).1
+theorem FreeF.cut_80042134 : CutOK FreeF.plan FreeF.plan.cuts[2]! :=
+  cutFJ fun _ _ h => (fJ2F_iff.mp h).1
 
 /-- A byte of a live block's first word: in the block, or in its reserved tail (private). -/
 theorem live_word {L : List (Word × Nat)} {st : St} (hg : Good L st) {p : Word} {n t : Nat}
@@ -171,7 +290,7 @@ theorem live_word {L : List (Word × Nat)} {st : St} (hg : Good L st) {p : Word}
 
 theorem FreeF.cut_80042170 : CutOK FreeF.plan FreeF.plan.cuts[3]! :=
   cutOK_entryF (sh := shapeFF) (fun _ => rfl) fun g m hA => by
-    obtain ⟨⟨hpre, hpc, ⟨-, h2, h11⟩, hs⟩, hk, h10⟩ := hA
+    obtain ⟨⟨hpre, hpc, ⟨-, h2, h11⟩, hs⟩, hk, h10⟩ := fFF_iff.mp hA
     have hstk := hpre.2.2.2.2.2.2.1
     have hsp := sp16 hstk
     obtain ⟨st, hd, hg⟩ := hpre.1
