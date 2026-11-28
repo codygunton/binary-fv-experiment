@@ -792,6 +792,6 @@ Sample (7 functions, now including `mergeInPlace__anon_10916`) $/leaf: 0.42 to 2
 outside the census (skipped functions). 78% of open leaves are in a class with no closed sample.
 Census: 98.7% of target cut points finished, 28,381 leaves, 2.74 per cut point; 18 functions
 skipped (forms), 3 diagnoses stopped on time. Leaves per cut point by size band: 2.38, 2.84,
-2.94, 2.72, so leaf and cut-point forecasts agree within 3% at p50.
+2.94, 2.72, so leaf and cut-point forecasts agree within 4% at p50 ($22,908 against $22,166).
 
 **Gate.** `make -C tools/zmap map test`: 116 tests OK; `zmap check: pass`. Ledger item 489.
