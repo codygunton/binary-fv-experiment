@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -65,15 +66,37 @@ def write_input(path, f, elf, only=None):
         fh.write(f'rodata {elf.rodata_hex}\n')
 
 
-def fenced(cmd, mem, secs, timefile, cwd=None, out=None):
+def fenced(cmd, mem, secs, timefile, cwd=None, out=None, watch=None, stall=None):
     """Run `cmd` in its own memory-capped scope under `timeout`; returns (exit code, seconds,
-    peak RSS in MiB). Peak RSS is `/usr/bin/time`'s maximum resident set of the command."""
+    peak RSS in MiB, stalled). Peak RSS is `/usr/bin/time`'s maximum resident set of the command.
+    With `watch` and `stall`: when the file `watch` has not grown for `stall` seconds, the job is
+    killed and `stalled` is true."""
     full = ['systemd-run', '--user', '--scope', f'--slice={SLICE}', '-p', f'MemoryMax={mem}',
             '-p', 'MemorySwapMax=0', '-q', '--',
             '/usr/bin/time', '-f', '%e %M', '-o', timefile,
             'timeout', '-s', 'KILL', str(secs)] + cmd
     t0 = time.monotonic()
-    rc = subprocess.run(full, cwd=cwd, stdout=out, stderr=subprocess.STDOUT).returncode
+    proc = subprocess.Popen(full, cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    stalled = False
+    size, seen = -1, t0
+    while True:
+        try:
+            rc = proc.wait(timeout=5)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        if watch and stall:
+            n = os.path.getsize(watch) if os.path.exists(watch) else 0
+            now = time.monotonic()
+            if n != size:
+                size, seen = n, now
+            elif now - seen > stall:
+                stalled = True
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
     wall = time.monotonic() - t0
     peak = None
     try:
@@ -84,15 +107,17 @@ def fenced(cmd, mem, secs, timefile, cwd=None, out=None):
                     peak = int(p[1]) // 1024
     except OSError:
         pass
-    return rc, round(wall, 2), peak
+    return rc, round(wall, 2), peak, stalled
 
 
 def kill_reason(rc, wall, secs):
+    """`time` (the `timeout` kill), `memory` (the scope's OOM kill: the command or the scope is
+    killed by a signal before the time limit), else the exit code (an error in the run)."""
     if rc == 0:
         return None
     if wall >= secs - 1:
         return 'time'
-    if rc in (137, -9):
+    if rc in (137, 143, -9, -15):
         return 'memory'
     return f'exit {rc}'
 
@@ -132,7 +157,7 @@ def run_one(f, elf, exe, work, mem, secs):
     write_input(inp, f, elf)
     log = os.path.join(d, 'run.jsonl')
     with open(log, 'w') as out:
-        rc, wall, peak = fenced([exe, inp], mem, secs, os.path.join(d, 'run.time'), out=out)
+        rc, wall, peak, _ = fenced([exe, inp], mem, secs, os.path.join(d, 'run.time'), out=out)
     with open(log) as fh:
         head, cuts, last, done = parse_run(fh)
     rec = {'finished': bool(done) and rc == 0, 'seconds': wall, 'peak_mib': peak,
@@ -223,38 +248,74 @@ def residual(r):
     return 'other', r['residual'][:60]
 
 
-def diag_one(f, run, elf, lean_env, work, mem, secs):
+def diag_one(f, run, elf, lean_env, work, mem, secs, leaf_secs, stall):
+    """leaf_diag on every leaf of `f`, within `secs` in total. A leaf whose hang the per-leaf
+    cancel token does not reach (no output for `stall` seconds) is recorded as class `timeout`
+    head `hang`, and the job restarts after it (`ZESU_CENSUS_FROM`, `ZESU_CENSUS_SKIP`)."""
     d = os.path.join(work, f['id'])
     os.makedirs(d, exist_ok=True)
     src = os.path.join(d, 'Diag.lean')
     write_diag(src, f, elf, run['frame'], run['fp'])
     log = os.path.join(d, 'diag.log')
     open(log, 'w').close()
-    with open(os.path.join(d, 'diag.out'), 'w') as out:
-        rc, wall, peak = fenced(['env', f'LEAN_PATH={lean_env["LEAN_PATH"]}',
-                                 f'ZESU_CENSUS_OUT={log}', lean_env['LEAN'],
-                                 '--tstack=4000000', src],
-                                mem, secs, os.path.join(d, 'diag.time'), out=out)
-    with open(log) as fh:
-        leaves, cuts, done = parse_diag(fh)
-    rec = {'finished': bool(done) and rc == 0, 'seconds': wall, 'peak_mib': peak,
-           'leaves_done': len(leaves), 'eval_ms': sum(c['ms'] for c in cuts),
-           'leaves_total': sum(c['leaves'] for c in cuts)}
-    classes, heads = {}, {}
-    per_cut = {}
-    for r in leaves:
-        c, h = residual(r)
+    open(os.path.join(d, 'diag.out'), 'w').close()
+    leaves, cuts, done = {}, [], None
+    hung = []
+    wall_all, peak_all, rc, attempts = 0.0, None, 0, 0
+    nxt = 0
+    while True:
+        attempts += 1
+        before = os.path.getsize(log)
+        with open(os.path.join(d, 'diag.out'), 'a') as out:
+            rc, wall, peak, stalled = fenced(
+                ['env', f'LEAN_PATH={lean_env["LEAN_PATH"]}', f'ZESU_CENSUS_OUT={log}',
+                 f'ZESU_CENSUS_LEAF_SECS={leaf_secs}', f'ZESU_CENSUS_FROM={nxt}',
+                 'ZESU_CENSUS_SKIP=' + ','.join(str(k) for k in hung),
+                 lean_env['LEAN'], '--tstack=4000000', src],
+                mem, max(1, int(secs - wall_all)), os.path.join(d, 'diag.time'), out=out,
+                watch=log, stall=stall)
+        wall_all += wall
+        if peak is not None:
+            peak_all = max(peak_all or 0, peak)
+        with open(log) as fh:
+            fh.seek(before)
+            ls, cs, done = parse_diag(fh)
+        for r in ls:
+            leaves[r['k']] = r
+            peak_all = max(peak_all or 0, r.get('hwm_mib', 0))
+        if not cuts:
+            cuts = cs
+        total = sum(c['leaves'] for c in cuts)
+        if not stalled or len(cuts) < len(f['cuts']) or wall_all >= secs - 1:
+            break
+        k = next((k for k in range(nxt, total) if k not in leaves and k not in hung), None)
+        if k is None:
+            break
+        hung.append(k)
+        nxt = k + 1
+    order = [(c['cutrun'], j) for c in cuts for j in range(c['leaves'])]
+    rec = {'finished': bool(done) and rc == 0, 'seconds': round(wall_all, 2),
+           'peak_mib': peak_all, 'attempts': attempts,
+           'leaves_done': len(leaves) + len(hung), 'eval_ms': sum(c['ms'] for c in cuts),
+           'leaves_total': len(order)}
+    keyed = {k: residual(r) for k, r in leaves.items()}
+    for k in hung:
+        keyed[k] = ('timeout', 'hang')
+    classes, heads, per_cut = {}, {}, {}
+    for k in sorted(keyed):
+        c, h = keyed[k]
         classes[c] = classes.get(c, 0) + 1
         key = f'{c} {h}'.strip()
         heads[key] = heads.get(key, 0) + 1
-        per_cut.setdefault(r['pc'], []).append(key)
+        per_cut.setdefault(order[k][0] if k < len(order) else None, []).append(key)
     rec['classes'] = dict(sorted(classes.items(), key=lambda kv: -kv[1]))
     rec['heads'] = dict(sorted(heads.items(), key=lambda kv: -kv[1]))
-    rec['leaf_ms'] = sum(r['ms'] for r in leaves)
-    # one entry per leaf in run order: "<class> <head>"
+    rec['leaf_ms'] = sum(r['ms'] for r in leaves.values())
+    rec['hung'] = [list(order[k]) for k in hung if k < len(order)]
+    # per cut point, one entry per leaf in run order: "<class> <head>"
     rec['per_leaf'] = [[pc, ks] for pc, ks in per_cut.items()]
     if not rec['finished']:
-        rec['killed'] = kill_reason(rc, wall, secs)
+        rec['killed'] = 'hang' if stalled else kill_reason(rc, wall_all, secs)
         if rc != 0 and not leaves:
             with open(os.path.join(d, 'diag.out')) as fh:
                 rec['error'] = [l.rstrip()[:300] for l in fh if 'error' in l][:3]
@@ -309,7 +370,10 @@ def cmd_run(args, package, phase):
     c['elf_sha256'] = m['elf_sha256']
     c['skipped'] = [{'id': f['id'], 'name': f['name'], 'cuts': len(f['cuts']), 'blockers': k}
                     for f, k in skipped]
-    c['limits'] = {'memory': args.mem, 'seconds': args.secs, 'workers': args.workers}
+    c.setdefault('limits', {})[phase] = {'memory': args.mem, 'seconds': args.secs,
+                                         'workers': args.workers}
+    if phase == 'diag':
+        c['limits'][phase]['leaf_seconds'] = args.leaf_secs
     by_id = {r['id']: r for r in c['functions']}
     if phase == 'run':
         exe = os.path.join(package, '.lake', 'build', 'bin', 'zesu-census')
@@ -319,7 +383,8 @@ def cmd_run(args, package, phase):
         missing = [f['id'] for f in todo if 'run' not in by_id.get(f['id'], {})]
         if missing:
             sys.exit(f'zmap census diag: run phase A first for {", ".join(missing[:5])}')
-        job = lambda f: diag_one(f, by_id[f['id']]['run'], elf, le, work, args.mem, args.secs)
+        job = lambda f: diag_one(f, by_id[f['id']]['run'], elf, le, work, args.mem, args.secs,
+                                 args.leaf_secs, args.stall)
     t0 = time.monotonic()
     with cf.ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {ex.submit(job, f): f for f in todo}
@@ -425,6 +490,10 @@ def register(sub, package):
         r.add_argument('--workers', type=int, default=4)
         r.add_argument('--mem', default='64G', help='MemoryMax per job')
         r.add_argument('--secs', type=int, default=3600, help='wall limit per job')
+        r.add_argument('--leaf-secs', type=int, default=120,
+                       help='diag: wall limit per leaf (recorded as class timeout wall)')
+        r.add_argument('--stall', type=int, default=300,
+                       help='diag: seconds without output after which a leaf counts as hung')
         r.set_defaults(func=lambda a, ph=phase: cmd_run(a, package, ph))
     s = cs.add_parser('show', help='summary, or one function without per-cut/per-leaf data')
     s.add_argument('fn', nargs='?')

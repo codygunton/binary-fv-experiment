@@ -1,6 +1,11 @@
+"""Census (plan stage S18): parsing of the `zesu-census` and `census_diag` output, selection."""
+import os
+import sys
 import unittest
 
-from zmap import census
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from zmap import census  # noqa: E402
 
 
 class CensusParse(unittest.TestCase):

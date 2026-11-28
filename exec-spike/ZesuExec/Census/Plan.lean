@@ -67,6 +67,15 @@ def censusPlan (img : Image) (f : Fn) (tbl : List (Nat × List Leaf))
 /-- A string as a JSON string literal. -/
 def jsonStr (s : String) : String := (Json.str s).compress
 
+/-- This process's peak resident set in MiB (`VmHWM`), 0 where `/proc` has none. -/
+def peakMiB : IO Nat := do
+  try
+    for l in (← IO.FS.lines "/proc/self/status") do
+      if l.startsWith "VmHWM:" then
+        return (((l.drop 6).trimAscii.toString.splitOn " ").headD "0").toNat! / 1024
+    return 0
+  catch _ => return 0
+
 syntax (name := censusDiagCmd) "census_diag " ident " := " ident ", " ident (" only " term)? :
   command
 
@@ -126,33 +135,56 @@ unsafe def elabCensusDiag : CommandElab := fun stx => do
   let planTxt := s!"def {rootTxt (fn ++ `plan)} := ZesuExec.Census.censusPlan {rootTxt imgN} {rootTxt fN} [{tblTxt}] [{callsTxt}]"
   elabCommand (← liftCoreM (parseTxt `command planTxt))
   -- leaf_diag on every leaf
+  -- a wall limit per leaf (`ZESU_CENSUS_LEAF_SECS`, default 120): a cancel token the kernel and
+  -- the elaborator check, set by a timer task
+  let leafSecs := ((← IO.getEnv "ZESU_CENSUS_LEAF_SECS").bind String.toNat?).getD 120
   let tAll ← IO.monoMsNow
+  -- restart after a hang the cancel token does not reach (`tools/zmap/census.py` kills the job
+  -- when its output stalls): `ZESU_CENSUS_FROM` is the ordinal of the first leaf to try (in cut
+  -- order), `ZESU_CENSUS_SKIP` the ordinals (comma-separated) not to try again
+  let fromK := ((← IO.getEnv "ZESU_CENSUS_FROM").bind String.toNat?).getD 0
+  let skipK := (((← IO.getEnv "ZESU_CENSUS_SKIP").getD "").splitOn ",").filterMap String.toNat?
   let mut done := 0
+  let mut k := 0
   for h : i in [0:cuts.length] do
     let pc := cuts[i]
     unless onlyPcs.contains pc do continue
     for j in [0:nLeaves[i]!] do
+      k := k + 1
+      if k - 1 < fromK || skipK.contains (k - 1) then continue
       let t0 ← IO.monoMsNow
       let ln := leafItem fn pc j
-      -- a heartbeat or recursion limit inside `leaf_diag` is a runtime exception, which
+      -- a heartbeat or recursion limit or the wall limit inside `leaf_diag` is an exception
       -- `tryItem` does not catch (`CommandElabM`'s `catch` does): record it as the leaf's
       -- residual and restore the state
       let saved ← get
+      let tk ← IO.CancelToken.new
+      let timer ← IO.asTask (prio := .dedicated) do
+        for _ in [0:leafSecs] do
+          if ← IO.checkCanceled then return
+          IO.sleep 1000
+        tk.set
       let err ← try
-          tryItem fn ln (leafGoalTxt fn i pc j) (← `(tactic| leaf_diag)); pure none
+          withReader ({ · with cancelTk? := some tk })
+            (tryItem fn ln (leafGoalTxt fn i pc j) (← `(tactic| leaf_diag)))
+          pure none
         catch e =>
           set saved
-          pure (some (((← e.toMessageData.toString).splitOn "\n").headD ""))
+          if e.isInterrupt then pure (some s!"class timeout wall; {leafSecs} s")
+          else
+            let msg := (((← e.toMessageData.toString).splitOn "\n").headD "")
+            pure (some ((if (msg.splitOn "heartbeats").length > 1 then
+              "class timeout heartbeats; " else "class error; ") ++
+              String.ofList (msg.toList.take 160)))
+      IO.cancel timer
       let last := (zesuExt.getEntries (← getEnv)).head?
       let (ok, res) := match err with
-        | some msg =>
-          (false, (if (msg.splitOn "heartbeats").length > 1 then "class timeout heartbeats; "
-            else "class error; ") ++ String.ofList (msg.toList.take 160))
+        | some msg => (false, msg)
         | none => match last with
           | some (.attempt _ n ok r) => if n == ln then (ok, r) else (false, "no attempt recorded")
           | _ => (false, "no attempt recorded")
       done := done + 1
-      out.putStrLn s!"\{\"leaf\":{j},\"pc\":{pc},\"ok\":{ok},\"residual\":{jsonStr res},\"ms\":{(← IO.monoMsNow) - t0}}"
+      out.putStrLn s!"\{\"leaf\":{j},\"k\":{k - 1},\"pc\":{pc},\"ok\":{ok},\"residual\":{jsonStr res},\"ms\":{(← IO.monoMsNow) - t0},\"hwm_mib\":{← peakMiB}}"
       out.flush
   out.putStrLn s!"\{\"diag_done\":true,\"leaves\":{done},\"ms\":{(← IO.monoMsNow) - tAll}}"
   out.flush
