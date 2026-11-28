@@ -15,8 +15,8 @@ is missing); the postcondition is `True`.
 `census_diag F := img, f` (constants; optionally `only [pc, …]`) evaluates the census run of every cut point
 with compiled code, adds its leaves as the constant `F.L_<pc>` (as `sym_run` adds `_leaves`, with
 no kernel theorem: the census proves nothing about the run), defines `F.plan`, and tries
-`leaf_diag` on the `LeafGoal` of every leaf through `zesu_auto`'s `tryItem`. It prints one JSON
-line per cut point (`cutrun`, leaves, milliseconds) and per leaf (`ok`, the residual text whose
+`leaf_diag` on the `LeafGoal` of every leaf through `zesu_auto`'s `tryItem`. It writes one JSON
+line (to the file `ZESU_CENSUS_OUT` names, else stdout) per cut point (`cutrun`, leaves, milliseconds) and per leaf (`ok`, the residual text whose
 `class <c> <head>` names the first stage left open and the head symbol of its first open goal,
 milliseconds) as it goes, so a run killed for time or memory keeps what it printed. Under this
 plan the residual says what a contract must supply for the leaf: an obligation fact (`oblig`),
@@ -77,7 +77,11 @@ unsafe def elabCensusDiag : CommandElab := fun stx => do
   let fN ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo stx[5]
   let imgS : Term := mkIdent (`_root_ ++ imgN)
   let fS : Term := mkIdent (`_root_ ++ fN)
-  let out ← IO.getStdout
+  -- the frontend captures a command's stdout until the command ends: lines go to the file
+  -- `ZESU_CENSUS_OUT` names (appended, flushed per line), else to stdout
+  let out ← match ← IO.getEnv "ZESU_CENSUS_OUT" with
+    | some p => IO.FS.Stream.ofHandle <$> IO.FS.Handle.mk p .append
+    | none => IO.getStdout
   let natList := mkApp (mkConst ``List [0]) (mkConst ``Nat)
   let leafList := mkApp (mkConst ``List [0]) (mkConst ``Leaf)
   let cuts ← liftTermElabM do
@@ -130,10 +134,23 @@ unsafe def elabCensusDiag : CommandElab := fun stx => do
     for j in [0:nLeaves[i]!] do
       let t0 ← IO.monoMsNow
       let ln := leafItem fn pc j
-      tryItem fn ln (leafGoalTxt fn i pc j) (← `(tactic| leaf_diag))
-      let (ok, res) := match (zesuExt.getEntries (← getEnv)).head? with
-        | some (.attempt _ n ok r) => if n == ln then (ok, r) else (false, "no attempt recorded")
-        | _ => (false, "no attempt recorded")
+      -- a heartbeat or recursion limit inside `leaf_diag` is a runtime exception, which
+      -- `tryItem` does not catch (`CommandElabM`'s `catch` does): record it as the leaf's
+      -- residual and restore the state
+      let saved ← get
+      let err ← try
+          tryItem fn ln (leafGoalTxt fn i pc j) (← `(tactic| leaf_diag)); pure none
+        catch e =>
+          set saved
+          pure (some (((← e.toMessageData.toString).splitOn "\n").headD ""))
+      let last := (zesuExt.getEntries (← getEnv)).head?
+      let (ok, res) := match err with
+        | some msg =>
+          (false, (if (msg.splitOn "heartbeats").length > 1 then "class timeout heartbeats; "
+            else "class error; ") ++ String.ofList (msg.toList.take 160))
+        | none => match last with
+          | some (.attempt _ n ok r) => if n == ln then (ok, r) else (false, "no attempt recorded")
+          | _ => (false, "no attempt recorded")
       done := done + 1
       out.putStrLn s!"\{\"leaf\":{j},\"pc\":{pc},\"ok\":{ok},\"residual\":{jsonStr res},\"ms\":{(← IO.monoMsNow) - t0}}"
       out.flush

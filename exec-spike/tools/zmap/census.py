@@ -165,6 +165,7 @@ def fnText : Fn :=
     fp := {fp}, calls := [{calls}] }}
 def img : Image := rodataImage "{rodata}"
 
+set_option maxRecDepth 1000000
 census_diag {fn} := img, fnText{only}
 '''
 
@@ -185,7 +186,7 @@ def direct_calls(f):
     """`(ret, target)` Lean pairs of the call sites with one target function."""
     out = []
     for c in f['calls']:
-        if len(c['targets']) == 1 and c['targets'][0].startswith('f_'):
+        if c['ret'] is not None and len(c['targets']) == 1 and c['targets'][0].startswith('f_'):
             out.append(f'({c["ret"]}, {int(c["targets"][0][2:], 16)})')
     return ', '.join(out)
 
@@ -228,9 +229,11 @@ def diag_one(f, run, elf, lean_env, work, mem, secs):
     src = os.path.join(d, 'Diag.lean')
     write_diag(src, f, elf, run['frame'], run['fp'])
     log = os.path.join(d, 'diag.log')
-    with open(log, 'w') as out:
-        rc, wall, peak = fenced(['env', f'LEAN_PATH={lean_env["LEAN_PATH"]}', lean_env['LEAN'],
-                                 src],
+    open(log, 'w').close()
+    with open(os.path.join(d, 'diag.out'), 'w') as out:
+        rc, wall, peak = fenced(['env', f'LEAN_PATH={lean_env["LEAN_PATH"]}',
+                                 f'ZESU_CENSUS_OUT={log}', lean_env['LEAN'],
+                                 '--tstack=4000000', src],
                                 mem, secs, os.path.join(d, 'diag.time'), out=out)
     with open(log) as fh:
         leaves, cuts, done = parse_diag(fh)
@@ -253,8 +256,8 @@ def diag_one(f, run, elf, lean_env, work, mem, secs):
     if not rec['finished']:
         rec['killed'] = kill_reason(rc, wall, secs)
         if rc != 0 and not leaves:
-            with open(log) as fh:
-                rec['error'] = [l.rstrip() for l in fh if 'error' in l][:3]
+            with open(os.path.join(d, 'diag.out')) as fh:
+                rec['error'] = [l.rstrip()[:300] for l in fh if 'error' in l][:3]
     return rec
 
 
