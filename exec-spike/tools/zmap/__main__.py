@@ -9,8 +9,8 @@ import json
 import os
 import sys
 
-from . import (analyze, cost, costmodel, elfread, ledger, merge, metrics, pack, replay, site,
-               varloc, workqueue)
+from . import (analyze, census, cost, costmodel, elfread, ledger, merge, metrics, pack, replay,
+               site, varloc, workqueue)
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_LEDGER = os.path.join(PACKAGE, 'map', 'ledger.jsonl')
@@ -122,6 +122,7 @@ def main(argv=None):
     ledger.register(sub, DEFAULT_LEDGER)
     cost.register(sub, PACKAGE)
     metrics.register(sub, PACKAGE, load)
+    census.register(sub, PACKAGE)
     costmodel.register(sub, PACKAGE, load)
     varloc.register(sub, PACKAGE, load)
     pack.register(sub, PACKAGE)

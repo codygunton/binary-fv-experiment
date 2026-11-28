@@ -16,3 +16,4 @@ lean_exe «zesu-status» where
   root := `ZesuExec.Vc.Status
   supportInterpreter := true
 lean_exe «zesu-assert-test» where root := `ZesuExec.Vc.AssertTest; supportInterpreter := true
+lean_exe «zesu-census» where root := `ZesuExec.Census.Main
