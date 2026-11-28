@@ -736,3 +736,10 @@ and `buildAccessedEntries.lt` are not closed, so the second copy cannot close un
 3. Open a ledger item at the start of each sitting; after 100 cut points, take $ and tokens per
    cut point from `zmap cost agents` and record the checkpoint here.
 
+
+**Open check.** `tools/verify.sh` reports `zmap check: FAIL` on one item: `f_8007cdbc` is
+closed+sail without a snapshot test. The fix is to add a `lessThan` profile to `tools/snap.py`
+(two 104-byte elements, `a0`/`a1`, read `a0` at the return), a renderer in `tools/snap_post.py`,
+and `BaLessThan.post_snapshot` (kernel `decide` of `Post` on the snapshots), then re-run
+`verify.sh`. Every other check passes: locked full `lake build` (483 jobs), `make -C tools/zmap
+map test` (OK), forbidden constructs, layering, image check, map freshness.
