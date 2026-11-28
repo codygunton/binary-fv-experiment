@@ -2697,3 +2697,45 @@
 {"schema": 2, "rec": "stop", "id": 465, "agent": "S26Replay.Rq177", "ts": "2026-11-28T21:02:20Z", "outcome": "closed", "note": "tier 1 replay run 2 (other): HIT; attempts 1"}
 {"schema": 2, "rec": "stop", "id": 461, "agent": "S26Replay.Rq173", "ts": "2026-11-28T21:02:35Z", "outcome": "closed", "note": "tier 1 replay run 2 (other): HIT; attempts 2"}
 {"schema": 2, "rec": "stop", "id": 42, "agent": "S26Replay", "ts": "2026-11-28T21:06:14Z", "outcome": "closed", "note": "S26 tools (pack, prove_item, replay, brief routing), sample, 2 replay runs, routing.json, GO.md S26; make test 92 OK"}
+{"schema": 2, "rec": "start", "id": 468, "ts": "2026-11-28T21:11:55Z", "fn": "f_8008a26c", "item": "S27 m10916 machine proof: cfg, generated configuration, Vc, leaves, spec/sail", "kind": "contract", "agent": "S27Family", "tier": 2}
+{"schema": 2, "rec": "start", "id": 469, "ts": "2026-11-28T21:40:55Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a26c", "kind": "cut_lemma", "agent": "S27Family.T1Ca26c", "tier": 1}
+{"schema": 2, "rec": "start", "id": 470, "ts": "2026-11-28T21:40:55Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a2e8", "kind": "cut_lemma", "agent": "S27Family.T1Ca2e8", "tier": 1}
+{"schema": 2, "rec": "start", "id": 471, "ts": "2026-11-28T21:40:55Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a300", "kind": "cut_lemma", "agent": "S27Family.T1Ca300", "tier": 1}
+{"schema": 2, "rec": "start", "id": 472, "ts": "2026-11-28T21:40:55Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a338", "kind": "cut_lemma", "agent": "S27Family.T1Ca338", "tier": 1}
+{"schema": 2, "rec": "start", "id": 473, "ts": "2026-11-28T21:40:55Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a34c", "kind": "cut_lemma", "agent": "S27Family.T1Ca34c", "tier": 1}
+{"schema": 2, "rec": "start", "id": 474, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a31c", "kind": "cut_lemma", "agent": "S27Family.T1Ca31c", "tier": 1}
+{"schema": 2, "rec": "start", "id": 475, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a3a8", "kind": "cut_lemma", "agent": "S27Family.T1Ca3a8", "tier": 1}
+{"schema": 2, "rec": "start", "id": 476, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a3f4", "kind": "cut_lemma", "agent": "S27Family.T1Ca3f4", "tier": 1}
+{"schema": 2, "rec": "start", "id": 477, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a604", "kind": "cut_lemma", "agent": "S27Family.T1Ca604", "tier": 1}
+{"schema": 2, "rec": "start", "id": 478, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a654", "kind": "cut_lemma", "agent": "S27Family.T1Ca654", "tier": 1}
+{"schema": 2, "rec": "start", "id": 479, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a864", "kind": "cut_lemma", "agent": "S27Family.T1Ca864", "tier": 1}
+{"schema": 2, "rec": "start", "id": 480, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008a898", "kind": "cut_lemma", "agent": "S27Family.T1Ca898", "tier": 1}
+{"schema": 2, "rec": "start", "id": 481, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008aab0", "kind": "cut_lemma", "agent": "S27Family.T1Caab0", "tier": 1}
+{"schema": 2, "rec": "start", "id": 482, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008aae0", "kind": "cut_lemma", "agent": "S27Family.T1Caae0", "tier": 1}
+{"schema": 2, "rec": "start", "id": 483, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008ab18", "kind": "cut_lemma", "agent": "S27Family.T1Cab18", "tier": 1}
+{"schema": 2, "rec": "start", "id": 484, "ts": "2026-11-28T21:40:56Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008ab2c", "kind": "cut_lemma", "agent": "S27Family.T1Cab2c", "tier": 1}
+{"schema": 2, "rec": "start", "id": 485, "ts": "2026-11-28T21:40:57Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008aafc", "kind": "cut_lemma", "agent": "S27Family.T1Caafc", "tier": 1}
+{"schema": 2, "rec": "start", "id": 486, "ts": "2026-11-28T21:40:57Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.cut_8008ab88", "kind": "cut_lemma", "agent": "S27Family.T1Cab88", "tier": 1}
+{"schema": 2, "rec": "start", "id": 487, "ts": "2026-11-28T21:40:57Z", "fn": "f_8008a26c", "item": "S27 dispatch R10916.leaf_8008ab88_0", "kind": "leaf", "agent": "S27Family.T1Lab88", "tier": 1}
+{"schema": 2, "rec": "stop", "id": 469, "agent": "S27Family.T1Ca26c", "ts": "2026-11-28T21:44:15Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 2"}
+{"schema": 2, "rec": "stop", "id": 470, "agent": "S27Family.T1Ca2e8", "ts": "2026-11-28T21:44:15Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 471, "agent": "S27Family.T1Ca300", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 472, "agent": "S27Family.T1Ca338", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 473, "agent": "S27Family.T1Ca34c", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 3"}
+{"schema": 2, "rec": "stop", "id": 474, "agent": "S27Family.T1Ca31c", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 475, "agent": "S27Family.T1Ca3a8", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 476, "agent": "S27Family.T1Ca3f4", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 2"}
+{"schema": 2, "rec": "stop", "id": 477, "agent": "S27Family.T1Ca604", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 3"}
+{"schema": 2, "rec": "stop", "id": 478, "agent": "S27Family.T1Ca654", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 479, "agent": "S27Family.T1Ca864", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 4"}
+{"schema": 2, "rec": "stop", "id": 480, "agent": "S27Family.T1Ca898", "ts": "2026-11-28T21:44:16Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 4"}
+{"schema": 2, "rec": "stop", "id": 481, "agent": "S27Family.T1Caab0", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 4"}
+{"schema": 2, "rec": "stop", "id": 482, "agent": "S27Family.T1Caae0", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 483, "agent": "S27Family.T1Cab18", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 3"}
+{"schema": 2, "rec": "stop", "id": 484, "agent": "S27Family.T1Cab2c", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 5"}
+{"schema": 2, "rec": "stop", "id": 485, "agent": "S27Family.T1Caafc", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 2"}
+{"schema": 2, "rec": "stop", "id": 486, "agent": "S27Family.T1Cab88", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 1"}
+{"schema": 2, "rec": "stop", "id": 487, "agent": "S27Family.T1Lab88", "ts": "2026-11-28T21:44:17Z", "outcome": "closed", "note": "tier 1 S27 dispatch: HIT; attempts 3"}
+{"schema": 2, "rec": "stop", "id": 468, "agent": "S27Family", "ts": "2026-11-28T21:44:23Z", "outcome": "closed", "note": "tier 2: Key (u256 order), Cfg, Runs, Vc, famconf.py + spec + Gen.lean, pack open-item support, Leaves preamble and 31 leaves (outer head, first search 12, rotation 12, F/Fv), image+Decode table size; tier-1 dispatch of 19 items (469-487)"}
+{"schema": 2, "rec": "start", "id": 488, "ts": "2026-11-28T21:44:23Z", "fn": "f_8008a26c", "item": "S27 m10916 tier-2 leaves: after-rotation 3, last search 13, entry 3; Proof, snapshots, nonvacuity", "kind": "leaf", "agent": "S27Family", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 488, "agent": "S27Family", "ts": "2026-11-28T22:29:11Z", "outcome": "closed", "note": "tier 2: 19 leaves (after rotation, last search, entry), Proof (spec, sail, nonvacuity), snapshots + SnapCheck, Axioms, STRATEGY.md, GO/LOG; full build, make map test 111 OK, verify.sh PASS"}

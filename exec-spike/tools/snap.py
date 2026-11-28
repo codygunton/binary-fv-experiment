@@ -4,7 +4,7 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
+                 |M7964|M11564|M10916 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
 
 Imports zesislar's Unicorn runner `run.py` as a module and runs its profile (`keysEnsureCapacity`
 for F1, `decodeItem` for F2, `txAccessList` for TX; DTF uses `dtf_profile` below, the runner has
@@ -16,7 +16,7 @@ the given input sets
 `tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
-for the merge copies `tools/snap_inputs/merge.json`;
+for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`);
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
@@ -46,13 +46,14 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
-       'M11564': 'mergeInPlace'}
+       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
-              'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json'}
+              'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
+              'M10916': 'merge_u256.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -61,10 +62,12 @@ FL_BASE, POS_ADDR, HEAP_LO, HEAP_TOP = 0xa0534008, 0xa0d34520, 0xa0d34530, 0xbff
 # `mem.rotate` copies: symbol and element size.
 ROTATE = {'R8330': ('mem.rotate__anon_8330', 48), 'R10572': ('mem.rotate__anon_10572', 104),
           'R12629': ('mem.rotate__anon_12629', 64)}
-# `sort.block.mergeInPlace` copies: symbol and whether the 32-byte elements are keyed (first 16
-# bytes a byte slice `{ptr, len}`, ordered by the pointed-to bytes) or ordered by themselves.
-MERGE = {'M7964': ('sort.block.mergeInPlace__anon_7964', False),
-         'M11564': ('sort.block.mergeInPlace__anon_11564', True)}
+# `sort.block.mergeInPlace` copies: symbol and element order: `bytes` (the element itself,
+# byte-lexicographic), `slice` (first 16 bytes a byte slice `{ptr, len}`, ordered by the
+# pointed-to bytes) or `u256` (the element as a little-endian number).
+MERGE = {'M7964': ('sort.block.mergeInPlace__anon_7964', 'bytes'),
+         'M11564': ('sort.block.mergeInPlace__anon_11564', 'slice'),
+         'M10916': ('sort.block.mergeInPlace__anon_10916', 'u256')}
 # Where the keyed elements' strings live: `strs[k]` at `STRS + 0x40 k + (3 k) % 8`.
 STRS = 0xa0800000
 PAGE = 0x1000
@@ -274,9 +277,14 @@ def slice_element(row: dict, spec: list[int]) -> bytes:
             + bytes((29 * seed + 5 * i) % 256 for i in range(16)))
 
 
-def merge_key(row: dict, keyed: bool):
-    """The order's key of an element spec: the element itself, or its string."""
-    return (lambda s: bytes.fromhex(row['strs'][s[0]])) if keyed else merge_element
+def merge_key(row: dict, order: str):
+    """The order's key of an element spec: the element itself, its string, or its bytes most
+    significant first."""
+    if order == 'slice':
+        return lambda s: bytes.fromhex(row['strs'][s[0]])
+    if order == 'u256':
+        return lambda s: merge_element(s)[::-1]
+    return merge_element
 
 
 def merge_items(row: dict, keyed: bool) -> tuple[bytes, int, int, int]:
@@ -292,18 +300,20 @@ def merge_profile(r, fn: str):
     `DATA_PTR`), a1 = &A and a2 = &B (`Range = {start, end}`, two `u64` LE, at `CELLS` and
     `CELLS + 0x10`). Row fields `pre`, `a`, `b`, `post`: A = the `a` elements, B = the `b`
     elements, each sorted. Plain copies: element hex prefixes (`merge_element`), ordered
-    byte-lexicographically. Keyed copies: `[k, seed]` (`slice_element`) over the row's `strs`
-    (hex; `strs[k]` at `str_addr(k)`, read-only), ordered by the strings. The outcome checks
-    `items[A.start..B.end]` is the stable merge and every other element kept."""
+    byte-lexicographically or, for `u256` copies, as little-endian numbers. Keyed copies:
+    `[k, seed]` (`slice_element`) over the row's `strs` (hex; `strs[k]` at `str_addr(k)`,
+    read-only), ordered by the strings. The outcome checks `items[A.start..B.end]` is the stable
+    merge and every other element kept."""
     import struct
-    symbol, keyed = MERGE[fn]
+    symbol, order = MERGE[fn]
+    keyed = order == 'slice'
 
     class Merge(r.Profile):
         name = 'mergeInPlace'
 
         def setup(self, m, row):
             data, a_s, a_e, b_e = merge_items(row, keyed)
-            key = merge_key(row, keyed)
+            key = merge_key(row, order)
             for run in ('a', 'b'):
                 assert row[run] == sorted(row[run], key=key), f"{row['id']}: {run} not sorted"
             if keyed:
@@ -316,7 +326,7 @@ def merge_profile(r, fn: str):
         def outcome(self, m, row):
             before, a_s, _, b_e = merge_items(row, keyed)
             after = m.read(r.DATA_PTR, len(before))
-            key = merge_key(row, keyed)
+            key = merge_key(row, order)
             specs = row['pre'] + row['a'] + row['b'] + row['post']
             els = lambda d: [d[32 * e:32 * e + 32] for e in range(len(d) // 32)]  # noqa: E731
             x, y = els(before), els(after)
