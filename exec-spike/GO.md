@@ -472,3 +472,106 @@ later (`i` at `0x80064688` is missing); 11564's entry spills of `p` (`frame+0x8 
 **Gate S23.** Tables exist for every target function; step 3 share 155/520 (29.8%; 47.9% of the
 plain variable facts). `make -C tools/zmap map test` passes (tests in `tests/test_varloc.py`).
 No contingency needed. Cost: ledger item S23VarLoc 42.
+
+## S26
+
+**Tools.** `python3 -m zmap pack --fn F --item I` (`tools/zmap/pack.py`) writes the goal pack:
+the statement with a hole; the goal printed by Lean (`sym_show` and the goal after `leaf_intro` /
+`cut_intro`, from a scratch copy of the module cut after the item, with a probe elaborator that
+lists the goal's constants); the item's cut and the leaf's target cut from the plan's cut list;
+the source of the goal's `ZesuExec` constants and, one level further, of the `ZesuExec.Fn`
+constants their values use (≤600 lines); the framework's tactic docs, then the module docs,
+macros and declaration headers (never proofs, never other items) of the item's family modules
+ranked by how many goal constants they mention (≤600 lines); three closed items of the same kind
+and class from functions of another stem (another source function), nearest the median length.
+Configuration items get the copy's `Vc.lean` with a hole, both copies' `Runs.lean`, the first
+copy's `Vc.lean` and both disassemblies. `tools/prove_item.py --fn F --item I --proof <file>`
+puts the candidate into a scratch copy (cut after the item; a configuration keeps its `Vc.lean`
+and the copy's `Leaves.lean` in one file), runs `lake env lean` under the memory fence, rejects
+banned words, requires `#print axioms` ⊆ {propext, Classical.choice, Quot.sound}, prints `ok` or
+the errors with candidate-relative lines, and enforces the attempt cap per item from its log.
+`zmap replay sample|collect|table|routing` (`tools/zmap/replay.py`, which also holds the
+dispatch prompt); `zmap brief` prints each open item's tier from `routing.json`. Self-test: the
+180 sampled items' own proofs all pass `prove_item.py --original` (median 4.8 s, max 67 s); wrong
+candidates (`simp`, `sorry`, a changed register equation) are rejected. Tests: `test_replay.py`;
+`make test` 92 OK.
+
+**Sample** (`map/replay_sample.json`, seed 26): 100 manual leaves stratified by (function,
+residual class), one per stratum (39) and the rest by stratum size; 60 cut lemmas the same way
+(15 strata); 12 of the 19 non-vacuity theorems; 8 configuration definitions (`eqO1`, `eqO2`,
+`eqO3`, `R1` of `mem.rotate__anon_10572` and `__anon_12629`).
+
+**Protocol.** Tier 1 = `anthropic/claude-haiku-5-5` (the `prover` role's model), spawned as
+agent `sonic` (the per-call model conflicts with the project's `agentModelOverrides`) with effort
+set to `high` through `agent://<id>/effort` before its second request (the first request, the
+pack read, runs at `low`). Each prover gets the pack and the check command only, 5 attempts.
+Tool audit of all 360 transcripts: no read outside the pack, no search; every request on
+`claude-haiku-5-5`. One ledger item (kind `replay`, `--tier 1`) per prover.
+
+- Run 1 (first pack, `map/replay_run1.jsonl`): 63 of 125 misses stopped before 5 attempts; those
+  agents were sent a continuation (own ledger items; most still stopped early). Many provers read
+  `--tag r1` as an attempt number; `prove_item.py` now caps per item whatever the tag, and the
+  ledger notes of run 1 for 5 items that hit under another tag say MISS (the replay file is
+  right). 56 hits.
+- Run 2 (pack with second-level definitions and ranked family headers, prompt "use all 5
+  attempts", `map/replay.jsonl`, used for routing): 78 hits.
+
+| run | sample | items | hits | $ total | $/item | $/hit | median min | tokens/item |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | leaves | 100 | 13 | 1.48 | 0.015 | 0.114 | 1.7 | 354k |
+| 1 | cut lemmas | 60 | 25 | 0.81 | 0.014 | 0.033 | 0.7 | 331k |
+| 1 | non-vacuity, config | 20 | 18 | 0.18 | 0.009 | 0.010 | 0.8 | 176k |
+| 2 | leaves | 100 | 8 | 1.69 | 0.017 | 0.211 | 1.7 | 436k |
+| 2 | cut lemmas | 60 | 51 | 0.69 | 0.012 | 0.014 | 0.3 | 239k |
+| 2 | non-vacuity, config | 20 | 19 | 0.17 | 0.008 | 0.009 | 0.5 | 165k |
+
+Step 5 table, run 2 (`zmap replay table`; tier-2 $/item from the ledger's closed costed items of
+that kind whose text names a status item of that class, else the kind's figure, else all leaves
+and cut lemmas):
+
+| kind | residual class | items | hits | hit rate | mean attempts | tier-1 $/item | tier-2 $/item | tier-2 source | starts at |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| config | config | 8 | 8 | 100% | 1.1 | 0.008 | 0.575 | ledger leaf+cut_lemma (476) | tier 1 |
+| cut_lemma | @CutOK | 43 | 41 | 95% | 1.7 | 0.011 | 0.157 | ledger cut_lemma/@CutOK (117) | tier 1 |
+| cut_lemma | none | 17 | 10 | 59% | 3.5 | 0.013 | 0.596 | ledger cut_lemma/none (9) | tier 1 |
+| leaf | @LeafGoalC | 1 | 0 | 0% | 5.0 | 0.012 | 0.698 | ledger leaf (347) | tier 2 |
+| leaf | budget | 7 | 0 | 0% | 5.0 | 0.018 | 0.698 | ledger leaf (347) | tier 2 |
+| leaf | callee-pre | 15 | 0 | 0% | 4.9 | 0.019 | 0.719 | ledger leaf/callee-pre (93) | tier 2 |
+| leaf | cut | 39 | 0 | 0% | 5.0 | 0.016 | 0.718 | ledger leaf/cut (111) | tier 2 |
+| leaf | none | 12 | 2 | 17% | 4.3 | 0.016 | 0.698 | ledger leaf (347) | tier 1 |
+| leaf | oblig | 11 | 0 | 0% | 5.0 | 0.019 | 0.313 | ledger leaf/oblig (115) | tier 2 |
+| leaf | post | 12 | 6 | 50% | 3.2 | 0.014 | 0.959 | ledger leaf/post (17) | tier 1 |
+| leaf | tail | 3 | 0 | 0% | 5.0 | 0.017 | 0.698 | ledger leaf (347) | tier 2 |
+| nonvacuity | nonvacuity | 12 | 11 | 92% | 1.9 | 0.009 | 0.575 | ledger leaf+cut_lemma (476) | tier 1 |
+
+Run 1 differed in: cut_lemma/@CutOK 14/43, leaf/budget 1/7, leaf/cut 1/39, leaf/none 5/12,
+nonvacuity 10/12. Hits in either run: 86; in both: 48. Run-to-run variance on leaves is large
+(leaf/none 5 → 2 hits on the same items).
+
+**Routing** (`map/routing.json`, rule of step 6, from run 2): tier 1 with 5 attempts for cut
+lemmas (both classes), non-vacuity, configurations, leaf/post and leaf/none; tier 2 for leaf/cut,
+callee-pre, oblig, budget, tail, `@LeafGoalC` and every kind or class not listed (contracts,
+assertions, …). By the rule a class with one hit in 40 would already qualify (tier-1 cost is
+1–3% of tier-2 cost); leaf/none (2 of 12) is the weakest tier-1 class.
+
+**What tier 1 does and does not do.** Cut lemmas and per-copy data are pattern instantiation
+over shared lemmas (`cut_plain`/`cut_ret` instances, `cut0_facts`-style destructuring, copying
+the first copy's equations with the other element size): tier 1 closes them in 1–2 attempts once
+the pack shows the shared lemma's statement (DTF @CutOK went 0.33 → 0.95 between packs). Leaves
+whose exit needs a callee's precondition, the next cut's assertion, a payload bound or a budget
+split stay closed to tier 1: the provers name the missing function-specific lemma (DTF
+`decodeItem` precondition chain, TX `Grow`/`Leaves2` lemmas, F1 `PostKeep`) and stop. Leaves are
+the bulk of the work (868 manual), so routing moves cut lemmas and data to tier 1, not leaves.
+
+**Caveats.** Helper definitions above an item stay in scope in the scratch module (headers only
+in the pack); a non-vacuity theorem whose witness machine is a preceding definition is therefore
+easier than writing the witness. Tier-2 $/item is the ledger's figure (leaf $0.70, @CutOK cut
+lemma $0.16), above the plan's $0.30 and $0.13 (not investigated). Step 4 (assertion replay) is
+not done: it waits for S24/S23; `replay.sample` has no
+assertion group and `pack.items` no assertion kind yet (the hook: add kind `assertion` to
+`pack.items` and a scratch check that runs the S24 screen before `prove_item.py`).
+
+**Gate S26.** Table above; `routing.json` written; replay cost in the ledger under kind `replay`
+(tier 1): 425 items, $5.34, 120M tokens (run 1 $2.47 incl. continuations, run 2 $2.55, pilots
+$0.33: item 43 ran on the default model although its record says tier 1, cancelled, $0.31).
+Contingency not triggered (tier 1 clears 7 classes). Tool cost: ledger item S26Replay 42 (infra).

@@ -1669,3 +1669,10 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   the hand-written assertions of `mem.rotate__anon_8330`, `mergeInPlace__anon_7964`,
   `__anon_11564`: 155 of 520 register/slot facts supplied (29.8%; plain-variable facts 104/217),
   3 of the 155 stale (11564 slot `0x38`). `make -C tools/zmap map test` 100 OK.
+- S26 gate (branch s26): `zmap pack`, `tools/prove_item.py`, `zmap replay sample|collect|table|
+  routing`, `zmap brief` shows each open item's tier. Replay at tier 1 (haiku-5-5, effort high,
+  pack + check command only) of 100 leaves, 60 cut lemmas, 12 non-vacuity theorems, 8 rotate
+  configurations: run 2 hits 8/100, 51/60, 19/20 at $0.017, $0.012, $0.008 per item (run 1:
+  13, 25, 18). `map/routing.json`: tier 1 for cut lemmas, non-vacuity, configurations,
+  leaf/post, leaf/none; tier 2 otherwise. Replay cost $5.34 in 425 `replay` ledger items. Step 4
+  waits for S24. `make test` 92 OK.
