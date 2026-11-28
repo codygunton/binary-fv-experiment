@@ -4,20 +4,22 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564|M10916 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
+                 |M7964|M11564|M10916|L5392 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
             [--cuts [--map MAP] [--max-visits 50]]
 
 Imports zesislar's Unicorn runner `run.py` as a module and runs its profile (`keysEnsureCapacity`
 for F1, `decodeItem` for F2, `txAccessList` for TX; DTF uses `dtf_profile` below, the runner has
 none; `alt_fl_alloc.alloc` and `free` use `alloc_profile`, `scratch_arena.free` and `remap`
 `scratch_profile`, `scratch_arena.alloc` `scratch_alloc_profile`, the `mem.rotate` copies `R<n>`
-`rotate_profile`, the `sort.block.mergeInPlace` copies `M<n>` `merge_profile`) on each input of
+`rotate_profile`, the `sort.block.mergeInPlace` copies `M<n>` `merge_profile`, the
+`computeHash…lessThan` comparator `L5392` `lessthan_profile`) on each input of
 the given input sets
 (runner schema `oblig-exec-inputs/1`; default: `inputs/<profile>.json` beside `run.py`, for DTF
 `tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
-for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`);
+for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`),
+for L5392 `tools/snap_inputs/lessthan.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
@@ -56,14 +58,14 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
-       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace'}
+       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
               'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
-              'M10916': 'merge_u256.json'}
+              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -78,6 +80,9 @@ ROTATE = {'R8330': ('mem.rotate__anon_8330', 48), 'R10572': ('mem.rotate__anon_1
 MERGE = {'M7964': ('sort.block.mergeInPlace__anon_7964', 'bytes'),
          'M11564': ('sort.block.mergeInPlace__anon_11564', 'slice'),
          'M10916': ('sort.block.mergeInPlace__anon_10916', 'u256')}
+# `bal.EncodeEntry` (104 bytes) and the offset and length of its `address` field, the
+# `computeHash…lessThan` key.
+BA_ELEM, BA_OFF, BA_KLEN = 104, 80, 20
 # Where the keyed elements' strings live: `strs[k]` at `STRS + 0x40 k + (3 k) % 8`.
 STRS = 0xa0800000
 PAGE = 0x1000
@@ -348,6 +353,44 @@ def merge_profile(r, fn: str):
     return Merge()
 
 
+def ba_element(addr: str, seed: int) -> bytes:
+    """A `bal.EncodeEntry`: filler from `seed`, the `address` field at offset 80 = the hex prefix
+    `addr`, then the fixed filler `(37 i + 11) % 256` at field offset `i` (equal prefixes give equal
+    fields)."""
+    head = bytes.fromhex(addr)
+    field = head + bytes((37 * i + 11) % 256 for i in range(len(head), BA_KLEN))
+    fill = bytes((53 * seed + 7 * i) % 256 for i in range(BA_ELEM))
+    return fill[:BA_OFF] + field + fill[BA_OFF + BA_KLEN:]
+
+
+def lessthan_profile(r):
+    """`computeHash…lessThan(&a, &b)` (`a0` = `&a`, `a1` = `&b`, 104-byte `bal.EncodeEntry`
+    values): row fields `a`, `b` (address hex prefixes, `ba_element`), `swap` (default false:
+    `a` at `DATA_PTR`, `b` right after it; true: the other way round). The outcome checks `a0` is
+    `std.mem.lessThan(u8, a.address, b.address)`."""
+
+    class LessThan(r.Profile):
+        name = 'lessThan'
+        symbol = 'transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan'
+
+        def place(self, row):
+            pa, pb = r.DATA_PTR, r.DATA_PTR + BA_ELEM
+            return (pb, pa) if row.get('swap') else (pa, pb)
+
+        def setup(self, m, row):
+            pa, pb = self.place(row)
+            m.own('a', pa, BA_ELEM, False, ba_element(row['a'], 1))
+            m.own('b', pb, BA_ELEM, False, ba_element(row['b'], 2))
+            return [pa, pb]
+
+        def outcome(self, m, row):
+            ka = ba_element(row['a'], 1)[BA_OFF:BA_OFF + BA_KLEN]
+            kb = ba_element(row['b'], 2)[BA_OFF:BA_OFF + BA_KLEN]
+            return {'kind': 'ok' if m.reg(r.A[0]) == int(ka < kb) else 'wrong'}
+
+    return LessThan()
+
+
 def profile_for(r, fn: str):
     if fn == 'DTF':
         return dtf_profile(r)
@@ -359,6 +402,8 @@ def profile_for(r, fn: str):
         return rotate_profile(r, fn)
     if fn in MERGE:
         return merge_profile(r, fn)
+    if fn == 'L5392':
+        return lessthan_profile(r)
     if fn == 'ScratchAlloc':
         return scratch_alloc_profile(r)
     return r.PROFILES[FNS[fn]]

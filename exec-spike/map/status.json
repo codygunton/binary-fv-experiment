@@ -8389,7 +8389,7 @@
      "cut_lemma": "manual"}],
    "assembled": true},
   {"theorems": {"spec": true, "sail": true, "reach": true, "compliance": false},
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.BaLessThan.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.Fn.InRange",

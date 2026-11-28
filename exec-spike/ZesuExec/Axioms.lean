@@ -619,3 +619,9 @@ info: 'ZesuExec.Fn.BaLessThan.l5392_sail' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.BaLessThan.l5392_sail
+
+/--
+info: 'ZesuExec.Fn.BaLessThan.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.BaLessThan.post_snapshot

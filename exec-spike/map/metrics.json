@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-28T23:36:54Z",
+ "generated": "2026-11-28T23:44:59Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 227,
@@ -405,7 +405,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     16
+     17
     ],
     [
      "f_8000050c",
@@ -423,7 +423,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     9
+     10
     ],
     [
      "f_8004218c",
@@ -441,7 +441,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     9
+     10
     ],
     [
      "f_80042b2c",
@@ -468,7 +468,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     5
+     6
     ],
     [
      "f_8006464c",
@@ -477,7 +477,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     4
+     5
     ],
     [
      "f_8007cc68",
@@ -486,7 +486,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     4
+     5
     ],
     [
      "f_8007cdbc",
@@ -494,7 +494,7 @@
      "draft",
      "unreviewed",
      "ZesuExec.Fn.BaLessThan.pre_nonvacuous",
-     "-",
+     "ZesuExec.Fn.BaLessThan.post_snapshot",
      0
     ],
     [
@@ -504,7 +504,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     1
+     2
     ],
     [
      "f_80098ddc",
@@ -513,7 +513,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     5
+     6
     ],
     [
      "f_800a8f30",
@@ -522,7 +522,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     4
+     5
     ],
     [
      "f_800cb40c",
@@ -531,7 +531,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     22
+     23
     ],
     [
      "f_800d5cb8",
@@ -540,7 +540,7 @@
      "unreviewed",
      "-",
      "-",
-     16
+     17
     ],
     [
      "f_800d6274",
@@ -576,7 +576,7 @@
      "unreviewed",
      "-",
      "-",
-     15
+     16
     ],
     [
      "f_800db7a4",
@@ -585,7 +585,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     5
+     6
     ],
     [
      "f_800db904",
@@ -594,7 +594,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     9
+     10
     ],
     [
      "f_800db944",
@@ -603,7 +603,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     9
+     10
     ],
     [
      "f_800e06d0",
@@ -635,7 +635,7 @@
    ]
   },
   "missing_nonvacuity": 5,
-  "missing_snapshot": 10
+  "missing_snapshot": 9
  },
  "meaning": {
   "functions": {
@@ -1053,18 +1053,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1011.04,
-   "totalTokens": 3116454470.15,
-   "requests": 12754.35,
-   "minutes": 5210.96,
-   "builds": 2210.84
+   "usd": 1011.34,
+   "totalTokens": 3117223656.15,
+   "requests": 12762.35,
+   "minutes": 5228.15,
+   "builds": 2212.84
   },
-  "session_usd": 1397.1,
-  "unattributed_usd": 383.35,
-  "unattributed_share": 0.2744,
+  "session_usd": 1404.65,
+  "unattributed_usd": 390.6,
+  "unattributed_share": 0.2781,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2362,
+  "infrastructure_share": 0.2361,
   "abandoned": {
    "usd": 0.31,
    "totalTokens": 77406.0,
@@ -1103,12 +1103,12 @@
     ],
     [
      "contract",
-     13,
-     126.35,
-     354765436.9,
-     1044.4,
-     321.2,
-     411.1
+     14,
+     126.64,
+     355534622.9,
+     1052.4,
+     322.24,
+     413.1
     ],
     [
      "cut",
@@ -1152,7 +1152,7 @@
      359.36,
      1066084538.58,
      3402.28,
-     1827.52,
+     1835.59,
      925.97
     ],
     [
@@ -1179,7 +1179,7 @@
      8.57,
      24404606.85,
      87.98,
-     752.66,
+     760.74,
      13.11
     ],
     [
@@ -1229,7 +1229,7 @@
      278.04,
      894174984.78,
      3750.09,
-     1844.74,
+     1852.81,
      659.87,
      1.82,
      0.0984
@@ -1281,7 +1281,7 @@
      20.98,
      64602029.0,
      223.0,
-     811.83,
+     819.91,
      103.0,
      5.25,
      0.2057
@@ -1342,14 +1342,14 @@
      "f_8007cdbc",
      "transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan",
      "closed+sail",
-     1,
-     1.87,
-     7040675.0,
-     20.0,
-     4.42,
-     3.0,
-     0.09,
-     0.0076
+     2,
+     2.16,
+     7809861.0,
+     28.0,
+     5.46,
+     5.0,
+     0.1,
+     0.0088
     ],
     [
      "f_8008a26c",
@@ -1560,10 +1560,10 @@
    "rows": [
     [
      "coordinator",
-     117.28,
+     118.56,
      10.79,
-     106.5,
-     0.908,
+     107.77,
+     0.909,
      0
     ],
     [
@@ -1839,6 +1839,14 @@
      0
     ],
     [
+     "S28SortBlock",
+     17.23,
+     5.15,
+     12.09,
+     0.7014,
+     0
+    ],
+    [
      "S12Forms",
      16.88,
      13.88,
@@ -1860,14 +1868,6 @@
      15.08,
      1.36,
      0.0828,
-     0
-    ],
-    [
-     "S28SortBlock",
-     16.27,
-     5.15,
-     11.13,
-     0.6838,
      0
     ],
     [
@@ -1999,6 +1999,14 @@
      0
     ],
     [
+     "S29Tracking",
+     7.81,
+     2.76,
+     5.04,
+     0.6461,
+     0
+    ],
+    [
      "Sha256RecB.ProgB",
      7.79,
      0.0,
@@ -2036,14 +2044,6 @@
      0.0,
      6.92,
      1.0,
-     0
-    ],
-    [
-     "S29Tracking",
-     5.67,
-     2.76,
-     2.91,
-     0.5126,
      0
     ],
     [
@@ -2100,6 +2100,30 @@
      1.58,
      0.25,
      0.1376,
+     0
+    ],
+    [
+     "S28SortBlockB",
+     1.66,
+     0.29,
+     1.36,
+     0.8224,
+     0
+    ],
+    [
+     "DTFBuffers",
+     0.9,
+     0.0,
+     0.9,
+     1.0,
+     0
+    ],
+    [
+     "S19Entry",
+     0.62,
+     0.0,
+     0.62,
+     1.0,
      0
     ],
     [
@@ -6190,6 +6214,7 @@
    "f_80042c0c",
    "f_8004f388",
    "f_8006464c",
+   "f_8007cdbc",
    "f_8008a26c",
    "f_80098ddc"
   ],
@@ -6197,14 +6222,14 @@
    "f_800cb40c"
   ],
   "totals_usd": {
-   "p25": 16197,
-   "p50": 22120,
-   "p75": 38787
+   "p25": 12951,
+   "p50": 20191,
+   "p75": 33336
   },
   "totals_tokens": {
-   "p25": 48531018694,
-   "p50": 62401297116,
-   "p75": 115633360131
+   "p25": 36907533069,
+   "p50": 60014973451,
+   "p75": 97131254492
   },
   "open_cut_points": 10109,
   "unsampled_share": 0.7835,
@@ -6271,6 +6296,16 @@
      8034552
     ],
     [
+     "f_8007cdbc",
+     "transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan",
+     "closed+sail",
+     21,
+     2,
+     2.16,
+     0.1,
+     371898
+    ],
+    [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
      "closed+sail",
@@ -6310,15 +6345,15 @@
     [
      "size:151-600",
      1078,
-     3,
-     2.19,
-     6096655,
+     4,
+     1.72,
+     4778713,
+     1038,
      1853,
-     2360,
-     4249,
+     3304,
+     2898260158,
      5151452689,
-     6572193900,
-     12524759433
+     9548476666
     ],
     [
      "size:601-3000",
@@ -6350,14 +6385,14 @@
      "size:>3000",
      7652,
      "pooled",
-     2.19,
-     6096655,
-     11733,
-     16750,
-     31128,
-     35601129955,
-     46651602710,
-     92532035734
+     2.0,
+     5970468,
+     9302,
+     15328,
+     26623,
+     26230836861,
+     45686020255,
+     77006212862
     ]
    ]
   },
@@ -6392,15 +6427,15 @@
     [
      "size:151-600",
      1078,
-     3,
-     2.19,
-     6096655,
+     4,
+     1.72,
+     4778713,
+     1038,
      1853,
-     2360,
-     4249,
+     3304,
+     2898260158,
      5151452689,
-     6572193900,
-     12524759433
+     9548476666
     ],
     [
      "size:601-3000",
@@ -6419,27 +6454,27 @@
      "size:>3000",
      7652,
      "pooled",
-     2.19,
-     6096655,
-     11733,
-     16750,
-     31128,
-     35601129955,
-     46651602710,
-     92532035734
+     2.0,
+     5970468,
+     9302,
+     15328,
+     26623,
+     26230836861,
+     45686020255,
+     77006212862
     ],
     [
      "loops:0",
      427,
-     1,
-     5.25,
-     16150507,
-     2240,
-     2240,
-     2240,
-     6896266596,
-     6896266596,
-     6896266596
+     2,
+     2.67,
+     8261203,
+     593,
+     1142,
+     1691,
+     1843167029,
+     3527533551,
+     5211900074
     ],
     [
      "loops:1-3",
@@ -6484,14 +6519,14 @@
      "irreducible",
      4385,
      "pooled",
-     2.19,
-     6096655,
-     6724,
-     9599,
-     17838,
-     20401327085,
-     26733831401,
-     53025741858
+     2.0,
+     5970468,
+     5331,
+     8784,
+     15256,
+     15031654422,
+     26180501675,
+     44128625641
     ],
     [
      "jump-table",
@@ -6523,27 +6558,27 @@
      "accelerator",
      122,
      "pooled",
-     2.19,
-     6096655,
-     187,
-     267,
-     496,
-     567608188,
-     743791888,
-     1475288599
+     2.0,
+     5970468,
+     148,
+     244,
+     424,
+     418212506,
+     728397082,
+     1227751956
     ],
     [
      "ecall",
      4,
      "pooled",
-     2.19,
-     6096655,
-     6,
-     9,
-     16,
-     18610105,
-     24386619,
-     48370118
+     2.0,
+     5970468,
+     5,
+     8,
+     14,
+     13711885,
+     23881872,
+     40254162
     ],
     [
      "generic-copy",
@@ -6597,17 +6632,17 @@
     ],
     [
      2,
-     82,
+     83,
      67,
      74,
-     509.97,
-     1518722862.0,
-     6.22,
-     18521011,
+     510.27,
+     1519492048.0,
+     6.15,
+     18307133,
      13,
      121,
      1.7,
-     4692931
+     4699288
     ]
    ]
   },

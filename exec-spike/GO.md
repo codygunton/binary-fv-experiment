@@ -705,8 +705,8 @@ requires the two fields to be disjoint: executor regions must be disjoint, so ev
 show its two arguments are different elements. Plan `L5392`: 20 cuts and 81 leaves, of which 23
 are infeasible. A run from the entry alone does not terminate: the executor does not know
 `sltu ∈ {0,1}`, so the paths double at each byte. The fix is a cut at each byte comparison.
-Built: `l5392_spec`, `l5392_sail`, `pre_nonvacuous`, and `Axioms.lean` entries. Missing:
-`post_snapshot`. The assertions are Prop, not Form: there is one generic lemma per leaf kind
+Built: `l5392_spec`, `l5392_sail`, `pre_nonvacuous`, `post_snapshot` (sitting 2), and
+`Axioms.lean` entries. The assertions are Prop, not Form: there is one generic lemma per leaf kind
 (`B_next`, `B_epi`, `E_*`, `E_post`), and every byte leaf is one tactic line (`bleaf`). Cost:
 the S28SortBlock session was $14.44 when the comparator closed (from `zmap cost agents`; it also
 includes the small fix and the image work). Only $3.74 is attributed to items, because the
@@ -736,10 +736,10 @@ and `buildAccessedEntries.lt` are not closed, so the second copy cannot close un
 3. Open a ledger item at the start of each sitting; after 100 cut points, take $ and tokens per
    cut point from `zmap cost agents` and record the checkpoint here.
 
-
-**Open check.** `tools/verify.sh` reports `zmap check: FAIL` on one item: `f_8007cdbc` is
-closed+sail without a snapshot test. The fix is to add a `lessThan` profile to `tools/snap.py`
-(two 104-byte elements, `a0`/`a1`, read `a0` at the return), a renderer in `tools/snap_post.py`,
-and `BaLessThan.post_snapshot` (kernel `decide` of `Post` on the snapshots), then re-run
-`verify.sh`. Every other check passes: locked full `lake build` (483 jobs), `make -C tools/zmap
-map test` (OK), forbidden constructs, layering, image check, map freshness.
+**Snapshot check (sitting 2, S28SortBlockB): closed.** `tools/snap.py --fn L5392`
+(`lessthan_profile`, 22 inputs `tools/snap_inputs/lessthan.json`: all bytes equal, the first
+difference at bytes 0–19 both ways, unsigned bytes, `b` before `a`) writes
+`test/snapshots/L5392`; `tools/snap_post.py --kind lessthan` renders
+`Fn/BaLessThan/Snaps.lean`; `BaLessThan.SnapOk` (`Snap.lean`) is `Post` on the snapshot values
+and `post_snapshot` (`decide +kernel`, axioms `[propext]`) is in `Proof.lean`. `tools/verify.sh`:
+every check passes, `zmap check: pass`.
