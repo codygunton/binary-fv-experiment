@@ -1676,3 +1676,8 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   13, 25, 18). `map/routing.json`: tier 1 for cut lemmas, non-vacuity, configurations,
   leaf/post, leaf/none; tier 2 otherwise. Replay cost $5.34 in 425 `replay` ledger items. Step 4
   waits for S24. `make test` 92 OK.
+- S27 (branch s27): `mergeInPlace__anon_10916` proved on the family library with the machine half
+  generated from `map/varloc` by `tools/zmap/famconf.py` (78 table entries, 3 rejected by Lean,
+  63 hand-filled); u256 order lemma `ltBy_u256`; image extended (Decode table 7932); tier-1
+  dispatch 19/19 (cut lemmas, post leaf), 46 leaves tier 2; `pack.py` open items; snapshots
+  M10916 (12); `OPEN/sortblock/STRATEGY.md` (8 copies, library split, $4.9k–$8.5k estimate).

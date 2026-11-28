@@ -103,7 +103,7 @@ def main(argv=None):
     p.add_argument('--timeout', type=int, default=900)
     p.add_argument('--json', action='store_true')
     a = p.parse_args(argv)
-    its = pack.items(pack.load_status(), pack.stems())
+    its = pack.items(pack.load_status(), pack.stems(), with_open=True)
     try:
         it = pack.resolve(its, a.fn, a.item)
     except KeyError as e:

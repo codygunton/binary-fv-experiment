@@ -575,3 +575,36 @@ assertion group and `pack.items` no assertion kind yet (the hook: add kind `asse
 (tier 1): 425 items, $5.34, 120M tokens (run 1 $2.47 incl. continuations, run 2 $2.55, pilots
 $0.33: item 43 ran on the default model although its record says tier 1, cancelled, $0.31).
 Contingency not triggered (tier 1 clears 7 classes). Tool cost: ledger item S26Replay 42 (infra).
+
+## S27
+
+**Step 1: `sort.block.mergeInPlace__anon_10916` (`0x8008a26c`) on the `Fn/MergeInPlace` library.**
+`m10916_spec`, `m10916_sail`, `pre_nonvacuous`, `post_snapshot` (12 Unicorn snapshots,
+`tools/snap_inputs/merge_u256.json`: limbs differing only in limb 3/2/1/0, byte order unlike
+numeric order, equal elements, empty runs; all `merged`). Elements are `u256`, ordered as numbers:
+the copy's key is `u256Key` (bytes most significant first) and `C10916/Key.lean` proves that the
+compiled limb comparison computes `ltBy u256Key` (`ltBy_u256`). Shared and unchanged: `Model`,
+`Spec`, `Win`, `Cuts`, `Steps`, `Lemmas`, `Spill` (the rotation's slot layout is identical to
+`__anon_11564`). 18 cut points, 65 items (3.6 per cut point), 1 automatic.
+
+**Configuration from the S23 table** (`tools/zmap/famconf.py`, spec `C10916/famconf.json`,
+output `C10916/Gen.lean`, Lean checks every entry; test `tests/test_famconf.py`): over 16 cuts
+78 register/slot entries generated from `map/varloc/f_8008a26c.json`, 3 rejected (slot `0x38`
+holds `32·mid` after `sd a1,-216(s0)` at `0x8008a624` while `rotate.amount`'s location list still
+names it — the S23 finding in `__anon_11564` again), 75 used, 8 of them with a cut-specific term
+(`size` after `size /= 2`; `mid` read as the new `ae` in `binaryLast`); **63 entries filled by
+hand** (4 entry spills of `items.ptr`/`B.end`, which DWARF does not locate; the rest derived
+values: biased element pointers of the reversals, `32·as`, loop-end pointers, `&items[curr+half]`,
+`B.end` in `t4`, the comparison result `t1`). Table share of the machine half: 75/138 = 54%.
+
+**Routing (rule 14)**: tier 1 (`sonic`, haiku-5-5, effort high, `zmap pack` + `prove_item.py`
+only, ≤5 attempts) for the 18 cut lemmas and the 1 `post` leaf: **19/19 hits**, mean 2.4
+attempts (ledger 469–487). All 46 other leaves are class `cut`/`budget` (tier 2 by
+`routing.json`) and were written at tier 2 (ledger 468, 488). `pack.py` now accepts open items
+(`with_open`: the statement is synthesised and inserted in a scratch copy before the module's
+first item; no `sorry` in any file; replay sampling unchanged).
+
+**Cost against `__anon_7964` ($23.44)**: ledger items 468 and 488 (tier 2) and 469–487 (tier 1);
+dollars come from `zmap cost` over the session logs after the merge (not typed here).
+
+**Step 2**: `OPEN/sortblock/STRATEGY.md`.

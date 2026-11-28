@@ -62,7 +62,13 @@ def _short_fn(f):
     return f['fn'].split('.')[-1]
 
 
+# Module texts with an open item's statement inserted (`materialize`), read instead of the file.
+VIRTUAL = {}
+
+
 def read_lines(rel):
+    if rel in VIRTUAL:
+        return list(VIRTUAL[rel])
     with open(os.path.join(PACKAGE, rel)) as fh:
         return fh.read().split('\n')
 
@@ -130,9 +136,22 @@ def nonvac_file(name):
     raise KeyError(name)
 
 
-def items(status, fn_stems=None):
+def _open_file(f):
+    """Module that holds (or will hold) function `f`'s manual items: the file of one of them,
+    else `Leaves.lean` in the plan's namespace directory."""
+    for c in f.get('cuts') or []:
+        for t in [c.get('thm') or {}] + [lf.get('thm') or {} for lf in c.get('leaves') or []]:
+            if t.get('file') and t.get('lines'):
+                return t['file']
+    rel = '/'.join(f['fn'].split('.')[:-1]) + '/Leaves.lean'
+    return rel if os.path.exists(os.path.join(PACKAGE, rel)) else None
+
+
+def items(status, fn_stems=None, with_open=False):
     """Every replayable item: dicts with fn (id), fn_name (short), kind, cls, name, file,
-    lines (1-based inclusive), stem."""
+    lines (1-based inclusive), stem. With `with_open` (a dispatch, not a replay), also the open
+    leaves and cut lemmas (no theorem yet): `open` set, `lines` None until `resolve`
+    materializes their statement."""
     out = []
     fn_stems = fn_stems or {}
     for f in status['functions']:
@@ -145,12 +164,25 @@ def items(status, fn_stems=None):
                 out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
                             'cls': residual_class(c.get('residual')), 'name': t['name'],
                             'file': t['file'], 'lines': t['lines'], 'pc': c['pc'], 'pcs': pcs})
+            elif c.get('cut_lemma') == 'open' and with_open:
+                out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
+                            'cls': residual_class(c.get('residual')), 'open': True,
+                            'name': f'{f["fn"]}.cut_{c["pc"]:08x}', 'plan': f['fn'],
+                            'cut_index': pcs.index(c['pc']), 'file': _open_file(f),
+                            'lines': None, 'pc': c['pc'], 'pcs': pcs})
             for lf in c.get('leaves') or []:
                 t = lf.get('thm') or {}
                 if lf.get('state') == 'manual' and t.get('lines'):
                     out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'leaf',
                                 'cls': residual_class(lf.get('residual')), 'name': t['name'],
                                 'file': t['file'], 'lines': t['lines'], 'pc': c['pc'],
+                                'target': lf.get('target'), 'pcs': pcs})
+                elif lf.get('state') == 'open' and with_open:
+                    out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'leaf',
+                                'cls': residual_class(lf.get('residual')), 'open': True,
+                                'name': f'{f["fn"]}.leaf_{c["pc"]:08x}_{lf["i"]}',
+                                'plan': f['fn'], 'cut_index': pcs.index(c['pc']), 'leaf': lf['i'],
+                                'file': _open_file(f), 'lines': None, 'pc': c['pc'],
                                 'target': lf.get('target'), 'pcs': pcs})
         nv = f.get('nonvacuity')
         if nv:
@@ -197,7 +229,35 @@ def resolve(all_items, fn, item):
          and (it['name'] == item or it['name'].endswith('.' + item))]
     if len(c) != 1:
         raise KeyError(f'{fn} {item}: {len(c)} matching items')
+    if c[0].get('open'):
+        materialize(c[0])
     return c[0]
+
+
+def open_statement(it):
+    """The statement of an open leaf or cut lemma, relative to the plan's namespace."""
+    r = it['plan'].split('.')[-1]
+    if it['kind'] == 'cut_lemma':
+        return f'theorem {r}.cut_{it["pc"]:08x} : CutOK {r}.plan {r}.plan.cuts[{it["cut_index"]}]! := by'
+    return (f'theorem {r}.leaf_{it["pc"]:08x}_{it["leaf"]} : LeafGoal {r}.plan '
+            f'{r}.plan.cuts[{it["cut_index"]}]! ({r}.plan.leaves {it["pc"]:#x})[{it["leaf"]}]! := by')
+
+
+def materialize(it):
+    """Insert an open item's statement (body a placeholder that `scratch_source` replaces) into
+    its module before the module's first item of the plan, and set `lines`. Everything above
+    that point (imports, the plan's helpers and tactics) is the item's context; no other item
+    is. The file on disk is not changed."""
+    if not it['file']:
+        raise KeyError(f'{it["name"]}: no module for the function\'s items')
+    lines = read_lines(it['file'])
+    r = it['plan'].split('.')[-1]
+    first = re.compile(r'^(private\s+)?theorem\s+' + re.escape(r) + r'\.(cut|leaf)_[0-9a-f]')
+    k = next((i for i, ln in enumerate(lines) if first.match(ln)), None)
+    if k is None:
+        k = max(i for i, ln in enumerate(lines) if re.match(r'^end\s', ln))
+    VIRTUAL[it['file']] = lines[:k] + [open_statement(it), '  skip', ''] + lines[k:]
+    it['lines'] = [k + 1, k + 2]
 
 
 # ------------------------------------------------------------------------------- splicing
@@ -546,7 +606,8 @@ def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
     famdir = '/'.join(parts[:3]) + '/' if parts[:2] == ['ZesuExec', 'Fn'] else None
     hidden = {}
     for x in all_items:
-        hidden.setdefault(x['file'], []).append(tuple(x['lines']))
+        if x['lines'] and x is not it:
+            hidden.setdefault(x['file'], []).append(tuple(x['lines']))
     files = [(it['file'] + ' (before the item)',
               doc_headers(read_lines(it['file']), it['lines'][0] - 1, hidden.get(it['file'], ())))]
     if famdir:
@@ -593,7 +654,7 @@ def examples(it, all_items, k=3):
     function when no other stem has one): the ones nearest the median length, distinct
     functions first."""
     same = [x for x in all_items if x['kind'] == it['kind'] and x['cls'] == it['cls']
-            and x['fn'] != it['fn']]
+            and x['fn'] != it['fn'] and not x.get('open')]
     other = [x for x in same if x['stem'] != it['stem']] or same
     other = [x for x in other if x['lines'][1] - x['lines'][0] <= 60] or other
     if not other:
@@ -690,7 +751,7 @@ def register(sub, package):
     p.add_argument('--status', default=os.path.join(package, 'map', 'status.json'))
 
     def go(a):
-        its = items(load_status(a.status), stems())
+        its = items(load_status(a.status), stems(), with_open=True)
         try:
             it = resolve(its, a.fn, a.item)
         except KeyError as e:

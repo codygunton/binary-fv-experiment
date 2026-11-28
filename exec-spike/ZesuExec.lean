@@ -43,6 +43,8 @@ import ZesuExec.Fn.F5.Proof
 import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
+import ZesuExec.Fn.MergeInPlace.C10916.Proof
+import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C7964.Proof
