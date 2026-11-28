@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-28T22:45:04Z",
+ "generated": "2026-11-28T22:50:17Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 206,
@@ -189,8 +189,7 @@
    "ready": 62,
    "waiting": 107,
    "blocked": 27,
-   "closed+sail": 17,
-   "closed": 3,
+   "closed+sail": 20,
    "service": 1
   }
  },
@@ -225,7 +224,7 @@
    "configured": 26
   },
   "contracts_reviewed": 0,
-  "contracts_unreviewed": 24,
+  "contracts_unreviewed": 25,
   "rests_on": {
    "columns": [
     "fn",
@@ -273,7 +272,7 @@
     [
      "f_8004f388",
      "sort.block.mergeInPlace__anon_7964",
-     "closed",
+     "closed+sail",
      "-"
     ],
     [
@@ -291,13 +290,13 @@
     [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
-     "closed",
+     "closed+sail",
      "-"
     ],
     [
      "f_80098ddc",
      "sort.block.mergeInPlace__anon_11564",
-     "closed",
+     "closed+sail",
      "-"
     ],
     [
@@ -400,7 +399,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     15
+     16
     ],
     [
      "f_8000050c",
@@ -418,7 +417,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     8
+     9
     ],
     [
      "f_8004218c",
@@ -436,7 +435,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     8
+     9
     ],
     [
      "f_80042b2c",
@@ -463,7 +462,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     3
+     4
     ],
     [
      "f_8006464c",
@@ -472,7 +471,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     3
+     4
     ],
     [
      "f_8007cc68",
@@ -481,13 +480,13 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     3
+     4
     ],
     [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
-     "-",
-     "-",
+     "draft",
+     "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
      0
@@ -499,7 +498,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     3
+     4
     ],
     [
      "f_800a8f30",
@@ -508,7 +507,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     3
+     4
     ],
     [
      "f_800cb40c",
@@ -517,7 +516,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     21
+     22
     ],
     [
      "f_800d5cb8",
@@ -526,7 +525,7 @@
      "unreviewed",
      "-",
      "-",
-     15
+     16
     ],
     [
      "f_800d6274",
@@ -562,7 +561,7 @@
      "unreviewed",
      "-",
      "-",
-     14
+     15
     ],
     [
      "f_800db7a4",
@@ -571,7 +570,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     4
+     5
     ],
     [
      "f_800db904",
@@ -580,7 +579,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     8
+     9
     ],
     [
      "f_800db944",
@@ -589,7 +588,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     8
+     9
     ],
     [
      "f_800e06d0",
@@ -626,17 +625,17 @@
  "meaning": {
   "functions": {
    "spec-sail": 4,
-   "model": 0,
-   "machine-only": 21,
+   "model": 3,
+   "machine-only": 18,
    "none": 197
   },
   "cut_points": {
    "spec-sail": 61,
-   "model": 0,
-   "machine-only": 298,
+   "model": 56,
+   "machine-only": 242,
    "none": 10130
   },
-  "meaning_complete_cut_points": 8,
+  "meaning_complete_cut_points": 64,
   "compliance_lines": {
    "columns": [
     "fn",
@@ -690,7 +689,7 @@
     [
      "f_8004f388",
      "sort.block.mergeInPlace__anon_7964",
-     "machine-only",
+     "model",
      0
     ],
     [
@@ -708,13 +707,13 @@
     [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
-     "machine-only",
+     "model",
      0
     ],
     [
      "f_80098ddc",
      "sort.block.mergeInPlace__anon_11564",
-     "machine-only",
+     "model",
      0
     ],
     [
@@ -1028,12 +1027,12 @@
    "usd": 1005.9,
    "totalTokens": 3096636063.15,
    "requests": 12701.35,
-   "minutes": 5089.16,
+   "minutes": 5099.58,
    "builds": 2204.84
   },
-  "session_usd": 1375.96,
-  "unattributed_usd": 367.36,
-  "unattributed_share": 0.267,
+  "session_usd": 1377.29,
+  "unattributed_usd": 368.69,
+  "unattributed_share": 0.2677,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
   "infrastructure_share": 0.2374,
@@ -1124,7 +1123,7 @@
      357.49,
      1059043863.58,
      3382.28,
-     1771.27,
+     1776.48,
      922.97
     ],
     [
@@ -1151,7 +1150,7 @@
      8.57,
      24404606.85,
      87.98,
-     700.83,
+     706.04,
      13.11
     ],
     [
@@ -1201,7 +1200,7 @@
      278.04,
      894174984.78,
      3750.09,
-     1792.91,
+     1798.12,
      659.87,
      1.82,
      0.0984
@@ -1253,7 +1252,7 @@
      20.98,
      64602029.0,
      223.0,
-     760.0,
+     765.21,
      103.0,
      5.25,
      0.2057
@@ -1261,7 +1260,7 @@
     [
      "f_8004f388",
      "sort.block.mergeInPlace__anon_7964",
-     "closed",
+     "closed+sail",
      31,
      23.74,
      65754655.0,
@@ -1300,7 +1299,7 @@
     [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
-     "closed",
+     "closed+sail",
      21,
      37.21,
      103643132.0,
@@ -1313,7 +1312,7 @@
     [
      "f_80098ddc",
      "sort.block.mergeInPlace__anon_11564",
-     "closed",
+     "closed+sail",
      27,
      22.29,
      66591430.0,
@@ -1506,10 +1505,10 @@
    "rows": [
     [
      "coordinator",
-     115.45,
+     115.95,
      10.79,
-     104.67,
-     0.9066,
+     105.17,
+     0.907,
      0
     ],
     [
@@ -1874,9 +1873,9 @@
     ],
     [
      "S18Census",
-     13.95,
+     14.07,
      0.0,
-     13.95,
+     14.07,
      1.0,
      0
     ],
@@ -2038,6 +2037,14 @@
      1.58,
      0.25,
      0.1376,
+     0
+    ],
+    [
+     "S28SortBlock",
+     0.71,
+     0.0,
+     0.71,
+     1.0,
      0
     ],
     [
@@ -6186,7 +6193,7 @@
     [
      "f_8004f388",
      "sort.block.mergeInPlace__anon_7964",
-     "closed",
+     "closed+sail",
      19,
      31,
      23.74,
@@ -6206,7 +6213,7 @@
     [
      "f_8008a26c",
      "sort.block.mergeInPlace__anon_10916",
-     "closed",
+     "closed+sail",
      17,
      21,
      37.21,
@@ -6216,7 +6223,7 @@
     [
      "f_80098ddc",
      "sort.block.mergeInPlace__anon_11564",
-     "closed",
+     "closed+sail",
      20,
      27,
      22.29,
@@ -6747,7 +6754,7 @@
      "sort.block.mergeInPlace",
      "f_8004f388",
      "f_80098ddc",
-     "closed",
+     "closed+sail",
      23.74,
      22.29,
      0.94,
@@ -6757,7 +6764,7 @@
      "sort.block.mergeInPlace",
      "f_8004f388",
      "f_8008a26c",
-     "closed",
+     "closed+sail",
      23.74,
      37.21,
      1.57,
