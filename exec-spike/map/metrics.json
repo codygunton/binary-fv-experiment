@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T08:44:09Z",
+ "generated": "2026-11-29T09:46:44Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 380,
@@ -438,7 +438,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     23
+     24
     ],
     [
      "f_8000050c",
@@ -447,7 +447,7 @@
      "unreviewed",
      "ZesuExec.Fn.DTF.pre_nonvacuous",
      "ZesuExec.Fn.DTF.post_snapshot",
-     2
+     3
     ],
     [
      "f_80041f38",
@@ -456,7 +456,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     16
+     17
     ],
     [
      "f_8004218c",
@@ -474,7 +474,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     16
+     17
     ],
     [
      "f_80042b2c",
@@ -501,7 +501,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     12
+     13
     ],
     [
      "f_8006464c",
@@ -510,7 +510,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     11
+     12
     ],
     [
      "f_80076ed0",
@@ -528,7 +528,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     11
+     12
     ],
     [
      "f_8007cdbc",
@@ -537,7 +537,7 @@
      "unreviewed",
      "ZesuExec.Fn.BaLessThan.pre_nonvacuous",
      "ZesuExec.Fn.BaLessThan.post_snapshot",
-     3
+     4
     ],
     [
      "f_8008a26c",
@@ -546,7 +546,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     8
+     9
     ],
     [
      "f_80098ddc",
@@ -555,7 +555,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     12
+     13
     ],
     [
      "f_800a8f30",
@@ -564,7 +564,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     11
+     12
     ],
     [
      "f_800cb40c",
@@ -573,7 +573,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     29
+     30
     ],
     [
      "f_800d5cb8",
@@ -582,7 +582,7 @@
      "unreviewed",
      "-",
      "-",
-     23
+     24
     ],
     [
      "f_800d6274",
@@ -618,7 +618,7 @@
      "unreviewed",
      "-",
      "-",
-     22
+     23
     ],
     [
      "f_800db7a4",
@@ -627,7 +627,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     12
+     13
     ],
     [
      "f_800db904",
@@ -636,7 +636,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     16
+     17
     ],
     [
      "f_800db944",
@@ -645,7 +645,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     16
+     17
     ],
     [
      "f_800e06d0",
@@ -1134,12 +1134,12 @@
    "usd": 1258.74,
    "totalTokens": 3870474887.15,
    "requests": 15985.35,
-   "minutes": 7040.68,
+   "minutes": 7103.26,
    "builds": 2689.84
   },
-  "session_usd": 1964.83,
-  "unattributed_usd": 703.38,
-  "unattributed_share": 0.358,
+  "session_usd": 2000.04,
+  "unattributed_usd": 738.59,
+  "unattributed_share": 0.3693,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
   "infrastructure_share": 0.2193,
@@ -1230,7 +1230,7 @@
      484.14,
      1406189903.58,
      4598.28,
-     2598.16,
+     2660.74,
      1148.97
     ],
     [
@@ -1398,7 +1398,7 @@
      176.97,
      526597589.0,
      2402.0,
-     694.3,
+     756.88,
      342.0,
      0.38,
      0.0295
@@ -1651,10 +1651,10 @@
    "rows": [
     [
      "coordinator",
-     163.75,
+     164.0,
      11.01,
-     152.74,
-     0.9328,
+     153.0,
+     0.9329,
      0
     ],
     [
@@ -2186,6 +2186,14 @@
      0
     ],
     [
+     "S28SortBlockJ",
+     12.77,
+     0.0,
+     12.77,
+     1.0,
+     0
+    ],
+    [
      "TXFinish",
      12.72,
      12.08,
@@ -2378,6 +2386,38 @@
      0
     ],
     [
+     "S28SortBlockJ.P12B",
+     3.55,
+     0.0,
+     3.55,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.P3B",
+     3.49,
+     0.0,
+     3.49,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.P3C",
+     3.2,
+     0.0,
+     3.2,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.P3D",
+     3.06,
+     0.0,
+     3.06,
+     1.0,
+     0
+    ],
+    [
      "S28SortBlockH.QwE",
      3.06,
      2.71,
@@ -2391,6 +2431,22 @@
      2.32,
      0.74,
      0.2419,
+     0
+    ],
+    [
+     "S28SortBlockJ.Ip4R",
+     3.04,
+     0.0,
+     3.04,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.P3E",
+     2.81,
+     0.0,
+     2.81,
+     1.0,
      0
     ],
     [
@@ -2418,10 +2474,18 @@
      0
     ],
     [
-     "S28SortBlockJ",
-     2.46,
+     "S28SortBlockJ.P12A",
+     2.48,
      0.0,
-     2.46,
+     2.48,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.P3A",
+     2.4,
+     0.0,
+     2.4,
      1.0,
      0
     ],
@@ -2506,6 +2570,30 @@
      0
     ],
     [
+     "S28SortBlockJ.CutT1",
+     0.24,
+     0.0,
+     0.24,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT3",
+     0.13,
+     0.0,
+     0.13,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockK",
+     0.12,
+     0.0,
+     0.12,
+     1.0,
+     0
+    ],
+    [
      "S28SortBlockF.CutProverH",
      0.05,
      0.05,
@@ -2551,6 +2639,14 @@
      0.03,
      0.0,
      0.0505,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT4",
+     0.03,
+     0.0,
+     0.03,
+     1.0,
      0
     ],
     [
@@ -2722,6 +2818,14 @@
      0
     ],
     [
+     "S28SortBlockJ.CutT5",
+     0.02,
+     0.0,
+     0.02,
+     1.0,
+     0
+    ],
+    [
      "S28SortBlockF.CutProverE",
      0.02,
      0.02,
@@ -2847,6 +2951,22 @@
      0.02,
      0.0,
      0.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT2",
+     0.02,
+     0.0,
+     0.02,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT6",
+     0.02,
+     0.0,
+     0.02,
+     1.0,
      0
     ],
     [
@@ -2991,6 +3111,14 @@
      0.02,
      0.0,
      0.1114,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT7",
+     0.02,
+     0.0,
+     0.02,
+     1.0,
      0
     ],
     [
@@ -4407,6 +4535,14 @@
      0.01,
      0.0,
      0.0,
+     0
+    ],
+    [
+     "S28SortBlockJ.CutT0",
+     0.01,
+     0.0,
+     0.01,
+     1.0,
      0
     ],
     [
