@@ -53,6 +53,15 @@ import ZesuExec.Fn.SortBlock.C10553.NetLeaves7
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves8
 import ZesuExec.Fn.SortBlock.C10553.LvLeaves
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves6
+import ZesuExec.Fn.SortBlock.C10553.QwCuts
+import ZesuExec.Fn.SortBlock.C10553.QwLeaves2
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesA
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesB
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesC
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesD
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesE
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesF
+import ZesuExec.Fn.SortBlock.C10553.QwLeavesG
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
