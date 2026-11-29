@@ -474,6 +474,14 @@ class Metrics(unittest.TestCase):
         self.assertEqual(rows[2][1:5], [2, 2, 1, 5.0])  # the untiered record counts as tier 2
         self.assertAlmostEqual(tr['tier1_closed_share'], 1 / 3, places=4)
         self.assertEqual(tr['escalations'], 1)
+        # a `tier1_invalid` note (zmap replay audit) takes the tier-1 item out of the share
+        rows = [{'schema': 2, 'rec': 'note', 'ref': 0, 'agent': items[0]['agent'],
+                 'tier1_invalid': True},
+                {'schema': 2, 'rec': 'note', 'ref': 1, 'agent': 'someone else',
+                 'tier1_invalid': True}]
+        tr = metrics.tiers(self.m, items, metrics.tier1_invalid(rows))
+        self.assertEqual((tr['tier1_closed_share'], tr['closed_items'],
+                          tr['tier1_invalid_items']), (0.0, 2, 1))
         with tempfile.TemporaryDirectory() as d:
             for g, fn in (('replay', lambda: metrics.replay(d, items)),
                           ('varloc', lambda: metrics.varloc(self.m, [], d)),
