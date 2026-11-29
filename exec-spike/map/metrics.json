@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T06:21:16Z",
+ "generated": "2026-11-29T08:24:51Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 380,
@@ -222,13 +222,13 @@
    ]
   },
   "trusted_lines": {
-   "contracts": 2660,
+   "contracts": 2671,
    "service_definitions": 503,
    "sail_patch_hunks": 19,
    "configured": 26
   },
   "contracts_reviewed": 0,
-  "contracts_unreviewed": 27,
+  "contracts_unreviewed": 28,
   "rests_on": {
    "columns": [
     "fn",
@@ -400,6 +400,23 @@
      "root.guestMain"
     ]
    ]
+  },
+  "obligations_open": 1,
+  "obligations": {
+   "columns": [
+    "obligor",
+    "name",
+    "imposed by",
+    "obligation"
+   ],
+   "rows": [
+    [
+     "f_80012b64",
+     "transition.BaTracker.computeHash__anon_5051",
+     "sort.block.block__anon_10553",
+     "S28: sort.block.block__anon_10553's Pre (per-copy flag keysDistinct): the entries passed to std.mem.sort (transition.zig:474) have pairwise distinct 20-byte addresses; holds by construction (one entry per key of the hash set all_addrs, transition.zig:399 all_addrs.keyIterator()), to be proved from the hash map's key-uniqueness invariant when computeHash is proved; STATEMENTS.md S28"
+    ]
+   ]
   }
  },
  "contracts": {
@@ -498,8 +515,8 @@
     [
      "f_80076ed0",
      "sort.block.block__anon_10553",
-     "-",
-     "-",
+     "draft",
+     "unreviewed",
      "-",
      "-",
      0
@@ -675,14 +692,14 @@
   "functions": {
    "spec-sail": 5,
    "model": 4,
-   "machine-only": 18,
-   "none": 195
+   "machine-only": 19,
+   "none": 194
   },
   "cut_points": {
    "spec-sail": 214,
    "model": 77,
-   "machine-only": 92,
-   "none": 10106
+   "machine-only": 557,
+   "none": 9641
   },
   "meaning_complete_cut_points": 85,
   "compliance_lines": {
@@ -750,7 +767,7 @@
     [
      "f_80076ed0",
      "sort.block.block__anon_10553",
-     "none",
+     "machine-only",
      0
     ],
     [
@@ -865,17 +882,17 @@
   }
  },
  "automation": {
-  "auto_share": 0.0363,
+  "auto_share": 0.0559,
   "leaves": {
    "manual": 1485,
-   "auto": 56,
-   "open": 1
+   "auto": 91,
+   "open": 52
   },
-  "auto_share_after_revision": 0.0434,
+  "auto_share_after_revision": 0.0751,
   "leaves_after_revision": {
-   "auto": 39,
+   "auto": 74,
    "manual": 859,
-   "open": 1
+   "open": 52
   },
   "by_residual_class": {
    "columns": [
@@ -899,7 +916,7 @@
     ],
     [
      "auto",
-     56,
+     91,
      0,
      0
     ],
@@ -913,13 +930,13 @@
      "callee-pre",
      0,
      374,
-     0
+     5
     ],
     [
      "cut",
      0,
      689,
-     0
+     46
     ],
     [
      "none",
@@ -1008,10 +1025,10 @@
     [
      "f_80076ed0",
      "sort.block.block__anon_10553",
-     0,
+     35,
      512,
-     1,
-     0.0
+     52,
+     0.0584
     ],
     [
      "f_8007cc68",
@@ -1106,7 +1123,7 @@
   "rule_hits": {
    "auto:infeasible+facts": 13,
    "auto:path+facts": 34,
-   "auto:path": 4,
+   "auto:path": 39,
    "auto:infeasible": 5,
    "auto:cut": 3
   },
@@ -1114,18 +1131,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1240.44,
-   "totalTokens": 3816903770.15,
-   "requests": 15740.35,
-   "minutes": 6903.31,
-   "builds": 2673.84
+   "usd": 1351.56,
+   "totalTokens": 4108966518.15,
+   "requests": 16726.35,
+   "minutes": 7358.63,
+   "builds": 2811.84
   },
-  "session_usd": 1825.51,
-  "unattributed_usd": 582.37,
-  "unattributed_share": 0.319,
+  "session_usd": 1953.08,
+  "unattributed_usd": 598.81,
+  "unattributed_share": 0.3066,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2224,
+  "infrastructure_share": 0.2097,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1191,30 +1208,30 @@
     ],
     [
      "form",
-     29,
-     56.54,
-     183400150.0,
-     626.0,
-     213.21,
-     115.0
+     32,
+     142.58,
+     407576509.0,
+     1265.0,
+     491.79,
+     231.0
     ],
     [
      "infra",
-     50,
-     275.87,
-     840266502.83,
-     2973.11,
-     1206.11,
-     391.5
+     52,
+     283.45,
+     857371035.83,
+     3082.11,
+     1264.87,
+     397.5
     ],
     [
      "leaf",
-     1069,
-     466.06,
-     1353451926.58,
-     4354.28,
-     2460.89,
-     1132.97
+     1070,
+     483.58,
+     1404233782.58,
+     4592.28,
+     2578.87,
+     1148.97
     ],
     [
      "replay",
@@ -1377,14 +1394,14 @@
      "f_80076ed0",
      "sort.block.block__anon_10553",
      "in-proof",
-     341,
-     158.89,
-     473859612.0,
-     2158.0,
-     557.03,
-     326.0,
-     0.34,
-     0.0265
+     345,
+     262.44,
+     748817827.0,
+     3035.0,
+     953.59,
+     458.0,
+     0.56,
+     0.0438
     ],
     [
      "f_8007cc68",
@@ -1634,10 +1651,10 @@
    "rows": [
     [
      "coordinator",
-     146.41,
-     10.79,
-     135.62,
-     0.9263,
+     162.92,
+     11.01,
+     151.92,
+     0.9324,
      0
     ],
     [
@@ -1662,6 +1679,14 @@
      57.35,
      3.21,
      0.0531,
+     0
+    ],
+    [
+     "S28SortBlockI.Ip4",
+     39.69,
+     39.69,
+     0.0,
+     0.0,
      0
     ],
     [
@@ -1710,6 +1735,14 @@
      0.0,
      28.15,
      1.0,
+     0
+    ],
+    [
+     "S28SortBlockI.Ip3",
+     26.74,
+     26.74,
+     0.0,
+     0.0,
      0
     ],
     [
@@ -1945,6 +1978,14 @@
      0
     ],
     [
+     "S28SortBlockI.Ip12",
+     19.61,
+     19.61,
+     0.0,
+     0.0,
+     0
+    ],
+    [
      "DTFFieldsD",
      19.48,
      19.02,
@@ -2014,6 +2055,14 @@
      17.14,
      0.72,
      0.0404,
+     0
+    ],
+    [
+     "S28SortBlockI",
+     17.66,
+     17.52,
+     0.14,
+     0.0082,
      0
     ],
     [
@@ -2230,6 +2279,14 @@
      6.43,
      0.93,
      0.126,
+     0
+    ],
+    [
+     "S28SortBlockI.EngAlt",
+     7.35,
+     7.35,
+     0.0,
+     0.0,
      0
     ],
     [
@@ -7549,17 +7606,17 @@
    "f_80098ddc"
   ],
   "totals_usd": {
-   "p25": 14279,
-   "p50": 19748,
-   "p75": 36670
+   "p25": 14324,
+   "p50": 19811,
+   "p75": 36797
   },
   "totals_tokens": {
-   "p25": 40607900855,
-   "p50": 58515473824,
-   "p75": 106335413542
+   "p25": 40733546343,
+   "p50": 58701954790,
+   "p75": 106700641296
   },
-  "open_leaves": 26634,
-  "unsampled_share": 0.7708,
+  "open_leaves": 26720,
+  "unsampled_share": 0.7715,
   "sample": {
    "columns": [
     "fn",
@@ -7710,16 +7767,16 @@
     ],
     [
      "size:>3000",
-     19802,
+     19888,
      "pooled",
      0.73,
      2168383,
-     10281,
-     14456,
-     29250,
-     28930603907,
-     42938326643,
-     84095813723
+     10326,
+     14519,
+     29377,
+     29056249394,
+     43124807609,
+     84461041477
     ]
    ]
   },
@@ -7779,16 +7836,16 @@
     ],
     [
      "size:>3000",
-     19802,
+     19888,
      "pooled",
      0.73,
      2168383,
-     10281,
-     14456,
-     29250,
-     28930603907,
-     42938326643,
-     84095813723
+     10326,
+     14519,
+     29377,
+     29056249394,
+     43124807609,
+     84461041477
     ],
     [
      "loops:0",
@@ -7818,16 +7875,16 @@
     ],
     [
      "loops:>3",
-     22537,
+     22623,
      5,
      0.633,
      2033586,
-     12442,
-     14269,
-     18637,
-     34463085110,
-     45830926399,
-     51906783686
+     12490,
+     14324,
+     18708,
+     34594594420,
+     46005814790,
+     52104857227
     ],
     [
      "recursive",
@@ -7857,16 +7914,16 @@
     ],
     [
      "jump-table",
-     18778,
+     18864,
      1,
      0.633,
      2033586,
-     11889,
-     11889,
-     11889,
-     38186676839,
-     38186676839,
-     38186676839
+     11944,
+     11944,
+     11944,
+     38361565230,
+     38361565230,
+     38361565230
     ],
     [
      "indirect-call",
@@ -7909,20 +7966,20 @@
     ],
     [
      "generic-copy",
-     11671,
+     11757,
      4,
      0.69,
      1916179,
-     6059,
-     8047,
-     10612,
-     17051261398,
-     22363729394,
-     29537441907
+     6104,
+     8107,
+     10690,
+     17176906885,
+     22528520820,
+     29755094208
     ]
    ]
   },
-  "open_cut_points": 9641,
+  "open_cut_points": 9683,
   "census_leaves_per_cut": 2.741,
   "open_leaves_from_cuts": 122,
   "excluded": [
@@ -7930,16 +7987,16 @@
   ],
   "per_cut": {
    "totals_usd": {
-    "p25": 12619,
-    "p50": 20578,
-    "p75": 34374
+    "p25": 12671,
+    "p50": 20670,
+    "p75": 34535
    },
    "totals_tokens": {
-    "p25": 35653764838,
-    "p50": 60209108301,
-    "p75": 107370557253
+    "p25": 35799117234,
+    "p50": 60475946677,
+    "p75": 107878392231
    },
-   "unsampled_share": 0.7606,
+   "unsampled_share": 0.7616,
    "sample_functions": [
     "f_80000000",
     "f_8000050c",
@@ -8007,24 +8064,24 @@
      ],
      [
       "size:>3000",
-      7188,
+      7230,
       "pooled",
       2.189,
       6353295,
-      8981,
-      15734,
-      27599,
-      24876024218,
-      45667481913,
-      86912329092
+      9034,
+      15826,
+      27760,
+      25021376613,
+      45934320288,
+      87420164070
      ]
     ]
    }
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.6989,
-  "closed_items": 352,
+  "tier1_closed_share": 0.6969,
+  "closed_items": 353,
   "escalations": 24,
   "tier1_invalid_items": 131,
   "by_tier": {
@@ -8059,13 +8116,13 @@
     ],
     [
      2,
-     132,
-     106,
+     138,
+     107,
      75,
-     738.15,
-     2186818704.0,
-     5.59,
-     16566808,
+     849.27,
+     2478881452.0,
+     6.15,
+     17962909,
      15,
      277,
      1.15,
