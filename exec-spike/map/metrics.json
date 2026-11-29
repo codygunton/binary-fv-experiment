@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T00:26:44Z",
+ "generated": "2026-11-29T00:53:36Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 227,
@@ -406,7 +406,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     17
+     19
     ],
     [
      "f_8000050c",
@@ -424,7 +424,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     10
+     12
     ],
     [
      "f_8004218c",
@@ -442,7 +442,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     10
+     12
     ],
     [
      "f_80042b2c",
@@ -469,7 +469,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     6
+     8
     ],
     [
      "f_8006464c",
@@ -478,7 +478,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     5
+     7
     ],
     [
      "f_80076ed0",
@@ -496,7 +496,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     5
+     7
     ],
     [
      "f_8007cdbc",
@@ -514,7 +514,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     2
+     4
     ],
     [
      "f_80098ddc",
@@ -523,7 +523,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     6
+     8
     ],
     [
      "f_800a8f30",
@@ -532,7 +532,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     5
+     7
     ],
     [
      "f_800cb40c",
@@ -541,7 +541,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     23
+     25
     ],
     [
      "f_800d5cb8",
@@ -550,7 +550,7 @@
      "unreviewed",
      "-",
      "-",
-     17
+     19
     ],
     [
      "f_800d6274",
@@ -586,7 +586,7 @@
      "unreviewed",
      "-",
      "-",
-     16
+     18
     ],
     [
      "f_800db7a4",
@@ -595,7 +595,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     6
+     8
     ],
     [
      "f_800db904",
@@ -604,7 +604,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     10
+     12
     ],
     [
      "f_800db944",
@@ -613,7 +613,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     10
+     12
     ],
     [
      "f_800e06d0",
@@ -1080,19 +1080,19 @@
    "auto:infeasible": 5,
    "auto:cut": 3
   },
-  "hand_lines_per_manual_leaf": 11.98
+  "hand_lines_per_manual_leaf": 12.07
  },
  "effort": {
   "total": {
    "usd": 1041.87,
    "totalTokens": 3213913654.15,
    "requests": 13120.35,
-   "minutes": 5588.92,
+   "minutes": 5642.66,
    "builds": 2274.84
   },
-  "session_usd": 1469.33,
-  "unattributed_usd": 424.76,
-  "unattributed_share": 0.2891,
+  "session_usd": 1504.19,
+  "unattributed_usd": 459.62,
+  "unattributed_share": 0.3056,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
   "infrastructure_share": 0.2425,
@@ -1183,7 +1183,7 @@
      364.45,
      1080391668.58,
      3431.28,
-     1887.55,
+     1914.42,
      943.97
     ],
     [
@@ -1210,7 +1210,7 @@
      8.57,
      24404606.85,
      87.98,
-     802.49,
+     829.36,
      13.11
     ],
     [
@@ -1260,7 +1260,7 @@
      278.04,
      894174984.78,
      3750.09,
-     1894.57,
+     1921.44,
      659.87,
      1.82,
      0.0984
@@ -1312,7 +1312,7 @@
      20.98,
      64602029.0,
      223.0,
-     861.66,
+     888.53,
      103.0,
      5.25,
      0.2057
@@ -1591,10 +1591,10 @@
    "rows": [
     [
      "coordinator",
-     120.34,
+     123.75,
      10.79,
-     109.56,
-     0.9104,
+     112.97,
+     0.9128,
      0
     ],
     [
@@ -1631,9 +1631,9 @@
     ],
     [
      "DTFBuffers",
-     34.91,
+     35.15,
      0.0,
-     34.91,
+     35.15,
      1.0,
      0
     ],
@@ -1990,6 +1990,14 @@
      0
     ],
     [
+     "S19Entry",
+     14.57,
+     0.0,
+     14.57,
+     1.0,
+     0
+    ],
+    [
      "SailRegen",
      13.29,
      12.18,
@@ -2014,6 +2022,22 @@
      0
     ],
     [
+     "S28SortBlockC",
+     12.37,
+     0.0,
+     12.37,
+     1.0,
+     0
+    ],
+    [
+     "DTFBuffersB",
+     11.38,
+     0.0,
+     11.38,
+     1.0,
+     0
+    ],
+    [
      "S26Replay",
      10.9,
      9.35,
@@ -2034,14 +2058,6 @@
      9.02,
      0.0,
      9.02,
-     1.0,
-     0
-    ],
-    [
-     "S19Entry",
-     8.88,
-     0.0,
-     8.88,
      1.0,
      0
     ],
@@ -2158,10 +2174,18 @@
      0
     ],
     [
-     "S28SortBlockC",
-     1.11,
+     "S28SortBlockC.Pow2Entry",
+     1.54,
      0.0,
-     1.11,
+     1.54,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockC.NetModel",
+     1.36,
+     0.0,
+     1.36,
      1.0,
      0
     ],
@@ -6590,7 +6614,7 @@
     [
      "f_8000050c",
      "rlp_decode.decodeTxFields",
-     2821
+     2822
     ],
     [
      "f_80041f38",
