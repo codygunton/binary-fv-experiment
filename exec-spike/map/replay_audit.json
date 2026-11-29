@@ -1,0 +1,2940 @@
+{
+ "schema": "zmap.replay_audit.v1",
+ "generated": "2026-11-29T04:16:04Z",
+ "agents_audited": 34,
+ "flagged_agents": 16,
+ "flagged_items": 131,
+ "flagged_closed_items": 111,
+ "agents": [
+  {
+   "agent": "S28SortBlockD.CutProverA",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverA.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077198.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800771f8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007723c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077294.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077304.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007735c.md"
+   ],
+   "tool_calls": 9,
+   "violations": [
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/*/dev/null"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/*.lean"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves4.lean"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc.lean"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves*.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 509,
+     "item": "S28 sitting 4: B10553.cut_80077198 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 523,
+     "item": "S28 sitting 4: B10553.cut_800771f8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 528,
+     "item": "S28 sitting 4: B10553.cut_8007735c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 529,
+     "item": "S28 sitting 4: B10553.cut_80077294 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 532,
+     "item": "S28 sitting 4: B10553.cut_80077304 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 533,
+     "item": "S28 sitting 4: B10553.cut_8007723c (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverB",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverB.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077158.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077e1c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077e3c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077e6c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077f48.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077f50.md"
+   ],
+   "tool_calls": 31,
+   "violations": [
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 510,
+     "item": "S28 sitting 4: B10553.cut_80077158 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 588,
+     "item": "S28 sitting 4: B10553.cut_80077e1c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 592,
+     "item": "S28 sitting 4: B10553.cut_80077e3c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 594,
+     "item": "S28 sitting 4: B10553.cut_80077e6c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 595,
+     "item": "S28 sitting 4: B10553.cut_80077f48 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 596,
+     "item": "S28 sitting 4: B10553.cut_80077f50 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverC",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverC.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077370.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077f7c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077fa4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077fd0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078004.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800781ac.md"
+   ],
+   "tool_calls": 16,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 512,
+     "item": "S28 sitting 4: B10553.cut_80077f7c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 546,
+     "item": "S28 sitting 4: B10553.cut_80077fa4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 552,
+     "item": "S28 sitting 4: B10553.cut_80077fd0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 558,
+     "item": "S28 sitting 4: B10553.cut_80078004 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 563,
+     "item": "S28 sitting 4: B10553.cut_800781ac (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 564,
+     "item": "S28 sitting 4: B10553.cut_80077370 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverD",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverD.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007737c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077eac.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077ed4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077f08.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077f24.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007803c.md"
+   ],
+   "tool_calls": 28,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 513,
+     "item": "S28 sitting 4: B10553.cut_8007737c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 557,
+     "item": "S28 sitting 4: B10553.cut_80077eac (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 579,
+     "item": "S28 sitting 4: B10553.cut_80077ed4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 590,
+     "item": "S28 sitting 4: B10553.cut_80077f08 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 591,
+     "item": "S28 sitting 4: B10553.cut_80077f24 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 593,
+     "item": "S28 sitting 4: B10553.cut_8007803c (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverE",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverE.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078058.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078088.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800780a4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800780c4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800780d4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078104.md"
+   ],
+   "tool_calls": 16,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 511,
+     "item": "S28 sitting 4: B10553.cut_80078058 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 544,
+     "item": "S28 sitting 4: B10553.cut_800780a4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 553,
+     "item": "S28 sitting 4: B10553.cut_80078088 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 565,
+     "item": "S28 sitting 4: B10553.cut_800780c4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 573,
+     "item": "S28 sitting 4: B10553.cut_80078104 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 578,
+     "item": "S28 sitting 4: B10553.cut_800780d4 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverF",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverF.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078120.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078154.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078188.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078e50.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078e68.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078e80.md"
+   ],
+   "tool_calls": 24,
+   "violations": [
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs /home/cody/.cache/zesu-tmp/s28d/att"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/CutProverA.jsonl"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/*.jsonl"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 514,
+     "item": "S28 sitting 4: B10553.cut_80078120 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 549,
+     "item": "S28 sitting 4: B10553.cut_80078154 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 561,
+     "item": "S28 sitting 4: B10553.cut_80078188 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 568,
+     "item": "S28 sitting 4: B10553.cut_80078e50 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 576,
+     "item": "S28 sitting 4: B10553.cut_80078e68 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 581,
+     "item": "S28 sitting 4: B10553.cut_80078e80 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverG",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverG.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ebc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ed8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ee0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078efc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078f0c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078f24.md"
+   ],
+   "tool_calls": 25,
+   "violations": [
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs /home/cody/.cache/zesu-tmp/s28d/att"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/*.jsonl"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077198.lean"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/*.jsonl"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 515,
+     "item": "S28 sitting 4: B10553.cut_80078ebc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 525,
+     "item": "S28 sitting 4: B10553.cut_80078ed8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 531,
+     "item": "S28 sitting 4: B10553.cut_80078ee0 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 567,
+     "item": "S28 sitting 4: B10553.cut_80078efc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 577,
+     "item": "S28 sitting 4: B10553.cut_80078f0c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 583,
+     "item": "S28 sitting 4: B10553.cut_80078f24 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 589,
+     "item": "S28 sitting 4: B10553.cut_80078f24 retry",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverH",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverH.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800772ac.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800772e0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078f6c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078f84.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078fb0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ff0.md"
+   ],
+   "tool_calls": 24,
+   "violations": [
+    {
+     "call": 0,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/tools/prove_item.py"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec"
+    },
+    {
+     "call": 15,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/*.lean"
+    },
+    {
+     "call": 15,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLemmas.lean"
+    },
+    {
+     "call": 16,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves4.lean"
+    },
+    {
+     "call": 16,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 17,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 524,
+     "item": "S28 sitting 4: B10553.cut_80078f6c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 537,
+     "item": "S28 sitting 4: B10553.cut_80078f84 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 542,
+     "item": "S28 sitting 4: B10553.cut_80078fb0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 555,
+     "item": "S28 sitting 4: B10553.cut_80078ff0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 556,
+     "item": "S28 sitting 4: B10553.cut_800772ac (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 559,
+     "item": "S28 sitting 4: B10553.cut_800772e0 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverI",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverI.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077874.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007789c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800778cc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800778f8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077914.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077938.md"
+   ],
+   "tool_calls": 14,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 516,
+     "item": "S28 sitting 4: B10553.cut_80077874 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 526,
+     "item": "S28 sitting 4: B10553.cut_8007789c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 538,
+     "item": "S28 sitting 4: B10553.cut_800778cc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 543,
+     "item": "S28 sitting 4: B10553.cut_800778f8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 545,
+     "item": "S28 sitting 4: B10553.cut_80077914 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 550,
+     "item": "S28 sitting 4: B10553.cut_80077938 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverJ",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverJ.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077944.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007797c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800779a4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800779d4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800779fc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077a34.md"
+   ],
+   "tool_calls": 19,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 517,
+     "item": "S28 sitting 4: B10553.cut_80077944 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 554,
+     "item": "S28 sitting 4: B10553.cut_8007797c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 562,
+     "item": "S28 sitting 4: B10553.cut_800779a4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 566,
+     "item": "S28 sitting 4: B10553.cut_800779d4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 574,
+     "item": "S28 sitting 4: B10553.cut_800779fc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 580,
+     "item": "S28 sitting 4: B10553.cut_80077a34 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverK",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverK.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077a44.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077a90.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800786d8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800786f4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078714.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078720.md"
+   ],
+   "tool_calls": 4,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 518,
+     "item": "S28 sitting 4: B10553.cut_80077a44 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 527,
+     "item": "S28 sitting 4: B10553.cut_80077a90 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 530,
+     "item": "S28 sitting 4: B10553.cut_800786d8 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 534,
+     "item": "S28 sitting 4: B10553.cut_800786f4 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 536,
+     "item": "S28 sitting 4: B10553.cut_80078714 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 541,
+     "item": "S28 sitting 4: B10553.cut_80078720 (one-line network cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverL",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverL.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078724.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078754.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007877c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800787b0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800787d0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800787e8.md"
+   ],
+   "tool_calls": 14,
+   "violations": [
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/tools/prove_item.py"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 519,
+     "item": "S28 sitting 4: B10553.cut_80078724 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 560,
+     "item": "S28 sitting 4: B10553.cut_80078754 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 572,
+     "item": "S28 sitting 4: B10553.cut_8007877c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 585,
+     "item": "S28 sitting 4: B10553.cut_800787b0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 586,
+     "item": "S28 sitting 4: B10553.cut_800787d0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 587,
+     "item": "S28 sitting 4: B10553.cut_800787e8 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverM",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverM.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800787f0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078824.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078854.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078870.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078888.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800788c0.md"
+   ],
+   "tool_calls": 15,
+   "violations": [
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 520,
+     "item": "S28 sitting 4: B10553.cut_800787f0 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 540,
+     "item": "S28 sitting 4: B10553.cut_80078824 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 548,
+     "item": "S28 sitting 4: B10553.cut_80078854 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 569,
+     "item": "S28 sitting 4: B10553.cut_80078870 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 570,
+     "item": "S28 sitting 4: B10553.cut_80078888 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 571,
+     "item": "S28 sitting 4: B10553.cut_800788c0 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverN",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverN.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800788e8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800788f4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078918.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078928.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078944.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078978.md"
+   ],
+   "tool_calls": 21,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 521,
+     "item": "S28 sitting 4: B10553.cut_800788e8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 535,
+     "item": "S28 sitting 4: B10553.cut_800788f4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 547,
+     "item": "S28 sitting 4: B10553.cut_80078918 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 551,
+     "item": "S28 sitting 4: B10553.cut_80078928 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 582,
+     "item": "S28 sitting 4: B10553.cut_80078944 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 584,
+     "item": "S28 sitting 4: B10553.cut_80078978 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverO",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverO.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078990.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800789bc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_800789fc.md"
+   ],
+   "tool_calls": 20,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 522,
+     "item": "S28 sitting 4: B10553.cut_80078990 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 539,
+     "item": "S28 sitting 4: B10553.cut_800789bc (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 575,
+     "item": "S28 sitting 4: B10553.cut_800789fc (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverP",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverP.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_8007731c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077338.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077ac8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077afc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077b58.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077b80.md"
+   ],
+   "tool_calls": 12,
+   "violations": [
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLemmas.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc7.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc7.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc*.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 608,
+     "item": "S28 sitting 4: B10553.cut_8007731c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 617,
+     "item": "S28 sitting 4: B10553.cut_80077338 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 623,
+     "item": "S28 sitting 4: B10553.cut_80077338 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 626,
+     "item": "S28 sitting 4: B10553.cut_80077ac8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 630,
+     "item": "S28 sitting 4: B10553.cut_80077afc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 634,
+     "item": "S28 sitting 4: B10553.cut_80077b58 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 638,
+     "item": "S28 sitting 4: B10553.cut_80077b80 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverQ",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverQ.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077bbc.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077bd8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077c14.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077c20.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077c60.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077c6c.md"
+   ],
+   "tool_calls": 15,
+   "violations": [
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/tools"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 609,
+     "item": "S28 sitting 4: B10553.cut_80077bbc (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 620,
+     "item": "S28 sitting 4: B10553.cut_80077bd8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 629,
+     "item": "S28 sitting 4: B10553.cut_80077c14 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 635,
+     "item": "S28 sitting 4: B10553.cut_80077c60 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 640,
+     "item": "S28 sitting 4: B10553.cut_80077c20 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 647,
+     "item": "S28 sitting 4: B10553.cut_80077c6c (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverR",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverR.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077ca4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077cd8.md"
+   ],
+   "tool_calls": 16,
+   "violations": [
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs /home/cody/.cache/zesu-tmp/s28d/att"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/*.jsonl"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077e1c.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077db0.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc7.lean"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/*.lean"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLemmas.lean"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/*.lean"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/Net.lean"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc7.lean"
+    },
+    {
+     "call": 10,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetVc7.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 610,
+     "item": "S28 sitting 4: B10553.cut_80077ca4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 618,
+     "item": "S28 sitting 4: B10553.cut_80077cd8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 621,
+     "item": "S28 sitting 4: B10553.cut_80077d24 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 625,
+     "item": "S28 sitting 4: B10553.cut_80077d4c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 631,
+     "item": "S28 sitting 4: B10553.cut_80077d74 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 636,
+     "item": "S28 sitting 4: B10553.cut_80077da0 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverS",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverS.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077db0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077df0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a40.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a5c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a64.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a6c.md"
+   ],
+   "tool_calls": 19,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 611,
+     "item": "S28 sitting 4: B10553.cut_80077db0 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 642,
+     "item": "S28 sitting 4: B10553.cut_80077df0 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 652,
+     "item": "S28 sitting 4: B10553.cut_80078a40 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 656,
+     "item": "S28 sitting 4: B10553.cut_80078a5c (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 657,
+     "item": "S28 sitting 4: B10553.cut_80078a64 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 658,
+     "item": "S28 sitting 4: B10553.cut_80078a6c (one-line network cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverT",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverT.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a70.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078a90.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078aac.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ad4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078b14.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078b20.md"
+   ],
+   "tool_calls": 14,
+   "violations": [
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077158.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_8007735c.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077a90.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att/*.jsonl"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "exec",
+     "detail": "xargs -I{} sh -c echo == {}; cat {}"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078a90.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078aac.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/*.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/Net.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 612,
+     "item": "S28 sitting 4: B10553.cut_80078a70 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 624,
+     "item": "S28 sitting 4: B10553.cut_80078a90 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 628,
+     "item": "S28 sitting 4: B10553.cut_80078aac (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 633,
+     "item": "S28 sitting 4: B10553.cut_80078ad4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 637,
+     "item": "S28 sitting 4: B10553.cut_80078b14 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 641,
+     "item": "S28 sitting 4: B10553.cut_80078b20 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverU",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverU.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078b54.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078b78.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078ba4.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078bb0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078be8.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078c10.md"
+   ],
+   "tool_calls": 16,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 613,
+     "item": "S28 sitting 4: B10553.cut_80078b54 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 619,
+     "item": "S28 sitting 4: B10553.cut_80078b78 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 622,
+     "item": "S28 sitting 4: B10553.cut_80078ba4 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 627,
+     "item": "S28 sitting 4: B10553.cut_80078bb0 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 645,
+     "item": "S28 sitting 4: B10553.cut_80078be8 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 648,
+     "item": "S28 sitting 4: B10553.cut_80078c10 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverV",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverV.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078c18.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078c3c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078c4c.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078c64.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078cac.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078cc4.md"
+   ],
+   "tool_calls": 17,
+   "violations": [
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078b54.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078c18.lean"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/att"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/batches.json"
+    },
+    {
+     "call": 6,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*.lean"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/ /proc /home/cody/zesislar/Net.lean /home/cody/zesislar/*SortBlock*"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/Net.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 614,
+     "item": "S28 sitting 4: B10553.cut_80078c18 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 650,
+     "item": "S28 sitting 4: B10553.cut_80078c3c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 651,
+     "item": "S28 sitting 4: B10553.cut_80078c4c (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 653,
+     "item": "S28 sitting 4: B10553.cut_80078c64 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 654,
+     "item": "S28 sitting 4: B10553.cut_80078cac (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 655,
+     "item": "S28 sitting 4: B10553.cut_80078cc4 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverW",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverW.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078cec.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078d20.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078d38.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078d50.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078d98.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078db0.md"
+   ],
+   "tool_calls": 22,
+   "violations": [
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 1,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077158.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077198.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_800771f8.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_8007723c.lean"
+    },
+    {
+     "call": 2,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80077bbc.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078870.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078c18.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078de0.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_80078ff0.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/cut_800789fc.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80077158.md"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/proofs/*"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/*"
+    },
+    {
+     "call": 16,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 16,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 18,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28d/pack_*.md"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 615,
+     "item": "S28 sitting 4: B10553.cut_80078cec (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 639,
+     "item": "S28 sitting 4: B10553.cut_80078d20 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 643,
+     "item": "S28 sitting 4: B10553.cut_80078d38 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 644,
+     "item": "S28 sitting 4: B10553.cut_80078d50 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 646,
+     "item": "S28 sitting 4: B10553.cut_80078d98 (one-line network cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 649,
+     "item": "S28 sitting 4: B10553.cut_80078db0 (one-line network cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockD.CutProverX",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockD/S28SortBlockD.CutProverX.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078de0.md",
+    "/home/cody/.cache/zesu-tmp/s28d/pack_cut_80078e14.md"
+   ],
+   "tool_calls": 16,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 616,
+     "item": "S28 sitting 4: B10553.cut_80078de0 (one-line network cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 632,
+     "item": "S28 sitting 4: B10553.cut_80078e14 (one-line network cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverA",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverA.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800771e4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077250.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077500.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077560.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007756c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800775c4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077600.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007764c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077658.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800776a4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800776b0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077708.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077730.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077798.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800777a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077824.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800781f8.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078210.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007825c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078288.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782ac.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782b4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782f4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007830c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007831c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800790a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800790d4.md"
+   ],
+   "tool_calls": 25,
+   "violations": [
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28/f/proofs /home/cody/.cache/zesu-tmp/s28/f/att"
+    },
+    {
+     "call": 3,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/*.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves4.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/Leaves.lean"
+    },
+    {
+     "call": 4,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28/f/att/*.jsonl"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 7,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 8,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 16,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 19,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean"
+    },
+    {
+     "call": 22,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553"
+    },
+    {
+     "call": 22,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock"
+    },
+    {
+     "call": 23,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/LoopLeaves.lean"
+    },
+    {
+     "call": 23,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/LvLeaves.lean"
+    },
+    {
+     "call": 23,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/ZesuExec/Fn/SortBlock/C10553/LvLeaves.lean"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 670,
+     "item": "S28 sitting 6: B10553.cut_80077250 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 680,
+     "item": "S28 sitting 6: B10553.cut_8007725c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 681,
+     "item": "S28 sitting 6: B10553.cut_800773e8 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 683,
+     "item": "S28 sitting 6: B10553.cut_80077404 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 685,
+     "item": "S28 sitting 6: B10553.cut_80077454 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 686,
+     "item": "S28 sitting 6: B10553.cut_8007747c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 716,
+     "item": "S28 sitting 6: B10553.cut_80077500 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 720,
+     "item": "S28 sitting 6: B10553.cut_80077560 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 722,
+     "item": "S28 sitting 6: B10553.cut_8007756c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 725,
+     "item": "S28 sitting 6: B10553.cut_800775c4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 726,
+     "item": "S28 sitting 6: B10553.cut_80077600 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 728,
+     "item": "S28 sitting 6: B10553.cut_8007764c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 729,
+     "item": "S28 sitting 6: B10553.cut_80077658 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 731,
+     "item": "S28 sitting 6: B10553.cut_800776a4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 732,
+     "item": "S28 sitting 6: B10553.cut_800776b0 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 734,
+     "item": "S28 sitting 6: B10553.cut_80077708 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 735,
+     "item": "S28 sitting 6: B10553.cut_80077730 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 737,
+     "item": "S28 sitting 6: B10553.cut_80077798 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 738,
+     "item": "S28 sitting 6: B10553.cut_800777a0 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 739,
+     "item": "S28 sitting 6: B10553.cut_80077824 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 740,
+     "item": "S28 sitting 6: B10553.cut_800781f8 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 741,
+     "item": "S28 sitting 6: B10553.cut_80078210 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 742,
+     "item": "S28 sitting 6: B10553.cut_8007825c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 744,
+     "item": "S28 sitting 6: B10553.cut_80078288 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 746,
+     "item": "S28 sitting 6: B10553.cut_800782ac (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 747,
+     "item": "S28 sitting 6: B10553.cut_800782b4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 748,
+     "item": "S28 sitting 6: B10553.cut_800782f4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 750,
+     "item": "S28 sitting 6: B10553.cut_8007830c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 752,
+     "item": "S28 sitting 6: B10553.cut_8007831c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 760,
+     "item": "S28 sitting 6: B10553.cut_800771e4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 762,
+     "item": "S28 sitting 6: B10553.cut_800790d4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 764,
+     "item": "S28 sitting 6: B10553.cut_800790a0 (cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverB",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverB.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800774e4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077500.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077560.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800774e4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_8007836c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078388.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800783bc.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800783ec.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800783f8.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078444.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_8007846c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078494.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800784a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800784c4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800784d4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_800784f8.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078608.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078620.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_80078658.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2_cut_8007868c.md"
+   ],
+   "tool_calls": 21,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 671,
+     "item": "S28 sitting 6: B10553.cut_800774e4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 689,
+     "item": "S28 sitting 6: B10553.cut_80077500 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 743,
+     "item": "S28 sitting 6 r2: B10553.cut_800774e4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 745,
+     "item": "S28 sitting 6 r2: B10553.cut_8007836c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 749,
+     "item": "S28 sitting 6 r2: B10553.cut_80078388 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 751,
+     "item": "S28 sitting 6 r2: B10553.cut_800783bc (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 753,
+     "item": "S28 sitting 6 r2: B10553.cut_800783ec (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 755,
+     "item": "S28 sitting 6 r2: B10553.cut_800783f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 756,
+     "item": "S28 sitting 6 r2: B10553.cut_80078444 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 757,
+     "item": "S28 sitting 6 r2: B10553.cut_8007846c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 759,
+     "item": "S28 sitting 6 r2: B10553.cut_80078494 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 761,
+     "item": "S28 sitting 6 r2: B10553.cut_800784a0 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 763,
+     "item": "S28 sitting 6 r2: B10553.cut_800784c4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 765,
+     "item": "S28 sitting 6 r2: B10553.cut_800784d4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 766,
+     "item": "S28 sitting 6 r2: B10553.cut_800784f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 768,
+     "item": "S28 sitting 6 r2: B10553.cut_80078608 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 769,
+     "item": "S28 sitting 6 r2: B10553.cut_80078620 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 770,
+     "item": "S28 sitting 6 r2: B10553.cut_80078658 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 771,
+     "item": "S28 sitting 6 r2: B10553.cut_8007868c (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 772,
+     "item": "S28 sitting 6 r2: B10553.cut_80078388 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 773,
+     "item": "S28 sitting 6 r2: B10553.cut_800783f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 774,
+     "item": "S28 sitting 6 r2: B10553.cut_800784a0 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 775,
+     "item": "S28 sitting 6 r2: B10553.cut_800784f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 776,
+     "item": "S28 sitting 6 r2: B10553.cut_80078658 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 777,
+     "item": "S28 sitting 6 r2: B10553.cut_80078388 (cut lemma, probe)",
+     "outcome": "open"
+    },
+    {
+     "id": 778,
+     "item": "S28 sitting 6 r2: B10553.cut_80078388 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 779,
+     "item": "S28 sitting 6 r2: B10553.cut_800783f8 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 780,
+     "item": "S28 sitting 6 r2: B10553.cut_800784a0 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 781,
+     "item": "S28 sitting 6 r2: B10553.cut_800784f8 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 782,
+     "item": "S28 sitting 6 r2: B10553.cut_80078658 (cut lemma)",
+     "outcome": "closed"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverC",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverC.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007764c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077658.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800776a4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800776b0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077708.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077730.md"
+   ],
+   "tool_calls": 8,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 672,
+     "item": "S28 sitting 6: B10553.cut_8007764c (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 690,
+     "item": "S28 sitting 6: B10553.cut_80077658 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 708,
+     "item": "S28 sitting 6: B10553.cut_800776a4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 709,
+     "item": "S28 sitting 6: B10553.cut_800776b0 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 710,
+     "item": "S28 sitting 6: B10553.cut_80077708 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 712,
+     "item": "S28 sitting 6: B10553.cut_80077730 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 713,
+     "item": "S28 sitting 6: B10553.cut_80077658 (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverD",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverD.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077798.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800777a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80077824.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800781f8.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078210.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007825c.md"
+   ],
+   "tool_calls": 9,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 674,
+     "item": "S28 sitting 6: B10553.cut_80077798 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 682,
+     "item": "S28 sitting 6: B10553.cut_800777a0 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 688,
+     "item": "S28 sitting 6: B10553.cut_80077824 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 692,
+     "item": "S28 sitting 6: B10553.cut_800781f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 697,
+     "item": "S28 sitting 6: B10553.cut_80078210 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 699,
+     "item": "S28 sitting 6: B10553.cut_8007825c (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverE",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverE.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078288.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782ac.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782b4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800782f4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007830c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007831c.md"
+   ],
+   "tool_calls": 14,
+   "violations": [
+    {
+     "call": 12,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike"
+    },
+    {
+     "call": 12,
+     "tool": "bash",
+     "kind": "exec",
+     "detail": "python3 -c import glob;print(' '.join(glob.glob('**/*ledger*.jsonl',recursive=True)))"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 673,
+     "item": "S28 sitting 6: B10553.cut_80078288 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 694,
+     "item": "S28 sitting 6: B10553.cut_800782ac (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 711,
+     "item": "S28 sitting 6: B10553.cut_800782b4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 715,
+     "item": "S28 sitting 6: B10553.cut_800782f4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 719,
+     "item": "S28 sitting 6: B10553.cut_8007830c (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 721,
+     "item": "S28 sitting 6: B10553.cut_8007831c (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 724,
+     "item": "S28 sitting 6: B10553.cut_800782ac (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverF",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverF.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007836c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078388.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800783bc.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800783ec.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800783f8.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078444.md"
+   ],
+   "tool_calls": 9,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 675,
+     "item": "S28 sitting 6: B10553.cut_8007836c (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 687,
+     "item": "S28 sitting 6: B10553.cut_80078388 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 704,
+     "item": "S28 sitting 6: B10553.cut_800783bc (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 705,
+     "item": "S28 sitting 6: B10553.cut_800783ec (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 706,
+     "item": "S28 sitting 6: B10553.cut_800783f8 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 707,
+     "item": "S28 sitting 6: B10553.cut_80078444 (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverG",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverG.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007846c.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078494.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800784a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800784c4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800784d4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800784f8.md"
+   ],
+   "tool_calls": 7,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 676,
+     "item": "S28 sitting 6: B10553.cut_8007846c (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 698,
+     "item": "S28 sitting 6: B10553.cut_80078494 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 700,
+     "item": "S28 sitting 6: B10553.cut_800784a0 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 701,
+     "item": "S28 sitting 6: B10553.cut_800784c4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 702,
+     "item": "S28 sitting 6: B10553.cut_800784d4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 703,
+     "item": "S28 sitting 6: B10553.cut_800784f8 (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverH",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverH.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078540.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078558.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078570.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800785a4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800785bc.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800785d4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_r2.md"
+   ],
+   "tool_calls": 38,
+   "violations": [
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "list",
+     "detail": "/home/cody/.cache/zesu-tmp/s28/f/att"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28/f/att/*"
+    },
+    {
+     "call": 5,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/zmap/wt-s28/exec-spike/tools/prove_item.py"
+    },
+    {
+     "call": 20,
+     "tool": "bash",
+     "kind": "read",
+     "detail": "/home/cody/.cache/zesu-tmp/s28/f/pack_*.md"
+    }
+   ],
+   "flagged": true,
+   "items": [
+    {
+     "id": 677,
+     "item": "S28 sitting 6: B10553.cut_80078540 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 695,
+     "item": "S28 sitting 6: B10553.cut_80078558 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 714,
+     "item": "S28 sitting 6: B10553.cut_80078570 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 718,
+     "item": "S28 sitting 6: B10553.cut_800785a4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 723,
+     "item": "S28 sitting 6: B10553.cut_800785bc (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 727,
+     "item": "S28 sitting 6: B10553.cut_800785d4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 730,
+     "item": "S28 sitting 6 r2: B10553.cut_80078540 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 733,
+     "item": "S28 sitting 6 r2: B10553.cut_80078558 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 736,
+     "item": "S28 sitting 6 r2: B10553.cut_80078570 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 754,
+     "item": "S28 sitting 6 r2: B10553.cut_800785a4 (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 758,
+     "item": "S28 sitting 6 r2: B10553.cut_800785bc (cut lemma)",
+     "outcome": "closed"
+    },
+    {
+     "id": 767,
+     "item": "S28 sitting 6 r2: B10553.cut_800785d4 (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverI",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverI.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078608.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078620.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_80078658.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_8007868c.md"
+   ],
+   "tool_calls": 10,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 678,
+     "item": "S28 sitting 6: B10553.cut_80078608 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 684,
+     "item": "S28 sitting 6: B10553.cut_80078620 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 691,
+     "item": "S28 sitting 6: B10553.cut_80078658 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 696,
+     "item": "S28 sitting 6: B10553.cut_8007868c (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S28SortBlockF.CutProverJ",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S28SortBlockF/S28SortBlockF.CutProverJ.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800771e4.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800790a0.md",
+    "/home/cody/.cache/zesu-tmp/s28/f/pack_cut_800790d4.md"
+   ],
+   "tool_calls": 18,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 679,
+     "item": "S28 sitting 6: B10553.cut_800771e4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 693,
+     "item": "S28 sitting 6: B10553.cut_800790d4 (cut lemma)",
+     "outcome": "open"
+    },
+    {
+     "id": 717,
+     "item": "S28 sitting 6: B10553.cut_800790a0 (cut lemma)",
+     "outcome": "open"
+    }
+   ]
+  }
+ ]
+}

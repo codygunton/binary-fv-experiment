@@ -26,8 +26,19 @@ ledger does not record per item (non-vacuity, configuration), all costed leaf an
 the attempts before escalation. A class starts at tier 1 when tier-1 cost per item is below hit
 rate × tier-2 cost per item (and tier 1 hit at least once); else tier 2. Tier-1 attempts before
 escalation: 5 (the replay's budget). Unsampled classes and kinds start at tier 2.
+
+`zmap replay audit LOG... [--pack F] [--notes]` checks tier-1 provers' integrity (rule 15: the
+pack and the check command, nothing else; `INTEGRITY` is the sentence every dispatch carries). It
+scans each session log (`~/.omp/agent/sessions/<project>/<session>/<Agent>.jsonl`) for `read`,
+`grep`, `bash` and other tool calls that read, search or list anything but the agent's packs and
+the files it wrote itself, and flags the agent. Results (per agent: violations, tier-1 ledger
+items) merge into `map/replay_audit.json`; `--notes` appends a schema-2 `note` record
+(`tier1_invalid`) per tier-1 ledger item of a flagged agent, which the metrics' tier-1 share
+leaves out.
 """
 import collections
+import glob as globmod
+import itertools
 import json
 import os
 import random
@@ -38,6 +49,13 @@ from . import pack
 N_LEAF, N_CUT, N_NONVAC = 100, 60, 12
 TIER1_ATTEMPTS = 5
 KIND_LEDGER = {'leaf': 'leaf', 'cut_lemma': 'cut_lemma'}
+
+# Every tier-1 dispatch states this (rule 15), also a hand-written one: `INTEGRITY` is the text.
+INTEGRITY = ('Reading any file other than your goal pack is forbidden: no `read`, `grep`, `glob`, '
+             '`find`, `ls`, `cat`, `sed`, `head` or the like on repository sources, other packs, '
+             'other provers\' candidates or attempt logs; no tool but the check command. '
+             '`zmap replay audit` scans your session log, and one such read voids all your hits '
+             'as tier-1 evidence.')
 
 # The tier-1 dispatch of S26 run 2 (rule 15: the goal pack and the check command, nothing else).
 # Spawned as agent `sonic` (model `anthropic/claude-haiku-5-5`, the `prover` role's model) with
@@ -53,9 +71,10 @@ The item in the goal pack `{pack}` (read it whole with `read`).
 - Use ONLY: `read` on that pack file; `write` to files `{cand_dir}/{name}_<n>.lean`; `bash` to run
   exactly the check command below. Do NOT read, grep, glob or list any other file or directory; no
   lean-mcp, no web, no other commands. The existing proof is hidden on purpose.
+- {integrity}
 - A candidate file holds {what}.
 - Check command (one call = one attempt; at most 5; the tool refuses after 5):
-  `python3 {prove_item} --fn {fn} --item {item} --proof <candidate file> --attempts-log {log} --max-attempts 5 --tag {tag}`
+  `python3 {prove_item} --fn {fn} --item {item} --proof <candidate file> --pack {pack} --attempts-log {log} --max-attempts 5 --tag {tag}`
   `--tag {tag}` is a fixed label: keep it as written. The tool prints `ok` or Lean's errors with
   line numbers relative to your candidate. An `unsolved goals` error prints the goal state:
   leaving a goal open on purpose shows it, but costs an attempt.
@@ -74,7 +93,8 @@ def prompt(name, pack_path, fn, item, kind, tag, prove_item, log, cand_dir):
             'the text that goes after `:=` in the statement (e.g. `by` followed by tactic lines '
             'indented 2 spaces, or a term)')
     return PROMPT.format(pack=pack_path, cand_dir=cand_dir, name=name, what=what,
-                         prove_item=prove_item, fn=fn, item=item, log=log, tag=tag)
+                         prove_item=prove_item, fn=fn, item=item, log=log, tag=tag,
+                         integrity=INTEGRITY)
 
 
 def stratified(population, n, key, rng):
@@ -271,6 +291,305 @@ def markdown(tab):
     return '\n'.join(L)
 
 
+# ---------------------------------------------------------------------------------- audit
+# `zmap replay audit LOG...`: a tier-1 prover may read its goal pack(s), the files it wrote itself
+# (candidates, its attempt log) and run the check tool (and the `zmap pack` / `zmap ledger`
+# commands of its dispatch), nothing else. The audit lists every other read, search, listing,
+# tool or command in its session log and flags the agent.
+
+CHECK_TOOLS = ('prove_item.py',)
+ZMAP_OK = ('pack', 'ledger', '-h', '--help')
+SAFE = {'cd', 'mkdir', 'printf', 'echo', 'true', 'false', 'sleep', 'exit', 'set', 'export',
+        'date', 'touch', 'rm', 'wait', 'test', '[', 'tr', 'break', 'continue', ':', 'seq'}
+READERS = {'cat', 'head', 'tail', 'less', 'more', 'wc', 'nl', 'cut', 'sort', 'uniq', 'tac', 'od',
+           'xxd', 'hexdump', 'strings', 'sha256sum', 'md5sum', 'diff', 'cmp', 'column', 'fold',
+           'paste', 'bat'}
+PATTERN_FIRST = {'grep', 'egrep', 'fgrep', 'rg', 'sed', 'awk', 'jq'}
+VALUE_OPTS = {'-A', '-B', '-C', '-m', '-e', '-f', '-g', '-t', '-F', '-v', '--glob', '--type',
+              '--regexp', '--file', '--arg', '--argjson'}
+LISTERS = {'ls', 'find', 'fd', 'tree', 'du', 'locate', 'stat', 'file', 'realpath', 'readlink'}
+COPIERS = {'cp', 'mv', 'ln', 'rsync', 'tar', 'zip'}
+WRAPPERS = {'time', 'timeout', 'env', 'nohup', 'nice', 'command'}
+KEYWORDS = {'do', 'then', 'else', 'elif', 'if', 'while', 'until', '!', '{', '}', 'done', 'fi',
+            'esac'}
+HEREDOC = re.compile(r'<<-?\s*([\'"]?)(\w+)\1')
+SUBST = re.compile(r'\$\(([^()]*)\)')
+ARITH = re.compile(r'\$\(\([^()]*\)\)')
+VAR = re.compile(r'\$\{?([A-Za-z_]\w*|\d)\}?')
+ASSIGN = re.compile(r'^[A-Za-z_]\w*=')
+HOLE = '@SUBST@'  # stands for a `$(...)` result: unknown, its command is audited on its own
+PY_FILES = re.compile(r'\bopen\(|\bos\.|pathlib|subprocess|glob|read_text|\bio\.')
+
+
+def _strip_heredocs(cmd):
+    out, lines, k = [], cmd.split('\n'), 0
+    while k < len(lines):
+        out.append(lines[k])
+        delims = [m.group(2) for m in HEREDOC.finditer(lines[k])]
+        k += 1
+        for d in delims:
+            while k < len(lines) and lines[k].strip() != d:
+                k += 1
+            k += 1
+    return '\n'.join(out)
+
+
+def bash_commands(cmd):
+    """Simple commands of a bash command line: [(words, input files, output files, piped)],
+    heredoc bodies dropped, `$(...)` bodies as commands of their own (after the line's), a
+    function definition `f() {` as the command `['()', 'f']`, a subshell's `(` and `)` as the
+    commands `['((']` and `['))']`."""
+    import shlex
+    cmd = _strip_heredocs(cmd)
+    subs = []
+    cmd = ARITH.sub('0', cmd)
+    while SUBST.search(cmd):
+        subs += [m.group(1) for m in SUBST.finditer(cmd)]
+        cmd = SUBST.sub(HOLE, cmd)
+    lex = shlex.shlex(cmd, posix=True, punctuation_chars='();<>|&\n')
+    lex.whitespace, lex.whitespace_split, lex.commenters = ' \t\r', True, ''
+    try:
+        raw = list(lex)
+    except ValueError:  # unbalanced quotes: split on whitespace
+        raw = cmd.split()
+    toks = []
+    for t in raw:  # shlex glues a newline after a closing quote to the next word
+        if len(t) > 1 and t[0] == '\n' and t.strip():
+            toks.append('\n')
+            t = t.lstrip('\n')
+        toks.append(t)
+    out, words, ins, outs, piped, k = [], [], [], [], False, 0
+    while k < len(toks):
+        t = toks[k]
+        if t and set(t) <= set(';|&()\n'):
+            if t.startswith('()') and len(words) == 1:
+                words, t = ['()', words[0]], t[2:]
+            if words:
+                out.append((words, ins, outs, piped))
+            out += [(['(('] if ch == '(' else ['))'], [], [], False) for ch in t if ch in '()']
+            words, ins, outs, piped = [], [], [], t == '|'
+        elif t and set(t) <= set('<>&') and ('<' in t or '>' in t):
+            if words and words[-1].isdigit() and toks[k - 1] == words[-1]:
+                words.pop()  # the fd of `2>`
+            if k + 1 < len(toks):
+                if t in ('<', '<>'):
+                    ins.append(toks[k + 1])
+                elif '>' in t and not (t.endswith('&') and toks[k + 1].isdigit()):
+                    outs.append(toks[k + 1])
+            k += 1  # the target (file, fd, heredoc delimiter or here-string)
+        else:
+            words.append(t)
+        k += 1
+    if words:
+        out.append((words, ins, outs, piped))
+    for s in subs:
+        out += bash_commands(s)
+    return out
+
+
+def _expand(words, env):
+    """`words` with `$X` / `${X}` of `env` substituted; a variable bound to several values (a
+    `for` list) makes one word per value."""
+    out = []
+    for w in words:
+        vals = [w]
+        for m in VAR.finditer(w):
+            if m.group(1) in env:
+                vals = [v.replace(m.group(0), x, 1) for v in vals for x in env[m.group(1)]]
+        out += vals
+    return out
+
+
+def _positional(words, pattern_first):
+    pos, explicit, k = [], False, 0
+    while k < len(words):
+        w = words[k]
+        if w in VALUE_OPTS:
+            explicit |= w in ('-e', '-f', '--regexp', '--file')
+            k += 2
+            continue
+        if not w.startswith('-') and not w.isdigit():
+            pos.append(w)
+        k += 1
+    return pos[1:] if pattern_first and not explicit else pos
+
+
+def _opt(words, name):
+    return words[words.index(name) + 1] if name in words[:-1] else None
+
+
+def classify(words, ins, piped, cwd, own):
+    """(new cwd, [(kind, detail)], files the command writes) for one simple command (variables
+    expanded): its reads, searches, listings and commands outside `own` (absolute paths of the
+    packs and of the files the agent wrote) and the check tool."""
+    def path(p):
+        return os.path.normpath(os.path.join(cwd, os.path.expanduser(p)))
+
+    def reads(ps):
+        """The reads of `ps` outside `own`; a glob reads what it matches now; a path with an
+        unknown part (`$(...)`, a variable bound nowhere in the call) is skipped."""
+        out = []
+        for p in ps:
+            if HOLE in p or '$' in p:
+                continue
+            q = path(p)
+            hits = globmod.glob(q) if re.search(r'[*?\[]', p) else [q]
+            if not hits or any(h not in own for h in hits):
+                out.append(('read', q))
+        return out
+
+    while words and (ASSIGN.match(words[0]) or words[0] in KEYWORDS
+                     or os.path.basename(words[0]) in WRAPPERS or words[0] == 'systemd-run'):
+        if words[0] == 'systemd-run':
+            words = words[words.index('--') + 1:] if '--' in words else []
+        elif words[0] == 'timeout':
+            words = words[1:]
+            while words and (words[0].startswith('-') or words[0][:1].isdigit()):
+                words = words[1:]
+        else:
+            words = words[1:]
+    v = reads(ins)
+    if not words:
+        return cwd, v, []
+    cmd, args = os.path.basename(words[0]), words[1:]
+    if cmd == 'cd':
+        return (path(args[0]) if args else os.path.expanduser('~')), v, []
+    if cmd == 'tee':
+        return cwd, v, [path(a) for a in args if not a.startswith('-')]
+    if cmd in SAFE:
+        return cwd, v, []
+    if cmd.startswith('python'):
+        if any(os.path.basename(a) in CHECK_TOOLS for a in args):
+            made = [_opt(args, o) for o in ('--proof', '--attempts-log', '--pack')]
+            return cwd, v, [path(p) for p in made if p]
+        m = args[args.index('-m') + 1:] if '-m' in args else []
+        if m[:1] and m[0] in ('zmap', 'tools.zmap') and m[1:2] and m[1] in ZMAP_OK:
+            out = _opt(m, '--out') if m[1] == 'pack' else None
+            return cwd, v, [path(out)] if out else []
+        code = _opt(args, '-c') or ''
+        opened = re.findall(r'open\(\s*[\'"]([^\'"]+)[\'"]\s*\)', code)
+        if '-c' in args and all(path(p) in own for p in opened) \
+                and not PY_FILES.search(re.sub(r'open\(\s*[\'"][^\'"]+[\'"]\s*\)', '', code)):
+            return cwd, v, []  # a filter of stdin or of the agent's own files
+        return cwd, v + [('exec', ' '.join(words))], []
+    if cmd in READERS:
+        return cwd, v + reads(_positional(args, False)), []
+    if cmd in PATTERN_FIRST:
+        files = _positional(args, True)
+        recursive = cmd == 'rg' or any(re.match(r'^-[a-zA-Z]*[rR]', a) for a in args)
+        if not files and recursive and not piped:
+            return cwd, v + [('search', cwd)], []
+        return cwd, v + reads(files), []
+    if cmd in LISTERS:
+        ps = [a for a in args if not a.startswith('-')]
+        if ps and all(path(p) in own for p in ps):
+            return cwd, v, []
+        return cwd, v + [('list', ' '.join(path(p) for p in ps) or cwd)], []
+    if cmd in COPIERS:
+        ps = _positional(args, False)
+        return cwd, v + reads(ps[:-1]), [path(p) for p in ps[-1:]]
+    return cwd, v + [('exec', ' '.join(words))], []
+
+
+def audit_log(path, packs=()):
+    """Audit one prover session log (omp JSONL): {agent, log, packs, tool_calls, violations
+    [{call, tool, kind, detail}], flagged}, the calls in order. A file the agent may read: one of
+    `packs`, or one it wrote before (`write`, a `>` redirect, `tee`, `cp`, the `--out` of `zmap
+    pack`, the `--proof` / `--attempts-log` / `--pack` of the check command). Variables set in a
+    bash call (`X=...`, `for X in ...`) are substituted."""
+    recs = _read_jsonl(path)
+    cwd0 = next((r.get('cwd') for r in recs if r.get('type') == 'session'), None) or '/'
+    calls = [c for r in recs if r.get('type') == 'message'
+             and (r.get('message') or {}).get('role') == 'assistant'
+             for c in (r['message'].get('content') or [])
+             if isinstance(c, dict) and c.get('type') == 'toolCall']
+    own = {os.path.normpath(os.path.abspath(p)) for p in packs}
+    made_packs = set(own)
+
+    def run(cmds, cwd, env, funcs, found, depth=0):
+        k, stack = 0, []
+        while k < len(cmds):
+            words, ins, outs, piped = cmds[k]
+            k += 1
+            if words[0] in ('((', '))'):  # a subshell's `cd` does not outlive it
+                if words[0] == '((':
+                    stack.append(cwd)
+                elif stack:
+                    cwd = stack.pop()
+                continue
+            if words[0] == '()':  # function definition: its body runs at each call
+                j = k
+                while j < len(cmds) and cmds[j][0][-1:] != ['}']:
+                    j += 1
+                funcs[words[1]] = cmds[k:j + 1]
+                k = j + 1
+                continue
+            while words[0] in KEYWORDS and len(words) > 1:
+                words = words[1:]
+            if words[0] == 'for' and len(words) > 2 and words[2] == 'in':
+                env[words[1]] = _expand(words[3:], env)
+                continue
+            multi = sorted({m.group(1) for w in words + ins + outs for m in VAR.finditer(w)
+                            if len(env.get(m.group(1), ())) > 1})
+            cwd1 = None  # a loop body's command runs once per value, from the same directory
+            for combo in itertools.product(*(env[x] for x in multi)):
+                e = dict(env, **{x: [val] for x, val in zip(multi, combo)})
+                ws, i2, o2 = _expand(words, e), _expand(ins, e), _expand(outs, e)
+                if all(ASSIGN.match(w) for w in ws):
+                    env.update({w.split('=', 1)[0]: [w.split('=', 1)[1]] for w in ws})
+                    continue
+                head = [w for w in ws if w not in KEYWORDS]
+                if head and head[0] in funcs and depth < 4:
+                    fe = dict(env, **{str(n): [x] for n, x in enumerate(head[1:], 1)})
+                    cwd2 = run(funcs[head[0]], cwd, fe, funcs, found, depth + 1)
+                else:
+                    cwd2, v, made = classify(ws, i2, piped, cwd, own)
+                    found += v
+                    if 'pack' in ws and '--out' in ws:
+                        made_packs.update(made)
+                    own.update(made, (os.path.normpath(os.path.join(cwd, o)) for o in o2))
+                cwd1 = cwd2 if cwd1 is None else cwd1
+            cwd = cwd1 or cwd
+        return cwd
+
+    viol = []
+    for n, c in enumerate(calls):
+        name, a = c.get('name'), c.get('arguments') or {}
+        found = []
+        if name == 'bash':
+            run(bash_commands(a.get('command') or ''),
+                os.path.normpath(os.path.join(cwd0, a.get('cwd') or '.')), {}, {}, found)
+        elif name == 'read':
+            p = re.sub(r':(raw|\d|-\d)[^/]*$', '', a.get('path') or '')
+            p = os.path.normpath(os.path.join(cwd0, p))
+            if p not in own:
+                found.append(('read', p))
+        elif name == 'write':
+            own.add(os.path.normpath(os.path.join(cwd0, a.get('path') or '')))
+        else:
+            found.append(('tool', name))
+        viol += [{'call': n, 'tool': name, 'kind': k, 'detail': d[:300]} for k, d in found]
+    return {'agent': os.path.basename(path)[:-len('.jsonl')], 'log': path,
+            'packs': sorted(made_packs), 'tool_calls': len(calls), 'violations': viol,
+            'flagged': bool(viol)}
+
+
+def audit(logs, ledger_rows, packs=()):
+    """Audits of `logs`, each with the agent's tier-1 ledger items (`items`: id, item, outcome)."""
+    from . import ledger
+    by_agent = collections.defaultdict(list)
+    for it in ledger.pair(ledger_rows):
+        if it.get('tier') == 1:
+            by_agent[it['agent']].append({'id': it['id'], 'item': it.get('item'),
+                                          'outcome': (it['stop'] or {}).get('outcome')})
+    out = []
+    for p in logs:
+        a = audit_log(p, packs)
+        a['items'] = by_agent.get(a['agent'], [])
+        out.append(a)
+    return out
+
+
 def register(sub, package):
     mp = os.path.join(package, 'map')
     r = sub.add_parser('replay', help='cheap-model replay: sample, collect, table, routing (S26)')
@@ -321,3 +640,52 @@ def register(sub, package):
             fh.write('\n')
         print(f'zmap: routing for {len(tab)} classes -> {a.out}')
     ro.set_defaults(func=go_routing)
+
+    au = rs.add_parser('audit', help='scan tier-1 prover session logs for reads outside the '
+                       'pack; write map/replay_audit.json')
+    au.add_argument('logs', nargs='+', help='session logs (<session>/<Agent>.jsonl)')
+    au.add_argument('--pack', action='append', default=[], help='further pack file (repeatable)')
+    au.add_argument('--ledger', default=os.path.join(mp, 'ledger.jsonl'))
+    au.add_argument('--out', default=os.path.join(mp, 'replay_audit.json'))
+    au.add_argument('--notes', action='store_true',
+                    help='append a `tier1_invalid` note record per tier-1 item of a flagged agent')
+
+    def go_audit(a):
+        from . import ledger
+        res = audit(a.logs, ledger.read(a.ledger), a.pack)
+        try:
+            with open(a.out) as fh:
+                old = {x['agent']: x for x in json.load(fh)['agents']}
+        except (FileNotFoundError, ValueError, KeyError):
+            old = {}
+        old.update({x['agent']: x for x in res})
+        agents = sorted(old.values(), key=lambda x: x['agent'])
+        flagged = [x for x in agents if x['flagged']]
+        doc = {'schema': 'zmap.replay_audit.v1', 'generated': ledger.now_ts(),
+               'agents_audited': len(agents), 'flagged_agents': len(flagged),
+               'flagged_items': sum(len(x['items']) for x in flagged),
+               'flagged_closed_items': sum(i['outcome'] == 'closed' for x in flagged
+                                           for i in x['items']),
+               'agents': agents}
+        with open(a.out, 'w') as fh:
+            json.dump(doc, fh, indent=1)
+            fh.write('\n')
+        notes = 0
+        if a.notes:
+            for x in res:
+                if not x['flagged']:
+                    continue
+                kinds = sorted({v['kind'] for v in x['violations']})
+                for i in x['items']:
+                    notes += ledger.note(
+                        a.ledger, i['id'], x['agent'],
+                        f'zmap replay audit: {x["agent"]} read outside its goal pack '
+                        f'({len(x["violations"])} calls: {", ".join(kinds)}); not tier-1 evidence',
+                        tier1_invalid=True) is not None
+        for x in res:
+            print(f'{x["agent"]}: {"FLAGGED" if x["flagged"] else "clean"} '
+                  f'({len(x["violations"])} of {x["tool_calls"]} calls; '
+                  f'{sum(i["outcome"] == "closed" for i in x["items"])} closed tier-1 items)')
+        print(f'zmap: {doc["flagged_agents"]} of {len(agents)} agents flagged, '
+              f'{doc["flagged_closed_items"]} closed items; {notes} ledger notes -> {a.out}')
+    au.set_defaults(func=go_audit)

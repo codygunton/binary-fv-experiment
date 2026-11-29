@@ -608,8 +608,17 @@ def tier_of(i):
     return i.get('tier') or 2
 
 
-def tiers(m, items):
-    """Cost per item and per cut point by tier, share of items closed at tier 1, escalations."""
+def tier1_invalid(rows):
+    """(agent, ledger id) of the items a schema-2 `note` record marks `tier1_invalid` (`zmap
+    replay audit`: the agent read files outside its goal pack, so its hits are not tier-1
+    evidence)."""
+    return {(r.get('agent'), r.get('ref')) for r in rows
+            if r.get('schema') == 2 and r.get('rec') == 'note' and r.get('tier1_invalid')}
+
+
+def tiers(m, items, invalid=frozenset()):
+    """Cost per item and per cut point by tier, share of items closed at tier 1 (the items whose
+    (agent, ledger id) is in `invalid`, `tier1_invalid`, left out), escalations."""
     v2 = [i for i in items if not i.get('backfill')]
     by_fn = {f['id']: f for f in m['functions']}
     led = ledger_by_fn(m, v2)
@@ -630,12 +639,14 @@ def tiers(m, items):
                      round(s['totalTokens'] / len(its)) if its else None,
                      len(fns), cuts, _r(fusd / cuts, 2) if cuts else None,
                      round(ftok / cuts) if cuts else None])
-    closed = [i for i in v2 if i.get('outcome') == 'closed']
+    bad = lambda i: (i.get('agent'), i.get('id')) in invalid  # noqa: E731
+    closed = [i for i in v2 if i.get('outcome') == 'closed' and not bad(i)]
     esc = [[i.get('id'), i.get('agent'), i.get('fn'), i.get('item'), i.get('escalates'),
             i.get('outcome')] for i in v2 if i.get('escalates') is not None]
     return {'tier1_closed_share': _r(sum(tier_of(i) == 1 for i in closed) / len(closed))
             if closed else None,
             'closed_items': len(closed), 'escalations': len(esc),
+            'tier1_invalid_items': sum(map(bad, v2)),
             'by_tier': table(('tier', 'items', 'closed', 'without tier (pre-S29)', 'usd', 'tokens',
                               'usd/item', 'tokens/item', 'proved functions', 'their cut points',
                               'usd/cut', 'tokens/cut'), rows),
@@ -798,6 +809,7 @@ def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=N
             history=None, census_json=False):
     """`census_json`: the census (`census.json` contents, or None for none); by default read from
     `package_dir`. Sets each map function's `census` and `forecast`."""
+    from . import ledger
     target = [f for f in m['functions'] if f['set'] == 'target']
     if history is None:
         history = read_history(os.path.join(package_dir, 'map', 'history.jsonl'))
@@ -825,7 +837,8 @@ def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=N
             'fragility': fragility(m, package_dir),
             'forecast': forecast(m, target, items, set(waivers.get('not_fully_ledgered', {})),
                                  cen_by_id),
-            'tiers': tiers(m, items),
+            'tiers': tiers(m, items, tier1_invalid(ledger.read(os.path.join(package_dir, 'map',
+                                                                           'ledger.jsonl')))),
             'replay': replay(package_dir, items),
             'reuse': reuse(m, items),
             'varloc': varloc(m, target, package_dir),
