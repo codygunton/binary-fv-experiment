@@ -4,7 +4,8 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564|M10916|L5392 [--elf ELF] [--inputs FILE ...] [--input ID ...] --out DIR
+                 |M7964|M11564|M10916|L5392|A4980|S9080|B10553 [--elf ELF] [--inputs FILE ...]
+                 [--input ID ...] --out DIR
             [--cuts [--map MAP] [--max-visits 50]]
 
 Imports zesislar's Unicorn runner `run.py` as a module and runs its profile (`keysEnsureCapacity`
@@ -12,14 +13,15 @@ for F1, `decodeItem` for F2, `txAccessList` for TX; DTF uses `dtf_profile` below
 none; `alt_fl_alloc.alloc` and `free` use `alloc_profile`, `scratch_arena.free` and `remap`
 `scratch_profile`, `scratch_arena.alloc` `scratch_alloc_profile`, the `mem.rotate` copies `R<n>`
 `rotate_profile`, the `sort.block.mergeInPlace` copies `M<n>` `merge_profile`, the
-`computeHash…lessThan` comparator `L5392` `lessthan_profile`) on each input of
+`computeHash…lessThan` comparator `L5392` and the `buildAccessedEntries…lt` comparator `A4980`
+`lessthan_profile`, the `mem.swap__anon_9080` copy `S9080` `swap_profile`) on each input of
 the given input sets
 (runner schema `oblig-exec-inputs/1`; default: `inputs/<profile>.json` beside `run.py`, for DTF
 `tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
 for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`),
-for L5392 `tools/snap_inputs/lessthan.json`;
+for L5392 and A4980 `tools/snap_inputs/lessthan.json`, for S9080 `tools/snap_inputs/swap.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
@@ -58,14 +60,16 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
-       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan', 'B10553': 'block'}
+       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan', 'A4980': 'lessThan',
+       'S9080': 'swap', 'B10553': 'block'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
               'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
-              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json', 'B10553': 'block.json'}
+              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json', 'A4980': 'lessthan.json',
+              'S9080': 'swap.json', 'B10553': 'block.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -83,6 +87,13 @@ MERGE = {'M7964': ('sort.block.mergeInPlace__anon_7964', 'bytes'),
 # `bal.EncodeEntry` (104 bytes) and the offset and length of its `address` field, the
 # `computeHash…lessThan` key.
 BA_ELEM, BA_OFF, BA_KLEN = 104, 80, 20
+# The comparators ordering elements by a 20-byte address field: symbol, element size, field offset
+# (`bal.EncodeEntry` for `computeHash…lessThan`; `buildAccessedEntries`' 24-byte `SortEntry`,
+# `addr` at offset 4, for its `lt`).
+LESSTHAN = {'L5392': ('transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan', BA_ELEM, BA_OFF),
+            'A4980': ('main.buildAccessedEntries__struct_5732.lt', 24, 4)}
+# `mem.swap` copies: symbol and element size.
+SWAP = {'S9080': ('mem.swap__anon_9080', 24)}
 # Where the keyed elements' strings live: `strs[k]` at `STRS + 0x40 k + (3 k) % 8`.
 STRS = 0xa0800000
 PAGE = 0x1000
@@ -353,42 +364,85 @@ def merge_profile(r, fn: str):
     return Merge()
 
 
-def ba_element(addr: str, seed: int) -> bytes:
-    """A `bal.EncodeEntry`: filler from `seed`, the `address` field at offset 80 = the hex prefix
-    `addr`, then the fixed filler `(37 i + 11) % 256` at field offset `i` (equal prefixes give equal
-    fields)."""
+def ba_element(addr: str, seed: int, size: int = BA_ELEM, off: int = BA_OFF) -> bytes:
+    """A `size`-byte element (default `bal.EncodeEntry`): filler from `seed`, the 20-byte address
+    field at `off` (default 80) = the hex prefix `addr`, then the fixed filler `(37 i + 11) % 256`
+    at field offset `i` (equal prefixes give equal fields)."""
     head = bytes.fromhex(addr)
     field = head + bytes((37 * i + 11) % 256 for i in range(len(head), BA_KLEN))
-    fill = bytes((53 * seed + 7 * i) % 256 for i in range(BA_ELEM))
-    return fill[:BA_OFF] + field + fill[BA_OFF + BA_KLEN:]
+    fill = bytes((53 * seed + 7 * i) % 256 for i in range(size))
+    return fill[:off] + field + fill[off + BA_KLEN:]
 
 
-def lessthan_profile(r):
-    """`computeHash…lessThan(&a, &b)` (`a0` = `&a`, `a1` = `&b`, 104-byte `bal.EncodeEntry`
-    values): row fields `a`, `b` (address hex prefixes, `ba_element`), `swap` (default false:
-    `a` at `DATA_PTR`, `b` right after it; true: the other way round). The outcome checks `a0` is
+def lessthan_profile(r, fn: str):
+    """A comparator `lt(&a, &b)` of `LESSTHAN[fn]` (`a0` = `&a`, `a1` = `&b`): row fields `a`, `b`
+    (address hex prefixes, `ba_element`), `swap` (default false: `a` at `DATA_PTR`, `b` right
+    after it; true: the other way round). The outcome checks `a0` is
     `std.mem.lessThan(u8, a.address, b.address)`."""
+    sym, size, off = LESSTHAN[fn]
 
     class LessThan(r.Profile):
         name = 'lessThan'
-        symbol = 'transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan'
+        symbol = sym
 
         def place(self, row):
-            pa, pb = r.DATA_PTR, r.DATA_PTR + BA_ELEM
+            pa, pb = r.DATA_PTR, r.DATA_PTR + size
             return (pb, pa) if row.get('swap') else (pa, pb)
 
         def setup(self, m, row):
             pa, pb = self.place(row)
-            m.own('a', pa, BA_ELEM, False, ba_element(row['a'], 1))
-            m.own('b', pb, BA_ELEM, False, ba_element(row['b'], 2))
+            m.own('a', pa, size, False, ba_element(row['a'], 1, size, off))
+            m.own('b', pb, size, False, ba_element(row['b'], 2, size, off))
             return [pa, pb]
 
         def outcome(self, m, row):
-            ka = ba_element(row['a'], 1)[BA_OFF:BA_OFF + BA_KLEN]
-            kb = ba_element(row['b'], 2)[BA_OFF:BA_OFF + BA_KLEN]
+            ka = ba_element(row['a'], 1, size, off)[off:off + BA_KLEN]
+            kb = ba_element(row['b'], 2, size, off)[off:off + BA_KLEN]
             return {'kind': 'ok' if m.reg(r.A[0]) == int(ka < kb) else 'wrong'}
 
     return LessThan()
+
+
+def swap_profile(r, fn: str):
+    """`mem.swap(T, a, b)` of `SWAP[fn]` (`a0` = `a`, `a1` = `b`): row fields `seed` (the bytes of
+    `a` from `seed`, of `b` from `seed + 1`, `slice_bytes`) and `gap` (`b` at `a + gap`; negative:
+    before `a`; 0: the same element). The outcome checks the two elements' bytes are exchanged."""
+    sym, size = SWAP[fn]
+
+    class Swap(r.Profile):
+        name = 'swap'
+        symbol = sym
+
+        def place(self, row):
+            gap = row['gap']
+            pa = r.DATA_PTR + max(0, -gap)
+            return pa, pa + gap
+
+        def bytes_of(self, row):
+            return slice_bytes(row, size), slice_bytes({'seed': row['seed'] + 1}, size)
+
+        def setup(self, m, row):
+            pa, pb = self.place(row)
+            da, db = self.bytes_of(row)
+            if pa == pb:
+                m.own('a', pa, size, True, da)
+            else:
+                lo = min(pa, pb)
+                buf = bytearray(abs(pb - pa) + size)
+                buf[pa - lo:pa - lo + size] = da
+                buf[pb - lo:pb - lo + size] = db
+                m.own('ab', lo, len(buf), True, bytes(buf))
+            return [pa, pb]
+
+        def outcome(self, m, row):
+            pa, pb = self.place(row)
+            da, db = self.bytes_of(row)
+            if pa == pb:
+                db = da
+            ok = m.read(pa, size) == db and m.read(pb, size) == da
+            return {'kind': 'ok' if ok else 'wrong'}
+
+    return Swap()
 
 
 def block_addrs(row: dict) -> list[bytes]:
@@ -468,8 +522,10 @@ def profile_for(r, fn: str):
         return rotate_profile(r, fn)
     if fn in MERGE:
         return merge_profile(r, fn)
-    if fn == 'L5392':
-        return lessthan_profile(r)
+    if fn in LESSTHAN:
+        return lessthan_profile(r, fn)
+    if fn in SWAP:
+        return swap_profile(r, fn)
     if fn == 'B10553':
         return block_profile(r)
     if fn == 'ScratchAlloc':

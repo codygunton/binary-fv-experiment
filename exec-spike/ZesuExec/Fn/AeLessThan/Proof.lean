@@ -1,3 +1,4 @@
+import ZesuExec.Fn.AeLessThan.Snaps
 import ZesuExec.Fn.AeLessThan.Leaves
 import ZesuExec.Sail.Run
 import ZesuExec.Fn.Rotate.Spec
@@ -69,5 +70,10 @@ theorem pre_nonvacuous : ∃ m, Pre m := by
     exact witness_some (by omega) (by unfold klen at hj; omega)
   · rw [r11, show w 0xa0003000 + w off = w 0xa0003004 by decide]
     exact witness_some (by omega) (by unfold klen at hj; omega)
+
+/-- Contract rule (b): `Post` holds on the Unicorn snapshots `test/snapshots/A4980` (the inputs
+of `L5392`: all bytes equal, the first difference at bytes 0–19 both ways, unsigned bytes, `b`
+before `a` in memory), evaluated by `decide`. -/
+theorem post_snapshot : snaps.all SnapOk = true := by decide +kernel
 
 end ZesuExec.Fn.AeLessThan

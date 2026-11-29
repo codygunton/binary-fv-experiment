@@ -87,6 +87,8 @@ import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C7964.Proof
 import ZesuExec.Fn.MergeInPlace.C7964.SnapCheck
+import ZesuExec.Fn.AeLessThan.Proof
+import ZesuExec.Fn.MemSwap.C9080.Proof
 import ZesuExec.Fn.Preserve
 import ZesuExec.Fn.Rotate.C10572.Proof
 import ZesuExec.Fn.Rotate.C12629.Proof

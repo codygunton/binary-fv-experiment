@@ -50,6 +50,8 @@ import ZesuExec.Fn.Memset.Snap
 import ZesuExec.Fn.Sha256.Snap
 import ZesuExec.Fn.SszRoot.Snap
 import ZesuExec.Fn.Entry.Sail
+import ZesuExec.Fn.AeLessThan.Proof
+import ZesuExec.Fn.MemSwap.C9080.Proof
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -756,3 +758,51 @@ info: 'ZesuExec.Fn.SortBlock.C10553.post_snapshot' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.SortBlock.C10553.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.AeLessThan.ae_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.AeLessThan.ae_spec
+
+/--
+info: 'ZesuExec.Fn.AeLessThan.ae_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.AeLessThan.ae_sail
+
+/--
+info: 'ZesuExec.Fn.AeLessThan.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.AeLessThan.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.AeLessThan.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.AeLessThan.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.MemSwap.C9080.swap9080_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.MemSwap.C9080.swap9080_spec
+
+/--
+info: 'ZesuExec.Fn.MemSwap.C9080.swap9080_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.MemSwap.C9080.swap9080_sail
+
+/--
+info: 'ZesuExec.Fn.MemSwap.C9080.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.MemSwap.C9080.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.MemSwap.C9080.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.MemSwap.C9080.post_snapshot

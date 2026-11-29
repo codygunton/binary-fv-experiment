@@ -1,0 +1,11 @@
+{
+ "schema": "oblig-exec-inputs/1",
+ "function": "swap",
+ "inputs": [
+  {"id": "adjacent", "seed": 1, "gap": 24},
+  {"id": "adjacent_rev", "seed": 2, "gap": -24},
+  {"id": "apart", "seed": 3, "gap": 96},
+  {"id": "apart_rev", "seed": 4, "gap": -240},
+  {"id": "same", "seed": 5, "gap": 0}
+ ]
+}

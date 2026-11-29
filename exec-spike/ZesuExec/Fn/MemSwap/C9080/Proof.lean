@@ -1,3 +1,4 @@
+import ZesuExec.Fn.MemSwap.C9080.Snaps
 import ZesuExec.Fn.MemSwap.C9080.Leaves
 import ZesuExec.Sail.Run
 import ZesuExec.Fn.Rotate.Spec
@@ -71,5 +72,9 @@ theorem pre_nonvacuous : ∃ m, Pre m := by
     exact witness_some (by omega) (by unfold fs at hj; omega)
   · rw [r10]; exact witness_some (by omega) (by unfold E at hj; omega)
   · rw [r11]; exact witness_some (by omega) (by unfold E at hj; omega)
+
+/-- Contract rule (b): `Post` holds on the Unicorn snapshots `test/snapshots/S9080` (adjacent
+elements both ways, elements apart both ways, the same element), evaluated by `decide`. -/
+theorem post_snapshot : snaps.all SnapOk = true := by decide +kernel
 
 end ZesuExec.Fn.MemSwap.C9080

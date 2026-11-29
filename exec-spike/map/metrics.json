@@ -1,9 +1,9 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T12:24:49Z",
+ "generated": "2026-11-29T12:50:57Z",
  "coverage": {
   "headline": {
-   "cut_points_closed": 845,
+   "cut_points_closed": 867,
    "cut_points_closed_on_assumptions": 3,
    "cut_points_total": 10489
   },
@@ -19,26 +19,26 @@
    "rows": [
     [
      "functions",
-     27,
+     29,
      1,
      0,
-     194,
+     192,
      222
     ],
     [
      "instructions",
-     14166,
+     14495,
      26,
      0,
-     192942,
+     192613,
      207134
     ],
     [
      "cut_points",
-     845,
+     867,
      3,
      0,
-     9641,
+     9619,
      10489
     ],
     [
@@ -71,18 +71,18 @@
    "rows": [
     [
      "size:<=150",
-     83,
+     84,
      3,
      0,
-     378,
+     377,
      464
     ],
     [
      "size:151-600",
-     123,
+     144,
      0,
      0,
-     1078,
+     1057,
      1201
     ],
     [
@@ -103,10 +103,10 @@
     ],
     [
      "loops:0",
-     81,
+     103,
      0,
      0,
-     428,
+     406,
      509
     ],
     [
@@ -175,21 +175,22 @@
     ],
     [
      "generic-copy",
-     545,
+     546,
      0,
      0,
-     4403,
+     4402,
      4948
     ]
    ]
   },
   "states": {
    "closed+compliance": 5,
-   "ready": 61,
-   "waiting": 106,
+   "ready": 60,
+   "waiting": 104,
    "blocked": 25,
    "assumed": 1,
-   "closed+sail": 22,
+   "closed+sail": 24,
+   "contract-draft": 1,
    "service": 1,
    "closed-on-assumptions": 1
   }
@@ -227,7 +228,7 @@
    "configured": 26
   },
   "contracts_reviewed": 0,
-  "contracts_unreviewed": 28,
+  "contracts_unreviewed": 29,
   "rests_on": {
    "columns": [
     "fn",
@@ -287,6 +288,18 @@
     [
      "f_8006464c",
      "mem.rotate__anon_8330",
+     "closed+sail",
+     "-"
+    ],
+    [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     "closed+sail",
+     "-"
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
      "closed+sail",
      "-"
     ],
@@ -406,7 +419,7 @@
     ]
    ]
   },
-  "obligations_open": 1,
+  "obligations_open": 2,
   "obligations": {
    "columns": [
     "obligor",
@@ -420,6 +433,12 @@
      "transition.BaTracker.computeHash__anon_5051",
      "sort.block.block__anon_10553",
      "S28: sort.block.block__anon_10553's Pre (per-copy flag keysDistinct): the entries passed to std.mem.sort (transition.zig:474) have pairwise distinct 20-byte addresses; holds by construction (one entry per key of the hash set all_addrs, transition.zig:399 all_addrs.keyIterator()), to be proved from the hash map's key-uniqueness invariant when computeHash is proved; STATEMENTS.md S28"
+    ],
+    [
+     "f_800308b0",
+     "main.executeBlockStateless",
+     "sort.block.block__anon_9057",
+     "S28: sort.block.block__anon_9057's Pre (per-copy flag keysDistinct): the SortEntry values buildAccessedEntries (inlined in executeBlockStateless, main.zig:418) passes to std.mem.sort (main.zig:308) have pairwise distinct 20-byte addr fields; holds by construction (one entry per key of the hash map access_log.accounts, main.zig:152, plus keys of post_alloc, main.zig:259, skipping keys already in accounts, main.zig:262; AddressContext.eql is byte equality, evm/primitives/main.zig:63), to be proved from the hash maps' key-uniqueness invariant when executeBlockStateless is proved; STATEMENTS.md S28"
     ]
    ]
   }
@@ -516,6 +535,33 @@
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
      12
+    ],
+    [
+     "f_8006b858",
+     "sort.block.block__anon_9057",
+     "draft",
+     "unreviewed",
+     "-",
+     "-",
+     0
+    ],
+    [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     "-",
+     "-",
+     "ZesuExec.Fn.MemSwap.C9080.pre_nonvacuous",
+     "ZesuExec.Fn.MemSwap.C9080.post_snapshot",
+     0
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
+     "-",
+     "-",
+     "ZesuExec.Fn.AeLessThan.pre_nonvacuous",
+     "ZesuExec.Fn.AeLessThan.post_snapshot",
+     0
     ],
     [
      "f_80076ed0",
@@ -690,21 +736,21 @@
     ]
    ]
   },
-  "missing_nonvacuity": 4,
-  "missing_snapshot": 9
+  "missing_nonvacuity": 5,
+  "missing_snapshot": 10
  },
  "meaning": {
   "functions": {
    "spec-sail": 5,
    "model": 5,
-   "machine-only": 18,
-   "none": 194
+   "machine-only": 21,
+   "none": 191
   },
   "cut_points": {
    "spec-sail": 214,
    "model": 542,
-   "machine-only": 92,
-   "none": 9641
+   "machine-only": 500,
+   "none": 9233
   },
   "meaning_complete_cut_points": 85,
   "compliance_lines": {
@@ -766,6 +812,18 @@
     [
      "f_8006464c",
      "mem.rotate__anon_8330",
+     "machine-only",
+     0
+    ],
+    [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     "machine-only",
+     0
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
      "machine-only",
      0
     ],
@@ -887,15 +945,15 @@
   }
  },
  "automation": {
-  "auto_share": 0.1196,
+  "auto_share": 0.1149,
   "leaves": {
-   "manual": 1782,
+   "manual": 1865,
    "auto": 242
   },
-  "auto_share_after_revision": 0.1629,
+  "auto_share_after_revision": 0.1537,
   "leaves_after_revision": {
    "auto": 225,
-   "manual": 1156
+   "manual": 1239
   },
   "by_residual_class": {
    "columns": [
@@ -944,7 +1002,7 @@
     [
      "none",
      0,
-     185,
+     268,
      0
     ],
     [
@@ -1024,6 +1082,22 @@
      13,
      0,
      0.35
+    ],
+    [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     0,
+     2,
+     0,
+     0.0
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
+     0,
+     81,
+     0,
+     0.0
     ],
     [
      "f_80076ed0",
@@ -1130,22 +1204,22 @@
    "auto:infeasible": 6,
    "auto:cut": 3
   },
-  "hand_lines_per_manual_leaf": 30.16
+  "hand_lines_per_manual_leaf": 28.9
  },
  "effort": {
   "total": {
-   "usd": 1648.24,
-   "totalTokens": 4867837023.15,
-   "requests": 20016.35,
-   "minutes": 8227.49,
-   "builds": 2871.84
+   "usd": 1666.41,
+   "totalTokens": 4904481763.15,
+   "requests": 20211.35,
+   "minutes": 8275.98,
+   "builds": 2883.84
   },
-  "session_usd": 2269.85,
-  "unattributed_usd": 618.91,
-  "unattributed_share": 0.2727,
+  "session_usd": 2290.64,
+  "unattributed_usd": 621.52,
+  "unattributed_share": 0.2713,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.1954,
+  "infrastructure_share": 0.1933,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1184,12 +1258,12 @@
     ],
     [
      "contract",
-     18,
-     147.08,
-     404892949.9,
-     1308.4,
-     418.26,
-     485.1
+     20,
+     159.68,
+     433860220.9,
+     1442.4,
+     452.22,
+     493.1
     ],
     [
      "cut",
@@ -1221,20 +1295,20 @@
     [
      "infra",
      54,
-     322.07,
-     996067776.83,
-     3439.11,
-     1397.77,
+     322.18,
+     996569851.83,
+     3440.11,
+     1400.14,
      422.5
     ],
     [
      "leaf",
-     1098,
-     722.21,
-     1976908271.58,
-     7256.28,
-     3230.53,
-     1172.97
+     1100,
+     727.67,
+     1984083665.58,
+     7316.28,
+     3242.69,
+     1176.97
     ],
     [
      "replay",
@@ -1394,22 +1468,35 @@
      0.2628
     ],
     [
+     "f_8006b858",
+     "sort.block.block__anon_9057",
+     "contract-draft",
+     3,
+     10.21,
+     21309287.0,
+     130.0,
+     29.38,
+     10.0,
+     0.03,
+     0.0012
+    ],
+    [
      "f_8007416c",
      "sort.block.mergeInPlace__anon_9098",
-     "waiting",
-     1,
-     3.39,
-     4608563.0,
-     33.0,
-     8.05,
-     1.0,
-     0.26,
-     0.0078
+     "ready",
+     2,
+     11.24,
+     19441941.0,
+     97.0,
+     24.79,
+     3.0,
+     0.86,
+     0.0258
     ],
     [
      "f_80074838",
      "mem.swap__anon_9080",
-     "ready",
+     "closed+sail",
      1,
      3.08,
      5423907.0,
@@ -1422,7 +1509,7 @@
     [
      "f_80074980",
      "main.buildAccessedEntries__struct_5732.lt",
-     "ready",
+     "closed+sail",
      1,
      2.17,
      2395481.0,
@@ -1437,10 +1524,10 @@
      "sort.block.block__anon_10553",
      "closed+sail",
      384,
-     550.48,
-     1495260381.0,
-     6218.0,
-     1782.71,
+     550.59,
+     1495762456.0,
+     6219.0,
+     1785.08,
      511.0,
      1.18,
      0.0919
@@ -1693,10 +1780,10 @@
    "rows": [
     [
      "coordinator",
-     165.75,
+     165.93,
      11.01,
-     154.74,
-     0.9336,
+     154.92,
+     0.9337,
      0
     ],
     [
@@ -1789,10 +1876,10 @@
     ],
     [
      "S28SortBlockL",
-     25.88,
-     21.96,
-     3.92,
-     0.1514,
+     26.38,
+     22.07,
+     4.31,
+     0.1632,
      0
     ],
     [
@@ -2436,6 +2523,14 @@
      0
     ],
     [
+     "S28Copy2.M9098b",
+     7.85,
+     7.85,
+     0.0,
+     0.0,
+     0
+    ],
+    [
      "S29Tracking",
      7.81,
      4.66,
@@ -2497,6 +2592,14 @@
      0.0,
      6.92,
      1.0,
+     0
+    ],
+    [
+     "S28Copy2",
+     6.8,
+     4.75,
+     2.05,
+     0.3013,
      0
     ],
     [
@@ -2620,6 +2723,14 @@
      0
     ],
     [
+     "S28Copy2.Net",
+     3.4,
+     3.4,
+     0.0,
+     0.0,
+     0
+    ],
+    [
      "S28SortBlockL.Swap9080",
      3.23,
      3.08,
@@ -2737,6 +2848,14 @@
      0.0,
      2.14,
      1.0,
+     0
+    ],
+    [
+     "S28Copy2.Short",
+     2.06,
+     2.06,
+     0.0,
+     0.0,
      0
     ],
     [
@@ -6589,7 +6708,7 @@
    "cpu_s": 1631.2,
    "peak_rss_mb_max": 4299.1
   },
-  "cpu_s_per_proved_instruction": 0.1149,
+  "cpu_s_per_proved_instruction": 0.1123,
   "modules": {
    "columns": [
     "module",
@@ -7882,6 +8001,16 @@
      3
     ],
     [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     0
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
+     108
+    ],
+    [
      "f_80076ed0",
      "sort.block.block__anon_10553",
      1
@@ -7987,23 +8116,25 @@
    "f_80042c0c",
    "f_8004f388",
    "f_8006464c",
+   "f_80074838",
+   "f_80074980",
    "f_80076ed0",
    "f_8007cdbc",
    "f_8008a26c",
    "f_80098ddc"
   ],
   "totals_usd": {
-   "p25": 15040,
-   "p50": 16334,
-   "p75": 18461
+   "p25": 14164,
+   "p50": 16513,
+   "p75": 17683
   },
   "totals_tokens": {
-   "p25": 41670371946,
-   "p50": 45570222179,
-   "p75": 52232674818
+   "p25": 38307409629,
+   "p50": 44075399540,
+   "p75": 48102218173
   },
-  "open_leaves": 26630,
-  "unsampled_share": 0.482,
+  "open_leaves": 26548,
+  "unsampled_share": 0.4835,
   "sample": {
    "columns": [
     "fn",
@@ -8067,14 +8198,34 @@
      3213821
     ],
     [
+     "f_80074838",
+     "mem.swap__anon_9080",
+     "closed+sail",
+     1,
+     1,
+     3.08,
+     3.078,
+     5423907
+    ],
+    [
+     "f_80074980",
+     "main.buildAccessedEntries__struct_5732.lt",
+     "closed+sail",
+     81,
+     1,
+     2.17,
+     0.027,
+     29574
+    ],
+    [
      "f_80076ed0",
      "sort.block.block__anon_10553",
      "closed+sail",
      987,
      384,
-     550.48,
+     550.59,
      0.558,
-     1514955
+     1515463
     ],
     [
      "f_8007cdbc",
@@ -8125,16 +8276,16 @@
    "rows": [
     [
      "size:151-600",
-     3054,
-     4,
-     0.69,
-     1916179,
-     1288,
-     2106,
-     3757,
-     3582682971,
-     5852498418,
-     10884916272
+     2973,
+     5,
+     0.552,
+     1529178,
+     90,
+     1642,
+     2459,
+     310771478,
+     4546634612,
+     6847941168
     ],
     [
      "size:601-3000",
@@ -8151,29 +8302,29 @@
     ],
     [
      "size:<=150",
-     878,
-     2,
-     1.889,
-     5644537,
-     1336,
-     1658,
-     1980,
-     3886663961,
-     4953157122,
-     6019650283
+     877,
+     3,
+     2.623,
+     5423907,
+     1656,
+     2299,
+     2498,
+     3785542133,
+     4754127286,
+     5916097738
     ],
     [
      "size:>3000",
      19798,
      1,
      0.558,
-     1514955,
-     11042,
-     11042,
-     11042,
-     29993074998,
-     29993074998,
-     29993074998
+     1515463,
+     11044,
+     11044,
+     11044,
+     30003146002,
+     30003146002,
+     30003146002
     ]
    ]
   },
@@ -8194,29 +8345,29 @@
    "rows": [
     [
      "size:<=150",
-     878,
-     2,
-     1.889,
-     5644537,
-     1336,
-     1658,
-     1980,
-     3886663961,
-     4953157122,
-     6019650283
+     877,
+     3,
+     2.623,
+     5423907,
+     1656,
+     2299,
+     2498,
+     3785542133,
+     4754127286,
+     5916097738
     ],
     [
      "size:151-600",
-     3054,
-     4,
-     0.69,
-     1916179,
-     1288,
-     2106,
-     3757,
-     3582682971,
-     5852498418,
-     10884916272
+     2973,
+     5,
+     0.552,
+     1529178,
+     90,
+     1642,
+     2459,
+     310771478,
+     4546634612,
+     6847941168
     ],
     [
      "size:601-3000",
@@ -8236,26 +8387,26 @@
      19798,
      1,
      0.558,
-     1514955,
-     11042,
-     11042,
-     11042,
-     29993074998,
-     29993074998,
-     29993074998
+     1515463,
+     11044,
+     11044,
+     11044,
+     30003146002,
+     30003146002,
+     30003146002
     ],
     [
      "loops:0",
-     1144,
-     2,
+     1062,
+     4,
      1.327,
-     4089888,
-     776,
-     1517,
-     2258,
-     2398182256,
-     4676841806,
-     6955501357
+     2764215,
+     31,
+     1408,
+     2905,
+     91062162,
+     2934250977,
+     6461160088
     ],
     [
      "loops:1-3",
@@ -8276,10 +8427,10 @@
      6,
      0.595,
      1781382,
-     12472,
-     13417,
+     12473,
+     13418,
      17542,
-     34216599368,
+     34225196067,
      40139880226,
      50378876236
     ],
@@ -8302,25 +8453,25 @@
      "pooled",
      0.633,
      2033586,
-     6906,
+     6082,
      7919,
-     14461,
-     18949054555,
+     22491,
+     17335497352,
      25436092976,
-     40198469316
+     54020349036
     ],
     [
      "jump-table",
      18774,
      2,
      0.595,
-     1774270,
-     10825,
-     11179,
+     1774525,
+     10826,
+     11180,
      11533,
-     30875956591,
-     33310151892,
-     35744347194
+     30883119172,
+     33314926946,
+     35746734720
     ],
     [
      "indirect-call",
@@ -8341,12 +8492,12 @@
      "pooled",
      0.633,
      2033586,
-     180,
+     159,
      206,
-     377,
-     494062950,
+     586,
+     451992311,
      663200957,
-     1048103707
+     1408484677
     ],
     [
      "ecall",
@@ -8354,29 +8505,29 @@
      "pooled",
      0.633,
      2033586,
+     1,
      2,
-     2,
-     3,
-     4151789,
+     5,
+     3798255,
      5573117,
-     8807594
+     11836006
     ],
     [
      "generic-copy",
-     11667,
-     5,
-     0.558,
-     1529178,
-     6441,
-     6507,
-     9648,
-     17674977574,
-     17840919997,
-     26871209357
+     11666,
+     6,
+     0.692,
+     1916179,
+     6457,
+     8077,
+     12527,
+     17719395434,
+     22354148498,
+     34836550759
     ]
    ]
   },
-  "open_cut_points": 9640,
+  "open_cut_points": 9618,
   "census_leaves_per_cut": 2.741,
   "open_leaves_from_cuts": 122,
   "excluded": [
@@ -8384,22 +8535,24 @@
   ],
   "per_cut": {
    "totals_usd": {
-    "p25": 12146,
-    "p50": 13352,
-    "p75": 15283
+    "p25": 11100,
+    "p50": 12674,
+    "p75": 14158
    },
    "totals_tokens": {
-    "p25": 33888356445,
-    "p50": 37652242213,
-    "p75": 43568843985
+    "p25": 30397435589,
+    "p50": 35391823161,
+    "p75": 40076605952
    },
-   "unsampled_share": 0.4549,
+   "unsampled_share": 0.4559,
    "sample_functions": [
     "f_80000000",
     "f_8000050c",
     "f_80042c0c",
     "f_8004f388",
     "f_8006464c",
+    "f_80074838",
+    "f_80074980",
     "f_80076ed0",
     "f_8007cdbc",
     "f_8008a26c",
@@ -8423,16 +8576,16 @@
     "rows": [
      [
       "size:151-600",
-      1078,
-      4,
-      1.719,
-      4778713,
-      1042,
-      1853,
-      3304,
-      2906684587,
-      5151452689,
-      9548476666
+      1057,
+      5,
+      1.249,
+      3460771,
+      123,
+      1321,
+      2314,
+      426137603,
+      3658035281,
+      6444164148
      ],
      [
       "size:601-3000",
@@ -8449,37 +8602,37 @@
      ],
      [
       "size:<=150",
-      377,
-      3,
-      3.84,
-      12091309,
-      1269,
-      1448,
-      1713,
-      3793724751,
-      4558423493,
-      5323582363
+      376,
+      4,
+      3.459,
+      10062930,
+      1140,
+      1300,
+      1576,
+      2775590852,
+      3783661821,
+      4927896820
      ],
      [
       "size:>3000",
       7187,
       1,
       1.184,
-      3215614,
-      8508,
-      8508,
-      8508,
-      23110615824,
-      23110615824,
-      23110615824
+      3216693,
+      8510,
+      8510,
+      8510,
+      23118375852,
+      23118375852,
+      23118375852
      ]
     ]
    }
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.6649,
-  "closed_items": 370,
+  "tier1_closed_share": 0.6631,
+  "closed_items": 371,
   "escalations": 24,
   "tier1_invalid_items": 137,
   "by_tier": {
@@ -8514,17 +8667,17 @@
     ],
     [
      2,
-     172,
-     124,
+     176,
+     125,
      75,
-     1145.45,
-     3233868502.0,
-     6.66,
-     18801561,
-     16,
-     742,
-     1.17,
-     3210659
+     1163.63,
+     3270513242.0,
+     6.61,
+     18582462,
+     18,
+     764,
+     1.14,
+     3129097
     ]
    ]
   },
@@ -8921,6 +9074,16 @@
      0.12
     ],
     [
+     "sort.block.block",
+     "f_80076ed0",
+     "f_8006b858",
+     "contract-draft",
+     550.59,
+     10.21,
+     0.02,
+     0.01
+    ],
+    [
      "sort.block.mergeInPlace",
      "f_8004f388",
      "f_80098ddc",
@@ -8944,11 +9107,11 @@
      "sort.block.mergeInPlace",
      "f_8004f388",
      "f_8007416c",
-     "waiting",
+     "ready",
      23.74,
-     3.39,
-     0.14,
-     0.07
+     11.24,
+     0.47,
+     0.3
     ]
    ]
   }
