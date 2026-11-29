@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA
 import ZesuExec.Fn.SortBlock.IpRollDrop
+import ZesuExec.Fn.SortBlock.C10553.IpPairOk
 
 /-!
 # `sort.block.block__anon_10553`: the pair loop head, tagging, leaves (S28, P3; plan 365–372)
@@ -406,6 +407,118 @@ theorem B10553.leaf_8007adfc_4 : LeafGoal B10553.plan B10553.plan.cuts[367]! (B1
   have := congrArg BitVec.toNat (beq_iff_eq.mp c)
   simp only [w, BitVec.toNat_ofNat] at this
   split at e1 <;> omega
+
+/-! ## The head `0x8007adfc` → `0x8007aed0` (pair `j` starts) -/
+
+/-- The head's variables `(g, D, j, s)` as a witness of the pair loop's interior forms. -/
+private def hx4 (g D j s : Nat) : Vars :=
+  fun i => if i = 0 then g else if i = 1 then D else if i = 2 then j else if i = 3 then s else 0
+
+theorem B10553.leaf_8007adfc_0 : LeafGoal B10553.plan B10553.plan.cuts[367]! (B10553.plan.leaves 0x8007adfc)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨g, D, j, s, hpre, hpc, hcom, hlv, hip, hsl, hit, hb, hr⟩ := ihF_iff.mp hA
+  have hl26 := len_lt hpre
+  obtain ⟨hab, hbe, hel, -⟩ := pair_bounds hlv hip.2.2
+  obtain ⟨w10, w5, w7, w6⟩ := ihead_words hpre hlv hip.2.2 hsl (by simp [ipSlots]) (by simp [ipSlots]) hr
+  have hr' := hr
+  simp only [IpH.regs, RegsAre] at hr'
+  obtain ⟨r7, r10, r15, -⟩ := hr'
+  have s168 := slot_init hsl (off := 168) (v := w 0) (by simp [ipSlots])
+  have hc0 := hc _ List.mem_cons_self
+  simp only [SBool.eval, Sym.eval_var, envF_vars cfg m mh 7 (by decide), r7, s168] at hc0
+  have hj0 : j ≠ 0 := by rintro rfl; simp [pa_zero] at hc0
+  have hS := slS_eq hsl (by simp [ipSlots]) hlv hl26
+  have hfa : 4 ≤ pa m D g j := pa_pos hlv hip.2.2 hj0
+  refine ⟨by simp, by dsimp only; simp only [bIh]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have hkb := regs_run_keep hm' (by rfl) hb
+  have v7 : (envF cfg m mh).vars 7 = w (pa m D g j) := (envF_vars cfg m mh 7 (by decide)).trans r7
+  have g7 : m'.reg (Fin.ofNat 32 7) = w (pe m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 7).trans w6
+  have g11 : m'.reg (Fin.ofNat 32 11) = w (pa m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 11).trans v7
+  have g19 : m'.reg (Fin.ofNat 32 19) = w (pa m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans v7
+  have g22 : m'.reg (Fin.ofNat 32 22) = w (pb m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 22).trans w10
+  have g24 : m'.reg (Fin.ofNat 32 24) = w (pe m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 24).trans w6
+  have g28 : m'.reg (Fin.ofNat 32 28) = w (pnn m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 28).trans w5
+  have g29 : m'.reg (Fin.ofNat 32 29) = pfl m D g j := (ZesuExec.Fn.Rotate.reg_at hm' 29).trans w7
+  have hia : ia m D g s j = pa m D g j := if_neg hj0
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (hx4 g D j s)) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
+      exact ⟨G1, Gc, ⟨h1, h2, pairOk_head hpre hlv hip h1 h2⟩, h3.keep hst.2⟩
+    · simp only [I3.regs, RegsAre]
+      refine ⟨g7, regsAre_get hkb (by simp [ipBase, pwBase]), g11, regsAre_get hkb (by simp [ipBase, pwBase]),
+        ?_, g22, regsAre_get hkb (r := 23) (v := w (iK m D g s)) (by simp [ipBase, pwBase]), g24,
+        regsAre_get hkb (by simp [ipBase, pwBase]), regsAre_get hkb (by simp [ipBase, pwBase]), g28, g29, trivial⟩
+      rw [g19]; exact congrArg w hia.symm
+  · have hS' := slS_eq hsl' (by simp [ipSlots]) hlv hl26
+    obtain ⟨e1, -, e3, -⟩ := pair_succ (m := m) (g := g) (j := j) hlv.1
+    have hL := hip.1
+    simp only [I3.bud, bF, bIh, bI0, rN]
+    rw [hS, hS', g24, g19, show mh.reg 7 = mh.reg (Fin.ofNat 32 7) from rfl, r7]
+    simp only [w, BitVec.toNat_ofNat]
+    split at e1 <;> split at e3 <;> omega
+
+theorem B10553.leaf_8007adfc_5 : LeafGoal B10553.plan B10553.plan.cuts[367]! (B10553.plan.leaves 0x8007adfc)[5]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨g, D, j, s, hpre, hpc, hcom, hlv, hip, hsl, hit, hb, hr⟩ := ihF_iff.mp hA
+  have hl26 := len_lt hpre
+  obtain ⟨hab, hbe, hel, -⟩ := pair_bounds hlv hip.2.2
+  obtain ⟨w10, w5, w7, w6⟩ := ihead_words hpre hlv hip.2.2 hsl (by simp [ipSlots]) (by simp [ipSlots]) hr
+  have hr' := hr
+  simp only [IpH.regs, RegsAre] at hr'
+  obtain ⟨r7, r10, r15, -⟩ := hr'
+  have s168 := slot_init hsl (off := 168) (v := w 0) (by simp [ipSlots])
+  have s40 := slot_init hsl (off := 40) (v := w (iF m D g s)) (by simp [ipSlots])
+  have hc0 := hc _ List.mem_cons_self
+  simp only [SBool.eval, Sym.eval_var, envF_vars cfg m mh 7 (by decide), r7, s168] at hc0
+  have hj0 : j = 0 := by
+    refine Classical.byContradiction fun h => ?_
+    have := pa_pos hlv hip.2.2 h
+    have e := congrArg BitVec.toNat (beq_iff_eq.mp hc0)
+    simp only [w, BitVec.toNat_ofNat] at e; omega
+  have hpa : pa m D g j = 0 := by rw [hj0]; exact pa_zero
+  have hFl := iF_lt_lS hip.1 hip.2.1
+  have hS := slS_eq hsl (by simp [ipSlots]) hlv hl26
+  obtain ⟨e1, -, e3, -⟩ := pair_succ (m := m) (g := g) (j := j) hlv.1
+  have hL := hip.1
+  refine ⟨by simp, by dsimp only; simp only [bIh]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have hkb := regs_run_keep hm' (by rfl) hb
+  have v7 : (envF cfg m mh).vars 7 = w (pa m D g j) := (envF_vars cfg m mh 7 (by decide)).trans r7
+  have g7 : m'.reg (Fin.ofNat 32 7) = w (pe m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 7).trans w6
+  have g11 : m'.reg (Fin.ofNat 32 11) = w (pa m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 11).trans v7
+  have g19 : m'.reg (Fin.ofNat 32 19) = w (iF m D g s) := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans s40
+  have g22 : m'.reg (Fin.ofNat 32 22) = w (pb m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 22).trans w10
+  have g24 : m'.reg (Fin.ofNat 32 24) = w (pe m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 24).trans w6
+  have g28 : m'.reg (Fin.ofNat 32 28) = w (pnn m D g j) := (ZesuExec.Fn.Rotate.reg_at hm' 28).trans w5
+  have g29 : m'.reg (Fin.ofNat 32 29) = pfl m D g j := (ZesuExec.Fn.Rotate.reg_at hm' 29).trans w7
+  have hia : ia m D g s j = iF m D g s := if_pos hj0
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (hx4 g D j s)) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
+      exact ⟨G1, Gc, ⟨h1, h2, pairOk_head hpre hlv hip h1 h2⟩, h3.keep hst.2⟩
+    · simp only [I3.regs, RegsAre]
+      refine ⟨g7, regsAre_get hkb (by simp [ipBase, pwBase]), g11, regsAre_get hkb (by simp [ipBase, pwBase]),
+        ?_, g22, regsAre_get hkb (r := 23) (v := w (iK m D g s)) (by simp [ipBase, pwBase]), g24,
+        regsAre_get hkb (by simp [ipBase, pwBase]), regsAre_get hkb (by simp [ipBase, pwBase]), g28, g29, trivial⟩
+      rw [g19]; exact congrArg w hia.symm
+  · have hS' := slS_eq hsl' (by simp [ipSlots]) hlv hl26
+    simp only [I3.bud, bF, bIh, bI0, rN]
+    rw [hS, hS', g24, g19, show mh.reg 7 = mh.reg (Fin.ofNat 32 7) from rfl, r7]
+    simp only [w, BitVec.toNat_ofNat]
+    split at e1 <;> split at e3 <;> omega
 
 /-! ## `0x8007aed0` → `0x8007af2c` and the infeasible `pull[1]` tests -/
 

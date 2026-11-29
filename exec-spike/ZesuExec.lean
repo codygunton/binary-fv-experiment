@@ -80,6 +80,8 @@ import ZesuExec.Fn.SortBlock.C10553.IpCutsGen
 import ZesuExec.Fn.SortBlock.IpRollDrop
 import ZesuExec.Fn.SortBlock.C10553.SnapCheck
 import ZesuExec.Fn.SortBlock.C10553.NonVac
+import ZesuExec.Fn.SortBlock.C10553.Proof
+import ZesuExec.Fn.MergeInPlace.C9098.Fam
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck

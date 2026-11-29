@@ -67,7 +67,7 @@ theorem roll_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat → 
     (hno : lbl = 0 ∨ ltBy key (row E G (P.bs lr bAe ix - 1)) (row E G ix) = true) :
     RollInv E key Gp G1 P Ch (bswapG G (P.bs lr bAe ix) bAe P.K) (lr + P.K) P.K (bAe + P.K) ix := by
   obtain ⟨-, hBs, -, -, -, hK, haA, hAe, hna, hb2, hb2a, -, -, -⟩ := hPO
-  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, hblk, hbuf, hsuf, hrest⟩ := hI
+  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, hblk, hbuf, hsuf, hrest, hb0⟩ := hI
   obtain ⟨bs, hbs⟩ : ∃ bs, bs = P.bs lr bAe ix := ⟨_, rfl⟩
   obtain ⟨la, hla⟩ : ∃ la, la = P.la lr bAe ix := ⟨_, rfl⟩
   obtain ⟨ll, hll⟩ : ∃ ll, ll = P.ll ix := ⟨_, rfl⟩
@@ -99,7 +99,7 @@ theorem roll_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat → 
   unfold RollInv RollOk
   rw [hbs', ← hbs]
   refine ⟨⟨hK, hixn, by omega, Nat.le_refl _, by omega, hfull, by omega⟩, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_⟩
   · -- the merge prefix
     rw [hla', hBe, rowsAt_of_row fun x _ hx => hout x (by omega)]; exact hinv
   · -- `lastA`
@@ -187,6 +187,7 @@ theorem roll_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat → 
       · exact hout x (by omega)
       · exact hout2 x (by omega)
     rw [this]; exact hrest x hx
+  · intro h0; have := hb0 h0; omega
 
 
 /-! ## The uneven last B block: three reversals are a rotation -/
@@ -212,7 +213,7 @@ theorem uneven_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat �
     RollInv E key Gp G1 P Ch (rot3 G (P.bs lr bAe ix) (bAe - P.bs lr bAe ix) (P.e - bAe))
       (lr + (P.e - bAe)) (P.e - bAe) P.e ix := by
   obtain ⟨-, hBs, -, -, -, hK, haA, hAe, hna, hb2, hb2a, -, -, -⟩ := hPO
-  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, hblk, hbuf, hsuf, hrest⟩ := hI
+  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, hblk, hbuf, hsuf, hrest, hb0⟩ := hI
   obtain ⟨bs, hbs⟩ : ∃ bs, bs = P.bs lr bAe ix := ⟨_, rfl⟩
   obtain ⟨la, hla⟩ : ∃ la, la = P.la lr bAe ix := ⟨_, rfl⟩
   obtain ⟨ll, hll⟩ : ∃ ll, ll = P.ll ix := ⟨_, rfl⟩
@@ -253,7 +254,7 @@ theorem uneven_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat �
   unfold RollInv RollOk
   rw [← hu, hbs', ← hbs]
   refine ⟨⟨hK, hixn, by omega, by omega, by omega, Nat.le_refl _, by omega⟩, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_⟩
   · rw [hla', hBe, rowsAt_of_row fun x _ hx => hout x (by omega)]; exact hinv
   · rw [hla', ← hll]
     have e1 : rowsAt E (rot3 G bs (bAe - bs) u) la ll = rowsAt E G la ll :=
@@ -307,6 +308,7 @@ theorem uneven_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat �
       · exact hout x (by omega)
       · exact hout2 x hx
     rw [this]; exact hrest x hx
+  · intro h0; have := hb0 h0; omega
 
 end
 
