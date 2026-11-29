@@ -43,8 +43,10 @@ class Legacy(unittest.TestCase):
             self.assertEqual(by[fid]['state'], 'contract-draft')
         self.assertEqual(by['f_800e06c0']['state'], 'service')  # memcpy
         self.assertEqual(by['f_800cb40c']['status_id'], 'F1')
+        # S19: root.guestMain is the one assumed function (rule-11 exception)
+        self.assertEqual(by['f_8003c8d8']['state'], 'assumed')
         kinds = {t['kind'] for t in m['trust']}
-        self.assertEqual(kinds, {'service', 'contract-unreviewed'})
+        self.assertEqual(kinds, {'service', 'contract-unreviewed', 'assumed'})
 
     def test_card(self):
         m = run(STATUS)

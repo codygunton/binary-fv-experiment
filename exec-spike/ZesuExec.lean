@@ -84,6 +84,9 @@ import ZesuExec.Fn.Memset.Proof
 import ZesuExec.Fn.Memset.Sail
 import ZesuExec.Fn.Memmove.Snap
 import ZesuExec.Fn.Memset.Snap
+import ZesuExec.Fn.Entry.Spec
+import ZesuExec.Fn.Entry.Proof
+import ZesuExec.Fn.Entry.Sail
 import ZesuExec.Sym.Compose
 import ZesuExec.Sym.Join
 import ZesuExec.Sym.Env

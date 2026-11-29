@@ -44,6 +44,7 @@ import ZesuExec.Fn.Memmove.Snap
 import ZesuExec.Fn.Memset.Snap
 import ZesuExec.Fn.Sha256.Snap
 import ZesuExec.Fn.SszRoot.Snap
+import ZesuExec.Fn.Entry.Sail
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -606,3 +607,39 @@ info: 'ZesuExec.Fn.Sha256.pre_nonvacuous' depends on axioms: [propext, Classical
 /-- info: 'ZesuExec.Fn.SszRoot.Prog.post_snapshot' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.SszRoot.Prog.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.Entry.start_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_spec
+
+/--
+info: 'ZesuExec.Fn.Entry.start_call' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_call
+
+/--
+info: 'ZesuExec.Fn.Entry.start_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_sail
+
+/--
+info: 'ZesuExec.Fn.Entry.start_call_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_call_sail
+
+/--
+info: 'ZesuExec.Fn.Entry.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.Entry.alloc_initM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.alloc_initM

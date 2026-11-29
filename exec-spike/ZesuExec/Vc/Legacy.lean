@@ -37,6 +37,7 @@ def legacyFns : List LegacyFn := [
   ⟨"sparseRoot", 0x80042c0c, `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_spec,
     `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_sail, none⟩,
   ⟨"progressiveRootAt", 0x80042b2c, `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_spec,
-    `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_sail, none⟩]
+    `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_sail, none⟩,
+  ⟨"_start", 0x800f5b30, `ZesuExec.Fn.Entry.start_spec, `ZesuExec.Fn.Entry.start_sail, none⟩]
 
 end ZesuExec.Vc

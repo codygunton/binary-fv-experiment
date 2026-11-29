@@ -181,6 +181,24 @@ def fn_ssz_output_progressiveRootAt : Seg where
   words :=
     [0xf6010113, 0x8113c23, 0x8813823, 0x8913423, 0x9213023, 0x7313c23, 0x7413823, 0x7513423, 0xa010413, 0x50493, 0x8060263, 0x60913, 0x100513, 0xd519b3, 0xc9e463, 0x90993, 0xf8840513, 0x58a13, 0x98613, 0x68a93, 0x97, 0x90080e7, 0x599593, 0x41390633, 0x2a8693, 0xba05b3, 0xfa840513, 0x97, 0xf94080e7, 0xf8840513, 0x4000593, 0xf6840613, 0xa7097, 0x5d4080e7, 0xf6843503, 0xf7043583, 0xf7843603, 0xf8043683, 0xa4b023, 0xb4b423, 0xc4b823, 0xd4bc23, 0x140006f, 0x4b023, 0x4b423, 0x4b823, 0x4bc23, 0x9813083, 0x9013403, 0x8813483, 0x8013903, 0x7813983, 0x7013a03, 0x6813a83, 0xa010113, 0x8067]
 
+/-- `_start`, 26 instructions. -/
+def fn__start : Seg where
+  base := 0x800f5b30
+  words :=
+    [0x2033a197, 0x4d018193, 0x2030a117, 0x4c810113, 0x97, 0x58080e7, 0xf12022f3, 0xffff337, 0xeee30313, 0x2628a63, 0x1002b7, 0x50e63, 0x1051313, 0x33b7, 0x33338393, 0x736333, 0x62a023, 0x1c0006f, 0x5337, 0x55530313, 0x62a023, 0xc0006f, 0x5d00893, 0x73, 0x6f, 0xc0001073]
+
+/-- `_zisk_main`, 45 instructions. -/
+def fn__zisk_main : Seg where
+  base := 0x800f5b98
+  words :=
+    [0xfe010113, 0x113c23, 0x813823, 0x913423, 0x1213023, 0x2043e517, 0x2043e597, 0x800637, 0x2043e697, 0x51858593, 0x50b53623, 0x23517, 0xc585b3, 0x23617, 0xab450413, 0xaac60493, 0x50b6b423, 0x84fa63, 0x4b503, 0x500e7, 0x848493, 0xfe84eae3, 0xfff4c097, 0x2f0080e7, 0x50413, 0x513, 0x97, 0xed8080e7, 0x23517, 0x23597, 0xa7050513, 0xa6c58493, 0xa4fc63, 0xff853583, 0xff850913, 0x580e7, 0x90513, 0xff24e8e3, 0x40513, 0x1813083, 0x1013403, 0x813483, 0x13903, 0x2010113, 0x8067]
+
+/-- `root.main`, 22 instructions. -/
+def fn_root_main : Seg where
+  base := 0x80041ee0
+  words :=
+    [0xff010113, 0x113423, 0x813023, 0x1010413, 0xffffb097, 0x9e8080e7, 0x3051513, 0x2050663, 0x2c55513, 0xd1597, 0x17458593, 0xa58533, 0x53583, 0x853603, 0x513, 0x9e097, 0x776080e7, 0x100513, 0x813083, 0x13403, 0x1010113, 0x8067]
+
 def rodata_801136d8 : RoSeg where
   base := 0x801136d8
   bytes :=
@@ -350,5 +368,5 @@ end ZesuExec.Gen
 
 open ZesuExec.Gen in
 def ZesuExec.zesuImage : ZesuExec.Image where
-  text := [F0, F1, F2, F3, F4, F5, F6, TX, DTF, alloc, free, memcpy, fn_mem_rotate__anon_8330, fn_mem_rotate__anon_10572, fn_mem_rotate__anon_12629, fn_sort_block_mergeInPlace__anon_7964, fn_sort_block_mergeInPlace__anon_11564, fn_sort_block_mergeInPlace__anon_10916, fn_memmove, fn_memset, fn_scratch_arena_alloc, fn_scratch_arena_free, fn_scratch_arena_remap, fn_zkvm_sha256, fn_ssz_output_sparseRoot, fn_ssz_output_progressiveRootAt]
+  text := [F0, F1, F2, F3, F4, F5, F6, TX, DTF, alloc, free, memcpy, fn_mem_rotate__anon_8330, fn_mem_rotate__anon_10572, fn_mem_rotate__anon_12629, fn_sort_block_mergeInPlace__anon_7964, fn_sort_block_mergeInPlace__anon_11564, fn_sort_block_mergeInPlace__anon_10916, fn_memmove, fn_memset, fn_scratch_arena_alloc, fn_scratch_arena_free, fn_scratch_arena_remap, fn_zkvm_sha256, fn_ssz_output_sparseRoot, fn_ssz_output_progressiveRootAt, fn__start, fn__zisk_main, fn_root_main]
   rodata := [rodata_801136d8, rodata_80114fb8, rodata_801152b0, rodata_80110050, rodata_8010fe00, rodata_801153e0, rodata_801154c0, rodata_80113728, rodata_80113748, rodata_80113768, rodata_80113788, rodata_801137a8, rodata_801137c8, rodata_801137e8, rodata_80113808, rodata_80113828, rodata_80113848, rodata_80113868, rodata_80113888, rodata_801138a8, rodata_801138c8, rodata_801138e8, rodata_80113908, rodata_80113928, rodata_80113948, rodata_80113968, rodata_80113988, rodata_801139a8, rodata_801139c8, rodata_801139e8, rodata_80113a08, rodata_80113a28, rodata_80113a48]
