@@ -362,6 +362,88 @@ def HashSlot (σ : Sig) (m : Machine) : Prop :=
 def AuthList (σ : Sig) (c h p : Nat) : Prop :=
   skip 9 σ.payload = some c ∧ F2.decode (σ.payload.drop c) = .success true h p
 
+/-- Field `i` of the tuple payload `tp`: the offset of its payload in `tp` and the payload
+(`(0, [])` when it does not decode). -/
+def tupFld (tp : List Byte) (i : Nat) : Nat × List Byte :=
+  match skip i tp with
+  | some q => match F2.decode (tp.drop q) with
+    | .success _ h p => (q + h, TX.itemPayload (tp.drop q) h p)
+    | .error => (0, [])
+  | none => (0, [])
+
+/-- The tuple `auth` reads from the tuple payload `tp`. -/
+def tupVal (tp : List Byte) : Auth :=
+  ⟨be (tupFld tp 0).2, (tupFld tp 1).2, be (tupFld tp 2).2, be (tupFld tp 3).2,
+    be (tupFld tp 4).2, be (tupFld tp 5).2⟩
+
+/-- The `i`-th tuple of the list payload `pl` (a zero tuple when it does not decode). -/
+def tupAt (pl : List Byte) (i : Nat) : Auth :=
+  match skip i pl with
+  | some j => match F2.decode (pl.drop j) with
+    | .success _ ht pt => tupVal (TX.itemPayload (pl.drop j) ht pt)
+    | .error => ⟨0, [], 0, 0, 0, 0⟩
+  | none => ⟨0, [], 0, 0, 0, 0⟩
+
+/-- Arm 4's authorization list payload (`[]` when item 9 does not decode). -/
+def authPl (σ : Sig) : List Byte :=
+  match skip 9 σ.payload with
+  | some c => match F2.decode (σ.payload.drop c) with
+    | .success _ h p => TX.itemPayload (σ.payload.drop c) h p
+    | .error => []
+  | none => []
+
+/-- Limb `i` of `x` at the `i`-th location of `ls`. -/
+def LimbsAt (σ : Sig) (m : Machine) (ls : List Loc) (x : Nat) : Prop :=
+  ∀ i (hi : i < ls.length), ls[i].word σ m = limb x i
+
+/-- Where field `f`'s byte loop keeps its value's limbs at its head: chainId (`f = 0`), nonce,
+yParity, r, s (limbs 1 and 2 of the 256-bit ones travel in `a3`, `a2`). -/
+def accLocs : Nat → List Loc
+  | 0 => [.slot 216, .reg 13, .reg 12, .slot 224]
+  | 2 => [.slot 208]
+  | 3 => [.slot 200]
+  | 4 => [.slot 184, .reg 13, .reg 12, .slot 192]
+  | _ => [.reg 23, .reg 13, .reg 12, .slot 176]
+
+/-- Field `f`'s byte loop at its head (the tuple payload `tp` at payload offset `base`): the
+cursor `a0` after `jj` bytes of the field's payload, the end `a1`, the value of those bytes at
+`accLocs f`. -/
+def AccAt (σ : Sig) (m : Machine) (tp : List Byte) (base f : Nat) : Prop :=
+  ∃ jj < (tupFld tp f).2.length, m.reg 10 = σ.inp + w (base + (tupFld tp f).1 + jj) ∧
+    m.reg 11 = σ.inp + w (base + (tupFld tp f).1 + (tupFld tp f).2.length) ∧
+    LimbsAt σ m (accLocs f) (be ((tupFld tp f).2.take jj))
+
+/-- The values of the tuple's fields before `f` (tuple payload `tp` at payload offset `base`) where
+the code keeps them: chainId at `S-0x298`/`S-0x2c8`/`S-0x2d0`/`S-0x290`, the address's payload
+pointer at `S-0x2f8`, nonce at `S-0x2a0`, yParity at `S-0x2a8`, r at
+`S-0x2b8`/`S-0x2e8`/`S-0x2f0`/`S-0x2b0`; with `acc` field `f`'s byte loop (`AccAt`). -/
+def TupV (σ : Sig) (m : Machine) (tp : List Byte) (base f : Nat) (acc : Bool) : Prop :=
+  (1 ≤ f → LimbsAt σ m [.slot 216, .slot 168, .slot 160, .slot 224] (be (tupFld tp 0).2)) ∧
+  (2 ≤ f → ∃ a, m.load (σ.fr + w 0x78) 8 = some (σ.inp + w a) ∧
+    (σ.payload.drop a).take 20 = (tupFld tp 1).2) ∧
+  (3 ≤ f → LimbsAt σ m [.slot 208] (be (tupFld tp 2).2)) ∧
+  (4 ≤ f → LimbsAt σ m [.slot 200] (be (tupFld tp 3).2)) ∧
+  (5 ≤ f → LimbsAt σ m [.slot 184, .slot 136, .slot 128, .slot 192] (be (tupFld tp 4).2)) ∧
+  (acc = true → AccAt σ m tp base f)
+
+/-- The tuple `t` where the store `0x80002434` reads it: chainId, r and nonce, yParity as in
+`TupV`, s in `s7`/`s9`/`s6`/`S-0x2c0`, the 20-byte address at `S-0x100`. -/
+def CurV (σ : Sig) (m : Machine) (t : Auth) : Prop :=
+  LimbsAt σ m [.slot 216, .slot 168, .slot 160, .slot 224] t.chainId ∧
+  LimbsAt σ m [.slot 184, .slot 136, .slot 128, .slot 192] t.r ∧
+  LimbsAt σ m [.reg 23, .reg 25, .reg 22, .slot 176] t.s ∧
+  LimbsAt σ m [.slot 208] t.nonce ∧ LimbsAt σ m [.slot 200] t.v ∧ t.address.length = 20 ∧
+  ∀ j < 20, byteOf (TX.wordAt m (σ.fr + w (624 + 8 * (j / 8)))) (j % 8) = t.address.getD j 0
+
+/-- The list's first `n` tuples stored at `bp`, `0x90` bytes apart. -/
+def Stored (σ : Sig) (m : Machine) (bp : Word) (n : Nat) : Prop :=
+  ∀ i < n, (tupAt (authPl σ) i).address.length ≤ 20 ∧
+    AuthAt m (bp + w (0x90 * i)) (tupAt (authPl σ) i)
+
+/-- `[a, a + n)` and `[b, b + k)` do not overlap. -/
+def Apart (a : Word) (n : Nat) (b : Word) (k : Nat) : Prop :=
+  a.toNat + n ≤ b.toNat ∨ b.toNat + k ≤ a.toNat
+
 /-- `auth`'s check of a tuple's field `i` of payload length `p`: the address (field 1) has 20
 bytes, `nonce`/`yParity` (`u64`) at most 8, `chainId`/`r`/`s` (`u256`) at most 32. -/
 def tupLen (i p : Nat) : Prop := if i = 1 then p = 20 else if i = 2 ∨ i = 3 then p ≤ 8 else p ≤ 32
@@ -396,10 +478,10 @@ def tupPay (σ : Sig) (c h p j ht pt : Nat) : List Byte :=
 def BufIs (n r : Nat) (Xl : List (Word × Nat)) (bp cap : Word) : Prop :=
   n + r ≤ cap.toNat ∧ cap.toNat ≤ 2 * (n + r) + 1 ∧ (0 < cap.toNat → (bp, cap.toNat * 0x90) ∈ Xl)
 
-/-- The tuple buffer `{S-0x318 = bp, S-0x310 = cap}` (`BufIs`). -/
+/-- The tuple buffer `{S-0x318 = bp, S-0x310 = cap}` (`BufIs`) holding the first `n` tuples. -/
 def AuthBuf (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n r : Nat) : Prop :=
   ∃ bp cap : Word, m.load (σ.fr + w 0x58) 8 = some bp ∧ m.load (σ.fr + w 0x60) 8 = some cap ∧
-    BufIs n r Xl bp cap
+    BufIs n r Xl bp cap ∧ Stored σ m bp n
 
 /-- The loop head `0x800024d0`: `n` tuples, the count at `S-0x2f8`. -/
 def AuthLoop (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
@@ -414,7 +496,8 @@ def AuthPre (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
 /-- Inside the `n + 1`-th tuple (a list, `ht + pt` bytes, consumed length at `S-0x328`): the
 field cursor `s6 = inp + … + q`, `s7 = pt - q`, `b ≤ q`, at field `f` of the tuple payload whose
 first `f` fields passed their checks; with `nx` field `f` also passed and its consumed length `k`
-(outcome at `S-0x90`, `S-0x78`) fits after `q`. -/
+(outcome at `S-0x90`, `S-0x78`) fits after `q`; the first `f` fields' values (`TupV`, with `nx`
+field `f`'s byte loop). -/
 def AuthTup (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (b f : Nat) (nx : Bool) : Prop :=
   ∃ c h p n j ht pt q, AuthOut σ m n j c h p ∧ m.load (σ.fr + w 0x50) 8 = some (w n) ∧
     AuthBuf σ m Xl n 0 ∧
@@ -424,7 +507,8 @@ def AuthTup (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (b f : Nat) (nx :
     skip f (tupPay σ c h p j ht pt) = some q ∧ TupOk (tupPay σ c h p j ht pt) f ∧
     (nx = true → TupOk (tupPay σ c h p j ht pt) (f + 1) ∧
       ∃ k, m.load (σ.fr + w 0x2f8) 8 = some (w k) ∧ 1 ≤ k ∧ q + k ≤ pt ∧
-        skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k))
+        skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k)) ∧
+    TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f nx
 
 /-- The tuple field a field cut or return site is at. -/
 def tupF (pc : Nat) : Nat :=
@@ -438,27 +522,29 @@ def AddrOk (σ : Sig) (m : Machine) : Prop :=
 
 /-- After the tuple's fifth field, the `n + 1`-th tuple (header `ht`, payload length `pt`) at list
 offset `j`: it consumed `ht + pt ≥ 22` bytes (`S-0x328`), its first `f` fields passed their checks,
-field 5 (`s`) is at `q`. -/
-def EndAt (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (f c h p n j ht pt q : Nat) : Prop :=
+field 5 (`s`) is at `q`; the first five fields' values (`TupV`, with `sl` the s loop's). -/
+def EndAt (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (f : Nat) (sl : Bool)
+    (c h p n j ht pt q : Nat) : Prop :=
   AuthOut σ m n j c h p ∧ m.load (σ.fr + w 0x50) 8 = some (w n) ∧ AuthBuf σ m Xl n 0 ∧
     skip (n + 1) (TX.itemPayload (σ.payload.drop c) h p) = some (j + (ht + pt)) ∧
     22 ≤ ht + pt ∧ m.load (σ.fr + w 0x48) 8 = some (w (ht + pt)) ∧ AddrOk σ m ∧
     F2.decode ((σ.payload.drop (c + h + j)).take (p - j)) = .success true ht pt ∧
     ht + pt ≤ p - j ∧ 5 ≤ q ∧ q ≤ pt ∧ skip 5 (tupPay σ c h p j ht pt) = some q ∧
-    TupOk (tupPay σ c h p j ht pt) f
+    TupOk (tupPay σ c h p j ht pt) f ∧ TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) 5 sl
 
 /-- `EndAt` for some tuple; with `cur` `a1`/`a2` the slice from field 5 (`s`'s `decodeItem`
 call). -/
-def AuthEnd (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (f : Nat) (cur : Bool) : Prop :=
-  ∃ c h p n j ht pt q, EndAt σ m Xl f c h p n j ht pt q ∧
+def AuthEnd (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (f : Nat) (cur sl : Bool) : Prop :=
+  ∃ c h p n j ht pt q, EndAt σ m Xl f sl c h p n j ht pt q ∧
     (cur = true → m.reg 11 = σ.inp + w (c + h + j + ht + q) ∧ m.reg 12 = w (pt - q))
 
 /-- The `n + 1`-th tuple consumed `k ≥ 22` bytes from the list cursor (`S-0x328`) and passed
-`auth`'s checks. -/
+`auth`'s checks; its values where the store reads them (`CurV`). -/
 def AuthCur (σ : Sig) (m : Machine) (n : Nat) : Prop :=
   ∃ c h p j k, AuthOut σ m n j c h p ∧
     skip (n + 1) (TX.itemPayload (σ.payload.drop c) h p) = some (j + k) ∧ 22 ≤ k ∧
-    m.load (σ.fr + w 0x48) 8 = some (w k) ∧ AuthsOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1)
+    m.load (σ.fr + w 0x48) 8 = some (w k) ∧
+    AuthsOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) ∧ CurV σ m (tupAt (authPl σ) n)
 
 /-- Appending the `n + 1`-th tuple (from `0x800028c0`): `S-0x2f8 = n + 1`, `S-0x330 = 16 n`,
 `S-0x338 = 128 n`. -/
@@ -477,17 +563,20 @@ def AuthGrow (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop
     m.load (σ.fr + w 0x10) 8 = some (w (128 * newCap n)) ∧
     m.load (σ.fr + w 0x18) 8 = some (w (16 * newCap n)) ∧ m.load (σ.fr + w 0x50) 8 = some (w 0)
 
-/-- The new block `newp` (`S-0x320`) of `newCap n · 0x90` bytes beside the old one `bp`. -/
+/-- The new block `newp` (`S-0x320`) of `newCap n · 0x90` bytes beside (and apart from) the old
+one `bp`, which holds the `n` tuples. -/
 def AuthNew (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
   AuthApp σ m n ∧ ∃ bp newp : Word, m.load (σ.fr + w 0x58) 8 = some bp ∧
     m.load (σ.fr + w 0x60) 8 = some (w n) ∧ m.load (σ.fr + w 0x08) 8 = some (w (newCap n)) ∧
     m.load (σ.fr + w 0x50) 8 = some newp ∧
-    (newp, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl)
+    (newp, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl) ∧ Stored σ m bp n ∧
+    (0 < n → Apart newp (newCap n * 0x90) bp (n * 0x90))
 
-/-- The new block after the old one went back to the allocator (or there was none). -/
+/-- The new block, holding the `n` tuples, after the old one went back to the allocator (or there
+was none). -/
 def AuthNewF (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
   AuthApp σ m n ∧ ∃ newp : Word, m.load (σ.fr + w 0x08) 8 = some (w (newCap n)) ∧
-    m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl
+    m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl ∧ Stored σ m newp n
 
 /-- The store slot `a0 = bp + 0x90 n` of `0x80002434`. -/
 def AuthSlot (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
@@ -501,21 +590,25 @@ def AuthDone (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop
     n ≤ p ∧ m.load (σ.fr + w 0x78) 8 = some (w n) ∧ m.load (σ.fr + w 0x30) 8 = some (w p) ∧
     (p ≠ 0 → 0 < n) ∧ AuthBuf σ m Xl n 0 ∧ AuthsOk (TX.itemPayload (σ.payload.drop c) h p) n
 
-/-- `toOwnedSlice`'s copy of `0x90 n` bytes (`s9`) into the new block `S-0x2a8`, if any. -/
+/-- `toOwnedSlice`'s copy of `0x90 n` bytes (`s9`) into the new block `S-0x2a8` (apart from the
+buffer), if any. -/
 def AuthOwn (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
   AuthDone σ m Xl n ∧ m.reg 25 = w (n * 0x90) ∧
     (n = 0 ∨ ∃ bp cap newp : Word, m.load (σ.fr + w 0x58) 8 = some bp ∧
       m.load (σ.fr + w 0x60) 8 = some cap ∧ m.load (σ.fr + w 0xc8) 8 = some newp ∧
-      (newp, n * 0x90) ∈ Xl ∧ (0 < cap.toNat → (bp, cap.toNat * 0x90) ∈ Xl))
+      (newp, n * 0x90) ∈ Xl ∧ (0 < cap.toNat → (bp, cap.toNat * 0x90) ∈ Xl) ∧
+      (0 < cap.toNat → Apart newp (n * 0x90) bp (cap.toNat * 0x90)))
 
 /-- The tuple buffer `{bp, cap}` one of the loop's blocks (across `alloc`). -/
 def BufL (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ bp cap : Word, m.load (σ.fr + w 0x58) 8 = some bp ∧
     m.load (σ.fr + w 0x60) 8 = some cap ∧ (0 < cap.toNat → (bp, cap.toNat * 0x90) ∈ Xl)
 
-/-- The new block one of the loop's blocks (across `free` of the old block). -/
+/-- The new block, holding the `n` tuples, one of the loop's blocks (across `free` of the old
+block). -/
 def NewL (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
-  ∃ newp : Word, m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl
+  ∃ newp : Word, m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl ∧
+    Stored σ m newp n
 
 /-- The cuts of the tuple loop with an `Extra` conjunct, and the error write `0x80001400`. -/
 def authExtraPcs : List Nat :=
@@ -526,17 +619,19 @@ def authExtraPcs : List Nat :=
 def AuthExtra (pc : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   if pc = 0x800024d0 then AuthLoop σ m Xl
   else if pc = 0x80002574 then AuthTup σ m Xl 0 0 true
-  else if pc = 0x80002868 then AuthEnd σ m Xl 6 false
+  else if pc = 0x80002868 then AuthEnd σ m Xl 6 false true
   else if pc = 0x80002690 ∨ pc = 0x80002710 ∨ pc = 0x8000279c then
     AuthTup σ m Xl 21 (tupF pc) true ∧ AddrOk σ m
   else if pc = 0x80002420 then ∃ n, AuthApp σ m n ∧ AuthBuf σ m Xl n 1
   else if pc = 0x8000241c then
-    ∃ n, AuthApp σ m n ∧ ∃ cap, m.load (σ.fr + w 0x60) 8 = some cap ∧ BufIs n 1 Xl (m.reg 10) cap
+    ∃ n, AuthApp σ m n ∧ ∃ cap, m.load (σ.fr + w 0x60) 8 = some cap ∧
+      BufIs n 1 Xl (m.reg 10) cap ∧ Stored σ m (m.reg 10) n
   else if pc = 0x800029c4 then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
   else if pc = 0x800029c8 then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
   else if pc = 0x80002a1c then ∃ n, AuthNew σ m Xl n
   else if pc = 0x80002a6c then ∃ n, AuthNewF σ m Xl n
-  else if pc = 0x800022e4 then ∃ n, AuthDone σ m Xl n
+  else if pc = 0x800022e4 then
+    ∃ n, AuthDone σ m Xl n ∧ (TX.wordAt m (σ.fr + w 0xc8) ≠ 0 → n = 0 ∧ m.reg 10 = 0)
   else if pc = 0x80002ecc then ∃ n, AuthOwn σ m Xl n
   else if pc = 0x80001400 then m.reg 10 = w 3
   else True
@@ -555,12 +650,13 @@ def AuthSite (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop
     AuthTup σ m Xl 0 (tupF r) false ∧ m.reg 11 = m.reg 22 ∧ m.reg 12 = m.reg 23
   else if r = 0x80002654 ∨ r = 0x800026d4 ∨ r = 0x80002754 then
     AuthTup σ m Xl 21 (tupF r) false ∧ AddrOk σ m ∧ m.reg 11 = m.reg 22 ∧ m.reg 12 = m.reg 23
-  else if r = 0x80002820 then AuthEnd σ m Xl 5 true
+  else if r = 0x80002820 then AuthEnd σ m Xl 5 true false
   else if r = 0x800029a8 then ∃ n, AuthGrow σ m Xl n
   else if r = 0x80002a08 then
     ∃ n, AuthGrow σ m Xl n ∧ m.reg 11 = w (newCap n * 0x90) ∧ BufL σ m Xl
   else if r = 0x80002a38 then
-    ∃ n, AuthNew σ m Xl n ∧ m.load (σ.fr + w 0x50) 8 = some (m.reg 10) ∧ m.reg 12 = w (n * 0x90)
+    ∃ n, AuthNew σ m Xl n ∧ m.load (σ.fr + w 0x50) 8 = some (m.reg 10) ∧
+      m.load (σ.fr + w 0x58) 8 = some (m.reg 11) ∧ m.reg 12 = w (n * 0x90)
   else if r = 0x80002a6c then
     ∃ n, AuthNew σ m Xl n ∧ m.load (σ.fr + w 0x58) 8 = some (m.reg 11) ∧
       m.reg 12 = w (n * 0x90) ∧ NewL σ m Xl n
@@ -569,7 +665,8 @@ def AuthSite (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop
     ∃ n, AuthDone σ m Xl n ∧ m.reg 11 = w (n * 0x90) ∧ m.reg 25 = w (n * 0x90) ∧ BufL σ m Xl
   else if r = 0x80002ee0 then
     ∃ n, AuthOwn σ m Xl n ∧ m.reg 12 = w (n * 0x90) ∧
-      (n = 0 ∨ m.load (σ.fr + w 0xc8) 8 = some (m.reg 10))
+      (n = 0 ∨ m.load (σ.fr + w 0xc8) 8 = some (m.reg 10) ∧
+        m.load (σ.fr + w 0x58) 8 = some (m.reg 11))
   else True
 
 theorem authExtra_none {pc : Nat} (h : authExtraPcs.contains pc = false) (σ : Sig)

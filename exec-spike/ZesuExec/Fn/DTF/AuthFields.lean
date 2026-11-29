@@ -34,11 +34,12 @@ theorem tup_of {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} {c h p n j ht 
     (hsf : skip f (tupPay σ c h p j ht pt) = some q) (hok : TupOk (tupPay σ c h p j ht pt) f)
     (hnx : nx = true → TupOk (tupPay σ c h p j ht pt) (f + 1) ∧
       ∃ k, m.load (σ.fr + w 0x2f8) 8 = some (w k) ∧ 1 ≤ k ∧ q + k ≤ pt ∧
-        skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k)) :
+        skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k))
+    (hv : TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f nx) :
     AuthTup σ m Xl b f nx := by
   obtain ⟨ho, l50, hb, hd, hle, l48⟩ := hc
   exact ⟨c, h, p, n, j, ht, pt, q, ho, l50, hb, hd, hle, l48, hbq, hfq, hqp, r22, r23, hsf, hok,
-    hnx⟩
+    hnx, hv⟩
 
 theorem of_tup {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} {b f : Nat} {nx : Bool}
     (ht : AuthTup σ m Xl b f nx) :
@@ -47,21 +48,22 @@ theorem of_tup {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} {b f : Nat} {n
       skip f (tupPay σ c h p j ht pt) = some q ∧ TupOk (tupPay σ c h p j ht pt) f ∧
       (nx = true → TupOk (tupPay σ c h p j ht pt) (f + 1) ∧
         ∃ k, m.load (σ.fr + w 0x2f8) 8 = some (w k) ∧ 1 ≤ k ∧ q + k ≤ pt ∧
-          skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k)) := by
+          skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k)) ∧
+      TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f nx := by
   obtain ⟨c, h, p, n, j, ht, pt, q, ho, l50, hb, hd, hle, l48, hbq, hfq, hqp, r22, r23, hsf, hok,
-    hnx⟩ := ht
+    hnx, hv⟩ := ht
   exact ⟨c, h, p, n, j, ht, pt, q, ⟨ho, l50, hb, hd, hle, l48⟩, hbq, hfq, hqp, r22, r23, hsf, hok,
-    hnx⟩
+    hnx, hv⟩
 
 /-- The frame words `TupC` names. -/
 def tupSlots : List Nat := [0x70, 0x68, 0x30, 0x58, 0x60, 0x50, 0x48]
 
 theorem tupC_mono {σ : Sig} {m m' : Machine} {Xl : List (Word × Nat)} {c h p n j ht pt : Nat}
-    (hk : ∀ o ∈ tupSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
+    (hk : ∀ o ∈ tupSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8) (hX : BlkKept Xl m m')
     (hc : TupC σ m Xl c h p n j ht pt) : TupC σ m' Xl c h p n j ht pt := by
   obtain ⟨ho, l50, hb, hd, hle, l48⟩ := hc
   refine ⟨authOut_mono (hk _ (by decide)) (hk _ (by decide)) (hk _ (by decide)) ho, ?_,
-    authBuf_mono (hk _ (by decide)) (hk _ (by decide)) hb, hd, hle, ?_⟩
+    authBuf_mono (hk _ (by decide)) (hk _ (by decide)) hX hb, hd, hle, ?_⟩
   · rw [hk _ (by decide)]; exact l50
   · rw [hk _ (by decide)]; exact l48
 
@@ -78,9 +80,93 @@ theorem kept_load {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   exact ctx_load C (hos o ho) (hk o ho)
 
 theorem tupC_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    (hk : slotsKept d l tupSlots = true) {Xl : List (Word × Nat)} {c h p n j ht pt : Nat}
-    (hc : TupC σ m Xl c h p n j ht pt) : TupC σ m' Xl c h p n j ht pt :=
-  tupC_mono (kept_load C hk (by decide)) hc
+    (hk : slotsKept d l tupSlots = true) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m')
+    {c h p n j ht pt : Nat} (hc : TupC σ m Xl c h p n j ht pt) : TupC σ m' Xl c h p n j ht pt :=
+  tupC_mono (kept_load C hk (by decide)) hX hc
+
+theorem blkKept_trans {X : List (Word × Nat)} {m1 m2 m3 : Machine} (h1 : BlkKept X m1 m2)
+    (h2 : BlkKept X m2 m3) : BlkKept X m1 m3 :=
+  fun b hb j hj => (h2 b hb j hj).trans (h1 b hb j hj)
+
+/-! ## The fields' values -/
+
+theorem tupV_zero (σ : Sig) (m : Machine) (tp : List Byte) (base : Nat) : TupV σ m tp base 0 false :=
+  ⟨fun h => absurd h (by decide), fun h => absurd h (by decide), fun h => absurd h (by decide),
+    fun h => absurd h (by decide), fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
+
+/-- The frame words of field `f`'s value once read (chainId, nonce, yParity, r). -/
+def fldSlots : Nat → List Nat
+  | 0 => [216, 168, 160, 224]
+  | 2 => [208]
+  | 3 => [200]
+  | 4 => [184, 136, 128, 192]
+  | _ => []
+
+/-- Field `f`'s value where `TupV` keeps it once read. -/
+def FldV (σ : Sig) (m : Machine) (tp : List Byte) : Nat → Prop
+  | 1 => ∃ a, m.load (σ.fr + w 0x78) 8 = some (σ.inp + w a) ∧
+      (σ.payload.drop a).take 20 = (tupFld tp 1).2
+  | f => LimbsAt σ m ((fldSlots f).map .slot) (be (tupFld tp f).2)
+
+theorem tupV_succ {σ : Sig} {m : Machine} {tp : List Byte} {base f : Nat} (hf : f ≤ 4)
+    (hv : TupV σ m tp base f false) (hn : FldV σ m tp f) : TupV σ m tp base (f + 1) false := by
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ := hv
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_,
+    fun h => absurd h (by decide)⟩
+  · by_cases hk : 1 ≤ f
+    · exact h1 hk
+    · obtain rfl : f = 0 := by omega
+      exact hn
+  · by_cases hk : 2 ≤ f
+    · exact h2 hk
+    · obtain rfl : f = 1 := by omega
+      exact hn
+  · by_cases hk : 3 ≤ f
+    · exact h3 hk
+    · obtain rfl : f = 2 := by omega
+      exact hn
+  · by_cases hk : 4 ≤ f
+    · exact h4 hk
+    · obtain rfl : f = 3 := by omega
+      exact hn
+  · by_cases hk : 5 ≤ f
+    · exact h5 hk
+    · obtain rfl : f = 4 := by omega
+      exact hn
+
+/-- An empty field `f` (chainId, nonce, yParity, r) read: its frame words zero. -/
+theorem fldV_zero {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {tp : List Byte} {f : Nat} (hf : f ≠ 1) (h0 : (tupFld tp f).2 = [])
+    (hz : (fldSlots f).all (fun o => decide (o + 8 ≤ frameBytes) && readConst l.S 0 o 8 == .lit 0)
+      = true) : FldV σ m' tp f := by
+  have e : FldV σ m' tp f = LimbsAt σ m' ((fldSlots f).map .slot) (be (tupFld tp f).2) := by
+    unfold FldV; split
+    · exact absurd rfl hf
+    · rfl
+  rw [e, h0]
+  intro i hi
+  have hz0 : limb (be []) i = 0 := by simp [limb, be, F2.bigEndian, w]
+  rw [hz0]
+  simp only [List.length_map] at hi
+  have hm := List.all_eq_true.mp hz _ (List.getElem_mem hi)
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hm
+  simp only [List.getElem_map, Loc.word]
+  rw [wordAt_of_load (ctx_word C (s := .lit 0) hm.1 hm.2)]
+  rfl
+
+/-- The empty field: no payload. -/
+theorem fld_nil {tp : List Byte} {f q : Nat} {l : Bool} {h' : Nat} (hs : skip f tp = some q)
+    (hd : F2.decode (tp.drop q) = .success l h' 0) : (tupFld tp f).2 = [] := by
+  rw [tupFld_of hs hd]; simp [TX.itemPayload]
+
+/-- Field `f`'s offset in the tuple payload and its length, from its check. -/
+theorem fld_of {tp : List Byte} {f q h' p0 : Nat} (hs : skip f tp = some q)
+    (hd : F2.decode (tp.drop q) = .success false h' p0) (hfit : q + (h' + p0) ≤ tp.length) :
+    (tupFld tp f).1 = q + h' ∧ (tupFld tp f).2.length = p0 := by
+  rw [tupFld_of hs hd]
+  refine ⟨rfl, ?_⟩
+  simp only [TX.itemPayload, List.length_take, List.length_drop]
+  omega
 
 /-! ## The field return sites' `SiteX` -/
 
@@ -99,23 +185,24 @@ theorem siteX_tup21 {pc : Nat} (hpc : pc = 0x80002654 ∨ pc = 0x800026d4 ∨ pc
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_true, or_false]
 
 theorem siteX_end {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} :
-    SiteX 0x80002820 σ m Xl ↔ AuthEnd σ m Xl 5 true := by
+    SiteX 0x80002820 σ m Xl ↔ AuthEnd σ m Xl 5 true false := by
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_false]
 
 /-- After the tuple's fifth field, `decodeItem` on `s` at `q`: the tuple consumed `ht + pt ≥ 22`
-bytes, its first five fields checked. -/
+bytes, its first five fields checked and read. -/
 theorem end_of {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4)
     {Xl : List (Word × Nat)} {c h p n j ht pt q : Nat} (hc : TupC σ m Xl c h p n j ht pt)
     (h22 : 22 ≤ ht + pt)
     (ha : AddrOk σ m) (h5 : 5 ≤ q) (hqp : q ≤ pt)
     (hs5 : skip 5 (tupPay σ c h p j ht pt) = some q) (hok : TupOk (tupPay σ c h p j ht pt) 5)
+    (hv : TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) 5 false)
     (a11 : m.reg 11 = σ.inp + w (c + h + j + ht + q)) (a12 : m.reg 12 = w (pt - q)) :
-    AuthEnd σ m Xl 5 true := by
+    AuthEnd σ m Xl 5 true false := by
   obtain ⟨ho, l50, hb, hd, hle, l48⟩ := hc
   obtain ⟨hjp, hle', -⟩ := out_n hpre h4 ho
   have hlen := len_lt32 hpre
-  refine ⟨c, h, p, n, j, ht, pt, q, ⟨ho, l50, hb, ?_, h22, l48, ha, hd, hle, h5, hqp, hs5, hok⟩,
-    fun _ => ⟨a11, a12⟩⟩
+  refine ⟨c, h, p, n, j, ht, pt, q, ⟨ho, l50, hb, ?_, h22, l48, ha, hd, hle, h5, hqp, hs5, hok,
+    hv⟩, fun _ => ⟨a11, a12⟩⟩
   rw [skip_snoc ho.2.1 (by rw [itemPayload_drop]; exact hd), TX.itemConsumed,
     Nat.mod_eq_of_lt (by omega)]
 
@@ -178,18 +265,21 @@ theorem len_reg {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
   omega
 
 /-- The leaf moves the field cursor by `k` (`s6 += k`, `s7 -= k`) past field `f`, the tuple state
-kept. -/
+kept, the first `f + 1` fields read (`hv`). -/
 theorem tup_adv {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (hks : slotsKept d l tupSlots = true) (h22 : l.S.reg 22 = advSym)
-    (h23 : l.S.reg 23 = lenSym) {Xl : List (Word × Nat)} {c h p n j ht pt q k b f : Nat}
+    (h23 : l.S.reg 23 = lenSym) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m')
+    {c h p n j ht pt q k b f : Nat}
     (hc : TupC σ m Xl c h p n j ht pt) (r22 : m.reg 22 = σ.inp + w (c + h + j + ht + q))
     (r23 : m.reg 23 = w (pt - q)) (hkv : (Sym.init 0 760 8).eval (envOf d.shape σ m) = w k)
     (hqk : q + k ≤ pt) (hpt : pt < 2 ^ 64) (hb : b ≤ q + k) (hfk : f + 1 ≤ q + k)
     (hsf : skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k))
-    (hok : TupOk (tupPay σ c h p j ht pt) (f + 1)) : AuthTup σ m' Xl b (f + 1) false := by
+    (hok : TupOk (tupPay σ c h p j ht pt) (f + 1))
+    (hv : TupV σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) (f + 1) false) :
+    AuthTup σ m' Xl b (f + 1) false := by
   have e22 := adv_reg C (by decide) h22 r22 hkv
   have e23 := len_reg C (by decide) h23 r23 hkv (by omega) (by omega)
-  refine tup_of (tupC_keep C hks hc) hb hfk hqk ?_ ?_ hsf hok (fun h => absurd h (by decide))
+  refine tup_of (tupC_keep C hks hX hc) hb hfk hqk ?_ ?_ hsf hok (fun h => absurd h (by decide)) hv
   · rw [show (22 : Fin 32) = Fin.ofNat 32 22 from rfl, e22, Nat.add_assoc]
   · rw [show (23 : Fin 32) = Fin.ofNat 32 23 from rfl, e23, Nat.sub_sub]
 
@@ -212,19 +302,21 @@ theorem tup_ret {i b f : Nat} {P : Sig → Machine → Prop} {σ : Sig} {m : Mac
       c + h + p ≤ σ.len ∧ j ≤ p ∧ Pre σ.A σ.g σ.m ∧ σ.t = 4 ∧
       skip f (tupPay σ c h p j ht pt) = some q ∧ TupOk (tupPay σ c h p j ht pt) f ∧
       BytesAt m (σ.fr + w 0x2e0) (F2.result40 (σ.inp + w (c + h + j + ht + q))
-        ((σ.payload.drop (c + h + j + ht + q)).take (pt - q)) before) := by
-  obtain ⟨mc, L, Xo, Xl, hsx', hlive, hsh, harm, hpre, hk, e22, e23, hout⟩ :=
+        ((σ.payload.drop (c + h + j + ht + q)).take (pt - q)) before) ∧
+      TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f false := by
+  obtain ⟨mc, L, Xo, Xl, hsx', hlive, hsh, hX, harm, hpre, hk, e22, e23, hout⟩ :=
     f2_ret hne hpl hkd hSF h10 (by decide) hA
   obtain ⟨ht, hPm, a11, a12⟩ := hsx mc Xl hsx'
-  obtain ⟨c, h, p, n, j, ht, pt, q, hc, hbq, hfq, hqp, r22, r23, hsf, hok, -⟩ := of_tup ht
+  obtain ⟨c, h, p, n, j, ht, pt, q, hc, hbq, hfq, hqp, r22, r23, hsf, hok, -, hv⟩ := of_tup ht
   have h4 : σ.t = 4 := arm4 harm ha
   have hc' := tupC_mono (fun o ho => hk o (by
-    simp only [tupSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hc
+    simp only [tupSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hX hc
   obtain ⟨ho, -, -, -, hle, -⟩ := hc
   obtain ⟨hjp, hcl, -⟩ := out_n hpre h4 ho
   obtain ⟨before, hres⟩ := hout _ _ (a11.trans r22) (a12.trans r23) (by omega)
   exact ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, before, hc', hbq, hfq, hqp, e22.trans r22,
-    e23.trans r23, hP mc hk hPm, hcl, hjp, hpre, h4, hsf, hok, hres⟩
+    e23.trans r23, hP mc hk hPm, hcl, hjp, hpre, h4, hsf, hok, hres,
+    tupV_done (fun o ho => hk o (by have := vSlots_le ho; omega)) hv⟩
 
 /-- At a field's return site (`tup_ret`) with no error, not a list, and a payload length `tupLen`
 accepts (`hlen`): the tuple state, the field's payload length `p0` and consumed length `h' + p0`
@@ -253,9 +345,15 @@ theorem tup_field {i b f : Nat} {P : Sig → Machine → Prop} {σ : Sig} {m : M
       (p0 ≠ 0 → TX.wordAt m (σ.fr + w 0x2e0) = σ.inp + w (c + h + j + ht + q + h')) ∧
       (h' = 0 → p0 = 1) ∧ skip f (tupPay σ c h p j ht pt) = some q ∧
       skip (f + 1) (tupPay σ c h p j ht pt) = some (q + (h' + p0)) ∧
-      TupOk (tupPay σ c h p j ht pt) (f + 1) := by
+      TupOk (tupPay σ c h p j ht pt) (f + 1) ∧
+      TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f false ∧
+      (tupFld (tupPay σ c h p j ht pt) f).1 = q + h' ∧
+      (tupFld (tupPay σ c h p j ht pt) f).2.length = p0 ∧
+      (p0 = 0 → (tupFld (tupPay σ c h p j ht pt) f).2 = []) ∧
+      (tupFld (tupPay σ c h p j ht pt) f).2 =
+        (σ.payload.drop (c + h + j + ht + q + h')).take p0 := by
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, before, hC, hbq, hfq, hqp, r22, r23, hPm,
-    hcl, hjp, hpre, h4, hsf, hok, hres⟩ := tup_ret hne hpl hkd hSF h10 ha hsx hP hA
+    hcl, hjp, hpre, h4, hsf, hok, hres, hv⟩ := tup_ret hne hpl hkd hSF h10 ha hsx hP hA
   have hlen' := payload_len hpre
   obtain ⟨ho, -, -, hd, hle, -⟩ := id hC
   have hqp' : q < pt := by
@@ -276,9 +374,21 @@ theorem tup_field {i b f : Nat} {P : Sig → Machine → Prop} {σ : Sig} {m : M
   have hT := hlen p0 (by omega) hP0
   have hs' := skip_snoc hsf hd''
   rw [TX.itemConsumed, Nat.mod_eq_of_lt h64] at hs'
+  have hlt : (tupPay σ c h p j ht pt).length = pt := by
+    simp only [tupPay, TX.itemPayload, List.length_take, List.length_drop, List.length_drop]
+    simp only [List.length_drop] at hlen'
+    omega
+  obtain ⟨hoff, hlenf⟩ := fld_of hsf hd'' (by rw [hlt]; omega)
+  have hpay : (tupFld (tupPay σ c h p j ht pt) f).2 =
+      (σ.payload.drop (c + h + j + ht + q + h')).take p0 := by
+    rw [tupFld_of hsf hd'', TX.itemPayload, tupPay_drop hle, List.drop_take, List.take_take,
+      List.drop_drop]
+    show List.take _ _ = _
+    rw [Nat.min_eq_left (by omega)]
   exact ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23, hPm,
     by omega, hP0, hT,
-    hK, h1, by omega, hW, hh0, hsf, hs', tupOk_succ hok hsf hd'' hT⟩
+    hK, h1, by omega, hW, hh0, hsf, hs', tupOk_succ hok hsf hd'' hT, hv, hoff, hlenf,
+    fun h0 => by subst h0; exact fld_nil hsf hd'', hpay⟩
 
 /-- A `geu (lit B)` bound on the payload length word gives `tupLen f` when it accepts `≤ B`. -/
 theorem len_geu {f B : Nat} {v : Word} (h : (!(BitVec.ofNat 64 B).ult v) = true) (hB : B < 2 ^ 64)
@@ -377,7 +487,8 @@ theorem DTF.leaf_800024d0_0 :
   have hpre' : AuthPre σ m' Xl :=
     ⟨c, h, p, n, j, authOut_mono (ctx_load C (by decide) (by decide))
       (ctx_load C (by decide) (by decide)) (ctx_load C (by decide) (by decide)) ho, l50,
-      authBuf_mono (ctx_load C (by decide) (by decide)) (ctx_load C (by decide) (by decide)) hb,
+      authBuf_mono (ctx_load C (by decide) (by decide)) (ctx_load C (by decide) (by decide))
+        (ctx_blk C hlive) hb,
       r11, r12⟩
   have hsx : SiteX (table[126]!).pc σ m' Xl := by
     rw [show (table[126]!).pc = 0x800024ec by decide]
@@ -411,7 +522,7 @@ theorem DTF.leaf_800024ec_0 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   have hlen := payload_len hpre
-  obtain ⟨mc, L, Xo, Xl, hsx', hlive, hsh, -, -, hk, -, -, hout⟩ := f2_ret (i := 126) (ko := 0x2b8)
+  obtain ⟨mc, L, Xo, Xl, hsx', hlive, hsh, hX, -, -, hk, -, -, hout⟩ := f2_ret (i := 126) (ko := 0x2b8)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA
   rw [show (table[126]!).pc = 0x800024ec by decide] at hsx'
   obtain ⟨c, h, p, n, j, ho, l50, hb, a11, a12⟩ : AuthPre σ mc Xl := by
@@ -453,7 +564,7 @@ theorem DTF.leaf_800024ec_0 :
   have hC : TupC σ m' Xl c h p n j ht pt :=
     ⟨authOut_mono (E _ (by decide)) (E _ (by decide)) (E _ (by decide)) ho,
       by rw [E _ (by decide)]; exact l50,
-      authBuf_mono (E _ (by decide)) (E _ (by decide)) hb,
+      authBuf_mono (E _ (by decide)) (E _ (by decide)) (blkKept_trans hX (ctx_blk C hlive)) hb,
       hd, by omega, l48⟩
   have r22 : m'.reg 22 = σ.inp + w (c + h + j + ht + 0) := by
     rw [show (22 : Fin 32) = Fin.ofNat 32 22 from rfl, reg_eval C.hm' (by decide),
@@ -470,12 +581,67 @@ theorem DTF.leaf_800024ec_0 :
     rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
       show tupF 0x8000252c = 0 by decide]
     exact ⟨tup_of hC (Nat.le_refl 0) (Nat.le_refl 0) (Nat.zero_le _) r22 r23 rfl (tupOk_zero _)
-      (fun h => absurd h (by decide)), e11, e12⟩
+      (fun h => absurd h (by decide)) (tupV_zero _ _ _ _), e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (e11.trans r22) (e12.trans r23) (by omega) (heap_leaf C hlive).1 hsh hsx
     (by decide) (by decide) (by decide) rfl rfl (by decide)
 
+/-! ## The fields' values at the leaves -/
+
+theorem fldV_eq {σ : Sig} {m : Machine} {tp : List Byte} {f : Nat} (hf1 : f ≠ 1) :
+    FldV σ m tp f = LimbsAt σ m ((fldSlots f).map .slot) (be (tupFld tp f).2) := by
+  unfold FldV; split
+  · exact absurd rfl hf1
+  · rfl
+
+/-- An empty field `f` (chainId, nonce, yParity, r) read by the leaf: the values of the first
+`f + 1` fields. -/
+theorem tupV_empty {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {tp : List Byte} {base f : Nat} (hf1 : f ≠ 1) (hf4 : f ≤ 4)
+    (hk : slotsSame d l (vSlots f) = true)
+    (hz : (fldSlots f).all (fun o => decide (o + 8 ≤ frameBytes) && readConst l.S 0 o 8 == .lit 0)
+      = true)
+    (hv : TupV σ m tp base f false) (h0 : (tupFld tp f).2 = []) :
+    TupV σ m' tp base (f + 1) false :=
+  tupV_succ hf4 (tupV_done (ctx_slotsSame C hk) hv) (fldV_zero C hf1 h0 hz)
+
+/-- A field's byte loop exits (cursor plus one at the end): the values of the first `f + 1`
+fields. -/
+theorem tupV_exit {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) {c hh p j ht pt f : Nat}
+    (hf1 : f ≠ 1) (hf4 : f ≤ 4) (hk : slotsSame d l (vSlots f) = true)
+    (hv : TupV σ m (tupPay σ c hh p j ht pt) (c + hh + j + ht) f true)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x)
+    (heq : SBool.eq (.bin .add (.ptr 3 1) x) (d.shape.S.reg 11) ∈ l.conds)
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs f) ((fldSlots f).map .slot) = true) :
+    TupV σ m' (tupPay σ c hh p j ht pt) (c + hh + j + ht) (f + 1) false := by
+  refine tupV_succ hf4 (tupV_done (ctx_slotsSame C hk) hv) ?_
+  rw [fldV_eq hf1]
+  exact acc_exit C hc (hv.2.2.2.2.2 rfl) hx heq hsh
+
+/-- The leaf zeroes the locations `ls`. -/
+def zeroAt (l : Leaf) (ls : List Loc) : Bool := ls.all fun a => a.fine && a.sym l.S == .lit 0
+
+/-- Into field `f`'s byte loop: the cursor at its payload, no bytes read yet. -/
+theorem acc_init {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {tp : List Byte} {base f : Nat} (hz : zeroAt l (accLocs f) = true)
+    (hpos : 0 < (tupFld tp f).2.length)
+    (r10 : m'.reg 10 = σ.inp + w (base + (tupFld tp f).1))
+    (r11 : m'.reg 11 = σ.inp + w (base + (tupFld tp f).1 + (tupFld tp f).2.length)) :
+    AccAt σ m' tp base f := by
+  refine ⟨0, hpos, by rw [r10, Nat.add_zero], r11, fun i hi => ?_⟩
+  have hm := List.all_eq_true.mp hz _ (List.getElem_mem hi)
+  simp only [Bool.and_eq_true, beq_iff_eq] at hm
+  rw [loc_word_eval C.wf' C.hm' C.hS' hm.1, hm.2]
+  simp [limb, be, F2.bigEndian, w, Sym.eval]
+
 /-! ## A field's return -/
+
+theorem p0_zero {e : Word} {p0 : Nat} (hP : e = w p0) (hz : e = 0) (hp : p0 < 2 ^ 64) : p0 = 0 := by
+  rw [hP] at hz
+  have := congrArg BitVec.toNat hz
+  simp only [w, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp] at this
+  simpa using this
 
 /-- chainId empty (`0x8000252c`, leaf 0): the cursor past it, `decodeItem` on the address. -/
 theorem DTF.leaf_8000252c_0 :
@@ -488,11 +654,13 @@ theorem DTF.leaf_8000252c_0 :
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
   have hge := hc _ (show SBool.geu (.lit 32) (.init 0 744 8) ∈ _ by decide)
-  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge
+  have hz0 := hc _ (show SBool.eq (.init 0 744 8) (.lit 0) ∈ _ by decide)
+  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge hz0
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, -, hfq, hqp, r22, r23, -, hcl,
-    -,
+    hP0,
     -, hkv, hk1, hqk,
-    -, -, -, hsf, hok⟩ := tup_field (i := 127) (f := 0) (P := fun _ _ => True) (by decide)
+    -, -, -, hsf, hok, hv, -, -, hnil, -⟩ := tup_field (i := 127) (f := 0) (P := fun _ _ => True)
+      (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
@@ -500,8 +668,10 @@ theorem DTF.leaf_8000252c_0 :
         exact ⟨hs.1, trivial, hs.2⟩)
       (fun _ _ _ => trivial) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
-  have ht' := tup_adv C (b := 0) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (Nat.zero_le _) (by omega) hsf hok
+  have hv' := tupV_empty C (f := 0) (by decide) (by decide) (by decide) (by decide) hv
+    (hnil (p0_zero hP0 hz0 (by omega)))
+  have ht' := tup_adv C (b := 0) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (Nat.zero_le _) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -531,7 +701,8 @@ theorem DTF.leaf_80002600_0 :
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, -, hfq, hqp, r22, r23, -, hcl,
     -,
     hp20, hkv, -,
-    hqk, hW, hh0, -, hsf, hok⟩ := tup_field (i := 129) (f := 1) (P := fun _ _ => True) (by decide)
+    hqk, hW, hh0, -, hsf, hok, hv, -, -, -, hpay⟩ := tup_field (i := 129) (f := 1)
+      (P := fun _ _ => True) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[129]!).pc = 0x80002600 by decide, siteX_tup0 (.inr rfl),
@@ -550,11 +721,14 @@ theorem DTF.leaf_80002600_0 :
     · have := hh0 h0; omega
     · exact h0
   have hW' := hW (by decide)
-  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (by omega) (by omega) hsf hok
   have l78 : m'.load (σ.fr + w 0x78) 8 = some (σ.inp + w (c + h + j + ht + q + h')) := by
     rw [ctx_word C (o := 0x78) (s := .bin .add (.ptr 3 0) (.var 156)) (by decide) (by decide),
       eval_ptr_var (by decide), show 8 * (156 - 64) = 0x2e0 from rfl, hW']
+  have hv' : TupV σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) 2 false :=
+    tupV_succ (f := 1) (by decide) (tupV_done (ctx_slotsSame C (os := vSlots 1) (by decide)) hv)
+      ⟨_, l78, hpay.symm⟩
+  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (by omega) (by omega) hsf hok hv'
   have hadd : AddrOk σ m' := ⟨_, l78, by omega⟩
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
@@ -587,11 +761,13 @@ theorem DTF.leaf_80002654_0 :
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
   have hge := hc _ (show SBool.geu (.lit 8) (.init 0 744 8) ∈ _ by decide)
-  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge
+  have hz0 := hc _ (show SBool.eq (.init 0 744 8) (.lit 0) ∈ _ by decide)
+  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge hz0
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd,
-    hcl, -, -, hkv, -,
-    hqk, -, -, -, hsf, hok⟩ := tup_field (i := 130) (f := 2) (P := AddrOk) (by decide) (by decide)
+    hcl, hP0, -, hkv, -,
+    hqk, -, -, -, hsf, hok, hv, -, -, hnil, -⟩ := tup_field (i := 130) (f := 2) (P := AddrOk)
+      (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[130]!).pc = 0x80002654 by decide, siteX_tup21 (.inl rfl),
@@ -599,8 +775,10 @@ theorem DTF.leaf_80002654_0 :
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
-  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (by omega) (by omega) hsf hok
+  have hv' := tupV_empty C (f := 2) (by decide) (by decide) (by decide) (by decide) hv
+    (hnil (p0_zero hP0 hz0 (by omega)))
+  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (by omega) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -625,11 +803,13 @@ theorem DTF.leaf_800026d4_0 :
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
   have hge := hc _ (show SBool.geu (.lit 8) (.init 0 744 8) ∈ _ by decide)
-  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge
+  have hz0 := hc _ (show SBool.eq (.init 0 744 8) (.lit 0) ∈ _ by decide)
+  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge hz0
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd,
-    hcl, -, -, hkv, -,
-    hqk, -, -, -, hsf, hok⟩ := tup_field (i := 132) (f := 3) (P := AddrOk) (by decide) (by decide)
+    hcl, hP0, -, hkv, -,
+    hqk, -, -, -, hsf, hok, hv, -, -, hnil, -⟩ := tup_field (i := 132) (f := 3) (P := AddrOk)
+      (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
@@ -637,8 +817,10 @@ theorem DTF.leaf_800026d4_0 :
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
-  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (by omega) (by omega) hsf hok
+  have hv' := tupV_empty C (f := 3) (by decide) (by decide) (by decide) (by decide) hv
+    (hnil (p0_zero hP0 hz0 (by omega)))
+  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (by omega) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -664,11 +846,13 @@ theorem DTF.leaf_80002754_0 :
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
   have hge := hc _ (show SBool.geu (.lit 32) (.init 0 744 8) ∈ _ by decide)
-  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge
+  have hz0 := hc _ (show SBool.eq (.init 0 744 8) (.lit 0) ∈ _ by decide)
+  simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at herr hnl hge hz0
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd,
-    hcl, -, -, hkv, hk1,
-    hqk, -, -, -, hsf, hok⟩ := tup_field (i := 134) (f := 4) (P := AddrOk) (by decide) (by decide)
+    hcl, hP0, -, hkv, hk1,
+    hqk, -, -, -, hsf, hok, hv, -, -, hnil, -⟩ := tup_field (i := 134) (f := 4) (P := AddrOk)
+      (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
@@ -676,11 +860,14 @@ theorem DTF.leaf_80002754_0 :
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
+  have hv' := tupV_empty C (f := 4) (by decide) (by decide) (by decide) (by decide) hv
+    (hnil (p0_zero hP0 hz0 (by omega)))
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
-  have he : AuthEnd σ m' Xl 5 true := end_of C.F.common.2.1 (arm4 C.F.arms (by decide))
-    (tupC_keep C (by decide) hC) (by omega) (addr_keep C (regs := false) (by decide) hadd)
-    (by omega) hqk hsf hok (by rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, a11,
+  have he : AuthEnd σ m' Xl 5 true false := end_of C.F.common.2.1 (arm4 C.F.arms (by decide))
+    (tupC_keep C (by decide) (ctx_blk C hlive) hC) (by omega)
+    (addr_keep C (regs := false) (by decide) hadd)
+    (by omega) hqk hsf hok hv' (by rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, a11,
       Nat.add_assoc]) (by rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, a12, Nat.sub_sub])
   have hsx : SiteX (table[136]!).pc σ m' Xl := by
     rw [show (table[136]!).pc = 0x80002820 by decide, siteX_end]
@@ -705,7 +892,8 @@ theorem loop_entry {d d' : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : 
     (hB : p0 ≤ B) (hW : TX.wordAt m (σ.fr + w 0x2e0) = σ.inp + w (X + h'))
     (hle : X + h' + p0 ≤ σ.len) :
     CurOk σ m' (budgetAt d'.pc).2 ∧
-      budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m := by
+      budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m ∧
+      m'.reg 10 = σ.inp + w (X + h') ∧ m'.reg 11 = σ.inp + w (X + h' + p0) := by
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   have r10 : m'.reg 10 = σ.inp + w (X + h') := by
     rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, reg_eval C.hm' (by decide), h10,
@@ -717,7 +905,7 @@ theorem loop_entry {d d' : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : 
     simp only [Sym.eval_bin, BinOp.eval, hP0]
     rw [e, show 8 * (156 - 64) = 0x2e0 from rfl, hW]
     simp only [w]; rw [F1.add_add_ofNat]
-  refine ⟨?_, beL_budget C hlen hb hb' hk hK r10 r11 (by omega) (by omega) (by omega)⟩
+  refine ⟨?_, beL_budget C hlen hb hb' hk hK r10 r11 (by omega) (by omega) (by omega), r10, r11⟩
   rw [hb']
   exact ⟨X + h', X + h' + p0, r10, r11, by omega, hle, by omega⟩
 
@@ -736,7 +924,8 @@ theorem DTF.leaf_8000252c_1 :
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23, -,
     hcl,
     hP0, hT, hkv,
-    hk1, hqk, hW, -, hsf0, hsf, hok⟩ := tup_field (i := 127) (f := 0) (P := fun _ _ => True) (by decide)
+    hk1, hqk, hW, -, hsf0, hsf, hok, hv, hoff, hlenf, -, -⟩ := tup_field (i := 127) (f := 0)
+      (P := fun _ _ => True) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
@@ -751,12 +940,17 @@ theorem DTF.leaf_8000252c_1 :
   have l2f8 : m'.load (σ.fr + w 0x2f8) 8 = some (w (h' + p0)) := by
     rw [ctx_word C (o := 0x2f8) (s := .init 0 760 8) (by decide) (by decide)]
     exact congrArg some hkv
-  have ht' : AuthTup σ m' Xl 0 0 true := tup_of (tupC_keep C (by decide) hC) hbq hfq hqp
-    (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
-    fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, loop_entry C (by decide) (by decide)
+  obtain ⟨hcur, hbud, r10, r11⟩ := loop_entry (d' := table[128]!) C (by decide) (by decide)
     (lenFrom_sound C (rs' := (table[128]!).rest) (by decide)) rfl rfl (by decide) (B := 32)
-    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)⟩
+    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)
+  have hacc : AccAt σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) 0 :=
+    acc_init C (by decide) (by rw [hlenf]; omega) (by rw [r10, hoff, ← Nat.add_assoc])
+      (by rw [r11, hoff, hlenf, ← Nat.add_assoc])
+  have ht' : AuthTup σ m' Xl 0 0 true := tup_of (tupC_keep C (by decide) (ctx_blk C hlive) hC)
+    hbq hfq hqp (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
+    (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
+    (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 0) (by decide)) hv) hacc)
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
   rw [show (table[128]!).pc = 0x80002574 by decide]
   simpa [Extra, AuthExtra] using ht'
 
@@ -774,7 +968,8 @@ theorem DTF.leaf_80002654_1 :
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd, hcl,
     hP0, hT, hkv,
-    hk1, hqk, hW, -, hsf0, hsf, hok⟩ := tup_field (i := 130) (f := 2) (P := AddrOk) (by decide)
+    hk1, hqk, hW, -, hsf0, hsf, hok, hv, hoff, hlenf, -, -⟩ := tup_field (i := 130) (f := 2)
+      (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[130]!).pc = 0x80002654 by decide, siteX_tup21 (.inl rfl),
@@ -789,12 +984,17 @@ theorem DTF.leaf_80002654_1 :
   have l2f8 : m'.load (σ.fr + w 0x2f8) 8 = some (w (h' + p0)) := by
     rw [ctx_word C (o := 0x2f8) (s := .init 0 760 8) (by decide) (by decide)]
     exact congrArg some hkv
-  have ht' : AuthTup σ m' Xl 21 2 true := tup_of (tupC_keep C (by decide) hC) hbq hfq hqp
-    (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
-    fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, loop_entry C (by decide) (by decide)
+  obtain ⟨hcur, hbud, r10, r11⟩ := loop_entry (d' := table[131]!) C (by decide) (by decide)
     (lenFrom_sound C (rs' := (table[131]!).rest) (by decide)) rfl rfl (by decide) (B := 8)
-    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)⟩
+    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)
+  have hacc : AccAt σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) 2 :=
+    acc_init C (by decide) (by rw [hlenf]; omega) (by rw [r10, hoff, ← Nat.add_assoc])
+      (by rw [r11, hoff, hlenf, ← Nat.add_assoc])
+  have ht' : AuthTup σ m' Xl 21 2 true := tup_of (tupC_keep C (by decide) (ctx_blk C hlive) hC)
+    hbq hfq hqp (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
+    (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
+    (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 2) (by decide)) hv) hacc)
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
   rw [show (table[131]!).pc = 0x80002690 by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 2 true ∧ AddrOk σ m')
@@ -813,7 +1013,8 @@ theorem DTF.leaf_800026d4_1 :
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd, hcl,
     hP0, hT, hkv,
-    hk1, hqk, hW, -, hsf0, hsf, hok⟩ := tup_field (i := 132) (f := 3) (P := AddrOk) (by decide)
+    hk1, hqk, hW, -, hsf0, hsf, hok, hv, hoff, hlenf, -, -⟩ := tup_field (i := 132) (f := 3)
+      (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
@@ -828,12 +1029,17 @@ theorem DTF.leaf_800026d4_1 :
   have l2f8 : m'.load (σ.fr + w 0x2f8) 8 = some (w (h' + p0)) := by
     rw [ctx_word C (o := 0x2f8) (s := .init 0 760 8) (by decide) (by decide)]
     exact congrArg some hkv
-  have ht' : AuthTup σ m' Xl 21 3 true := tup_of (tupC_keep C (by decide) hC) hbq hfq hqp
-    (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
-    fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, loop_entry C (by decide) (by decide)
+  obtain ⟨hcur, hbud, r10, r11⟩ := loop_entry (d' := table[133]!) C (by decide) (by decide)
     (lenFrom_sound C (rs' := (table[133]!).rest) (by decide)) rfl rfl (by decide) (B := 8)
-    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)⟩
+    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)
+  have hacc : AccAt σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) 3 :=
+    acc_init C (by decide) (by rw [hlenf]; omega) (by rw [r10, hoff, ← Nat.add_assoc])
+      (by rw [r11, hoff, hlenf, ← Nat.add_assoc])
+  have ht' : AuthTup σ m' Xl 21 3 true := tup_of (tupC_keep C (by decide) (ctx_blk C hlive) hC)
+    hbq hfq hqp (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
+    (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
+    (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 3) (by decide)) hv) hacc)
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
   rw [show (table[133]!).pc = 0x80002710 by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 3 true ∧ AddrOk σ m')
@@ -852,7 +1058,8 @@ theorem DTF.leaf_80002754_1 :
   obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, ht, pt, q, h', p0, hC, hbq, hfq, hqp, r22, r23,
     hadd, hcl,
     hP0, hT, hkv,
-    hk1, hqk, hW, -, hsf0, hsf, hok⟩ := tup_field (i := 134) (f := 4) (P := AddrOk) (by decide)
+    hk1, hqk, hW, -, hsf0, hsf, hok, hv, hoff, hlenf, -, -⟩ := tup_field (i := 134) (f := 4)
+      (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
         rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
@@ -867,12 +1074,17 @@ theorem DTF.leaf_80002754_1 :
   have l2f8 : m'.load (σ.fr + w 0x2f8) 8 = some (w (h' + p0)) := by
     rw [ctx_word C (o := 0x2f8) (s := .init 0 760 8) (by decide) (by decide)]
     exact congrArg some hkv
-  have ht' : AuthTup σ m' Xl 21 4 true := tup_of (tupC_keep C (by decide) hC) hbq hfq hqp
-    (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
-    fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, loop_entry C (by decide) (by decide)
+  obtain ⟨hcur, hbud, r10, r11⟩ := loop_entry (d' := table[135]!) C (by decide) (by decide)
     (lenFrom_sound C (rs' := (table[135]!).rest) (by decide)) rfl rfl (by decide) (B := 32)
-    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)⟩
+    (by decide) (by decide) hP0 hp0' hpB (hW hp0') (by omega)
+  have hacc : AccAt σ m' (tupPay σ c h p j ht pt) (c + h + j + ht) 4 :=
+    acc_init C (by decide) (by rw [hlenf]; omega) (by rw [r10, hoff, ← Nat.add_assoc])
+      (by rw [r11, hoff, hlenf, ← Nat.add_assoc])
+  have ht' : AuthTup σ m' Xl 21 4 true := tup_of (tupC_keep C (by decide) (ctx_blk C hlive) hC)
+    hbq hfq hqp (e22.trans r22) (e23.trans r23) hsf0 (tupOk_mono hok (by omega))
+    (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
+    (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 4) (by decide)) hv) hacc)
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
   rw [show (table[135]!).pc = 0x8000279c by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 4 true ∧ AddrOk σ m')
@@ -891,17 +1103,30 @@ theorem DTF.leaf_80002820_4 :
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   obtain ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, before, he, hres⟩ := end_2820 hA
-  obtain ⟨he6, h', p0, hP0, hp0, -, -, hkn, hW⟩ :=
+  obtain ⟨he6, h', p0, hP0, hp0, -, -, hkn, hW, hd5⟩ :=
     end_s hpre h4 C.F.common.avail he hres herr hnl (geu_le hge (by decide))
   obtain ⟨hjp, hcl, -⟩ := out_n hpre h4 he.1
   have hle := he.2.2.2.2.2.2.2.2.1
+  have hs5 := he.2.2.2.2.2.2.2.2.2.2.2.1
   have hp0' : p0 ≠ 0 := fun h0 => hne (by rw [hP0, h0])
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, loop_entry C (by decide) (by decide)
+  have hlen' := payload_len hpre
+  have hlt : (tupPay σ c hh p j ht pt).length = pt := by
+    simp only [tupPay, TX.itemPayload, List.length_take, List.length_drop]
+    omega
+  obtain ⟨hoff, hlenf⟩ := fld_of hs5 hd5 (by rw [hlt]; omega)
+  obtain ⟨hcur, hbud, r10, r11⟩ := loop_entry (d' := table[137]!) C (by decide) (by decide)
     (lenFrom_sound C (rs' := (table[137]!).rest) (by decide)) rfl rfl (by decide) (B := 32)
-    (by decide) (by decide) hP0 hp0' hp0 (hW hp0') (by omega)⟩
+    (by decide) (by decide) hP0 hp0' hp0 (hW hp0') (by omega)
+  have hacc : AccAt σ m' (tupPay σ c hh p j ht pt) (c + hh + j + ht) 5 :=
+    acc_init C (by decide) (by rw [hlenf]; omega) (by rw [r10, hoff, ← Nat.add_assoc])
+      (by rw [r11, hoff, hlenf, ← Nat.add_assoc])
+  obtain ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle', h5, hq, hs5', hok, hv⟩ :=
+    endAt_mono (ctx_slotsSame C (os := endSlots) (by decide)) (ctx_blk C hlive) he6
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
   rw [show (table[137]!).pc = 0x80002868 by decide]
-  simpa [Extra, AuthExtra] using end_keep C (regs := false) (by decide)
-    (⟨c, hh, p, n, j, ht, pt, q, he6, fun h => absurd h (by decide)⟩ : AuthEnd σ m Xl 6 false)
+  simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
+  exact ⟨c, hh, p, n, j, ht, pt, q, ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle', h5, hq, hs5', hok,
+    tupV_acc hv hacc⟩, fun h => absurd h (by decide)⟩
 
 /-! ## Out of a field's byte loop -/
 
@@ -914,13 +1139,14 @@ theorem tup_src {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
       m.reg 22 = σ.inp + w (c + h + j + ht + q) ∧ m.reg 23 = w (pt - q) ∧
       (Sym.init 0 760 8).eval (envOf d.shape σ m) = w k ∧ 1 ≤ k ∧ q + k ≤ pt ∧
       c + h + j + ht + pt ≤ σ.len ∧ skip (f + 1) (tupPay σ c h p j ht pt) = some (q + k) ∧
-      TupOk (tupPay σ c h p j ht pt) (f + 1) := by
-  obtain ⟨c, h, p, n, j, ht, pt, q, hC, hbq, hfq, -, r22, r23, -, -, hnx⟩ := of_tup ht
+      TupOk (tupPay σ c h p j ht pt) (f + 1) ∧
+      TupV σ m (tupPay σ c h p j ht pt) (c + h + j + ht) f true := by
+  obtain ⟨c, h, p, n, j, ht, pt, q, hC, hbq, hfq, -, r22, r23, -, -, hnx, hv⟩ := of_tup ht
   obtain ⟨hok, k, lk, hk1, hqk, hsf⟩ := hnx rfl
   obtain ⟨hjp, hcl, -⟩ := out_n C.F.common.2.1 h4 hC.1
   have hle := hC.2.2.2.2.1
   exact ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23,
-    by rw [src_init C (by decide) hi, wordAt_of_load lk], hk1, hqk, by omega, hsf, hok⟩
+    by rw [src_init C (by decide) hi, wordAt_of_load lk], hk1, hqk, by omega, hsf, hok, hv⟩
 
 /-- chainId's loop done (`0x80002574`, leaf 1): the cursor past it, `decodeItem` on the address. -/
 theorem DTF.leaf_80002574_1 :
@@ -932,11 +1158,13 @@ theorem DTF.leaf_80002574_1 :
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
   rw [show (table[128]!).pc = 0x80002574 by decide] at hx
-  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, -, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok⟩ :=
+  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, -, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
     tup_src C (arm4 C.F.arms (by decide)) (by decide)
       (show AuthTup σ m Xl 0 0 true by simpa [Extra, AuthExtra] using hx)
-  have ht' := tup_adv C (b := 0) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (Nat.zero_le _) (by omega) hsf hok
+  have hv' := tupV_exit C hc (f := 0) (by decide) (by decide) (by decide) hv (x := .var 42)
+    (by decide) (by decide) (by decide)
+  have ht' := tup_adv C (b := 0) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (Nat.zero_le _) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -962,10 +1190,12 @@ theorem DTF.leaf_80002690_1 :
   rw [show (table[131]!).pc = 0x80002690 by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 2 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
-  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok⟩ :=
+  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
     tup_src C (arm4 C.F.arms (by decide)) (by decide) htm
-  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (by omega) (by omega) hsf hok
+  have hv' := tupV_exit C hc (f := 2) (by decide) (by decide) (by decide) hv (x := .var 42)
+    (by decide) (by decide) (by decide)
+  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (by omega) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -991,10 +1221,12 @@ theorem DTF.leaf_80002710_1 :
   rw [show (table[133]!).pc = 0x80002710 by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 3 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
-  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok⟩ :=
+  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
     tup_src C (arm4 C.F.arms (by decide)) (by decide) htm
-  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) hC r22 r23 hkv hqk
-    (by omega) (by omega) (by omega) hsf hok
+  have hv' := tupV_exit C hc (f := 3) (by decide) (by decide) (by decide) hv (x := .var 42)
+    (by decide) (by decide) (by decide)
+  have ht' := tup_adv C (b := 21) (by decide) (by decide) (by decide) (ctx_blk C hlive) hC r22 r23
+    hkv hqk (by omega) (by omega) (by omega) hsf hok hv'
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
@@ -1022,12 +1254,15 @@ theorem DTF.leaf_8000279c_1 :
   rw [show (table[135]!).pc = 0x8000279c by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 4 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
-  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok⟩ :=
+  obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
     tup_src C h4 (by decide) htm
+  have hv' := tupV_exit C hc (f := 4) (by decide) (by decide) (by decide) hv (x := .var 42)
+    (by decide) (by decide) (by decide)
   have a11 := adv_reg C (r := 11) (by decide) (by decide) r22 hkv
   have a12 := len_reg C (r := 12) (by decide) (by decide) r23 hkv (by omega) (by omega)
-  have he : AuthEnd σ m' Xl 5 true := end_of C.F.common.2.1 h4 (tupC_keep C (by decide) hC)
-    (by omega) (addr_keep C (regs := false) (by decide) hadd) (by omega) hqk hsf hok
+  have he : AuthEnd σ m' Xl 5 true false := end_of C.F.common.2.1 h4
+    (tupC_keep C (by decide) (ctx_blk C hlive) hC)
+    (by omega) (addr_keep C (regs := false) (by decide) hadd) (by omega) hqk hsf hok hv'
     (by rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, a11, Nat.add_assoc])
     (by rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, a12, Nat.sub_sub])
   have hsx : SiteX (table[136]!).pc σ m' Xl := by

@@ -8,13 +8,15 @@ import ZesuExec.Fn.DTF.AuthStore
 import ZesuExec.Fn.DTF.ErrWrite
 import ZesuExec.Fn.DTF.AlOrigin
 import ZesuExec.Fn.DTF.HashOrigin
+import ZesuExec.Fn.DTF.AuthOrigin
+import ZesuExec.Fn.DTF.Dc4
 
 /-!
 # DTF assembly (programme plan S7 step 3)
 
-`zesu_assemble DTF`: `DTF.Open` holds every cut lemma and leaf neither `zesu_auto` nor
-`Leaves.lean` proved; `DTF.reach_from : DTF.Open → ∀ c ∈ DTF.plan.cuts, ∀ σ m, c.A σ m → Reaches …`
-is conditional on `DTF.Open` only (`txAccessList`'s callee is `TX.tx_spec`).
+`zesu_assemble DTF`: every cut lemma and leaf is proved (no open item), so it gives
+`DTF.reach : ∀ c ∈ DTF.plan.cuts, ∀ σ m, c.A σ m → Reaches …` (`txAccessList`'s callee is
+`TX.tx_spec`).
 -/
 
 namespace ZesuExec.Fn.DTF

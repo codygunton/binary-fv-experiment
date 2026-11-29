@@ -136,18 +136,29 @@ theorem out_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
     (auth_load C h (by decide)) ho
 
 theorem buf_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {regs : Bool} (h : authKeep d l regs = true) {Xl : List (Word × Nat)} {n r : Nat}
-    (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r :=
-  authBuf_mono (auth_load C h (by decide)) (auth_load C h (by decide)) hb
+    {regs : Bool} (h : authKeep d l regs = true) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m')
+    {n r : Nat} (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r :=
+  authBuf_mono (auth_load C h (by decide)) (auth_load C h (by decide)) hX hb
 
+/-- The loop's blocks keep their bytes across a leaf. -/
+theorem ctx_blk {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m L (Xo ++ Xl)) : BlkKept Xl m m' :=
+  blkKept_of hlive (fun _ hb => List.mem_append_right _ hb)
+    fun b hb => (heap_leaf C hlive).2 b (List.mem_append_right _ hb)
+
+/-- `AuthTup` survives a leaf that keeps the tuple state and the field cursor, its values as `hV`
+says. -/
 theorem tup_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    (h : authKeep d l true = true) {Xl : List (Word × Nat)} {b f : Nat} {nx : Bool}
+    (h : authKeep d l true = true) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {b f : Nat}
+    {nx : Bool}
+    (hV : ∀ c hh p j ht pt, TupV σ m (tupPay σ c hh p j ht pt) (c + hh + j + ht) f nx →
+      TupV σ m' (tupPay σ c hh p j ht pt) (c + hh + j + ht) f nx)
     (ht : AuthTup σ m Xl b f nx) : AuthTup σ m' Xl b f nx := by
   obtain ⟨c, hh, p, n, j, ht', pt, q, ho, l50, hb, hd, hle, l48, hbq, hfq, hqp, r22, r23, hsf, hok,
-    hnx⟩ := ht
+    hnx, hv⟩ := ht
   obtain ⟨e22, e23⟩ := authKeep_regs h
-  refine ⟨c, hh, p, n, j, ht', pt, q, out_keep C h ho, ?_, buf_keep C h hb, hd, hle, ?_, hbq,
-    hfq, hqp, ?_, ?_, hsf, hok, fun hx => ?_⟩
+  refine ⟨c, hh, p, n, j, ht', pt, q, out_keep C h ho, ?_, buf_keep C h hX hb, hd, hle, ?_, hbq,
+    hfq, hqp, ?_, ?_, hsf, hok, fun hx => ?_, hV _ _ _ _ _ _ hv⟩
   · rw [auth_load C h (by decide)]; exact l50
   · rw [auth_load C h (by decide)]; exact l48
   · rw [show (22 : Fin 32) = Fin.ofNat 32 22 from rfl, ctx_reg C (by decide) (by decide) e22]
@@ -162,29 +173,202 @@ theorem addr_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   obtain ⟨a, la, hle⟩ := ha
   exact ⟨a, by rw [auth_load C h (by decide)]; exact la, hle⟩
 
-theorem end_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {regs : Bool} (h : authKeep d l regs = true) {Xl : List (Word × Nat)} {f : Nat} {cur : Bool}
-    (he : AuthEnd σ m Xl f cur) : AuthEnd σ m' Xl f false :=
-  end_mono (fun o ho => auth_load C h (by
-    simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho
-    simp only [authSlots, List.mem_cons, List.not_mem_nil, or_false]
-    omega)) he
+/-- The leaf keeps the frame words `os`. -/
+def slotsSame (d : CutData) (l : Leaf) (os : List Nat) : Bool :=
+  os.all fun o => decide (o + 8 ≤ frameBytes) && (Loc.slot o).sym l.S == (Loc.slot o).sym d.shape.S
 
-/-- The loop heads' `Extra` survives a leaf that keeps the tuple state (the field cursor too but
-at the s loop `0x80002868`, whose `AuthEnd` does not name it). -/
-theorem loopExtra_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {pc : Nat} (hp : pc = 0x80002574 ∨ pc = 0x80002690 ∨ pc = 0x80002710 ∨ pc = 0x8000279c ∨
-      pc = 0x80002868)
-    (h : authKeep d l (pc != 0x80002868) = true) {Xl : List (Word × Nat)} (hx : Extra pc σ m Xl) :
-    Extra pc σ m' Xl := by
-  rcases hp with rfl | rfl | rfl | rfl | rfl <;>
-    simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true, true_or, or_true,
-      bne_iff_ne, ne_eq] at hx h ⊢
-  · exact tup_keep C h hx
-  · exact ⟨tup_keep C h hx.1, addr_keep C h hx.2⟩
-  · exact ⟨tup_keep C h hx.1, addr_keep C h hx.2⟩
-  · exact ⟨tup_keep C h hx.1, addr_keep C h hx.2⟩
-  · exact end_keep C h hx
+theorem ctx_slotsSame {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {os : List Nat} (h : slotsSame d l os = true) :
+    ∀ o ∈ os, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8 := by
+  intro o ho
+  have h' := List.all_eq_true.mp h o ho
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h'
+  exact ctx_load C h'.1 h'.2
+
+/-! ## The accumulator of a byte loop -/
+
+/-- `ls'`'s symbolic values at the leaf are the source's limbs at `ls` shifted up by a byte over
+`y` (limb 0) or the top byte of the limb below (`accNext`'s rule). -/
+def shiftOk (S S' : SState) (y : Sym) : List Loc → List Loc → Bool
+  | a :: as, a' :: as' => a.fine && a'.fine && orShift (a'.sym S') (a.sym S) y &&
+      shiftOk S S' (.bin .srl (a.sym S) (.lit 56)) as as'
+  | [], [] => true
+  | _, _ => false
+
+theorem shift_aux {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {A b : Nat} (hb : b < 256) :
+    ∀ (ls ls' : List Loc) (k : Nat) (y : Sym), shiftOk d.shape.S l.S y ls ls' = true →
+      y.eval (envOf d.shape σ m) = (if k = 0 then w b else limb A (k - 1) >>> 56) →
+      (∀ i (hi : i < ls.length), ls[i].word σ m = limb A (k + i)) →
+      ∀ i (hi : i < ls'.length), ls'[i].word σ m' = limb (256 * A + b) (k + i)
+  | a :: as, a' :: as', k, y, h, hy, hA, i, hi => by
+    simp only [shiftOk, Bool.and_eq_true] at h
+    obtain ⟨⟨⟨hf, hf'⟩, ho⟩, hr⟩ := h
+    have ha := hA 0 (by simp)
+    simp only [List.getElem_cons_zero, Nat.add_zero] at ha
+    cases i with
+    | zero =>
+      simp only [List.getElem_cons_zero, Nat.add_zero]
+      rw [loc_word_eval C.wf' C.hm' C.hS' hf', orShift_eval ho, ← loc_word_eval C.wf C.hm C.hS hf,
+        hy, ha]
+      cases k with
+      | zero => simp only [if_true]; exact (limb_step0 A b hb).symm
+      | succ k =>
+        simp only [Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel]
+        exact (limb_stepS A b k hb).symm
+    | succ i =>
+      simp only [List.getElem_cons_succ]
+      have e := shift_aux C (A := A) hb as as' (k + 1) _ hr ?_ ?_ i (by simp at hi; omega)
+      · rw [e]; congr 1; omega
+      · simp only [Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel, Sym.eval_bin]
+        rw [← loc_word_eval C.wf C.hm C.hS hf, ha]
+        simp [BinOp.eval, Sym.eval_lit]
+      · intro j hj
+        have e := hA (j + 1) (by simp; omega)
+        simp only [List.getElem_cons_succ] at e
+        rw [e]; congr 1; omega
+  | [], [], _, _, _, _, _, i, hi => absurd hi (Nat.not_lt_zero _)
+  | [], _ :: _, _, _, h, _, _, _, _ => by simp [shiftOk] at h
+  | _ :: _, [], _, _, h, _, _, _, _ => by simp [shiftOk] at h
+
+/-- The limbs of `256 A + b` at `ls'` from those of `A` at `ls` and the byte `b`. -/
+theorem shift_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {ls ls' : List Loc} {y : Sym} (h : shiftOk d.shape.S l.S y ls ls' = true) {A b : Nat}
+    (hb : b < 256) (hy : y.eval (envOf d.shape σ m) = w b) (hA : LimbsAt σ m ls A) :
+    LimbsAt σ m' ls' (256 * A + b) := by
+  intro i hi
+  have e := shift_aux C hb ls ls' 0 y h (by simp [hy])
+    (fun j hj => by rw [Nat.zero_add]; exact hA j hj) i hi
+  rwa [Nat.zero_add] at e
+
+/-- A byte loop's head (`AccAt`) after one more byte: the cursor's payload offset, the end, and the
+value of one more byte at `ls'`. -/
+theorem acc_next {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    {c hh p j ht pt f : Nat} (hacc : AccAt σ m (tupPay σ c hh p j ht pt) (c + hh + j + ht) f)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x) {ls' : List Loc}
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs f) ls' = true) :
+    ∃ jj < (tupFld (tupPay σ c hh p j ht pt) f).2.length,
+      x.eval (envOf d.shape σ m) =
+        w (c + hh + j + ht + (tupFld (tupPay σ c hh p j ht pt) f).1 + jj) ∧
+      m.reg 11 = σ.inp + w (c + hh + j + ht + (tupFld (tupPay σ c hh p j ht pt) f).1 +
+        (tupFld (tupPay σ c hh p j ht pt) f).2.length) ∧
+      c + hh + j + ht + (tupFld (tupPay σ c hh p j ht pt) f).1 +
+        (tupFld (tupPay σ c hh p j ht pt) f).2.length ≤ σ.len ∧
+      LimbsAt σ m' ls' (be ((tupFld (tupPay σ c hh p j ht pt) f).2.take (jj + 1))) := by
+  obtain ⟨jj, hjj, r10, r11, hl⟩ := hacc
+  have hav : Avail σ m := C.F.common.avail
+  have hplen := payload_len hav.pre
+  have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
+  generalize hF : tupFld (tupPay σ c hh p j ht pt) f = F at hjj r10 r11 hl ⊢
+  have hget : ∀ k < F.2.length, ∃ hk : c + hh + j + ht + F.1 + k < σ.payload.length,
+      F.2[k]? = some σ.payload[c + hh + j + ht + F.1 + k] := fun k hk => by
+    obtain ⟨hk1, hg1⟩ := tupFld_get (tp := tupPay σ c hh p j ht pt) (i := f) (jj := k)
+      (by rw [hF]; exact hk)
+    rw [hF] at hk1 hg1
+    obtain ⟨hk2, hg2⟩ := tupPay_get hk1
+    refine ⟨by omega, ?_⟩
+    rw [hg1, List.getElem?_eq_getElem hk1, hg2]
+    congr 2; omega
+  obtain ⟨hlast, -⟩ := hget (F.2.length - 1) (by omega)
+  have hxe : x.eval (envOf d.shape σ m) = w (c + hh + j + ht + F.1 + jj) := by
+    have e := reg_eval C.hm (i := 10) (by decide)
+    rw [inpIdx_spec hx, show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, r10] at e
+    simp only [Sym.eval, BinOp.eval, env_base3] at e
+    simp at e
+    simp only [w] at e ⊢
+    bv_omega
+  obtain ⟨hk, hg⟩ := hget jj hjj
+  have hbyte : (Sym.initx 3 0 x 1 1).eval (envOf d.shape σ m) = w (F.2[jj]).toNat := by
+    rw [initx_byte hav hxe hk]
+    rw [List.getElem?_eq_getElem hjj, Option.some.injEq] at hg
+    rw [hg]
+  refine ⟨jj, hjj, hxe, r11, by omega, ?_⟩
+  rw [be_take_succ _ hjj]
+  exact shift_sound C hsh (F.2[jj]).isLt hbyte hl
+
+/-- One step of a byte loop at its head: the accumulator one byte further. -/
+theorem acc_step {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true)
+    {c hh p j ht pt f : Nat} (hacc : AccAt σ m (tupPay σ c hh p j ht pt) (c + hh + j + ht) f)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x) (h10 : l.S.reg 10 = .bin .add (.ptr 3 1) x)
+    (h11 : l.S.reg 11 = d.shape.S.reg 11) (hne : SBool.ne (l.S.reg 10) (l.S.reg 11) ∈ l.conds)
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs f) (accLocs f) = true) :
+    AccAt σ m' (tupPay σ c hh p j ht pt) (c + hh + j + ht) f := by
+  obtain ⟨jj, hjj, hxe, r11, hle, hl⟩ := acc_next C hacc hx hsh
+  have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
+  unfold AccAt
+  generalize tupFld (tupPay σ c hh p j ht pt) f = F at hjj hxe r11 hle hl ⊢
+  have hm1 : m'.reg (Fin.ofNat 32 10) = σ.inp + w (c + hh + j + ht + F.1 + (jj + 1)) := by
+    rw [reg_eval C.hm' (by decide), h10]
+    simp only [Sym.eval, BinOp.eval, env_base3, hxe, w]
+    rw [show BitVec.ofInt 64 1 = 1 from rfl, BitVec.ofNat_add]; bv_omega
+  have hm2 : m'.reg (Fin.ofNat 32 11) = m.reg 11 := by
+    rw [reg_eval C.hm' (by decide), h11, ← reg_eval C.hm (by decide)]; rfl
+  have hd := hc _ hne
+  simp only [SBool.eval, bne_iff_ne, ne_eq] at hd
+  rw [← reg_eval C.hm' (by decide), ← reg_eval C.hm' (by decide), hm1, hm2, r11] at hd
+  have hj1 : jj + 1 < F.2.length := by
+    rcases Nat.lt_or_ge (jj + 1) F.2.length with h' | h'
+    · exact h'
+    · exact absurd (by rw [show jj + 1 = F.2.length by omega]) hd
+  exact ⟨jj + 1, hj1, hm1, hm2.trans r11, hl⟩
+
+/-- The exit of a byte loop at its head (cursor plus one at the end): the field's whole value at
+`ls'`. -/
+theorem acc_exit {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true)
+    {c hh p j ht pt f : Nat} (hacc : AccAt σ m (tupPay σ c hh p j ht pt) (c + hh + j + ht) f)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x)
+    (heq : SBool.eq (.bin .add (.ptr 3 1) x) (d.shape.S.reg 11) ∈ l.conds) {ls' : List Loc}
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs f) ls' = true) :
+    LimbsAt σ m' ls' (be (tupFld (tupPay σ c hh p j ht pt) f).2) := by
+  obtain ⟨jj, hjj, hxe, r11, hle, hl⟩ := acc_next C hacc hx hsh
+  have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
+  generalize tupFld (tupPay σ c hh p j ht pt) f = F at hjj hxe r11 hle hl ⊢
+  have hd := hc _ heq
+  simp only [SBool.eval, beq_iff_eq] at hd
+  rw [← reg_eval C.hm (by decide), show (Fin.ofNat 32 11 : Fin 32) = 11 from rfl, r11] at hd
+  simp only [Sym.eval, BinOp.eval, env_base3, hxe, w] at hd
+  rw [show BitVec.ofInt 64 1 = 1 from rfl, BitVec.ofNat_add] at hd
+  have hj1 : jj + 1 = F.2.length := by
+    have := inp_inj (σ := σ) (a := c + hh + j + ht + F.1 + (jj + 1))
+      (b := c + hh + j + ht + F.1 + F.2.length) (by simp only [w]; bv_omega) (by omega) (by omega)
+    omega
+  rw [hj1, List.take_length] at hl
+  exact hl
+
+theorem tupV_acc {σ : Sig} {m : Machine} {tp : List Byte} {base f : Nat}
+    (hv : TupV σ m tp base f false) (ha : AccAt σ m tp base f) : TupV σ m tp base f true :=
+  let ⟨h1, h2, h3, h4, h5, _⟩ := hv
+  ⟨h1, h2, h3, h4, h5, fun _ => ha⟩
+
+/-- One step of the byte loop of field `f` (`AuthTup b f true`). -/
+theorem tup_step {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) (hk : authKeep d l true = true)
+    {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {f : Nat}
+    (hvk : ∀ o ∈ vSlots f, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x) (h10 : l.S.reg 10 = .bin .add (.ptr 3 1) x)
+    (h11 : l.S.reg 11 = d.shape.S.reg 11) (hne : SBool.ne (l.S.reg 10) (l.S.reg 11) ∈ l.conds)
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs f) (accLocs f) = true) {b : Nat}
+    (ht : AuthTup σ m Xl b f true) : AuthTup σ m' Xl b f true :=
+  tup_keep C hk hX (fun _ _ _ _ _ _ hv => tupV_acc (tupV_done hvk hv)
+    (acc_step C hc (hv.2.2.2.2.2 rfl) hx h10 h11 hne hsh)) ht
+
+/-- One step of the s loop (`AuthEnd 6 false true`). -/
+theorem end_step {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) (hk : authKeep d l false = true)
+    {Xl : List (Word × Nat)} (hX : BlkKept Xl m m')
+    (hvk : ∀ o ∈ vSlots 5, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
+    {x : Sym} (hx : inpIdx d.shape.S 10 = some x) (h10 : l.S.reg 10 = .bin .add (.ptr 3 1) x)
+    (h11 : l.S.reg 11 = d.shape.S.reg 11) (hne : SBool.ne (l.S.reg 10) (l.S.reg 11) ∈ l.conds)
+    (hsh : shiftOk d.shape.S l.S (.initx 3 0 x 1 1) (accLocs 5) (accLocs 5) = true)
+    (he : AuthEnd σ m Xl 6 false true) : AuthEnd σ m' Xl 6 false true := by
+  obtain ⟨c, hh, p, n, j, ht, pt, q, ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle, h5, hq, hs5, hok,
+    hv⟩, -⟩ := he
+  exact ⟨c, hh, p, n, j, ht, pt, q, ⟨out_keep C hk ho, by rw [auth_load C hk (by decide)]; exact l50,
+    buf_keep C hk hX hb, hs, h22, by rw [auth_load C hk (by decide)]; exact l48, addr_keep C hk ha,
+    hd, hle, h5, hq, hs5, hok, tupV_acc (tupV_done hvk hv)
+      (acc_step C hc (hv.2.2.2.2.2 rfl) hx h10 h11 hne hsh)⟩, fun h => absurd h (by decide)⟩
 
 /-! ## One loop step -/
 
@@ -271,15 +455,16 @@ theorem step_budgetL {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : C
     hlo]
   omega
 
-/-- One step of a byte loop inside the list loop: its head's assertion again. -/
+/-- One step of a byte loop inside the list loop: its head's assertion again (its `Extra` by
+`hxk`). -/
 theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
     (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChkL d l = true)
     (hex : l.exit = .at d.pc) (ht : targetOf d.pc = some d) (hat : AtChk d l d = true)
     (hlen : lenFrom d.shape.S l.S (advUse d l) d.rest (srcRest d l) d.rest = true)
     (hst : stepOkL d l = true)
-    (hp : d.pc = 0x80002574 ∨ d.pc = 0x80002690 ∨ d.pc = 0x80002710 ∨ d.pc = 0x8000279c ∨
-      d.pc = 0x80002868)
-    (hk : authKeep d l (d.pc != 0x80002868) = true) : LeafGoal vcPlan (mkCut d) l := by
+    (hxk : ∀ σ m m' (Xl : List (Word × Nat)),
+      (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) → Ctx d l σ m m' → BlkKept Xl m m' →
+      Extra d.pc σ m Xl → Extra d.pc σ m' Xl) : LeafGoal vcPlan (mkCut d) l := by
   have hs : d.site = none := by
     unfold stepOkL at hst
     simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at hst
@@ -288,37 +473,58 @@ theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
     fun σ m m' hA hc C => ?_
   have hl : restLen d σ m' ≤ restLen d σ m := lenFrom_sound C hlen
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C hpc hs hA
-  exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, loopExtra_keep C hp hk hx, .inl hsh⟩,
+  exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, hxk σ m m' Xl hc C (ctx_blk C hlive) hx, .inl hsh⟩,
     step_budgetL C hpc hA hc hl hst⟩
 
 theorem DTF.leaf_80002574_0 :
     LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves 0x80002574)[0]!) :=
   leaf_beL (table[128]!) ((leavesAt 0x80002574)[0]!) (by decide) DTF.cut_80002574 (by decide)
-    (by decide) (by decide) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide)
+    (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
+      rw [show (table[128]!).pc = 0x80002574 by decide] at hx ⊢
+      simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢
+      exact tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 0) (by decide))
+        (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx
 
 theorem DTF.leaf_80002690_0 :
     LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves 0x80002690)[0]!) :=
   leaf_beL (table[131]!) ((leavesAt 0x80002690)[0]!) (by decide) DTF.cut_80002690 (by decide)
-    (by decide) (by decide) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide)
+    (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
+      rw [show (table[131]!).pc = 0x80002690 by decide] at hx ⊢
+      simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
+        true_or] at hx ⊢
+      exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 2) (by decide))
+        (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
+        addr_keep C (regs := true) (by decide) hx.2⟩
 
 theorem DTF.leaf_80002710_0 :
     LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves 0x80002710)[0]!) :=
   leaf_beL (table[133]!) ((leavesAt 0x80002710)[0]!) (by decide) DTF.cut_80002710 (by decide)
-    (by decide) (by decide) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide)
+    (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
+      rw [show (table[133]!).pc = 0x80002710 by decide] at hx ⊢
+      simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
+        true_or] at hx ⊢
+      exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 3) (by decide))
+        (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
+        addr_keep C (regs := true) (by decide) hx.2⟩
 
 theorem DTF.leaf_8000279c_0 :
     LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves 0x8000279c)[0]!) :=
   leaf_beL (table[135]!) ((leavesAt 0x8000279c)[0]!) (by decide) DTF.cut_8000279c (by decide)
-    (by decide) (by decide) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide)
+    (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
+      rw [show (table[135]!).pc = 0x8000279c by decide] at hx ⊢
+      simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
+        true_or] at hx ⊢
+      exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 4) (by decide))
+        (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
+        addr_keep C (regs := true) (by decide) hx.2⟩
 
 theorem DTF.leaf_80002868_0 :
     LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[0]!) :=
   leaf_beL (table[137]!) ((leavesAt 0x80002868)[0]!) (by decide) DTF.cut_80002868 (by decide)
-    (by decide) (by decide) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide)
+    (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
+      rw [show (table[137]!).pc = 0x80002868 by decide] at hx ⊢
+      simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢
+      exact end_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 5) (by decide))
+        (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx
 
 end ZesuExec.Fn.DTF

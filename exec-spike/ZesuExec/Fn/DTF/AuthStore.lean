@@ -7,13 +7,98 @@ The three leaves store the tuple's `0x90` bytes into the slot `bp + 0x90 n` (reg
 the list cursor past it (`S-0x300 += k`, `S-0x308 -= k`); leaf 2 loops back to `0x800024d0` with
 `n + 1` tuples, leaf 0 calls `toOwnedSlice`'s remap when no list bytes are left, leaf 1 (its
 overflow check failing) is vacuous. As `HashStore.lean`: the slot lies in a live block
-(`common_slot`), words no write covers keep their values (`slot_word_keep`).
+(`common_slot`), words no write covers keep their values (`slot_word_keep`). Each slot byte the
+tuple's `AuthAt` names is a byte of a location `CurV` gives (`tupStore`, decided on the leaf's
+state); the first `n` tuples lie below the slot and keep their bytes (`Stored`).
 -/
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
 set_option maxRecDepth 20000
+
+/-- Slot byte `a` is byte `j` of the row location `loc` at the source (as `resLoc`). -/
+def slotLoc (d : CutData) (l : Leaf) (a : Nat) (loc : Loc) (j : Nat) : Bool :=
+  loc.fine && decide (j < 8) && decide (a < 0x90) &&
+    match byteAt (readConst l.S 4 a 1) 0 with
+    | some s => byteAt (loc.sym d.shape.S) j == some s
+    | none => false
+
+/-- Slot bytes `off ..< off + n`: byte `j` is byte `j % 8` of `locs[j / 8]`. -/
+def slotBytes (d : CutData) (l : Leaf) (off : Nat) (locs : List Loc) (n : Nat) : Bool :=
+  (List.range n).all fun j => slotLoc d l (off + j) (locs.getD (j / 8) (.reg 0)) (j % 8)
+
+/-- The leaf stores the tuple `CurV` names into the slot in `AuthAt`'s layout. -/
+def tupStore (l : Leaf) : Bool :=
+  slotBytes (table[124]!) l 0 [.slot 216, .slot 168, .slot 160, .slot 224] 32 &&
+  slotBytes (table[124]!) l 0x20 [.slot 184, .slot 136, .slot 128, .slot 192] 32 &&
+  slotBytes (table[124]!) l 0x40 [.reg 23, .reg 25, .reg 22, .slot 176] 32 &&
+  slotBytes (table[124]!) l 0x60 [.slot 208] 8 && slotBytes (table[124]!) l 0x68 [.slot 200] 8 &&
+  slotBytes (table[124]!) l 0x70 [.slot 624, .slot 632, .slot 640] 20
+
+section
+variable {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
+  (hx : d.shape.extra = [slotR 0x90]) (hR4 : l.S.regions[4]? = some (slotR 0x90))
+  (hwf : Env.WF (envOf d.shape σ m) d.shape.S) (hm : Match (envOf d.shape σ m) d.shape.S m)
+  (hR : d.shape.S.regions[0]? = some frameR)
+  (hwf' : Env.WF (envOf d.shape σ m) l.S) (hm' : Match (envOf d.shape σ m) l.S m')
+include hx hR4 hwf hm hR hwf' hm'
+
+theorem slot_loc {a : Nat} {loc : Loc} {j : Nat} (h : slotLoc d l a loc j = true) :
+    m'.mem (m.reg 10 + w a) = some (byteOf (loc.word σ m) j) := by
+  unfold slotLoc at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨hf, hj⟩, ha⟩, hs⟩ := h
+  split at hs
+  · next s hr =>
+    have hl := load_cst hwf' hm' hR4 (off := a) (n := 1) (by rw [env_size4 _ hx]; simp; omega)
+    rw [env_base4 _ hx] at hl
+    have := load_bytes hl (by decide) 0 (by decide)
+    rw [show m.reg 10 + BitVec.ofNat 64 a + BitVec.ofNat 64 0 = m.reg 10 + w a by simp [w]]
+      at this
+    rw [this, byteAt_sound hr (by decide), loc_word_eval0 hwf hm hR hf]
+    have hb : byteAt (loc.sym d.shape.S) j = some s := by simpa using hs
+    rw [byteAt_sound hb hj]
+  · cases hs
+
+theorem slot_bytes {off : Nat} {locs : List Loc} {n : Nat} (h : slotBytes d l off locs n = true)
+    {bs : List Byte} (hn : bs.length = n)
+    (hv : ∀ j < n, byteOf ((locs.getD (j / 8) (.reg 0)).word σ m) (j % 8) = bs.getD j 0) :
+    BytesAt m' (m.reg 10 + w off) bs := by
+  intro j hj
+  have := slot_loc hx hR4 hwf hm hR hwf' hm'
+    (List.all_eq_true.mp h j (List.mem_range.mpr (by omega)))
+  rw [show m.reg 10 + w off + BitVec.ofNat 64 j = m.reg 10 + w (off + j) by
+    simp only [w, BitVec.ofNat_add]; rw [BitVec.add_assoc], this, hv j (by omega),
+    ← List.getElem_eq_getD]
+
+/-- A number of `K` limbs at `locs`, little-endian at slot offset `off`. -/
+theorem slot_num {off : Nat} {locs : List Loc}
+    (h : slotBytes d l off locs (8 * locs.length) = true) {V : Nat} (hv : LimbsAt σ m locs V) :
+    BytesAt m' (m.reg 10 + w off) (leBytes (8 * locs.length) V) := by
+  refine slot_bytes hx hR4 hwf hm hR hwf' hm' h (leBytes_length' _ _) fun j hj => ?_
+  have hi : j / 8 < locs.length := by omega
+  rw [← List.getElem_eq_getD _ (h := hi), hv _ hi, byteOf_limb _ _ (by omega),
+    ← List.getElem_eq_getD _ (h := by rw [leBytes_length']; omega), leBytes_getElem,
+    Nat.div_add_mod]
+
+/-- The tuple `CurV` names, stored at the slot. -/
+theorem slot_auth (h : tupStore l = true) (hd : d = table[124]!) {t : Auth} (hv : CurV σ m t) :
+    AuthAt m' (m.reg 10) t := by
+  subst hd
+  simp only [tupStore, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := h
+  obtain ⟨vc, vr, vs, vn, vv, hal, vad⟩ := hv
+  have S := fun {off} {locs} (hc : slotBytes (table[124]!) l off locs (8 * locs.length) = true)
+    {V} (hv : LimbsAt σ m locs V) => slot_num hx hR4 hwf hm hR hwf' hm' hc hv
+  have e0 : m.reg 10 = m.reg 10 + w 0 := by simp [w]
+  refine ⟨?_, S h1 vr, S h2 vs, S h3 vn, S h4 vv,
+    slot_bytes hx hR4 hwf hm hR hwf' hm' h5 hal fun j hj => ?_⟩
+  · rw [e0]; exact S h0 vc
+  · rw [← vad j hj]
+    rcases (show j / 8 = 0 ∨ j / 8 = 1 ∨ j / 8 = 2 by omega) with e | e | e <;> rw [e] <;> rfl
+
+end
 
 /-- The source's facts at the tuple store cut `0x80002434`. -/
 theorem astore_src {σ : Sig} {m : Machine} (hA : (mkCut (table[124]!)).A σ m) :
@@ -37,7 +122,7 @@ theorem astore_out {σ : Sig} {m m' : Machine} {l : Leaf}
     (h104 : readConst l.S 0 104 8 = .bin .sub (.init 0 104 8) (.init 0 72 8))
     (hk : [0x30, 0x58, 0x60, 0x78, 336, 344].all (fun o =>
       readConst l.S 0 o 8 == readConst (table[124]!).shape.S 0 o 8) = true)
-    (hA : (mkCut (table[124]!)).A σ m)
+    (hts : tupStore l = true) (hA : (mkCut (table[124]!)).A σ m)
     (hm' : Match (envOf (table[124]!).shape σ m) l.S m')
     (hso : SameOutside (InWritable (envOf (table[124]!).shape σ m) (table[124]!).shape.S) m m')
     {bs : List BufRow}
@@ -58,8 +143,9 @@ theorem astore_out {σ : Sig} {m m' : Machine} {l : Leaf}
   simp only [mkCut] at hwf hm
   have hx : (table[124]!).shape.extra = [slotR 0x90] := by decide
   have hS : (table[124]!).shape.S.regions = baseRegions ++ [slotR 0x90] := by decide
-  obtain ⟨hcm, harm, -, hslot, ⟨L, Xo, Xl, hlive, ⟨n, ⟨⟨c, h, p, j, k, ho, hsk1, hk22, l48, hok⟩,
-    l78, l40, l38⟩, ⟨bp, cap, l58, l60, hn1, hn2, hmem⟩, bp', l58', r10⟩, hb⟩, -⟩ := astore_src hA
+  obtain ⟨hcm, harm, -, hslot, ⟨L, Xo, Xl, hlive, ⟨n, ⟨⟨c, h, p, j, k, ho, hsk1, hk22, l48, hok,
+    hcv⟩, l78, l40, l38⟩, ⟨bp, cap, l58, l60, ⟨hn1, hn2, hmem⟩, hst⟩, bp', l58', r10⟩, hb⟩, -⟩ :=
+    astore_src hA
   rw [l58, Option.some.injEq] at l58'
   subst l58'
   have hpre := hcm.2.1
@@ -96,6 +182,20 @@ theorem astore_out {σ : Sig} {m m' : Machine} {l : Leaf}
       simp only [InRange] at ha ⊢
       rw [toNat_add_ofNat (by omega)] at ha
       omega⟩
+  have hR4 : l.S.regions[4]? = some (slotR 0x90) := by rw [hreg]; rfl
+  have hnew : AuthAt m' (bp + w (0x90 * n)) (tupAt (authPl σ) n) := by
+    rw [show bp + w (0x90 * n) = m.reg 10 by rw [r10, Nat.mul_comm]]
+    exact slot_auth hx hR4 hwf hm hR0s hwf' hm' hts rfl hcv
+  have hkeep : ∀ jj < 0x90 * n, m'.mem (bp + BitVec.ofNat 64 jj) = m.mem (bp + BitVec.ofNat 64 jj) :=
+    fun jj hjj => hso _ fun hw => by
+      rcases inWritable_slot hpre hS hx hslot.1 hw with h' | h'
+      · exact owned_not_priv hpre h' (blk_gpriv hlive hm0 (by
+          simp only [InRange]; rw [toNat_add_ofNat (by omega)]; omega))
+      · rw [r10] at h'
+        simp only [InRange] at h'
+        rw [toNat_add_ofNat (by omega), toNat_add_ofNat (by omega)] at h'
+        omega
+  have hst' : Stored σ m' bp (n + 1) := stored_snoc hkeep hst (Nat.le_of_eq hcv.2.2.2.2.2.1) hnew
   have hbs := rowsKept_sound hwf hm hR0s hwf' hm' hR0 hxk hb hrk
   have hb0 := env_base0 (table[124]!).shape σ m
   have hs0 := envOf_size0 (table[124]!).shape σ m
@@ -134,7 +234,8 @@ theorem astore_out {σ : Sig} {m m' : Machine} {l : Leaf}
     simp only [Sym.eval, env_base3]; simp
   refine ⟨L, Xo, Xl, hlive', hbs, c, h, p, n, j, k, hl, hsk1, by omega, hk22, hjk, hsub, i120, hn32,
     ⟨hl, hsk1, by omega, ?_, ?_, by rw [e30]; exact l30, hok⟩, by rw [e78]; exact l78,
-    ⟨bp, cap, by rw [e58]; exact l58, by rw [e60]; exact l60, by omega, by omega, hmem⟩, hcm', l68,
+    ⟨bp, cap, by rw [e58]; exact l58, by rw [e60]; exact l60, ⟨by omega, by omega, hmem⟩, hst'⟩,
+    hcm', l68,
     e336, e344⟩
   · rw [w112]
     simp only [Sym.eval_bin, BinOp.eval, hv78, hp3, i72, wordAt_of_load l70]
@@ -172,7 +273,8 @@ theorem DTF.leaf_80002434_2 :
   rw [hexit] at hexok ⊢
   simp only [ExitOk] at hexok
   obtain ⟨L, Xo, Xl, hlive, hbs, c, h, p, n, j, k, hl, hsk1, hnk, hk22, hjk, -, -, -, ho, l78, hb,
-    hcm', l68, k336, k344⟩ := astore_out hreg (by decide) (by decide) (by decide) (by decide) hA
+    hcm', l68, k336, k344⟩ := astore_out hreg (by decide) (by decide) (by decide) (by decide)
+      (by decide) hA
       hm' hso (bs := cutBufs (table[125]!).pc) (by decide)
   obtain ⟨-, harm, hrst, -, -, hchk, hfs⟩ := astore_src hA
   have hwf' := wf_of_regions hwf (hreg.trans hS.symm)
@@ -247,7 +349,8 @@ theorem DTF.leaf_80002434_0 :
   rw [hexit] at hexok ⊢
   simp only [ExitOk] at hexok
   obtain ⟨L, Xo, Xl, hlive, hbs, c, h, p, n, j, k, hl, hsk1, hnk, hk22, hjk, hsub, -, -, ho, l78,
-    hb, hcm', -, k336, k344⟩ := astore_out hreg (by decide) (by decide) (by decide) (by decide) hA
+    hb, hcm', -, k336, k344⟩ := astore_out hreg (by decide) (by decide) (by decide) (by decide)
+      (by decide) hA
       hm' hso (bs := siteBufs (table[156]!).pc) (by decide)
   obtain ⟨-, harm, hrst, -, -, hchk, hfs⟩ := astore_src hA
   have hcond := hc _ (show SBool.eq (.bin .sub (.init 0 104 8) (.init 0 72 8)) (.lit 0) ∈ _ by

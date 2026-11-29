@@ -15,28 +15,7 @@ open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
 set_option maxRecDepth 20000
 
-/-! ## Bytes of numbers -/
-
-theorem byteOf_w (x : Nat) {t : Nat} (ht : t < 8) : byteOf (w x) t = BitVec.ofNat 8 (x / 256 ^ t) := by
-  apply BitVec.eq_of_getLsbD_eq; intro k hk
-  simp only [byteOf, w, BitVec.getLsbD_extractLsb', hk, decide_true, Bool.true_and,
-    BitVec.getLsbD_ofNat]
-  rw [show (256 : Nat) ^ t = 2 ^ (8 * t) by rw [Nat.pow_mul]]
-  rw [Nat.testBit_div_two_pow]
-  have : k + 8 * t < 64 := by omega
-  simp [this, Nat.add_comm]
-
-theorem byteOf_limb (V i : Nat) {t : Nat} (ht : t < 8) :
-    byteOf (limb V i) t = BitVec.ofNat 8 (V / 256 ^ (8 * i + t)) := by
-  rw [limb, byteOf_w _ ht, Nat.div_div_eq_div_mul]
-  congr 2
-  rw [show (2 : Nat) ^ (64 * i) = 256 ^ (8 * i) by
-    rw [show (256 : Nat) = 2 ^ 8 from rfl, ← Nat.pow_mul]; congr 1; omega, ← Nat.pow_add]
-
 theorem leBytes_length (n v : Nat) : (leBytes n v).length = n := by simp [leBytes]
-
-theorem leBytes_getElem {n v j : Nat} (hj : j < (leBytes n v).length) :
-    (leBytes n v)[j] = BitVec.ofNat 8 (v / 256 ^ j) := by simp [leBytes]
 
 /-! ## Result bytes from the leaf's stores -/
 
