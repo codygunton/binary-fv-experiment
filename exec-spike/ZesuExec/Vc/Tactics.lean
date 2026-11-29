@@ -78,10 +78,10 @@ syntax (name := cutIntroCmd) "cut_intro" : tactic
 /-- The cut `c` as a structure, its symbolic state evaluated to a literal. -/
 unsafe def unfoldCut (c : Expr) : MetaM Expr := do
   let c' ← whnf c
-  unless c'.isAppOfArity ``Cut.mk 6 do throwError "zesu: cut {c} does not unfold to a structure"
+  unless c'.isAppOfArity ``Cut.mk 7 do throwError "zesu: cut {c} does not unfold to a structure"
   let a := c'.getAppArgs
   let S ← evalClosed SState (mkConst ``SState) a[2]!
-  return mkAppN c'.getAppFn #[a[0]!, a[1]!, S, a[3]!, a[4]!, a[5]!]
+  return mkAppN c'.getAppFn (a.set! 2 S)
 
 /-- `LeafGoal σ img P c l` with the cut unfolded to its structure and the leaf to its value. -/
 @[tactic leafIntroCmd] unsafe def evalLeafIntro : Tactic := fun _ => withMainContext do

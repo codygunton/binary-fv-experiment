@@ -9,7 +9,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 PACKAGE = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
-from zmap import merge, workqueue  # noqa: E402
+from zmap import merge, pack, workqueue  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = None
@@ -87,6 +87,56 @@ class Conditional(unittest.TestCase):
         q = workqueue.build_queue(m)
         self.assertEqual((q[0]['type'], q[0]['fn'], q[0]['i']), ('leaf', 'f_80000000', 1))
         self.assertEqual([it['rank'] for it in q], list(range(1, len(q) + 1)))
+
+
+class AltCuts(unittest.TestCase):
+    """Alt cuts (S28-engine-2): two plan cuts at one pc are one map cut point, closed only when
+    every alt at the pc is closed."""
+
+    @staticmethod
+    def status(alt_leaf_state):
+        status = copy.deepcopy(STATUS)
+        leaf = {'i': 0, 'exit': 'ret', 'target': None, 'state': 'auto', 'residual': None}
+        status['functions'].append({
+            'id': 'f_80000000', 'fn': 'TX', 'entry': 0x80000000, 'legacy': False,
+            'assembled': True, 'open': [],
+            'theorems': {'reach': False, 'spec': False, 'sail': False, 'compliance': False},
+            'cuts': [{'pc': 0x80000000, 'cut_lemma': 'manual', 'leaves': [dict(leaf)]},
+                     {'pc': 0x800000c4, 'cut_lemma': 'manual', 'leaves': [dict(leaf)]},
+                     {'pc': 0x800000c4, 'alt': 1, 'cut_lemma': 'auto',
+                      'leaves': [dict(leaf, state=alt_leaf_state)]}]})
+        return status
+
+    def test_open_alt_keeps_cut_point_open(self):
+        m = run(self.status('open'))
+        tx = next(f for f in m['functions'] if f['id'] == 'f_80000000')
+        self.assertEqual(tx['cut_points'], [
+            {'pc': 0x80000000, 'alts': [0], 'closed': True},
+            {'pc': 0x800000c4, 'alts': [0, 1], 'closed': False}])
+        self.assertEqual(tx['open_cuts'], 1)
+        self.assertEqual(tx['state'], 'conditional')
+        self.assertEqual(tx['cut_lemmas'], {'auto': 1, 'manual': 2, 'open': 0})
+        q = [it for it in workqueue.build_queue(m) if it.get('fn') == 'f_80000000']
+        self.assertEqual([(it['type'], it['cut'], it.get('alt'), it['i']) for it in q],
+                         [('leaf', 0x800000c4, 1, 0)])
+        self.assertIn('cut 0x800000c4_a1 #0', workqueue.describe(q[0]))
+
+    def test_all_alts_closed(self):
+        m = run(self.status('manual'))
+        tx = next(f for f in m['functions'] if f['id'] == 'f_80000000')
+        self.assertTrue(all(p['closed'] for p in tx['cut_points']))
+        self.assertEqual(tx['open_cuts'], 0)
+        self.assertEqual(tx['open_items'], 0)
+
+    def test_pack_open_alt_statement(self):
+        st = self.status('open')
+        st['functions'][-1]['fn'] = 'ZesuExec.Fn.T.T'
+        its = [it for it in pack.items({'functions': st['functions'][-1:]}, with_open=True)
+               if it.get('open')]
+        self.assertEqual([it['name'] for it in its], ['ZesuExec.Fn.T.T.leaf_800000c4_a1_0'])
+        self.assertEqual(pack.open_statement(its[0]),
+                         'theorem T.leaf_800000c4_a1_0 : LeafGoal T.plan T.plan.cuts[2]! '
+                         '(T.plan.leavesAlt 0x800000c4 1)[0]! := by')
 
 
 if __name__ == '__main__':

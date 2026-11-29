@@ -18,7 +18,7 @@ import statistics
 import subprocess
 from collections import Counter, defaultdict
 
-from .merge import CLASSES, CLOSED, MEANING, PROVED, STATES
+from .merge import CLASSES, CLOSED, MEANING, PROVED, STATES, alt_sfx
 
 UNITS = ('functions', 'instructions', 'cut_points', 'loops', 'call_sites')
 BUCKETS = ('closed', 'closed-on-assumptions', 'conditional', 'open')
@@ -429,8 +429,7 @@ def forecast(m, target, items, excluded=(), census_by_id=None):
             if not f['vc_cuts']:
                 return r['run']['leaves']
             per = {x[0]: x[1] for x in r['run'].get('per_cut') or ()}
-            pcs = [c['pc'] for c in f['vc_cuts'] if c.get('cut_lemma') == 'open'
-                   or any(lf.get('state') == 'open' for lf in c['leaves'])]
+            pcs = [p['pc'] for p in f['cut_points'] if not p['closed']]
             return sum(per[pc] if pc in per else lpc for pc in pcs)
         estimated = sum(open_cuts(f) for f in target if open_cuts(f) and f['id'] not in fin)
         units['leaf'] = {'name': 'leaf', 'size': leaves_of, 'open': open_leaves,
@@ -943,11 +942,11 @@ def brief(m, fid_or_name, items, routing=None):
     for cu in f['vc_cuts']:
         if cu.get('cut_lemma') == 'open':
             k = rc(cu.get('residual'))
-            opens.append(f'  cut {cu["pc"]:#x}: {k}' + tier('cut_lemma', k))
+            opens.append(f'  cut {cu["pc"]:#x}{alt_sfx(cu)}: {k}' + tier('cut_lemma', k))
         for lf in cu['leaves']:
             if lf.get('state') == 'open':
                 k = rc(lf.get('residual'))
-                opens.append(f'  leaf {cu["pc"]:#x}_{lf["i"]} -> {lf.get("exit")} '
+                opens.append(f'  leaf {cu["pc"]:#x}{alt_sfx(cu)}_{lf["i"]} -> {lf.get("exit")} '
                              f'{hex(lf["target"]) if lf.get("target") is not None else lf.get("target_sym")}: '
                              f'{k}' + tier('leaf', k))
     L.append(f'open items ({len(opens)}):')

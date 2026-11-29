@@ -231,6 +231,7 @@ import ZesuExec.Fn.DTF.Snaps
 import ZesuExec.Fn.DTF.Proof
 import ZesuExec.Fn.DTF.Sail
 import ZesuExec.Test.Auto
+import ZesuExec.Test.VcAlt
 import ZesuExec.Compliance.TXSail
 import ZesuExec.Compliance.TX
 import ZesuExec.Compliance.DTFSail

@@ -881,6 +881,26 @@ entry machine; `pre`: those strings present, readable, disjoint from the items a
   `Prog.progressiveRootAt_spec : ProgSpec` (budget `progCost n d`), `progressiveRootAt_sail`,
   `pre_nonvacuous`.
 
+## S28-engine-2 (framework: alt cuts)
+
+- **Rule changed:** `ZesuExec.Vc.vc_sound` (`Vc/Sound.lean`, guarded in `Axioms.lean`: propext,
+  Classical.choice, Quot.sound). `Cut` has `alt : CutAlt` (instance-implicit, `CutAlt.zero` = `0`
+  when omitted; `alt := k` sets it), `Plan` has `leavesAlt : Nat → Nat → List Leaf` (default
+  `[]`), and `Plan.leavesOf P c := if c.alt.idx = 0 then P.leaves c.pc else P.leavesAlt c.pc
+  c.alt.idx`. `hruns`, `hpos`, `hleaf` state `P.leavesOf c` where they stated `P.leaves c.pc`;
+  for a cut with alt `0` the two are definitionally equal, so every existing plan's hypotheses are
+  unchanged. `CutOK`, `LeafGoal`, `ExitGoal` unchanged: an exit to a pc may enter any cut listed
+  at it (the leaf picks one, as before). Several cuts at one pc, each with its own start state,
+  assertion and leaves (e.g. a byte loop whose two pointers alias in one case and are disjoint in
+  the other).
+- **Items:** alt `k > 0`: `F.cut_<pc>_a<k> : CutOK F.plan F.plan.cuts[i]!`,
+  `F.leaf_<pc>_a<k>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leavesAlt <pc> <k>)[j]!`, run
+  theorem `F.run_<pc>_a<k>`; alt `0` keeps `F.cut_<pc>` / `F.leaf_<pc>_<j>` / `F.run_<pc>`.
+  `zesu_plan` refuses two cuts with the same (pc, alt).
+- **Not carried:** `vc_soundW` (`PlanW`) states `wleaves c.pc` for every cut, so an alt cut would
+  need the alt-0 leaves (no gap, no use); `zesu_planw` refuses alt cuts. `vc_sound_rec` lists
+  leaves by cut index already, so the alt plays no part there.
+
 ## S28: `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan` (`0x8007cdbc`) — draft, unreviewed
 
 New contract, no zesislar counterpart, level `model`. Drafted from `transition.zig`

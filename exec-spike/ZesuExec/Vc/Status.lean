@@ -17,7 +17,8 @@ exist) and `names` (the constants looked up). An item is `auto` when `zesu_auto`
 the last failed `zesu_auto` attempt's message: for a leaf the `leaf_diag` class (`class <c>
 <head>`), else the remaining-goal count and head symbol. Leaf `target` is the exit address
 (integer) when it is literal, else `null` with `target_sym` holding the symbolic target; `steps`
-counts from the cut point.
+counts from the cut point. An alt cut (`Cut.alt` `k > 0`, S28-engine-2) has `"alt": k` after
+`pc` and items `cut_<pc>_a<k>`, `leaf_<pc>_a<k>_<j>`; a cut with alt `0` has no `alt` key.
 
 Facts measured for the tracking (plan S10.2), per function:
 
@@ -280,17 +281,18 @@ def planJson (entries : Array Entry) (env : Environment) (fn : Name) (cuts : Arr
     | .assembled f _ os => if f == fn then some os else none
     | _ => none).back?.getD #[]
   let cutsJ ← cuts.toList.mapM fun c => do
-    let cn := cutItem fn c.pc
+    let cn := cutItem fn c.pc c.alt
     let (st, res) := itemJson entries env fn cn
     let leaves ← ((List.range c.leaves.size).zip c.leaves.toList).mapM fun (j, l) => do
-      let ln := leafItem fn c.pc j
+      let ln := leafItem fn c.pc j c.alt
       let (ls, lr) := itemJson entries env fn ln
       return Json.mkObj [("i", toJson j), ("exit", toJson l.exit), ("target", toJson l.target),
         ("target_sym", toJson l.targetSym), ("steps", toJson l.steps), ("conds", toJson l.conds),
         ("obligs", toJson l.obligs), ("state", toJson ls), ("residual", toJson lr),
         ("thm", ← thmJson env false ls ln)]
-    return Json.mkObj [("pc", toJson c.pc), ("cut_lemma", toJson st), ("residual", toJson res),
-      ("thm", ← thmJson env true st cn), ("leaves", Json.arr leaves.toArray)]
+    return Json.mkObj ([("pc", toJson c.pc)] ++ (if c.alt == 0 then [] else [("alt", toJson c.alt)]) ++
+      [("cut_lemma", toJson st), ("residual", toJson res),
+      ("thm", ← thmJson env true st cn), ("leaves", Json.arr leaves.toArray)])
   -- a spike function converted to a plan keeps the legacy table's theorem names
   let spec := planSpec env fn entry
   let (th, names) := match legacyFns.find? (·.entry == entry) with

@@ -162,32 +162,35 @@ def items(status, fn_stems=None, with_open=False):
         short = _short_fn(f)
         stem = fn_stems.get(f['id'], short)
         pcs = [c['pc'] for c in f.get('cuts') or []]
-        for c in f.get('cuts') or []:
+        for ci, c in enumerate(f.get('cuts') or []):
+            alt = c.get('alt', 0)
+            sfx, ak = (f'_a{alt}', {'alt': alt, 'cut_index': ci}) if alt else ('', {})
             t = c.get('thm') or {}
             if c.get('cut_lemma') == 'manual' and t.get('lines'):
                 out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
                             'cls': residual_class(c.get('residual')), 'name': t['name'],
-                            'file': t['file'], 'lines': t['lines'], 'pc': c['pc'], 'pcs': pcs})
+                            'file': t['file'], 'lines': t['lines'], 'pc': c['pc'], 'pcs': pcs,
+                            **ak})
             elif c.get('cut_lemma') == 'open' and with_open:
                 out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
                             'cls': residual_class(c.get('residual')), 'open': True,
-                            'name': f'{f["fn"]}.cut_{c["pc"]:08x}', 'plan': f['fn'],
-                            'cut_index': pcs.index(c['pc']), 'file': _open_file(f),
-                            'lines': None, 'pc': c['pc'], 'pcs': pcs})
+                            'name': f'{f["fn"]}.cut_{c["pc"]:08x}{sfx}', 'plan': f['fn'],
+                            'cut_index': ci, 'file': _open_file(f),
+                            'lines': None, 'pc': c['pc'], 'pcs': pcs, **ak})
             for lf in c.get('leaves') or []:
                 t = lf.get('thm') or {}
                 if lf.get('state') == 'manual' and t.get('lines'):
                     out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'leaf',
                                 'cls': residual_class(lf.get('residual')), 'name': t['name'],
                                 'file': t['file'], 'lines': t['lines'], 'pc': c['pc'],
-                                'target': lf.get('target'), 'pcs': pcs})
+                                'target': lf.get('target'), 'pcs': pcs, **ak})
                 elif lf.get('state') == 'open' and with_open:
                     out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'leaf',
                                 'cls': residual_class(lf.get('residual')), 'open': True,
-                                'name': f'{f["fn"]}.leaf_{c["pc"]:08x}_{lf["i"]}',
-                                'plan': f['fn'], 'cut_index': pcs.index(c['pc']), 'leaf': lf['i'],
+                                'name': f'{f["fn"]}.leaf_{c["pc"]:08x}{sfx}_{lf["i"]}',
+                                'plan': f['fn'], 'cut_index': ci, 'leaf': lf['i'],
                                 'file': _open_file(f), 'lines': None, 'pc': c['pc'],
-                                'target': lf.get('target'), 'pcs': pcs})
+                                'target': lf.get('target'), 'pcs': pcs, **ak})
         nv = f.get('nonvacuity')
         if nv:
             try:
@@ -241,10 +244,15 @@ def resolve(all_items, fn, item):
 def open_statement(it):
     """The statement of an open leaf or cut lemma, relative to the plan's namespace."""
     r = it['plan'].split('.')[-1]
+    alt = it.get('alt', 0)
+    sfx = f'_a{alt}' if alt else ''
     if it['kind'] == 'cut_lemma':
-        return f'theorem {r}.cut_{it["pc"]:08x} : CutOK {r}.plan {r}.plan.cuts[{it["cut_index"]}]! := by'
-    return (f'theorem {r}.leaf_{it["pc"]:08x}_{it["leaf"]} : LeafGoal {r}.plan '
-            f'{r}.plan.cuts[{it["cut_index"]}]! ({r}.plan.leaves {it["pc"]:#x})[{it["leaf"]}]! := by')
+        return (f'theorem {r}.cut_{it["pc"]:08x}{sfx} : CutOK {r}.plan '
+                f'{r}.plan.cuts[{it["cut_index"]}]! := by')
+    leaves = (f'{r}.plan.leavesAlt {it["pc"]:#x} {alt}' if alt
+              else f'{r}.plan.leaves {it["pc"]:#x}')
+    return (f'theorem {r}.leaf_{it["pc"]:08x}{sfx}_{it["leaf"]} : LeafGoal {r}.plan '
+            f'{r}.plan.cuts[{it["cut_index"]}]! ({leaves})[{it["leaf"]}]! := by')
 
 
 def materialize(it):
@@ -503,12 +511,14 @@ def plan_cuts(it):
             names = [x.strip() for x in mc.group(1).split(',')] if mc else []
             if len(names) != len(it['pcs']):
                 return ''
-            want = [('this item\'s cut', it['pc'])]
+            # the item's own cut by index (several cuts may share its pc: alt cuts); a target
+            # pc with alt cuts shows its first cut
+            want = [('this item\'s cut', it.get('cut_index', it['pcs'].index(it['pc'])))]
             if it.get('target') in it['pcs'] and it['target'] != it['pc']:
-                want.append(('the leaf\'s target cut', it['target']))
+                want.append(('the leaf\'s target cut', it['pcs'].index(it['target'])))
             out = []
-            for what, pc in want:
-                nm = names[it['pcs'].index(pc)]
+            for what, i in want:
+                nm, pc = names[i], it['pcs'][i]
                 for k, x in enumerate(lines):
                     if re.match(r'^(@\[[^\]]*\]\s*)?def\s+' + re.escape(nm) + r'\b', x):
                         hi = decl_end(lines, k) + 1

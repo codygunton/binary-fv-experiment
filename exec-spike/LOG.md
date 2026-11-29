@@ -1812,3 +1812,23 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   at constant places). Sound: `addFold_eval` (`SmartLemmas.lean`); `mkAdd_eval`'s statement is
   unchanged. Tests `add_fold_left/right/other` in `Test/Sym.lean`. Needed by the in-place branch
   of `sort.block.block__anon_10553` (9+ byte loops). No other function's proof edited.
+
+## S28-engine-2 (2026-11-29, S28SortBlockI.EngAlt)
+
+- Alt cuts: a plan may list several cuts at one pc, each with its own start state, assertion and
+  leaves (needed by `sort.block.block__anon_10553`'s byte loop `0x8007b450`, whose pointers alias
+  in one case and are disjoint in the other). `Cut.alt : CutAlt` (instance-implicit, `0` when
+  omitted, so every `⟨pc, S, A, env, budget⟩` and `{ … }` cut is unchanged), `Plan.leavesAlt`
+  (default `fun _ _ => []`), `Plan.leavesOf`. `vc_sound` states `P.leavesOf c` (definitionally
+  `P.leaves c.pc` at alt `0`); axioms unchanged. `vc_soundW`/`zesu_planw` refuse alt cuts;
+  `vc_sound_rec` is by index already. `unfoldCut` takes `Cut.mk`'s new arity.
+- `zesu_plan`/`zesu_auto`/`zesu_assemble`: duplicate (pc, alt) refused; items of alt `k > 0` are
+  `F.cut_<pc>_a<k>`, `F.leaf_<pc>_a<k>_<j>` over `F.plan.leavesAlt <pc> <k>`, run theorem
+  `F.run_<pc>_a<k>` (`runProof?` now compares the theorem's leaf list with the items' list).
+- `zesu-status`: alt cuts carry `"alt": k` and their item names; zmap `merge` adds `cut_points`
+  (`{pc, alts, closed}`) and counts `open_cuts` per pc, closed only when every alt is closed;
+  queue items, cards, `pack` names/statements/cut index and `layout.leaf_paths` (one entry per pc,
+  leaves of every alt) handle `alt`.
+- Tests: `Test/VcAlt.lean` (toy loop with two cuts at `L`, `Alt.reach`, negatives: duplicate
+  (pc, alt), alt-0 leaves stated for the alt-1 cut, alt-0 run theorem as `run_<pc>_a1`, alt cut
+  in a `PlanW`); zmap `test_merge.AltCuts`. No `ZesuExec/Fn/**` file edited.

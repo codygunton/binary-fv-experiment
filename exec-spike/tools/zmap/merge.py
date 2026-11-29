@@ -101,6 +101,25 @@ def _leaf_join(fn, cut_pc, leaf, entries):
             'target_kind': kind}
 
 
+def alt_sfx(c):
+    """`_a<k>` for a status cut with alt `k > 0` (as in its Lean item names), else empty."""
+    return f'_a{c["alt"]}' if c.get('alt') else ''
+
+
+def cut_points(vc_cuts):
+    """The plan's cut points by pc, in first-seen order: `{pc, alts, closed}`. A pc may carry
+    several plan cuts (alt cuts: status key `alt`, absent for alt 0); it is closed only when every
+    alt at it has a closed cut lemma and no open leaf."""
+    out = {}
+    for c in vc_cuts:
+        p = out.setdefault(c['pc'], {'pc': c['pc'], 'alts': [], 'closed': True})
+        p['alts'].append(c.get('alt', 0))
+        if c.get('cut_lemma', 'open') == 'open' or any(
+                lf.get('state', 'open') == 'open' for lf in c.get('leaves') or []):
+            p['closed'] = False
+    return list(out.values())
+
+
 def merge(static, status, reviews, items, status_source=''):
     """`items`: costed ledger items (`cost.attribute`); `fn` may be a status alias."""
     fns = static['functions']
@@ -167,8 +186,10 @@ def merge(static, status, reviews, items, status_source=''):
         n_leaves = sum(counts.values())
         f['auto_share'] = round(counts['auto'] / n_leaves, 4) if n_leaves else None
         f['open_items'] = counts['open'] + cut_counts['open']
-        f['open_cuts'] = sum(1 for c in vc_cuts if c.get('cut_lemma') == 'open'
-                             or any(lf.get('state') == 'open' for lf in c['leaves']))
+        # a map cut point may carry several plan cuts (alt cuts, `alt` in the status, S28-engine-2):
+        # it is closed only when every alt at its pc is closed (cut lemma and every leaf)
+        f['cut_points'] = cut_points(vc_cuts)
+        f['open_cuts'] = sum(1 for p in f['cut_points'] if not p['closed'])
         # plans: the callees their leaves call; spike proofs without a plan: the functions whose
         # end theorems the proof uses (`spec_callees`, measured by `zesu-status`), else (a status
         # without them, such as the legacy fixture) the direct callees (a proof states no

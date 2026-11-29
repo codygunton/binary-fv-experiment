@@ -1,7 +1,7 @@
 """Work queue from map.json, and the function card of `zmap show`."""
 from collections import defaultdict
 
-from .merge import CLOSED
+from .merge import CLOSED, alt_sfx
 
 
 def blocker_keys(f):
@@ -11,6 +11,11 @@ def blocker_keys(f):
                 yield f'unsupported-form:{mn}'
         else:
             yield b['kind']
+
+
+def alt_of(c):
+    """`{'alt': k}` for a status cut with alt `k > 0` (an alt cut), else empty."""
+    return {'alt': c['alt']} if c.get('alt') else {}
 
 
 def build_queue(m):
@@ -26,12 +31,12 @@ def build_queue(m):
                     items.append({'type': 'leaf', 'fn': f['id'], 'name': f['name'],
                                   'status_id': f['status_id'], 'cut': c['pc'], 'i': leaf.get('i'),
                                   'exit': leaf.get('exit'), 'target': leaf.get('target'),
-                                  'residual': leaf.get('residual')})
+                                  'residual': leaf.get('residual'), **alt_of(c)})
     for f in by_order:
         for c in f['vc_cuts']:
             if c.get('cut_lemma', 'open') == 'open':
                 items.append({'type': 'cut_lemma', 'fn': f['id'], 'name': f['name'],
-                              'status_id': f['status_id'], 'cut': c['pc']})
+                              'status_id': f['status_id'], 'cut': c['pc'], **alt_of(c)})
     for f in by_order:
         if f['state'] == 'ready':
             items.append({'type': 'function', 'fn': f['id'], 'name': f['name'],
@@ -56,10 +61,10 @@ def build_queue(m):
 def describe(it):
     t = it['type']
     if t == 'leaf':
-        return (f'leaf {it["status_id"] or it["fn"]} cut {it["cut"]:#x} #{it["i"]} '
+        return (f'leaf {it["status_id"] or it["fn"]} cut {it["cut"]:#x}{alt_sfx(it)} #{it["i"]} '
                 f'exit {it["exit"]} residual {it["residual"]}')
     if t == 'cut_lemma':
-        return f'cut lemma {it["status_id"] or it["fn"]} at {it["cut"]:#x}'
+        return f'cut lemma {it["status_id"] or it["fn"]} at {it["cut"]:#x}{alt_sfx(it)}'
     if t == 'function':
         return (f'function {it["fn"]} {it["name"]} ({it["n_instr"]} instr): '
                 f'{it["cuts_needing_assertions"]} cuts, {it["loops_needing_measure"]} loops, '
