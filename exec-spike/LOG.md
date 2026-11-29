@@ -1762,3 +1762,13 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   Entry to `HeapT`/`IdxT` (ErrWrite targets have no rows: `.inr (bufsOk_nil rfl)`), then the AL
   (TX return), hashes (F4 return, `HashLoop` buffer bytes) and auths (`AuthLoop` tuples, owned
   copy, empty-list hand row at `0x800022e4_3`) origins, the dc4 leaf and the end theorems.
+- Stage B builds (DTFBuffersC, tier 2, ledger 490): the remaining hand leaves carry the rows.
+  `src_extra`/`extra_heap` take the leaf's `Ctx` and return `SrcHeap`; `ret_site` (the return
+  site's call site), `f2_ret`, `end_2820*`, `end_2868h`, `tup_ret`/`tup_field`, `remap_ret*`,
+  `alloc_ret2`, `memcpy_ret2`, `done_22e4` return the source's `SrcHeap` over the same `Xo`;
+  `remap_call`, `field_call` and the alloc/memcpy/free call leaves return `IdxT`; AuthStore's
+  store leaves prove their targets' rows by `rowsKept` (as HashStore); ErrWrite targets have no
+  rows. Entry, Exit, Jump needed no change. `gen_leaves.py`: 415 instances (unchanged). Merged
+  `exec-spike` (`47998455`; no image change on the dtf2 side, so the image is exec-spike's).
+  Checks on the merge: locked full `lake build` 511 jobs OK; `make -C tools/zmap map test` 116
+  OK; `tools/verify.sh` forbidden constructs, layering, image, map freshness, `zmap check` PASS.
