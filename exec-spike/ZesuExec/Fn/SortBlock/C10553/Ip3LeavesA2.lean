@@ -1,7 +1,7 @@
-import ZesuExec.Fn.SortBlock.C10553.IpLeafLib
+import ZesuExec.Fn.SortBlock.C10553.IpMergeLib
 
 /-!
-# `sort.block.block__anon_10553`: the pair loop's tagging swaps and first roll, leaves (S28, P3; plan 373–379)
+# `sort.block.block__anon_10553`: the pair loop's tagging swaps, `firstA` into the cache or `buffer2`, the rolling loop's start and the final merge's start, leaves (S28, P3; plan 373–379)
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -391,7 +391,7 @@ theorem B10553.leaf_8007b0c8_2 : LeafGoal B10553.plan B10553.plan.cuts[378]! (B1
   simp only [I3.env, SBool.eval, beq_iff_eq, Sym.eval_var, Sym.eval_lit, envF_vars cfg m mh 22 (by decide),
     envF_vars cfg m mh 29 (by decide), envF_vars cfg m mh 26 (by decide), q22, q29, q26] at c1 c2
   rw [show (513#64) = w 513 from rfl, w_ult (by omega) (by decide)] at c2
-  simp only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not] at c2
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not] at c2
   have heq : xmA m x = xa m x + xf m x := by
     have := congrArg BitVec.toNat c1
     simp only [w, BitVec.toNat_ofNat] at this
@@ -573,6 +573,821 @@ theorem B10553.leaf_8007afe4_0 : LeafGoal B10553.plan B10553.plan.cuts[373]! (B1
     rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
       a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 22 (by simp)), a2_rN_eq (kk 12 (by simp)),
       a2_rN k13 (by omega), show rN 13 mh = x 11 from a2_rN r13 (by omega)]
+    omega
+
+theorem B10553.leaf_8007afe4_1 : LeafGoal B10553.plan B10553.plan.cuts[373]! (B10553.plan.leaves 0x8007afe4)[1]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨hb1, hb2⟩ := afe4_bounds hK hfn ham hna hx10
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 14 (some 13) 15 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 13 (by decide),
+    v 27 (by decide), r13, r27, beq_iff_eq] at c1
+  have hk1 : x 11 + 1 = 104 := by
+    rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add] at c1
+    have := congrArg BitVec.toNat c1
+    simp only [w, BitVec.toNat_ofNat] at this
+    omega
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 12 (by decide),
+    v 23 (by decide), v 22 (by decide), r12, r23, r22, w_add] at c2
+  rw [w_ult (by omega) (by omega)] at c2
+  simp only [decide_eq_true_eq] at c2
+  have hxn : x 10 + 1 < xn m x := by
+    apply Nat.lt_of_mul_lt_mul_right (a := xK m x)
+    rw [Nat.add_mul, Nat.one_mul]
+    have := Nat.mul_comm (xK m x) (xn m x)
+    omega
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [show rN 13 mh = x 11 from a2_rN r13 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 14 (some 13) 15 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xa m x + xf m x + x 10 * xK m x ≠ x 10 := by omega
+  rw [a2_xchB_comm _ _ (Ne.symm hab)] at hG
+  have hst := stepBK (a := xa m x + xf m x + x 10 * xK m x) (b := x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r14, r13, ip, add_w_add, cfgE])
+    (by simp only [bkAddr]; rw [r15, ip, add_w_add, cfgE]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hs := hst.2.1
+  rw [hk1, a2_xchB_comm _ _ hab] at hs
+  have hs' : SliceIs cfg.E (len m) (ptr m) m' (tagG Gp (xa m x + xf m x) (xK m x) (x 10 + 1)) := by
+    rw [← tagG_succ _ hK (by omega : x 10 < xa m x + xf m x)]
+    exact hs.congr fun e _ o ho => xchB_full (E := 104) _ _ _ e o ho
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 18, 19, 20, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) := by
+    intro r hr'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr'
+    rcases hr' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact ZesuExec.Fn.Rotate.reg_at hm _
+  have k11 : m'.reg (Fin.ofNat 32 11) = ip m (x 10 + 1) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 11]
+    show (Sym.bin .add (.var 11) (.lit 104)).eval (envBK cfg 14 (some 13) 15 none m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 11 (by decide), r11, ip]
+    rw [show BitVec.ofNat 64 104 = w 104 from rfl, add_w_add]
+    congr 2
+  have k12 : m'.reg (Fin.ofNat 32 12) = w (xa m x + xf m x + (x 10 + 1) * xK m x) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 12]
+    show (Sym.bin .add (.var 12) (.var 23)).eval (envBK cfg 14 (some 13) 15 none m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 12 (by decide), v 23 (by decide), r12, r23, w_add]
+    congr 1
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (a2_setv x 10 (x 10 + 1))) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · exact ⟨G1, Gp, _, hctx, hs', hNeed, rfl, hxn⟩
+    · simp only [I3.regs, RegsAre]
+      exact ⟨(kk 9 (by simp)).trans r9, (kk 10 (by simp)).trans r10, k11, k12,
+        (kk 18 (by simp)).trans r18,
+        (kk 19 (by simp)).trans r19, (kk 20 (by simp)).trans r20, (kk 22 (by simp)).trans r22,
+        (kk 23 (by simp)).trans r23, (kk 24 (by simp)).trans r24, (kk 25 (by simp)).trans r25,
+        (kk 26 (by simp)).trans r26, (kk 27 (by simp)).trans r27, (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    have hc2' : xa m x + xf m x + (x 10 + 1) * xK m x < xmA m x := by rw [Nat.add_mul, Nat.one_mul]; omega
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 22 (by simp)), a2_rN k12 (by omega),
+      show rN 12 mh = xa m x + xf m x + x 10 * xK m x from a2_rN r12 (by omega),
+      show rN 13 mh = x 11 from a2_rN r13 (by omega), show rN 22 mh = xmA m x from a2_rN r22 (by omega)]
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+
+theorem B10553.leaf_8007afe4_2 : LeafGoal B10553.plan B10553.plan.cuts[373]! (B10553.plan.leaves 0x8007afe4)[2]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨hb1, hb2⟩ := afe4_bounds hK hfn ham hna hx10
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 14 (some 13) 15 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 13 (by decide),
+    v 27 (by decide), r13, r27, beq_iff_eq] at c1
+  have hk1 : x 11 + 1 = 104 := by
+    rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add] at c1
+    have := congrArg BitVec.toNat c1
+    simp only [w, BitVec.toNat_ofNat] at this
+    omega
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 12 (by decide),
+    v 23 (by decide), v 22 (by decide), r12, r23, r22, w_add] at c2
+  rw [w_ult (by omega) (by omega)] at c2
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_lt] at c2
+  have c3 := hc _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 24 (by decide),
+    v 23 (by decide), v 22 (by decide), r24, r23, r22, w_sub (Nat.le_of_lt hme) (by omega)] at c3
+  rw [w_ult (by omega) (by omega)] at c3
+  simp only [decide_eq_true_eq] at c3
+  have hxn : x 10 + 1 = xn m x := by
+    have : xn m x ≤ x 10 + 1 := by
+      apply Nat.le_of_mul_le_mul_right (c := xK m x) _ hK
+      rw [Nat.add_mul, Nat.one_mul]
+      have := Nat.mul_comm (xK m x) (xn m x)
+      omega
+    omega
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [show rN 13 mh = x 11 from a2_rN r13 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 14 (some 13) 15 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xa m x + xf m x + x 10 * xK m x ≠ x 10 := by omega
+  rw [a2_xchB_comm _ _ (Ne.symm hab)] at hG
+  have hst := stepBK (a := xa m x + xf m x + x 10 * xK m x) (b := x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r14, r13, ip, add_w_add, cfgE])
+    (by simp only [bkAddr]; rw [r15, ip, add_w_add, cfgE]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hs := hst.2.1
+  rw [hk1, a2_xchB_comm _ _ hab] at hs
+  have hs' : SliceIs cfg.E (len m) (ptr m) m' (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) := by
+    rw [← hxn, ← tagG_succ _ hK (by omega : x 10 < xa m x + xf m x)]
+    exact hs.congr fun e _ o ho => xchB_full (E := 104) _ _ _ e o ho
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 18, 19, 20, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) := by
+    intro r hr'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr'
+    rcases hr' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact ZesuExec.Fn.Rotate.reg_at hm _
+  have k21 : m'.reg (Fin.ofNat 32 21) = w (min (xK m x) (xe m x - xmA m x)) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 21]
+    show (Sym.var 23).eval (envBK cfg 14 (some 13) 15 none m mh) = _
+    rw [Sym.eval_var, v 23 (by decide), r23, Nat.min_eq_left (by omega)]
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 x) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · exact ⟨G1, Gp, _, hctx, hs', hNeed, rfl⟩
+    · simp only [I3.regs, RegsAre]
+      exact ⟨(kk 9 (by simp)).trans r9, (kk 10 (by simp)).trans r10, (kk 18 (by simp)).trans r18,
+        (kk 19 (by simp)).trans r19, (kk 20 (by simp)).trans r20, k21, (kk 22 (by simp)).trans r22,
+        (kk 23 (by simp)).trans r23, (kk 24 (by simp)).trans r24, (kk 25 (by simp)).trans r25,
+        (kk 26 (by simp)).trans r26, (kk 27 (by simp)).trans r27, (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 10 (by simp)),
+      show rN 10 mh = xf m x from a2_rN r10 (by omega),
+      show rN 12 mh = xa m x + xf m x + x 10 * xK m x from a2_rN r12 (by omega),
+      show rN 13 mh = x 11 from a2_rN r13 (by omega), show rN 22 mh = xmA m x from a2_rN r22 (by omega)]
+    omega
+
+theorem B10553.leaf_8007afe4_3 : LeafGoal B10553.plan B10553.plan.cuts[373]! (B10553.plan.leaves 0x8007afe4)[3]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨hb1, hb2⟩ := afe4_bounds hK hfn ham hna hx10
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 14 (some 13) 15 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 13 (by decide),
+    v 27 (by decide), r13, r27, beq_iff_eq] at c1
+  have hk1 : x 11 + 1 = 104 := by
+    rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add] at c1
+    have := congrArg BitVec.toNat c1
+    simp only [w, BitVec.toNat_ofNat] at this
+    omega
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 12 (by decide),
+    v 23 (by decide), v 22 (by decide), r12, r23, r22, w_add] at c2
+  rw [w_ult (by omega) (by omega)] at c2
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_lt] at c2
+  have c3 := hc _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 24 (by decide),
+    v 23 (by decide), v 22 (by decide), r24, r23, r22, w_sub (Nat.le_of_lt hme) (by omega)] at c3
+  rw [w_ult (by omega) (by omega)] at c3
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_lt] at c3
+  have hxn : x 10 + 1 = xn m x := by
+    have : xn m x ≤ x 10 + 1 := by
+      apply Nat.le_of_mul_le_mul_right (c := xK m x) _ hK
+      rw [Nat.add_mul, Nat.one_mul]
+      have := Nat.mul_comm (xK m x) (xn m x)
+      omega
+    omega
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [show rN 13 mh = x 11 from a2_rN r13 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 14 (some 13) 15 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xa m x + xf m x + x 10 * xK m x ≠ x 10 := by omega
+  rw [a2_xchB_comm _ _ (Ne.symm hab)] at hG
+  have hst := stepBK (a := xa m x + xf m x + x 10 * xK m x) (b := x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r14, r13, ip, add_w_add, cfgE])
+    (by simp only [bkAddr]; rw [r15, ip, add_w_add, cfgE]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hs := hst.2.1
+  rw [hk1, a2_xchB_comm _ _ hab] at hs
+  have hs' : SliceIs cfg.E (len m) (ptr m) m' (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) := by
+    rw [← hxn, ← tagG_succ _ hK (by omega : x 10 < xa m x + xf m x)]
+    exact hs.congr fun e _ o ho => xchB_full (E := 104) _ _ _ e o ho
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 18, 19, 20, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) := by
+    intro r hr'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr'
+    rcases hr' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact ZesuExec.Fn.Rotate.reg_at hm _
+  have k21 : m'.reg (Fin.ofNat 32 21) = w (min (xK m x) (xe m x - xmA m x)) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 21]
+    show (Sym.bin .sub (.var 24) (.var 22)).eval (envBK cfg 14 (some 13) 15 none m mh) = _
+    rw [Sym.eval_bin, Sym.eval_var, Sym.eval_var, v 24 (by decide), v 22 (by decide), r24, r22, BinOp.eval,
+      w_sub (Nat.le_of_lt hme) (by omega), Nat.min_eq_right (by omega)]
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 x) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · exact ⟨G1, Gp, _, hctx, hs', hNeed, rfl⟩
+    · simp only [I3.regs, RegsAre]
+      exact ⟨(kk 9 (by simp)).trans r9, (kk 10 (by simp)).trans r10, (kk 18 (by simp)).trans r18,
+        (kk 19 (by simp)).trans r19, (kk 20 (by simp)).trans r20, k21, (kk 22 (by simp)).trans r22,
+        (kk 23 (by simp)).trans r23, (kk 24 (by simp)).trans r24, (kk 25 (by simp)).trans r25,
+        (kk 26 (by simp)).trans r26, (kk 27 (by simp)).trans r27, (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 10 (by simp)),
+      show rN 10 mh = xf m x from a2_rN r10 (by omega),
+      show rN 12 mh = xa m x + xf m x + x 10 * xK m x from a2_rN r12 (by omega),
+      show rN 13 mh = x 11 from a2_rN r13 (by omega), show rN 22 mh = xmA m x from a2_rN r22 (by omega)]
+    omega
+
+/-! ## The `blockSwap` of `firstA` into `buffer2` (`0x8007b09c`) and the rolling loop's start -/
+
+section
+variable {m mh : Machine}
+
+/-- Register `r0` of a byte loop, one byte on. -/
+theorem a2_ptr0 {r0 r1 : Nat} {k1 : Option Nat} :
+    (Sym.ptr 0 1).eval (envBK cfg r0 none r1 k1 m mh) = mh.reg (Fin.ofNat 32 r0) + w 1 := by
+  rw [Sym.eval_ptr, show (envBK cfg r0 none r1 k1 m mh).base 0 = mh.reg (Fin.ofNat 32 r0) by
+    simp [envBK, entryEnv, Env.base, bkAddr], show BitVec.ofInt 64 1 = w 1 from rfl]
+
+/-- Register `r1` of a byte loop, one byte on. -/
+theorem a2_ptr1 {r0 r1 : Nat} {k0 : Option Nat} :
+    (Sym.ptr 1 1).eval (envBK cfg r0 k0 r1 none m mh) = mh.reg (Fin.ofNat 32 r1) + w 1 := by
+  rw [Sym.eval_ptr, show (envBK cfg r0 k0 r1 none m mh).base 1 = mh.reg (Fin.ofNat 32 r1) by
+    simp [envBK, entryEnv, Env.base, bkAddr], show BitVec.ofInt 64 1 = w 1 from rfl]
+
+theorem a2_wd {r r' v : Nat} {p : Word} (h : mh.reg (Fin.ofNat 32 r) = p + w v)
+    (h' : mh.reg (Fin.ofNat 32 r') = p) (hv : v < 2 ^ 64) : wd r r' mh = v := by
+  simp only [wd, h, h']
+  rw [BitVec.add_comm, BitVec.add_sub_cancel]
+  simp only [w, BitVec.toNat_ofNat]; omega
+
+theorem a2_ptr_inj {a b : Nat} (h : ptr m + w a = ptr m + w b) (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) :
+    a = b := by
+  have := congrArg (fun t => t - ptr m) h
+  simp only [BitVec.add_comm (ptr m), BitVec.add_sub_cancel] at this
+  have := congrArg BitVec.toNat this
+  simp only [w, BitVec.toNat_ofNat] at this
+  omega
+
+end
+
+/-- The variables of the rolling loop's start: `lr = lbl = ix = 0`, `blockA.end = blockB.start = minA`. -/
+def a2_rv (m : Machine) (x : Vars) : Vars := fun j =>
+  if j = 4 then 0 else if j = 5 then 0 else if j = 6 then xmA m x else if j = 7 then xmA m x
+  else if j = 8 then min (xmA m x + xK m x) (xe m x) else if j = 9 then 0 else x j
+
+/-- The rolling loop's start (`0x8007b048`, `0x8007b0c8`): the tags swapped in, `firstA` in the cache
+or block-swapped into `buffer2` (`roll_init`). -/
+theorem a2_roll0 {m mh : Machine} {x : Vars} {G1 Gp Ch G : Nat → Nat → Byte}
+    (hctx : PCtx m (x 0) (x 1) (x 3) (x 2) G1 Gp) (hG : ItG m mh G) (hC : ItC m mh Ch)
+    (hI : xf m x ≤ 512 ∧ G = tagG Gp (xa m x + xf m x) (xK m x) (xn m x) ∧
+        rowsAt cfg.E Ch 0 (xf m x) = rowsAt cfg.E Gp (xa m x) (xf m x) ∨
+      512 < xf m x ∧ G = bswapG (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) (xa m x) (xb2s m x) (xf m x)) :
+    I3.P m mh (vars16 (a2_rv m x)) .b0c8 :=
+  ⟨⟨G1, Gp, Ch, G, hctx, hG, hC, roll_init hctx.2.2 hI, .inl ⟨rfl, rfl⟩, trivial⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem B10553.leaf_8007b09c_0 : LeafGoal B10553.plan B10553.plan.cuts[377]! (B10553.plan.leaves 0x8007b09c)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hf5, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, hb2a, hb2, hbig, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hb2n, -⟩ := hctx.2.2
+  have hb2K : xn m x ≤ xb2s m x ∧ xK m x ≤ (xP m x).b2e - xb2s m x := hb2n (hbig (by omega))
+  have hf' : xf m x ≤ xmA m x - xa m x := Nat.mod_le _ _
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 15 none 14 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_var, a2_ptr0, v 13 (by decide), r15, r13, bne_iff_ne, ne_eq] at c1
+  have hk1 : x 11 + 1 ≠ 104 := fun h => c1 (by rw [ip_byte, add_w_add, ip, cfgE]; congr 2; omega)
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [a2_wd r15 r12 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 15 none 14 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xb2s m x + x 10 ≠ xa m x + x 10 := by omega
+  have hst := stepBK (a := xb2s m x + x 10) (b := xa m x + x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r15, ip_byte])
+    (by simp only [bkAddr]; rw [r14, ip_byte]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 11, 12, 13, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) := by
+    intro r hr'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr'
+    rcases hr' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact ZesuExec.Fn.Rotate.reg_at hm _
+  have k14 : m'.reg (Fin.ofNat 32 14) = ip m (xa m x + x 10) + w (x 11 + 1) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 14]
+    show (Sym.ptr 1 1).eval (envBK cfg 15 none 14 none m mh) = _
+    rw [a2_ptr1, r14, add_w_add]
+  have k15 : m'.reg (Fin.ofNat 32 15) = ip m (xb2s m x + x 10) + w (x 11 + 1) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 15]
+    show (Sym.ptr 0 1).eval (envBK cfg 15 none 14 none m mh) = _
+    rw [a2_ptr0, r15, add_w_add]
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (a2_setv x 11 (x 11 + 1))) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · exact ⟨G1, Gp, _, hctx, hst.2.1, hNeed, rfl, hx10, hf5, show x 11 + 1 < 104 by omega⟩
+    · simp only [I3.regs, RegsAre]
+      exact ⟨(kk 9 (by simp)).trans r9, (kk 10 (by simp)).trans r10, (kk 11 (by simp)).trans r11,
+        (kk 12 (by simp)).trans r12, (kk 13 (by simp)).trans r13, k14, k15, (kk 18 (by simp)).trans r18,
+        (kk 19 (by simp)).trans r19, (kk 20 (by simp)).trans r20, (kk 21 (by simp)).trans r21,
+        (kk 22 (by simp)).trans r22, (kk 23 (by simp)).trans r23, (kk 24 (by simp)).trans r24,
+        (kk 25 (by simp)).trans r25, (kk 26 (by simp)).trans r26, (kk 27 (by simp)).trans r27,
+        (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 10 (by simp)), a2_rN_eq (kk 11 (by simp)),
+      a2_wd k15 ((kk 12 (by simp)).trans r12) (by omega), a2_wd r15 r12 (by omega)]
+    omega
+
+theorem B10553.leaf_8007b09c_1 : LeafGoal B10553.plan B10553.plan.cuts[377]! (B10553.plan.leaves 0x8007b09c)[1]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hf5, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, hb2a, hb2, hbig, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hb2n, -⟩ := hctx.2.2
+  have hb2K : xn m x ≤ xb2s m x ∧ xK m x ≤ (xP m x).b2e - xb2s m x := hb2n (hbig (by omega))
+  have hf' : xf m x ≤ xmA m x - xa m x := Nat.mod_le _ _
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 15 none 14 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_var, a2_ptr0, v 13 (by decide), r15, r13, beq_iff_eq] at c1
+  rw [ip_byte, add_w_add, ip, cfgE] at c1
+  have hk1 : x 11 + 1 = 104 := by have := a2_ptr_inj c1 (by omega) (by omega); omega
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 11 (by decide),
+    v 10 (by decide), r11, r10, bne_iff_ne, ne_eq] at c2
+  have hx1 : x 10 + 1 ≠ xf m x := fun h => c2 (by rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add, h])
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [a2_wd r15 r12 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 15 none 14 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xb2s m x + x 10 ≠ xa m x + x 10 := by omega
+  have hst := stepBK (a := xb2s m x + x 10) (b := xa m x + x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r15, ip_byte])
+    (by simp only [bkAddr]; rw [r14, ip_byte]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hs := hst.2.1
+  rw [hk1, a2_xchB_comm _ _ hab] at hs
+  have hs' : SliceIs cfg.E (len m) (ptr m) m'
+      (bswapG (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) (xa m x) (xb2s m x) (x 10 + 1)) := by
+    rw [← bswapG_succ _ hx10 (.inr (.inl (by omega)))]
+    exact hs.congr fun e _ o ho => xchB_full (E := 104) _ _ _ e o ho
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 18, 19, 21, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) := by
+    intro r hr'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr'
+    rcases hr' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact ZesuExec.Fn.Rotate.reg_at hm _
+  have k11 : m'.reg (Fin.ofNat 32 11) = w (x 10 + 1) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 11]
+    show (Sym.bin .add (.var 11) (.lit 1)).eval (envBK cfg 15 none 14 none m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 11 (by decide), r11]
+    rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add]
+  have k12 : m'.reg (Fin.ofNat 32 12) = ip m (xb2s m x + (x 10 + 1)) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 12]
+    show (Sym.bin .add (.var 12) (.lit 104)).eval (envBK cfg 15 none 14 none m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 12 (by decide), r12, ip]
+    rw [show BitVec.ofNat 64 104 = w 104 from rfl, add_w_add]
+    congr 2
+  have k20 : m'.reg (Fin.ofNat 32 20) = ip m (xa m x + (x 10 + 1)) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm 20]
+    show (Sym.bin .add (.var 20) (.lit 104)).eval (envBK cfg 15 none 14 none m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 20 (by decide), r20, ip]
+    rw [show BitVec.ofNat 64 104 = w 104 from rfl, add_w_add]
+    congr 2
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (a2_setv x 10 (x 10 + 1))) (vars16_tail _) hpre he hst.1 hlv hip hsl' ?_ ?_
+    · exact ⟨G1, Gp, _, hctx, hs', hNeed, rfl, show x 10 + 1 < xf m x by omega, hf5⟩
+    · simp only [I3.regs, RegsAre]
+      exact ⟨(kk 9 (by simp)).trans r9, (kk 10 (by simp)).trans r10, k11, k12,
+        (kk 18 (by simp)).trans r18, (kk 19 (by simp)).trans r19, k20, (kk 21 (by simp)).trans r21,
+        (kk 22 (by simp)).trans r22, (kk 23 (by simp)).trans r23, (kk 24 (by simp)).trans r24,
+        (kk 25 (by simp)).trans r25, (kk 26 (by simp)).trans r26, (kk 27 (by simp)).trans r27,
+        (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_rN_eq (kk 10 (by simp)), a2_rN k11 (by omega),
+      show rN 11 mh = x 10 from a2_rN r11 (by omega), show rN 10 mh = xf m x from a2_rN r10 (by omega),
+      a2_wd r15 r12 (by omega)]
+    omega
+
+theorem B10553.leaf_8007b09c_2 : LeafGoal B10553.plan B10553.plan.cuts[377]! (B10553.plan.leaves 0x8007b09c)[2]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := i3F_A hA
+  have hr' := hr
+  simp only [I3.regs, RegsAre] at hr'
+  obtain ⟨r9, r10, r11, r12, r13, r14, r15, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27, r29, -⟩ := hr'
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl, hx10, hf5, hx11⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, hb2a, hb2, hbig, -⟩ := a2_nums hpre hlv hip hctx
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hb2n, -⟩ := hctx.2.2
+  have hb2K : xn m x ≤ xb2s m x ∧ xK m x ≤ (xP m x).b2e - xb2s m x := hb2n (hbig (by omega))
+  have hf' : xf m x ≤ xmA m x - xa m x := Nat.mod_le _ _
+  have h11' : x 11 < 104 := hx11
+  have v : ∀ i < 32, (envBK cfg 15 none 14 none m mh).vars i = mh.reg (Fin.ofNat 32 i) :=
+    ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_var, a2_ptr0, v 13 (by decide), r15, r13, beq_iff_eq] at c1
+  rw [ip_byte, add_w_add, ip, cfgE] at c1
+  have hk1 : x 11 + 1 = 104 := by have := a2_ptr_inj c1 (by omega) (by omega); omega
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 11 (by decide),
+    v 10 (by decide), r11, r10, beq_iff_eq] at c2
+  have hx1 : x 10 + 1 = xf m x := by
+    rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add] at c2
+    have := congrArg BitVec.toNat c2
+    simp only [w, BitVec.toNat_ofNat] at this
+    omega
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only
+    simp only [I3.bud, bF]
+    rw [a2_wd r15 r12 (by omega)]
+    omega
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  have hm : Match (envBK cfg 15 none 14 none m mh) _ m' := hm'
+  have h28 := sp_s0_kept hcom hm (fr := 2) (by simp [envBK, entryEnv, Env.base]) rfl rfl
+  have hab : xb2s m x + x 10 ≠ xa m x + x 10 := by omega
+  have hst := stepBK (a := xb2s m x + x 10) (b := xa m x + x 10) hpre hcom
+    (by omega) (by omega) hab hx11 hG (by simp only [bkAddr]; rw [r15, ip_byte])
+    (by simp only [bkAddr]; rw [r14, ip_byte]) hm rfl
+    (by first | exact .inl rfl | exact .inr rfl) hso h28.1 h28.2
+  have hs := hst.2.1
+  rw [hk1, a2_xchB_comm _ _ hab] at hs
+  have hs'' : SliceIs cfg.E (len m) (ptr m) m'
+      (bswapG (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) (xa m x) (xb2s m x) (x 10 + 1)) := by
+    rw [← bswapG_succ _ (show x 10 < xf m x by omega) (.inr (.inl (by omega)))]
+    exact hs.congr fun e _ o ho => xchB_full (E := 104) _ _ _ e o ho
+  have hs' : SliceIs cfg.E (len m) (ptr m) m'
+      (bswapG (tagG Gp (xa m x + xf m x) (xK m x) (xn m x)) (xa m x) (xb2s m x) (xf m x)) := by
+    rwa [hx1] at hs''
+  have hk := frame_keep_items hpre hst.2.2
+  have hsl' := slots_keep_frame hk (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl
+  have kk : ∀ r ∈ [9, 10, 18, 19, 21, 22, 23, 24, 25, 26, 27, 29],
+      m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) :=
+    ZesuExec.Fn.Rotate.keeps_of hm (ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _) (by decide)
+  obtain ⟨Ch, hCh⟩ := cache_any hpre hst.1
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine i3F_of (vars16 (a2_rv m x)) (vars16_tail _) hpre he hst.1 hlv hip hsl'
+      (a2_roll0 hctx hs' hCh (.inr ⟨by omega, rfl⟩)) ?_
+    simp only [I3.regs, RegsAre]
+    exact ⟨(kk 9 (by simp)).trans r9, (kk 18 (by simp)).trans r18, (kk 19 (by simp)).trans r19,
+      (kk 21 (by simp)).trans r21, (kk 22 (by simp)).trans r22, (kk 23 (by simp)).trans r23,
+      (kk 24 (by simp)).trans r24, (kk 25 (by simp)).trans r25, (kk 26 (by simp)).trans r26,
+      (kk 27 (by simp)).trans r27, (kk 29 (by simp)).trans r29, trivial⟩
+  · simp only [I3.bud, bF]
+    rw [a2_bI0_keep hk, a2_sN_keep hk (o := 192) (by simp [cfg_fs]),
+      a2_rN_eq (kk 19 (by simp)), a2_wd r15 r12 (by omega)]
+    omega
+
+theorem B10553.leaf_8007b020_1 : LeafGoal B10553.plan B10553.plan.cuts[374]! (B10553.plan.leaves 0x8007b020)[1]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hR⟩ := i3F_A hA
+  have hR0 := hR
+  simp only [I3.regs, RegsAre] at hR0
+  obtain ⟨q9, q10, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q29, -⟩ := hR0
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, -⟩ := a2_nums hpre hlv hip hctx
+  have hf' : xf m x ≤ xmA m x - xa m x := Nat.mod_le _ _
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_var, Sym.eval_lit, envF_vars cfg m mh 10 (by decide), q10] at c1
+  rw [show (513#64) = w 513 from rfl, w_ult (by omega) (by decide)] at c1
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_lt] at c1
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only; simp only [I3.bud, bF, bI0]; omega
+  dsimp only [I3.env] at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have g11 : m'.reg (Fin.ofNat 32 11) = w 0 := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm' 11 (by decide)]; rfl
+  have g12 : m'.reg (Fin.ofNat 32 12) = ip m (xb2s m x + 0) := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm' 12 (by decide)]
+    exact slot_init hsl (by simp [ipSlots])
+  have hR' : RegsAre m' (I3.regs m (a2_setv x 10 0) .b07c) := by
+    simp only [I3.regs, RegsAre]
+    exact ⟨(a2_keep hm' (by decide) rfl).trans q9, (a2_keep hm' (by decide) rfl).trans q10, g11, g12,
+      (a2_keep hm' (by decide) rfl).trans q18, (a2_keep hm' (by decide) rfl).trans q19,
+      (a2_keep hm' (by decide) rfl).trans (by rw [q20]; rfl),
+      (a2_keep hm' (by decide) rfl).trans q21, (a2_keep hm' (by decide) rfl).trans q22,
+      (a2_keep hm' (by decide) rfl).trans q23, (a2_keep hm' (by decide) rfl).trans q24,
+      (a2_keep hm' (by decide) rfl).trans q25, (a2_keep hm' (by decide) rfl).trans q26,
+      (a2_keep hm' (by decide) rfl).trans q27, (a2_keep hm' (by decide) rfl).trans q29, trivial⟩
+  have hP' : XTag m m' (a2_setv x 10 0) (fun Gp G => G = bswapG (tagG Gp (xa m x + xf m x) (xK m x) (xn m x))
+      (xa m x) (xb2s m x) 0 ∧ 0 < xf m x ∧ 512 < xf m x) :=
+    ⟨G1, Gp, _, hctx, hG.keep hst.2, hNeed, by rw [bswapG_zero], by omega, by omega⟩
+  exit_intro
+  all_goals dsimp only
+  · rw [he]; rfl
+  · exact i3F_of (ph := .b07c) (vars16 (a2_setv x 10 0)) (vars16_tail _) hpre (by rw [he]; rfl) hst.1
+      hlv hip hsl' hP' hR'
+  · simp only [I3.bud, bF, bI0]
+    have hxe : xe m x = pe m (x 1) (x 0) (x 2) := rfl
+    have e1 := slS_eq hsl' (by simp [ipSlots]) hlv hl26
+    have e2 := slS_eq hsl (by simp [ipSlots]) hlv hl26
+    have e3 := a2_sN hsl' (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e4 := a2_sN hsl (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e5 : rN 19 m' = rN 19 mh := by unfold rN; rw [a2_keep hm' (by decide) rfl]
+    have e6 : rN 10 m' = rN 10 mh := by unfold rN; rw [a2_keep hm' (by decide) rfl]
+    have e7 : rN 11 m' = 0 := by unfold rN; rw [g11]; rfl
+    rw [e1, e2, e3, e4, e5, e6, e7]
+    omega
+
+/-- Registers kept by a callee that keeps all of them. -/
+theorem a2_regs_eq {m' m'' : Machine} (hk : ∀ r, m''.reg r = m'.reg r) :
+    ∀ {L : List (Nat × Word)}, RegsAre m' L → RegsAre m'' L
+  | [], _ => trivial
+  | (_, _) :: _, ⟨h1, h2⟩ => ⟨(hk _).trans h1, a2_regs_eq hk h2⟩
+
+theorem B10553.leaf_8007b020_2 : LeafGoal B10553.plan B10553.plan.cuts[374]! (B10553.plan.leaves 0x8007b020)[2]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hR⟩ := i3F_A hA
+  have hR0 := hR
+  simp only [I3.regs, RegsAre] at hR0
+  obtain ⟨q9, q10, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q29, -⟩ := hR0
+  obtain ⟨G1, Gp, G, hctx, hG, hNeed, rfl⟩ := hP
+  obtain ⟨hK, ham, hme, hel, hl26, hfK, hfn, hna, -⟩ := a2_nums hpre hlv hip hctx
+  have hf' : xf m x ≤ xmA m x - xa m x := Nat.mod_le _ _
+  have hxe : xe m x = pe m (x 1) (x 0) (x 2) := rfl
+  have c1 := hc _ List.mem_cons_self
+  simp only [I3.env, SBool.eval, Sym.eval_var, Sym.eval_lit, envF_vars cfg m mh 10 (by decide), q10] at c1
+  rw [show (513#64) = w 513 from rfl, w_ult (by omega) (by decide)] at c1
+  simp only [decide_eq_true_eq] at c1
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only; simp only [I3.bud, bF, bI0]; omega
+  dsimp only [I3.env] at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hs' : SliceIs cfg.E (len m) (ptr m) m' _ := hG.keep hst.2
+  obtain ⟨Ch, hC'⟩ := cache_any hpre hst.1
+  have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
+  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007b048 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g10 : m'.reg 10 = cp m 0 := by
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    show (Sym.ptr 0 424).eval _ = _
+    rw [cbase_eq]; simp [cp]
+  have g11 : m'.reg 11 = ip m (xa m x) := by
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    show (Sym.var 20).eval _ = _
+    rw [Sym.eval_var, v 20 (by decide), q20]
+  have g12 : m'.reg 12 = w (104 * xf m x) := by
+    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 12]
+    show (Sym.bin .mul (.var 10) (.var 27)).eval _ = _
+    simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 10 (by decide), v 27 (by decide), q10, q27, w_mul]
+    rw [Nat.mul_comm]
+  have hR' : RegsAre m' (I3.regs m (vars16 (a2_rv m x)) .b048) := by
+    simp only [I3.regs, RegsAre]
+    exact ⟨(a2_keep hm' (by decide) rfl).trans q9, (a2_keep hm' (by decide) rfl).trans q18,
+      (a2_keep hm' (by decide) rfl).trans q19, (a2_mv hm' (by decide) (by decide) rfl).trans q29,
+      (a2_keep hm' (by decide) rfl).trans q21, (a2_keep hm' (by decide) rfl).trans q22,
+      (a2_keep hm' (by decide) rfl).trans q23, (a2_keep hm' (by decide) rfl).trans q24,
+      (a2_keep hm' (by decide) rfl).trans q25, (a2_keep hm' (by decide) rfl).trans q26,
+      (a2_keep hm' (by decide) rfl).trans q27, trivial⟩
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · exact cpyQ_pre hpre hst.1 hs' hC' true g10 g11 g12 (by simp only [↓reduceIte]; omega)
+      (by simp only [↓reduceIte]; omega)
+      (by unfold RetAligned; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide)
+  all_goals rename_i m'' hpost
+  all_goals change ziskMemcpy m' = some m'' at hpost
+  all_goals obtain ⟨hcom'', hI'', hC'', -, hrk⟩ := cpyIC hpre hst.1 hpost hs' hC' g10 g11 g12 (by omega) (by omega)
+  all_goals have hpc'' : m''.pc.toNat = 0x8007b048 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hsl3 := cpyIC_slots hpre hpost g10 g12 (by omega) (by simp [ipSlots, ipPull, lvSlots, I3.slots]) hsl'
+  · exact hpc''
+  · refine i3F_of (ph := .b048) (vars16 (a2_rv m x)) (vars16_tail _) hpre hpc'' hcom'' hlv hip hsl3
+      (a2_roll0 hctx hI'' hC'' (.inl ⟨by omega, rfl, ?_⟩)) (a2_regs_eq hrk hR')
+    rw [rowsAt_cpyG_in _ _ (Nat.le_refl 0) (by omega), Nat.sub_self, Nat.add_zero]
+    exact rowsAt_of_row fun e h1 h2 => by rw [row_tagG, if_neg (by omega), if_neg (by omega)]
+  · simp only [I3.bud, bF, bI0, Callee.memcpy]
+    have e1 := slS_eq hsl3 (by simp [ipSlots]) hlv hl26
+    have e2 := slS_eq hsl (by simp [ipSlots]) hlv hl26
+    have e3 := a2_sN hsl3 (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e4 := a2_sN hsl (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e5 : rN 19 m'' = rN 19 mh := by unfold rN; rw [hrk, a2_keep hm' (by decide) rfl]
+    rw [e1, e2, e3, e4, e5]
+    omega
+
+theorem B10553.leaf_8007b0f0_2 : LeafGoal B10553.plan B10553.plan.cuts[379]! (B10553.plan.leaves 0x8007b0f0)[2]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hR⟩ := i3F_A hA
+  have hl26 := len_lt hpre
+  obtain ⟨hel, hla, hle, -, -⟩ := fin_bounds hlv hip hP
+  have hxe : xe m x = pe m (x 1) (x 0) (x 2) := rfl
+  have hxe' : (xP m x).e = pe m (x 1) (x 0) (x 2) := rfl
+  have hR0 := hR
+  simp only [I3.regs, RegsAre] at hR0
+  obtain ⟨q9, q11, q18, q19, q23, q24, q25, q26, q27, q30, -⟩ := hR0
+  obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hG, hC, hI, hn, hGr, hCh, h5⟩ := hP
+  rw [hGr] at hG
+  rw [hCh] at hC
+  have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_var, v 24 (by decide), v 30 (by decide), q24, q30,
+    bne_iff_ne, ne_eq] at c2
+  have hne : xe m x ≠ xla m x + xll m x := fun h => c2 (by rw [h])
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only; simp only [I3.bud, bF, bI0]; omega
+  dsimp only [I3.env] at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have e14 : (Sym.bin .add (.bin .mul (.var 30) (.var 27)) (.lit 104)).eval (envF cfg m mh) =
+      w (104 * (xla m x + xll m x) + 104) := by
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 30 (by decide), v 27 (by decide),
+      q30, q27, w_mul]
+    rw [show BitVec.ofNat 64 104 = w 104 from rfl, w_add, Nat.mul_comm]
+  have e13 : (Sym.bin .add (.var 9) (.bin .mul (.var 19) (.var 27))).eval (envF cfg m mh) = ip m (xla m x) := by
+    simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), v 19 (by decide), v 27 (by decide),
+      q9, q19, q27, ptr_mul, BitVec.add_zero]
+  have e12 : (Sym.bin .add (.var 9) (.bin .mul (.var 30) (.var 27))).eval (envF cfg m mh) =
+      ip m (xla m x + xll m x) := by
+    simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), v 30 (by decide), v 27 (by decide),
+      q9, q30, q27, ptr_mul, BitVec.add_zero]
+  have hsl0 := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have hsl' : SlotsAre m' (frame cfg m) (ipSlots m (x 0) (x 1) (x 3) ++ ipPull m (x 0) (x 1) (x 3) ++
+      I3.slots m x .c2f0) := by
+    have hAB : SlotsAre m' (frame cfg m) (ipSlots m (x 0) (x 1) (x 3) ++ ipPull m (x 0) (x 1) (x 3)) :=
+      slots_sub hsl0 fun p hp => List.mem_append_left _ hp
+    have hC0 : SlotsAre m' (frame cfg m) (I3.slots m x .b0f0) :=
+      slots_sub hsl0 fun p hp => List.mem_append_right _ hp
+    simp only [I3.slots, SlotsAre] at hC0
+    refine SlotsAre.append hAB ?_
+    simp only [I3.slots, SlotsAre]
+    exact ⟨hC0.1, hC0.2.1, hC0.2.2.1, frameU64_val hm' (by decide) rfl (by omega) e14,
+      frameU64_val hm' (by decide) rfl (by omega) e13,
+      frameU64_val hm' (by decide) rfl (by omega) (by rw [Sym.eval_var, v 30 (by decide), q30]),
+      frameU64_val hm' (by decide) rfl (by omega) (by rw [Sym.eval_var, v 26 (by decide), q26]),
+      frameU64_val hm' (by decide) rfl (by omega)
+        (by rw [Sym.eval_bin, Sym.eval_var, Sym.eval_var, v 24 (by decide), v 30 (by decide), q24, q30,
+          BinOp.eval, w_sub hle (by omega)]), trivial⟩
+  have hR' : RegsAre m' (I3.regs m (a2_setv (a2_setv x 10 0) 11 0) .c2f0) := by
+    simp only [I3.regs, RegsAre]
+    refine ⟨(a2_keep hm' (by decide) rfl).trans q9, ?_, ?_, ?_, ?_, ?_,
+      (a2_keep hm' (by decide) rfl).trans q18, (a2_keep hm' (by decide) rfl).trans q19, ?_, ?_,
+      (a2_keep hm' (by decide) rfl).trans q27, trivial⟩
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 12 (by decide)]; exact e12
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 13 (by decide)]; exact e13
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 14 (by decide)]; exact e14
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 15 (by decide)]
+      exact slot_init hsl (off := 368) (v := ip m (b2s m (x 1) (x 0) (x 3))) (by simp [ipSlots])
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 16 (by decide)]; rfl
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 22 (by decide)]; rfl
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 24 (by decide)]; rfl
+  obtain ⟨fs1, -, fs3⟩ := fin_start hI hn
+  have hP' : I3.P m m' (a2_setv (a2_setv x 10 0) 11 0) .c2f0 :=
+    ⟨G1, Gp, Chr, Gr, Chr, Gr, hctx, hG.keep hst.2, a2_cache hm' (by decide) (by decide) hcom hpre hC, hI, hn,
+      h5, fs1, fs3 h5, show 0 < xll m x by omega, show 0 < (xYf m x Gr).length by rw [length_rowsAt]; omega⟩
+  exit_intro
+  all_goals dsimp only
+  · rw [he]; rfl
+  · exact i3F_of (ph := .c2f0) (vars16 (a2_setv (a2_setv x 10 0) 11 0)) (vars16_tail _) hpre (by rw [he]; rfl)
+      hst.1 hlv hip hsl' hP' hR'
+  · simp only [I3.bud, bF, bI0]
+    have e1 := slS_eq hsl' (by simp [ipSlots]) hlv hl26
+    have e2 := slS_eq hsl (by simp [ipSlots]) hlv hl26
+    have e3 := a2_sN hsl' (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e4 := a2_sN hsl (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e5 : rN 19 m' = rN 19 mh := by unfold rN; rw [a2_keep hm' (by decide) rfl]
+    have e6 : rN 22 m' = 0 := by unfold rN; rw [ZesuExec.Fn.Rotate.reg_at hm' 22 (by decide)]; rfl
+    rw [e1, e2, e3, e4, e5, e6]
+    omega
+
+theorem B10553.leaf_8007b0f0_3 : LeafGoal B10553.plan B10553.plan.cuts[379]! (B10553.plan.leaves 0x8007b0f0)[3]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hR⟩ := i3F_A hA
+  have hl26 := len_lt hpre
+  obtain ⟨hel, hla, hle, -, -⟩ := fin_bounds hlv hip hP
+  have hxe : xe m x = pe m (x 1) (x 0) (x 2) := rfl
+  have hxe' : (xP m x).e = pe m (x 1) (x 0) (x 2) := rfl
+  have hR0 := hR
+  simp only [I3.regs, RegsAre] at hR0
+  obtain ⟨q9, q11, q18, q19, q23, q24, q25, q26, q27, q30, -⟩ := hR0
+  obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hG, hC, hI, hn, hGr, hCh, h5⟩ := hP
+  rw [hGr] at hG
+  rw [hCh] at hC
+  have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
+  have c2 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [I3.env, SBool.eval, Sym.eval_var, v 24 (by decide), v 30 (by decide), q24, q30,
+    beq_iff_eq] at c2
+  have heq : xe m x = xla m x + xll m x := by
+    have := congrArg BitVec.toNat c2
+    simp only [w, BitVec.toNat_ofNat] at this
+    omega
+  refine ⟨by simp, ?_, fun m' hm' he hso => ?_⟩
+  · dsimp only; simp only [I3.bud, bF, bI0]; omega
+  dsimp only [I3.env] at hm' he hso
+  simp only [ExitOk] at he
+  have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
+  have hR' : RegsAre m' (I3.regs m (a2_setv (a2_setv x 10 0) 11 0) .c500) := by
+    simp only [I3.regs, RegsAre]
+    refine ⟨?_, (a2_keep hm' (by decide) rfl).trans q9, ?_, (a2_keep hm' (by decide) rfl).trans q18,
+      (a2_keep hm' (by decide) rfl).trans q19, ?_, (a2_keep hm' (by decide) rfl).trans q23,
+      (a2_keep hm' (by decide) rfl).trans q25, (a2_keep hm' (by decide) rfl).trans q27, ?_, ?_,
+      (a2_keep hm' (by decide) rfl).trans q30, trivial⟩
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 7 (by decide)]; exact slot_init hsl (by simp [I3.slots, a2_setv])
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 16 (by decide)]; rfl
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 22 (by decide)]; rfl
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 28 (by decide)]; exact slot_init hsl (by simp [I3.slots, a2_setv])
+    · rw [ZesuExec.Fn.Rotate.reg_at hm' 29 (by decide)]; exact slot_init hsl (by simp [I3.slots, a2_setv])
+  obtain ⟨fs1, -, fs3⟩ := fin_start hI hn
+  have hP' : I3.P m m' (a2_setv (a2_setv x 10 0) 11 0) .c500 :=
+    ⟨G1, Gp, Chr, Gr, Chr, Gr, hctx, hG.keep hst.2, a2_cache hm' (by decide) (by decide) hcom hpre hC, hI, hn,
+      h5, fs1, fs3 h5, .inr (show 0 = (xYf m x Gr).length by rw [length_rowsAt]; omega)⟩
+  exit_intro
+  all_goals dsimp only
+  · rw [he]; rfl
+  · exact i3F_of (ph := .c500) (vars16 (a2_setv (a2_setv x 10 0) 11 0)) (vars16_tail _) hpre (by rw [he]; rfl)
+      hst.1 hlv hip hsl' hP' hR'
+  · simp only [I3.bud, bF, bI0]
+    have e1 := slS_eq hsl' (by simp [ipSlots]) hlv hl26
+    have e2 := slS_eq hsl (by simp [ipSlots]) hlv hl26
+    have e3 := a2_sN hsl' (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e4 := a2_sN hsl (o := 192) (v := pe m (x 1) (x 0) (x 2)) (by simp [I3.slots]) (by omega)
+    have e5 : rN 19 m' = rN 19 mh := by unfold rN; rw [a2_keep hm' (by decide) rfl]
+    have e6 : rN 16 m' = 0 := by unfold rN; rw [ZesuExec.Fn.Rotate.reg_at hm' 16 (by decide)]; rfl
+    have e7 : rN 30 m' = rN 30 mh := by unfold rN; rw [a2_keep hm' (by decide) rfl]
+    rw [e1, e2, e3, e4, e5, e6, e7, a2_rN q30 (by omega), a2_rN q19 (by omega)]
     omega
 
 end ZesuExec.Fn.SortBlock.C10553

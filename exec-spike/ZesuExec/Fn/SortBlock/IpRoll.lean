@@ -142,7 +142,8 @@ after the pair. -/
 def RestIs (G : Nat → Nat → Byte) : Prop :=
   ∀ x, (P.n ≤ x ∧ x < P.a ∧ ¬(P.b2s ≤ x ∧ x < P.b2e)) ∨ P.e ≤ x → row E G x = row E Gp x
 
-/-- The rolling loop's invariant. -/
+/-- The rolling loop's invariant. The last conjunct: before the first drop (`ix = 0`) no B element
+is in the done prefix (merges happen only at drops), so `blockA.end = A.end + lr`. -/
 def RollInv (Ch G : Nat → Nat → Byte) (lr lbl bAe ix : Nat) : Prop :=
   RollOk P lr lbl bAe ix ∧
   Inv key (rA E Gp P) (rB E Gp P) (rowsAt E G P.a (P.la lr bAe ix - P.a))
@@ -153,7 +154,8 @@ def RollInv (Ch G : Nat → Nat → Byte) (lr lbl bAe ix : Nat) : Prop :=
   BlocksAt E Gp G1 P G (P.bs lr bAe ix) ix ∧
   (∀ k < P.n, row E G k = if ix ≤ k then row E Gp (P.blk k) else row E G1 k) ∧
   (∀ x, bAe ≤ x → x < P.e → row E G x = row E Gp x) ∧
-  RestIs E Gp P G
+  RestIs E Gp P G ∧
+  (ix = 0 → bAe = P.mA + lr)
 
 /-- `blockB = [bBs, bBe)`: the next B block at `blockA.end`, or empty after the uneven last B
 block was rotated in front of `blockA` (then `blockA.end = B.end`). -/

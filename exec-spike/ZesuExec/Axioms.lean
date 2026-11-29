@@ -1,3 +1,6 @@
+import ZesuExec.Fn.SortBlock.C10553.Proof
+import ZesuExec.Fn.SortBlock.C10553.SnapCheck
+import ZesuExec.Fn.SortBlock.C10553.NonVac
 import ZesuExec.Compliance.TX
 import ZesuExec.Compliance.DTF
 import ZesuExec.Compliance.F6
@@ -729,3 +732,27 @@ info: 'ZesuExec.Fn.Entry.alloc_initM' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.Entry.alloc_initM
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C10553.b10553_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C10553.b10553_spec
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C10553.b10553_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C10553.b10553_sail
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C10553.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C10553.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C10553.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C10553.post_snapshot

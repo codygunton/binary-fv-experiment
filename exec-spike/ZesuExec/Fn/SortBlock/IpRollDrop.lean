@@ -245,7 +245,7 @@ theorem drop_step {key : List Byte → List Byte} {Gp G1 Chr Gr G4 G5 Ch : Nat �
   have hg3 := drop_g3 hPO hI hix hmt
   obtain ⟨hg1, hg2, hg3o, hg4, hg5⟩ := hg3
   obtain ⟨hAs, hBs, -, -, -, hK, haA, hAe, hna, hb2, hb2a, hb2n, -, -, hbig⟩ := hPO
-  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, -, hbuf, hsuf, hrest⟩ := hI
+  obtain ⟨⟨-, hixn, hlbl, hlblK, hlr, hbe, hpos⟩, hinv, hlast, hroll, hlt, -, hbuf, hsuf, hrest, -⟩ := hI
   obtain ⟨hsp1, hsp2, hspl, hspr⟩ := hsp
   unfold DropCond at hdc
   -- names
@@ -333,7 +333,8 @@ theorem drop_step {key : List Byte → List Byte} {Gp G1 Chr Gr G4 G5 Ch : Nat �
   have hBe : bAe - P.mA - Br = (bAe - P.mA - lr) + (bsp - (la + ll)) := by omega
   unfold RollInv RollOk
   rw [hbs', hla', hll1]
-  refine ⟨⟨hK, by omega, Nat.le_refl _, hBrK, by omega, hbe, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨hK, by omega, Nat.le_refl _, hBrK, by omega, hbe, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    fun h => absurd h (Nat.succ_ne_zero _)⟩
   · have : (P.n - ix) * P.K = (P.n - (ix + 1)) * P.K + P.K := by
       rw [← Nat.succ_mul]; congr 1; omega
     omega
@@ -546,7 +547,7 @@ theorem roll_init {key : List Byte → List Byte} {Gp G1 Ch G' : Nat → Nat →
   rw [hla, hll, hbs]
   have hAc0 : P.Ac 0 = 0 := by simp [RPar.Ac]
   refine ⟨⟨hK, by omega, Nat.le_refl _, by omega, by omega, by omega, by rw [Nat.sub_zero]; omega⟩,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun _ => by omega⟩
   · simp only [Nat.sub_self, hAc0, List.drop_zero, Nat.sub_zero]
     exact inv_init hAs hBs
   · unfold LastIs
