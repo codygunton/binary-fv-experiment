@@ -131,12 +131,12 @@
 <script src="vendor/pixi.min.js"></script>
 <script>
 window.ZMAP_DATA = 'data/';
-document.write('<script src="data/index.js"><\/script><script src="data/src/index.js"><\/script>');
+document.write('<script src="data/index.js"><\/script><script src="data/src/index.js"><\/script><script src="data/history.js"><\/script>');
 </script>
 <script>
 if (!window.ZMAP_INDEX) {
   window.ZMAP_DATA = '../../exec-spike/map/site/data/';
-  document.write('<script src="' + window.ZMAP_DATA + 'index.js"><\/script><script src="' + window.ZMAP_DATA + 'src/index.js"><\/script>');
+  document.write('<script src="' + window.ZMAP_DATA + 'index.js"><\/script><script src="' + window.ZMAP_DATA + 'src/index.js"><\/script><script src="' + window.ZMAP_DATA + 'history.js"><\/script>');
 }
 </script>
 <script>
@@ -230,7 +230,7 @@ const BADGES = {
 const RES_C = { exact: '#56d364', precondition: '#58a6ff', 'table-heuristic': '#f0883e', unknown: '#f85149', unresolved: '#f85149', direct: '#4c5564' };
 function dollarBand(u) { return u === 0 ? '$0' : u < 1 ? '<$1' : u < 10 ? '$1–10' : u < 100 ? '$10–100' : '≥$100'; }
 // Time slider (S9.2): Proof and Meaning as of a commit of map/history.jsonl.
-const HIST = IX.history || [];
+const HIST = window.ZMAP_HISTORY || IX.history || [];
 function histValue(f, layer) {
   const row = HIST[S.hist], c = row && row.fns[f.id];
   if (!c) return layer === 'proof' ? 'out' : 'none';

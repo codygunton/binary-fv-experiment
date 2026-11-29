@@ -426,9 +426,9 @@ def build(m, queue, reviews, out, ui, insns=None, metrics=None, history=None, sr
         'functions': rows, 'edges': edges, 'layout': prog,
         'queue': queue, 'trust': m.get('trust', []), 'state_counts': m.get('state_counts'),
         'ledger_totals': m.get('ledger_totals'), 'cost_totals': m.get('cost_totals'),
-        # The time slider reads only state/meaning per function; statement hashes stay in history.jsonl.
+        # The time slider's per-commit rows go to data/history.js (they grow with every merge);
+        # statement hashes stay in history.jsonl only.
         'metrics': metrics,
-        'history': [{k: v for k, v in r.items() if k != 'hashes'} for r in history] if history else history,
         'derived': derived, 'disassembly': insns is not None,
     }
     data = os.path.join(out, 'data')
@@ -445,6 +445,8 @@ def build(m, queue, reviews, out, ui, insns=None, metrics=None, history=None, sr
     for v in VENDOR:
         shutil.copy(os.path.join(ui, 'vendor', v), os.path.join(out, 'vendor', v))
     write_js(os.path.join(data, 'index.js'), 'window.ZMAP_INDEX = ', index)
+    write_js(os.path.join(data, 'history.js'), 'window.ZMAP_HISTORY = ',
+             [{k: v for k, v in r.items() if k != 'hashes'} for r in history] if history else [])
     sources = Sources()
     names = {g['id']: g['name'] for g in fns}
     for r in rows:

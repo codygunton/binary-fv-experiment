@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T06:19:31Z",
+ "generated": "2026-11-29T06:21:16Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 380,
@@ -1120,9 +1120,9 @@
    "minutes": 6903.31,
    "builds": 2673.84
   },
-  "session_usd": 1824.56,
-  "unattributed_usd": 581.42,
-  "unattributed_share": 0.3187,
+  "session_usd": 1825.51,
+  "unattributed_usd": 582.37,
+  "unattributed_share": 0.319,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
   "infrastructure_share": 0.2224,
@@ -1634,10 +1634,10 @@
    "rows": [
     [
      "coordinator",
-     145.67,
+     146.41,
      10.79,
-     134.89,
-     0.926,
+     135.62,
+     0.9263,
      0
     ],
     [
@@ -2258,10 +2258,10 @@
     ],
     [
      "S21Report",
-     4.7,
+     4.91,
      3.15,
-     1.55,
-     0.3303,
+     1.77,
+     0.3598,
      0
     ],
     [

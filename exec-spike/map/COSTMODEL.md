@@ -117,11 +117,11 @@ Dollars per cut point in proved functions with the class, against proved functio
 
 ## Unattributed cost per agent
 
-Session dollars 1824.56, inside ledger items 1240.44, unattributed 581.42 (32%). Requests without usage (unknown cost): 0.
+Session dollars 1825.51, inside ledger items 1240.44, unattributed 582.37 (32%). Requests without usage (unknown cost): 0.
 
 | agent | session $ | in items $ | unattributed $ | share |
 |---|---:|---:|---:|---:|
-| coordinator | 145.67 | 10.79 | 134.89 | 93% |
+| coordinator | 146.41 | 10.79 | 135.62 | 93% |
 | P2Summaries | 85.24 | 84.82 | 0.41 | 0% |
 | S1StaticMap | 69.67 | 69.57 | 0.10 | 0% |
 | S9Viewer | 60.56 | 57.35 | 3.21 | 5% |
@@ -199,7 +199,7 @@ Session dollars 1824.56, inside ledger items 1240.44, unattributed 581.42 (32%).
 | S23VarLoc | 7.04 | 2.78 | 4.26 | 60% |
 | TrackT.BfvRepair | 6.92 | 0 | 6.92 | 100% |
 | DTFFinish2 | 5.99 | 0 | 5.99 | 100% |
-| S21Report | 4.70 | 3.15 | 1.55 | 33% |
+| S21Report | 4.91 | 3.15 | 1.77 | 36% |
 | S28SortBlockH.QwC | 4.07 | 3.44 | 0.64 | 16% |
 | S28SortBlockH.QwB | 4.02 | 3.43 | 0.59 | 15% |
 | Sha256RecB.SparseB | 3.78 | 2.95 | 0.83 | 22% |
