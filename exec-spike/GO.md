@@ -1227,3 +1227,46 @@ exist (TX's `access_rel`, F2's `sailItem`), each new field kind is one ~20-line 
 envelope body one chain of steps. The cost is in deriving the divergence classes when no
 zesislar transcription exists, and in evaluating the Sail decoder through its monad without
 timeouts.
+
+**Sitting 8 (S28SortBlockH): the 4-way cache branch closed.** Ledger 787 (coordinator), 788–794
+(`S28SortBlockH.QwA`…`QwG`, tier 2, closed).
+- **Merge.** Local `exec-spike` already pointed at `s28`'s head (`de7efc23`): nothing to merge.
+- **Level head's leaves (correction).** `0x800790d4` leaf 0 → in-place branch (`0x80079b2c`,
+  `decimal_step ≥ 512`), leaf 1 → 4-way (`0x8007913c`), leaves 2/3 → 2-way. Sitting 7's hand-off had
+  0 and 1 swapped. Leaf 1 is now proved (`QwLeaves1.lean`).
+- **4-way branch, all 37 cut points closed** (plan indices 216–252; 60 leaves + level-head leaf 1;
+  37 cut lemmas in `QwCuts.lean`, one line each via `qw_cut`). Files: `Fn/SortBlock/Quad.lean`
+  (pure: `QInv g j` quads `< j` sorted at `4g`, ranges `≥ 4j` sorted at `g`; `qinv_start/step/keep/
+  end/quad`, `lv_four`, `lvRows_four`, `quad_le`); `C10553/QwRuns.lean`; `QwForms.lean` (37 phases
+  `Qw`, form `qwF pc ph`, 6 variables g D j ai bi t; the cache as a 512-element slice `Ch`; stage
+  facts `St1`/`St2` (`MergeOf` of the halves), merge states `M1`/`M2`/`M3` = `Fn/MergeInPlace.Inv`
+  over cache/items rows; budgets `bQh` (head, `2^30` per element from `a`) and `bQ W pr K` (`2^30`
+  per element from `e` = slot 408, `2^28` per stage left, `2^12` per merged element)); `QwLib.lean`
+  (`q4_le`, `quad_succ`, `quad_bounds`, `quad_words`; `cpy_slices`/`cpyIC`/`cpyCI`/`cpyQ_pre` for
+  `memcpy` between items and cache with the destination as `cpyG`; `cacheQ_keep/call`, `cache_any`,
+  `bQ_eq`, `slots_sub`/`regs_sub` and tactic `mem_sub`); `QwModel.lean` (`merge_rot`,
+  `merge_keep`, `inv_takeA/B`, rows of copies, `quad_done`, `quad_keep`); leaves `QwLeaves1/2`
+  (coordinator, templates) and `QwLeavesA`–`G` (seven parallel tier-2 provers, 6–12 min each, no
+  form change needed).
+- **Figures.** Closed map cut points: **246 of 465** (`map/status.json`: cut lemma and every leaf
+  proved); plan cuts 252 of 253, the open one is the level head `0x800790d4` (leaf 0, in-place).
+  Cost (`zmap cost agents`): this sitting $48.9 (coordinator $24.7, provers $24.2); all
+  `S28SortBlock*` rows $199.8, about $0.81 per closed cut point. Checks on the committed tree: locked
+  `lake build` (561 jobs), `make -C tools/zmap map test` (121 OK), every line of `tools/verify.sh`
+  passes. Tier-1 dispatch of the 37 new cut lemmas: not done (see hand-off).
+- **In-place branch survey.** 219 open map cut points from `0x80079b2c` (≈3,100 instructions:
+  36 comparator calls, 20 `memcpy`, 3 `memmove`, 3 `mem.rotate`, 1 `memset` = closed `f_800e06f0`,
+  for the `pull` array at frame+53672). Runs from `SF` succeed at 179 of them; 40 are inlined byte
+  loops (`mem.swap`/`blockSwap`) needing a loop state like `SWd` (list:
+  `~/.cache/zesu-tmp/s28/w/ip_loop_pcs.txt`; scratch dump driver `DumpIp2.lean` there).
+
+**Hand-off: next steps (after sitting 8).**
+1. Tier-1 dispatch of `B10553.cut_8007913c` … `cut_80079a98` (packs from the refreshed
+   `status.json`, `replay.INTEGRITY` verbatim, `--pack`, then `zmap replay audit … --notes`).
+2. In-place branch (`block.zig` 319–751, the WikiSort block merge): buffer extraction
+   (`findLastForward`/`findFirstBackward` + rotations), block tagging with buffer1, rolling A blocks
+   (`blockSwap`, `binaryFirst`, `mergeExternal` via the cache when `lastA ≤ 512`, else
+   `mergeInternal` with buffer2 or inlined `mergeInPlace`), insertion sort of buffer2,
+   redistribution. Start states for the 40 byte-loop cuts first; then one form family per phase.
+   Its correctness needs invariants on the buffers' unique values (or a `Pre` with distinct keys,
+   a contract decision for Main). Then the end theorems, then `__anon_9057`.

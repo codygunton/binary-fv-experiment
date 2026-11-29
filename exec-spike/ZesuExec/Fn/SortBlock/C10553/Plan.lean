@@ -4,6 +4,7 @@ import ZesuExec.Fn.SortBlock.C10553.NetVc7
 import ZesuExec.Fn.SortBlock.C10553.NetVc8
 import ZesuExec.Fn.SortBlock.C10553.LvForms
 import ZesuExec.Fn.SortBlock.C10553.PwForms
+import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.Rotate.C10572.Proof
 import ZesuExec.Fn.Memmove.Proof
 
@@ -13,7 +14,7 @@ import ZesuExec.Fn.Memmove.Proof
 The cuts in order (indices are stable: new cuts go at the end): the short input's ten
 (`C10553/Vc.lean`), then the network loop's (`C10553/NetVc.lean`): the loop head, the jump-table
 load, the five network entries, the range's end, then each network's cuts by address; the merge
-levels' head and end; the 2-way cache branch.
+levels' head and end; the 2-way cache branch; the 4-way cache branch.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -113,7 +114,21 @@ def cutTable : List (Cut Machine × List Leaf) := [
   -- the 2-way cache branch (indices 204–215)
   (cpH, runPH_leaves), (cp30c, runP30c_leaves), (cp328, runP328_leaves), (cp35c, runP35c_leaves),
   (cp280, runP280_leaves), (cp394, runP394_leaves), (cp3cc, runP3cc_leaves), (cp3e0, runP3e0_leaves),
-  (cp3fc, runP3fc_leaves), (cp420, runP420_leaves), (cp4e0, runP4e0_leaves), (cp518, runP518_leaves)]
+  (cp3fc, runP3fc_leaves), (cp420, runP420_leaves), (cp4e0, runP4e0_leaves), (cp518, runP518_leaves),
+  -- the 4-way cache branch (indices 216–252)
+  (cq913c, runQ913c_leaves), (cq922c, runQ922c_leaves), (cq9278, runQ9278_leaves),
+  (cq9298, runQ9298_leaves), (cq92cc, runQ92cc_leaves), (cq933c, runQ933c_leaves),
+  (cq9378, runQ9378_leaves), (cq9388, runQ9388_leaves), (cq93a8, runQ93a8_leaves),
+  (cq93cc, runQ93cc_leaves), (cq9420, runQ9420_leaves), (cq9450, runQ9450_leaves),
+  (cq9484, runQ9484_leaves), (cq94b8, runQ94b8_leaves), (cq94f0, runQ94f0_leaves),
+  (cq9544, runQ9544_leaves), (cq9598, runQ9598_leaves), (cq95d0, runQ95d0_leaves),
+  (cq96a0, runQ96a0_leaves), (cq96cc, runQ96cc_leaves), (cq96dc, runQ96dc_leaves),
+  (cq96fc, runQ96fc_leaves), (cq9724, runQ9724_leaves), (cq97ac, runQ97ac_leaves),
+  (cq97d0, runQ97d0_leaves), (cq97fc, runQ97fc_leaves), (cq9868, runQ9868_leaves),
+  (cq98a0, runQ98a0_leaves), (cq98dc, runQ98dc_leaves), (cq9954, runQ9954_leaves),
+  (cq9998, runQ9998_leaves), (cq99a8, runQ99a8_leaves), (cq99c8, runQ99c8_leaves),
+  (cq99ec, runQ99ec_leaves), (cq9a50, runQ9a50_leaves), (cq9a6c, runQ9a6c_leaves),
+  (cq9a98, runQ9a98_leaves)]
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
@@ -135,7 +150,9 @@ def ltRets : List Nat :=
    0x80077708, 0x80077798, 0x80077824, 0x800781f8, 0x8007825c, 0x80078288, 0x800782ac, 0x800782f4,
    0x8007830c, 0x8007836c, 0x800783bc, 0x800783ec, 0x80078444, 0x8007846c, 0x80078494, 0x800784d4,
    0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c,
-   0x8007a30c, 0x8007a328, 0x8007a3e0]
+   0x8007a30c, 0x8007a328, 0x8007a3e0,
+   0x8007922c, 0x800792cc, 0x80079388, 0x80079420, 0x80079450, 0x80079544, 0x800795d0, 0x800796dc,
+   0x80079868, 0x800798dc, 0x800799a8]
 
 /-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
 def rotC : Callee Machine zesuImage where
@@ -153,8 +170,11 @@ def memmoveC : Callee Machine zesuImage where
   Post _ _ := MemcpyPost
   spec _ _ := Memmove.memmove_spec
 
-/-- The `memcpy` calls' return addresses (2-way cache branch). -/
-def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518]
+/-- The `memcpy` calls' return addresses (2-way and 4-way cache branches). -/
+def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518,
+  0x80079278, 0x80079298, 0x800793a8, 0x800793cc, 0x80079484, 0x800794b8, 0x800794f0, 0x80079598,
+  0x800796fc, 0x80079724, 0x800797ac, 0x800797d0, 0x800797fc, 0x800798a0, 0x800799c8, 0x800799ec,
+  0x80079a50, 0x80079a6c, 0x80079a98]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)
