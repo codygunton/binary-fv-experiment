@@ -54,17 +54,132 @@ theorem ctx_load {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
     m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8 := by
   rw [frame_load (ctx_common C).avail ho, frame_load C.F.common.avail ho, ctx_slot C ho h]
 
+/-- The bytes a list header holds lie in one of the loop's blocks. -/
+theorem hdr_in {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} {bs : List Byte} (hh : ListHdr σ m Xl o n r bs)
+    {p : Word} (hp : m.load (σ.fr + w o) 8 = some p) :
+    ∀ i < bs.length, ∃ b ∈ Xl, InRange b.1 b.2 (p + BitVec.ofNat 64 i) := by
+  obtain ⟨p', cap, l0, -, -, hnr, -, hb, hlen, -⟩ := hh
+  rw [l0, Option.some.injEq] at hp
+  subst hp
+  intro i hi
+  have h0 : 0 < cap.toNat := by rw [hlen] at hi; omega
+  have hX := hb h0
+  have hram := (hlive.2.2 _ (List.mem_append_right Xo hX)).2.1
+  refine ⟨_, hX, ?_⟩
+  simp only at hram
+  unfold RamRange Layout.ramHi at hram
+  simp only [InRange]
+  rw [toNat_add_ofNat (by omega)]
+  omega
+
+/-- A list header whose words and loop blocks a step keeps. -/
+theorem hdr_keepM {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} {bs : List Byte} (hh : ListHdr σ m Xl o n r bs)
+    (hk : ∀ b ∈ Xl, ∀ a, InRange b.1 b.2 a → m'.mem a = m.mem a)
+    (h0 : m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
+    (h8 : m'.load (σ.fr + w (o + 8)) 8 = m.load (σ.fr + w (o + 8)) 8)
+    (h16 : m'.load (σ.fr + w (o + 16)) 8 = m.load (σ.fr + w (o + 16)) 8) :
+    ListHdr σ m' Xl o n r bs := by
+  have hin := fun p (hp : m.load (σ.fr + w o) 8 = some p) => hdr_in hlive hh hp
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp, hb, hlen, hbs⟩ := hh
+  refine ⟨p, cap, by rw [h0]; exact l0, by rw [h8]; exact l8, by rw [h16]; exact l16, hnr, hp, hb,
+    hlen, fun i hi => ?_⟩
+  obtain ⟨b, hbX, hr⟩ := hin p l0 i hi
+  rw [hk b hbX _ hr]
+  exact hbs i hi
+
 theorem hdr_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {Xl : List (Word × Nat)} {o n r : Nat} (ho : o + 24 ≤ frameBytes)
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} {bs : List Byte}
+    (ho : o + 24 ≤ frameBytes)
     (h0 : (Loc.slot o).sym l.S = (Loc.slot o).sym d.shape.S)
     (h8 : (Loc.slot (o + 8)).sym l.S = (Loc.slot (o + 8)).sym d.shape.S)
     (h16 : (Loc.slot (o + 16)).sym l.S = (Loc.slot (o + 16)).sym d.shape.S)
-    (hh : ListHdr σ m Xl o n r) : ListHdr σ m' Xl o n r := by
-  obtain ⟨p, cap, l0, l8, l16, hnr, hp, hb⟩ := hh
-  refine ⟨p, cap, ?_, ?_, ?_, hnr, hp, hb⟩
-  · rw [ctx_load C (by omega) h0]; exact l0
-  · rw [ctx_load C (by omega) h8]; exact l8
-  · rw [ctx_load C (by omega) h16]; exact l16
+    (hh : ListHdr σ m Xl o n r bs) : ListHdr σ m' Xl o n r bs :=
+  hdr_keepM hlive hh (fun b hb => (heap_leaf C hlive).2 b (List.mem_append_right _ hb))
+    (ctx_load C (by omega) h0) (ctx_load C (by omega) h8) (ctx_load C (by omega) h16)
+
+/-- Up to 32 bytes at a frame offset whose four words a step keeps. -/
+theorem frame_bytes_keep {σ : Sig} {m m' : Machine} (hav : Avail σ m) (hav' : Avail σ m')
+    {o : Nat} (ho : o + 32 ≤ frameBytes)
+    (hk : ∀ q < 4, m'.load (σ.fr + w (o + 8 * q)) 8 = m.load (σ.fr + w (o + 8 * q)) 8)
+    {bs : List Byte} (hl : bs.length ≤ 32) (h : BytesAt m (σ.fr + w o) bs) :
+    BytesAt m' (σ.fr + w o) bs := by
+  intro i hi
+  have hq := hk (i / 8) (by omega)
+  have l' := frame_load hav' (o := o + 8 * (i / 8)) (by omega)
+  have l := frame_load hav (o := o + 8 * (i / 8)) (by omega)
+  rw [hq, l, Option.some.injEq] at l'
+  have e : σ.fr + w o + BitVec.ofNat 64 i =
+      σ.fr + w (o + 8 * (i / 8)) + BitVec.ofNat 64 (i % 8) := by
+    simp only [w]; rw [F1.add_add_ofNat, F1.add_add_ofNat]; congr 2; omega
+  rw [e, load_bytes (frame_load hav' (o := o + 8 * (i / 8)) (by omega)) (by decide) _
+    (Nat.mod_lt _ (by decide)), ← l']
+  have := h i hi
+  rw [e, load_bytes l (by decide) _ (Nat.mod_lt _ (by decide))] at this
+  exact this
+
+theorem itemsBytes_cons {n : Nat} {b : List Byte} {l : Bool} {h p : Nat}
+    (hd : F2.decode b = .success l h p) :
+    itemsBytes (n + 1) b = TX.itemPayload b h p ++ itemsBytes n (TX.itemRest b h p) := by
+  simp only [itemsBytes, hd]
+
+/-- The payloads of `n + 1` items: those of `n`, then the next one's. -/
+theorem itemsBytes_succ : ∀ {n : Nat} {b : List Byte} {j : Nat}, skip n b = some j →
+    ∀ {l : Bool} {h p : Nat}, F2.decode (b.drop j) = .success l h p →
+    itemsBytes (n + 1) b = itemsBytes n b ++ TX.itemPayload (b.drop j) h p
+  | 0, b, j, hs, l, h, p, hd => by
+    simp only [skip, Option.some.injEq] at hs
+    subst hs
+    simp only [List.drop_zero] at hd ⊢
+    simp [itemsBytes, hd]
+  | n + 1, b, j, hs, l, h, p, hd => by
+    simp only [skip] at hs
+    split at hs
+    · next l0 h0 p0 hd0 =>
+      obtain ⟨c', h', rfl⟩ := Option.map_eq_some_iff.mp hs
+      have hd' : F2.decode ((TX.itemRest b h0 p0).drop c') = .success l h p := by
+        rwa [TX.itemRest, List.drop_drop]
+      have ih := itemsBytes_succ (n := n) (b := TX.itemRest b h0 p0) h' hd'
+      rw [itemsBytes_cons hd0, itemsBytes_cons hd0, ih, List.append_assoc, TX.itemRest,
+        List.drop_drop]
+    · cases hs
+
+/-- The payloads of `n` items, each of 32 bytes, are `32 n` bytes. -/
+theorem itemsBytes_len : ∀ {n : Nat} {b : List Byte}, HashesOk b n →
+    (itemsBytes n b).length = n * 32
+  | 0, b, _ => rfl
+  | n + 1, b, hok => by
+    obtain ⟨h, hd⟩ := hok 0 (by omega) 0 rfl
+    simp only [List.drop_zero] at hd
+    have hok' : HashesOk (TX.itemRest b h 32) n := fun i hi c hc => by
+      have hs : skip (i + 1) b = some (TX.itemConsumed h 32 + c) := by
+        simp only [skip, hd]; rw [← TX.itemRest, hc]; rfl
+      have := hok (i + 1) (by omega) _ hs
+      rwa [TX.itemRest, List.drop_drop]
+    have hfit := decode_consumed_le hd
+    have hh9 := (decode_hdr hd).1
+    rw [itemsBytes, hd, List.length_append, itemsBytes_len hok']
+    simp only [TX.itemPayload, List.length_take, List.length_drop]
+    simp only [TX.itemConsumed] at hfit
+    rw [Nat.succ_mul]
+    omega
+
+theorem hashesOk_le {pl : List Byte} {n n' : Nat} (h : HashesOk pl n) (hn : n' ≤ n) :
+    HashesOk pl n' := fun i hi => h i (by omega)
+
+/-- The `n + 1`-th item's payload past the first `n`: 32 bytes. -/
+theorem item_len {pl : List Byte} {n : Nat} (hok : HashesOk pl (n + 1)) :
+    ((itemsBytes (n + 1) pl).drop (itemsBytes n pl).length).length = 32 := by
+  rw [List.length_drop, itemsBytes_len hok, itemsBytes_len (hashesOk_le hok (Nat.le_succ n))]
+  omega
+
+/-- The payloads of `n + 1` items: those of `n`, then the rest. -/
+theorem itemsBytes_split {pl : List Byte} {n j : Nat} (hs : skip n pl = some j)
+    (hok : HashesOk pl (n + 1)) :
+    itemsBytes (n + 1) pl = itemsBytes n pl ++ (itemsBytes (n + 1) pl).drop (itemsBytes n pl).length := by
+  obtain ⟨h, hd⟩ := hok n (by omega) j hs
+  rw [itemsBytes_succ hs hd, List.drop_left]
 
 /-- The source's heap (a plain cut): its live list, `Extra` and buffers. -/
 theorem heapA_of {d : CutData} {σ : Sig} {m : Machine} (hne : d.pc ≠ entry) (hs : d.site = none)
@@ -193,14 +308,15 @@ theorem hash_run {b : List Byte} {h : Nat} (hf : TX.HeaderFits b)
     payload_length hf hd, if_true]
   rfl
 
-/-- The walk over `n` 32-byte strings that fill `b` succeeds. -/
+/-- The walk over `n` 32-byte strings that fill `b` succeeds: `n` hashes, the items' payloads. -/
 theorem walk_hash : ∀ (n : Nat) (b : List Byte) (fuel : Nat), n ≤ fuel →
     (∀ i < n, ∀ c, skip i b = some c → TX.HeaderFits (b.drop c)) → HashesOk b n →
-    skip n b = some b.length → ∃ hs, walkList hash fuel b = some hs
+    skip n b = some b.length →
+    ∃ hs, walkList hash fuel b = some hs ∧ hs.length = n ∧ hs.flatten = itemsBytes n b
   | 0, b, fuel, _, _, _, hs => by
     simp only [skip, Option.some.injEq] at hs
     rw [List.eq_nil_of_length_eq_zero hs.symm]
-    exact ⟨[], walkList_nil _ _⟩
+    exact ⟨[], walkList_nil _ _, rfl, rfl⟩
   | n + 1, b, fuel, hn, hfit, hok, hs => by
     obtain ⟨h, hd⟩ := hok 0 (by omega) 0 rfl
     simp only [List.drop_zero] at hd
@@ -225,20 +341,23 @@ theorem walk_hash : ∀ (n : Nat) (b : List Byte) (fuel : Nat), n ≤ fuel →
       rw [h']
       simp only [TX.itemRest, List.length_drop]
       congr 1; omega
-    obtain ⟨hs2, hw⟩ := walk_hash n _ f (by omega)
+    obtain ⟨hs2, hw, hl2, hf2⟩ := walk_hash n _ f (by omega)
       (fun i hi c hc => by rw [hdrop]; exact hfit (i + 1) (by omega) _ (hsk i c hc))
       (fun i hi c hc => by rw [hdrop]; exact hok (i + 1) (by omega) _ (hsk i c hc)) hs'
-    refine ⟨TX.itemPayload (x :: xs) h 32 :: hs2, ?_⟩
-    simp only [walkList]
-    rw [show hash (x :: xs) = hash.run (x :: xs) from rfl, hrun]
-    simp only [hw, Option.map_some]
+    refine ⟨TX.itemPayload (x :: xs) h 32 :: hs2, ?_, by simp [hl2], ?_⟩
+    · simp only [walkList]
+      rw [show hash (x :: xs) = hash.run (x :: xs) from rfl, hrun]
+      simp only [hw, Option.map_some]
+    · rw [List.flatten_cons, hf2, itemsBytes, hd]
 
-/-- The hash list's walk succeeds once its `n` items were 32-byte strings filling its payload. -/
+/-- The hash list's walk succeeds once its `n` items were 32-byte strings filling its payload:
+`n` hashes, the items' payloads. -/
 theorem hash_walk_ok {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h3 : σ.t = 3) {c h p n : Nat}
     (hl : HashList σ c h p) (hs : skip n (TX.itemPayload (σ.payload.drop c) h p) = some p)
     (hn : n ≤ p) (hok : HashesOk (TX.itemPayload (σ.payload.drop c) h p) n) :
     ∃ hs, walkList hash (TX.itemPayload (σ.payload.drop c) h p).length
-      (TX.itemPayload (σ.payload.drop c) h p) = some hs := by
+      (TX.itemPayload (σ.payload.drop c) h p) = some hs ∧ hs.length = n ∧
+      hs.flatten = itemsBytes n (TX.itemPayload (σ.payload.drop c) h p) := by
   obtain ⟨hs10, hd⟩ := hl
   have hfits := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1.2
   have h3' : (σ.m.reg 12).toNat = 3 := h3
@@ -306,7 +425,7 @@ theorem DTF.leaf_800020ac_0 :
   have e25 := ctx_reg C (i := 25) (i' := 25) (by decide) (by decide) (by decide)
   have e11 := ctx_reg C (i := 11) (i' := 23) (by decide) (by decide) (by decide)
   have e12 := ctx_reg C (i := 12) (i' := 22) (by decide) (by decide) (by decide)
-  have hdr' := hdr_keep C (o := 0x258) (by decide) (by decide) (by decide) (by decide) hdr
+  have hdr' := hdr_keep C hlive (o := 0x258) (by decide) (by decide) (by decide) (by decide) hdr
   have hloop : HashLoop σ m' Xl := ⟨c, h, p, n, j, hl, hsk, hnj, e23.trans r23, e22.trans r22,
     e25.trans r25, hdr', hok⟩
   have hjp : j ≤ p := by
@@ -405,11 +524,11 @@ theorem DTF.leaf_80002064_3 :
       show ((leavesAt 0x80002064)[3]!).S.reg 25 = .lit 0 by decide]
     rfl
   obtain ⟨L, Xo, Xl, hlive, hsh⟩ := src_heap C (by decide) (by decide) hA
-  have hdr : ListHdr σ m' Xl 0x258 0 0 :=
+  have hdr : ListHdr σ m' Xl 0x258 0 0 [] :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
       ctx_word C (o := 0x258 + 8) (s := .lit 0) (by decide) (by decide),
       ctx_word C (o := 0x258 + 16) (s := .lit 0) (by decide) (by decide), by decide, by decide,
-      fun h0 => absurd h0 (by decide)⟩
+      fun h0 => absurd h0 (by decide), rfl, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
   have hloop : HashLoop σ m' Xl :=
     ⟨c, h, p, 0, 0, hl, rfl, Nat.le_refl _, r23, r22, r25, hdr, hashesOk_zero _⟩
   refine ⟨?_, ?_, ?_⟩
@@ -472,35 +591,32 @@ theorem bytesOf_length (m : Machine) (p : Word) (k : Nat) : (bytesOf m p k).leng
 /-- What a list header gives at a call: the words, the buffer one of the loop's blocks, its
 bytes. -/
 theorem hdr_facts {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
-    (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} (hh : ListHdr σ m Xl o n r) :
+    (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} {bs : List Byte} (hh : ListHdr σ m Xl o n r bs) :
     ∃ p cap : Word, m.load (σ.fr + w o) 8 = some p ∧
       m.load (σ.fr + w (o + 8)) 8 = some (w n) ∧ m.load (σ.fr + w (o + 16)) 8 = some cap ∧
       n + r ≤ cap.toNat ∧ 0 < p.toNat ∧ BufOwn Xl p cap ∧
       (0 < cap.toNat → RamRange p (cap.toNat * 32) ∧ (p, cap.toNat * 32) ∈ L ∧
         ∀ a, InRange p (cap.toNat * 32) a → σ.A.Priv σ.g.L a) ∧
-      Present m p (n * 32) := by
-  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf⟩ := hh
+      bs.length = n * 32 ∧ BytesAt m p bs := by
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hlen, hbs⟩ := hh
   have hb : 0 < cap.toNat → RamRange p (cap.toNat * 32) ∧ (p, cap.toNat * 32) ∈ L ∧
       ∀ a, InRange p (cap.toNat * 32) a → σ.A.Priv σ.g.L a := fun h0 => by
     have hX := List.mem_append_right Xo (hbuf h0)
     obtain ⟨-, hram, hpriv⟩ := hlive.2.2 _ hX
     exact ⟨hram, hlive.2.1.symm.subset (List.mem_append_right _ hX), hpriv⟩
-  refine ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, fun j hj => ?_⟩
-  rcases Nat.eq_zero_or_pos cap.toNat with h0 | h0
-  · omega
-  · exact ((σ.A.live_ok L m hlive.1).2 _ (hb h0).2.1).2 j (by simp; omega)
+  exact ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hlen, hbs⟩
 
 /-- `toOwnedSlice`'s precondition at a call with `sp = fr`, the result slot `fr + ko` and the
 list header `fr + ho` below the save area and apart, `a2` the allocator object; the items are
-the buffer's first `32 n` bytes, the live list DTF's. -/
+the header's bytes, the live list DTF's. -/
 theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
     (hsp : m.reg 2 = σ.fr + w 0) (hres : m.reg 10 = σ.fr + w ko) (hhdr : m.reg 11 = σ.fr + w ho)
     (hao : m.reg 12 = σ.ao + w 0) (hko : ko + 24 + 104 ≤ frameBytes)
     (hho : ho + 24 + 104 ≤ frameBytes) (hko8 : ko % 8 = 0) (hho8 : ho % 8 = 0)
-    (hkh : ko + 24 ≤ ho ∨ ho + 24 ≤ ko) {L Xo Xl : List (Word × Nat)}
-    (hlive : Live σ m L (Xo ++ Xl)) (hh : ListHdr σ m Xl ho n 0) (hra : RetAligned m) :
-    ∃ items, F4.Pre σ.A L items m ∧ BufOwn Xl (ToOwned.listPtr m) (ToOwned.listCap m) := by
-  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hpres⟩ := hdr_facts hlive hh
+    (hkh : ko + 24 ≤ ho ∨ ho + 24 ≤ ko) {L Xo Xl : List (Word × Nat)} {bs : List Byte}
+    (hlive : Live σ m L (Xo ++ Xl)) (hh : ListHdr σ m Xl ho n 0 bs) (hra : RetAligned m) :
+    F4.Pre σ.A L bs m ∧ BufOwn Xl (ToOwned.listPtr m) (ToOwned.listCap m) := by
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hlen, hbs⟩ := hdr_facts hlive hh
   have hpre := hc.2.1
   have hav := hc.avail
   have hS := pre_sp hpre
@@ -550,8 +666,8 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
     hP a (.inr (.inr (.inr (.inl (by
       simp only [InRange, hst, eko, eho, esp] at ha ⊢
       simp only [hsb] at hfS ⊢; omega)))))
-  refine ⟨bytesOf m p (n * 32), ?_, by rw [ep, ec]; exact hbuf⟩
-  show ToOwned.Pre F4.elemBytes σ.A L (bytesOf m p (n * 32)) m
+  refine ⟨?_, by rw [ep, ec]; exact hbuf⟩
+  show ToOwned.Pre F4.elemBytes σ.A L bs m
   unfold ToOwned.Pre
   simp only [ep, en, ec, hsp, hres, hhdr, hao, hao0, hsp0]
   unfold ToOwned.Apart RamRange InRange
@@ -568,8 +684,8 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
   simp only [Layout.ramLo, Layout.ramHi, hsb] at hlo hhi haoR' ⊢
   refine ⟨hc.2.2.1, ⟨?_, ?_, ?_, fun j hj => ?_⟩, hra, ⟨by omega, by omega⟩, by omega,
     fun j hj => ?_, ⟨by omega, by omega⟩, by omega,
-    ⟨l0, by rw [e8]; exact l8, by rw [e16]; exact l16⟩, by omega, bytesOf_length _ _ _, hp0,
-    fun h0 => ⟨(hb h0).1, (hb h0).2.1⟩, bytesOf_at hpres, haoR', hao8', ?_, common_vtable hav,
+    ⟨l0, by rw [e8]; exact l8, by rw [e16]; exact l16⟩, by omega, hlen, hp0,
+    fun h0 => ⟨(hb h0).1, (hb h0).2.1⟩, hbs, haoR', hao8', ?_, common_vtable hav,
     hc.2.2.2.2.2.2.1, hlive.1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     fun h0 => ⟨?_, ?_, ?_, ?_, ?_⟩, fun a ha hPa => ?_⟩
   · rw [hsp, hsp0, hF]; omega
@@ -616,6 +732,24 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
   · exact hnot a (.inr (.inr (by simpa only [InRange, esp] using h))) hP'
   · exact hP a (.inr (.inr (.inr (.inr (by simpa only [InRange, hscr'] using h))))) hP'
 
+/-- The empty list at `0x80002064` (leaf 2's conditions): item 10 a list of payload length 0. -/
+theorem empty_list {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
+    (hc : ∀ b ∈ ((leavesAt 0x80002064)[2]!).conds,
+      b.eval (envOf (table[106]!).shape σ m) = true) : ∃ c h, HashList σ c h 0 := by
+  have herr := hc _ (show SBool.eq (.init 0 728 2) (.lit 0) ∈ _ by decide)
+  have hlist := hc _ (show SBool.ne (.bin .and (.init 0 712 1) (.lit 1)) (.lit 0) ∈ _ by decide)
+  have hp0 := hc _ (show SBool.eq (.init 0 704 8) (.lit 0) ∈ _ by decide)
+  simp only [SBool.eval, beq_iff_eq, bne_iff_ne, ne_eq] at herr hlist hp0
+  obtain ⟨c, h, p, hl, hpw, -⟩ := list_out hA (by simpa using herr) (by simpa using hlist)
+  have hpz : p = 0 := by
+    have hp64 := decode_p_lt hl.2
+    rw [hpw] at hp0
+    have := congrArg BitVec.toNat hp0
+    simp only [w, BitVec.toNat_ofNat, Sym.eval_lit] at this
+    omega
+  subst hpz
+  exact ⟨c, h, hl⟩
+
 /-- The empty list (`0x80002064`, leaf 2): `toOwnedSlice` on the header `{1, 0, 0}`. -/
 theorem DTF.leaf_80002064_2 :
     LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves 0x80002064)[2]!) := by
@@ -624,43 +758,35 @@ theorem DTF.leaf_80002064_2 :
     (by decide) rfl rfl (by decide) ?_ ?_
   · -- the empty list's walk
     intro σ m m' hA hc C
-    have herr := hc _ (show SBool.eq (.init 0 728 2) (.lit 0) ∈ _ by decide)
-    have hlist := hc _ (show SBool.ne (.bin .and (.init 0 712 1) (.lit 1)) (.lit 0) ∈ _ by decide)
-    have hp0 := hc _ (show SBool.eq (.init 0 704 8) (.lit 0) ∈ _ by decide)
-    simp only [SBool.eval, beq_iff_eq, bne_iff_ne, ne_eq] at herr hlist hp0
-    obtain ⟨c, h, p, hl, hpw, -⟩ := list_out hA (by simpa using herr) (by simpa using hlist)
-    have hpz : p = 0 := by
-      have hp64 := decode_p_lt hl.2
-      rw [hpw] at hp0
-      have := congrArg BitVec.toNat hp0
-      simp only [w, BitVec.toNat_ofNat, Sym.eval_lit] at this
-      omega
-    subst hpz
+    obtain ⟨c, h, hl⟩ := empty_list hA hc
     refine hwalk_fields hwalk_sel hl ⟨[], ?_⟩
     simp only [TX.itemPayload, List.take_zero, List.length_nil]
     exact walkList_nil _ _
   intro σ m m' hA hc C CF
+  obtain ⟨c, h, hl⟩ := empty_list hA hc
   obtain ⟨L0, Xo0, Xl0, hlive0, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hlive0' := (heap_leaf C hlive0).1
-  have hdr : ListHdr σ m' Xl0 0x258 0 0 :=
+  have hdr : ListHdr σ m' Xl0 0x258 0 0 [] :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
       ctx_word C (o := 0x258 + 8) (s := .lit 0) (by decide) (by decide),
       ctx_word C (o := 0x258 + 16) (s := .lit 0) (by decide) (by decide), by decide, by decide,
-      fun h0 => absurd h0 (by decide)⟩
+      fun h0 => absurd h0 (by decide), rfl, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hres : m'.reg 10 = σ.fr + w 0x270 := CF.shape.1 (10, .fr 0x270) (by decide) _ rfl
   have hhdr : m'.reg 11 = σ.fr + w 0x258 := CF.shape.1 (11, .fr 0x258) (by decide) _ rfl
   have hao : m'.reg 12 = σ.ao + w 0 := CF.shape.1 (12, .ao 0) (by decide) _ rfl
-  obtain ⟨items, hpre4, hbuf⟩ := f4_pre_dtf CF.common hsp hres hhdr hao
+  obtain ⟨hpre4, hbuf⟩ := f4_pre_dtf CF.common hsp hres hhdr hao
     (by decide) (by decide) (by decide) (by decide) (by decide) hlive0' hdr CF.aligned
-  have hidxT : IdxT (table[106]!) σ m (siteAt 111).kind (table[111]!).pc (L0, items, ⟨[], []⟩) m' := by
+  have hidxT : IdxT (table[106]!) σ m (siteAt 111).kind (table[111]!).pc (L0, [], ⟨[], []⟩) m' := by
     refine ⟨?_, L0, Xo0, Xl0, hlive0', ?_, ?_, .inl hsh⟩
     · rw [show (siteAt 111).kind = .f4 by decide]; exact hpre4
     · rw [show (siteAt 111).kind = .f4 by decide]; exact ⟨rfl, hbuf⟩
-    · rw [show (table[111]!).pc = 0x80002180 by decide]; exact siteX_of_no (by decide) σ m' Xl0
+    · rw [show (table[111]!).pc = 0x80002180 by decide]
+      simp only [SiteX, Nat.reduceEqDiff, if_false, if_true]
+      exact ⟨c, h, 0, 0, hl, rfl, hashesOk_zero _, hdr⟩
   refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
-  have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L0, items, ⟨[], []⟩) m' :=
+  have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L0, [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
   have hSF : (siteAt 111).kind.SiteFine (siteAt 111) = true := by decide
   have hR := ret_len C hSF hsite hpost (by decide)

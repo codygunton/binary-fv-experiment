@@ -299,12 +299,12 @@ def Done (σ : Sig) (m : Machine) : Prop :=
 
 /-- An array list's header `{p, n, cap}` at frame offset `o`: `n + r ≤ cap` (room for `r` more),
 `p ≠ 0`, the buffer of `cap` 32-byte elements one of the loop's blocks `Xl` (when it has one),
-holding the bytes `bs` from `p`. -/
+holding the `32 n` bytes `bs` from `p`. -/
 def ListHdr (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (o n r : Nat) (bs : List Byte) :
     Prop :=
   ∃ p cap : Word, m.load (σ.fr + w o) 8 = some p ∧ m.load (σ.fr + w (o + 8)) 8 = some (w n) ∧
     m.load (σ.fr + w (o + 16)) 8 = some cap ∧ n + r ≤ cap.toNat ∧ 0 < p.toNat ∧
-    (0 < cap.toNat → (p, cap.toNat * 32) ∈ Xl) ∧ BytesAt m p bs
+    (0 < cap.toNat → (p, cap.toNat * 32) ∈ Xl) ∧ bs.length = n * 32 ∧ BytesAt m p bs
 
 /-- The payloads of the first `n` items of `b`. -/
 def itemsBytes : Nat → List Byte → List Byte
@@ -601,12 +601,13 @@ def Extra (pc : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :
   else AuthExtra pc σ m Xl
 
 /-- What a call site states beyond its kind's: the hash loop's state across the item's
-`decodeItem` (`0x800020c0`, its input `a1`/`a2` the cursor `s7`/`s6`) and the list's
-`ensureTotalCapacity` (`0x8000211c`, the request `a2 = s9 + 1`); the tuple loop's
-(`AuthSite`). -/
+`decodeItem` (`0x800020c0`, its input `a1`/`a2` the cursor `s7`/`s6`), the list's
+`ensureTotalCapacity` (`0x8000211c`, the request `a2 = s9 + 1`) and `toOwnedSlice`
+(`0x80002180`, `HashDone`); the tuple loop's (`AuthSite`). -/
 def SiteX (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   if r = 0x800020c0 then HashLoop σ m Xl ∧ m.reg 11 = m.reg 23 ∧ m.reg 12 = m.reg 22
   else if r = 0x8000211c then HashItem σ m Xl 0 ∧ m.reg 12 = m.reg 25 + 1
+  else if r = 0x80002180 then HashDone σ m Xl
   else AuthSite r σ m Xl
 
 /-! ## Callees -/

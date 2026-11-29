@@ -93,10 +93,13 @@ def keyArms (key : Bool × Nat) : List Nat :=
 def inter (a b : List Ent) : List Ent := a.filter b.contains
 
 /-- Rows the hand proofs of a key's leaves produce: the access list row at the return sites of
-the TX return sites' call leaves (`AlOrigin.lean`, `leaf_tx_al`). -/
+the TX return sites' call leaves (`AlOrigin.lean`, `leaf_tx_al`); the hashes row at the return
+site of the F4 return site's call leaf (`HashOrigin.lean`, `DTF.leaf_80002180_1`). -/
 def hand (key : Bool × Nat) (t : Nat) : List Ent :=
   if key.1 && [0x80001aa4, 0x80001ccc, 0x80001d88, 0x80001ef8].contains key.2 then
     [(.slot 0x98, .slot 0x90, .al (alIdx t))]
+  else if key.1 && key.2 == 0x800021b0 then
+    [(.slot 0xc0, .reg 25, .hashes 10)]
   else []
 
 def isHand (key : Bool × Nat) (b : BufRow) : Bool :=

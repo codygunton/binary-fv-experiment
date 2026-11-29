@@ -34,8 +34,8 @@ def siteBufsTable : List (Nat × List BufRow) := [
   (0x800020c0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x8000211c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002180, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x800021b0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x8000221c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x800021b0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩]),
+  (0x8000221c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩]),
   (0x8000230c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002378, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x800024ec, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
@@ -56,7 +56,7 @@ def siteBufsTable : List (Nat × List BufRow) := [
   (0x80002f14, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002f54, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002f90, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80003064, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩])]
+  (0x80003064, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩])]
 
 def cutBufsTable : List (Nat × List BufRow) := [
   (0x80001828, [⟨.slot 0xe8, .slot 0xf0, [], .data 5⟩]),
@@ -69,8 +69,8 @@ def cutBufsTable : List (Nat × List BufRow) := [
   (0x80002004, [⟨.slot 0xe8, .slot 0xf0, [], .data 5⟩]),
   (0x800020ac, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002138, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x800021f4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002274, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x800021f4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩]),
+  (0x80002274, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩]),
   (0x800022e4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x800022f0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002350, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
@@ -92,9 +92,9 @@ def cutBufsTable : List (Nat × List BufRow) := [
   (0x80002cfc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002db8, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002dbc, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 4], .al 8⟩]),
-  (0x80002dc4, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 3, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 3, 4], .al 8⟩]),
+  (0x80002dc4, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 3, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 3, 4], .al 8⟩, ⟨.slot 0xc0, .reg 25, [3], .hashes 10⟩]),
   (0x80002ecc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002ff0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x800030d4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩])]
+  (0x800030d4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc0, .reg 25, [], .hashes 10⟩])]
 
 end ZesuExec.Fn.DTF

@@ -7,6 +7,7 @@ import ZesuExec.Fn.DTF.AuthFields
 import ZesuExec.Fn.DTF.AuthStore
 import ZesuExec.Fn.DTF.ErrWrite
 import ZesuExec.Fn.DTF.AlOrigin
+import ZesuExec.Fn.DTF.HashOrigin
 
 /-!
 # DTF assembly (programme plan S7 step 3)

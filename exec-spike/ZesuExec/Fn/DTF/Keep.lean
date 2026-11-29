@@ -363,13 +363,13 @@ theorem extra_of_no {pc : Nat} (h : noExtra pc = true) (σ : Sig) (m : Machine)
 
 /-- No `SiteX` conjunct at the return site `r`. -/
 def noSiteX (r : Nat) : Bool :=
-  r != 0x800020c0 && r != 0x8000211c && !authSitePcs.contains r
+  r != 0x800020c0 && r != 0x8000211c && r != 0x80002180 && !authSitePcs.contains r
 
 theorem siteX_of_no {r : Nat} (h : noSiteX r = true) (σ : Sig) (m : Machine)
     (Xl : List (Word × Nat)) : SiteX r σ m Xl := by
   simp only [noSiteX, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  simp only [SiteX, if_neg h1, if_neg h2]
+  obtain ⟨⟨⟨h1, h2⟩, h0⟩, h3⟩ := h
+  simp only [SiteX, if_neg h1, if_neg h2, if_neg h0]
   exact authSite_none h3 σ m Xl
 
 /-- The target has no inner budget and the constant part drops by the steps. -/
