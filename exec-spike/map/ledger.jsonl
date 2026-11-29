@@ -3578,3 +3578,4 @@
 {"schema": 2, "rec": "stop", "id": 831, "agent": "S21Report.T1C80079a6c", "ts": "2026-11-29T06:11:57Z", "outcome": "closed", "note": "S21 tier-1 measurement (existing tier-2 proof kept): HIT 2 attempt(s), effort low"}
 {"schema": 2, "rec": "stop", "id": 832, "agent": "S21Report.T1C80079a98", "ts": "2026-11-29T06:11:57Z", "outcome": "closed", "note": "S21 tier-1 measurement (existing tier-2 proof kept): HIT 1 attempt(s), effort low"}
 {"schema": 2, "rec": "stop", "id": 795, "agent": "S21Report", "ts": "2026-11-29T06:19:21Z", "outcome": "closed", "note": "S21: zmap report (generated GO.md part, wired into make map, tests); tier-1 measurement of the 37 4-way-branch cut lemmas of B10553: 32/37 hits, audit clean (with --pack), replay.jsonl run 3"}
+{"schema": 2, "rec": "start", "id": 833, "ts": "2026-11-29T06:26:31Z", "fn": null, "item": "audit S26/S27 provers; S28 distinct-keys dispatch", "kind": "infra", "agent": "coordinator", "tier": 2}
