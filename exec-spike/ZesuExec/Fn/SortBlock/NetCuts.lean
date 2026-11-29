@@ -269,6 +269,57 @@ theorem stepF (h : Pre c m) (hc : Common c m mh) (hm : Match (envF c m mh) lS m'
   · have hmj := hm.mem 0 j (by omega) (hsz j hj)
     rw [hb] at hmj; rw [hmj]; rfl
 
+/-- The entry run to the loop head: the prologue's saved registers, after them frame writes `ex`
+(region 0, off the saved slots); `Common` holds and the items are the entry's. -/
+theorem entry_step_ex {ex : List Write} (h : Pre c m) (hm : Match (env0 c m) lS m')
+    (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
+    (hw : lS.mem = ex ++ (c.saved.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write)).reverse)
+    (hex0 : ex.all (fun x => x.r == 0) = true) (hex : noCover ex 0 (savedOffs c) = true)
+    (hr : lS.regions.length = 2) (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs) :
+    Common c m m' ∧ SliceIs c.E (len m) (ptr m) m' (G0 c m) := by
+  have hfs := c.fs_le
+  have hb0 : (env0 c m).base 0 = frame c m := by simp [env0, entryEnv, Env.base]
+  have hb1 : (env0 c m).base 1 = ptr m := by simp [env0, entryEnv, Env.base]
+  have hd : (c.saved.reverse).Pairwise (fun x y => x.1 + 8 ≤ y.1 ∨ y.1 + 8 ≤ x.1) :=
+    List.pairwise_reverse.mpr (c.saved_disj.imp fun h => h.symm)
+  have hw' : lS.mem = ex ++ c.saved.reverse.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write) := by
+    rw [hw, List.map_reverse]
+  refine ⟨⟨fun a b hb => ?_, ?_, ?_, fun s hs t ht => ?_, fun j hj => ?_, fun a ha => ?_⟩, ?_⟩
+  · rw [hso _ (fun hw => rodata_not_writes h hb (inW_0_writes h hw))]; exact h.1 a b hb
+  · rw [← hm.regs 2]; show Sym.eval _ (lS.reg 2) = _
+    rw [hsp]; simp [Sym.eval, env0, entryEnv, Env.base]
+  · rw [← hm.regs 8]; show Sym.eval _ (lS.reg 8) = _
+    rw [hs0]
+    simp only [Sym.eval_ptr, env0, entryEnv, Env.base, List.getD_cons_zero]
+    exact ofInt_cancel _ _
+  · have hle := c.saved_le s hs
+    have hnone : ex.find? (·.covers 0 (s.1 + t)) = none := by
+      rw [List.find?_eq_none]
+      intro x hx
+      have := List.all_eq_true.mp (List.all_eq_true.mp hex (s.1 + t) (saved_mem c hs ht)) x hx
+      simpa using this
+    rw [← hb0, hm.mem 0 (s.1 + t) (by omega) (by simp [env0, entryEnv, Env.size]; omega), hw']
+    have e : memByte (env0 c m) (ex ++ c.saved.reverse.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write))
+        0 (s.1 + t) = memByte (env0 c m) (c.saved.reverse.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write))
+        0 (s.1 + t) := by
+      unfold memByte; rw [List.find?_append, hnone, Option.none_or]
+    rw [e, Rotate.memByte_slot _ _ _ hd (List.mem_reverse.mpr hs) ht]
+    rfl
+  · by_cases hw : InWritable (env0 c m) (S0 c) (low c m + w j)
+    · exact inW_some hm (by simp [S0, entryState, hr]) hw
+    · rw [hso _ hw]; exact entry_some h hj
+  · exact hso a fun hw => ha (inW_0_writes h hw)
+  · intro e he o ho
+    have hq := elem_lt he ho
+    rw [← hb1, hm.mem 1 (c.E * e + o) (by omega) (by simpa [env0, entryEnv, Env.size] using hq),
+      memByte_none (fun x hx => by
+        rw [hw'] at hx
+        rcases List.mem_append.mp hx with hx | hx
+        · have := List.all_eq_true.mp hex0 x hx; simp at this; omega
+        · simp at hx; obtain ⟨s, t, -, rfl⟩ := hx; simp)]
+    obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (h.2.2.2.2.2.1 _ hq)
+    simp [Env.byte0, env0, entryEnv, G0, Rotate.bytesOf, hb]
+
 end
 
 /-! ## Swap loops -/

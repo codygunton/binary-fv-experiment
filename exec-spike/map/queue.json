@@ -12,14 +12,6 @@
   "rank": 1
  },
  {
-  "type": "cut_lemma",
-  "fn": "f_80076ed0",
-  "name": "sort.block.block__anon_10553",
-  "status_id": "ZesuExec.Fn.SortBlock.C10553.B10553",
-  "cut": 2147971556,
-  "rank": 2
- },
- {
   "type": "function",
   "fn": "f_80003130",
   "name": "rlp_encode.encodeBytes",
@@ -29,7 +21,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 24,
-  "rank": 3
+  "rank": 2
  },
  {
   "type": "function",
@@ -41,7 +33,7 @@
   "loops_needing_measure": 5,
   "contract_missing": true,
   "leaves_estimate": 24,
-  "rank": 4
+  "rank": 3
  },
  {
   "type": "function",
@@ -53,7 +45,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 17,
-  "rank": 5
+  "rank": 4
  },
  {
   "type": "function",
@@ -65,7 +57,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 29,
-  "rank": 6
+  "rank": 5
  },
  {
   "type": "function",
@@ -77,7 +69,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 7
+  "rank": 6
  },
  {
   "type": "function",
@@ -89,7 +81,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 8
+  "rank": 7
  },
  {
   "type": "function",
@@ -101,7 +93,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 19,
-  "rank": 9
+  "rank": 8
  },
  {
   "type": "function",
@@ -113,7 +105,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 10
+  "rank": 9
  },
  {
   "type": "function",
@@ -125,7 +117,7 @@
   "loops_needing_measure": 6,
   "contract_missing": true,
   "leaves_estimate": 105,
-  "rank": 11
+  "rank": 10
  },
  {
   "type": "function",
@@ -137,7 +129,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 16,
-  "rank": 12
+  "rank": 11
  },
  {
   "type": "function",
@@ -149,7 +141,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 22,
-  "rank": 13
+  "rank": 12
  },
  {
   "type": "function",
@@ -161,7 +153,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 21,
-  "rank": 14
+  "rank": 13
  },
  {
   "type": "function",
@@ -173,7 +165,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 12,
-  "rank": 15
+  "rank": 14
  },
  {
   "type": "function",
@@ -185,7 +177,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 21,
-  "rank": 16
+  "rank": 15
  },
  {
   "type": "function",
@@ -197,7 +189,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 17
+  "rank": 16
  },
  {
   "type": "function",
@@ -209,7 +201,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 31,
-  "rank": 18
+  "rank": 17
  },
  {
   "type": "function",
@@ -221,7 +213,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 19
+  "rank": 18
  },
  {
   "type": "function",
@@ -233,7 +225,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 20
+  "rank": 19
  },
  {
   "type": "function",
@@ -245,7 +237,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 24,
-  "rank": 21
+  "rank": 20
  },
  {
   "type": "function",
@@ -257,7 +249,7 @@
   "loops_needing_measure": 326,
   "contract_missing": true,
   "leaves_estimate": 1376,
-  "rank": 22
+  "rank": 21
  },
  {
   "type": "function",
@@ -269,7 +261,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 22,
-  "rank": 23
+  "rank": 22
  },
  {
   "type": "function",
@@ -281,7 +273,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 24
+  "rank": 23
  },
  {
   "type": "function",
@@ -293,7 +285,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 3,
-  "rank": 25
+  "rank": 24
  },
  {
   "type": "function",
@@ -305,7 +297,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 21,
-  "rank": 26
+  "rank": 25
  },
  {
   "type": "function",
@@ -317,7 +309,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 22,
-  "rank": 27
+  "rank": 26
  },
  {
   "type": "function",
@@ -329,7 +321,7 @@
   "loops_needing_measure": 5,
   "contract_missing": true,
   "leaves_estimate": 20,
-  "rank": 28
+  "rank": 27
  },
  {
   "type": "function",
@@ -341,7 +333,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 29
+  "rank": 28
  },
  {
   "type": "function",
@@ -353,7 +345,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 30
+  "rank": 29
  },
  {
   "type": "function",
@@ -365,7 +357,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 31
+  "rank": 30
  },
  {
   "type": "function",
@@ -377,7 +369,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 22,
-  "rank": 32
+  "rank": 31
  },
  {
   "type": "function",
@@ -389,7 +381,7 @@
   "loops_needing_measure": 11,
   "contract_missing": true,
   "leaves_estimate": 65,
-  "rank": 33
+  "rank": 32
  },
  {
   "type": "function",
@@ -401,7 +393,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 67,
-  "rank": 34
+  "rank": 33
  },
  {
   "type": "function",
@@ -413,7 +405,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 6,
-  "rank": 35
+  "rank": 34
  },
  {
   "type": "function",
@@ -425,7 +417,7 @@
   "loops_needing_measure": 8,
   "contract_missing": true,
   "leaves_estimate": 42,
-  "rank": 36
+  "rank": 35
  },
  {
   "type": "function",
@@ -437,7 +429,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 8,
-  "rank": 37
+  "rank": 36
  },
  {
   "type": "function",
@@ -449,7 +441,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 38
+  "rank": 37
  },
  {
   "type": "function",
@@ -461,7 +453,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 37,
-  "rank": 39
+  "rank": 38
  },
  {
   "type": "function",
@@ -473,7 +465,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 20,
-  "rank": 40
+  "rank": 39
  },
  {
   "type": "function",
@@ -485,7 +477,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 41
+  "rank": 40
  },
  {
   "type": "function",
@@ -497,7 +489,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 21,
-  "rank": 42
+  "rank": 41
  },
  {
   "type": "function",
@@ -509,7 +501,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 43
+  "rank": 42
  },
  {
   "type": "function",
@@ -521,7 +513,7 @@
   "loops_needing_measure": 327,
   "contract_missing": true,
   "leaves_estimate": 1920,
-  "rank": 44
+  "rank": 43
  },
  {
   "type": "function",
@@ -533,7 +525,7 @@
   "loops_needing_measure": 327,
   "contract_missing": true,
   "leaves_estimate": 1909,
-  "rank": 45
+  "rank": 44
  },
  {
   "type": "function",
@@ -545,7 +537,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 25,
-  "rank": 46
+  "rank": 45
  },
  {
   "type": "function",
@@ -557,7 +549,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 47
+  "rank": 46
  },
  {
   "type": "function",
@@ -569,7 +561,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 26,
-  "rank": 48
+  "rank": 47
  },
  {
   "type": "function",
@@ -581,7 +573,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 86,
-  "rank": 49
+  "rank": 48
  },
  {
   "type": "function",
@@ -593,7 +585,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 50
+  "rank": 49
  },
  {
   "type": "function",
@@ -605,7 +597,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 19,
-  "rank": 51
+  "rank": 50
  },
  {
   "type": "function",
@@ -617,7 +609,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 22,
-  "rank": 52
+  "rank": 51
  },
  {
   "type": "function",
@@ -629,7 +621,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 53,
-  "rank": 53
+  "rank": 52
  },
  {
   "type": "function",
@@ -641,7 +633,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 10,
-  "rank": 54
+  "rank": 53
  },
  {
   "type": "function",
@@ -653,7 +645,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 18,
-  "rank": 55
+  "rank": 54
  },
  {
   "type": "function",
@@ -665,7 +657,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 3,
-  "rank": 56
+  "rank": 55
  },
  {
   "type": "function",
@@ -677,7 +669,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 33,
-  "rank": 57
+  "rank": 56
  },
  {
   "type": "function",
@@ -689,7 +681,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 58
+  "rank": 57
  },
  {
   "type": "function",
@@ -701,7 +693,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 59
+  "rank": 58
  },
  {
   "type": "function",
@@ -713,7 +705,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 1,
-  "rank": 60
+  "rank": 59
  },
  {
   "type": "function",
@@ -725,7 +717,7 @@
   "loops_needing_measure": 1,
   "contract_missing": true,
   "leaves_estimate": 5,
-  "rank": 61
+  "rank": 60
  },
  {
   "type": "function",
@@ -737,7 +729,7 @@
   "loops_needing_measure": 2,
   "contract_missing": true,
   "leaves_estimate": 20,
-  "rank": 62
+  "rank": 61
  },
  {
   "type": "function",
@@ -749,7 +741,7 @@
   "loops_needing_measure": 0,
   "contract_missing": true,
   "leaves_estimate": 7,
-  "rank": 63
+  "rank": 62
  },
  {
   "type": "blocker",
@@ -770,7 +762,7 @@
    "f_800f5ad8",
    "f_800f5b98"
   ],
-  "rank": 64
+  "rank": 63
  },
  {
   "type": "blocker",
@@ -791,7 +783,7 @@
    "f_8010f4f8",
    "f_8010f78c"
   ],
-  "rank": 65
+  "rank": 64
  },
  {
   "type": "blocker",
@@ -808,7 +800,7 @@
    "f_8010f4f8",
    "f_8010f78c"
   ],
-  "rank": 66
+  "rank": 65
  },
  {
   "type": "blocker",
@@ -823,7 +815,7 @@
    "f_8010f4f8",
    "f_8010f78c"
   ],
-  "rank": 67
+  "rank": 66
  },
  {
   "type": "blocker",
@@ -835,7 +827,7 @@
    "f_80103308",
    "f_80103a7c"
   ],
-  "rank": 68
+  "rank": 67
  },
  {
   "type": "blocker",
@@ -849,7 +841,7 @@
    "f_80103a7c",
    "f_8010f78c"
   ],
-  "rank": 69
+  "rank": 68
  },
  {
   "type": "blocker",
@@ -862,7 +854,7 @@
    "f_80103a7c",
    "f_8010f78c"
   ],
-  "rank": 70
+  "rank": 69
  },
  {
   "type": "blocker",
@@ -874,7 +866,7 @@
    "f_80103a7c",
    "f_8010f78c"
   ],
-  "rank": 71
+  "rank": 70
  },
  {
   "type": "blocker",
@@ -884,7 +876,7 @@
    "f_80103308",
    "f_80103a7c"
   ],
-  "rank": 72
+  "rank": 71
  },
  {
   "type": "blocker",
@@ -894,7 +886,7 @@
    "f_80103308",
    "f_80103a7c"
   ],
-  "rank": 73
+  "rank": 72
  },
  {
   "type": "blocker",
@@ -904,7 +896,7 @@
    "f_80103308",
    "f_80103a7c"
   ],
-  "rank": 74
+  "rank": 73
  },
  {
   "type": "blocker",
@@ -913,7 +905,7 @@
   "functions": [
    "f_800e06f0"
   ],
-  "rank": 75
+  "rank": 74
  },
  {
   "type": "blocker",
@@ -922,7 +914,7 @@
   "functions": [
    "f_800f7824"
   ],
-  "rank": 76
+  "rank": 75
  },
  {
   "type": "blocker",
@@ -933,7 +925,7 @@
    "f_800fcda8",
    "f_8010f78c"
   ],
-  "rank": 77
+  "rank": 76
  },
  {
   "type": "blocker",
@@ -942,7 +934,7 @@
   "functions": [
    "f_800ea180"
   ],
-  "rank": 78
+  "rank": 77
  },
  {
   "type": "blocker",
@@ -952,7 +944,7 @@
    "f_800e17b8",
    "f_800f5b30"
   ],
-  "rank": 79
+  "rank": 78
  },
  {
   "type": "blocker",
@@ -962,7 +954,7 @@
    "f_800e0680",
    "f_800f5b30"
   ],
-  "rank": 80
+  "rank": 79
  },
  {
   "type": "blocker",
@@ -972,6 +964,6 @@
    "f_800e0680",
    "f_800e0692"
   ],
-  "rank": 81
+  "rank": 80
  }
 ]

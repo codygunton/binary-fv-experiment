@@ -3108,3 +3108,5 @@
 {"schema": 2, "rec": "start", "id": 667, "ts": "2026-11-29T02:06:43Z", "fn": "f_80076ed0", "item": "S28 sitting 4: B10553.cut_80078a6c escalated (tier-1 out of attempts)", "kind": "cut_lemma", "agent": "S28SortBlockD.Esc", "tier": 2, "escalates": 658}
 {"schema": 2, "rec": "stop", "id": 667, "agent": "S28SortBlockD.Esc", "ts": "2026-11-29T02:06:44Z", "outcome": "closed", "note": "tier 2 (S28SortBlockD), 1 attempt"}
 {"schema": 2, "rec": "stop", "id": 607, "agent": "S28SortBlockD", "ts": "2026-11-29T02:11:35Z", "outcome": "open", "note": "segment 2: networks 4-7 leaves generated (328) + cut lemmas, NetLoop cut lemmas; 141/465 cut points; loop leaves open"}
+{"schema": 2, "rec": "start", "id": 668, "ts": "2026-11-29T02:34:05Z", "fn": "f_80076ed0", "item": "S28 sitting 5: loop leaves, network 8, merge levels of __anon_10553", "kind": "leaf", "agent": "S28SortBlockE", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 668, "agent": "S28SortBlockE", "ts": "2026-11-29T02:58:41Z", "outcome": "open", "note": "sitting 5: loop leaves, network 8 (52 cuts), merge-level invariant + level end; level head leaves open; 9057 not started"}

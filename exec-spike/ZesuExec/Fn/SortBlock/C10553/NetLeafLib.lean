@@ -22,7 +22,7 @@ variable {m mh m' : Machine} {k D n j : Nat}
 /-! ## Budgets -/
 
 theorem dec_le_len' (hlo : LoopOk m k D) : dec m D k ≤ len m := by
-  have h := decAt_mono (S := sS m D) (sR_lt hlo) (show k ≤ D from Nat.le_of_lt hlo.2.2.2)
+  have h := decAt_mono (S := sS m D) (sR_lt hlo) (show k ≤ D from Nat.le_of_lt hlo.2.2.2.1)
   rw [decAt_D (sR_lt hlo)] at h
   rw [len_eq hlo]; exact h
 

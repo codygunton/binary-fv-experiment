@@ -117,7 +117,7 @@ theorem len_eq (_hlo : LoopOk m k D) : len m = D * sS m D + sR m D :=
 theorem sR_lt (hlo : LoopOk m k D) : sR m D < D := Nat.mod_lt _ hlo.1
 
 theorem dec_le_len (hlo : LoopOk m k D) : dec m D (k + 1) ≤ len m := by
-  have h := decAt_mono (S := sS m D) (sR_lt hlo) (show k + 1 ≤ D from hlo.2.2.2)
+  have h := decAt_mono (S := sS m D) (sR_lt hlo) (show k + 1 ≤ D from hlo.2.2.2.1)
   rw [decAt_D (sR_lt hlo)] at h
   rw [len_eq hlo]; exact h
 

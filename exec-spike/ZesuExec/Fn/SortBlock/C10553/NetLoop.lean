@@ -6,7 +6,8 @@ import ZesuExec.Vc.Tactics
 # `sort.block.block__anon_10553`: the network loop's cut lemmas (programme plan S28)
 
 The loop head, the five network entries and the range's end (tier 1, `sonic` provers on `zmap
-pack`; `cut_80077158` escalated to tier 2). Their leaves are open (GO.md S28 hand-off).
+pack`; `cut_80077158` escalated to tier 2). Their leaves are in `C10553/LoopLeaves.lean` and
+`C10553/LvLeaves.lean`; the jump-table load's cut lemma is in `C10553/LoopLeaves.lean`.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553

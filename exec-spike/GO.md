@@ -1048,3 +1048,40 @@ Network 8 is not in the plan.
    and the range end (leave `→ 0x800790d4` open: merge levels).
 2. Network 8: `gen.py 8` already writes `forms_8.pkl` (52 cuts). Then: `emit.py runs`, Dump,
    `emitvc.py`, plan indices 150+, `leaves.py 8`, tier-1 cut lemmas.
+
+**Sitting 5 (S28SortBlockE): loop leaves, network 8, the merge levels' invariant.** Ledger item 668.
+- **Loop leaves done** (`C10553/LoopLeaves.lean`): entry `len ≥ 4` → loop head (`entry_step_ex`
+  in `NetCuts.lean`, `entry_iter` now also gives `D = 2^log2 D`), loop head → table load
+  (`regs_of_chk` with `decide +kernel`: the `sll` by 3 needs it), loop head → `0x80077158`
+  infeasible, jump-table cut lemma (`cutT_facts`) and leaf (`tbl_word`, `armPc`,
+  `ExitGoal.jump_of_at`), the five network entries (`leaves.py entries 4 5 6 7 8`), range end →
+  loop head (`decAt_succ`/`numAt_succ` by hand) and → epilogue for `len < 8` (`sorts_of_inv`).
+- **Network 8 in the plan** (indices 150–201; `NetRuns8`, `NetVc8`, `NetLeaves8` generated:
+  52 cut lemmas, 111 leaves, all elaborate). Its cut lemmas are the generator's one-liners
+  (`cutF_of_net`/`cutW_of_net`); they were NOT dispatched to `sonic` provers this sitting
+  (`zmap pack` needs `status.json` refreshed after the full build) — tier 2 for now.
+- **`LoopOk` gained `D = 2^log2 D`** (needed so the merge levels pair every range).
+- **Merge levels: invariant designed and proved** (`Fn/SortBlock/Level.lean`, pure): levels by
+  group size `g = 2^j` over the base iterator; `MInv g` (permutation + every range of group size
+  `g` sorted), `PInv g j` (inside a level, after `j` pairs), `minv_of_loop`, `minv_done`,
+  `pinv_start`/`pinv_step`/`pinv_keep`/`pinv_pair`/`pinv_end`, `pair_le`, `decAt_grp`
+  (`nextLevel`). Copy forms `C10553/LvForms.lean` (`lvF pc done`, registers/slots from liveness:
+  ptr, numerator_step, decimal_step, -104, D, ptr-104, 104; slots 0, 232, 272, 360, 384, 416;
+  budget `2^56·(32 − log2 decimal_step)`); plan indices 202 (`0x800790d4` head), 203
+  (`0x800790a0` level end). `C10553/LvLeaves.lean`: both cut lemmas, the level end's two leaves
+  (→ next head, → epilogue sorted) and the networks' end → first level head. So `0x80077158`,
+  `0x800790a0`, `0x80077198` and the entry are closed. Open: the level head's 4 leaves (into
+  the 4-way cache branch `0x8007913c`, the 2-way cache branch `0x8007a2b8` ×2, the in-place
+  branch `0x80079b2c`) and everything inside the branches.
+- **Second copy `__anon_9057`: not started.**
+
+**Hand-off: next steps (after sitting 5).**
+1. `make -C tools/zmap status`, then dispatch network 8's 52 cut lemmas (and `cut_800771e4`,
+   `cut_800790d4`, `cut_800790a0`) to `sonic` provers for the tier-1 share.
+2. 2-way cache branch (`0x8007a2b8`, `length ≥ 128` or `4·length > len`): per pair
+   `lt(B.end-1, A.start)` → `mem.rotate__anon_10572` call (closed contract), else
+   `lt(B.start, A.end-1)` → memcpy A to the cache + inlined `mergeExternal` (reuse
+   `Fn/MergeInPlace` `Inv`/`inv_first`/`inv_last`), else keep (`pinv_keep`). Cut forms carry
+   `PInv g j` with `j` = pair index.
+3. 4-way cache branch (`0x8007913c`), then the in-place branch (`0x80079b2c`, ~200 cut points).
+4. Then the end theorems (spec, sail, pre_nonvacuous, post_snapshot), then `__anon_9057`.
