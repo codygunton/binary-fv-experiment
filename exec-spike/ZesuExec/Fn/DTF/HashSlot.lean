@@ -30,38 +30,41 @@ theorem hdr_words {σ : Sig} {m : Machine} {o : Nat} {p n cap : Word}
 /-- A header F1 reports, with `n` elements and room for one more. -/
 theorem hdr_of_is {σ : Sig} {m : Machine} {o n : Nat} {p cap : Word}
     (hH : F1.HeaderIs m (σ.fr + w o) p (w n) cap) (hn : n + 1 ≤ cap.toNat) (hp : 0 < p.toNat)
-    {L X : List (Word × Nat)} (hlive : Live σ m L X) (hb : BufOwn X p cap) :
-    ListHdr σ m o n 1 := by
+    {Xl : List (Word × Nat)} (hb : BufOwn Xl p cap) : ListHdr σ m Xl o n 1 := by
   obtain ⟨l0, l8, l16⟩ := hH
-  exact ⟨p, cap, l0, by rw [← fr_add8]; exact l8, by rw [← fr_add16]; exact l16, hn, hp, L, X,
-    hlive, hb⟩
+  exact ⟨p, cap, l0, by rw [← fr_add8]; exact l8, by rw [← fr_add16]; exact l16, hn, hp, hb⟩
 
 /-- The slot after the `n` elements of a header with room for one more: RAM, present, carved
-from the allocator's private memory. -/
-theorem hdr_slot {σ : Sig} {m : Machine} {o n : Nat} (hh : ListHdr σ m o n 1) {a : Word}
+from the allocator's private memory, inside the buffer (a block of `Xl`). -/
+theorem hdr_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {o n : Nat} (hh : ListHdr σ m Xl o n 1) {a : Word}
     (ha : ∀ p, m.load (σ.fr + w o) 8 = some p → a = p + w (32 * n)) :
-    RamRange a 32 ∧ Present m a 32 ∧ ∀ b, InRange a 32 b → σ.A.Priv σ.g.L b := by
-  obtain ⟨p, cap, l0, -, -, hnr, -, L, X, hlive, hb⟩ := hh
+    RamRange a 32 ∧ Present m a 32 ∧ (∀ b, InRange a 32 b → σ.A.Priv σ.g.L b) ∧
+      ∃ c ∈ Xl, ∀ b, InRange a 32 b → InRange c.1 c.2 b := by
+  obtain ⟨p, cap, l0, -, -, hnr, -, hb⟩ := hh
   rw [ha p l0]
-  have hmem := hb (by omega)
+  have hmemXl := hb (by omega)
+  have hmem := List.mem_append_right Xo hmemXl
   obtain ⟨-, hram, hpriv⟩ := hlive.2.2 _ hmem
   have hmemL : (p, cap.toNat * 32) ∈ L := hlive.2.1.symm.subset (List.mem_append_right _ hmem)
   have hpres := ((σ.A.live_ok L m hlive.1).2 _ hmemL).2
   simp only at hram
   unfold RamRange Layout.ramHi at hram
   have hpa : (p + w (32 * n)).toNat = p.toNat + 32 * n := toNat_add_ofNat (by omega)
+  have hin : ∀ b, InRange (p + w (32 * n)) 32 b → InRange p (cap.toNat * 32) b := fun b hb' => by
+    simp only [InRange] at hb' ⊢; rw [hpa] at hb'; omega
   refine ⟨⟨by unfold Layout.ramLo at *; omega, by unfold Layout.ramHi; omega⟩, fun j hj => ?_,
-    fun b hb' => hpriv b ?_⟩
-  · rw [show p + w (32 * n) + BitVec.ofNat 64 j = p + BitVec.ofNat 64 (32 * n + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
-    exact hpres _ (by simp only; omega)
-  · simp only [InRange] at hb' ⊢; rw [hpa] at hb'; omega
+    fun b hb' => hpriv b (hin b hb'), _, hmemXl, hin⟩
+  rw [show p + w (32 * n) + BitVec.ofNat 64 j = p + BitVec.ofNat 64 (32 * n + j) by
+    simp only [w]; rw [F1.add_add_ofNat]]
+  exact hpres _ (by simp only; omega)
 
 /-! ## The return from `ensureTotalCapacity` -/
 
-/-- At `0x8000211c`: F1 failed with `OutOfMemory`, or the loop state with room for the item. -/
+/-- At `0x8000211c`: F1 failed with `OutOfMemory`, or the loop state with room for the item and
+its live list (the buffer kept, or grown into a new block of `Xl`). -/
 theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
-    m.reg 10 = 2 ∨ HashItem σ m 1 := by
+    m.reg 10 = 2 ∨ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashItem σ m Xl 1 := by
   have hpc : (table[109]!).pc ≠ entry := by decide
   simp only [mkCut, if_neg hpc, ACut] at hA
   rcases hA with ⟨h, -⟩ | ⟨s, hs, mc, x, hsite, hpost⟩
@@ -75,18 +78,19 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
   have hc := hsite.2.1
   have hpre := hc.2.1
   have h3 : σ.t = 3 := arm3 hsite.2.2.2.1 (by decide)
-  have hsx := hsite.2.2.2.2.2.2.2.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, -⟩ := hsite.2.2.2.2.2.1.2
   rw [show (table[109]!).pc = 0x8000211c by decide] at hsx
   simp only [SiteX, show (0x8000211c : Nat) ≠ 0x800020c0 by decide, if_false, if_true] at hsx
   obtain ⟨⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok⟩, a12⟩ := hsx
-  have hix := hsite.2.2.2.2.2.1
   rw [hkind] at hix
-  obtain ⟨-, X, hlive, hbuf⟩ := hix
+  obtain ⟨hL, hbuf⟩ : x.1 = L ∧ BufOwn Xl (F1.wordAt mc (mc.reg 10))
+    (F1.wordAt mc (mc.reg 10 + 16)) := hix
   obtain ⟨hq, -⟩ := hpost
   replace hq : F1.PostKeep σ.A x.1 x.2.1 mc m := by rw [hkind] at hq; exact hq
+  rw [hL] at hq
   obtain ⟨⟨-, -, hbr⟩, -⟩ := hq
   have hhdr : mc.reg 10 = σ.fr + w 0x258 := hsite.2.2.1.1 (10, .fr 0x258) (by decide) _ rfl
-  obtain ⟨p0, cap, l0, l8, l16, -, hp0, -, -, -, -⟩ := hdr
+  obtain ⟨p0, cap, l0, l8, l16, -, hp0, -⟩ := hdr
   obtain ⟨ep, en, ec⟩ := hdr_words l0 l8 l16
   have hle := hashList_le hpre h3 hl
   have hjk : j + k ≤ p := by
@@ -107,24 +111,25 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
   split at hbr
   · next hle' =>
     obtain ⟨-, hH, hheap, -⟩ := hbr
-    exact .inr ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23, e22.trans r22,
-      e25.trans r25, e20.trans r20,
-      hdr_of_is hH (by omega) hp0 ⟨hheap, hlive.2.1, hlive.2.2⟩ hbuf, hok⟩
+    exact .inr ⟨L, Xo, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, c, h, p, n, j, k, hl, hsk, hsk1, hnk,
+      hk32, e23.trans r23, e22.trans r22, e25.trans r25, e20.trans r20,
+      hdr_of_is hH (by omega) hp0 hbuf, hok⟩
   · rcases hbr with ⟨-, p', hH, hp', hR', -, hheap', -⟩ | ⟨h2, -⟩
     · have hpos : 0 < F1.grown (n + 1) * F1.elemBytes := by unfold F1.grown F1.elemBytes; omega
       have hg : (BitVec.ofNat 64 (F1.grown (n + 1))).toNat = F1.grown (n + 1) := by
         simp only [BitVec.toNat_ofNat]; unfold F1.grown; omega
-      have hlive' : ∃ L' X', Live σ m L' X' ∧ (p', F1.grown (n + 1) * F1.elemBytes) ∈ X' := by
+      have hlive' : ∃ L' Xl', Live σ m L' (Xo ++ Xl') ∧
+          (p', F1.grown (n + 1) * F1.elemBytes) ∈ Xl' := by
         split at hheap'
-        · next h0 => exact ⟨_, _, live_swap hpre hlive (hbuf h0) hpos hR' hheap',
+        · next h0 => exact ⟨_, _, live_swapL hpre hlive (hbuf h0) hpos hR' hheap',
             List.mem_append_right _ (List.mem_singleton_self _)⟩
-        · exact ⟨_, _, live_ext hpre hlive (B := [(p', _)])
+        · exact ⟨_, _, live_assoc (live_ext hpre hlive (B := [(p', _)])
             (fun b hb => by simp only [List.mem_singleton] at hb; subst hb; exact ⟨hpos, hR'⟩)
-            (List.Perm.refl _) hheap', List.mem_append_right _ (List.mem_singleton_self _)⟩
-      obtain ⟨L', X', hl', hmem⟩ := hlive'
-      exact .inr ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23, e22.trans r22,
-        e25.trans r25, e20.trans r20,
-        hdr_of_is hH (by rw [hg]; unfold F1.grown; omega) hp' hl' (fun _ => by rw [hg]; exact hmem),
+            (List.Perm.refl _) hheap'), List.mem_append_right _ (List.mem_singleton_self _)⟩
+      obtain ⟨L', Xl', hl', hmem⟩ := hlive'
+      exact .inr ⟨L', Xo, Xl', hl', c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
+        e22.trans r22, e25.trans r25, e20.trans r20,
+        hdr_of_is hH (by rw [hg]; unfold F1.grown; omega) hp' (fun _ => by rw [hg]; exact hmem),
         hok⟩
     · exact .inl h2
 
@@ -141,7 +146,9 @@ theorem DTF.leaf_8000211c_1 :
     simp only [SBool.eval, Sym.eval, BinOp.eval, envOf, show (10 : Nat) < 32 by decide, if_true,
       show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, h2, beq_iff_eq] at hcond
     exact absurd hcond (by decide)
-  obtain ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok⟩ := hit
+  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr,
+    hok⟩ := hit
+  have hlive' := (heap_leaf C hlive).1
   have hdr' := hdr_keep C (o := 0x258) (by decide) (by decide) (by decide) (by decide) hdr
   obtain ⟨p0, -, l0, l8, -⟩ := hdr
   have hpre := C.F.common.2.1
@@ -170,15 +177,16 @@ theorem DTF.leaf_8000211c_1 :
   have e23 := ctx_reg C (i := 23) (i' := 23) (by decide) (by decide) (by decide)
   have e22 := ctx_reg C (i := 22) (i' := 22) (by decide) (by decide) (by decide)
   have e20 := ctx_reg C (i := 20) (i' := 20) (by decide) (by decide) (by decide)
-  have hslot := hdr_slot hdr' (a := m'.reg 10) fun p' hl0 => by
+  obtain ⟨hs1, hs2, hs3, -⟩ := hdr_slot hlive' hdr' (a := m'.reg 10) fun p' hl0 => by
     rw [ctx_load C (by decide) (by decide), l0, Option.some.injEq] at hl0
     rw [e10, hl0]
-  have hitem : HashItem σ m' 1 := ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
+  have hitem : HashItem σ m' Xl 1 := ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
     e22.trans r22, e25, e20.trans r20, hdr', hok⟩
   refine ⟨?_, ?_, ?_⟩
-  · rw [show (table[110]!).pc = 0x80002138 by decide]
+  · refine ⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩
+    rw [show (table[110]!).pc = 0x80002138 by decide]
     simp only [Extra]
-    refine ⟨hslot, hitem, p0, by rw [ctx_load C (by decide) (by decide)]; exact l0, ?_⟩
+    refine ⟨⟨hs1, hs2, hs3⟩, hitem, p0, by rw [ctx_load C (by decide) (by decide)]; exact l0, ?_⟩
     rw [e10, e25]
     refine congrArg (p0 + ·) ?_
     apply BitVec.eq_of_toNat_eq

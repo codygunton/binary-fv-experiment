@@ -80,14 +80,14 @@ theorem DTF.leaf_800011f8_0 :
   have hS' : BaseRegs ((leavesAt 0x800011f8)[0]!).S := hreg
   have hc0 := F.common
   have hpre := hc0.2.1
-  -- `Done` at the source
-  have hdone : Done σ m := by
+  -- `Done` and DTF's blocks at the source
+  obtain ⟨L, X, hdone, hlive⟩ : ∃ L X, Done σ m ∧ Live σ m L X := by
     simp only [mkCut, if_neg hne, ACut, hsite, reduceCtorEq, false_and, exists_false,
       or_false] at hA
-    have hex := hA.2.2.2.2.2.2.1
+    obtain ⟨L, Xo, Xl, hlive, hex, -⟩ := hA.2.2.2.2.2.2.1
     unfold Extra at hex
     rw [hpc, if_neg (by decide), if_neg (by decide), if_neg (by decide), if_pos rfl] at hex
-    exact hex
+    exact ⟨L, Xo ++ Xl, hex, hlive⟩
   -- the saved words
   have hsv : ∀ k < 13, (Sym.init 0 (880 - 8 * (k + 1)) 8).eval (envOf (table[58]!).shape σ m) =
       σ.m.reg (savedReg k) := fun k hk => frame_init (by
@@ -115,12 +115,13 @@ theorem DTF.leaf_800011f8_0 :
   simp only [ExitOk, mkCut] at hexok
   show Post σ.A σ.g σ.m m'
   have hcm := common_leaf hc0 hwf hS hS' hm' hso hlow
+  have hlive' := (live_leaf hc0 hwf hS hS' hm' hso hlive).1
   have hmem := mem_same hc0 hS hS' hnw hm' hso
   have key : ∀ k < 13, ∀ i, savedReg k = i → m'.reg i = σ.m.reg i := fun k hk i he => by
     subst he
     rw [← hm'.regs, hsave k hk, hsv k hk]
-  obtain ⟨L, X, hH, hperm, hX⟩ := hcm.2.2.2.2.2.2.2.2
-  refine ⟨⟨by rw [hexok, hra], fun i hi => ?_⟩, fun a ha => hcm.2.2.2.2.2.2.2.1 a fun h => ha ?_,
+  obtain ⟨hH, hperm, hX⟩ := hlive'
+  refine ⟨⟨by rw [hexok, hra], fun i hi => ?_⟩, fun a ha => hcm.2.2.2.2.2.2.2 a fun h => ha ?_,
     hcm.2.2.2.2.2.2.1, ⟨X, fun b hb => ⟨(hX b hb).1, (hX b hb).2.1⟩, L, hperm, hH⟩, ?_⟩
   · simp only [calleeSaved, List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl

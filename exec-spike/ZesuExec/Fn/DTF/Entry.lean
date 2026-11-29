@@ -20,13 +20,17 @@ theorem common_entry {σ : Sig} {m' : Machine} (hpc : σ.m.pc.toNat = entry)
     (hpre : Pre σ.A σ.g σ.m) (hp : Preserved σ.m m') (hso : SameOutside (Owned σ) σ.m m')
     (hsv : ∀ k < 13, m'.load (σ.S - w (8 * (k + 1))) 8 = some (σ.m.reg (savedReg k))) :
     Common σ m' := by
-  have hheap : σ.A.Heap σ.g.L σ.m := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hscr : Present σ.m TX.scratch 8 := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  refine ⟨hpc, hpre, RodataLoaded.preserved hpre.1 hp fun _ _ hb => F1.zesu_rodata_low hb, hsv,
+  exact ⟨hpc, hpre, RodataLoaded.preserved hpre.1 hp fun _ _ hb => F1.zesu_rodata_low hb, hsv,
     Present.of_preserved hpre.2.1.2.2.2 hp, Present.of_preserved hpre.2.2.2.2.1 hp,
-    Present.of_preserved hscr hp, fun a ha => hso a fun h => ha (.inl h),
-    σ.g.L, [], σ.A.heap_frame' _ _ _ hheap
-      (fun a hpv => hso a fun h => owned_not_priv hpre h hpv) hp, by simp, by simp⟩
+    Present.of_preserved hscr hp, fun a ha => hso a fun h => ha (.inl h)⟩
+
+/-- The live list after the prologue: the caller's, with no block of DTF's. -/
+theorem live_entry {σ : Sig} {m' : Machine} (hpre : Pre σ.A σ.g σ.m) (hp : Preserved σ.m m')
+    (hso : SameOutside (Owned σ) σ.m m') : Live σ m' σ.g.L ([] ++ []) := by
+  have hheap : σ.A.Heap σ.g.L σ.m := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact ⟨σ.A.heap_frame' _ _ _ hheap
+    (fun a hpv => hso a fun h => owned_not_priv hpre h hpv) hp, by simp, by simp⟩
 
 /-- A register of the entry machine, as the entry environment's variable. -/
 theorem entry_var {sh : Shape} {σ : Sig} {m : Machine} (i : Fin 32) :
@@ -150,7 +154,8 @@ theorem DTF.leaf_8000050c_0 :
       · show m'.reg 14 = _; rw [e14]; simp [w, Sig.len]
       · show m'.reg 21 = _; rw [e21]; simp [w, Sig.len]
       · show m'.reg 22 = _; rw [e22]; simp [w]
-    · unfold Extra; rw [hpc1, if_pos rfl]; exact e10
+    · exact ⟨σ.g.L, [], [], live_entry hpre hp hso', by unfold Extra; rw [hpc1, if_pos rfl]; exact e10,
+        bufsOk_nil rfl⟩
     · rw [hpc1, hi1]; trivial
     · rw [hcf1, List.mem_singleton] at hf
       subst hf

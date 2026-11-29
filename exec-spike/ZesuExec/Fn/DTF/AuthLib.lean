@@ -160,39 +160,32 @@ theorem authOut_mono {σ : Sig} {m m' : Machine} {n j c h p : Nat}
   obtain ⟨hl, hs, hnj, l70, l68, l30, hok⟩ := ho
   exact ⟨hl, hs, hnj, h70.trans l70, h68.trans l68, h30.trans l30, hok⟩
 
-theorem bufIs_mono {σ : Sig} {m m' : Machine} {n r : Nat} {bp cap : Word}
-    (hL : ∀ L X, Live σ m L X → Live σ m' L X) (hb : BufIs σ m n r bp cap) :
-    BufIs σ m' n r bp cap := by
-  obtain ⟨h1, h2, L, X, hlive, hx⟩ := hb
-  exact ⟨h1, h2, L, X, hL L X hlive, hx⟩
-
-theorem authBuf_mono {σ : Sig} {m m' : Machine} {n r : Nat}
+theorem authBuf_mono {σ : Sig} {m m' : Machine} {Xl : List (Word × Nat)} {n r : Nat}
     (h58 : m'.load (σ.fr + w 0x58) 8 = m.load (σ.fr + w 0x58) 8)
     (h60 : m'.load (σ.fr + w 0x60) 8 = m.load (σ.fr + w 0x60) 8)
-    (hL : ∀ L X, Live σ m L X → Live σ m' L X) (hb : AuthBuf σ m n r) : AuthBuf σ m' n r := by
+    (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r := by
   obtain ⟨bp, cap, l58, l60, hb⟩ := hb
-  exact ⟨bp, cap, h58.trans l58, h60.trans l60, bufIs_mono hL hb⟩
+  exact ⟨bp, cap, h58.trans l58, h60.trans l60, hb⟩
 
 /-- The frame words `EndAt` names. -/
 def endSlots : List Nat := [0x70, 0x68, 0x30, 0x58, 0x60, 0x50, 0x48, 0x78]
 
-theorem endAt_mono {σ : Sig} {m m' : Machine}
+theorem endAt_mono {σ : Sig} {m m' : Machine} {Xl : List (Word × Nat)}
     (hk : ∀ o ∈ endSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
-    (hL : ∀ L X, Live σ m L X → Live σ m' L X) {f c h p n j ht pt q : Nat}
-    (he : EndAt σ m f c h p n j ht pt q) : EndAt σ m' f c h p n j ht pt q := by
+    {f c h p n j ht pt q : Nat}
+    (he : EndAt σ m Xl f c h p n j ht pt q) : EndAt σ m' Xl f c h p n j ht pt q := by
   obtain ⟨ho, l50, hb, hs, h22, l48, ⟨a, la, hla⟩, hd, hle, h5, hq, hs5, hok⟩ := he
   exact ⟨authOut_mono (hk _ (by decide)) (hk _ (by decide)) (hk _ (by decide)) ho,
-    (hk _ (by decide)).trans l50, authBuf_mono (hk _ (by decide)) (hk _ (by decide)) hL hb, hs,
+    (hk _ (by decide)).trans l50, authBuf_mono (hk _ (by decide)) (hk _ (by decide)) hb, hs,
     h22, (hk _ (by decide)).trans l48, ⟨a, (hk _ (by decide)).trans la, hla⟩, hd, hle, h5, hq,
     hs5, hok⟩
 
-/-- `AuthEnd` without the field cursor survives keeping `endSlots` and the live list. -/
-theorem end_mono {σ : Sig} {m m' : Machine}
+/-- `AuthEnd` without the field cursor survives keeping `endSlots`. -/
+theorem end_mono {σ : Sig} {m m' : Machine} {Xl : List (Word × Nat)}
     (hk : ∀ o ∈ endSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8)
-    (hL : ∀ L X, Live σ m L X → Live σ m' L X) {f : Nat} {cur : Bool} (he : AuthEnd σ m f cur) :
-    AuthEnd σ m' f false := by
+    {f : Nat} {cur : Bool} (he : AuthEnd σ m Xl f cur) : AuthEnd σ m' Xl f false := by
   obtain ⟨c, h, p, n, j, ht, pt, q, he, -⟩ := he
-  exact ⟨c, h, p, n, j, ht, pt, q, endAt_mono hk hL he, fun h => absurd h (by decide)⟩
+  exact ⟨c, h, p, n, j, ht, pt, q, endAt_mono hk he, fun h => absurd h (by decide)⟩
 
 /-! ## The tuples' checks: `auth`'s walk -/
 

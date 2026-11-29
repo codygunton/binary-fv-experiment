@@ -957,6 +957,12 @@ theorem target_facts {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : C
     shapeOk_of_holds C.wf' C.hm' (by rw [C.hS']; rfl) hfine hsh,
     armOk_keep harms C.F.arms, restFrom_sound C hrest⟩
 
+/-- DTF's blocks at the end of the leaf: the source's live list. -/
+theorem target_live {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m') :
+    ∃ L Xo Xl, Live σ m' L (Xo ++ Xl) := by
+  obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
+  exact ⟨L, Xo, Xl, (live_leaf C.F.common C.wf C.hS C.hS' C.hm' C.so hlive).1⟩
+
 /-- A return-site `rest` location keeps its value across the call. -/
 theorem ret_loc_keep {d : CutData} {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hk : s.kind.SiteFine s = true) (hsite : SiteA s r σ x mc)
@@ -1292,7 +1298,7 @@ def errDone (pc : Nat) (l : Leaf) : Bool :=
   pc == 0x800011f8 && readConst l.S 1 errOff 2 == .bytes (.lit 3) 0 2
 
 theorem extra_err {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {pc : Nat} (h : errDone pc l = true) : Extra pc σ m' := by
+    {pc : Nat} (h : errDone pc l = true) (Xl : List (Word × Nat)) : Extra pc σ m' Xl := by
   simp only [errDone, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨rfl, hr⟩ := h
   unfold Extra
@@ -2561,15 +2567,17 @@ theorem len_lt {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 63 := by
   unfold Layout.inputHi Layout.ramHi at hia'
   omega
 
-/-- At the end of a leaf calling the callee of the return site `s`: an index with `IdxOk` (the
-callee's precondition and DTF's live list). -/
+/-- At the end of a leaf calling the callee of the return site `s`, given the leaf's live list `L`
+with DTF's blocks `Xo ++ Xl`: an index, the callee's precondition and `IdxX` for a live list
+(the leaf's, or after an `alloc` the one with the new block for its `memcpy`). -/
 theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     (C : Ctx d l σ m m') (hpc : d.pc ≠ entry) (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m)
     (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true)
     (hcm : Common σ m') (hshp : ShapeOk σ s.shape m') (harm : ArmOk σ s.arms)
     (hrst : RestOk σ m' s.rest) (hchk : ChecksOk σ (chkCount s.rest))
-    (hSF : s.kind.SiteFine s = true) (hargs : argsOk d l s = true) (hraM : RetAligned m') :
-    ∃ x, IdxOk s.kind σ x m' := by
+    (hSF : s.kind.SiteFine s = true) (hargs : argsOk d l s = true) (hraM : RetAligned m')
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m' L (Xo ++ Xl)) :
+    ∃ x L' Xo' Xl', Live σ m' L' (Xo' ++ Xl') ∧ s.kind.Pre σ x m' ∧ IdxX s.kind x m' L' Xl' := by
   have hpre := hcm.2.1
   unfold argsOk at hargs
   split at hargs
@@ -2596,7 +2604,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     simp only [Loc.word, if_true, Bool.false_eq_true, if_false] at hw1 hw2
     have hcl : c1 ≤ σ.len := by
       have := skip_le hs1; rw [payload_len hpre] at this; exact this
-    refine ⟨([], [], ⟨[], []⟩), ?_⟩
+    refine ⟨([], [], ⟨[], []⟩), L, Xo, Xl, hlive, ?_⟩
     rw [hkind]
     exact ⟨f2_pre_dtf hcm hsp hout hko' hargs hw1 hw2 hcl hraM, trivial⟩
   · next hkind =>
@@ -2604,7 +2612,6 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     rw [hkind] at hSF'
     simp only [Kind.SiteFine, beq_iff_eq] at hSF'
     have hsp : m'.reg 2 = σ.fr + w 0 := hshp.1 _ (lookup_mem (regFr_spec hSF')) _ rfl
-    obtain ⟨L, X, hlive⟩ := hcm.2.2.2.2.2.2.2.2
     simp only [allocArgs, Bool.and_eq_true] at hargs
     obtain ⟨h12, h11⟩ := hargs
     have e12 : m'.reg 12 = (l.S.reg 12).eval (envOf d.shape σ m) := (C.hm'.regs 12).symm
@@ -2639,9 +2646,9 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
       split at h12
       · next v hv => simp only [decide_eq_true_eq] at h12; rw [hv]; simpa [Sym.eval] using h12
       · cases h12
-    refine ⟨(L, [], ⟨[], []⟩), ?_⟩
+    refine ⟨(L, [], ⟨[], []⟩), L, Xo, Xl, hlive, ?_⟩
     rw [hkind]
-    refine ⟨⟨hlive.1, hsize.1, hsize.2, halign, stack16 hcm hsp, hraM, fun a ha hP => ?_⟩, X, hlive⟩
+    refine ⟨⟨hlive.1, hsize.1, hsize.2, halign, stack16 hcm hsp, hraM, fun a ha hP => ?_⟩, rfl⟩
     rw [hsp] at ha
     have e2 := below_fr_toNat hpre
     have hsp' := pre_sp hpre
@@ -2661,7 +2668,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     · have h0' := hc _ (List.contains_iff_mem.mp h0)
       simp only [SBool.eval, Sym.eval_lit, beq_iff_eq] at h0'
       have hz : (m'.reg 12).toNat = 0 := by rw [e12, h0']; rfl
-      exact ⟨memcpy_pre_gen hraM hscr fun h => absurd hz (by omega), .inl hz⟩
+      exact ⟨L, Xo, Xl, hlive, memcpy_pre_gen hraM hscr fun h => absurd hz (by omega), .inl hz⟩
     simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, List.contains_iff_mem] at hargs
     obtain ⟨⟨⟨⟨hpl, hsk⟩, h10⟩, hne⟩, hk⟩ := hargs
     split at hsk
@@ -2678,9 +2685,11 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     obtain ⟨hret, -, hkeep⟩ := ret_common hSF0 hsite hpost
     have hkeep' : ∀ o, o + 8 ≤ frameBytes → m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8 :=
       fun o ho => hkeep o ho (by rw [hsk]; rfl)
-    have hix := hsite.2.2.2.2.2.1
-    rw [hsk] at hix
-    obtain ⟨hapre, X, hlive⟩ := hix
+    have hapre := hsite.2.2.2.2.2.1.1
+    rw [hsk] at hapre
+    obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+    rw [hsk] at hix0
+    have hL0 : x.1 = L0 := hix0
     have hpost' : allocPost σ.A x.1 mc m := by have := hpost.1; rw [hsk] at this; exact this
     have hfld := hsite.2.2.2.2.2.2.1
     split at hk
@@ -2723,25 +2732,22 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     have hb0' : m.reg 10 ≠ 0 := by
       intro h0; apply hb0; simp [Sym.eval, envOf, h0]
     obtain ⟨-, -, hnew⟩ := hpost'
+    rw [hL0] at hnew
     rcases hnew with ⟨h0, -⟩ | ⟨-, hheap, hram, hpres, hin, -⟩
     · exact absurd h0 hb0'
     rw [hsz] at hheap hram hpres hin
-    have hliveM : Live σ m (x.1 ++ [(m.reg 10, p)]) (X ++ [(m.reg 10, p)]) := by
-      refine ⟨hheap, by rw [← List.append_assoc]; exact hlive.2.1.append_right _,
-        fun b hb => ?_⟩
-      rcases List.mem_append.mp hb with hb | hb
-      · exact hlive.2.2 b hb
-      · simp only [List.mem_singleton] at hb
-        subst hb
-        exact ⟨by have := hapre.2.1; omega, hram, fun a ha => priv_sub hpre hlive (hin a ha)⟩
+    have hliveM : Live σ m (L0 ++ [(m.reg 10, p)]) (Xo0 ++ (Xl0 ++ [(m.reg 10, p)])) :=
+      live_assoc (live_ext hpre hlive0 (fun b hb => by
+        simp only [List.mem_singleton] at hb; subst hb; exact ⟨by have := hapre.2.1; omega, hram⟩)
+        (List.Perm.refl _) hheap)
     have hpM : Preserved m m' := F1.preserved_of_leaf C.wf C.hm'
       (Nat.le_of_eq (congrArg List.length ((show d.shape.S.regions = baseRegions from C.hS).trans
         (show l.S.regions = baseRegions from C.hS').symm))) C.so
-    have hliveM' : Live σ m' (x.1 ++ [(m.reg 10, p)]) (X ++ [(m.reg 10, p)]) :=
+    have hliveM' : Live σ m' (L0 ++ [(m.reg 10, p)]) (Xo0 ++ (Xl0 ++ [(m.reg 10, p)])) :=
       live_keep hliveM C.so hpM fun a hw hP =>
         owned_not_priv hpre (inWritable_owned hpre C.hS hw).1 (priv_sub hpre hliveM hP)
-    refine ⟨memcpy_pre_gen hraM hscr fun hpos => ?_, .inr ⟨_, _, hliveM',
-      (m.reg 10, p), List.mem_append_right _ (List.mem_singleton_self _), fun j hj => ?_⟩⟩
+    refine ⟨_, _, _, hliveM', memcpy_pre_gen hraM hscr fun hpos => ?_, .inr ⟨(m.reg 10, p),
+      List.mem_append_right _ (List.mem_singleton_self _), fun j hj => ?_⟩⟩
     · rw [hp12] at hpos ⊢
       obtain ⟨hh9, h128⟩ := decode_hdr hd
       have hnot : (σ.payload.drop c).head? ≠ some 128 := fun h' => by
@@ -2796,11 +2802,10 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     simp only [Loc.word, Bool.false_eq_true, if_false, if_true] at hw0 hw8
     have hcl : c ≤ σ.len := by have := skip_le hs0; rwa [payload_len hpre] at this
     have hdom := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1 _ (al_input hpre h1 (hchk.mono hk) hs0)
-    obtain ⟨L, X, hlive⟩ := hcm.2.2.2.2.2.2.2.2
-    refine ⟨(L, [], ⟨σ.payload.drop c, L⟩), ?_⟩
+    refine ⟨(L, [], ⟨σ.payload.drop c, L⟩), L, Xo, Xl, hlive, ?_⟩
     rw [hkind]
     exact ⟨tx_pre_dtf hcm hsp hres hao hrs hko hro hko8 hro8 hkr hw0 hw8 hcl hdom hraM hlive, rfl,
-      X, hlive⟩
+      rfl⟩
   · cases hargs
 
 /-- After TX the `rest` length it moved is at most the one it was handed (it consumes at most
@@ -2894,9 +2899,9 @@ def succOk (d : CutData) (l : Leaf) (pc' : Nat) : Bool :=
 theorem extra_succ {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (hpc : d.pc ≠ entry)
     (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m)
     (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) (F : Facts d σ m) {pc' : Nat}
-    (h : succOk d l pc' = true) : Extra pc' σ m' := by
-  have hsx : ∀ pc, succPc pc = true → ∀ m, Extra pc σ m = ChecksOk σ (fieldCount σ.t) := by
-    intro pc hp m
+    (h : succOk d l pc' = true) (Xl : List (Word × Nat)) : Extra pc' σ m' Xl := by
+  have hsx : ∀ pc, succPc pc = true → ∀ m Xl, Extra pc σ m Xl = ChecksOk σ (fieldCount σ.t) := by
+    intro pc hp m Xl
     simp only [succPc, Bool.or_eq_true, beq_iff_eq] at hp
     unfold Extra
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
@@ -2908,8 +2913,8 @@ theorem extra_succ {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (hpc : d
   · have hA' := hA
     simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
       or_false] at hA'
-    have := hA'.2.2.2.2.2.2.1
-    rwa [hsx _ hp] at this
+    obtain ⟨L0, Xo0, Xl0, -, hx, -⟩ := hA'.2.2.2.2.2.2.1
+    rwa [hsx _ hp] at hx
   · split at h
     case h_2 => cases h
     next t ht =>
@@ -3015,18 +3020,20 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
     simp only [ExitOk] at hexok
     have C : Ctx d l σ m m' := ⟨F, hwf, hm, hS, hwf', hm', hS', hso, hlow, hadv, hrest0⟩
     obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
+    obtain ⟨L, Xo, Xl, hlive'⟩ := target_live C
     have hlen' := lenFrom_sound C hlen
     obtain ⟨hcur', hbud'⟩ := tgt_ok C hpc hsrc hA hc
       (show restLen d' σ m' ≤ restLen d σ m from hlen') hbud
     refine ExitGoal.at_cut rfl ⟨mkCut d', List.mem_map_of_mem hd', hexok.trans hpc'.symm, ?_, ?_⟩
     · simp only [mkCut, if_neg hne, ACut]
-      refine .inl ⟨hpl, hexok.trans hpc'.symm, hcm, hshp, harm, hrst, ?_, hcur',
+      refine .inl ⟨hpl, hexok.trans hpc'.symm, hcm, hshp, harm, hrst,
+        ⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩, hcur',
         chkStep_sound hpc hsrc hA hc F hchk, fieldsCarry_sound C hpc hsrc hA hc hfc⟩
       simp only [Bool.or_eq_true] at hnx
       rcases hnx with (hnx | hnx) | hnx
-      · exact extra_of_no hnx σ m'
-      · exact extra_err C hnx
-      · exact extra_succ hpc hsrc hA hc F hnx
+      · exact extra_of_no hnx σ m' Xl
+      · exact extra_err C hnx Xl
+      · exact extra_succ hpc hsrc hA hc F hnx Xl
     · show budgetOf d' σ m' ≤ budgetOf d σ m - (l.S.steps - d.shape.S.steps)
       omega
   | call t r =>
@@ -3054,6 +3061,7 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
     simp only [ExitOk] at hexok
     have C : Ctx d l σ m m' := ⟨F, hwf, hm, hS, hwf', hm', hS', hso, hlow, hadv, hrest0⟩
     obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
+    obtain ⟨L, Xo, Xl, hlive'⟩ := target_live C
     -- the call site's facts
     have hSF : s.kind.SiteFine s = true := by
       simp only [SrcOk, hs, RetCheck, Bool.and_eq_true] at hsrc'; exact hsrc'.1.1.1
@@ -3061,10 +3069,12 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
       rw [← C.hm'.regs 1]; show (l.S.reg 1).eval _ = _; rw [hra1]; rfl
     have hraM : RetAligned m' := by unfold RetAligned; rw [hr1, hra]; exact hr4
     have hchk' := chkStep_sound hpc hsrc hA hc F hchk
-    obtain ⟨x0, hidx⟩ := call_idx C hpc hsrc hA hc hcm hshp harm hrst hchk' hSF hargs hraM
-    have hsx : SiteX d'.pc σ x0 m' := by rw [hpc']; exact siteX_of_no hnsx σ x0 m'
+    obtain ⟨x0, L', Xo', Xl', hl', hpre0, hix0⟩ :=
+      call_idx C hpc hsrc hA hc hcm hshp harm hrst hchk' hSF hargs hraM hlive'
+    have hidx : IdxOk s.kind d'.pc σ x0 m' :=
+      ⟨hpre0, L', Xo', Xl', hl', hix0, by rw [hpc']; exact siteX_of_no hnsx σ m' Xl', bufsOk_nil rfl⟩
     have hsite : SiteA s d'.pc σ x0 m' := ⟨by rw [hpc']; exact hr1, hcm, hshp, harm, hrst, hidx,
-      by rw [hpc']; exact fieldsCarry_sound C hpc hsrc hA hc hfld, hchk', hsx⟩
+      by rw [hpc']; exact fieldsCarry_sound C hpc hsrc hA hc hfld, hchk'⟩
     refine ⟨calleeOf s.kind, x0, ?_, ?_, hidx.1, fun m'' hpost => ?_⟩
     · show calleeAt r = _
       unfold calleeAt

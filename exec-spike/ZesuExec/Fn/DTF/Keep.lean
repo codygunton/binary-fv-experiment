@@ -54,6 +54,7 @@ structure Facts (d : CutData) (σ : Sig) (m : Machine) : Prop where
   arms : ArmOk σ d.arms
   rest : RestOk σ m (kRest d)
   chk : ChecksOk σ (srcChk d)
+  heap : ∃ L Xo Xl, Live σ m L (Xo ++ Xl)
 
 def Loc.fine : Loc → Bool
   | .reg i => decide (i < 32)
@@ -88,12 +89,15 @@ theorem facts_of_ret {d : CutData} {s : Site} {σ : Sig} {m : Machine} (hs : d.s
   obtain ⟨⟨⟨hk, hrf⟩, hfine⟩, harms⟩ := hck
   obtain ⟨mc, x, hsite, hpost⟩ := hA
   obtain ⟨hret, hc, hkeep⟩ := ret_common hk hsite hpost
+  obtain ⟨L, Xo, Xl, hlive, hix, -, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L', Xl', hlive', -⟩ := ret_heap hk hsite hpost L Xo Xl hlive hix
   simp only [Shape.Fine, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hfine
   simp only [RetFine, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_true_eq] at hrf
   obtain ⟨hrr', hrs⟩ := hrf
   refine ⟨hc, ⟨fun p hp v hv => ?_, fun p hp v hv => ?_⟩, armOk_keep harms hsite.2.2.2.1,
-    fun r hr => ?_, hsite.2.2.2.2.2.2.2.1.mono (by simp only [srcChk, hs]; split <;> omega)⟩
+    fun r hr => ?_, hsite.2.2.2.2.2.2.2.mono (by simp only [srcChk, hs]; split <;> omega),
+    ⟨L', Xo, Xl', hlive'⟩⟩
   · rcases hrr' p hp with h | ⟨hmem, hcs⟩
     · rw [Val.isWord_of hv] at h; cases h
     · rw [hret.2 _ hcs]; exact hsite.2.2.1.1 p hmem v hv
@@ -122,8 +126,8 @@ theorem facts_of_ret {d : CutData} {s : Site} {σ : Sig} {m : Machine} (hs : d.s
 theorem facts_of_A {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
     (hck : SrcOk d = true) (hA : (mkCut d).A σ m) : Facts d σ m := by
   simp only [mkCut, if_neg hpc, ACut] at hA
-  rcases hA with ⟨hpl, -, hc, hs, ha, hr, -, -, hchk, -⟩ | ⟨s, hs, hret⟩
-  · refine ⟨hc, hs, ha, fun r h => hr r (kRest_sub h), hchk.mono ?_⟩
+  rcases hA with ⟨hpl, -, hc, hs, ha, hr, ⟨L, Xo, Xl, hlive, -, -⟩, -, hchk, -⟩ | ⟨s, hs, hret⟩
+  · refine ⟨hc, hs, ha, fun r h => hr r (kRest_sub h), hchk.mono ?_, ⟨L, Xo, Xl, hlive⟩⟩
     unfold srcChk; split
     · exact Nat.le_refl _
     · rw [if_pos hpl]; omega
@@ -266,16 +270,14 @@ theorem inWritable_owned_ro {sh : Shape} {σ : Sig} {m : Machine} {S : SState}
     rw [hex R (List.mem_of_getElem? hR)] at hwr
     cases hwr
 
-/-- `Common` at the end of a leaf that keeps present bytes, writes only DTF's own memory and, of the
-frame, only words below the save area. -/
-theorem common_leaf_of {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
-    (hp : Preserved m m') (hown : ∀ a, InWritable (envOf sh σ m) S a → Owned σ a)
+/-- The write set of a leaf that writes only DTF's own memory and, of the frame, only words below
+the save area: every write it makes outside the save area. -/
+theorem leaf_so {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
     (hm' : Match (envOf sh σ m) S' m') (h0 : 0 < S'.regions.length)
     (hso : SameOutside (InWritable (envOf sh σ m) S) m m') (hlow : writesLow S' = true) :
-    Common σ m' := by
-  have hpre := hc.2.1
-  let R : Word → Prop := fun a => InWritable (envOf sh σ m) S a ∧ ¬ InRange (σ.S - w 104) 104 a
-  have hso' : SameOutside R m m' := fun a ha => by
+    SameOutside (fun a => InWritable (envOf sh σ m) S a ∧ ¬ InRange (σ.S - w 104) 104 a) m m' :=
+  fun a ha => by
+    have hpre := hc.2.1
     by_cases hw : InWritable (envOf sh σ m) S a
     · have hin : InRange (σ.S - w 104) 104 a :=
         Classical.byContradiction fun h => ha ⟨hw, h⟩
@@ -292,10 +294,27 @@ theorem common_leaf_of {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} 
       exact frame_byte_keep' hc.avail hm' h0 (by unfold frameBytes stackBytes TX.stackBytes at *; omega)
         (writesLow_nocover hlow (by unfold frameBytes stackBytes TX.stackBytes at *; omega))
     · exact hso a hw
-  obtain ⟨L, X, hlive⟩ := hc.2.2.2.2.2.2.2.2
-  exact common_keep hc hp hso' (fun a ha => ⟨.inl (hown a ha.1), ha.2⟩)
-    ⟨L, X, live_keep hlive hso' hp fun a ha hpv =>
-      owned_not_priv hpre (hown a ha.1) (priv_sub hpre hlive hpv)⟩
+
+/-- `Common` at the end of a leaf that keeps present bytes, writes only DTF's own memory and, of the
+frame, only words below the save area. -/
+theorem common_leaf_of {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
+    (hp : Preserved m m') (hown : ∀ a, InWritable (envOf sh σ m) S a → Owned σ a)
+    (hm' : Match (envOf sh σ m) S' m') (h0 : 0 < S'.regions.length)
+    (hso : SameOutside (InWritable (envOf sh σ m) S) m m') (hlow : writesLow S' = true) :
+    Common σ m' :=
+  common_keep hc hp (leaf_so hc hm' h0 hso hlow) (fun a ha => ⟨.inl (hown a ha.1), ha.2⟩)
+
+/-- DTF's blocks survive a leaf that writes only DTF's own memory: the live list is kept, and the
+blocks keep their bytes. -/
+theorem live_leaf_of {sh : Shape} {σ : Sig} {m m' : Machine} {S : SState} (hc : Common σ m)
+    (hp : Preserved m m') (hown : ∀ a, InWritable (envOf sh σ m) S a → Owned σ a)
+    (hso : SameOutside (InWritable (envOf sh σ m) S) m m') {L X : List (Word × Nat)}
+    (hlive : Live σ m L X) :
+    Live σ m' L X ∧ ∀ b ∈ X, ∀ a, InRange b.1 b.2 a → m'.mem a = m.mem a := by
+  have hpre := hc.2.1
+  refine ⟨live_keep hlive hso hp fun a ha hpv =>
+    owned_not_priv hpre (hown a ha) (priv_sub hpre hlive hpv), fun b hb a ha => hso a fun hw => ?_⟩
+  exact owned_not_priv hpre (hown a hw) (blk_gpriv hlive hb ha)
 
 /-- `Common` at the end of a leaf that writes only frame words below the save area. -/
 theorem common_leaf {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
@@ -306,6 +325,17 @@ theorem common_leaf {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc
     (Nat.le_of_eq (congrArg List.length ((show S.regions = baseRegions from hS).trans
       (show S'.regions = baseRegions from hS').symm))) hso)
     (fun a h => (inWritable_owned hc.2.1 hS h).1) hm' (by rw [hS']; decide) hso hlow
+
+/-- DTF's blocks at the end of a leaf that writes only frame words below the save area. -/
+theorem live_leaf {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
+    (hwf : Env.WF (envOf sh σ m) S) (hS : BaseRegs S) (hS' : BaseRegs S')
+    (hm' : Match (envOf sh σ m) S' m') (hso : SameOutside (InWritable (envOf sh σ m) S) m m')
+    {L X : List (Word × Nat)} (hlive : Live σ m L X) :
+    Live σ m' L X ∧ ∀ b ∈ X, ∀ a, InRange b.1 b.2 a → m'.mem a = m.mem a :=
+  live_leaf_of hc (F1.preserved_of_leaf hwf hm'
+    (Nat.le_of_eq (congrArg List.length ((show S.regions = baseRegions from hS).trans
+      (show S'.regions = baseRegions from hS').symm))) hso)
+    (fun a h => (inWritable_owned hc.2.1 hS h).1) hso hlive
 
 theorem wf_of_regions {env : Env} {S S' : SState} (hwf : Env.WF env S)
     (h : S'.regions = S.regions) : Env.WF env S' :=
@@ -323,24 +353,24 @@ def noExtra (pc : Nat) : Bool :=
     pc != 0x800020ac && pc != 0x80002db8 && pc != 0x80002dbc && pc != 0x80002dc4 &&
     !authExtraPcs.contains pc
 
-theorem extra_of_no {pc : Nat} (h : noExtra pc = true) (σ : Sig) (m : Machine) :
-    Extra pc σ m := by
+theorem extra_of_no {pc : Nat} (h : noExtra pc = true) (σ : Sig) (m : Machine)
+    (Xl : List (Word × Nat)) : Extra pc σ m Xl := by
   simp only [noExtra, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   simp only [Extra, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5,
     if_neg (show ¬ (pc = 0x80002db8 ∨ pc = 0x80002dbc ∨ pc = 0x80002dc4) by omega)]
-  exact authExtra_none h9 σ m
+  exact authExtra_none h9 σ m Xl
 
 /-- No `SiteX` conjunct at the return site `r`. -/
 def noSiteX (r : Nat) : Bool :=
   r != 0x800020c0 && r != 0x8000211c && !authSitePcs.contains r
 
-theorem siteX_of_no {r : Nat} (h : noSiteX r = true) (σ : Sig) (x : Idx) (m : Machine) :
-    SiteX r σ x m := by
+theorem siteX_of_no {r : Nat} (h : noSiteX r = true) (σ : Sig) (m : Machine)
+    (Xl : List (Word × Nat)) : SiteX r σ m Xl := by
   simp only [noSiteX, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   simp only [SiteX, if_neg h1, if_neg h2]
-  exact authSite_none h3 σ x m
+  exact authSite_none h3 σ m Xl
 
 /-- The target has no inner budget and the constant part drops by the steps. -/
 def budgetKeep (pc pc' steps : Nat) : Bool :=

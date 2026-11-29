@@ -86,7 +86,7 @@ theorem common_slot {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} {n 
     rcases hown a ha.1 with h | h
     · exact owned_not_priv hpre h (priv_sub hpre hlive hpv)
     · exact σ.A.priv_not_live L a hpv (hin a h)
-  refine ⟨common_keep hc hp hso' (fun a ha => ⟨?_, ha.2⟩) ⟨L, X, hlive'⟩, hlive'⟩
+  refine ⟨common_keep hc hp hso' (fun a ha => ⟨?_, ha.2⟩), hlive'⟩
   rcases hown a ha.1 with h | h
   · exact .inl h
   · exact .inr (hslot.2.2 a h)

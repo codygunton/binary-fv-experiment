@@ -1707,3 +1707,15 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   tokens over 27,708 open leaves; per cut point p50 $22,166) and cost model; `census` metric group
   (98.7% cut points finished, 2.74 leaves/cut, per-class leaves and residual classes, not finished
   and why); map functions carry `census`. `make -C tools/zmap map test` 116 OK, `zmap check: pass`.
+
+## S7 tail, DTF buffers stage A (DTFBuffers, 2026-11-28, branch dtf2)
+
+- Shared heap witness refactor (OPEN/DTF/CUTS.md § Stage 3, "stage A"): `HeapA`/`IdxOk` bind one
+  `∃ L Xo Xl, Live σ m L (Xo ++ Xl)`; loop predicates take `Xl`; `RetHeap` (callees keep `Xo`);
+  `BufVal`/`BufsOk` rows plumbed with empty tables. All DTF leaves re-proved against it (22 modules
+  under `ZesuExec/Fn/DTF/`); no statement change of end theorems; `80002dc4_0` still the one open
+  leaf.
+- Not done (handoff): stage B (buffer rows, origins, carry) and the dc4 leaf, `DTF.reach`,
+  `dtf_spec`, `dtf_sail`, guards, `pre_nonvacuous`, `post_snapshot`; S20 `dtf_compliance`.
+- Checks run: module builds of `ZesuExec.Fn.DTF.Reach`, `.Success`, `ZesuExec.Axioms` (fenced).
+  Not run: locked full build, `make -C tools/zmap map test`, `tools/verify.sh`.

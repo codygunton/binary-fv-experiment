@@ -102,7 +102,7 @@ theorem DTF.leaf_80000574_0 :
   simp only [mkCut] at hwf hm hc
   simp only [mkCut, if_neg hne, ACut, hsite, reduceCtorEq, false_and, exists_false,
     or_false] at hA
-  obtain ⟨-, hpcm, hcm, -, -, hrst, hex, -, -, hfs0⟩ := hA
+  obtain ⟨-, hpcm, hcm, -, -, hrst, ⟨L, Xo, Xl, hlive, hex, -⟩, -, -, hfs0⟩ := hA
   have hpre := hcm.2.1
   have h10 : m.reg 10 = w (0x80110050 + 8 * σ.t) := by
     unfold Extra at hex; rw [hpc, if_pos rfl] at hex; exact hex
@@ -139,6 +139,8 @@ theorem DTF.leaf_80000574_0 :
     F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   have hcm' : Common σ m' := common_leaf_of hcm hp
     (fun a h => inWritable_owned_ro hpre hS (by simp) h) hm' (by rw [hreg]; decide) hso hlow
+  have hlive' := (live_leaf_of hcm hp (fun a h => inWritable_owned_ro hpre hS (by simp) h) hso
+    hlive).1
   have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt 0x80000574)[0]!).S.reg i.val).eval
       (envOf (table[1]!).shape σ m) := fun i => (hm'.regs i).symm
   have e13 : m'.reg 13 = m.reg 13 := by
@@ -177,7 +179,7 @@ theorem DTF.leaf_80000574_0 :
       have := hrst r (by rw [hrest0]; exact hr)
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl | rfl | rfl <;> simpa [Loc.word, e13, e14, e21, e22] using this
-    · exact extra_of_no hnx σ m'
+    · exact ⟨L, Xo, Xl, hlive', extra_of_no hnx σ m' Xl, bufsOk_nil rfl⟩
     · rw [hfl, List.mem_singleton] at hf
       subst hf
       have h0 := hfs0 ⟨.reg 18, [], .ty⟩ (by rw [hcf1]; exact List.mem_singleton_self _) (.inl rfl)
