@@ -92,8 +92,16 @@ def keyArms (key : Bool × Nat) : List Nat :=
 
 def inter (a b : List Ent) : List Ent := a.filter b.contains
 
-/-- Rows the hand proofs of a key's leaves produce (none yet). -/
-def hand (_key : Bool × Nat) (_t : Nat) : List Ent := []
+/-- Rows the hand proofs of a key's leaves produce: the access list row at the return sites of
+the TX return sites' call leaves (`AlOrigin.lean`, `leaf_tx_al`). -/
+def hand (key : Bool × Nat) (t : Nat) : List Ent :=
+  if key.1 && [0x80001aa4, 0x80001ccc, 0x80001d88, 0x80001ef8].contains key.2 then
+    [(.slot 0x98, .slot 0x90, .al (alIdx t))]
+  else []
+
+def isHand (key : Bool × Nat) (b : BufRow) : Bool :=
+  (if key.1 then siteArms key.2 else cutArms key.2).any fun t =>
+    (hand key t).contains (b.loc, b.len, b.v)
 
 def pass (rs : Rows) : Rows :=
   keys.map fun key =>
@@ -187,5 +195,5 @@ open BInfer in
     let tgt := if key.1 then sbOf rs key.2 else cbOf rs key.2
     let src := srcBufsOf (cbOf rs) (sbOf rs) d
     for b in tgt do
-      if !bufOk src d l b then
+      if !bufOk src d l b && !isHand key b then
         IO.println s!"FAIL {d.pc} {key.2} {locStr b.loc} {locStr b.len} {b.arms} {valStr b.v}"

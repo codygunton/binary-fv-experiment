@@ -212,8 +212,9 @@ def AuthIn (Xo : List (Word × Nat)) (m : Machine) (a : Word) (t : Auth) : Prop 
 /-- `x` points to the buffer `v` in DTF's blocks `Xo` and `n` is its length (in elements), when
 its item decodes and passes the check the buffer needs: the payload copy of a nonempty string,
 `txAccessList`'s image of the entries (the entries buffer and each keys buffer), the versioned
-hashes, the authorization tuples; `cp` (at a `memcpy` call) the copy's destination and length are
-`a0` and `a2`, `a2` and `a1` item `k`'s length and payload pointer. -/
+hashes, the authorization tuples (an empty list's pointer is any word); `cp` (at a `memcpy`
+call) the copy's destination and length are `a0` and `a2`, `a2` and `a1` item `k`'s length and
+payload pointer. -/
 def BufVal.At (σ : Sig) (m : Machine) (Xo : List (Word × Nat)) (x n : Word) : BufVal → Prop
   | .data k => ∀ c, skip k σ.payload = some c → TX.HeaderFits (σ.payload.drop c) → ∀ l h p,
       F2.decode (σ.payload.drop c) = .success l h p → 0 < p →
@@ -221,7 +222,7 @@ def BufVal.At (σ : Sig) (m : Machine) (Xo : List (Word × Nat)) (x n : Word) : 
   | .al k => ∀ c, skip k σ.payload = some c → ∀ es n',
       TX.candidate (σ.payload.drop c) = .accepted es n' →
       n = w es.length ∧ ∃ is : List TX.EntryImage, is.length = es.length ∧
-        BytesIn Xo m x (TX.entriesBytes es is) ∧
+        (es ≠ [] → BytesIn Xo m x (TX.entriesBytes es is)) ∧
         ∀ y ∈ List.zip es is, y.2.padding.length = 4 ∧
           (y.1.keys ≠ [] → InBlocks Xo y.2.keysPtr (TX.keySize * y.1.keys.length) ∧
             BytesIn Xo m y.2.keysPtr y.1.keys.flatten)
@@ -229,7 +230,7 @@ def BufVal.At (σ : Sig) (m : Machine) (Xo : List (Word × Nat)) (x n : Word) : 
       F2.decode (σ.payload.drop c) = .success true h p → ∀ hs,
       walkList hash (TX.itemPayload (σ.payload.drop c) h p).length
         (TX.itemPayload (σ.payload.drop c) h p) = some hs →
-      n = w hs.length ∧ BytesIn Xo m x hs.flatten
+      n = w hs.length ∧ (hs ≠ [] → BytesIn Xo m x hs.flatten)
   | .auths k => ∀ c, skip k σ.payload = some c → ∀ h p,
       F2.decode (σ.payload.drop c) = .success true h p → ∀ ts,
       walkList auth (TX.itemPayload (σ.payload.drop c) h p).length

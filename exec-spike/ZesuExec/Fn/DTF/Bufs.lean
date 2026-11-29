@@ -80,13 +80,13 @@ theorem bufAt_keep {σ : Sig} {m m' : Machine} {Xo : List (Word × Nat)} (hk : X
   | al k =>
     intro c hs es n' hc
     obtain ⟨hn, is, hl, hb, hy⟩ := h c hs es n' hc
-    refine ⟨hn, is, hl, bytesIn_keep hk hb, fun y hy' => ?_⟩
+    refine ⟨hn, is, hl, fun hne => bytesIn_keep hk (hb hne), fun y hy' => ?_⟩
     obtain ⟨hp, hk'⟩ := hy y hy'
     exact ⟨hp, fun hne => ⟨(hk' hne).1, bytesIn_keep hk (hk' hne).2⟩⟩
   | hashes k =>
     intro c hs hh p hd hs' hw
     obtain ⟨hn, hb⟩ := h c hs hh p hd hs' hw
-    exact ⟨hn, bytesIn_keep hk hb⟩
+    exact ⟨hn, fun hne => bytesIn_keep hk (hb hne)⟩
   | auths k =>
     intro c hs hh p hd ts hw
     obtain ⟨hn, hb, ha⟩ := h c hs hh p hd ts hw
@@ -104,13 +104,13 @@ theorem bufAt_mono {σ : Sig} {m : Machine} {X X' : List (Word × Nat)} (hX : �
   | al k =>
     intro c hs es n' hc
     obtain ⟨hn, is, hl, hb, hy⟩ := h c hs es n' hc
-    refine ⟨hn, is, hl, bytesIn_mono hX hb, fun y hy' => ?_⟩
+    refine ⟨hn, is, hl, fun hne => bytesIn_mono hX (hb hne), fun y hy' => ?_⟩
     obtain ⟨hp, hk'⟩ := hy y hy'
     exact ⟨hp, fun hne => ⟨inBlocks_mono hX (hk' hne).1, bytesIn_mono hX (hk' hne).2⟩⟩
   | hashes k =>
     intro c hs hh p hd hs' hw
     obtain ⟨hn, hb⟩ := h c hs hh p hd hs' hw
-    exact ⟨hn, bytesIn_mono hX hb⟩
+    exact ⟨hn, fun hne => bytesIn_mono hX (hb hne)⟩
   | auths k =>
     intro c hs hh p hd ts hw
     obtain ⟨hn, hb, ha⟩ := h c hs hh p hd ts hw

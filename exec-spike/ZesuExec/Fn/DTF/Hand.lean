@@ -420,4 +420,73 @@ theorem leaf_call_x (d d' : CutData) (s : Site) (l : Leaf) (t : Nat) (hpc : d.pc
   leaf_call_xo d d' s l t hpc hcut hsrc (coreChk0 hck)
     (fun _ _ hA hc => core_obl hpc hcut hsrc hck hA hc) hex ht hs hcl hX
 
+/-- `CallChk` with only the call site's buffer rows `keepB` selects by the carry rule (the others
+originate at the leaf). -/
+def CallChkB (keepB : BufRow → Bool) (d : CutData) (l : Leaf) (d' : CutData) (s : Site)
+    (t r : Nat) : Bool :=
+  t == s.kind.entry && d'.pc != entry && SrcOk d' && s.shape.Fine &&
+    shapeHolds l.S s.shape && armsKeep d.arms s.arms &&
+    restFrom d.shape.S l.S (advUse d l) (srcRest d l) s.rest &&
+    l.S.reg 1 == .lit r && decide ((w r &&& ~~~(1 : Word)).toNat = r) && decide (r % 4 = 0) &&
+    fieldsCarry (srcFields d) d l (siteFields r) && chkStep d l (chkCount s.rest) &&
+    decide (l.S.steps - d.shape.S.steps ≤ (budgetAt d.pc).1) &&
+    bufsCarry d l ((siteBufs r).filter keepB)
+
+/-- A call leaf whose call site's rows `keepB` rejects originate at the leaf: the hand proof
+(`hX`) gets the carried rows over any source `Xo` and returns the callee's index directly. -/
+theorem leaf_call_xb (keepB : BufRow → Bool) (d d' : CutData) (s : Site) (l : Leaf) (t : Nat)
+    (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true)
+    (hck : CoreChk d l = true)
+    (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
+    (hcl : CallChkB keepB d l d' s t d'.pc = true)
+    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+      Ctx d l σ m m' → CallFacts s d'.pc σ m' →
+      (∀ Xo, SrcHeap d σ m Xo → BufsOk σ m' Xo ((siteBufs d'.pc).filter keepB)) →
+      ∃ x, IdxOk s.kind d'.pc σ x m' ∧ ∀ m'', (calleeOf s.kind).Post σ x m' m'' →
+        s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
+    LeafGoal vcPlan (mkCut d) l := by
+  intro σ m hA hc
+  simp only [mkCut] at hc
+  obtain ⟨hob, -, hctx⟩ := core_ctx hpc hcut hsrc hck hA hc
+  have F := facts_of_A hpc hsrc hA
+  unfold CallChkB at hcl
+  simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq] at hcl
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨ht', hne⟩, hsrc'⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hra1⟩, hra⟩, hr4⟩, hfld⟩,
+    hchk⟩, hst⟩, hbc⟩ := hcl
+  cases hexit : l.exit with
+  | call t0 r0 =>
+    rw [hexit] at hex
+    cases hex
+    refine ⟨hob, ?_, fun m' hm' hexok hso => ?_⟩
+    · show l.S.steps - d.shape.S.steps ≤ budgetOf d σ m
+      unfold budgetOf; omega
+    simp only [mkCut] at hm' hso
+    simp only [ExitOk] at hexok
+    have C := hctx m' hm' hso
+    obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
+    have hSF : s.kind.SiteFine s = true := by
+      simp only [SrcOk, hs, RetCheck, Bool.and_eq_true] at hsrc'; exact hsrc'.1.1.1
+    have hr1 : m'.reg 1 = w d'.pc := by
+      rw [← C.hm'.regs 1]; show (l.S.reg 1).eval _ = _; rw [hra1]; rfl
+    have hraM : RetAligned m' := by unfold RetAligned; rw [hr1, hra]; exact hr4
+    have hchk' := chkStep_sound hpc hsrc hA hc F hchk
+    have hfl := fieldsCarry_sound C hpc hsrc hA hc hfld
+    obtain ⟨x0, hidx, hbud⟩ := hX σ m m' hA hc C ⟨hcm, hshp, harm, hrst, hchk', hr1, hraM, hfl⟩
+      fun Xo hsh => bufs_of_src C hpc hsrc hA hc hsh hbc
+    have hsite : SiteA s d'.pc σ x0 m' := ⟨hr1, hcm, hshp, harm, hrst, hidx, hfl, hchk'⟩
+    refine ⟨calleeOf s.kind, x0, ?_, ?_, hidx.1, fun m'' hpost => ?_⟩
+    · show calleeAt d'.pc = _
+      unfold calleeAt
+      rw [show table.find? (·.pc = d'.pc) = targetOf d'.pc from rfl, ht]
+      simp [hs]
+    · rw [hexok, ht']; rfl
+    have hpc'' : m''.pc.toNat = d'.pc := by rw [(ret_common hSF hsite hpost).1.1, hr1, hra]
+    refine ⟨mkCut d', List.mem_map_of_mem (targetOf_spec ht).1, rfl, hpc'', ?_, ?_⟩
+    · simp only [mkCut, if_neg hne, ACut]
+      exact .inr ⟨s, hs, m', x0, hsite, hpost⟩
+    · show s.kind.bound + budgetOf d' σ m'' ≤ budgetOf d σ m - (l.S.steps - d.shape.S.steps)
+      have := hbud m'' hpost
+      omega
+  | _ => rw [hexit] at hex; cases hex
+
 end ZesuExec.Fn.DTF
