@@ -1772,3 +1772,17 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   `exec-spike` (`47998455`; no image change on the dtf2 side, so the image is exec-spike's).
   Checks on the merge: locked full `lake build` 511 jobs OK; `make -C tools/zmap map test` 116
   OK; `tools/verify.sh` forbidden constructs, layering, image, map freshness, `zmap check` PASS.
+- S7 closes (DTFHashes, DTFAuths, DTFFinish2; tier 2): the blob-hash rows originate at F4's
+  return (`HashOrigin`), the authorization rows where `toOwnedSlice` is left (`AuthOrigin`; hand
+  rows `(false, 0x800022f0)`, `(true, 0x80002f14)`). The tuple store leaves of `0x80002434`
+  store the tuple `CurV` names in `AuthAt`'s layout (`tupStore`, a per-byte check of the leaf's
+  slot writes against `CurV`'s locations, `slot_auth`) and keep the first `n` (`Stored n+1`).
+  `gen_bufs.py`: 173 rows, `.hashes 10` (arm 3) and `.auths 9` (arm 4) reach `0x80002dc4`;
+  `gen_leaves.py`: 408 instances. `Dc4.lean` proves the success write's slices: `DTF` 647 items,
+  647 manual, 0 open, so `DTF.reach`. `dtf_spec` (`Proof.lean`, bound `34359750741 + 256·2^30`),
+  `dtf_sail`, `pre_nonvacuous` (`NonVacuous.lean`), `post_snapshot` (19 snapshots,
+  `snap_post.py --kind dtf`, `decide +kernel`); the `f_8000050c` waivers are removed; the map
+  shows DTF `closed+sail`. No compliance theorem yet (S20).
+  Checks on the merge with `exec-spike`: locked full `lake build` 537 jobs OK; `make -C
+  tools/zmap map test` 116 OK; `tools/verify.sh` forbidden constructs, layering, image, map
+  freshness, `zmap check` PASS.
