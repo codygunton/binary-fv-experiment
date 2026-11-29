@@ -50,13 +50,13 @@ theorem rows_congr {E n : Nat} {G G' : Nat → Nat → Byte} (h : ∀ e < n, ∀
 section
 variable (c : Cfg)
 
-/-- What every cut after the prologue keeps. -/
+/-- What every cut after the prologue keeps (the scratch word stays present for `memcpy`). -/
 def Common (m mh : Machine) : Prop :=
   RodataLoaded zesuImage mh ∧ mh.reg 2 = frame c m ∧ mh.reg 8 = m.reg 2 ∧
   (∀ s ∈ c.saved, ∀ t < 8, mh.mem (frame c m + w (s.1 + t)) =
     some (byteOf (m.reg (Fin.ofNat 32 s.2)) t)) ∧
   (∀ j < c.stack, (mh.mem (low c m + w j)).isSome) ∧
-  SameOutside (Writes c m) m mh
+  SameOutside (Writes c m) m mh ∧ (∀ j < 8, (mh.mem (scratch + w j)).isSome)
 
 /-- The items at entry. -/
 def G0 (m : Machine) : Nat → Nat → Byte := bytesOf c.E (ptr m) m
@@ -121,16 +121,31 @@ theorem in_items (h : Pre c m) {e o : Nat} (he : e < len m) (ho : o < c.E) :
 
 theorem items_not_stack (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
     ¬ InRange (low c m) c.stack a := by
-  have hd := h.2.2.2.2.2.2
+  have hd := h.2.2.2.2.2.2.1
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
+
+theorem items_not_scratch (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
+    ¬ InRange scratch 8 a := by
+  have hd := h.2.2.2.2.2.2.2.2.1
+  unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
+
+theorem stack_not_scratch (h : Pre c m) {a : Word} (ha : InRange (low c m) c.stack a) :
+    ¬ InRange scratch 8 a := by
+  have hd := h.2.2.2.2.2.2.2.2.2
+  unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
+
+theorem in_scratch {j : Nat} (hj : j < 8) : InRange scratch 8 (scratch + w j) := by
+  unfold InRange scratch
+  rw [toNat_add_ofNat (by simp [Layout.extraParams]; omega)]
+  simp [Layout.extraParams]; omega
 
 theorem rodata_not_writes (h : Pre c m) {a b : Nat} (hb : zesuImage.rodataByte? a = some b) :
     ¬ Writes c m (BitVec.ofNat 64 a) := by
   have := zesu_rodata_range hb
   have hr := (pre_ram h).1
   obtain ⟨hl, -, hlo, hhi, -⟩ := pre_stack h
-  unfold Writes InRange Layout.rodataHi at *; unfold Layout.ramLo at *
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+  unfold Writes InRange Layout.rodataHi scratch at *; unfold Layout.ramLo Layout.extraParams at *
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; simp only [BitVec.toNat_ofNat]; omega
 
 end
 
@@ -143,9 +158,9 @@ variable {c : Cfg} {m mh m' : Machine}
 theorem common_items (h : Pre c m) (hc : Common c m mh)
     (hso : SameOutside (InRange (ptr m) (c.E * len m)) mh m')
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' := by
-  obtain ⟨hro, h2', h8', hsv, hpres, hout⟩ := hc
+  obtain ⟨hro, h2', h8', hsv, hpres, hout, hsc⟩ := hc
   refine ⟨fun a b hb => ?_, h2.trans h2', h8.trans h8', fun s hs t ht => ?_, fun j hj => ?_,
-    fun a ha => ?_⟩
+    fun a ha => ?_, fun j hj => ?_⟩
   · rw [hso _ (fun hi => rodata_not_writes h hb (.inl hi))]; exact hro a b hb
   · have hle := c.saved_le s hs
     rw [hso _ (fun hi => items_not_stack h hi (by
@@ -153,6 +168,8 @@ theorem common_items (h : Pre c m) (hc : Common c m mh)
     exact hsv s hs t ht
   · rw [hso _ (fun hi => items_not_stack h hi (in_stack h hj))]; exact hpres j hj
   · rw [hso _ (fun hi => ha (.inl hi))]; exact hout a ha
+  · rw [hso _ (fun hi => items_not_scratch h hi (in_scratch hj))]
+    exact hsc j hj
 
 /-- A callee that changes memory only in `R` (inside the stack below the frame) and keeps every
 present byte present, `sp` and `s0` kept. -/
@@ -160,13 +177,13 @@ theorem common_call (h : Pre c m) (hc : Common c m mh) {R : Word → Prop}
     (hR : ∀ a, R a → InRange (low c m) (c.stack - c.fs) a)
     (hso : SameOutside R mh m') (hpr : Preserved mh m')
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' := by
-  obtain ⟨hro, h2', h8', hsv, hpres, hout⟩ := hc
+  obtain ⟨hro, h2', h8', hsv, hpres, hout, hsc⟩ := hc
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfs := c.fs_le
   refine ⟨fun a b hb => ?_, h2.trans h2', h8.trans h8', fun s hs t ht => ?_, fun j hj => ?_,
-    fun a ha => ?_⟩
-  · rw [hso _ (fun hr => rodata_not_writes h hb (.inr (by
-      have := hR _ hr; unfold InRange at *; omega)))]
+    fun a ha => ?_, fun j hj => hpr.1 _ (hsc j hj)⟩
+  · rw [hso _ (fun hr => rodata_not_writes h hb (.inr (.inl (by
+      have := hR _ hr; unfold InRange at *; omega))))]
     exact hro a b hb
   · have hle := c.saved_le s hs
     rw [hso _ (fun hr => by
@@ -175,7 +192,7 @@ theorem common_call (h : Pre c m) (hc : Common c m mh) {R : Word → Prop}
       rw [frame_addr h (by omega)] at this; omega)]
     exact hsv s hs t ht
   · exact hpr.1 _ (hpres j hj)
-  · rw [hso _ (fun hr => ha (.inr (by have := hR _ hr; unfold InRange at *; omega)))]
+  · rw [hso _ (fun hr => ha (.inr (.inl (by have := hR _ hr; unfold InRange at *; omega))))]
     exact hout a ha
 
 /-- A step that changes no memory, `sp` and `s0` kept. -/
@@ -277,11 +294,22 @@ theorem inW_0 {a : Word} (h : InWritable (env0 c m) (S0 c) a) :
   · left; exact ⟨j, by simpa [env0, entryEnv, Env.size] using hj, by simp [env0, entryEnv, Env.base]⟩
   · right; exact ⟨j, by simpa [env0, entryEnv, Env.size] using hj, by simp [env0, entryEnv, Env.base]⟩
 
-theorem inW_0_writes (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) : Writes c m a := by
+theorem inW_0_writes' (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
+    InRange (ptr m) (c.E * len m) a ∨ InRange (low c m) c.stack a := by
   have := c.fs_le
   rcases inW_0 ha with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩
   · right; rw [frame_eq_low h hj]; exact in_stack h (by omega)
   · left; unfold InRange; rw [toNat_add_ofNat (by have := pre_hfit h; omega)]; omega
+
+theorem inW_0_writes (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) : Writes c m a :=
+  (inW_0_writes' h ha).elim .inl (fun h' => .inr (.inl h'))
+
+/-- The entry run does not write the scratch word. -/
+theorem inW_0_not_scratch (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
+    ¬ InRange scratch 8 a := by
+  rcases inW_0_writes' h ha with h' | h'
+  · exact items_not_scratch h h'
+  · exact stack_not_scratch h h'
 
 theorem entry_some (h : Pre c m) {j : Nat} (hj : j < c.stack) : (m.mem (low c m + w j)).isSome := by
   have := h.2.1.2.2.2 j hj; unfold low; exact this
@@ -299,7 +327,8 @@ theorem entry_step (h : Pre c m) (hm : Match (env0 c m) lS m')
     List.pairwise_reverse.mpr (c.saved_disj.imp fun h => h.symm)
   have hw' : lS.mem = c.saved.reverse.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write) := by
     rw [hw, List.map_reverse]
-  refine ⟨⟨fun a b hb => ?_, ?_, ?_, fun s hs t ht => ?_, fun j hj => ?_, fun a ha => ?_⟩, ?_⟩
+  refine ⟨⟨fun a b hb => ?_, ?_, ?_, fun s hs t ht => ?_, fun j hj => ?_, fun a ha => ?_,
+    fun j hj => ?_⟩, ?_⟩
   · rw [hso _ (fun hw => rodata_not_writes h hb (inW_0_writes h hw))]; exact h.1 a b hb
   · rw [← hm.regs 2]; show Sym.eval _ (lS.reg 2) = _
     rw [hsp]; simp [Sym.eval, env0, entryEnv, Env.base]
@@ -315,6 +344,7 @@ theorem entry_step (h : Pre c m) (hm : Match (env0 c m) lS m')
     · exact inW_some hm (by simp [S0, entryState, hr]) hw
     · rw [hso _ hw]; exact entry_some h hj
   · exact hso a fun hw => ha (inW_0_writes h hw)
+  · rw [hso _ fun hw => inW_0_not_scratch h hw (in_scratch hj)]; exact h.2.2.2.2.2.2.2.1 j hj
   · intro e he o ho
     have hq := elem_lt he ho
     rw [← hb1, hm.mem 1 (c.E * e + o) (by omega) (by simpa [env0, entryEnv, Env.size] using hq),
@@ -326,7 +356,7 @@ theorem cut0_facts (h : Pre c m) : Env.WF (env0 c m) (S0 c) ∧ Match (env0 c m)
   have hfs := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hram := pre_ram h
-  have hd := h.2.2.2.2.2.2
+  have hd := h.2.2.2.2.2.2.1
   refine ⟨entry_wf (m := m) [((frame c m, c.fs), frameR c), ((ptr m, c.E * len m), itemsR)] ?_ ?_, ?_⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl)
@@ -489,7 +519,7 @@ theorem cutE_facts (h : Pre c m) (hc : Common c m mh) :
     Env.WF (envE c m mh) (SE c) ∧ Match (envE c m mh) (SE c) mh := by
   have hfs := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
-  obtain ⟨-, h2, -, hsv, hpres, -⟩ := hc
+  obtain ⟨-, h2, -, hsv, hpres, -, -⟩ := hc
   have hwf := entry_wf (m := mh) (ov := fun i => if i = 2 then some (.ptr 0 0) else none)
     (ks := knownE c) [((frame c m, c.fs), frameR c)] (by
       simp only [List.mem_singleton]
@@ -549,7 +579,7 @@ theorem epi_post {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
     (hso : SameOutside (InWritable (envE c m mh) (SE c)) mh m')
     (hpc : m'.pc = (Sym.bin .and (.var 33) (.lit 18446744073709551614)).eval (envE c m mh))
     (hregs : retRegsB c lS = true) : Post c m m' := by
-  obtain ⟨-, h2, -, -, -, hout⟩ := hc
+  obtain ⟨-, h2, -, -, -, hout, -⟩ := hc
   have hfs := c.fs_le
   have hv : ∀ i, 32 ≤ i → (envE c m mh).vars i = m.reg (Fin.ofNat 32 (i - 32)) := by
     intro i hi; simp [envE, Env.setVars, hi]
@@ -575,7 +605,7 @@ theorem epi_post {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
       simp only [Sym.eval_ptr, envE, Env.setVars, entryEnv, Env.base, List.getD_cons_zero]
       unfold frame; exact ofInt_cancel _ _
     · rw [he, Sym.eval_var, hv _ (by omega), show 32 + i.val - 32 = i.val by omega, e]
-  · rw [hso a fun hw => ha (.inr (hst a hw))]; exact hout a ha
+  · rw [hso a fun hw => ha (.inr (.inl (hst a hw)))]; exact hout a ha
   · rw [elems_of_slice c (slice_bytesOf h.2.2.2.2.2.1), elems_of_slice c hs']
     exact hsp
 

@@ -903,6 +903,24 @@ at offset 80. The comparator of `sort.block.block__anon_10553` (plan S28 step 1)
   the executor does not know `sltu ∈ {0, 1}` and the paths double per byte), 81 leaves;
   `l5392_spec`, `l5392_sail`, `pre_nonvacuous`. No snapshot test (`post_snapshot`) yet.
 
+## S28: `sort.block.block__anon_10553` (`0x80076ed0`) and its copies — draft, unreviewed
+
+New contract, no zesislar counterpart, level `model` (`Fn/SortBlock/Spec.lean`, one statement over
+the copy's `Cfg`: entry, element size `E`, frame size, stack use, saved slots, the order key).
+`block(T, items, context, lessThan)` with `a0 = items.ptr`, `a1 = items.len`.
+
+- `Pre m`: rodata loaded; `StackOk m stack`; `RetAligned`; `E · len < 2^32`; the `E · len` item
+  bytes present writable RAM, disjoint from the stack; the 8-byte scratch word of the `memcpy`
+  service (`Layout.extraParams`, `ScratchOk`) present and disjoint from the items and the stack.
+- `Post m m'`: `Returns`; memory changed only in the items, the stack and the scratch word;
+  the items a sorted permutation of the entry's (`SortedPerm`, key order `ltBy cfg.key`).
+- **Stability** is left out: `block` is stable, but the zesu caller sorts `bal.EncodeEntry`
+  values by their 20-byte address and needs only sortedness and the multiset.
+- **Change in sitting 6 (S28SortBlockF):** the scratch word was added to `Pre` and to the writable
+  set. The merge levels' cache branches copy elements with `memcpy`/`memmove`, and the service
+  stages its length in that word (`ziskMemcpyMem`); without it no run through a cache branch can
+  meet `Post`. `Common` (every cut) carries the word's presence. Same pattern as F1's contract.
+
 
 ## S19 entry chain: `_start` (`0x800f5b30`) → `_zisk_main` (`0x800f5b98`) → `root.main` (`0x80041ee0`) — draft, unreviewed
 

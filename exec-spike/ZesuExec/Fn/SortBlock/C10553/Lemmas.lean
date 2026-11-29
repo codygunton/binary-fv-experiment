@@ -75,7 +75,7 @@ theorem call_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byt
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hfr : BaLessThan.frame mh = low cfg m := by
     unfold BaLessThan.frame; rw [h2]; exact low_eq h
-  have hd := h.2.2.2.2.2.2
+  have hd := h.2.2.2.2.2.2.1
   have t1 := field_toNat h h1 (j := BaLessThan.off) (by decide)
   have t0 := field_toNat h h0 (j := BaLessThan.off) (by decide)
   have hE1 : cfg.E * e1 + 100 ≤ cfg.E * len m := by simp only [cfgE] at *; omega

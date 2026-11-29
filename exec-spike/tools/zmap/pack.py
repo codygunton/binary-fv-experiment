@@ -16,13 +16,17 @@ only from text that does not contain the item's own proof:
 4. the doc comments of the shared tactics: the framework's tactic docs (`Vc/`, `Sym/Tactic`), and
    the module docs, tactic macros and documented declarations of the modules the item's module
    imports inside its `Fn/<Family>/` directory and of its own module before the item (headers
-   only, no proofs);
+   only, no proofs). Every declaration that the item's closed siblings' proofs (same plan, same
+   kind) use is always included, also from the rest of the import closure; the others are ranked
+   by that use, then by mention of the goal's constants, and cut at a line budget; the pack
+   states how many headers it shows and leaves out;
 5. three closed items of the same kind and residual class from functions of another stem
    (another source function), with their proofs; configuration items show the family's first
    copy instead, with both copies' disassembly.
 
 `P/tools/prove_item.py` checks a candidate proof for an item (`scratch_source`).
 """
+from collections import Counter
 import json
 import os
 import re
@@ -528,7 +532,7 @@ def closure(rel):
     while todo:
         r = todo.pop(0)
         for i in imports(r):
-            if i not in seen and os.path.exists(os.path.join(PACKAGE, i)):
+            if i not in seen and (i in VIRTUAL or os.path.exists(os.path.join(PACKAGE, i))):
                 seen.add(i)
                 order.append(i)
                 todo.append(i)
@@ -579,11 +583,47 @@ def doc_headers(lines, upto=None, skip=()):
     return out
 
 
-def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
+IDENT = re.compile(r"[A-Za-z_][\w'.]*")
+
+
+def sibling_uses(it, all_items):
+    """Counter of the identifiers (each also under its last component) in the proofs (text
+    after `:=`) of the item's closed siblings: the other closed items of the same plan
+    (function) and kind."""
+    c = Counter()
+    for x in all_items:
+        if (x is it or x.get('open') or not x.get('lines') or x['fn'] != it['fn']
+                or x['kind'] != it['kind'] or x['name'] == it['name']):
+            continue
+        try:
+            body = split_at_body(read_lines(x['file']), *x['lines'])[1]
+        except ValueError:
+            continue
+        for tok in IDENT.findall(body):
+            tok = tok.strip('.')
+            c[tok] += 1
+            if '.' in tok:
+                c[tok.rsplit('.', 1)[1]] += 1
+    return c
+
+
+def _decl_name(ls):
+    """Short name (last component) of the declaration a header block declares, or None."""
+    for x in ls:
+        m = DECL.match(x)
+        if m:
+            return m.group(4).rsplit('.', 1)[-1]
+    return None
+
+
+def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600, uses=None):
     """Shared tactic docs: the framework's tactic docs, then the module docs and tactic macros of
     the item's family modules and of its own module before the item, then their declaration
-    headers ranked by how many of the `relevant` names (the goal's constants) they mention, up to
-    `limit` lines, printed by file in source order."""
+    headers: first every declaration the item's closed siblings' proofs use (`uses`, from
+    `sibling_uses`; also from the rest of the item's import closure; never cut), then the others
+    ranked by sibling use and by how many of the `relevant` names (the goal's constants) they
+    mention, up to `limit` lines, printed by file in source order. Every cut is stated."""
+    uses = uses if uses is not None else sibling_uses(it, all_items)
     glob = []
     tl = read_lines('ZesuExec/Vc/Tactics.lean')
     a = next(i for i, ln in enumerate(tl) if ln.startswith('/-!'))
@@ -610,10 +650,23 @@ def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
             hidden.setdefault(x['file'], []).append(tuple(x['lines']))
     files = [(it['file'] + ' (before the item)',
               doc_headers(read_lines(it['file']), it['lines'][0] - 1, hidden.get(it['file'], ())))]
-    if famdir:
-        for rel in closure(it['file']):
-            if rel.startswith(famdir) or rel == 'ZesuExec/Fn/Common.lean':
-                files.append((rel, doc_headers(read_lines(rel), None, hidden.get(rel, ()))))
+    rest = []
+    for rel in closure(it['file']):
+        if famdir and (rel.startswith(famdir) or rel == 'ZesuExec/Fn/Common.lean'):
+            files.append((rel, doc_headers(read_lines(rel), None, hidden.get(rel, ()))))
+        else:
+            rest.append(rel)
+    # Declarations the siblings use from the rest of the closure (only those, as an extra file).
+    have = {_decl_name(ls) for _, blocks in files for kind, ls in blocks if kind == 'decl'}
+    want = {n for n in uses if '.' not in n} - have
+    for rel in rest:
+        if not want:
+            break
+        sel = [('decl', ls) for kind, ls in doc_headers(read_lines(rel), None, hidden.get(rel, ()))
+               if kind == 'decl' and _decl_name(ls) in want]
+        if sel:
+            want -= {_decl_name(ls) for _, ls in sel}
+            files.append((rel + ' (statements the closed siblings\' proofs use)', sel))
     rel_re = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, relevant))) + r')\b') \
         if relevant else None
     chosen, n = set(), 0
@@ -624,10 +677,13 @@ def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
                 n += len(ls) + 1
     decls = [(fi, bi, ls) for fi, (_, blocks) in enumerate(files)
              for bi, (kind, ls) in enumerate(blocks) if kind == 'decl']
+    used = lambda ls: uses.get(_decl_name(ls) or '', 0)  # noqa: E731
     score = lambda ls: len(set(rel_re.findall('\n'.join(ls)))) if rel_re else 0  # noqa: E731
-    left_out = 0
-    for fi, bi, ls in sorted(decls, key=lambda x: (-score(x[2]), x[0], x[1])):
-        if n + len(ls) + 1 > limit:
+    left_out = n_used = 0
+    for fi, bi, ls in sorted(decls, key=lambda x: (-used(x[2]), -score(x[2]), x[0], x[1])):
+        if used(ls):
+            n_used += 1
+        elif n + len(ls) + 1 > limit:
             left_out += 1
             continue
         chosen.add((fi, bi))
@@ -639,8 +695,12 @@ def tactic_docs(it, all_items, relevant=(), glob_limit=180, limit=600):
             fam.append(f'-- {name}')
             for ls in sel:
                 fam += ls + ['']
-    if left_out:
-        fam.append(f'-- … {left_out} further declaration headers of these modules not shown')
+    fam.append(f'-- {len(decls) - left_out} of {len(decls)} declaration headers shown '
+               f'({n_used} used by the closed siblings\' proofs, all shown); '
+               f'{left_out} not shown')
+    if len(glob) > glob_limit:
+        fam.append(f'-- … {len(glob) - glob_limit} further lines of framework tactic docs not '
+                   f'shown')
     return '\n'.join(glob[:glob_limit] + [''] + fam)
 
 

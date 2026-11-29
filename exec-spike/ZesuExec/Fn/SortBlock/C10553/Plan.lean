@@ -3,13 +3,17 @@ import ZesuExec.Fn.SortBlock.C10553.NetVc6
 import ZesuExec.Fn.SortBlock.C10553.NetVc7
 import ZesuExec.Fn.SortBlock.C10553.NetVc8
 import ZesuExec.Fn.SortBlock.C10553.LvForms
+import ZesuExec.Fn.SortBlock.C10553.PwForms
+import ZesuExec.Fn.Rotate.C10572.Proof
+import ZesuExec.Fn.Memmove.Proof
 
 /-!
 # `sort.block.block__anon_10553`: the plan `B10553` (programme plan S28)
 
 The cuts in order (indices are stable: new cuts go at the end): the short input's ten
 (`C10553/Vc.lean`), then the network loop's (`C10553/NetVc.lean`): the loop head, the jump-table
-load, the five network entries, the range's end, then each network's cuts by address.
+load, the five network entries, the range's end, then each network's cuts by address; the merge
+levels' head and end; the 2-way cache branch.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -105,7 +109,11 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cn80078608, run80078608_leaves), (cn80078620, run80078620_leaves),
   (cn80078658, run80078658_leaves), (cn8007868c, run8007868c_leaves),
   -- the merge levels (indices 202–): the level head, the level's end
-  (cnLv, runLv_leaves), (cnLe, runLe_leaves)]
+  (cnLv, runLv_leaves), (cnLe, runLe_leaves),
+  -- the 2-way cache branch (indices 204–215)
+  (cpH, runPH_leaves), (cp30c, runP30c_leaves), (cp328, runP328_leaves), (cp35c, runP35c_leaves),
+  (cp280, runP280_leaves), (cp394, runP394_leaves), (cp3cc, runP3cc_leaves), (cp3e0, runP3e0_leaves),
+  (cp3fc, runP3fc_leaves), (cp420, runP420_leaves), (cp4e0, runP4e0_leaves), (cp518, runP518_leaves)]
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
@@ -126,13 +134,34 @@ def ltRets : List Nat :=
    0x800773e8, 0x80077454, 0x800774e4, 0x80077560, 0x800775c4, 0x80077600, 0x8007764c, 0x800776a4,
    0x80077708, 0x80077798, 0x80077824, 0x800781f8, 0x8007825c, 0x80078288, 0x800782ac, 0x800782f4,
    0x8007830c, 0x8007836c, 0x800783bc, 0x800783ec, 0x80078444, 0x8007846c, 0x80078494, 0x800784d4,
-   0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c]
+   0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c,
+   0x8007a30c, 0x8007a328, 0x8007a3e0]
+
+/-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
+def rotC : Callee Machine zesuImage where
+  entry := Rotate.C10572.entry
+  bound := Rotate.C10572.bound
+  Pre _ _ m := Rotate.Pre Rotate.C10572.cfg m
+  Post _ _ m m' := Rotate.Post Rotate.C10572.cfg m m' ∧ Fn.Preserved m m'
+  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (Rotate.C10572.r10572_spec m hpc hpre)
+
+/-- `memmove` (the `memcpy` service entered at `0x800e06d0`, `Memmove.memmove_spec`). -/
+def memmoveC : Callee Machine zesuImage where
+  entry := Memmove.entry
+  bound := Memmove.bound
+  Pre _ _ := MemcpyPre
+  Post _ _ := MemcpyPost
+  spec _ _ := Memmove.memmove_spec
+
+/-- The `memcpy` calls' return addresses (2-way cache branch). -/
+def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)
   fuel := 400
   leaves := fun pc => ((cutTable.find? fun p => p.1.pc == pc).map (·.2)).getD []
-  callee := fun r => if r ∈ ltRets then some ltC else none
+  callee := fun r => if r ∈ ltRets then some ltC else if r ∈ cpyRets then some (Callee.memcpy _ _)
+    else if r = 0x8007a3fc then some memmoveC else if r = 0x8007a280 then some rotC else none
   Post := Post cfg
 
 zesu_plan B10553 := vcPlan
