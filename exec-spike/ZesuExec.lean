@@ -52,7 +52,7 @@ import ZesuExec.Fn.SortBlock.C10553.NetLeaves6
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves7
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves8
 import ZesuExec.Fn.SortBlock.C10553.LvLeaves
-import ZesuExec.Fn.SortBlock.C10553.PwLeaves
+import ZesuExec.Fn.SortBlock.C10553.PwLeaves2
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck

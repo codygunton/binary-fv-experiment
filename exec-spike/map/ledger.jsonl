@@ -3337,3 +3337,8 @@
 {"schema": 2, "rec": "stop", "id": 781, "agent": "S28SortBlockF.CutProverB", "ts": "2026-11-29T03:16:10Z", "outcome": "closed", "note": "tier 1 sonic, 1 attempts"}
 {"schema": 2, "rec": "start", "id": 782, "ts": "2026-11-29T03:16:10Z", "fn": "f_80076ed0", "item": "S28 sitting 6 r2: B10553.cut_80078658 (cut lemma)", "kind": "cut_lemma", "agent": "S28SortBlockF.CutProverB", "tier": 1}
 {"schema": 2, "rec": "stop", "id": 782, "agent": "S28SortBlockF.CutProverB", "ts": "2026-11-29T03:16:12Z", "outcome": "closed", "note": "tier 1 sonic, 1 attempts"}
+{"schema": 2, "rec": "start", "id": 783, "ts": "2026-11-29T03:54:15Z", "fn": "f_80076ed0", "item": "S28 sitting 6: B10553.cut_80078570 escalated (tier-1 out of attempts)", "kind": "cut_lemma", "agent": "S28SortBlockF.Esc", "tier": 2, "escalates": 736}
+{"schema": 2, "rec": "stop", "id": 783, "agent": "S28SortBlockF.Esc", "ts": "2026-11-29T03:54:17Z", "outcome": "closed", "note": "tier 2 escalation: generator one-liner, ok"}
+{"schema": 2, "rec": "start", "id": 784, "ts": "2026-11-29T03:54:17Z", "fn": "f_80076ed0", "item": "S28 sitting 6: B10553.cut_800785d4 escalated (tier-1 out of attempts)", "kind": "cut_lemma", "agent": "S28SortBlockF.Esc", "tier": 2, "escalates": 767}
+{"schema": 2, "rec": "stop", "id": 784, "agent": "S28SortBlockF.Esc", "ts": "2026-11-29T03:54:19Z", "outcome": "closed", "note": "tier 2 escalation: generator one-liner, ok"}
+{"schema": 2, "rec": "stop", "id": 669, "agent": "S28SortBlockF", "ts": "2026-11-29T04:02:14Z", "outcome": "open", "note": "sitting 6: scratch-word contract fix; 2-way cache branch forms + 8 leaves + 12 cut lemmas; 200/465 cut points; rotation/merge leaves, 4-way, in-place, end theorems, 9057 open"}

@@ -154,7 +154,7 @@ theorem lv_to_pw {m mh m' : Machine} {ss : SState} (hA : (lvF 0x800790d4 false).
     (hkeep : ((lvSlots m 0).all fun p => keepB ss.mem p.1) = true)
     (h264 : slotR 0 264 ss.mem = .val (.var 14)) (h280 : slotR 0 280 ss.mem = .val (.var 15))
     (r10 : ss.reg 10 = .lit 0) (r22 : ss.reg 22 = .lit 0)
-    (rk : ∀ r ∈ [9, 14, 15, 18, 20, 25, 27], ss.reg r = .var r) :
+    (rk : ∀ r ∈ [9, 14, 15, 18, 20, 25, 27], ss.reg r = .var r) (h512 : (mh.reg 15).ult (w 512) = true) :
     (pwF 0x8007a2b8 .head).A m m' ∧ bP 22 1100 m m' + 22 ≤ bLv m mh := by
   obtain ⟨g, D, hpre, -, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
   simp only [Bool.false_eq_true, if_false] at hit
@@ -179,7 +179,10 @@ theorem lv_to_pw {m mh m' : Machine} {ss : SState} (hA : (lvF 0x800790d4 false).
     rw [MergeInPlace.u64_frame s280, lv_reg15 hlv hl26]
   have h22 : m'.reg (Fin.ofNat 32 22) = 0 := by
     rw [ZesuExec.Fn.Rotate.reg_at hm' 22, r22]; rfl
-  refine ⟨pwF_iff.mpr ⟨g, D, 0, 0, 0, 0, hpre, hpc, hst.1, hlv, ?_, ⟨?_, by have := hlv.1; simp; omega⟩, ?_, ?_⟩, ?_⟩
+  have hl512 : lS m D g < 512 := by
+    rw [show mh.reg 15 = mh.reg (Fin.ofNat 32 15) from rfl, g15, w_ult (by omega) (by decide)] at h512
+    simpa using h512
+  refine ⟨pwF_iff.mpr ⟨g, D, 0, 0, 0, 0, hpre, hpc, hst.1, hlv, hl512, ?_, ⟨?_, by have := hlv.1; simp; omega⟩, ?_, ?_⟩, ?_⟩
   · simp only [Pw.slots]
     exact SlotsAre.append (slotsAre_keep hm' hrl hk' hsl) ⟨s264, s280, trivial⟩
   · exact pi_keep hst.2 (pi_start hit)
@@ -211,6 +214,7 @@ theorem B10553.leaf_800790d4_2 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B1
   dsimp only at hm' he hso
   simp only [ExitOk] at he
   obtain ⟨h1, h2⟩ := lv_to_pw hA hm' hso he ⟨rfl, by decide, rfl, rfl⟩ rfl rfl rfl rfl rfl (by decide)
+    (by simpa [SBool.eval, Sym.eval, BinOp.eval, envF, entryEnv] using hc _ List.mem_cons_self)
   exit_intro
   all_goals dsimp only
   · exact he
@@ -224,6 +228,7 @@ theorem B10553.leaf_800790d4_3 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B1
   dsimp only at hm' he hso
   simp only [ExitOk] at he
   obtain ⟨h1, h2⟩ := lv_to_pw hA hm' hso he ⟨rfl, by decide, rfl, rfl⟩ rfl rfl rfl rfl rfl (by decide)
+    (by simpa [SBool.eval, Sym.eval, BinOp.eval, envF, entryEnv] using hc _ List.mem_cons_self)
   exit_intro
   all_goals dsimp only
   · exact he
@@ -350,7 +355,7 @@ end
 theorem B10553.leaf_8007a2b8_0 : LeafGoal B10553.plan B10553.plan.cuts[204]! (B10553.plan.leaves 0x8007a2b8)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, hsl, ⟨⟨Gc, hinv, hs⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
+  obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
   have hl26 := len_lt hpre
   obtain ⟨hab, hbe, hel, -⟩ := pair_bounds hlv hj
   obtain ⟨w10, w5, w7, w6, wa0, wa1⟩ := head_words hpre hlv hj hb hr
@@ -399,7 +404,7 @@ theorem B10553.leaf_8007a2b8_0 : LeafGoal B10553.plan B10553.plan.cuts[204]! (B1
   · have hR'' := regsW_call hq.2.2.2.2 rfl hR
     rw [regsAre_append] at hR''
     refine pwF_iff.mpr ⟨g, D, j, 0, 0, 0, hpre, by rw [hq.2.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide,
-      hq.1, hlv, slotsW_call hpre hst.1 hpost hsl' rfl, ⟨⟨Gc, hinv, hq.2.1, ?_⟩, hj⟩, hR''.1, hR''.2⟩
+      hq.1, hlv, h512, slotsW_call hpre hst.1 hpost hsl' rfl, ⟨⟨Gc, hinv, hq.2.1, ?_⟩, hj⟩, hR''.1, hR''.2⟩
     exact hq.2.2.1
   · have hS'' : slS m m'' = lS m D g :=
       slS_eq (slotsW_call hpre hst.1 hpost hsl' rfl) (by simp [Pw.slots]) hlv hl26
@@ -423,7 +428,7 @@ def rRegs (m : Machine) (D g j : Nat) : List (Nat × Word) :=
 theorem B10553.leaf_8007a30c_1 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B10553.plan.leaves 0x8007a30c)[1]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, hsl, ⟨⟨Gc, hinv, hs, h10⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
+  obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs, h10⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
   have hl26 := len_lt hpre
   obtain ⟨hab, hbe, hel, -⟩ := pair_bounds hlv hj
   have hr' := hr
@@ -476,7 +481,7 @@ theorem B10553.leaf_8007a30c_1 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B1
   · have hR'' := regsW_call hq.2.2.2.2 rfl hR
     rw [regsAre_append] at hR''
     exact pwF_iff.mpr ⟨g, D, j, 0, 0, 0, hpre, by rw [hq.2.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide,
-      hq.1, hlv, slotsW_call hpre hst.1 hpost hsl' rfl, ⟨⟨Gc, hinv, hq.2.1, hlt, hq.2.2.1⟩, hj⟩, hR''.1, hR''.2⟩
+      hq.1, hlv, h512, slotsW_call hpre hst.1 hpost hsl' rfl, ⟨⟨Gc, hinv, hq.2.1, hlt, hq.2.2.1⟩, hj⟩, hR''.1, hR''.2⟩
   · have hS'' : slS m m'' = lS m D g :=
       slS_eq (slotsW_call hpre hst.1 hpost hsl' rfl) (by simp [Pw.slots]) hlv hl26
     have h24 : (m''.reg (Fin.ofNat 32 24)).toNat = pa m D g j := by

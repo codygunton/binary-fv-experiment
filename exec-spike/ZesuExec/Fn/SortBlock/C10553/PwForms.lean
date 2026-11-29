@@ -177,12 +177,13 @@ def pwF (pc : Nat) (ph : Pw) : Form Machine where
   regs := fun m x => pwBase m ++ ph.regs m (x 0) (x 1) (x 2) (x 3) (x 4) (x 5)
   facts := [preF, commonF,
     ⟨.lin, "level", fun m x _ => LvOk m (x 0) (x 1), none⟩,
+    ⟨.lin, "cache", fun m x _ => lS m (x 1) (x 0) < 512, none⟩,
     ⟨.mem, "slots", fun m x mh => SlotsAre mh (frame cfg m) (ph.slots m (x 0) (x 1) (x 2) (x 3)), none⟩,
     ⟨.atom, "items", fun m x mh => ph.P m mh (x 0) (x 1) (x 2) (x 3) (x 4) (x 5), none⟩]
 
 /-- What `pwF` says, as a proposition. -/
 def PwA (pc : Nat) (ph : Pw) (m mh : Machine) : Prop :=
-  ∃ g D j ai bi t, Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh ∧ LvOk m g D ∧
+  ∃ g D j ai bi t, Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh ∧ LvOk m g D ∧ lS m D g < 512 ∧
     SlotsAre mh (frame cfg m) (ph.slots m g D j ai) ∧ ph.P m mh g D j ai bi t ∧
     RegsAre mh (pwBase m) ∧ RegsAre mh (ph.regs m g D j ai bi t)
 
@@ -190,10 +191,10 @@ theorem pwF_iff {pc : Nat} {ph : Pw} {m mh : Machine} :
     (pwF pc ph).A m mh ↔ PwA pc ph m mh := by
   simp only [Form.A, pwF, Exs, Form.body, Facts, Slots, PwA, ← regsAre_iff, regsAre_append]
   constructor
-  · rintro ⟨hpc, g, D, j, ai, bi, t, ⟨hr1, hr2⟩, -, hp, hc, hl, hs, hi, -⟩
-    exact ⟨g, D, j, ai, bi, t, hp, hpc, hc, hl, hs, hi, hr1, hr2⟩
-  · rintro ⟨g, D, j, ai, bi, t, hp, hpc, hc, hl, hs, hi, hr1, hr2⟩
-    exact ⟨hpc, g, D, j, ai, bi, t, ⟨hr1, hr2⟩, trivial, hp, hc, hl, hs, hi, trivial⟩
+  · rintro ⟨hpc, g, D, j, ai, bi, t, ⟨hr1, hr2⟩, -, hp, hc, hl, h5, hs, hi, -⟩
+    exact ⟨g, D, j, ai, bi, t, hp, hpc, hc, hl, h5, hs, hi, hr1, hr2⟩
+  · rintro ⟨g, D, j, ai, bi, t, hp, hpc, hc, hl, h5, hs, hi, hr1, hr2⟩
+    exact ⟨hpc, g, D, j, ai, bi, t, ⟨hr1, hr2⟩, trivial, hp, hc, hl, h5, hs, hi, trivial⟩
 
 /-! ## Budgets -/
 
