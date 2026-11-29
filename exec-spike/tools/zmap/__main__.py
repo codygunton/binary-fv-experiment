@@ -10,7 +10,7 @@ import os
 import sys
 
 from . import (analyze, census, cost, costmodel, elfread, ledger, merge, metrics, pack, replay,
-               site, varloc, workqueue)
+               report, site, varloc, workqueue)
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_LEDGER = os.path.join(PACKAGE, 'map', 'ledger.jsonl')
@@ -127,6 +127,7 @@ def main(argv=None):
     varloc.register(sub, PACKAGE, load)
     pack.register(sub, PACKAGE)
     replay.register(sub, PACKAGE)
+    report.register(sub, PACKAGE, load)
 
     args = p.parse_args(argv)
     args.func(args)

@@ -1,7 +1,7 @@
 # make -C tools/zmap map: static map (only when the ELF hash differs from static.json's or it was
 # built without join cuts), proof status, merge, queue, variable locations (only when the ELF,
 # object or cut points changed) and their check against hand-written assertions, page, cost
-# model. Outputs in P/map/.
+# model, and the generated part of P/GO.md (S21 go report). Outputs in P/map/.
 P      := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
 MAP    := $(P)/map
 ELF    ?= /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf
@@ -20,6 +20,7 @@ map: static status
 	$(ZMAP) varloc validate --map $(MAP)/map.json --elf $(ELF) --debug-object $(OBJ) --out $(MAP)/varloc/validation.json
 	$(ZMAP) site --map $(MAP)/map.json --queue $(MAP)/queue.json --reviews $(MAP)/reviews.json --elf $(ELF) --debug-object $(OBJ) --varloc $(MAP)/varloc --out $(MAP)/site
 	$(ZMAP) costmodel --map $(MAP)/map.json --ledger $(MAP)/ledger.jsonl --out $(MAP)/COSTMODEL.md
+	$(ZMAP) report --metrics $(MAP)/metrics.json --map $(MAP)/map.json --go $(P)/GO.md
 
 static:
 	@have=$$(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print(s["elf_sha256"] + ("" if s.get("join_cuts") else ":nojoin"))' \
