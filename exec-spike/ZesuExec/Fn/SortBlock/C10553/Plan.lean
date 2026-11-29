@@ -1,6 +1,8 @@
 import ZesuExec.Fn.SortBlock.C10553.NetVc5
 import ZesuExec.Fn.SortBlock.C10553.NetVc6
 import ZesuExec.Fn.SortBlock.C10553.NetVc7
+import ZesuExec.Fn.SortBlock.C10553.NetVc8
+import ZesuExec.Fn.SortBlock.C10553.LvForms
 
 /-!
 # `sort.block.block__anon_10553`: the plan `B10553` (programme plan S28)
@@ -74,7 +76,36 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cn80078cac, run80078cac_leaves), (cn80078cc4, run80078cc4_leaves), (cn80078cec,
   run80078cec_leaves), (cn80078d20, run80078d20_leaves), (cn80078d38, run80078d38_leaves),
   (cn80078d50, run80078d50_leaves), (cn80078d98, run80078d98_leaves), (cn80078db0,
-  run80078db0_leaves), (cn80078de0, run80078de0_leaves), (cn80078e14, run80078e14_leaves)]
+  run80078db0_leaves), (cn80078de0, run80078de0_leaves), (cn80078e14, run80078e14_leaves),
+  -- network of 8 (indices 150–201)
+  (cn80077250, run80077250_leaves), (cn8007725c, run8007725c_leaves),
+  (cn800773e8, run800773e8_leaves), (cn80077404, run80077404_leaves),
+  (cn80077454, run80077454_leaves), (cn8007747c, run8007747c_leaves),
+  (cn800774e4, run800774e4_leaves), (cn80077500, run80077500_leaves),
+  (cn80077560, run80077560_leaves), (cn8007756c, run8007756c_leaves),
+  (cn800775c4, run800775c4_leaves), (cn80077600, run80077600_leaves),
+  (cn8007764c, run8007764c_leaves), (cn80077658, run80077658_leaves),
+  (cn800776a4, run800776a4_leaves), (cn800776b0, run800776b0_leaves),
+  (cn80077708, run80077708_leaves), (cn80077730, run80077730_leaves),
+  (cn80077798, run80077798_leaves), (cn800777a0, run800777a0_leaves),
+  (cn80077824, run80077824_leaves), (cn800781f8, run800781f8_leaves),
+  (cn80078210, run80078210_leaves), (cn8007825c, run8007825c_leaves),
+  (cn80078288, run80078288_leaves), (cn800782ac, run800782ac_leaves),
+  (cn800782b4, run800782b4_leaves), (cn800782f4, run800782f4_leaves),
+  (cn8007830c, run8007830c_leaves), (cn8007831c, run8007831c_leaves),
+  (cn8007836c, run8007836c_leaves), (cn80078388, run80078388_leaves),
+  (cn800783bc, run800783bc_leaves), (cn800783ec, run800783ec_leaves),
+  (cn800783f8, run800783f8_leaves), (cn80078444, run80078444_leaves),
+  (cn8007846c, run8007846c_leaves), (cn80078494, run80078494_leaves),
+  (cn800784a0, run800784a0_leaves), (cn800784c4, run800784c4_leaves),
+  (cn800784d4, run800784d4_leaves), (cn800784f8, run800784f8_leaves),
+  (cn80078540, run80078540_leaves), (cn80078558, run80078558_leaves),
+  (cn80078570, run80078570_leaves), (cn800785a4, run800785a4_leaves),
+  (cn800785bc, run800785bc_leaves), (cn800785d4, run800785d4_leaves),
+  (cn80078608, run80078608_leaves), (cn80078620, run80078620_leaves),
+  (cn80078658, run80078658_leaves), (cn8007868c, run8007868c_leaves),
+  -- the merge levels (indices 202–): the level head, the level's end
+  (cnLv, runLv_leaves), (cnLe, runLe_leaves)]
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
@@ -91,7 +122,11 @@ def ltRets : List Nat :=
    0x80077d24, 0x80077d4c, 0x80077d74, 0x80077da0, 0x80077df0, 0x80078a40, 0x80078a5c,
    0x80078aac, 0x80078b14, 0x80078b54, 0x80078b78, 0x80078ba4, 0x80078be8, 0x80078c10,
    0x80078c4c, 0x80078cac, 0x80078cc4, 0x80078d20, 0x80078d38, 0x80078d98, 0x80078db0,
-   0x80078e14]
+   0x80078e14,
+   0x800773e8, 0x80077454, 0x800774e4, 0x80077560, 0x800775c4, 0x80077600, 0x8007764c, 0x800776a4,
+   0x80077708, 0x80077798, 0x80077824, 0x800781f8, 0x8007825c, 0x80078288, 0x800782ac, 0x800782f4,
+   0x8007830c, 0x8007836c, 0x800783bc, 0x800783ec, 0x80078444, 0x8007846c, 0x80078494, 0x800784d4,
+   0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)

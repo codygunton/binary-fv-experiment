@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T02:09:04Z",
+ "generated": "2026-11-29T02:56:00Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 227,
@@ -416,7 +416,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     22
+     23
     ],
     [
      "f_8000050c",
@@ -434,7 +434,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     15
+     16
     ],
     [
      "f_8004218c",
@@ -452,7 +452,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     15
+     16
     ],
     [
      "f_80042b2c",
@@ -479,7 +479,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     11
+     12
     ],
     [
      "f_8006464c",
@@ -488,7 +488,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     10
+     11
     ],
     [
      "f_80076ed0",
@@ -506,7 +506,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     10
+     11
     ],
     [
      "f_8007cdbc",
@@ -515,7 +515,7 @@
      "unreviewed",
      "ZesuExec.Fn.BaLessThan.pre_nonvacuous",
      "ZesuExec.Fn.BaLessThan.post_snapshot",
-     2
+     3
     ],
     [
      "f_8008a26c",
@@ -524,7 +524,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     7
+     8
     ],
     [
      "f_80098ddc",
@@ -533,7 +533,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     11
+     12
     ],
     [
      "f_800a8f30",
@@ -542,7 +542,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     10
+     11
     ],
     [
      "f_800cb40c",
@@ -551,7 +551,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     28
+     29
     ],
     [
      "f_800d5cb8",
@@ -560,7 +560,7 @@
      "unreviewed",
      "-",
      "-",
-     22
+     23
     ],
     [
      "f_800d6274",
@@ -596,7 +596,7 @@
      "unreviewed",
      "-",
      "-",
-     21
+     22
     ],
     [
      "f_800db7a4",
@@ -605,7 +605,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     11
+     12
     ],
     [
      "f_800db904",
@@ -614,7 +614,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     15
+     16
     ],
     [
      "f_800db944",
@@ -623,7 +623,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     15
+     16
     ],
     [
      "f_800e06d0",
@@ -860,17 +860,17 @@
   }
  },
  "automation": {
-  "auto_share": 0.0416,
+  "auto_share": 0.0383,
   "leaves": {
-   "manual": 1276,
+   "manual": 1401,
    "auto": 56,
-   "open": 13
+   "open": 5
   },
-  "auto_share_after_revision": 0.0556,
+  "auto_share_after_revision": 0.0476,
   "leaves_after_revision": {
    "auto": 39,
-   "manual": 651,
-   "open": 12
+   "manual": 776,
+   "open": 4
   },
   "by_residual_class": {
    "columns": [
@@ -896,25 +896,19 @@
      "budget",
      0,
      30,
-     0
+     4
     ],
     [
      "callee-pre",
      0,
-     270,
-     4
+     328,
+     0
     ],
     [
      "cut",
      0,
-     589,
-     6
-    ],
-    [
-     "exit",
-     0,
-     0,
-     2
+     655,
+     1
     ],
     [
      "none",
@@ -925,8 +919,8 @@
     [
      "oblig",
      0,
-     116,
-     1
+     117,
+     0
     ],
     [
      "post",
@@ -1004,8 +998,8 @@
      "f_80076ed0",
      "sort.block.block__anon_10553",
      0,
-     304,
-     12,
+     429,
+     4,
      0.0
     ],
     [
@@ -1105,22 +1099,22 @@
    "auto:infeasible": 5,
    "auto:cut": 3
   },
-  "hand_lines_per_manual_leaf": 18.12
+  "hand_lines_per_manual_leaf": 20.13
  },
  "effort": {
   "total": {
-   "usd": 1094.93,
-   "totalTokens": 3395030278.15,
-   "requests": 14034.35,
-   "minutes": 5983.19,
-   "builds": 2447.84
+   "usd": 1104.92,
+   "totalTokens": 3429271942.15,
+   "requests": 14117.35,
+   "minutes": 6101.47,
+   "builds": 2464.84
   },
-  "session_usd": 1569.13,
-  "unattributed_usd": 471.5,
-  "unattributed_share": 0.3005,
+  "session_usd": 1639.34,
+  "unattributed_usd": 531.72,
+  "unattributed_share": 0.3243,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2308,
+  "infrastructure_share": 0.2287,
   "abandoned": {
    "usd": 0.31,
    "totalTokens": 77406.0,
@@ -1204,12 +1198,12 @@
     ],
     [
      "leaf",
-     1057,
-     369.08,
-     1097449535.58,
-     3474.28,
-     2003.62,
-     958.97
+     1058,
+     379.07,
+     1131691199.58,
+     3557.28,
+     2074.98,
+     975.97
     ],
     [
      "replay",
@@ -1235,7 +1229,7 @@
      8.57,
      24404606.85,
      87.98,
-     904.83,
+     951.75,
      13.11
     ],
     [
@@ -1285,7 +1279,7 @@
      278.04,
      894174984.78,
      3750.09,
-     1996.9,
+     2043.83,
      659.87,
      1.82,
      0.0984
@@ -1337,7 +1331,7 @@
      20.98,
      64602029.0,
      223.0,
-     964.0,
+     1010.92,
      103.0,
      5.25,
      0.2057
@@ -1372,14 +1366,14 @@
      "f_80076ed0",
      "sort.block.block__anon_10553",
      "in-proof",
-     177,
-     61.18,
-     202342788.0,
-     931.0,
-     203.6,
-     152.0,
-     0.13,
-     0.0102
+     178,
+     71.17,
+     236584452.0,
+     1014.0,
+     228.03,
+     169.0,
+     0.15,
+     0.0119
     ],
     [
      "f_8007cc68",
@@ -1629,10 +1623,10 @@
    "rows": [
     [
      "coordinator",
-     127.39,
+     129.69,
      10.79,
-     116.6,
-     0.9153,
+     118.9,
+     0.9168,
      0
     ],
     [
@@ -1796,6 +1790,14 @@
      0
     ],
     [
+     "DTFHashes",
+     23.11,
+     0.0,
+     23.11,
+     1.0,
+     0
+    ],
+    [
      "TXLeaves",
      22.52,
      21.89,
@@ -1868,6 +1870,14 @@
      0
     ],
     [
+     "S28SortBlockE",
+     19.99,
+     9.89,
+     10.1,
+     0.5052,
+     0
+    ],
+    [
      "Compliance",
      19.96,
      0.0,
@@ -1916,11 +1926,27 @@
      0
     ],
     [
+     "DTFBuffersC",
+     19.04,
+     0.0,
+     19.04,
+     1.0,
+     0
+    ],
+    [
      "Sha256RecB",
      18.88,
      14.93,
      3.94,
      0.2089,
+     0
+    ],
+    [
+     "DTFAuths",
+     18.83,
+     0.0,
+     18.83,
+     1.0,
      0
     ],
     [
@@ -1940,19 +1966,19 @@
      0
     ],
     [
+     "S28SortBlockD",
+     18.03,
+     16.91,
+     1.13,
+     0.0625,
+     0
+    ],
+    [
      "S28SortBlock",
      17.23,
      5.15,
      12.09,
      0.7014,
-     0
-    ],
-    [
-     "S28SortBlockD",
-     17.16,
-     16.81,
-     0.36,
-     0.0208,
      0
     ],
     [
@@ -2001,14 +2027,6 @@
      13.86,
      1.9,
      0.1207,
-     0
-    ],
-    [
-     "DTFBuffersC",
-     15.35,
-     0.0,
-     15.35,
-     1.0,
      0
     ],
     [
@@ -2240,6 +2258,14 @@
      1.54,
      0.0,
      1.54,
+     1.0,
+     0
+    ],
+    [
+     "DTFBuffersC.DTFAuthOrigin",
+     1.42,
+     0.0,
+     1.42,
      1.0,
      0
     ],
@@ -7016,17 +7042,17 @@
    "f_80098ddc"
   ],
   "totals_usd": {
-   "p25": 14253,
-   "p50": 19180,
-   "p75": 36590
+   "p25": 14242,
+   "p50": 19165,
+   "p75": 36558
   },
   "totals_tokens": {
-   "p25": 40522493663,
-   "p50": 56712356423,
-   "p75": 106073759633
+   "p25": 40491165244,
+   "p50": 56667606139,
+   "p75": 105982693824
   },
-  "open_leaves": 26657,
-  "unsampled_share": 0.7709,
+  "open_leaves": 26635,
+  "unsampled_share": 0.7707,
   "sample": {
    "columns": [
     "fn",
@@ -7177,16 +7203,16 @@
     ],
     [
      "size:>3000",
-     19823,
+     19802,
      "pooled",
      0.704,
      2086920,
-     10292,
-     13962,
-     29282,
-     28961932325,
-     41369936907,
-     84186879532
+     10281,
+     13947,
+     29250,
+     28930603907,
+     41325186623,
+     84095813723
     ]
    ]
   },
@@ -7246,16 +7272,16 @@
     ],
     [
      "size:>3000",
-     19823,
+     19802,
      "pooled",
      0.704,
      2086920,
-     10292,
-     13962,
-     29282,
-     28961932325,
-     41369936907,
-     84186879532
+     10281,
+     13947,
+     29250,
+     28930603907,
+     41325186623,
+     84095813723
     ],
     [
      "loops:0",
@@ -7285,16 +7311,16 @@
     ],
     [
      "loops:>3",
-     22559,
+     22538,
      5,
      0.582,
      1870659,
-     12455,
-     13122,
-     18655,
-     34497404791,
-     42201024684,
-     51958474481
+     12443,
+     13110,
+     18638,
+     34464614288,
+     42160911730,
+     51909086867
     ],
     [
      "recursive",
@@ -7324,16 +7350,16 @@
     ],
     [
      "jump-table",
-     18800,
+     18779,
      1,
      0.582,
      1870659,
-     10936,
-     10936,
-     10936,
-     35169217639,
-     35169217639,
-     35169217639
+     10923,
+     10923,
+     10923,
+     35129104684,
+     35129104684,
+     35129104684
     ],
     [
      "indirect-call",
@@ -7376,20 +7402,20 @@
     ],
     [
      "generic-copy",
-     11692,
+     11671,
      4,
      0.69,
      1916179,
-     6071,
-     8062,
-     10631,
-     17082589816,
-     22404818453,
-     29591711284
+     6059,
+     8047,
+     10612,
+     17051261398,
+     22363729394,
+     29537441907
     ]
    ]
   },
-  "open_cut_points": 9650,
+  "open_cut_points": 9642,
   "census_leaves_per_cut": 2.741,
   "open_leaves_from_cuts": 122,
   "excluded": [
@@ -7397,16 +7423,16 @@
   ],
   "per_cut": {
    "totals_usd": {
-    "p25": 12590,
-    "p50": 20517,
-    "p75": 34286
+    "p25": 12580,
+    "p50": 20499,
+    "p75": 34255
    },
    "totals_tokens": {
-    "p25": 35558410340,
-    "p50": 58163743589,
-    "p75": 107091506575
+    "p25": 35530724169,
+    "p50": 58114970351,
+    "p75": 106994776103
    },
-   "unsampled_share": 0.7607,
+   "unsampled_share": 0.7605,
    "sample_functions": [
     "f_80000000",
     "f_8000050c",
@@ -7474,16 +7500,16 @@
      ],
      [
       "size:>3000",
-      7196,
+      7188,
       "pooled",
       2.189,
       6096655,
-      8991,
-      15752,
-      27630,
-      24903710388,
-      43871528110,
-      87009059564
+      8981,
+      15734,
+      27599,
+      24876024218,
+      43822754872,
+      86912329092
      ]
     ]
    }
@@ -7525,13 +7551,13 @@
     ],
     [
      2,
-     113,
+     114,
      94,
      75,
-     593.38,
-     1780459645.0,
-     5.25,
-     15756280,
+     603.37,
+     1814701309.0,
+     5.29,
+     15918433,
      14,
      124,
      1.75,

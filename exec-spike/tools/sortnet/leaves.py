@@ -37,13 +37,14 @@ ENDF = dict(n=0, ph=('inv', 1), join=False,
             regs={9: ('ptrc', 0), 12: ('ln',), 14: ('dR',), 15: ('dS',), 19: ('numR',), 24: ('dc',),
                   27: ('c', 4)},
             slots={**KS, 408: ('flag',), 416: ('carry',)}, bud=('bN', 24, 'bLB'))
-FIRST = {4: 18, 5: 30, 6: 59, 7: 100}
+FIRST = {4: 18, 5: 30, 6: 59, 7: 100, 8: 150}
 
 
 def load():
     forms = pickle.load(open(os.path.join(W, 'forms_4_5_6.pkl'), 'rb'))
     forms.update(pickle.load(open(os.path.join(W, 'forms_7.pkl'), 'rb')))
-    for n in (4, 5, 6, 7):
+    forms.update(pickle.load(open(os.path.join(W, 'forms_8.pkl'), 'rb')))
+    for n in (4, 5, 6, 7, 8):
         fn = {pc: v for pc, v in forms.items() if v['n'] == n}
         Lm = budgets(fn, os.path.join(W, 'runs%d.log' % n))
         for k, pc in enumerate(sorted(fn)):
@@ -413,12 +414,37 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
 
--- `exit_intro` walks the plan's cut list (150 cuts)
+-- `exit_intro` walks the plan's cut list (202 cuts)
 set_option maxRecDepth 4000
 '''
 
+ENTRY = {4: (0x800771f8, 12, 'runA4'), 5: (0x8007735c, 13, 'runA5'), 6: (0x80077294, 14, 'runA6'),
+         7: (0x80077304, 15, 'runA7'), 8: (0x8007723c, 16, 'runA8')}
+
+
+def gen_entry(F, D, n):
+    """The leaf from network `n`'s entry (`nfA`, `C10553/NetVc.lean`) to its first comparator
+    call: the `net` → call template with the entry's form (`C10553/LoopLeaves.lean`)."""
+    pc, idx, run = ENTRY[n]
+    F[pc] = dict(n=n, ph=('net', 0), join=False,
+                 regs={9: ('ptrc', 0), 19: ('item', 0, 0), 24: ('dc',), 27: ('d104',)},
+                 slots={**KS, 400: ('numR',), 408: ('flag',), 416: ('carry',)},
+                 bud=('bN', 24, 'bLA'), state=('SF',), idx=idx)
+    D['run%x' % pc] = D[run]
+    return (gen_leaf(F, D, pc, 0)
+            .replace('unfold netB; omega', 'unfold netB bLA; omega')
+            .replace('simp only [ltC, BaLessThan.bound]; omega',
+                     'simp only [ltC, BaLessThan.bound, bLA]; omega'))
+
+
 
 def main():
+    if sys.argv[1] == 'entries':
+        # python3 tools/sortnet/leaves.py entries 4 5 6 7 8: the network entries' leaves
+        F = load()
+        D = parse_dump()
+        print('\n\n'.join(gen_entry(F, D, int(a)) for a in sys.argv[2:]))
+        return
     n = int(sys.argv[1])
     only = None
     if '--only' in sys.argv:

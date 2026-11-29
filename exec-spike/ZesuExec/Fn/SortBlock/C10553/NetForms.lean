@@ -77,8 +77,10 @@ def NT.eval (m : Machine) (k D n j : Nat) : NT → Word
 
 /-! ## Facts -/
 
-/-- `D` and the range: `4·D ≤ len < 8·D`, range `k` exists. -/
-def LoopOk (m : Machine) (k D : Nat) : Prop := 0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧ k < D
+/-- `D` and the range: `4·D ≤ len < 8·D`, range `k` exists, `D` a power of two (the merge
+levels pair the ranges). -/
+def LoopOk (m : Machine) (k D : Nat) : Prop :=
+  0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧ k < D ∧ D = 2 ^ Nat.log2 D
 
 /-- Range `k` has `n` items. -/
 def RangeN (m : Machine) (k D n : Nat) : Prop := dec m D (k + 1) = dec m D k + n

@@ -21,7 +21,7 @@ theorem reg15_eq : (runE_leaves[0]!).S.reg 15 = stepS (.var 11) := by decide
 theorem reg14_eq : (runE_leaves[0]!).S.reg 14 = numerS (.var 11) := by decide
 
 theorem entry_iter {m : Machine} (h4 : 4 ≤ len m) (h26 : len m < 2 ^ 26) :
-    ∃ D, 0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧
+    ∃ D, 0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧ D = 2 ^ Nat.log2 D ∧
       ((runE_leaves[0]!).S.reg 20).eval (env0 cfg m) = w D ∧
       ((runE_leaves[0]!).S.reg 15).eval (env0 cfg m) = w (len m / D) ∧
       ((runE_leaves[0]!).S.reg 14).eval (env0 cfg m) = w (len m % D) := by
@@ -38,7 +38,8 @@ theorem entry_iter {m : Machine} (h4 : 4 ≤ len m) (h26 : len m < 2 ^ 26) :
     rw [show 4 = 2 ^ 2 from rfl, ← Nat.pow_add, Nat.add_sub_cancel' hb2]
   have hp1 : 2 ^ (Nat.log2 (len m) + 1) = 8 * 2 ^ (Nat.log2 (len m) - 2) := by
     rw [Nat.pow_succ, hp]; omega
-  refine ⟨2 ^ (Nat.log2 (len m) - 2), Nat.two_pow_pos _, by omega, by omega, ?_, ?_, ?_⟩
+  refine ⟨2 ^ (Nat.log2 (len m) - 2), Nat.two_pow_pos _, by omega, by omega,
+    by rw [Nat.log2_two_pow], ?_, ?_, ?_⟩
   · rw [reg20_eq, denomS_eval, hv]; exact hd
   · rw [reg15_eq, stepS_eval, hv]; exact hs
   · rw [reg14_eq, numerS_eval, hv]; exact hn
