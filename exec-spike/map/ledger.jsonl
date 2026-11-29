@@ -3580,3 +3580,4 @@
 {"schema": 2, "rec": "stop", "id": 795, "agent": "S21Report", "ts": "2026-11-29T06:19:21Z", "outcome": "closed", "note": "S21: zmap report (generated GO.md part, wired into make map, tests); tier-1 measurement of the 37 4-way-branch cut lemmas of B10553: 32/37 hits, audit clean (with --pack), replay.jsonl run 3"}
 {"schema": 2, "rec": "start", "id": 833, "ts": "2026-11-29T06:26:31Z", "fn": null, "item": "audit S26/S27 provers; S28 distinct-keys dispatch", "kind": "infra", "agent": "coordinator", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 833, "agent": "coordinator", "ts": "2026-11-29T06:26:37Z", "outcome": "closed", "note": "S26/S27 prover audits clean; S28 dispatched with per-copy distinctness"}
+{"schema": 2, "rec": "start", "id": 834, "ts": "2026-11-29T06:26:53Z", "fn": "f_80076ed0", "item": "S28 sitting 9: distinct-keys conjunct (per-copy), in-place branch, end theorems of __anon_10553; __anon_9057", "kind": "leaf", "agent": "S28SortBlockI", "tier": 2}
