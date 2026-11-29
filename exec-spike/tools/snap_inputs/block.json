@@ -1,0 +1,162 @@
+{
+ "schema": "oblig-exec-inputs/1",
+ "function": "block",
+ "inputs": [
+  {
+   "id": "n0",
+   "n": 0,
+   "seed": 0
+  },
+  {
+   "id": "n1",
+   "n": 1,
+   "seed": 1
+  },
+  {
+   "id": "n2",
+   "n": 2,
+   "seed": 2
+  },
+  {
+   "id": "n3",
+   "n": 3,
+   "seed": 3
+  },
+  {
+   "id": "n4",
+   "n": 4,
+   "seed": 4
+  },
+  {
+   "id": "n5",
+   "n": 5,
+   "seed": 5
+  },
+  {
+   "id": "n6",
+   "n": 6,
+   "seed": 6
+  },
+  {
+   "id": "n7",
+   "n": 7,
+   "seed": 7
+  },
+  {
+   "id": "n8",
+   "n": 8,
+   "seed": 8
+  },
+  {
+   "id": "sorted8",
+   "addrs": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0004",
+    "0005",
+    "0006",
+    "0007"
+   ]
+  },
+  {
+   "id": "rev8",
+   "addrs": [
+    "0007",
+    "0006",
+    "0005",
+    "0004",
+    "0003",
+    "0002",
+    "0001",
+    "0000"
+   ]
+  },
+  {
+   "id": "lastbyte5",
+   "addrs": [
+    "ffffffffffffffffffffffffffffffffffffff03",
+    "ffffffffffffffffffffffffffffffffffffff01",
+    "ffffffffffffffffffffffffffffffffffffff04",
+    "ffffffffffffffffffffffffffffffffffffff00",
+    "ffffffffffffffffffffffffffffffffffffff02"
+   ]
+  },
+  {
+   "id": "n20",
+   "n": 20,
+   "seed": 20
+  },
+  {
+   "id": "n33",
+   "n": 33,
+   "seed": 33
+  },
+  {
+   "id": "n47",
+   "n": 47,
+   "seed": 47
+  },
+  {
+   "id": "n60",
+   "n": 60,
+   "seed": 60
+  },
+  {
+   "id": "rev40",
+   "addrs": [
+    "27",
+    "26",
+    "25",
+    "24",
+    "23",
+    "22",
+    "21",
+    "20",
+    "1f",
+    "1e",
+    "1d",
+    "1c",
+    "1b",
+    "1a",
+    "19",
+    "18",
+    "17",
+    "16",
+    "15",
+    "14",
+    "13",
+    "12",
+    "11",
+    "10",
+    "0f",
+    "0e",
+    "0d",
+    "0c",
+    "0b",
+    "0a",
+    "09",
+    "08",
+    "07",
+    "06",
+    "05",
+    "04",
+    "03",
+    "02",
+    "01",
+    "00"
+   ]
+  },
+  {
+   "id": "n1100",
+   "n": 1100,
+   "seed": 1100
+  },
+  {
+   "id": "n2048",
+   "n": 2048,
+   "seed": 2048
+  }
+ ]
+}

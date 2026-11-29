@@ -5,6 +5,7 @@ import ZesuExec.Fn.SortBlock.C10553.NetVc8
 import ZesuExec.Fn.SortBlock.C10553.LvForms
 import ZesuExec.Fn.SortBlock.C10553.PwForms
 import ZesuExec.Fn.SortBlock.C10553.QwForms
+import ZesuExec.Fn.SortBlock.C10553.Ip4List
 import ZesuExec.Fn.Rotate.C10572.Proof
 import ZesuExec.Fn.Memmove.Proof
 
@@ -14,7 +15,8 @@ import ZesuExec.Fn.Memmove.Proof
 The cuts in order (indices are stable: new cuts go at the end): the short input's ten
 (`C10553/Vc.lean`), then the network loop's (`C10553/NetVc.lean`): the loop head, the jump-table
 load, the five network entries, the range's end, then each network's cuts by address; the merge
-levels' head and end; the 2-way cache branch; the 4-way cache branch.
+levels' head and end; the 2-way cache branch; the 4-way cache branch; the in-place branch's
+phases (P4 first: `Ip4List.lean`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -128,7 +130,9 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cq98a0, runQ98a0_leaves), (cq98dc, runQ98dc_leaves), (cq9954, runQ9954_leaves),
   (cq9998, runQ9998_leaves), (cq99a8, runQ99a8_leaves), (cq99c8, runQ99c8_leaves),
   (cq99ec, runQ99ec_leaves), (cq9a50, runQ9a50_leaves), (cq9a6c, runQ9a6c_leaves),
-  (cq9a98, runQ9a98_leaves)]
+  (cq9a98, runQ9a98_leaves)] ++
+  -- the in-place branch: P4, insertion sort of buffer2 and redistribution (indices 253–294)
+  ip4_cuts
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
@@ -152,7 +156,7 @@ def ltRets : List Nat :=
    0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c,
    0x8007a30c, 0x8007a328, 0x8007a3e0,
    0x8007922c, 0x800792cc, 0x80079388, 0x80079420, 0x80079450, 0x80079544, 0x800795d0, 0x800796dc,
-   0x80079868, 0x800798dc, 0x800799a8]
+   0x80079868, 0x800798dc, 0x800799a8] ++ ip4LtRets
 
 /-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
 def rotC : Callee Machine zesuImage where
@@ -174,7 +178,7 @@ def memmoveC : Callee Machine zesuImage where
 def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518,
   0x80079278, 0x80079298, 0x800793a8, 0x800793cc, 0x80079484, 0x800794b8, 0x800794f0, 0x80079598,
   0x800796fc, 0x80079724, 0x800797ac, 0x800797d0, 0x800797fc, 0x800798a0, 0x800799c8, 0x800799ec,
-  0x80079a50, 0x80079a6c, 0x80079a98]
+  0x80079a50, 0x80079a6c, 0x80079a98] ++ ip4CpyRets
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)

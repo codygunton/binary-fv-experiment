@@ -1346,3 +1346,60 @@ timeouts.
    redistribution. Start states for the 40 byte-loop cuts first; then one form family per phase.
    Its correctness needs invariants on the buffers' unique values (or a `Pre` with distinct keys,
    a contract decision for Main). Then the end theorems, then `__anon_9057`.
+
+**Sitting 9 (S28SortBlockI): distinct keys per copy, two engine changes, in-place stage 1.**
+Ledger 834 (coordinator, open), 835–837 (`.Ip12`/`.Ip3`/`.Ip4`, phase forms), 838 (`.EngAlt`).
+- **Merge.** `exec-spike` (S21 report, `880f06f8`) merged; no map conflict.
+- **Distinct keys (user ruling, Option A).** `Cfg.keysDistinct` (default `false`) and `Pre`'s
+  conjunct `keysDistinct = true → KeysDistinct` (`Spec.lean`); set only in `C10553/Runs.lean`
+  (`transition.zig:399`). Shared contract unchanged with the flag off (`:432`, `:319` sort
+  duplicates). Open obligation on `computeHash` (`f_80012b64`): `map/reviews.json` `obligations`,
+  map trust kind `obligation`, `metrics trust.obligations_open` (`zmap check` does not fail on it);
+  contract entry for `f_80076ed0` (draft, unreviewed). STATEMENTS.md S28. All earlier leaves
+  rebuilt unchanged (three `Pre` projections in `Cuts.lean`/`NetCuts.lean` adjusted).
+- **`__anon_9057` (condition 5): keys distinct.** `buildAccessedEntries` (`main.zig:152`, `:259`,
+  `:262`, `:307`, `:308`; `AddressContext.eql` byte equality, `evm/primitives/main.zig:63`): one
+  entry per key of `access_log.accounts` plus keys of `post_alloc` not in it, sorted by address.
+  The flag may be reused for 9057, with the obligation on `buildAccessedEntries`. 9057 itself
+  not started.
+- **Engine.** `S28-engine` (`0a071c2a`): `mkAdd` folds `(ptr − x) + x` (byte loops at
+  `base + counter`); locked full build 566 jobs, every function's leaf shapes unchanged.
+  `S28-engine-2` (alt cuts: several cuts at one pc, leaves per (pc, alt); needed at `0x8007b450`,
+  `blockSwap(blockA.start, minA, …)` whose pointers alias when `minA = blockA.start`): approved by
+  Main, being built by `.EngAlt` on branch `s28-engine2` (worktree `wt-s28e2`), not merged.
+- **In-place branch, stage 1** (brief `local://s28-ip-brief.md`, copied to
+  `~/.cache/zesu-tmp/s28/w9/brief.md`). Path under distinct keys (`InPlace.lean`: `IsSqrt`,
+  `ipBuf`, `ipFind`, `ipBlk`, `two_buf_le`; `IpPair`): the first A range supplies all buffer
+  values, buffer2 exists whenever the block exceeds the cache, so the B-side search, the right
+  pull, `mergeInPlace` and the plain-rotation arm are unreachable.
+  - P1+P2 (`Ip1Runs/Ip1Model/Ip1Forms/Ip1Lib`, 70 cuts, 149 leaves): forms, runs, pure lemmas
+    (`sq_*` integer sqrt, `strict_rows`, reversals), generic cut lemmas, `ip1_cuts`. Not in the plan.
+  - P3 (`Ip3States/Ip3Runs/Ip3Forms/Ip3Items/Ip3FormsB/Ip3Cuts`, `IpRoll*`, 106 cuts + `b450b`,
+    247 leaves): forms, runs, list-level merge/search/min-scan lemmas, `ippair_step`; **open:** the
+    item-level `RollInv` step lemmas (roll init/step, uneven rotation, drop composition). Not in
+    the plan.
+  - P4 (`Ip4Runs/Ip4Forms/Ip4List/Ip4Cuts/Ip4Lib`, `IpRedist`, 42 cuts, 86 leaves): **in the
+    plan**, indices 253–294 (`Plan.lean` `++ ip4_cuts`); stage 2 (leaves) under way by `.Ip4`.
+- **Condition 4, counts so far (stage 1, read off the forms and runs; the leaves are not proved
+  yet):** cuts unreachable because of distinct keys: **88** (P1 18, P2 22, P3 31, P4 17), carrying
+  **182** leaves; further infeasible leaves at reachable cuts: **17** distinct keys (P1+P2 7, P3 7,
+  P4 3) and **17** arithmetic (P1+P2 13, P3 4). So 88 of the 219 in-place cut points and 199 of
+  ~480 leaves exist only for duplicate keys: a copy that sorts duplicates pays for them (this
+  sample understates its cost). Final counts after stage 2.
+- **Figures.** Closed map cut points: still **246 of 465** (no new cut closed this sitting).
+  Cost (`zmap cost agents`, sitting so far): coordinator $15.5, Ip3 $20.2, Ip4 $19.8, Ip12 $17.4,
+  EngAlt $6.7 ≈ $79.6; all `S28SortBlock*` ≈ $279.
+
+**Hand-off: next steps (after sitting 9).**
+1. Merge `s28-engine2` (EngAlt's commit, after Main's review) into `s28`; give `b450b` `alt := 1`.
+2. Name clashes between phases: Ip4 renamed its own; Ip1's `rN`, `revG`, `revG_zero` vs Ip3's
+   (rename on the Ip1 side; asked of `.Ip3`). Then integrate P1+P2 and P3 into `Plan.lean`:
+   `++ ip1_cuts ++ ip3_cuts` (indices 295–364, 365–471), callees `memsetC` at `0x80079bb8`
+   (`Ip1Lib.memsetC`), `rotC` at `0x8007adac`/`0x8007b19c`, `memmoveC` at `0x8007b570`/`0x8007c180`,
+   comparator/memcpy returns from the phase reports appended to `ltRets`/`cpyRets` (append new
+   `else if` arms at the end of `callee`, so earlier leaves keep their proof shape).
+3. Stage 2 per phase (cut lemmas by index, leaves; infeasible leaves marked `-- infeasible (…)`),
+   P3's `RollInv` step lemmas first; level-head leaf `0x800790d4_0` into `i1F … .sq0`.
+4. Snapshots (`Fn/SortBlock/Snap.lean`, distinct-address inputs), `pre_nonvacuous`: `.Ip12` working.
+5. End theorems (`b10553_spec`, `_sail` from `B10553.reach`), meaning `model`, axiom guards; then
+   `__anon_9057` with the flag, stop at 40% of the first copy's cost.
