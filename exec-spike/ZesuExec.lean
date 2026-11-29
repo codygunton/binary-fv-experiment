@@ -67,6 +67,14 @@ import ZesuExec.Fn.SortBlock.C10553.QwLeavesG
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE
 import ZesuExec.Fn.SortBlock.C10553.Ip1LeavesB
 import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE
+import ZesuExec.Fn.SortBlock.C10553.Ip1LeavesA
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA2
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD
+import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2
+import ZesuExec.Fn.SortBlock.C10553.Ip3CutsBK
 import ZesuExec.Fn.SortBlock.C10553.IpCutLemmas
 import ZesuExec.Fn.SortBlock.C10553.IpCutsGen
 import ZesuExec.Fn.SortBlock.IpRollDrop

@@ -268,20 +268,20 @@ def bPf (lo hi K : Nat) (m mh : Machine) : Nat := bI1 m mh + 2 ^ lo + 2 ^ hi * r
 def bPl (inner : Machine → Nat) (m mh : Machine) : Nat :=
   bI1 m mh + 2 ^ 47 + 2 ^ 31 * (MergeInPlace.u64 mh (frame cfg m) 408 - rN1 mh 19) + inner mh
 
-/-- Inner budgets of a count: before the reversals; the second reversal (`2^8` per pair left of
-both reversals, the bytes left of the pair `t0 - t2`); the third. -/
-def inPre (K : Nat) (_ : Machine) : Nat := 2 ^ 25 + K
+/-- Inner budgets of a count: before the reversals; the second reversal (`2^10` per pair left of
+both reversals, `8` per byte left of the pair `t0 - t2`); the third. -/
+def inPre (K : Nat) (_ : Machine) : Nat := 2 ^ 27 + K
 /-- A count done (`0x8007a6cc`). -/
 def inDone (_ : Machine) : Nat := 50
-def inR2h (K : Nat) (mh : Machine) : Nat := 2 ^ 8 * (rN1 mh 19 / 2 + 2) + 2 ^ 8 * (rN1 mh 19 / 2) + K
+def inR2h (K : Nat) (mh : Machine) : Nat := 2 ^ 10 * (rN1 mh 19 / 2 + 2) + 2 ^ 10 * (rN1 mh 19 / 2) + K
 def inR2 (K : Nat) (mh : Machine) : Nat :=
-  2 ^ 8 * (rN1 mh 19 / 2 + 2) + 2 ^ 8 * (rN1 mh 14 - rN1 mh 15) + K
+  2 ^ 10 * (rN1 mh 19 / 2 + 2) + 2 ^ 10 * (rN1 mh 14 - rN1 mh 15) + K
 def inR2b (K : Nat) (mh : Machine) : Nat :=
-  2 ^ 8 * (rN1 mh 19 / 2 + 2) + 2 ^ 8 * (rN1 mh 14 - rN1 mh 15) + (mh.reg 5 - mh.reg 7).toNat + K
-def inR3s (K : Nat) (mh : Machine) : Nat := 2 ^ 8 * (rN1 mh 19 / 2) + K
-def inR3 (K : Nat) (mh : Machine) : Nat := 2 ^ 8 * (rN1 mh 11 - rN1 mh 12) + K
+  2 ^ 10 * (rN1 mh 19 / 2 + 2) + 2 ^ 10 * (rN1 mh 14 - rN1 mh 15) + 8 * (mh.reg 5 - mh.reg 7).toNat + K
+def inR3s (K : Nat) (mh : Machine) : Nat := 2 ^ 10 * (rN1 mh 19 / 2) + K
+def inR3 (K : Nat) (mh : Machine) : Nat := 2 ^ 10 * (rN1 mh 11 - rN1 mh 12) + K
 def inR3b (K : Nat) (mh : Machine) : Nat :=
-  2 ^ 8 * (rN1 mh 11 - rN1 mh 12) + (mh.reg 15 - mh.reg 17).toNat + K
+  2 ^ 10 * (rN1 mh 11 - rN1 mh 12) + 8 * (mh.reg 15 - mh.reg 17).toNat + K
 
 /-! ## Cuts -/
 
@@ -311,13 +311,13 @@ def c1c54 : Cut Machine := i1X 0x80079c54 (SF cfg)
 def c1c70 : Cut Machine := i1C 0x80079c70 (SF cfg) .it (bMs 100)
 def c1cd8 : Cut Machine := i1C 0x80079cd8 (SF cfg) .fc (bSr none (2 ^ 15))
 def c1cf0 : Cut Machine := i1C 0x80079cf0 (SF cfg) .fm (bSr none (2 ^ 15 - 100))
-def c1d10 : Cut Machine := i1C 0x80079d10 (SF cfg) .fl (bSr (some 21) 3000)
+def c1d10 : Cut Machine := i1C 0x80079d10 (SF cfg) .fl (bSr (some 21) 3400)
 def c1d34 : Cut Machine := i1C 0x80079d34 (SF cfg) .fr (bSr (some 21) 2900)
 /-- unreachable (distinct keys): `binaryLast` over `[index, end)` (the first comparison is true). -/
 def c1d4c : Cut Machine := i1X 0x80079d4c (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
 def c1d6c : Cut Machine := i1X 0x80079d6c (SF cfg)
-def c1d94 : Cut Machine := i1C 0x80079d94 (SF cfg) .bl (bSr (some 21) 1200)
+def c1d94 : Cut Machine := i1C 0x80079d94 (SF cfg) .bl (bSr (some 21) 1600)
 def c1db4 : Cut Machine := i1C 0x80079db4 (SF cfg) .br (bSr (some 21) 1100)
 def c1dec : Cut Machine := i1C 0x80079dec (SF cfg) .fd (bSr none 200)
 def c1e30 : Cut Machine := i1C 0x80079e30 SFt .fe (bSr none 100)
@@ -358,25 +358,25 @@ def c2624 : Cut Machine := i1C 0x8007a624 SFk .pp (bPh (2 ^ 47 + 100))
 def c2658 : Cut Machine := i1C 0x8007a658 (SF cfg) .pn (bPf 44 46 50)
 def c2668 : Cut Machine := ⟨0x8007a668, SPl, (i1F 0x8007a668 .ph).A, envPl, bPf 45 50 100⟩
 def c26cc : Cut Machine := i1C 0x8007a6cc (SF cfg) .pd (bPl inDone)
-def c26e8 : Cut Machine := i1C 0x8007a6e8 (SF cfg) .pe (bPl (inPre 1000))
-def c2700 : Cut Machine := i1C 0x8007a700 (SF cfg) .pv (bPl (inPre 900))
-def c2734 : Cut Machine := i1C 0x8007a734 (SF cfg) .pl (bPl (inPre 800))
-def c2750 : Cut Machine := i1C 0x8007a750 (SF cfg) .pr (bPl (inPre 700))
+def c26e8 : Cut Machine := i1C 0x8007a6e8 (SF cfg) .pe (bPl (inPre 2000))
+def c2700 : Cut Machine := i1C 0x8007a700 (SF cfg) .pv (bPl (inPre 1900))
+def c2734 : Cut Machine := i1C 0x8007a734 (SF cfg) .pl (bPl (inPre 1800))
+def c2750 : Cut Machine := i1C 0x8007a750 (SF cfg) .pr (bPl (inPre 1300))
 /-- unreachable (distinct keys): `binaryFirst` over `[start, index)` (the comparison is true). -/
 def c2764 : Cut Machine := i1X 0x8007a764 (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
 def c2784 : Cut Machine := i1X 0x8007a784 (SF cfg)
-def c27ac : Cut Machine := i1C 0x8007a7ac (SF cfg) .pb (bPl (inPre 600))
-def c27cc : Cut Machine := i1C 0x8007a7cc (SF cfg) .pq (bPl (inPre 500))
+def c27ac : Cut Machine := i1C 0x8007a7ac (SF cfg) .pb (bPl (inPre 1200))
+def c27cc : Cut Machine := i1C 0x8007a7cc (SF cfg) .pq (bPl (inPre 700))
 /-- unreachable (distinct keys): the rotation's first reversal (the amount is zero). -/
 def c2828 : Cut Machine := i1X 0x8007a828 (SF cfg)
 /-- unreachable (distinct keys): its byte loop. -/
 def c283c : Cut Machine := i1X 0x8007a83c (SBK cfg 7 none 6 none)
-def c2868 : Cut Machine := i1C 0x8007a868 (SF cfg) .r2h (bPl (inR2h 400))
-def c2894 : Cut Machine := i1C 0x8007a894 (SF cfg) .r2o (bPl (inR2 200))
+def c2868 : Cut Machine := i1C 0x8007a868 (SF cfg) .r2h (bPl (inR2h 1100))
+def c2894 : Cut Machine := i1C 0x8007a894 (SF cfg) .r2o (bPl (inR2 900))
 def c28a8 : Cut Machine := i1W 0x8007a8a8 7 6 .r2b (bPl (inR2b 10))
-def c28d4 : Cut Machine := i1C 0x8007a8d4 (SF cfg) .r3s (bPl (inR3s 300))
-def c28e8 : Cut Machine := i1C 0x8007a8e8 (SF cfg) .r3o (bPl (inR3 200))
+def c28d4 : Cut Machine := i1C 0x8007a8d4 (SF cfg) .r3s (bPl (inR3s 1000))
+def c28e8 : Cut Machine := i1C 0x8007a8e8 (SF cfg) .r3o (bPl (inR3 900))
 def c28fc : Cut Machine := i1W 0x8007a8fc 17 16 .r3b (bPl (inR3b 10))
 /-- unreachable (distinct keys): the right pull (`pull[1]` is empty, `pull[0]` pulls left). -/
 def c297c : Cut Machine := i1X 0x8007a97c (SF cfg)
