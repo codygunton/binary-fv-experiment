@@ -47,9 +47,11 @@ import ZesuExec.Fn.MergeInPlace.C10916.Proof
 import ZesuExec.Fn.BaLessThan.Proof
 import ZesuExec.Fn.SortBlock.C10553.Leaves
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves4
-import ZesuExec.Fn.SortBlock.C10553.NetRuns5
-import ZesuExec.Fn.SortBlock.C10553.NetRuns6
-import ZesuExec.Fn.SortBlock.C10553.Pow2
+import ZesuExec.Fn.SortBlock.C10553.NetLeaves5
+import ZesuExec.Fn.SortBlock.C10553.NetLeaves6
+import ZesuExec.Fn.SortBlock.C10553.NetLeaves7
+import ZesuExec.Fn.SortBlock.C10553.NetLeaves8
+import ZesuExec.Fn.SortBlock.C10553.LvLeaves
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck

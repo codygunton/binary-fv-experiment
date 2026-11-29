@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Plan
+import ZesuExec.Fn.SortBlock.C10553.NetLeafLib
 import ZesuExec.Vc.Tactics
 
 /-!
@@ -14,6 +15,9 @@ namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+
+-- `exit_intro` walks the plan's cut list (150 cuts)
+set_option maxRecDepth 4000
 
 /-! ## Cut points (tier 1: `sonic` provers on `zmap pack`; `cut_80076f98`, `cut_80076fc0`,
 `cut_8007cc08` finished at tier 2) -/
@@ -121,7 +125,8 @@ theorem B10553.cut_8007cc20 : CutOK B10553.plan B10553.plan.cuts[9]! := by
   obtain ⟨hpre, hpc, hcom, -⟩ := hE
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
-/-! ## Entry (`len = 3`, `len ≤ 1`, `len = 2`; the leaf to `0x80077198`, `len ≥ 4`, is open) -/
+/-! ## Entry (`len = 3`, `len ≤ 1`, `len = 2`; the leaf to `0x80077198`, `len ≥ 4`, is in
+`C10553/LoopLeaves.lean`) -/
 
 theorem B10553.leaf_80076ed0_1 : LeafGoal B10553.plan B10553.plan.cuts[0]! (B10553.plan.leaves 0x80076ed0)[1]! := by
   leaf_intro

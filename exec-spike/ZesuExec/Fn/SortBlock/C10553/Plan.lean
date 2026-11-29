@@ -1,4 +1,8 @@
-import ZesuExec.Fn.SortBlock.C10553.NetVc
+import ZesuExec.Fn.SortBlock.C10553.NetVc5
+import ZesuExec.Fn.SortBlock.C10553.NetVc6
+import ZesuExec.Fn.SortBlock.C10553.NetVc7
+import ZesuExec.Fn.SortBlock.C10553.NetVc8
+import ZesuExec.Fn.SortBlock.C10553.LvForms
 
 /-!
 # `sort.block.block__anon_10553`: the plan `B10553` (programme plan S28)
@@ -20,12 +24,109 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cnA 0x8007735c 5, runA5_leaves), (cnA 0x80077294 6, runA6_leaves),
   (cnA 0x80077304 7, runA7_leaves), (cnA 0x8007723c 8, runA8_leaves), (cnB, runB_leaves),
   -- network of 4
-  (cn8007720c, run8007720c_leaves), (cn80077218, run80077218_leaves), (cn80077e1c, run80077e1c_leaves), (cn80077e3c, run80077e3c_leaves), (cn80077e6c, run80077e6c_leaves), (cn80077f48, run80077f48_leaves), (cn80077f50, run80077f50_leaves), (cn80077f7c, run80077f7c_leaves), (cn80077fa4, run80077fa4_leaves), (cn80077fd0, run80077fd0_leaves), (cn80078004, run80078004_leaves), (cn800781ac, run800781ac_leaves)]
+  (cn8007720c, run8007720c_leaves), (cn80077218, run80077218_leaves), (cn80077e1c, run80077e1c_leaves), (cn80077e3c, run80077e3c_leaves), (cn80077e6c, run80077e6c_leaves), (cn80077f48, run80077f48_leaves), (cn80077f50, run80077f50_leaves), (cn80077f7c, run80077f7c_leaves), (cn80077fa4, run80077fa4_leaves), (cn80077fd0, run80077fd0_leaves), (cn80078004, run80078004_leaves), (cn800781ac, run800781ac_leaves),
+  -- network of 5 (indices 30–58)
+  (cn80077370, run80077370_leaves), (cn8007737c, run8007737c_leaves), (cn80077eac,
+  run80077eac_leaves), (cn80077ed4, run80077ed4_leaves), (cn80077f08, run80077f08_leaves),
+  (cn80077f24, run80077f24_leaves), (cn8007803c, run8007803c_leaves), (cn80078058,
+  run80078058_leaves), (cn80078088, run80078088_leaves), (cn800780a4, run800780a4_leaves),
+  (cn800780c4, run800780c4_leaves), (cn800780d4, run800780d4_leaves), (cn80078104,
+  run80078104_leaves), (cn80078120, run80078120_leaves), (cn80078154, run80078154_leaves),
+  (cn80078188, run80078188_leaves), (cn80078e50, run80078e50_leaves), (cn80078e68,
+  run80078e68_leaves), (cn80078e80, run80078e80_leaves), (cn80078ebc, run80078ebc_leaves),
+  (cn80078ed8, run80078ed8_leaves), (cn80078ee0, run80078ee0_leaves), (cn80078efc,
+  run80078efc_leaves), (cn80078f0c, run80078f0c_leaves), (cn80078f24, run80078f24_leaves),
+  (cn80078f6c, run80078f6c_leaves), (cn80078f84, run80078f84_leaves), (cn80078fb0,
+  run80078fb0_leaves), (cn80078ff0, run80078ff0_leaves),
+  -- network of 6 (indices 59–99)
+  (cn800772ac, run800772ac_leaves), (cn800772e0, run800772e0_leaves), (cn80077874,
+  run80077874_leaves), (cn8007789c, run8007789c_leaves), (cn800778cc, run800778cc_leaves),
+  (cn800778f8, run800778f8_leaves), (cn80077914, run80077914_leaves), (cn80077938,
+  run80077938_leaves), (cn80077944, run80077944_leaves), (cn8007797c, run8007797c_leaves),
+  (cn800779a4, run800779a4_leaves), (cn800779d4, run800779d4_leaves), (cn800779fc,
+  run800779fc_leaves), (cn80077a34, run80077a34_leaves), (cn80077a44, run80077a44_leaves),
+  (cn80077a90, run80077a90_leaves), (cn800786d8, run800786d8_leaves), (cn800786f4,
+  run800786f4_leaves), (cn80078714, run80078714_leaves), (cn80078720, run80078720_leaves),
+  (cn80078724, run80078724_leaves), (cn80078754, run80078754_leaves), (cn8007877c,
+  run8007877c_leaves), (cn800787b0, run800787b0_leaves), (cn800787d0, run800787d0_leaves),
+  (cn800787e8, run800787e8_leaves), (cn800787f0, run800787f0_leaves), (cn80078824,
+  run80078824_leaves), (cn80078854, run80078854_leaves), (cn80078870, run80078870_leaves),
+  (cn80078888, run80078888_leaves), (cn800788c0, run800788c0_leaves), (cn800788e8,
+  run800788e8_leaves), (cn800788f4, run800788f4_leaves), (cn80078918, run80078918_leaves),
+  (cn80078928, run80078928_leaves), (cn80078944, run80078944_leaves), (cn80078978,
+  run80078978_leaves), (cn80078990, run80078990_leaves), (cn800789bc, run800789bc_leaves),
+  (cn800789fc, run800789fc_leaves),
+  -- network of 7 (indices 100–149)
+  (cn8007731c, run8007731c_leaves), (cn80077338, run80077338_leaves), (cn80077ac8,
+  run80077ac8_leaves), (cn80077afc, run80077afc_leaves), (cn80077b58, run80077b58_leaves),
+  (cn80077b80, run80077b80_leaves), (cn80077bbc, run80077bbc_leaves), (cn80077bd8,
+  run80077bd8_leaves), (cn80077c14, run80077c14_leaves), (cn80077c20, run80077c20_leaves),
+  (cn80077c60, run80077c60_leaves), (cn80077c6c, run80077c6c_leaves), (cn80077ca4,
+  run80077ca4_leaves), (cn80077cd8, run80077cd8_leaves), (cn80077d24, run80077d24_leaves),
+  (cn80077d4c, run80077d4c_leaves), (cn80077d74, run80077d74_leaves), (cn80077da0,
+  run80077da0_leaves), (cn80077db0, run80077db0_leaves), (cn80077df0, run80077df0_leaves),
+  (cn80078a40, run80078a40_leaves), (cn80078a5c, run80078a5c_leaves), (cn80078a64,
+  run80078a64_leaves), (cn80078a6c, run80078a6c_leaves), (cn80078a70, run80078a70_leaves),
+  (cn80078a90, run80078a90_leaves), (cn80078aac, run80078aac_leaves), (cn80078ad4,
+  run80078ad4_leaves), (cn80078b14, run80078b14_leaves), (cn80078b20, run80078b20_leaves),
+  (cn80078b54, run80078b54_leaves), (cn80078b78, run80078b78_leaves), (cn80078ba4,
+  run80078ba4_leaves), (cn80078bb0, run80078bb0_leaves), (cn80078be8, run80078be8_leaves),
+  (cn80078c10, run80078c10_leaves), (cn80078c18, run80078c18_leaves), (cn80078c3c,
+  run80078c3c_leaves), (cn80078c4c, run80078c4c_leaves), (cn80078c64, run80078c64_leaves),
+  (cn80078cac, run80078cac_leaves), (cn80078cc4, run80078cc4_leaves), (cn80078cec,
+  run80078cec_leaves), (cn80078d20, run80078d20_leaves), (cn80078d38, run80078d38_leaves),
+  (cn80078d50, run80078d50_leaves), (cn80078d98, run80078d98_leaves), (cn80078db0,
+  run80078db0_leaves), (cn80078de0, run80078de0_leaves), (cn80078e14, run80078e14_leaves),
+  -- network of 8 (indices 150–201)
+  (cn80077250, run80077250_leaves), (cn8007725c, run8007725c_leaves),
+  (cn800773e8, run800773e8_leaves), (cn80077404, run80077404_leaves),
+  (cn80077454, run80077454_leaves), (cn8007747c, run8007747c_leaves),
+  (cn800774e4, run800774e4_leaves), (cn80077500, run80077500_leaves),
+  (cn80077560, run80077560_leaves), (cn8007756c, run8007756c_leaves),
+  (cn800775c4, run800775c4_leaves), (cn80077600, run80077600_leaves),
+  (cn8007764c, run8007764c_leaves), (cn80077658, run80077658_leaves),
+  (cn800776a4, run800776a4_leaves), (cn800776b0, run800776b0_leaves),
+  (cn80077708, run80077708_leaves), (cn80077730, run80077730_leaves),
+  (cn80077798, run80077798_leaves), (cn800777a0, run800777a0_leaves),
+  (cn80077824, run80077824_leaves), (cn800781f8, run800781f8_leaves),
+  (cn80078210, run80078210_leaves), (cn8007825c, run8007825c_leaves),
+  (cn80078288, run80078288_leaves), (cn800782ac, run800782ac_leaves),
+  (cn800782b4, run800782b4_leaves), (cn800782f4, run800782f4_leaves),
+  (cn8007830c, run8007830c_leaves), (cn8007831c, run8007831c_leaves),
+  (cn8007836c, run8007836c_leaves), (cn80078388, run80078388_leaves),
+  (cn800783bc, run800783bc_leaves), (cn800783ec, run800783ec_leaves),
+  (cn800783f8, run800783f8_leaves), (cn80078444, run80078444_leaves),
+  (cn8007846c, run8007846c_leaves), (cn80078494, run80078494_leaves),
+  (cn800784a0, run800784a0_leaves), (cn800784c4, run800784c4_leaves),
+  (cn800784d4, run800784d4_leaves), (cn800784f8, run800784f8_leaves),
+  (cn80078540, run80078540_leaves), (cn80078558, run80078558_leaves),
+  (cn80078570, run80078570_leaves), (cn800785a4, run800785a4_leaves),
+  (cn800785bc, run800785bc_leaves), (cn800785d4, run800785d4_leaves),
+  (cn80078608, run80078608_leaves), (cn80078620, run80078620_leaves),
+  (cn80078658, run80078658_leaves), (cn8007868c, run8007868c_leaves),
+  -- the merge levels (indices 202–): the level head, the level's end
+  (cnLv, runLv_leaves), (cnLe, runLe_leaves)]
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
   [0x80076f50, 0x80076f88, 0x80076fc0, 0x8007cc00,
-   0x8007720c, 0x80077e1c, 0x80077e6c, 0x80077f48, 0x80077f7c, 0x80077fd0, 0x800781ac]
+   0x8007720c, 0x80077e1c, 0x80077e6c, 0x80077f48, 0x80077f7c, 0x80077fd0, 0x800781ac,
+   0x800772ac, 0x80077370, 0x80077874, 0x800778cc, 0x800778f8, 0x80077914, 0x80077938,
+   0x8007797c, 0x800779d4, 0x800779fc, 0x80077a34, 0x80077a90, 0x80077eac, 0x80077f08,
+   0x80077f24, 0x8007803c, 0x80078088, 0x800780a4, 0x800780c4, 0x80078104, 0x80078154,
+   0x80078188, 0x800786d8, 0x800786f4, 0x80078714, 0x80078754, 0x800787b0, 0x800787d0,
+   0x800787e8, 0x80078824, 0x80078854, 0x80078870, 0x800788c0, 0x800788e8, 0x80078928,
+   0x80078978, 0x80078990, 0x800789fc, 0x80078e50, 0x80078e68, 0x80078ebc, 0x80078ed8,
+   0x80078f0c, 0x80078f6c, 0x80078f84, 0x80078ff0, 0x8007731c, 0x80077250,
+   0x80077ac8, 0x80077b58, 0x80077bbc, 0x80077bd8, 0x80077c14, 0x80077c60, 0x80077ca4,
+   0x80077d24, 0x80077d4c, 0x80077d74, 0x80077da0, 0x80077df0, 0x80078a40, 0x80078a5c,
+   0x80078aac, 0x80078b14, 0x80078b54, 0x80078b78, 0x80078ba4, 0x80078be8, 0x80078c10,
+   0x80078c4c, 0x80078cac, 0x80078cc4, 0x80078d20, 0x80078d38, 0x80078d98, 0x80078db0,
+   0x80078e14,
+   0x800773e8, 0x80077454, 0x800774e4, 0x80077560, 0x800775c4, 0x80077600, 0x8007764c, 0x800776a4,
+   0x80077708, 0x80077798, 0x80077824, 0x800781f8, 0x8007825c, 0x80078288, 0x800782ac, 0x800782f4,
+   0x8007830c, 0x8007836c, 0x800783bc, 0x800783ec, 0x80078444, 0x8007846c, 0x80078494, 0x800784d4,
+   0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)

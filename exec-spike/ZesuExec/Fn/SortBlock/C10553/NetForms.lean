@@ -77,8 +77,10 @@ def NT.eval (m : Machine) (k D n j : Nat) : NT → Word
 
 /-! ## Facts -/
 
-/-- `D` and the range: `4·D ≤ len < 8·D`, range `k` exists. -/
-def LoopOk (m : Machine) (k D : Nat) : Prop := 0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧ k < D
+/-- `D` and the range: `4·D ≤ len < 8·D`, range `k` exists, `D` a power of two (the merge
+levels pair the ranges). -/
+def LoopOk (m : Machine) (k D : Nat) : Prop :=
+  0 < D ∧ 4 * D ≤ len m ∧ len m < 8 * D ∧ k < D ∧ D = 2 ^ Nat.log2 D
 
 /-- Range `k` has `n` items. -/
 def RangeN (m : Machine) (k D n : Nat) : Prop := dec m D (k + 1) = dec m D k + n
@@ -191,6 +193,14 @@ def bN (rd L : Nat) (m mh : Machine) : Nat := netB (len m) (mh.reg (Fin.ofNat 32
 /-- A swap loop's budget: 6 per byte left between registers `lo` and `hi` (the loop's end). -/
 def bS (rd lo hi L : Nat) (m mh : Machine) : Nat :=
   netB (len m) (mh.reg (Fin.ofNat 32 rd)).toNat + L +
+    6 * (mh.reg (Fin.ofNat 32 hi) - mh.reg (Fin.ofNat 32 lo)).toNat
+
+/-- `bN` with `d` read off frame slot `sl` (no register holds it at the cut). -/
+def bNs (sl L : Nat) (m mh : Machine) : Nat := netB (len m) (MergeInPlace.u64 mh (frame cfg m) sl) + L
+
+/-- `bS` with `d` read off frame slot `sl`. -/
+def bSs (sl lo hi L : Nat) (m mh : Machine) : Nat :=
+  netB (len m) (MergeInPlace.u64 mh (frame cfg m) sl) + L +
     6 * (mh.reg (Fin.ofNat 32 hi) - mh.reg (Fin.ofNat 32 lo)).toNat
 
 end ZesuExec.Fn.SortBlock.C10553
