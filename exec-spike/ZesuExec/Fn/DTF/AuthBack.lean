@@ -132,8 +132,8 @@ theorem out_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {n j c hh p : N
     (h _ (by decide) (by decide)) ho
 
 theorem buf_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {Xl : List (Word × Nat)}
-    {n r : Nat} (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r :=
-  authBuf_mono (h _ (by decide) (by decide)) (h _ (by decide) (by decide)) hb
+    (hX : BlkKept Xl m m') {n r : Nat} (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r :=
+  authBuf_mono (h _ (by decide) (by decide)) (h _ (by decide) (by decide)) hX hb
 
 /-- The leaf keeps every aligned frame word below `0x2e0`. -/
 def lowKept (d : CutData) (l : Leaf) : Bool :=
@@ -147,43 +147,98 @@ theorem ctx_lowKeep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ct
   simp only [beq_iff_eq] at hk
   exact ctx_load C (by unfold frameBytes; omega) hk
 
+/-- `s6`, `s7`, `s9` kept (where `CurV` holds `s`). -/
+def SKeep (m m' : Machine) : Prop :=
+  m'.reg 22 = m.reg 22 ∧ m'.reg 23 = m.reg 23 ∧ m'.reg 25 = m.reg 25
+
+def sKept (d : CutData) (l : Leaf) : Bool :=
+  l.S.reg 22 == d.shape.S.reg 22 && l.S.reg 23 == d.shape.S.reg 23 &&
+    l.S.reg 25 == d.shape.S.reg 25
+
+theorem ctx_sKeep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (h : sKept d l = true) : SKeep m m' := by
+  simp only [sKept, Bool.and_eq_true, beq_iff_eq] at h
+  obtain ⟨⟨h22, h23⟩, h25⟩ := h
+  exact ⟨reg_eval C.hm' (i := 22) (by decide) |>.trans (by rw [h22, ← reg_eval C.hm (by decide)]; rfl),
+    reg_eval C.hm' (i := 23) (by decide) |>.trans (by rw [h23, ← reg_eval C.hm (by decide)]; rfl),
+    reg_eval C.hm' (i := 25) (by decide) |>.trans (by rw [h25, ← reg_eval C.hm (by decide)]; rfl)⟩
+
+theorem ret_sKeep {mc m : Machine} (h : Returns mc m) : SKeep mc m :=
+  ⟨h.2 22 (by decide), h.2 23 (by decide), h.2 25 (by decide)⟩
+
+/-- The frame words `CurV` names. -/
+def curSlots : List Nat := [216, 168, 160, 224, 184, 136, 128, 192, 176, 208, 200, 624, 632, 640]
+
+theorem curV_keep {σ : Sig} {m m' : Machine} {t : Auth}
+    (hk : ∀ o ∈ curSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8) (hr : SKeep m m')
+    (hv : CurV σ m t) : CurV σ m' t := by
+  obtain ⟨h0, h1, h2, h3, h4, hl, ha⟩ := hv
+  have hw : ∀ o ∈ curSlots, (Loc.slot o).word σ m' = (Loc.slot o).word σ m := fun o ho => by
+    simp only [Loc.word, TX.wordAt, hk o ho]
+  refine ⟨limbsAt_keep ?_ h0, limbsAt_keep ?_ h1, limbsAt_keep ?_ h2, limbsAt_keep ?_ h3,
+    limbsAt_keep ?_ h4, hl, fun j hj => ?_⟩
+  all_goals try (intro l hl'; simp only [List.mem_cons, List.not_mem_nil, or_false] at hl')
+  · rcases hl' with rfl | rfl | rfl | rfl <;> exact hw _ (by decide)
+  · rcases hl' with rfl | rfl | rfl | rfl <;> exact hw _ (by decide)
+  · rcases hl' with rfl | rfl | rfl | rfl
+    · exact hr.2.1
+    · exact hr.2.2
+    · exact hr.1
+    · exact hw _ (by decide)
+  · subst hl'; exact hw _ (by decide)
+  · subst hl'; exact hw _ (by decide)
+  · have e := hw (624 + 8 * (j / 8)) (by
+      have : j / 8 = 0 ∨ j / 8 = 1 ∨ j / 8 = 2 := by omega
+      rcases this with h | h | h <;> rw [h] <;> decide)
+    simp only [Loc.word] at e
+    rw [e]; exact ha j hj
+
 theorem addr_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') (ha : AddrOk σ m) :
     AddrOk σ m' := by
   obtain ⟨a, la, hle⟩ := ha
   exact ⟨a, lk h (by decide) la, hle⟩
 
 theorem end_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {Xl : List (Word × Nat)}
-    {f : Nat} {cur : Bool} (he : AuthEnd σ m Xl f cur) : AuthEnd σ m' Xl f false :=
+    (hX : BlkKept Xl m m') {f : Nat} {cur sl : Bool} (he : AuthEnd σ m Xl f cur sl) :
+    AuthEnd σ m' Xl f false false :=
   end_mono (fun o ho => h o
     (by simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)
-    (by simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) he
+    (by simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hX he
 
-theorem cur_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {n : Nat} (hc : AuthCur σ m n) :
-    AuthCur σ m' n := by
-  obtain ⟨c, hh, p, j, k, ho, hs, hk, l48, hok⟩ := hc
-  exact ⟨c, hh, p, j, k, out_lk h ho, hs, hk, lk h (by decide) l48, hok⟩
+theorem cur_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') (hr : SKeep m m') {n : Nat}
+    (hc : AuthCur σ m n) : AuthCur σ m' n := by
+  obtain ⟨c, hh, p, j, k, ho, hs, hk, l48, hok, hv⟩ := hc
+  exact ⟨c, hh, p, j, k, out_lk h ho, hs, hk, lk h (by decide) l48, hok,
+    curV_keep (fun o ho => h o
+      (by simp only [curSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)
+      (by simp only [curSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hr hv⟩
 
-theorem app_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {n : Nat} (ha : AuthApp σ m n) :
-    AuthApp σ m' n := by
+theorem app_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') (hr : SKeep m m') {n : Nat}
+    (ha : AuthApp σ m n) : AuthApp σ m' n := by
   obtain ⟨hc, l78, l40, l38⟩ := ha
-  exact ⟨cur_lk h hc, lk h (by decide) l78, lk h (by decide) l40, lk h (by decide) l38⟩
+  exact ⟨cur_lk h hr hc, lk h (by decide) l78, lk h (by decide) l40, lk h (by decide) l38⟩
 
-theorem grow_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {Xl : List (Word × Nat)}
-    {n : Nat} (hg : AuthGrow σ m Xl n) : AuthGrow σ m' Xl n := by
+theorem grow_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') (hr : SKeep m m')
+    {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {n : Nat} (hg : AuthGrow σ m Xl n) :
+    AuthGrow σ m' Xl n := by
   obtain ⟨ha, hb, l60, l08, l10, l18, l50⟩ := hg
-  exact ⟨app_lk h ha, buf_lk h hb, lk h (by decide) l60, lk h (by decide) l08,
+  exact ⟨app_lk h hr ha, buf_lk h hX hb, lk h (by decide) l60, lk h (by decide) l08,
     lk h (by decide) l10, lk h (by decide) l18, lk h (by decide) l50⟩
 
-theorem new_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {Xl : List (Word × Nat)}
-    {n : Nat} (hn : AuthNew σ m Xl n) : AuthNew σ m' Xl n := by
-  obtain ⟨ha, bp, newp, l58, l60, l08, l50, h1, h2⟩ := hn
-  exact ⟨app_lk h ha, bp, newp, lk h (by decide) l58, lk h (by decide) l60, lk h (by decide) l08,
-    lk h (by decide) l50, h1, h2⟩
+theorem new_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') (hr : SKeep m m')
+    {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {n : Nat} (hn : AuthNew σ m Xl n) :
+    AuthNew σ m' Xl n := by
+  obtain ⟨ha, bp, newp, l58, l60, l08, l50, h1, h2, hs, hap⟩ := hn
+  refine ⟨app_lk h hr ha, bp, newp, lk h (by decide) l58, lk h (by decide) l60,
+    lk h (by decide) l08, lk h (by decide) l50, h1, h2, ?_, hap⟩
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0; exact stored_zero σ m' bp
+  exact stored_xfer (fun j hj => hX _ (h2 hpos) j (by simp only; omega)) hs
 
 theorem done_lk {σ : Sig} {m m' : Machine} (h : LowKeep σ m m') {Xl : List (Word × Nat)}
-    {n : Nat} (hd : AuthDone σ m Xl n) : AuthDone σ m' Xl n := by
+    (hX : BlkKept Xl m m') {n : Nat} (hd : AuthDone σ m Xl n) : AuthDone σ m' Xl n := by
   obtain ⟨c, hh, p, hl, hs, hn, l78, l30, hp, hb, hok⟩ := hd
-  exact ⟨c, hh, p, hl, hs, hn, lk h (by decide) l78, lk h (by decide) l30, hp, buf_lk h hb,
+  exact ⟨c, hh, p, hl, hs, hn, lk h (by decide) l78, lk h (by decide) l30, hp, buf_lk h hX hb,
     hok⟩
 
 /-- What a return gives at the return site: the frame below the outcome slot and the live list
@@ -225,10 +280,47 @@ theorem memcpy_liveL {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : Memcp
   · exact σ.A.priv_not_live L a hP (hdst a h)
   · exact (scratch_R hpre h).2.1 (priv_sub hpre hlive hP)
 
+/-- Blocks `Y` of DTF's `X` whose bytes the step's writes `R` miss keep them. -/
+theorem blk_of_so {σ : Sig} {mc m : Machine} {L X Y : List (Word × Nat)} (hlive : Live σ mc L X)
+    (hY : ∀ b ∈ Y, b ∈ X) {R : Word → Prop} (hso : SameOutside R mc m)
+    (hR : ∀ b ∈ Y, ∀ a, InRange b.1 b.2 a → ¬ R a) : BlkKept Y mc m :=
+  blkKept_of hlive hY fun b hb a ha => hso a (hR b hb a ha)
+
+/-- `decodeItem` writes its outcome and its stack only: DTF's blocks keep their bytes. -/
+theorem f2_blk {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hk : Kind.SiteFine .f2 s = true) (hsite : SiteA s r σ x mc) (hq : F2.Post mc m)
+    {L X Y : List (Word × Nat)} (hlive : Live σ mc L X) (hY : ∀ b ∈ Y, b ∈ X) :
+    BlkKept Y mc m := by
+  have hc := hsite.2.1
+  have hpre := hc.2.1
+  have hfr := fr_toNat hpre
+  have hsp := pre_sp hpre
+  simp only [Kind.SiteFine, Bool.and_eq_true, beq_iff_eq] at hk
+  obtain ⟨h2, h10⟩ := hk
+  cases h10' : regFr s 10 with
+  | none => simp [h10'] at h10
+  | some ka =>
+    simp only [h10', decide_eq_true_eq] at h10
+    have r10 : mc.reg 10 = σ.fr + w ka := hsite.2.2.1.1 _ (lookup_mem (regFr_spec h10')) _ rfl
+    have r2 := sp_fr hsite h2
+    have e10 := fr_add_toNat hpre (k := ka) (by omega)
+    have e2 := below_fr_toNat hpre
+    obtain ⟨-, hso, -⟩ := hq
+    refine blk_of_so hlive hY hso fun b hb a ha h => ?_
+    have hg := blk_gpriv hlive (hY b hb) ha
+    unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+    rcases h with h | h
+    · rw [r10] at h
+      exact (stack_R hpre (by rw [e10]; unfold stackBytes TX.stackBytes; omega) (by rw [e10]; omega)
+        h).2 hg
+    · rw [r2] at h
+      exact (stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega)
+        h).2 hg
+
 /-! ## After the tuple's last field -/
 
 theorem end_2868 {σ : Sig} {m : Machine} (hA : (mkCut (table[137]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 6 false := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 6 false true := by
   obtain ⟨L, Xo, Xl, hlive, hx⟩ := extra_of_A (d := table[137]!) (by decide) (by decide) hA
   rw [show (table[137]!).pc = 0x80002868 by decide] at hx
   exact ⟨L, Xo, Xl, hlive, by simpa [Extra, AuthExtra] using hx⟩
@@ -236,22 +328,23 @@ theorem end_2868 {σ : Sig} {m : Machine} (hA : (mkCut (table[137]!)).A σ m) :
 /-- `end_2868` with the source's rows over the same blocks. -/
 theorem end_2868h {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[137]!) l σ m m')
     (hA : (mkCut (table[137]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[137]!) σ m Xo ∧ AuthEnd σ m Xl 6 false := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[137]!) σ m Xo ∧
+      AuthEnd σ m Xl 6 false true := by
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
   rw [show (table[137]!).pc = 0x80002868 by decide] at hx
   exact ⟨L, Xo, Xl, hlive, hsh, by simpa [Extra, AuthExtra] using hx⟩
 
 /-- At a return site `table[i]!` of a `decodeItem` call (outcome at `fr + ko`): the call
 machine's `SiteX` with its live list (kept by the call) and the site's rows over its blocks, the
-frame below the outcome, `s6`/`s7` kept, and the outcome of the call on any payload slice its
-input was. -/
+loop's blocks kept, the frame below the outcome, `s6`/`s7` kept, and the outcome of the call on
+any payload slice its input was. -/
 theorem f2_ret {i : Nat} {σ : Sig} {m : Machine} (hne : (table[i]!).pc ≠ entry)
     (hpl : (table[i]!).plain = false) (hkd : (siteAt i).kind = .f2)
     (hSF : (siteAt i).kind.SiteFine (siteAt i) = true) {ko : Nat}
     (h10 : regFr (siteAt i) 10 = some ko) (hko : ko + 40 + 104 ≤ frameBytes)
     (hA : (mkCut (table[i]!)).A σ m) :
     ∃ mc L Xo Xl, SiteX (table[i]!).pc σ mc Xl ∧ Live σ m L (Xo ++ Xl) ∧
-      SrcHeap (table[i]!) σ m Xo ∧
+      SrcHeap (table[i]!) σ m Xo ∧ BlkKept Xl mc m ∧
       ArmOk σ (siteAt i).arms ∧ Pre σ.A σ.g σ.m ∧
       (∀ o, o + 8 ≤ ko → m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8) ∧
       m.reg 22 = mc.reg 22 ∧ m.reg 23 = mc.reg 23 ∧
@@ -266,7 +359,8 @@ theorem f2_ret {i : Nat} {σ : Sig} {m : Machine} (hne : (table[i]!).pc ≠ entr
   have hsh := srcHeap_at hpl (ret_site hne hpl hA) hSF (.inl (by rw [hkd]; decide)) hsite hpost
     hlive hix hb
   have hout : mc.reg 10 = σ.fr + w ko := hsite.2.2.1.1 _ (lookup_mem (regFr_spec h10)) _ rfl
-  refine ⟨mc, L, Xo, Xl, hsx, f2_live hSF' hsite hq hpost.2 hlive, hsh, hsite.2.2.2.1,
+  refine ⟨mc, L, Xo, Xl, hsx, f2_live hSF' hsite hq hpost.2 hlive, hsh,
+    f2_blk hSF' hsite hq hlive fun _ hb => List.mem_append_right _ hb, hsite.2.2.2.1,
     hsite.2.1.2.1,
     fun o ho => hkeep o
     (by omega) (by rw [hkd]; simp only [Kind.Keeps, h10, decide_eq_true_eq]; omega),
@@ -316,10 +410,10 @@ theorem decode_ne_nil {b : List Byte} {l : Bool} {h p : Nat} (hd : F2.decode b =
 list and the site's rows over its blocks, and the outcome on the slice from field 5. -/
 theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ ∃ c hh p n j ht pt q before,
-      EndAt σ m Xl 5 c hh p n j ht pt q ∧
+      EndAt σ m Xl 5 false c hh p n j ht pt q ∧
       BytesAt m (σ.fr + w 0x2e0) (F2.result40 (σ.inp + w (c + hh + j + ht + q))
         ((σ.payload.drop (c + hh + j + ht + q)).take (pt - q)) before) := by
-  obtain ⟨mc, L, Xo, Xl, hsx, hlive, hsh, harm, hpre, hk, -, -, hout⟩ :=
+  obtain ⟨mc, L, Xo, Xl, hsx, hlive, hsh, hX, harm, hpre, hk, -, -, hout⟩ :=
     f2_ret (i := 136) (ko := 0x2e0)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA
   rw [show (table[136]!).pc = 0x80002820 by decide] at hsx
@@ -332,29 +426,31 @@ theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
   have hqp := he.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨before, hres⟩ := hout _ _ a11 a12 (by omega)
   refine ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, before, endAt_mono (fun o ho => hk o (by
-    simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) he,
+    simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hX he,
     hres⟩
 
 /-- At `0x80002820` without the field cursor. -/
 theorem end_2820a {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 5 false := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 5 false false := by
   obtain ⟨L, Xo, Xl, hlive, -, c, hh, p, n, j, ht, pt, q, -, he, -⟩ := end_2820 hA
   exact ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, he, fun h => absurd h (by decide)⟩
 
 /-- `s`'s check from its outcome: no error, not a list, at most 32 bytes. -/
 theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4)
     (hav : Avail σ m) {Xl : List (Word × Nat)} {c hh p n j ht pt q : Nat} {before : List Byte}
-    (he : EndAt σ m Xl 5 c hh p n j ht pt q)
+    (he : EndAt σ m Xl 5 false c hh p n j ht pt q)
     (hres : BytesAt m (σ.fr + w 0x2e0) (F2.result40 (σ.inp + w (c + hh + j + ht + q))
       ((σ.payload.drop (c + hh + j + ht + q)).take (pt - q)) before))
     (herr : (Sym.init 0 768 2).eval (envOf sh σ m) = 0)
     (hnl : (isL 0x2e0).eval (envOf sh σ m) = 0)
     (hp32 : ((Sym.init 0 744 8).eval (envOf sh σ m)).toNat ≤ 32) :
-    EndAt σ m Xl 6 c hh p n j ht pt q ∧ ∃ h' p0, (Sym.init 0 744 8).eval (envOf sh σ m) = w p0 ∧
+    EndAt σ m Xl 6 false c hh p n j ht pt q ∧ ∃ h' p0,
+      (Sym.init 0 744 8).eval (envOf sh σ m) = w p0 ∧
       p0 ≤ 32 ∧ (Sym.init 0 760 8).eval (envOf sh σ m) = w (h' + p0) ∧ 1 ≤ h' + p0 ∧
       h' + p0 ≤ pt - q ∧
-      (p0 ≠ 0 → TX.wordAt m (σ.fr + w 0x2e0) = σ.inp + w (c + hh + j + ht + q + h')) := by
-  obtain ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle, h5, hq, hs5, hok⟩ := he
+      (p0 ≠ 0 → TX.wordAt m (σ.fr + w 0x2e0) = σ.inp + w (c + hh + j + ht + q + h')) ∧
+      F2.decode ((tupPay σ c hh p j ht pt).drop q) = .success false h' p0 := by
+  obtain ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle, h5, hq, hs5, hok, hv⟩ := he
   obtain ⟨hjp, hcl, -⟩ := out_n hpre h4 ho
   have hlen := payload_len hpre
   have hqp : q < pt := by
@@ -369,25 +465,30 @@ theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) 
   have hp0 : p0 ≤ 32 := by
     rw [hP] at hp32; simp only [w, BitVec.toNat_ofNat] at hp32; omega
   refine ⟨⟨ho, l50, hb, hs, h22, l48, ha, hd, hle, h5, hq, hs5,
-    tupOk_succ hok hs5 (by rw [tupPay_drop hle]; exact hd') (by simp [tupLen]; omega)⟩,
-    h', p0, hP, hp0, hK, h1, hkn, hW⟩
+    tupOk_succ hok hs5 (by rw [tupPay_drop hle]; exact hd') (by simp [tupLen]; omega), hv⟩,
+    h', p0, hP, hp0, hK, h1, hkn, hW, by rw [tupPay_drop hle]; exact hd'⟩
 
-/-- At `0x80002820` with `s` checked (empty `s`'s leaves). -/
+/-- At `0x80002820` with `s` checked (empty `s`'s leaves): `s`'s payload length `p0`. -/
 theorem end_2820s {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) (h4 : σ.t = 4)
     (hpre : Pre σ.A σ.g σ.m) (hav : Avail σ m)
     (herr : (Sym.init 0 768 2).eval (envOf (table[136]!).shape σ m) = 0)
     (hnl : (isL 0x2e0).eval (envOf (table[136]!).shape σ m) = 0)
     (hp32 : ((Sym.init 0 744 8).eval (envOf (table[136]!).shape σ m)).toNat ≤ 32) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ AuthEnd σ m Xl 6 false := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧
+      ∃ c hh p n j ht pt q h' p0, EndAt σ m Xl 6 false c hh p n j ht pt q ∧
+        (Sym.init 0 744 8).eval (envOf (table[136]!).shape σ m) = w p0 ∧ p0 ≤ 32 ∧
+        F2.decode ((tupPay σ c hh p j ht pt).drop q) = .success false h' p0 := by
   obtain ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, before, he, hres⟩ := end_2820 hA
-  exact ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q,
-    (end_s hpre h4 hav he hres herr hnl hp32).1,
-    fun h => absurd h (by decide)⟩
+  obtain ⟨he6, h', p0, hP, hp0, -, -, -, -, hd⟩ := end_s hpre h4 hav he hres herr hnl hp32
+  exact ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, h', p0, he6, hP, hp0, hd⟩
 
 /-- A leaf after the tuple's last field writes `n + 1`, `16 n`, `128 n` and keeps the list
-cursor, the payload and tuple lengths and the buffer. -/
+cursor, the payload and tuple lengths and the buffer; the tuple's values where the store reads
+them (`hcv`, at the leaf's end). -/
 theorem end_app {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    (h4 : σ.t = 4) {Xl : List (Word × Nat)} (he : AuthEnd σ m Xl 6 false)
+    (h4 : σ.t = 4) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {sl : Bool}
+    (he : ∃ c hh p n j ht pt q, EndAt σ m Xl 6 sl c hh p n j ht pt q ∧
+      CurV σ m' (tupVal (tupPay σ c hh p j ht pt)))
     (k70 : (Loc.slot 0x70).sym l.S = (Loc.slot 0x70).sym d.shape.S)
     (k68 : (Loc.slot 0x68).sym l.S = (Loc.slot 0x68).sym d.shape.S)
     (k30 : (Loc.slot 0x30).sym l.S = (Loc.slot 0x30).sym d.shape.S)
@@ -400,11 +501,11 @@ theorem end_app {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
     (s40 : (Loc.slot 0x40).sym l.S = .bin .sll (.init 0 0x50 8) (.lit 4))
     (s38 : (Loc.slot 0x38).sym l.S = .bin .sll (.init 0 0x50 8) (.lit 7)) :
     ∃ n bp cap, AuthApp σ m' n ∧ m'.load (σ.fr + w 0x58) 8 = some bp ∧
-      m'.load (σ.fr + w 0x60) 8 = some cap ∧ BufIs n 0 Xl bp cap ∧ n < 2 ^ 32 ∧
-      (Sym.init 0 0x50 8).eval (envOf d.shape σ m) = w n ∧
+      m'.load (σ.fr + w 0x60) 8 = some cap ∧ BufIs n 0 Xl bp cap ∧ Stored σ m' bp n ∧
+      n < 2 ^ 32 ∧ (Sym.init 0 0x50 8).eval (envOf d.shape σ m) = w n ∧
       (Sym.init 0 0x60 8).eval (envOf d.shape σ m) = cap := by
-  obtain ⟨c, hh, p, n, j, ht, pt, q, ⟨ho, l50, ⟨bp, cap, l58, l60, hbi⟩, hs, hk, l48, -, hd, hle,
-    h5, -, hs5, hok⟩, -⟩ := he
+  obtain ⟨c, hh, p, n, j, ht, pt, q, ⟨ho, l50, ⟨bp, cap, l58, l60, hbi, hst⟩, hs, hk, l48, -, hd,
+    hle, h5, -, hs5, hok, -⟩, hcv⟩ := he
   have h6 : 6 ≤ pt := by
     obtain ⟨_, _, hd5, -⟩ := hok 5 (by decide) q hs5
     have h1 := decode_ne_nil hd5
@@ -431,7 +532,8 @@ theorem end_app {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
     (by omega)] at l38
   refine ⟨n, bp, cap, ⟨⟨c, hh, p, j, ht + pt, authOut_mono (ctx_load C (by decide) k70)
     (ctx_load C (by decide) k68) (ctx_load C (by decide) k30) ho, hs, hk,
-    ctx_keep C (by decide) k48 l48, hok'⟩, l78, l40, l38⟩, ctx_keep C (by decide) k58 l58,
-    ctx_keep C (by decide) k60 l60, hbi, hn, e50, e60⟩
+    ctx_keep C (by decide) k48 l48, hok', by rw [tupAt_of ho.1 ho.2.1 hd]; exact hcv⟩, l78, l40,
+    l38⟩, ctx_keep C (by decide) k58 l58, ctx_keep C (by decide) k60 l60, hbi,
+    stored_buf hX hbi hst, hn, e50, e60⟩
 
 end ZesuExec.Fn.DTF

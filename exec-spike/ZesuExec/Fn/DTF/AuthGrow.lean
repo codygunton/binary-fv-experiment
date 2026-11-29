@@ -89,6 +89,130 @@ theorem blk_facts {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : L
   ⟨(hlive.2.2 b hb).1, (hlive.2.2 b hb).2.1,
     ((σ.A.live_ok L m hlive.1).2 b (hlive.2.1.symm.subset (List.mem_append_right _ hb))).2⟩
 
+/-! ## The stored tuples across calls -/
+
+/-- The stored tuples survive a step whose writes `R` miss them. -/
+theorem stored_so {σ : Sig} {mc m : Machine} {R : Word → Prop} (hso : SameOutside R mc m)
+    {bp : Word} {n : Nat} (hR : ∀ j < 0x90 * n, ¬ R (bp + BitVec.ofNat 64 j))
+    (hs : Stored σ mc bp n) : Stored σ m bp n :=
+  stored_xfer (fun j hj => hso _ (hR j hj)) hs
+
+/-- The stored tuples of a buffer block survive a step whose writes miss the block. -/
+theorem stored_blk {σ : Sig} {mc m : Machine} {X : List (Word × Nat)} (hX : BlkKept X mc m)
+    {bp : Word} {n k : Nat} (hb : 0 < n → (bp, k) ∈ X) (hk : n * 0x90 ≤ k)
+    (hs : Stored σ mc bp n) : Stored σ m bp n := by
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0; exact stored_zero σ m bp
+  exact stored_xfer (fun j hj => hX _ (hb hpos) j (by simp only; omega)) hs
+
+/-- A byte of a block of `X`, `j` bytes in. -/
+theorem blk_byte {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X)
+    {b : Word × Nat} (hb : b ∈ X) {j : Nat} (hj : j < b.2) :
+    InRange b.1 b.2 (b.1 + BitVec.ofNat 64 j) ∧ (b.1 + BitVec.ofNat 64 j).toNat = b.1.toNat + j := by
+  have hram := (hlive.2.2 b hb).2.1
+  unfold RamRange Layout.ramHi at hram
+  have e : (b.1 + BitVec.ofNat 64 j).toNat = b.1.toNat + j := toNat_add_ofNat (by omega)
+  exact ⟨by simp only [InRange, e]; omega, e⟩
+
+/-- The 16 bytes below `sp = fr` at a call are not the allocator's memory. -/
+theorem stack16_not_gpriv {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc : Machine}
+    (hsite : SiteA s r σ x mc) (h2 : regFr s 2 = some 0) {a : Word}
+    (h : InRange (mc.reg 2 - 16) 16 a) : ¬ σ.A.Priv σ.g.L a := by
+  have hpre := hsite.2.1.2.1
+  have r2 := sp_fr hsite h2
+  have e2 := below_fr_toNat hpre
+  have hfr := fr_toNat hpre
+  have hsp := pre_sp hpre
+  rw [r2] at h
+  unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+  exact (stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega)
+    h).2
+
+/-- The loop's blocks keep their bytes across a call writing its stack and the allocator's memory
+(`remap`, `alloc`). -/
+theorem blk_call {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hsite : SiteA s r σ x mc) (h2 : regFr s 2 = some 0) {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ mc L (Xo ++ Xl)) {R : Word → Prop} (hso : SameOutside R mc m)
+    (hR : ∀ a, R a → σ.A.Priv L a ∨ InRange (mc.reg 2 - 16) 16 a) : BlkKept Xl mc m :=
+  blk_of_so hlive (fun _ hb => List.mem_append_right _ hb) hso fun b hb a ha hr =>
+    (hR a hr).elim (blk_not_priv hlive (List.mem_append_right _ hb) ha)
+      fun h => stack16_not_gpriv hsite h2 h (blk_gpriv hlive (List.mem_append_right _ hb) ha)
+
+/-- The stored tuples of block `(bp, k)` survive `free` of a block apart from them. -/
+theorem stored_free {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hsite : SiteA s r σ x mc) (h2 : regFr s 2 = some 0) {L X : List (Word × Nat)}
+    (hlive : Live σ mc L X) (hq : freePost σ.A L mc m) {bp : Word} {n k : Nat}
+    (hb : 0 < n → (bp, k) ∈ X) (hk : n * 0x90 ≤ k)
+    (hap : 0 < n → Apart bp (n * 0x90) (mc.reg 11) (mc.reg 12).toNat)
+    (hs : Stored σ mc bp n) : Stored σ m bp n := by
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0; exact stored_zero σ m bp
+  obtain ⟨-, hso, -⟩ := hq
+  refine stored_so hso (fun j hj hr => ?_) hs
+  obtain ⟨hin, e⟩ := blk_byte hlive (hb hpos) (j := j) (by simp only; omega)
+  rcases hr with h | h | h
+  · exact blk_not_priv hlive (hb hpos) hin h
+  · have := hap hpos
+    simp only [InRange, e] at h
+    unfold Apart at this
+    omega
+  · exact stack16_not_gpriv hsite h2 h (blk_gpriv hlive (hb hpos) hin)
+
+/-- The stored tuples of block `(bp, k)` survive `memcpy` into a range apart from them. -/
+theorem stored_memcpy {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : MemcpyPost mc m)
+    {L X : List (Word × Nat)} (hlive : Live σ mc L X) {bp : Word} {n k : Nat}
+    (hb : 0 < n → (bp, k) ∈ X) (hk : n * 0x90 ≤ k)
+    (hap : 0 < n → Apart bp (n * 0x90) (mc.reg 10) (mc.reg 12).toNat)
+    (hs : Stored σ mc bp n) : Stored σ m bp n := by
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0; exact stored_zero σ m bp
+  have hq' : ziskMemcpy mc = some m := hq
+  refine stored_xfer (fun j hj => memcpy_out hq' (fun h => ?_) (fun h => ?_)) hs
+  · obtain ⟨-, e⟩ := blk_byte hlive (hb hpos) (j := j) (by simp only; omega)
+    have := hap hpos
+    simp only [InRange, e] at h
+    unfold Apart at this
+    omega
+  · obtain ⟨hin, -⟩ := blk_byte hlive (hb hpos) (j := j) (by simp only; omega)
+    exact (scratch_R hc.2.1 h).2.1 (blk_gpriv hlive (hb hpos) hin)
+
+/-- `memcpy` of the `n` tuples at `src` (block `(src, k)`) to `dst` (block `(dst, k')`), the ranges
+apart: the tuples stored at `dst`. -/
+theorem stored_copy {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : MemcpyPost mc m)
+    {L X : List (Word × Nat)} (hlive : Live σ mc L X) {n k k' : Nat} {src dst : Word}
+    (h10 : mc.reg 10 = dst) (h11 : mc.reg 11 = src) (h12 : (mc.reg 12).toNat = n * 0x90)
+    (hsX : 0 < n → (src, k) ∈ X) (hk : n * 0x90 ≤ k) (hdX : 0 < n → (dst, k') ∈ X)
+    (hk' : n * 0x90 ≤ k') (hap : 0 < n → Apart dst (n * 0x90) src (n * 0x90))
+    (hs : Stored σ mc src n) : Stored σ m dst n := by
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · subst h0; exact stored_zero σ m dst
+  have hq' : ziskMemcpy mc = some m := hq
+  have hrs := (hlive.2.2 _ (hsX hpos)).2.1
+  have hrd := (hlive.2.2 _ (hdX hpos)).2.1
+  simp only at hrs hrd
+  unfold RamRange Layout.ramHi at hrs hrd
+  have ha := hap hpos
+  unfold Apart at ha
+  have hne : mc.reg 10 ≠ mc.reg 11 := by
+    rw [h10, h11]; intro he; rw [he] at ha; omega
+  refine stored_xfer (fun j hj => ?_) hs
+  rw [← h10, ← h11]
+  refine memcpy_dst hq' (by omega) hne (by rw [h10, h12]; omega) (by rw [h11, h12]; omega)
+    fun h => ?_
+  obtain ⟨hin, -⟩ := blk_byte hlive (hsX hpos) (j := j) (by simp only; omega)
+  rw [h11] at h
+  exact (scratch_R hc.2.1 h).2.1 (blk_gpriv hlive (hsX hpos) hin)
+
+/-- The block added last to DTF's blocks is apart from every earlier one. -/
+theorem apart_last {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)} {b : Word × Nat}
+    (hlive : Live σ m L (Xo ++ (Xl ++ [b]))) {a : Word × Nat} (ha : a ∈ Xl) :
+    Apart b.1 b.2 a.1 a.2 := by
+  have hp := live_pairwise hlive
+  rw [← List.append_assoc] at hp
+  have := (List.pairwise_append.mp hp).2.2 a (List.mem_append_right _ ha) b
+    (List.mem_singleton_self _)
+  unfold Apart
+  omega
 /-! ## Frame words a leaf keeps -/
 
 /-- The leaf keeps the frame words `os`. -/
@@ -104,16 +228,17 @@ theorem ctx_keptOn {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx
   exact ctx_load C h'.1 h'.2
 
 /-- The frame words `AuthApp` names. -/
-def appSlots : List Nat := [0x70, 0x68, 0x30, 0x48, 0x78, 0x40, 0x38]
+def appSlots : List Nat := [0x70, 0x68, 0x30, 0x48, 0x78, 0x40, 0x38] ++ curSlots
 
 theorem app_on {σ : Sig} {m m' : Machine}
-    (h : ∀ o ∈ appSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8) {n : Nat}
-    (ha : AuthApp σ m n) : AuthApp σ m' n := by
-  obtain ⟨⟨c, hh, p, j, k, ho, hs, hk, l48, hok⟩, l78, l40, l38⟩ := ha
+    (h : ∀ o ∈ appSlots, m'.load (σ.fr + w o) 8 = m.load (σ.fr + w o) 8) (hr : SKeep m m')
+    {n : Nat} (ha : AuthApp σ m n) : AuthApp σ m' n := by
+  obtain ⟨⟨c, hh, p, j, k, ho, hs, hk, l48, hok, hv⟩, l78, l40, l38⟩ := ha
   have e : ∀ o ∈ appSlots, ∀ {v : Word}, m.load (σ.fr + w o) 8 = some v →
       m'.load (σ.fr + w o) 8 = some v := fun o ho _ hv => by rw [h o ho]; exact hv
   exact ⟨⟨c, hh, p, j, k, authOut_mono (h _ (by decide)) (h _ (by decide)) (h _ (by decide)) ho,
-    hs, hk, e _ (by decide) l48, hok⟩, e _ (by decide) l78, e _ (by decide) l40, e _ (by decide) l38⟩
+    hs, hk, e _ (by decide) l48, hok, curV_keep (fun o ho => h o (List.mem_append_right _ ho)) hr hv⟩,
+    e _ (by decide) l78, e _ (by decide) l40, e _ (by decide) l38⟩
 
 theorem cap_word {σ : Sig} {m : Machine} {n : Nat} {cap : Word}
     (h1 : m.load (σ.fr + w 0x60) 8 = some cap) (h2 : m.load (σ.fr + w 0x60) 8 = some (w n))
@@ -145,7 +270,9 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
   have hk := ret_keep hSF hsite hpost fun _ _ => by rw [hkd]; rfl
   have hq : F0.Post mc m := by have := hpost.1; rw [hkd] at this; exact this
   have hSF' : Kind.SiteFine .remap (siteAt 138) = true := by rw [← hkd]; exact hSF
-  exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh, ⟨n, grow_lk hk hg⟩, hq.2.1⟩
+  have hX := blk_call hsite (by decide) hlive hq.2.2 fun a h => .inr h
+  exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh,
+    ⟨n, grow_lk hk (ret_sKeep (ret_common hSF hsite hpost).1) hX hg⟩, hq.2.1⟩
 
 theorem DTF.leaf_800029a8_0 :
     LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves 0x800029a8)[0]!) := by
@@ -157,7 +284,8 @@ theorem DTF.leaf_800029a8_0 :
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
   rw [show (table[139]!).pc = 0x800029c4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) hg⟩, ?_⟩
+  refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hg⟩,
+    ?_⟩
   rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, ctx_reg C (i' := 10) (by decide) (by decide)
     (by decide)]
   exact h10
@@ -189,7 +317,8 @@ theorem DTF.leaf_800029c4_0 :
     list_budget C (lenFrom_sound C (rs' := (table[140]!).rest) (by decide)) (by decide)⟩
   rw [show (table[140]!).pc = 0x800029c8 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) hg⟩, ?_⟩
+  refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hg⟩,
+    ?_⟩
   rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, ctx_reg C (i' := 10) (by decide) (by decide)
     (by decide)]
   exact h10
@@ -259,7 +388,7 @@ theorem DTF.leaf_800029c8_2 :
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
   obtain ⟨e, h0, h63⟩ := grow_size C hg (arm4 C.F.arms (by decide)) (by decide) (by decide)
-  have hg' := grow_lk (ctx_lowKeep C (by decide)) hg
+  have hg' := grow_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hg
   have hlive' := (heap_leaf C hlive).1
   have r11 : m'.reg 11 = w (newCap n * 0x90) := by
     rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, ctx_regv C (by decide)
@@ -270,7 +399,7 @@ theorem DTF.leaf_800029c8_2 :
       (by decide)]
     rfl
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
-  obtain ⟨bp, cap, l58, l60, -, -, hmem⟩ := hg'.2.1
+  obtain ⟨bp, cap, l58, l60, ⟨-, -, hmem⟩, -⟩ := hg'.2.1
   have hsz : (m'.reg 11).toNat = newCap n * 0x90 := by
     rw [r11]; simp only [w, BitVec.toNat_ofNat]; omega
   have hsx : SiteX (table[141]!).pc σ m' Xl := by
@@ -292,14 +421,15 @@ theorem DTF.leaf_800029c8_2 :
 
 /-! ## The new block (`0x80002a08` on) -/
 
-/-- After a non-null allocation (`0x80002a08`): the new block beside the old one, both blocks of
-the loop's `Xl`. -/
+/-- After a non-null allocation (`0x80002a08`): the new block beside (and apart from) the old one,
+which holds the `n` tuples, both blocks of the loop's `Xl`. -/
 theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     (hnz : m.reg 10 ≠ 0) :
     ∃ n, AuthApp σ m n ∧ ∃ bp, m.load (σ.fr + w 0x58) 8 = some bp ∧
       m.load (σ.fr + w 0x60) 8 = some (w n) ∧ m.load (σ.fr + w 0x08) 8 = some (w (newCap n)) ∧
       ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[141]!) σ m Xo ∧
-        (m.reg 10, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl) := by
+        (m.reg 10, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl) ∧ Stored σ m bp n ∧
+        (0 < n → Apart (m.reg 10) (newCap n * 0x90) bp (n * 0x90)) := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 141) (by decide) (by decide) hA
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
   have hsh := srcHeap_at (i := 141) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
@@ -311,6 +441,7 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
   have hkd : (siteAt 141).kind = .alloc := by decide
   have hSF : (siteAt 141).kind.SiteFine (siteAt 141) = true := by decide
   have hk := ret_keep hSF hsite hpost fun _ _ => by rw [hkd]; rfl
+  have hr := ret_sKeep (ret_common hSF hsite hpost).1
   have hq : allocPost σ.A x.1 mc m := by have := hpost.1; rw [hkd] at this; exact this
   rw [hkd] at hix
   have hL : x.1 = L := hix
@@ -322,6 +453,13 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
   have hsz : (mc.reg 11).toNat = newCap n * 0x90 := by
     rw [r11]; simp only [w, BitVec.toNat_ofNat]; omega
   have hcap := cap_word l60c hg.2.2.1 hn
+  have hX := blk_call hsite (by decide) hlive hq.2.1 fun a h => h
+  obtain ⟨bp', cap', l58', l60', hbi, hst⟩ := hg.2.1
+  rw [l58, Option.some.injEq] at l58'
+  subst l58'
+  have hcap' := cap_word l60' hg.2.2.1 hn
+  have hst' : Stored σ m bp n :=
+    stored_blk hX (k := cap'.toNat * 0x90) (fun h => hbi.2.2 (by omega)) (by omega) hst
   obtain ⟨-, -, hnew⟩ := hq
   rcases hnew with ⟨h0, -⟩ | ⟨-, hheap, hram, -, -, -⟩
   · exact absurd h0 hnz
@@ -331,10 +469,11 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     live_assoc (live_ext hpre hlive (fun b hb => by
       simp only [List.mem_singleton] at hb; subst hb; exact ⟨by unfold newCap; omega, hram⟩)
       (List.Perm.refl _) hheap)
-  refine ⟨n, app_lk hk hg.1, bp, lk hk (by decide) l58, lk hk (by decide) hg.2.2.1,
+  refine ⟨n, app_lk hk hr hg.1, bp, lk hk (by decide) l58, lk hk (by decide) hg.2.2.1,
     lk hk (by decide) hg.2.2.2.1, _, _, _, hliveM, hsh,
     List.mem_append_right _ (List.mem_singleton_self _),
-    fun hn0 => List.mem_append_left _ (by rw [← hcap]; exact hmem (by omega))⟩
+    fun hn0 => List.mem_append_left _ (by rw [← hcap]; exact hmem (by omega)), hst',
+    fun hn0 => apart_last hliveM (a := (bp, n * 0x90)) (by rw [← hcap]; exact hmem (by omega))⟩
 
 theorem DTF.leaf_80002a08_0 :
     LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves 0x80002a08)[0]!) := by
@@ -345,7 +484,7 @@ theorem DTF.leaf_80002a08_0 :
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit, bne_iff_ne,
     ne_eq] at hne
   rw [show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl] at hne
-  obtain ⟨n, ha, bp, l58, l60, l08, L, Xo, Xl, hlive, hsh, hnew, hold⟩ := alloc_ret hA hne
+  obtain ⟨n, ha, bp, l58, l60, l08, L, Xo, Xl, hlive, hsh, hnew, hold, hst, hap⟩ := alloc_ret hA hne
   have hk := ctx_keptOn C (os := appSlots ++ [0x58, 0x60, 0x08]) (by decide)
   have e : ∀ o ∈ appSlots ++ [0x58, 0x60, 0x08], ∀ {v : Word}, m.load (σ.fr + w o) 8 = some v →
       m'.load (σ.fr + w o) 8 = some v := fun o ho _ hv => by rw [hk o ho]; exact hv
@@ -355,8 +494,9 @@ theorem DTF.leaf_80002a08_0 :
     list_budget C (lenFrom_sound C (rs' := (table[142]!).rest) (by decide)) (by decide)⟩
   rw [show (table[142]!).pc = 0x80002a1c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) ha, bp, m.reg 10,
-    e _ (by decide) l58, e _ (by decide) l60, e _ (by decide) l08, l50, hnew, hold⟩
+  exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) (ctx_sKeep C (by decide)) ha,
+    bp, m.reg 10, e _ (by decide) l58, e _ (by decide) l60, e _ (by decide) l08, l50, hnew, hold,
+    stored_blk (ctx_blk C hlive) hold (Nat.le_refl _) hst, hap⟩
 
 /-- The copy of the `n` tuples into the new block (`0x80002a1c`; return `0x80002a38`). -/
 theorem DTF.leaf_80002a1c_0 :
@@ -371,8 +511,8 @@ theorem DTF.leaf_80002a1c_0 :
   obtain ⟨n, hn⟩ := hx
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
-  have hn' := new_lk (ctx_lowKeep C (by decide)) hn
-  obtain ⟨ha, bp, newp, l58, l60, l08, l50, hnew, hold⟩ := hn
+  have hn' := new_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hn
+  obtain ⟨ha, bp, newp, l58, l60, l08, l50, hnew, hold, -, -⟩ := hn
   have hn32 := app_n hpre h4 ha
   have hcl := newCap_lt hn32
   obtain ⟨-, -, l40, l38⟩ := ha
@@ -401,9 +541,11 @@ theorem DTF.leaf_80002a1c_0 :
   have hsx : SiteX (table[143]!).pc σ m' Xl := by
     rw [show (table[143]!).pc = 0x80002a38 by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
-    refine ⟨n, hn', ?_, r12⟩
-    rw [r10]
-    exact (ctx_keptOn C (os := [0x50]) (by decide) _ (by decide)).trans l50
+    refine ⟨n, hn', ?_, ?_, r12⟩
+    · rw [r10]
+      exact (ctx_keptOn C (os := [0x50]) (by decide) _ (by decide)).trans l50
+    · rw [r11]
+      exact (ctx_keptOn C (os := [0x58]) (by decide) _ (by decide)).trans l58
   have hidxT : IdxT (table[142]!) σ m (siteAt 143).kind (table[143]!).pc ([], [], ⟨[], []⟩) m' := by
     refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 143).kind = .memcpy by decide]
@@ -430,9 +572,10 @@ theorem DTF.leaf_80002a1c_0 :
   exact call_list_budget C (by decide) hsite hpost (by decide) (o := 0x68) (by decide)
     (by decide) (by decide) (by decide) rfl (by decide)
 
-/-- After the copy (`0x80002a38`): the new block, beside the old one. -/
+/-- After the copy (`0x80002a38`): the new block, beside the old one, holding the `n` tuples. -/
 theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[143]!) σ m Xo ∧ ∃ n, AuthNew σ m Xl n := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[143]!) σ m Xo ∧ ∃ n, AuthNew σ m Xl n ∧
+      ∀ newp, m.load (σ.fr + w 0x50) 8 = some newp → Stored σ m newp n := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 143) (by decide) (by decide) hA
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
   have hsh := srcHeap_at (i := 143) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
@@ -440,17 +583,18 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
     hpost hlive hix hb
   rw [show (table[143]!).pc = 0x80002a38 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
-  obtain ⟨n, hn, l50, r12⟩ := hsx
+  obtain ⟨n, hn, l50, l58r, r12⟩ := hsx
   have hkd : (siteAt 143).kind = .memcpy := by decide
   have hSF : (siteAt 143).kind.SiteFine (siteAt 143) = true := by decide
   have hk := ret_keep hSF hsite hpost fun _ _ => by rw [hkd]; rfl
+  have hr := ret_sKeep (ret_common hSF hsite hpost).1
   have hq : MemcpyPost mc m := by have := hpost.1; rw [hkd] at this; exact this
   have hpre := hsite.2.1.2.1
   have h4 : σ.t = 4 := arm4 hsite.2.2.2.1 (by decide)
   have hn32 := app_n hpre h4 hn.1
-  have hn' := new_lk hk hn
-  obtain ⟨ha, bp, newp, l58, l60, l08, l50', hnew, hold⟩ := hn
+  obtain ⟨ha, bp, newp, l58, l60, l08, l50', hnew, hold, hst, hap⟩ := hn
   rw [l50', Option.some.injEq] at l50
+  rw [l58, Option.some.injEq] at l58r
   have hlen : (mc.reg 12).toNat = n * 0x90 := by
     rw [r12]; simp only [w, BitVec.toNat_ofNat]; omega
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
@@ -458,7 +602,20 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
     rw [← l50, hlen] at ha'
     exact ⟨_, hlive.2.1.symm.subset (List.mem_append_right _ (List.mem_append_right _ hnew)), by
       simp only [InRange] at ha' ⊢; omega⟩
-  exact ⟨L, Xo, Xl, hlive', hsh, n, hn'⟩
+  have hstO : Stored σ m bp n :=
+    stored_memcpy hsite.2.1 hq hlive (k := n * 0x90) (fun h => List.mem_append_right _ (hold h))
+      (Nat.le_refl _) (fun h => by
+        have := hap h; rw [← l50, hlen]; unfold Apart at this ⊢; omega) hst
+  have hstN : Stored σ m newp n :=
+    stored_copy hsite.2.1 hq hlive l50.symm l58r.symm hlen (k := n * 0x90)
+      (fun h => List.mem_append_right _ (hold h)) (Nat.le_refl _)
+      (fun _ => List.mem_append_right _ hnew) hsub
+      (fun h => by have := hap h; unfold Apart at this ⊢; omega) hst
+  refine ⟨L, Xo, Xl, hlive', hsh, n, ⟨app_lk hk hr ha, bp, newp, lk hk (by decide) l58,
+    lk hk (by decide) l60, lk hk (by decide) l08, lk hk (by decide) l50', hnew, hold, hstO, hap⟩,
+    fun newp' h' => ?_⟩
+  rw [lk hk (by decide) l50', Option.some.injEq] at h'
+  rw [← h']; exact hstN
 
 /-- No old block (`cap = 0`, `0x80002a38` leaf 0): straight to `0x80002a6c`. -/
 theorem DTF.leaf_80002a38_0 :
@@ -466,13 +623,18 @@ theorem DTF.leaf_80002a38_0 :
   refine leaf_at_xo (table[143]!) (table[144]!) ((leavesAt 0x80002a38)[0]!) (by decide)
     DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn⟩ := memcpy_ret hA
-  obtain ⟨ha, bp, newp, -, -, l08, l50, hnew, -⟩ := new_lk (ctx_lowKeep C (by decide)) hn
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
+  obtain ⟨ha, bp, newp, -, -, l08, l50, hnew, -⟩ :=
+    new_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hn
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[144]!).rest) (by decide)) (by decide)⟩
   rw [show (table[144]!).pc = 0x80002a6c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  exact ⟨n, ha, newp, l08, l50, hnew⟩
+  have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
+  have e50 : m.load (σ.fr + w 0x50) 8 = some newp := by
+    rw [← ctx_lowKeep C (by decide) 0x50 (by decide) (by decide)]; exact l50
+  exact ⟨n, ha, newp, l08, l50, hnew,
+    stored_blk (ctx_blk C hlive) (fun _ => hnew) hsub (hstN newp e50)⟩
 
 /-- The old block back to the allocator (`0x80002a38` leaf 1; return `0x80002a6c`): `free(bp,
 0x90 n, log2 alignment 4)`. -/
@@ -482,13 +644,15 @@ theorem DTF.leaf_80002a38_1 :
     freeEntry (by decide) DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
-  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn⟩ := memcpy_ret hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hn32 := app_n hpre h4 hn.1
   have hk := ctx_lowKeep C (by decide)
-  have hn' := new_lk hk hn
-  obtain ⟨ha, bp, newp, l58m, l60m, l08m, l50m, hnew, hold⟩ := hn
+  have hn' := new_lk hk (ctx_sKeep C (by decide)) (ctx_blk C hlive) hn
+  obtain ⟨ha, bp, newp, l58m, l60m, l08m, l50m, hnew, hold, -, -⟩ := hn
+  have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
+  have hstN' := stored_blk (ctx_blk C hlive) (fun _ => hnew) hsub (hstN newp l50m)
   have hlive' := (heap_leaf C hlive).1
   have l58 := lk hk (by decide) l58m
   have l50 := lk hk (by decide) l50m
@@ -523,7 +687,7 @@ theorem DTF.leaf_80002a38_1 :
   have hsx : SiteX (table[144]!).pc σ m' Xl := by
     rw [show (table[144]!).pc = 0x80002a6c by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
-    exact ⟨n, hn', by rw [r11]; exact l58, r12, newp, l50, hnew⟩
+    exact ⟨n, hn', by rw [r11]; exact l58, r12, newp, l50, hnew, hstN'⟩
   have hidxT : IdxT (table[143]!) σ m (siteAt 144).kind (table[144]!).pc (L, [], ⟨[], []⟩) m' := by
     refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 144).kind = .free by decide]
@@ -559,10 +723,11 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
     hpost hlive hix hb
   rw [show (table[144]!).pc = 0x80002a6c by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
-  obtain ⟨n, hn, -, r12, newp, l50, hnew⟩ := hsx
+  obtain ⟨n, hn, l58r, r12, newp, l50, hnew, hstN⟩ := hsx
   have hkd : (siteAt 144).kind = .free := by decide
   have hSF : (siteAt 144).kind.SiteFine (siteAt 144) = true := by decide
   have hk := ret_keep hSF hsite hpost fun _ _ => by rw [hkd]; rfl
+  have hr := ret_sKeep (ret_common hSF hsite hpost).1
   have hq : freePost σ.A x.1 mc m := by have := hpost.1; rw [hkd] at this; exact this
   rw [hkd] at hix
   obtain ⟨hL, hb⟩ : x.1 = L ∧ (mc.reg 11, (mc.reg 12).toNat) ∈ Xl := hix
@@ -570,17 +735,25 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   have hpre := hsite.2.1.2.1
   have h4 : σ.t = 4 := arm4 hsite.2.2.2.1 (by decide)
   have hn32 := app_n hpre h4 hn.1
-  obtain ⟨-, -, hheap, -⟩ := hq
   have hlen : (mc.reg 12).toNat = n * 0x90 := by
     rw [r12]; simp only [w, BitVec.toNat_ofNat]; omega
+  have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
+  obtain ⟨ha, bp, newp', l58, -, l08, l50', -, -, -, hap⟩ := hn
+  rw [l50, Option.some.injEq] at l50'
+  subst l50'
+  rw [l58, Option.some.injEq] at l58r
+  have hstN' : Stored σ m newp n :=
+    stored_free hsite (by decide) hlive hq (k := newCap n * 0x90)
+      (fun _ => List.mem_append_right _ hnew) hsub
+      (fun h => by have := hap h; rw [← l58r, hlen]; unfold Apart at this ⊢; omega) hstN
+  obtain ⟨-, -, hheap, -⟩ := hq
   have hneq : (newp, newCap n * 0x90) ≠ (mc.reg 11, (mc.reg 12).toNat) := by
     rw [hlen]; intro h
     have := congrArg Prod.snd h
     simp only at this
     unfold newCap at this; omega
-  obtain ⟨ha, -, -, -, -, l08, -⟩ := hn
-  exact ⟨_, _, _, live_dropL hlive hb hheap, hsh, n, app_lk hk ha, newp, lk hk (by decide) l08,
-    lk hk (by decide) l50, List.mem_erase_of_ne hneq |>.mpr hnew⟩
+  exact ⟨_, _, _, live_dropL hlive hb hheap, hsh, n, app_lk hk hr ha, newp, lk hk (by decide) l08,
+    lk hk (by decide) l50, List.mem_erase_of_ne hneq |>.mpr hnew, hstN'⟩
 
 /-- The new block becomes the buffer (`0x80002a6c` → `0x8000241c`): `cap := newCap n`,
 `a0 := newp`. -/
@@ -589,7 +762,7 @@ theorem DTF.leaf_80002a6c_0 :
   refine leaf_at_xo (table[144]!) (table[122]!) ((leavesAt 0x80002a6c)[0]!) (by decide)
     DTF.cut_80002a6c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, hsh, n, ha, newp, l08, l50, hnew⟩ := newF_2a6c C rfl hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, ha, newp, l08, l50, hnew, hstN⟩ := newF_2a6c C rfl hA
   have hpre := C.F.common.2.1
   have hn32 := app_n hpre (arm4 C.F.arms (by decide)) ha
   have hcl := newCap_lt hn32
@@ -604,8 +777,12 @@ theorem DTF.leaf_80002a6c_0 :
     list_budget C (lenFrom_sound C (rs' := (table[122]!).rest) (by decide)) (by decide)⟩
   rw [show (table[122]!).pc = 0x8000241c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  refine ⟨n, app_on hk ha, w (newCap n), l60, by rw [hc']; unfold newCap; omega,
-    by rw [hc']; unfold newCap; omega, fun _ => by rw [r10, hc']; exact hnew⟩
+  have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
+  refine ⟨n, app_on hk (ctx_sKeep C (by decide)) ha, w (newCap n), l60,
+    ⟨by rw [hc']; unfold newCap; omega, by rw [hc']; unfold newCap; omega,
+      fun _ => by rw [r10, hc']; exact hnew⟩, ?_⟩
+  rw [r10]
+  exact stored_blk (ctx_blk C hlive) (fun _ => hnew) hsub hstN
 
 /-! ## The store's slot (`0x8000241c`, `0x80002420`) -/
 
@@ -617,7 +794,7 @@ theorem DTF.leaf_8000241c_0 :
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[122]!).pc = 0x8000241c by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-  obtain ⟨n, ha, cap, l60, hb⟩ := hx
+  obtain ⟨n, ha, cap, l60, hb, hst⟩ := hx
   have hk := ctx_keptOn C (os := appSlots ++ [0x60]) (by decide)
   have l58 := ctx_word C (o := 0x58) (s := .var 10) (by decide) (by decide)
   rw [var_reg (by decide)] at l58
@@ -625,8 +802,10 @@ theorem DTF.leaf_8000241c_0 :
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
   rw [show (table[123]!).pc = 0x80002420 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
-  exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) ha, _, cap, l58,
-    by rw [hk _ (by decide)]; exact l60, hb⟩
+  exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) (ctx_sKeep C (by decide)) ha, _,
+    cap, l58, by rw [hk _ (by decide)]; exact l60, hb,
+    stored_blk (ctx_blk C hlive) (k := cap.toNat * 0x90) (fun h => hb.2.2 (by have := hb.1; omega))
+      (Nat.mul_le_mul_right _ (by have := hb.1; omega)) hst⟩
 
 /-- The slot `bp + 0x90 n` of the buffer with room for `n + 1` tuples: DTF's, present, inside the
 buffer (a block of `Xl`). -/
@@ -659,11 +838,11 @@ theorem DTF.leaf_80002420_0 :
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[123]!).pc = 0x80002420 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-  obtain ⟨n, ha, bp, cap, l58, l60, hb⟩ := hx
+  obtain ⟨n, ha, bp, cap, l58, l60, hb, hst⟩ := hx
   have hpre := C.F.common.2.1
   have hn32 := app_n hpre (arm4 C.F.arms (by decide)) ha
   have hk := ctx_lowKeep C (by decide)
-  have ha' := app_lk hk ha
+  have ha' := app_lk hk (ctx_sKeep C (by decide)) ha
   have hlive' := (heap_leaf C hlive).1
   obtain ⟨-, -, l40, l38⟩ := ha
   have r10 : m'.reg 10 = bp + w (n * 0x90) := by
@@ -680,6 +859,7 @@ theorem DTF.leaf_80002420_0 :
   rw [show (table[124]!).pc = 0x80002434 by decide]
   simp only [Extra, if_true]
   exact ⟨buf_slot hlive' hb r10, n, ha', ⟨bp, cap, lk hk (by decide) l58, lk hk (by decide) l60,
-    hb⟩, bp, lk hk (by decide) l58, r10⟩
+    hb, stored_blk (ctx_blk C hlive) (k := cap.toNat * 0x90) (fun h => hb.2.2 (by have := hb.1; omega))
+      (Nat.mul_le_mul_right _ (by have := hb.1; omega)) hst⟩, bp, lk hk (by decide) l58, r10⟩
 
 end ZesuExec.Fn.DTF

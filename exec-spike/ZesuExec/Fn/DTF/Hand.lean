@@ -489,4 +489,52 @@ theorem leaf_call_xb (keepB : BufRow → Bool) (d d' : CutData) (s : Site) (l : 
       omega
   | _ => rw [hexit] at hex; cases hex
 
+/-- `AtChk` with only the target's buffer rows `keepB` selects by the carry rule (the others
+originate at the leaf). -/
+def AtChkB (keepB : BufRow → Bool) (d : CutData) (l : Leaf) (d' : CutData) : Bool :=
+  d'.pc != entry && d'.plain && d'.shape.Fine && shapeHolds l.S d'.shape &&
+    armsKeep d.arms d'.arms && restFrom d.shape.S l.S (advUse d l) (srcRest d l) d'.rest &&
+    chkStep d l (chkCount d'.rest) && decide (l.S.steps - d.shape.S.steps ≤ (budgetAt d.pc).1) &&
+    fieldsCarry (srcFields d) d l (cutFields d'.pc) && bufsCarry d l ((cutBufs d'.pc).filter keepB)
+
+/-- An `.at` leaf whose target rows `keepB` rejects originate at the leaf: the hand proof (`hX`)
+gets the carried rows over any source `Xo` and returns the target's heap assertion directly. -/
+theorem leaf_at_xb (keepB : BufRow → Bool) (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
+    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
+    (hex : l.exit = .at d'.pc) (ht : targetOf d'.pc = some d') (hat : AtChkB keepB d l d' = true)
+    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+      Ctx d l σ m m' →
+      (∀ Xo, SrcHeap d σ m Xo → BufsOk σ m' Xo ((cutBufs d'.pc).filter keepB)) →
+      HeapA d'.pc σ m' ∧ CurOk σ m' (budgetAt d'.pc).2 ∧
+        budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
+    LeafGoal vcPlan (mkCut d) l := by
+  intro σ m hA hc
+  simp only [mkCut] at hc
+  obtain ⟨hob, -, hctx⟩ := core_ctx hpc hcut hsrc hck hA hc
+  have F := facts_of_A hpc hsrc hA
+  unfold AtChkB at hat
+  simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at hat
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hne, hpl⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hchk⟩, hst⟩, hfc⟩, hbc⟩ := hat
+  cases hexit : l.exit with
+  | «at» pc' =>
+    rw [hexit] at hex
+    cases hex
+    refine ⟨hob, ?_, fun m' hm' hexok hso => ?_⟩
+    · show l.S.steps - d.shape.S.steps ≤ budgetOf d σ m
+      unfold budgetOf; omega
+    simp only [mkCut] at hm' hso
+    simp only [ExitOk] at hexok
+    have C := hctx m' hm' hso
+    obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
+    obtain ⟨hx, hcur, hbud⟩ := hX σ m m' hA hc C
+      fun Xo hsh => bufs_of_src C hpc hsrc hA hc hsh hbc
+    refine ExitGoal.at_cut rfl
+      ⟨mkCut d', List.mem_map_of_mem (targetOf_spec ht).1, hexok, ?_, ?_⟩
+    · simp only [mkCut, if_neg hne, ACut]
+      exact .inl ⟨hpl, hexok, hcm, hshp, harm, hrst, hx, hcur,
+        chkStep_sound hpc hsrc hA hc F hchk, fieldsCarry_sound C hpc hsrc hA hc hfc⟩
+    · show budgetOf d' σ m' ≤ budgetOf d σ m - (l.S.steps - d.shape.S.steps)
+      omega
+  | _ => rw [hexit] at hex; cases hex
+
 end ZesuExec.Fn.DTF

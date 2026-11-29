@@ -69,8 +69,8 @@ theorem DTF.leaf_80001ccc_3 :
   obtain ⟨L, Xo, Xl, hlive, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hbuf : AuthBuf σ m' Xl 0 0 :=
     ⟨16, 0, ctx_word C (o := 0x58) (s := .lit 16) (by decide) (by decide),
-      ctx_word C (o := 0x60) (s := .lit 0) (by decide) (by decide), by decide, by decide,
-      fun h0 => absurd h0 (by decide)⟩
+      ctx_word C (o := 0x60) (s := .lit 0) (by decide) (by decide),
+      ⟨by decide, by decide, fun h0 => absurd h0 (by decide)⟩, stored_zero σ m' 16⟩
   have hloop : AuthLoop σ m' Xl :=
     ⟨c, h, p, 0, 0, ⟨⟨hs, hd⟩, rfl, Nat.le_refl _, l70, l68, l30, authsOk_zero _⟩, l78, hbuf⟩
   refine ⟨?_, ?_, ?_⟩
