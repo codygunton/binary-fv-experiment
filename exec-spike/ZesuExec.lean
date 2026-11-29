@@ -222,3 +222,7 @@ import ZesuExec.Fn.DTF.Sail
 import ZesuExec.Test.Auto
 import ZesuExec.Compliance.TXSail
 import ZesuExec.Compliance.TX
+import ZesuExec.Compliance.DTFSail
+import ZesuExec.Compliance.DTFEval
+import ZesuExec.Compliance.DTFAgree
+import ZesuExec.Compliance.DTF

@@ -1,4 +1,5 @@
 import ZesuExec.Compliance.TX
+import ZesuExec.Compliance.DTF
 import ZesuExec.Compliance.F6
 import ZesuExec.Fn.F6.Sail
 import ZesuExec.Compliance.F3
@@ -330,6 +331,42 @@ info: 'ZesuExec.Fn.DTF.post_snapshot' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.DTF.post_snapshot
+
+/--
+info: 'ZesuExec.Compliance.DTF.decode_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.decode_rel
+
+/--
+info: 'ZesuExec.Compliance.DTF.dtf_candidate_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.dtf_candidate_agrees
+
+/--
+info: 'ZesuExec.Compliance.DTF.dtf_compliance_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.dtf_compliance_of
+
+/--
+info: 'ZesuExec.Compliance.DTF.dtf_compliance_sail_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.dtf_compliance_sail_of
+
+/--
+info: 'ZesuExec.Compliance.DTF.dtf_compliance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.dtf_compliance
+
+/--
+info: 'ZesuExec.Compliance.DTF.dtf_compliance_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Compliance.DTF.dtf_compliance_sail
 
 /--
 info: 'ZesuExec.Fn.Alloc.AllocF.allocf_sail' depends on axioms: [propext, Classical.choice, Quot.sound]

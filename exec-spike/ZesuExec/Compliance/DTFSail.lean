@@ -13,8 +13,9 @@ decodes the rest while it builds the record.
 
 This file states the decoding as pure functions of the payload bytes: `fld g` decodes one item and
 applies `g` (`sWord`, `sU256`, `sU64`, `sTo`, `sData`, `sAl`, `sBlobs`, `sAuths`) to it, `sailBody`
-sequences the fields of each type in item order, `sailDecode` adds the end check. `tx_eval` relates
-the five Sail runs to `sailDecode` (`SailRelates`): a returned record shows the closed form's view
+sequences the fields of each type in item order, `sailDecode` adds the end check. `DTFEval`
+(`legacy_eval` … `set_code_eval`, gathered as `DTF.sail_eval` in `DTF.lean`) relates the five Sail
+runs to `sailDecode` (`SailRelates`): a returned record shows the closed form's view
 (`SailShows`), the `fatal_error` exit is `none`. The signing hash is not evaluated: it keeps the
 stateless input and never fails with `Exit` (`tame_signing`); its other failures (an unset scratch
 register, a failed encoder assertion) are Sail's own and relate to anything.
