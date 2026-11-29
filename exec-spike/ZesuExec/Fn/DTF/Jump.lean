@@ -179,7 +179,10 @@ theorem DTF.leaf_80000574_0 :
       have := hrst r (by rw [hrest0]; exact hr)
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl | rfl | rfl <;> simpa [Loc.word, e13, e14, e21, e22] using this
-    · exact ⟨L, Xo, Xl, hlive', extra_of_no hnx σ m' Xl, bufsOk_nil rfl⟩
+    · refine ⟨L, Xo, Xl, hlive', extra_of_no hnx σ m' Xl, bufsOk_nil ?_⟩
+      rw [hpc']
+      obtain h | h | h | h | h : σ.t = 0 ∨ σ.t = 1 ∨ σ.t = 2 ∨ σ.t = 3 ∨ σ.t = 4 := by omega
+      all_goals rw [h]; rfl
     · rw [hfl, List.mem_singleton] at hf
       subst hf
       have h0 := hfs0 ⟨.reg 18, [], .ty⟩ (by rw [hcf1]; exact List.mem_singleton_self _) (.inl rfl)

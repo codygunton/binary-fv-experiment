@@ -76,11 +76,12 @@ theorem free_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) (hsp : m.reg 2 
     stack16 hc hsp, hra, fun a ha hP => hst a ha (priv_sub hpre hlive hP),
     fun a ha hb => hst a ha ((hlive.2.2 _ hmem).2.2 a hb)⟩
 
-/-- The plain source's `Extra` at `pc`, with its live list. -/
-theorem src_extra {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) {pc : Nat} (h : d.pc = pc) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra pc σ m Xl := by
-  rw [← h]; exact extra_of_A hpc hs hA
+/-- The plain source's `Extra` at `pc`, with its live list and its buffer rows over the same
+blocks. -/
+theorem src_extra {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hpc : d.pc ≠ entry) (hs : d.site = none) (hA : (mkCut d).A σ m) {pc : Nat} (h : d.pc = pc) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra pc σ m Xl ∧ SrcHeap d σ m Xo := by
+  rw [← h]; exact extra_heap C hpc hs hA
 
 /-- One of DTF's blocks: nonempty, in RAM, present. -/
 theorem blk_facts {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X)
@@ -129,9 +130,13 @@ theorem app_n {σ : Sig} {m : Machine} {n : Nat} (hpre : Pre σ.A σ.g σ.m) (h4
 /-! ## After the remap call (`0x800029a8`): null, the buffer still full -/
 
 theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0 := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[138]!) σ m Xo ∧ (∃ n, AuthGrow σ m Xl n) ∧
+      m.reg 10 = 0 := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 138) (by decide) (by decide) hA
-  obtain ⟨L, Xo, Xl, hlive, -, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh := srcHeap_at (i := 138) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inl (by decide)) hsite
+    hpost hlive hix hb
   rw [show (table[138]!).pc = 0x800029a8 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hg⟩ := hsx
@@ -140,15 +145,15 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
   have hk := ret_keep hSF hsite hpost fun _ _ => by rw [hkd]; rfl
   have hq : F0.Post mc m := by have := hpost.1; rw [hkd] at this; exact this
   have hSF' : Kind.SiteFine .remap (siteAt 138) = true := by rw [← hkd]; exact hSF
-  exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, ⟨n, grow_lk hk hg⟩, hq.2.1⟩
+  exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh, ⟨n, grow_lk hk hg⟩, hq.2.1⟩
 
 theorem DTF.leaf_800029a8_0 :
     LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves 0x800029a8)[0]!) := by
   refine leaf_at_xo (table[138]!) (table[139]!) ((leavesAt 0x800029a8)[0]!) (by decide)
     DTF.cut_800029a8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, ⟨n, hg⟩, h10⟩ := remap_ret hA
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, h10⟩ := remap_ret hA
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
   rw [show (table[139]!).pc = 0x800029c4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -163,7 +168,7 @@ theorem DTF.leaf_800029a8_1 :
   refine leaf_at_xo (table[138]!) (table[140]!) ((leavesAt 0x800029a8)[1]!) (by decide)
     DTF.cut_800029a8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
-  obtain ⟨-, -, -, -, -, h10⟩ := remap_ret hA
+  obtain ⟨-, -, -, -, -, -, h10⟩ := remap_ret hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit] at hne
   rw [show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, h10] at hne
@@ -176,11 +181,11 @@ theorem DTF.leaf_800029c4_0 :
   refine leaf_at_xo (table[139]!) (table[140]!) ((leavesAt 0x800029c4)[0]!) (by decide)
     DTF.cut_800029c4 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[139]!).pc = 0x800029c4 by decide)
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[139]!).pc = 0x800029c4 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨⟨n, hg⟩, h10⟩ := hx
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[140]!).rest) (by decide)) (by decide)⟩
   rw [show (table[140]!).pc = 0x800029c8 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -189,19 +194,22 @@ theorem DTF.leaf_800029c4_0 :
     (by decide)]
   exact h10
 
-theorem grow_29c8 {σ : Sig} {m : Machine} (hA : (mkCut (table[140]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0 := by
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[140]!).pc = 0x800029c8 by decide)
+theorem grow_29c8 {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hd : d = table[140]!) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo ∧ (∃ n, AuthGrow σ m Xl n) ∧
+      m.reg 10 = 0 := by
+  subst hd
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[140]!).pc = 0x800029c8 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-  exact ⟨L, Xo, Xl, hlive, hx⟩
+  exact ⟨L, Xo, Xl, hlive, hsh, hx⟩
 
 theorem DTF.leaf_800029c8_0 :
     LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves 0x800029c8)[0]!) := by
   refine leaf_at_xo (table[140]!) (table[122]!) ((leavesAt 0x800029c8)[0]!) (by decide)
     DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
-  obtain ⟨-, -, -, -, -, h10⟩ := grow_29c8 hA
+  obtain ⟨-, -, -, -, -, -, h10⟩ := grow_29c8 C rfl hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit] at hne
   rw [show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, h10] at hne
@@ -231,7 +239,7 @@ theorem DTF.leaf_800029c8_1 :
   refine leaf_at_xo (table[140]!) (table[142]!) ((leavesAt 0x800029c8)[1]!) (by decide)
     DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
-  obtain ⟨L, Xo, Xl, -, ⟨n, hg⟩, -⟩ := grow_29c8 hA
+  obtain ⟨L, Xo, Xl, -, -, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
   obtain ⟨e, h0, h63⟩ := grow_size C hg (arm4 C.F.arms (by decide)) (by decide) (by decide)
   have heq := hc _
     (show SBool.eq (.bin .add (.init 0 16 8) (.init 0 24 8)) (.lit 0) ∈ _ by decide)
@@ -249,7 +257,7 @@ theorem DTF.leaf_800029c8_2 :
     allocEntry (by decide) DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
-  obtain ⟨L, Xo, Xl, hlive, ⟨n, hg⟩, -⟩ := grow_29c8 hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
   obtain ⟨e, h0, h63⟩ := grow_size C hg (arm4 C.F.arms (by decide)) (by decide) (by decide)
   have hg' := grow_lk (ctx_lowKeep C (by decide)) hg
   have hlive' := (heap_leaf C hlive).1
@@ -269,13 +277,13 @@ theorem DTF.leaf_800029c8_2 :
     rw [show (table[141]!).pc = 0x80002a08 by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hg', r11, bp, cap, l58, l60, hmem⟩
-  have hidx : IdxOk (siteAt 141).kind (table[141]!).pc σ (L, [], ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT (table[140]!) σ m (siteAt 141).kind (table[141]!).pc (L, [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 141).kind = .alloc by decide]
     · exact alloc_pre_dtf CF.common hsp CF.aligned hlive' (by omega) (by omega)
         (by rw [r12]; decide)
     · rfl
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 141) (table[141]!).pc σ (L, [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
@@ -290,10 +298,13 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     (hnz : m.reg 10 ≠ 0) :
     ∃ n, AuthApp σ m n ∧ ∃ bp, m.load (σ.fr + w 0x58) 8 = some bp ∧
       m.load (σ.fr + w 0x60) 8 = some (w n) ∧ m.load (σ.fr + w 0x08) 8 = some (w (newCap n)) ∧
-      ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ (m.reg 10, newCap n * 0x90) ∈ Xl ∧
-        (0 < n → (bp, n * 0x90) ∈ Xl) := by
+      ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[141]!) σ m Xo ∧
+        (m.reg 10, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl) := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 141) (by decide) (by decide) hA
-  obtain ⟨L, Xo, Xl, hlive, hix, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh := srcHeap_at (i := 141) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inl (by decide)) hsite
+    hpost hlive hix hb
   rw [show (table[141]!).pc = 0x80002a08 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hg, r11, bp, cap, l58, l60c, hmem⟩ := hsx
@@ -321,7 +332,7 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
       simp only [List.mem_singleton] at hb; subst hb; exact ⟨by unfold newCap; omega, hram⟩)
       (List.Perm.refl _) hheap)
   refine ⟨n, app_lk hk hg.1, bp, lk hk (by decide) l58, lk hk (by decide) hg.2.2.1,
-    lk hk (by decide) hg.2.2.2.1, _, _, _, hliveM,
+    lk hk (by decide) hg.2.2.2.1, _, _, _, hliveM, hsh,
     List.mem_append_right _ (List.mem_singleton_self _),
     fun hn0 => List.mem_append_left _ (by rw [← hcap]; exact hmem (by omega))⟩
 
@@ -334,13 +345,13 @@ theorem DTF.leaf_80002a08_0 :
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit, bne_iff_ne,
     ne_eq] at hne
   rw [show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl] at hne
-  obtain ⟨n, ha, bp, l58, l60, l08, L, Xo, Xl, hlive, hnew, hold⟩ := alloc_ret hA hne
+  obtain ⟨n, ha, bp, l58, l60, l08, L, Xo, Xl, hlive, hsh, hnew, hold⟩ := alloc_ret hA hne
   have hk := ctx_keptOn C (os := appSlots ++ [0x58, 0x60, 0x08]) (by decide)
   have e : ∀ o ∈ appSlots ++ [0x58, 0x60, 0x08], ∀ {v : Word}, m.load (σ.fr + w o) 8 = some v →
       m'.load (σ.fr + w o) 8 = some v := fun o ho _ hv => by rw [hk o ho]; exact hv
   have l50 := ctx_word C (o := 0x50) (s := .var 10) (by decide) (by decide)
   rw [var_reg (by decide)] at l50
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[142]!).rest) (by decide)) (by decide)⟩
   rw [show (table[142]!).pc = 0x80002a1c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -354,8 +365,8 @@ theorem DTF.leaf_80002a1c_0 :
     Layout.memcpyEntry (by decide) DTF.cut_80002a1c (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[142]!).pc = 0x80002a1c by decide)
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[142]!).pc = 0x80002a1c by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, hn⟩ := hx
   have hpre := C.F.common.2.1
@@ -393,8 +404,8 @@ theorem DTF.leaf_80002a1c_0 :
     refine ⟨n, hn', ?_, r12⟩
     rw [r10]
     exact (ctx_keptOn C (os := [0x50]) (by decide) _ (by decide)).trans l50
-  have hidx : IdxOk (siteAt 143).kind (table[143]!).pc σ ([], [], ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT (table[142]!) σ m (siteAt 143).kind (table[143]!).pc ([], [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 143).kind = .memcpy by decide]
     · refine memcpy_pre_gen CF.aligned hscr fun hpos => ?_
       rw [hlen] at hpos ⊢
@@ -412,7 +423,7 @@ theorem DTF.leaf_80002a1c_0 :
       simp only [InRange]
       rw [toNat_add_ofNat (by omega)]
       omega
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 143) (table[143]!).pc σ ([], [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
@@ -421,9 +432,12 @@ theorem DTF.leaf_80002a1c_0 :
 
 /-- After the copy (`0x80002a38`): the new block, beside the old one. -/
 theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ ∃ n, AuthNew σ m Xl n := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[143]!) σ m Xo ∧ ∃ n, AuthNew σ m Xl n := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 143) (by decide) (by decide) hA
-  obtain ⟨L, Xo, Xl, hlive, -, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh := srcHeap_at (i := 143) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inr (by decide)) hsite
+    hpost hlive hix hb
   rw [show (table[143]!).pc = 0x80002a38 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hn, l50, r12⟩ := hsx
@@ -440,11 +454,11 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
   have hlen : (mc.reg 12).toNat = n * 0x90 := by
     rw [r12]; simp only [w, BitVec.toNat_ofNat]; omega
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
-  have hlive' := memcpy_live hsite.2.1 hq hpost.2 hlive fun a ha' => by
+  have hlive' := memcpy_liveL hsite.2.1 hq hpost.2 hlive fun a ha' => by
     rw [← l50, hlen] at ha'
     exact ⟨_, hlive.2.1.symm.subset (List.mem_append_right _ (List.mem_append_right _ hnew)), by
       simp only [InRange] at ha' ⊢; omega⟩
-  exact ⟨L, Xo, Xl, hlive', n, hn'⟩
+  exact ⟨L, Xo, Xl, hlive', hsh, n, hn'⟩
 
 /-- No old block (`cap = 0`, `0x80002a38` leaf 0): straight to `0x80002a6c`. -/
 theorem DTF.leaf_80002a38_0 :
@@ -452,9 +466,9 @@ theorem DTF.leaf_80002a38_0 :
   refine leaf_at_xo (table[143]!) (table[144]!) ((leavesAt 0x80002a38)[0]!) (by decide)
     DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, n, hn⟩ := memcpy_ret hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn⟩ := memcpy_ret hA
   obtain ⟨ha, bp, newp, -, -, l08, l50, hnew, -⟩ := new_lk (ctx_lowKeep C (by decide)) hn
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[144]!).rest) (by decide)) (by decide)⟩
   rw [show (table[144]!).pc = 0x80002a6c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -468,7 +482,7 @@ theorem DTF.leaf_80002a38_1 :
     freeEntry (by decide) DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
-  obtain ⟨L, Xo, Xl, hlive, n, hn⟩ := memcpy_ret hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, hn⟩ := memcpy_ret hA
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hn32 := app_n hpre h4 hn.1
@@ -510,13 +524,13 @@ theorem DTF.leaf_80002a38_1 :
     rw [show (table[144]!).pc = 0x80002a6c by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hn', by rw [r11]; exact l58, r12, newp, l50, hnew⟩
-  have hidx : IdxOk (siteAt 144).kind (table[144]!).pc σ (L, [], ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT (table[143]!) σ m (siteAt 144).kind (table[144]!).pc (L, [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 144).kind = .free by decide]
     · exact free_pre_dtf CF.common hsp CF.aligned hlive' (List.mem_append_right _ hmemL)
         (by omega) (by omega) (by rw [r13]; decide) (by omega)
     · exact ⟨rfl, hmemL⟩
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 144) (table[144]!).pc σ (L, [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
@@ -524,19 +538,25 @@ theorem DTF.leaf_80002a38_1 :
     (by decide) (by decide) (by decide) rfl (by decide)
 
 /-- At `0x80002a6c` (from `0x80002a38` without an old block, or after `free`): the new block. -/
-theorem newF_2a6c {σ : Sig} {m : Machine} (hA : (mkCut (table[144]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ ∃ n, AuthNewF σ m Xl n := by
+theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hd : d = table[144]!) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo ∧ ∃ n, AuthNewF σ m Xl n := by
+  subst hd
   have hne : (table[144]!).pc ≠ entry := by decide
+  have hA0 := hA
   simp only [mkCut, if_neg hne, ACut] at hA
   rcases hA with ⟨-, hpa⟩ | ⟨s, hs, mc, x, hsite, hpost⟩
-  · obtain ⟨L, Xo, Xl, hlive, hx, -⟩ := hpa.2.2.2.2.2.1
+  · obtain ⟨L, Xo, Xl, hlive, hx, hb⟩ := hpa.2.2.2.2.2.1
     rw [show (table[144]!).pc = 0x80002a6c by decide] at hx
     simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-    exact ⟨L, Xo, Xl, hlive, hx⟩
+    exact ⟨L, Xo, Xl, hlive, ⟨⟨L, Xl, hlive⟩, srcBufs_both_plain (s := siteAt 144) rfl
+      (by decide) C.wf C.hm C.hS hb⟩, hx⟩
   have hs' : s = siteAt 144 := by
     show s = ((table[144]!).site).getD default; rw [hs]; rfl
   subst hs'
-  obtain ⟨L, Xo, Xl, hlive, hix, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh : SrcHeap (table[144]!) σ m Xo := srcBufs_both_ret hs (by decide) (by decide) hsite
+    hpost hlive hix hb
   rw [show (table[144]!).pc = 0x80002a6c by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hn, -, r12, newp, l50, hnew⟩ := hsx
@@ -559,7 +579,7 @@ theorem newF_2a6c {σ : Sig} {m : Machine} (hA : (mkCut (table[144]!)).A σ m) :
     simp only at this
     unfold newCap at this; omega
   obtain ⟨ha, -, -, -, -, l08, -⟩ := hn
-  exact ⟨_, _, _, live_dropL hlive hb hheap, n, app_lk hk ha, newp, lk hk (by decide) l08,
+  exact ⟨_, _, _, live_dropL hlive hb hheap, hsh, n, app_lk hk ha, newp, lk hk (by decide) l08,
     lk hk (by decide) l50, List.mem_erase_of_ne hneq |>.mpr hnew⟩
 
 /-- The new block becomes the buffer (`0x80002a6c` → `0x8000241c`): `cap := newCap n`,
@@ -569,7 +589,7 @@ theorem DTF.leaf_80002a6c_0 :
   refine leaf_at_xo (table[144]!) (table[122]!) ((leavesAt 0x80002a6c)[0]!) (by decide)
     DTF.cut_80002a6c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, n, ha, newp, l08, l50, hnew⟩ := newF_2a6c hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, n, ha, newp, l08, l50, hnew⟩ := newF_2a6c C rfl hA
   have hpre := C.F.common.2.1
   have hn32 := app_n hpre (arm4 C.F.arms (by decide)) ha
   have hcl := newCap_lt hn32
@@ -580,7 +600,7 @@ theorem DTF.leaf_80002a6c_0 :
     rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, ctx_regv C (by decide)
       (s := .init 0 80 8) (by decide), src_init C (by decide) (by decide), wordAt_of_load l50]
   have hc' : (w (newCap n)).toNat = newCap n := by simp only [w, BitVec.toNat_ofNat]; omega
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[122]!).rest) (by decide)) (by decide)⟩
   rw [show (table[122]!).pc = 0x8000241c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -594,14 +614,14 @@ theorem DTF.leaf_8000241c_0 :
   refine leaf_at_xo (table[122]!) (table[123]!) ((leavesAt 0x8000241c)[0]!) (by decide)
     DTF.cut_8000241c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[122]!).pc = 0x8000241c by decide)
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[122]!).pc = 0x8000241c by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, ha, cap, l60, hb⟩ := hx
   have hk := ctx_keptOn C (os := appSlots ++ [0x60]) (by decide)
   have l58 := ctx_word C (o := 0x58) (s := .var 10) (by decide) (by decide)
   rw [var_reg (by decide)] at l58
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
   rw [show (table[123]!).pc = 0x80002420 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -636,8 +656,8 @@ theorem DTF.leaf_80002420_0 :
   refine leaf_at_xo (table[123]!) (table[124]!) ((leavesAt 0x80002420)[0]!) (by decide)
     DTF.cut_80002420 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[123]!).pc = 0x80002420 by decide)
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[123]!).pc = 0x80002420 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, ha, bp, cap, l58, l60, hb⟩ := hx
   have hpre := C.F.common.2.1
@@ -655,7 +675,7 @@ theorem DTF.leaf_80002420_0 :
       (table[123]!).shape.S = .init 0 64 8 by decide), wordAt_of_load l58, wordAt_of_load l38,
       wordAt_of_load l40, BinOp.eval, w_add_mul]
     congr 2; omega
-  refine ⟨⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, hlive', ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[124]!).rest) (by decide)) (by decide)⟩
   rw [show (table[124]!).pc = 0x80002434 by decide]
   simp only [Extra, if_true]

@@ -134,7 +134,8 @@ theorem f2_live {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
 /-- At `0x800020c0`: the loop state with its live list, and the outcome is `decodeItem`'s on the
 `p - j` list bytes left at the cursor. -/
 theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ ∃ c h p n j before, HashList σ c h p ∧
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[108]!) σ m Xo ∧
+    ∃ c h p n j before, HashList σ c h p ∧
       skip n (TX.itemPayload (σ.payload.drop c) h p) = some j ∧ n ≤ j ∧
       m.reg 23 = σ.inp + w (c + h + j) ∧ m.reg 22 = w (p - j) ∧ m.reg 25 = w n ∧
       ListHdr σ m Xl 0x258 n 0 ∧ HashesOk (TX.itemPayload (σ.payload.drop c) h p) n ∧
@@ -155,7 +156,11 @@ theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
   have hpre := hc.2.1
   have hav := hc.avail
   have h3 : σ.t = 3 := arm3 hsite.2.2.2.1 (by decide)
-  obtain ⟨L, Xo, Xl, hlive, -, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh : SrcHeap (table[108]!) σ m Xo := by
+    obtain ⟨L', Xo', Xl', hl', hsb, hX⟩ := srcBufs_ret hs (by decide) hSF hsite hpost hlive hix hb
+    obtain rfl : Xo' = Xo := hX (.inl (by rw [hkind]; decide))
+    exact ⟨⟨L', Xl', hl'⟩, hsb⟩
   rw [show (table[108]!).pc = 0x800020c0 by decide] at hsx
   simp only [SiteX, if_true] at hsx
   obtain ⟨⟨c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩, a11, a12⟩ := hsx
@@ -192,7 +197,7 @@ theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
   have hres := hq.2.2 _ before hin
     (by rw [hl12]; simp only [List.length_take, List.length_drop, hlen]; omega) hbb hbl
   rw [hout, a11, r23] at hres
-  exact ⟨L, Xo, Xl, f2_live hSF' hsite hq hp hlive, c, h, p, n, j, before, hl, hsk, hnj,
+  exact ⟨L, Xo, Xl, f2_live hSF' hsite hq hp hlive, hsh, c, h, p, n, j, before, hl, hsk, hnj,
     e23.trans r23, e22.trans r22, e25.trans r25, hdr', hok, hres⟩
 
 /-! ## `ensureTotalCapacity` at DTF's call -/
@@ -324,7 +329,7 @@ theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
     (herr : (Sym.init 0 (0x2e0 + 32) 2).eval (envOf (table[108]!).shape σ m) = 0)
     (hlist : (isL 0x2e0).eval (envOf (table[108]!).shape σ m) = 0)
     (hlen : (Sym.init 0 (0x2e0 + 8) 8).eval (envOf (table[108]!).shape σ m) = 32) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ ∃ c h p n j k, HashList σ c h p ∧
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[108]!) σ m Xo ∧ ∃ c h p n j k, HashList σ c h p ∧
       skip n (TX.itemPayload (σ.payload.drop c) h p) = some j ∧
       skip (n + 1) (TX.itemPayload (σ.payload.drop c) h p) = some (j + k) ∧ n ≤ j ∧ 32 ≤ k ∧
       j + k ≤ p ∧ c + h + p ≤ σ.len ∧
@@ -332,7 +337,7 @@ theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
       ListHdr σ m Xl 0x258 n 0 ∧ HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) ∧
       (Sym.init 0 (0x2e0 + 24) 8).eval (envOf (table[108]!).shape σ m) = w k ∧
       TX.wordAt m (σ.fr + w 0x2e0) = σ.inp + w (c + h + j + (k - 32)) := by
-  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, before, hl, hsk, hnj, r23, r22, r25, hdr, hok, hres⟩ :=
+  obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, before, hl, hsk, hnj, r23, r22, r25, hdr, hok, hres⟩ :=
     hash_ret hA
   have F := facts_of_A (d := table[108]!) (by decide) (by decide) hA
   have hpre := F.common.2.1
@@ -362,7 +367,7 @@ theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
   have hcons := decode_consumed_le hd
   simp only [TX.itemConsumed, List.length_take, List.length_drop] at hcons
   have hcons' : (h' + p') % 2 ^ 64 = h' + 32 := by omega
-  refine ⟨L, Xo, Xl, hlive, c, h, p, n, j, h' + 32, hl, hsk, ?_, hnj, by omega, by omega, hle, r23,
+  refine ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, h' + 32, hl, hsk, ?_, hnj, by omega, by omega, hle, r23,
     r22, r25, hdr, hashesOk_succ hok hsk (h := h') ?_, ?_, ?_⟩
   · have := skip_snoc hsk (by rw [itemPayload_drop]; exact hd)
     rw [this]; simp only [TX.itemConsumed, hcons']
@@ -392,7 +397,7 @@ theorem DTF.leaf_800020c0_3 :
     (by decide) ?_
   · intro σ m hA hc
     obtain ⟨he, hli, hln⟩ := hash_conds hc
-    obtain ⟨L, Xo, Xl, -, c, h, p, n, j, k, -, -, -, -, hk32, hjk, hle, -, -, -, -, -, -, hW⟩ :=
+    obtain ⟨L, Xo, Xl, -, -, c, h, p, n, j, k, -, -, -, -, hk32, hjk, hle, -, -, -, -, -, -, hW⟩ :=
       hash_item hA he hli hln
     have hob : ((leavesAt 0x800020c0)[3]!).obligs = [.inBounds 3 0 (.var 156) 1 8,
         .inBounds 3 8 (.var 156) 1 8, .inBounds 3 16 (.var 156) 1 8,
@@ -411,7 +416,7 @@ theorem DTF.leaf_800020c0_3 :
       simp only [Oblig.holds, env_size3, hv] <;> omega
   intro σ m m' hA hc C CF
   obtain ⟨he, hli, hln⟩ := hash_conds hc
-  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, k, hl, hsk, hsk1, hnj, hk32, hjk, hle, r23, r22, r25,
+  obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, k, hl, hsk, hsk1, hnj, hk32, hjk, hle, r23, r22, r25,
     hdr, hok, hK, -⟩ := hash_item hA he hli hln
   have hlive' := (heap_leaf C hlive).1
   have hpre := C.F.common.2.1
@@ -442,12 +447,12 @@ theorem DTF.leaf_800020c0_3 :
     simp only [SiteX, show (0x8000211c : Nat) ≠ 0x800020c0 by decide, if_false, if_true]
     refine ⟨hitem, ?_⟩
     rw [e12, h25]; simp only [w]; rw [BitVec.ofNat_add]; rfl
-  have hidx : IdxOk (siteAt 109).kind (table[109]!).pc σ (L, items, ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT (table[108]!) σ m (siteAt 109).kind (table[109]!).pc (L, items, ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 109).kind = .f1 by decide]
     · exact hpre1
     · exact ⟨rfl, hbuf⟩
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 109) (table[109]!).pc σ (L, items, ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩

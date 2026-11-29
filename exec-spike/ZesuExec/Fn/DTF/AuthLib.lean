@@ -99,6 +99,29 @@ theorem ret_parts {σ : Sig} {m : Machine} {i : Nat} (hne : (table[i]!).pc ≠ e
   subst hs'
   exact ⟨mc, x, hsite, hpost⟩
 
+/-- The return site `table[i]!`'s call site is `siteAt i`. -/
+theorem ret_site {σ : Sig} {m : Machine} {i : Nat} (hne : (table[i]!).pc ≠ entry)
+    (hpl : (table[i]!).plain = false) (hA : (mkCut (table[i]!)).A σ m) :
+    (table[i]!).site = some (siteAt i) := by
+  simp only [mkCut, if_neg hne, ACut] at hA
+  rcases hA with ⟨h, -⟩ | ⟨s, hs, -⟩
+  · rw [hpl] at h; cases h
+  have hs' : s = siteAt i := by
+    show s = ((table[i]!).site).getD default; rw [hs]; rfl
+  rw [hs, hs']
+
+/-- `srcHeap_ret` at the return site `table[i]!` (`ret_parts`). -/
+theorem srcHeap_at {i : Nat} {σ : Sig} {x : Idx} {mc m : Machine}
+    (hpl : (table[i]!).plain = false) (hsite' : (table[i]!).site = some (siteAt i))
+    (hk : (siteAt i).kind.SiteFine (siteAt i) = true)
+    (hnp : (siteAt i).kind ≠ .memcpy ∨ (siteBufs (table[i]!).pc).all (fun b => !b.v.isCp) = true)
+    (hsite : SiteA (siteAt i) (table[i]!).pc σ x mc)
+    (hpost : (calleeOf (siteAt i).kind).Post σ x mc m)
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl))
+    (hix : IdxX (siteAt i).kind x mc L Xl) (hb : BufsOk σ mc Xo (siteBufs (table[i]!).pc)) :
+    SrcHeap (table[i]!) σ m Xo :=
+  srcHeap_ret hsite' hpl hk hnp hsite hpost hlive hix hb
+
 /-- `decodeItem`'s outcome at `fr + ko` on `n` payload bytes from `inp + c`. -/
 theorem f2_post_cur {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : F2.Post mc m) {ko c n : Nat}
     (hout : mc.reg 10 = σ.fr + w ko) (hko : ko + 40 ≤ frameBytes) (hin : mc.reg 11 = σ.inp + w c)

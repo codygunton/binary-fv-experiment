@@ -213,7 +213,7 @@ theorem remap_live {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     h).2 (priv_sub hpre hlive hl)
 
 /-- `memcpy` keeps a live list whose blocks hold its destination. -/
-theorem memcpy_live {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : MemcpyPost mc m)
+theorem memcpy_liveL {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : MemcpyPost mc m)
     (hp : Preserved mc m) {L X : List (Word × Nat)} (hlive : Live σ mc L X)
     (hdst : ∀ a, InRange (mc.reg 10) (mc.reg 12).toNat a → InLive L a) : Live σ m L X := by
   have hpre := hc.2.1
@@ -233,15 +233,25 @@ theorem end_2868 {σ : Sig} {m : Machine} (hA : (mkCut (table[137]!)).A σ m) :
   rw [show (table[137]!).pc = 0x80002868 by decide] at hx
   exact ⟨L, Xo, Xl, hlive, by simpa [Extra, AuthExtra] using hx⟩
 
+/-- `end_2868` with the source's rows over the same blocks. -/
+theorem end_2868h {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[137]!) l σ m m')
+    (hA : (mkCut (table[137]!)).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[137]!) σ m Xo ∧ AuthEnd σ m Xl 6 false := by
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
+  rw [show (table[137]!).pc = 0x80002868 by decide] at hx
+  exact ⟨L, Xo, Xl, hlive, hsh, by simpa [Extra, AuthExtra] using hx⟩
+
 /-- At a return site `table[i]!` of a `decodeItem` call (outcome at `fr + ko`): the call
-machine's `SiteX` with its live list (kept by the call), the frame below the outcome, `s6`/`s7`
-kept, and the outcome of the call on any payload slice its input was. -/
+machine's `SiteX` with its live list (kept by the call) and the site's rows over its blocks, the
+frame below the outcome, `s6`/`s7` kept, and the outcome of the call on any payload slice its
+input was. -/
 theorem f2_ret {i : Nat} {σ : Sig} {m : Machine} (hne : (table[i]!).pc ≠ entry)
     (hpl : (table[i]!).plain = false) (hkd : (siteAt i).kind = .f2)
     (hSF : (siteAt i).kind.SiteFine (siteAt i) = true) {ko : Nat}
     (h10 : regFr (siteAt i) 10 = some ko) (hko : ko + 40 + 104 ≤ frameBytes)
     (hA : (mkCut (table[i]!)).A σ m) :
     ∃ mc L Xo Xl, SiteX (table[i]!).pc σ mc Xl ∧ Live σ m L (Xo ++ Xl) ∧
+      SrcHeap (table[i]!) σ m Xo ∧
       ArmOk σ (siteAt i).arms ∧ Pre σ.A σ.g σ.m ∧
       (∀ o, o + 8 ≤ ko → m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8) ∧
       m.reg 22 = mc.reg 22 ∧ m.reg 23 = mc.reg 23 ∧
@@ -252,9 +262,12 @@ theorem f2_ret {i : Nat} {σ : Sig} {m : Machine} (hne : (table[i]!).pc ≠ entr
   have hq : F2.Post mc m := by have := hpost.1; rw [hkd] at this; exact this
   have hSF' : Kind.SiteFine .f2 (siteAt i) = true := by rw [← hkd]; exact hSF
   obtain ⟨hret, -, hkeep⟩ := ret_common hSF hsite hpost
-  obtain ⟨L, Xo, Xl, hlive, -, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh := srcHeap_at hpl (ret_site hne hpl hA) hSF (.inl (by rw [hkd]; decide)) hsite hpost
+    hlive hix hb
   have hout : mc.reg 10 = σ.fr + w ko := hsite.2.2.1.1 _ (lookup_mem (regFr_spec h10)) _ rfl
-  refine ⟨mc, L, Xo, Xl, hsx, f2_live hSF' hsite hq hpost.2 hlive, hsite.2.2.2.1, hsite.2.1.2.1,
+  refine ⟨mc, L, Xo, Xl, hsx, f2_live hSF' hsite hq hpost.2 hlive, hsh, hsite.2.2.2.1,
+    hsite.2.1.2.1,
     fun o ho => hkeep o
     (by omega) (by rw [hkd]; simp only [Kind.Keeps, h10, decide_eq_true_eq]; omega),
     hret.2 22 (by decide), hret.2 23 (by decide),
@@ -300,13 +313,14 @@ theorem decode_ne_nil {b : List Byte} {l : Bool} {h p : Nat} (hd : F2.decode b =
   | cons => simp
 
 /-- At `s`'s return site (`0x80002820`): the tuple state without the field cursor with its live
-list, and the outcome on the slice from field 5. -/
+list and the site's rows over its blocks, and the outcome on the slice from field 5. -/
 theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ ∃ c hh p n j ht pt q before,
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ ∃ c hh p n j ht pt q before,
       EndAt σ m Xl 5 c hh p n j ht pt q ∧
       BytesAt m (σ.fr + w 0x2e0) (F2.result40 (σ.inp + w (c + hh + j + ht + q))
         ((σ.payload.drop (c + hh + j + ht + q)).take (pt - q)) before) := by
-  obtain ⟨mc, L, Xo, Xl, hsx, hlive, harm, hpre, hk, -, -, hout⟩ := f2_ret (i := 136) (ko := 0x2e0)
+  obtain ⟨mc, L, Xo, Xl, hsx, hlive, hsh, harm, hpre, hk, -, -, hout⟩ :=
+    f2_ret (i := 136) (ko := 0x2e0)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA
   rw [show (table[136]!).pc = 0x80002820 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_false] at hsx
@@ -317,14 +331,14 @@ theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
   have hle := he.2.2.2.2.2.2.2.2.1
   have hqp := he.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨before, hres⟩ := hout _ _ a11 a12 (by omega)
-  refine ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, before, endAt_mono (fun o ho => hk o (by
+  refine ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, before, endAt_mono (fun o ho => hk o (by
     simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) he,
     hres⟩
 
 /-- At `0x80002820` without the field cursor. -/
 theorem end_2820a {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 5 false := by
-  obtain ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, -, he, -⟩ := end_2820 hA
+  obtain ⟨L, Xo, Xl, hlive, -, c, hh, p, n, j, ht, pt, q, -, he, -⟩ := end_2820 hA
   exact ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, he, fun h => absurd h (by decide)⟩
 
 /-- `s`'s check from its outcome: no error, not a list, at most 32 bytes. -/
@@ -364,9 +378,10 @@ theorem end_2820s {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) (
     (herr : (Sym.init 0 768 2).eval (envOf (table[136]!).shape σ m) = 0)
     (hnl : (isL 0x2e0).eval (envOf (table[136]!).shape σ m) = 0)
     (hp32 : ((Sym.init 0 744 8).eval (envOf (table[136]!).shape σ m)).toNat ≤ 32) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 6 false := by
-  obtain ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, before, he, hres⟩ := end_2820 hA
-  exact ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, (end_s hpre h4 hav he hres herr hnl hp32).1,
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ AuthEnd σ m Xl 6 false := by
+  obtain ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q, before, he, hres⟩ := end_2820 hA
+  exact ⟨L, Xo, Xl, hlive, hsh, c, hh, p, n, j, ht, pt, q,
+    (end_s hpre h4 hav he hres herr hnl hp32).1,
     fun h => absurd h (by decide)⟩
 
 /-- A leaf after the tuple's last field writes `n + 1`, `16 n`, `128 n` and keeps the list
