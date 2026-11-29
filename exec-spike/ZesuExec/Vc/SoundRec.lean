@@ -5,7 +5,9 @@ import ZesuExec.Vc.Sound
 
 `PlanR` is a `Plan` whose leaves are listed by cut *index* (`leaves i` for `cuts[i]`), so a plan
 may list several cuts at one pc (one per value of a register a run needs as a literal, e.g. an
-index into a rodata table). Two more call exits:
+index into a rodata table). `Cut.alt` and `Plan.leavesAlt` (alt cuts of a `Plan`) play no part
+here: the leaves are by index whatever the alt.
+Two more call exits:
 
 * a call into the plan itself (`SelfGoal`): at the call, the assertion of some cut `c₀` of the
   plan holds for parameters `g'` the leaf chooses; after any run of at most `c₀`'s budget to a

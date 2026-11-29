@@ -18,7 +18,8 @@ for a `PlanW` (runs by `runWith`). The items and their statements:
 by the theorem `F.run_<pc>` when it exists (`runProof?`), and `hpos` and the call-free test of
 each leaf by kernel `decide`. `zesu_autow` tries `cut_auto`, `leaf_diag` (`leaf_auto` in one
 pass) on leaves without calls and `leafc_auto` on the others. `unsafe` only evaluates the plan to
-list its items.
+list its items. A `PlanW` has no alt cuts (`Cut.alt`; `vc_soundW` gives every cut at a pc the
+leaves `wleaves pc`): the commands reject a cut with alt `k > 0`.
 -/
 
 namespace ZesuExec.Vc
@@ -52,14 +53,17 @@ unsafe def evalCutsW (fn : Name) : TermElabM (Array CutW × Array CutInfo) := do
   let p := planTxt fn
   let ty ← inferType (mkConst (fn ++ `plan))
   unless (← whnfR ty).isAppOfArity ``PlanW 2 do throwError "zesu: {fn}.plan is not a PlanW"
-  let natNat ← elabClosed "List (Nat × Nat)"
-  let cs ← evalExpr (List (Nat × Nat)) natNat
-    (← elabClosed s!"{p}.cuts.map (fun c => (c.pc, c.S.steps))" natNat)
+  let natNat ← elabClosed "List (Nat × Nat × Nat)"
+  let cs ← evalExpr (List (Nat × Nat × Nat)) natNat
+    (← elabClosed s!"{p}.cuts.map (fun c => (c.pc, c.alt.idx, c.S.steps))" natNat)
   let leafTy ← elabClosed "List ZesuExec.Sym.LeafW"
   let callTy ← elabClosed "List ZesuExec.Sym.CallRec"
   let mut ws : Array CutW := #[]
   let mut infos : Array CutInfo := #[]
-  for (pc, s0) in cs do
+  for (pc, alt, s0) in cs do
+    unless alt == 0 do
+      throwError "zesu: {fn}.plan is a PlanW, which has no alt cuts; the cut at 0x{hexNat pc} \
+        has alt {alt} (alt cuts need a Plan)"
     if infos.any (·.pc == pc) then throwError "zesu: two cut points at 0x{hexNat pc}"
     let ls ← evalExpr (List LeafW) leafTy (← elabClosed s!"{p}.wleaves {pc}" leafTy)
     let calls ← evalExpr (List CallRec) callTy (← elabClosed s!"{p}.callsAt {pc}" callTy)
@@ -186,10 +190,10 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
     let hleafTy := b4.bindingDomain!
     let leafListTy := mkApp (mkConst ``List [0]) (mkConst ``LeafW)
     let hruns ← allOfIdx cutTy (← predOf hrunsTy) cutsE n fun i => do
-      match ← runProof? fn ws[i]!.pc ((← predOf hrunsTy).beta #[← cutE i]) with
+      let ls ← elabClosed s!"{planTxt fn}.wleaves {ws[i]!.pc}"
+      match ← runProof? fn ws[i]!.pc 0 ((← predOf hrunsTy).beta #[← cutE i]) ls with
       | some p => pure p
       | none =>
-        let ls ← elabClosed s!"{planTxt fn}.wleaves {ws[i]!.pc}"
         pure (mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
           (mkApp2 (mkConst ``Option.some [0]) leafListTy ls))
     let hposInst ← synthInstance (mkApp (mkConst ``Decidable) hposTy)
