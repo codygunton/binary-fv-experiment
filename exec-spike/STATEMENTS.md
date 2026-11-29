@@ -595,9 +595,10 @@ Open (to settle before review):
    `v = 1` on all three engines.
 4. Heap shape: the returned slices are not tied to the `fresh` blocks (TX's `returnedBlocks`
    form), and leaked blocks on error are not separated from returned ones.
-5. Sail agreement (EVM-Sail `decode_legacy_tx`, `decode_access_list_tx`, `decode_fee_market_tx`,
-   `decode_blob_tx`, `decode_set_code_tx` in `vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Transactions.lean`)
-   and the known-bug classes belong to a later compliance statement.
+5. (Settled in S20.) Sail agreement (EVM-Sail `decode_legacy_tx`, `decode_access_list_tx`,
+   `decode_fee_market_tx`, `decode_blob_tx`, `decode_set_code_tx` in
+   `vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Transactions.lean`) and the divergence classes are
+   the compliance statement's: § "DTF compliance" below.
 6. (Settled; found in S7 step 4 by DTFCursor, change approved by the coordinator.) `Pre` had no
    header-fit domain for the items DTF itself decodes. `decodeItem` accepts an item whose `h + p`
    wraps (`(h + p) mod 2^64 ≤ len`, e.g. a long string header `0xbf` with `p = 2^64 - 1`), and the
@@ -627,6 +628,51 @@ Open (to settle before review):
    `log2Align ≤ 4` (§ `AllocContract` above: evidence from the allocator's source and
    disassembly that alignment 16 is handled; diverges from zesislar).
 - Non-vacuity: not yet stated; `decide` checks the decoder on four inputs.
+
+### DTF compliance (`ZesuExec/Compliance/DTF*.lean`, S20)
+
+No zesislar meaning or bug list exists for this function; the meaning, the comparison and the
+divergence classes below are new and unreviewed. `KnownBugs.lean` is unchanged: the classes are a
+separate type `DtfBug` (`DTFAgree.lean`), with TX's three access-list classes as `.tx b`.
+
+- Sail side (`DTFSail.lean`, `DTFEval.lean`): `sailDecode t limit payload` is a closed form of
+  `decode_*_tx` on a cursor over the whole stateless input; `legacy_eval` … `set_code_eval` prove
+  each Sail run relates to it (`SailRelates`) for every `raw`, `pk`, `sender`, `σ` when
+  `payload.length ≤ 2^30`. The signing hash (`tx_signing_hash`) is not evaluated: it keeps the
+  input and never exits with `Exit` (`tame_signing`); its other failures (unset scratch register,
+  failed encoder assertion) relate to any candidate outcome.
+- Compared fields (`Agree`): type, nonce, gas limit, `to` (`null` iff Sail's `is_create`; a
+  20-byte address is Sail's recipient word), value, the calldata bytes, the access list's address
+  and slot counts, gas price (`max_fee`), priority fee (missing = gas price, as Sail stores it),
+  blob fee, blob-hash count, authorization count, `r`, `s`; `v` and chain id: typed envelopes
+  compare both directly, legacy compares `legacyV` of Sail's raw `v` with the binary's
+  `(chain_id, v)`. Not compared: the hash values, the authorization tuples' contents, the access
+  list's bytes (TX compares counts), Sail's `encoded`/signing-hash/sender fields.
+- Meaning: `DtfMeaningModuloKnownBugs t payload := ∀ limit raw pk sender σ, TxRelates payload
+  (sailRun t limit raw pk sender payload σ).2 (Fn.DTF.decode t payload) ∨ ∃ bug ∈ dtfBugs,
+  bugTrigger t limit payload bug`. The blob limit is quantified: the binary has none.
+- End theorems: `decode_rel` (pure agreement), `dtf_candidate_agrees`, `dtf_compliance_of`,
+  `dtf_compliance_sail_of`, `dtf_compliance`, `dtf_compliance_sail` (`Compliant := Post ∧
+  DtfMeaningModuloKnownBugs (a2) g.payload`), from `dtf_spec`; the `2^30` bound is `len_le`.
+
+Divergence classes: each is a claim that the binary's decoder differs from EVM-Sail's on some
+input; each has a witness in `DTF.lean` checked by `decide` (the binary's `decode`, Sail's
+`sailDecode`, and exactly that class's trigger), item at the top level unless noted.
+
+| class | binary | Sail | witness |
+|---|---|---|---|
+| `uintNonCanonical` | an integer field that is a non-canonical string of an accepted length (leading zero byte, or not the short canonical header) is folded | `rlp_decode_uint64`/`rlp_decode_u256` reject | `uintWitness`: nonce `81 00` |
+| `nonceOver8` | a nonce longer than 8 bytes clamps to `2^64 - 1` | decodes the 256-bit value (EIP-7702: rejects) | `nonceWitness`: 9-byte nonce |
+| `feeOver16` | a gas price or fee longer than 16 bytes clamps to `2^128 - 1` | decodes it (rejects above 32 bytes) | `feeWitness`: 17-byte gas price |
+| `toLength` | rejects a recipient of 1–32 bytes other than 20 | decodes it as a word | `toWitness`: 19-byte `to` |
+| `dataList` | rejects a list in the data field | `tx_input_span` takes its content | `dataWitness`: data `c0` |
+| `vOver8` | rejects a typed `v` of 9–32 bytes | decodes it as a word | `vWitness`: type 1, 9-byte `v` |
+| `blobHashHeader` | accepts a 32-byte blob hash whose header is not the single byte `a0` | rejects | `blobHeaderWitness`: header `b8 20` |
+| `blobHashVersion` | accepts a blob hash whose version byte is not `01` | rejects | `blobVersionWitness`: version `02` |
+| `blobCountAboveLimit` | no limit on blob hashes | rejects more than `blob_limit` | `blobCountWitness`: one hash, limit 0 |
+| `authTupleFields` | rejects a tuple whose fields fail `txAuthList`'s checks | only checks each tuple is a list | `authWitness`: empty tuple `c0` |
+| `trailingBytes` | never reads bytes after the last field | `rlp_cursor_expect_end` rejects | `trailingWitness`: a tenth item |
+| `.tx accessListAddressLength` / `KeyLength` / `EntryTrailingBytes` | TX's classes inside the access list | — | `alAddressWitness`, `alKeyWitness`, `alTrailingWitness` (TX's witnesses in a type-1 envelope) |
 
 ## S13 allocator contracts (draft, unreviewed)
 
