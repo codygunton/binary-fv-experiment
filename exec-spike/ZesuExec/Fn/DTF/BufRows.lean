@@ -36,8 +36,8 @@ def siteBufsTable : List (Nat × List BufRow) := [
   (0x80002180, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x800021b0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x8000221c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x8000230c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002378, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x8000230c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
+  (0x80002378, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
   (0x800024ec, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x8000252c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002600, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
@@ -53,9 +53,9 @@ def siteBufsTable : List (Nat × List BufRow) := [
   (0x80002c68, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002c94, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002ee0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002f14, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x80002f14, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
   (0x80002f54, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002f90, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x80002f90, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
   (0x80003064, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩])]
 
 def cutBufsTable : List (Nat × List BufRow) := [
@@ -72,9 +72,9 @@ def cutBufsTable : List (Nat × List BufRow) := [
   (0x800021f4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002274, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x800022e4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x800022f0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002350, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x800023cc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x800022f0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
+  (0x80002350, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
+  (0x800023cc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
   (0x8000241c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002420, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002434, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
@@ -90,11 +90,11 @@ def cutBufsTable : List (Nat × List BufRow) := [
   (0x80002a6c, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
   (0x80002bb4, [⟨.slot 0xe8, .slot 0xf0, [], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [], .al 7⟩]),
   (0x80002cfc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002db8, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002dbc, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 4], .al 8⟩]),
-  (0x80002dc4, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 3, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 3, 4], .al 8⟩]),
+  (0x80002db8, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [4], .auths 9⟩]),
+  (0x80002dbc, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 4], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [4], .auths 9⟩]),
+  (0x80002dc4, [⟨.slot 0xe8, .slot 0xf0, [0], .data 5⟩, ⟨.slot 0xe8, .slot 0xf0, [1], .data 6⟩, ⟨.slot 0x98, .slot 0x90, [1], .al 7⟩, ⟨.slot 0xe8, .slot 0xf0, [2, 3, 4], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [2, 3, 4], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [4], .auths 9⟩]),
   (0x80002ecc, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
-  (0x80002ff0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩]),
+  (0x80002ff0, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩, ⟨.slot 0xc8, .slot 0x78, [], .auths 9⟩]),
   (0x800030d4, [⟨.slot 0xe8, .slot 0xf0, [], .data 7⟩, ⟨.slot 0x98, .slot 0x90, [], .al 8⟩])]
 
 end ZesuExec.Fn.DTF
