@@ -369,8 +369,8 @@ def I3.P (m mh : Machine) (x : Vars) : I3 → Prop
 set_option maxHeartbeats 400000 in
 /-- The phase's budget. -/
 def I3.bud (m mh : Machine) : I3 → Nat
-  | .aed0 => bF (rN 24 mh) m mh + 2 ^ 35 + 2 ^ 17 * (rN 24 mh - rN 19 mh) + 400
-  | .af2c => bF (rN 24 mh) m mh + 2 ^ 35 + 2 ^ 17 * (rN 24 mh - rN 19 mh) + 300
+  | .aed0 => bF (rN 24 mh) m mh + 2 ^ 35 + 2 ^ 17 * (rN 24 mh - rN 19 mh) + 800
+  | .af2c => bF (rN 24 mh) m mh + 2 ^ 35 + 2 ^ 17 * (rN 24 mh - rN 19 mh) + 700
   | .af6c => bF (sN 192 m mh) m mh + 2 ^ 35 + 2 ^ 17 * ((sN 192 m mh) - rN 19 mh) + 200
   | .af88 => bF (sN 192 m mh) m mh + 2 ^ 17 * ((sN 192 m mh) - rN 19 mh) + 2 ^ 25
   | .afd4 => bF (sN 192 m mh) m mh + 2 ^ 16 * ((sN 192 m mh) - rN 19 mh) + 2 ^ 24 + 2 ^ 12 * (rN 22 mh - rN 12 mh) + 2 ^ 20
@@ -391,8 +391,8 @@ def I3.bud (m mh : Machine) : I3 → Nat
   | .b644 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 3 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 9 * ((sN 408 m mh - rN 22 mh) / sN 296 m mh) + 64
   | .b410 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 3 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 256
   | .b43c => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 11 * (sN 296 m mh - rN 13 mh) + 128
-  | .b450a => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 11 * (sN 296 m mh - rN 11 mh) + 120 - rN 12 mh
-  | .b450b => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 11 * (sN 296 m mh - rN 11 mh) + 120 - rN 12 mh
+  | .b450a => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 11 * (sN 296 m mh - rN 11 mh) + 120 - 10 * rN 12 mh
+  | .b450b => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 * 2 ^ 11 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 + 2 ^ 11 * (sN 296 m mh - rN 11 mh) + 120 - 10 * rN 12 mh
   | .b48c => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 2 ^ 12 - 10 * rN 10 mh
   | .b4fc => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 2 ^ 11 * (rN 24 mh - rN 19 mh) + 1024
   | .b540 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 2 ^ 11 * (rN 24 mh - (rN 19 mh + tN 10 mh)) + 900
@@ -402,7 +402,7 @@ def I3.bud (m mh : Machine) : I3 → Nat
   | .b92c => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 1024
   | .b958 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 500
   | .b964 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 24 mh) (sN 344 m mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (sN 344 m mh - rN 24 mh) + 1100) + 2 ^ 12 * sN 296 m mh + 2 ^ 12 + 400
-  | .b9b8 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 19 mh - rN 22 mh) (rN 19 mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (rN 22 mh) + 1100) + 2 ^ 11 * rN 22 mh + 1024
+  | .b9b8 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 19 mh - rN 22 mh) (rN 19 mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (rN 22 mh) + 1100) + 2 ^ 11 * rN 22 mh + 1040
   | .baf4 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 19 mh - rN 22 mh) (rN 19 mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (rN 22 mh) + 1100) + 2 ^ 11 * rN 22 mh + 2 ^ 11 * ((sN 296 m mh) - rN 13 mh) + 1024
   | .bb08 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 19 mh - rN 22 mh) (rN 19 mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (rN 22 mh) + 1100) + 2 ^ 11 * rN 22 mh + 2 ^ 11 * ((sN 296 m mh) - rN 11 mh) + 1014 - 10 * rN 12 mh
   | .bb50 => bF (sN 192 m mh) m mh + (psi (sN 192 m mh) (rN 19 mh - rN 22 mh) (rN 19 mh + sN 296 m mh) (sN 200 m mh != sN 208 m mh) (rN 22 mh) + 1100) + 2 ^ 11 * (rN 22 mh - rN 10 mh) + 1024
@@ -420,8 +420,8 @@ def I3.bud (m mh : Machine) : I3 → Nat
   | .bf54 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 14 mh - rN 15 mh + rN 13 mh / 2)
   | .bf64 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 14 mh - rN 15 mh + rN 13 mh / 2) - 9 * rN 17 mh - 10
   | .bf90 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 13 mh / 2)
-  | .bfa0 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 13 mh - rN 14 mh)
-  | .bfb0 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 13 mh - rN 14 mh) - 9 * rN 15 mh - 10
+  | .bfa0 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 13 mh - rN 14 mh) - 16
+  | .bfb0 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100 + 2 ^ 11 + 2 ^ 11 * (rN 13 mh - rN 14 mh) - 9 * rN 15 mh - 10 - 16
   | .bfdc => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (rN 22 mh + rN 11 mh) false (rN 11 mh) + 2100
   | .c050 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (sN 344 m mh + rN 7 mh) true (rN 7 mh) + 3000 + 2 ^ 11 + 2 ^ 11 * (rN 7 mh - rN 13 mh)
   | .c064 => bF (sN 192 m mh) m mh + psi (sN 192 m mh) (rN 19 mh) (sN 344 m mh + rN 7 mh) true (rN 7 mh) + 3000 + 2 ^ 11 + 2 ^ 11 * (rN 7 mh - rN 11 mh) - 9 * rN 12 mh - 10
@@ -434,12 +434,12 @@ def I3.bud (m mh : Machine) : I3 → Nat
   | .c1a4 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + tN 26 mh + 1)) + 1500
   | .c254 => bF (sN 192 m mh) m mh + 200
   | .c280 => bF (sN 192 m mh) m mh + 100
-  | .c2f0 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh)) + 1024
+  | .c2f0 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh)) + 2000
   | .c360 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh)) + 1900
   | .c380 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh)) + 1400
   | .c39c => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh + 1)) + 3000 - 9 * wd 12 26 mh
   | .c430 => bF (sN 192 m mh) m mh + 2 ^ 11 * ((sN 192 m mh) - (rN 19 mh + rN 22 mh + 1)) + 3000 - 9 * wd 10 15 mh
-  | .c500 => bF (sN 192 m mh) m mh + 2 ^ 11 * (rN 30 mh - rN 19 mh - rN 16 mh) + 1024
+  | .c500 => bF (sN 192 m mh) m mh + 2 ^ 11 * (rN 30 mh - rN 19 mh - rN 16 mh) + 1100
   | .c540 => bF (sN 192 m mh) m mh + 2 ^ 11 * (rN 11 mh - rN 10 mh) + 1024
   | .c554 => bF (sN 192 m mh) m mh + 2 ^ 11 * (rN 11 mh - rN 10 mh) + 1014 - 9 * wd 16 13 mh
 
@@ -627,6 +627,34 @@ theorem i3F_A {ph : I3} {m mh : Machine} (h : (i3F ph).A m mh) : I3A ph m mh := 
   simp only [Form.body, i3F, Facts, Slots] at hb
   obtain ⟨hr, -, hp, hc, hl, hi, hs, ht, -⟩ := hb
   exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, regsAre_iff.mpr hr⟩
+
+/-- `Exs n P` from a witness whose variables from `n` on are `0`. -/
+theorem exs_intro : ∀ {n : Nat} {P : Vars → Prop} (x : Vars), (∀ j, n ≤ j → x j = 0) → P x → Exs n P
+  | 0, P, x, h0, hx => by
+    have : x = fun _ => 0 := funext fun j => h0 j (Nat.zero_le j)
+    subst this; exact hx
+  | n + 1, P, x, h0, hx => by
+    refine ⟨x 0, exs_intro (fun j => x (j + 1)) (fun j hj => h0 (j + 1) (by omega)) ?_⟩
+    have : Vars.cons (x 0) (fun j => x (j + 1)) = x := funext fun j => by cases j <;> rfl
+    rw [this]; exact hx
+
+/-- The first 16 variables of `x`, the rest `0` (a witness for `i3F_of`; `vars16 x j` reduces to
+`x j` for a literal `j < 16` by `rfl`). -/
+def vars16 (x : Vars) : Vars := fun j => if j < 16 then x j else 0
+
+theorem vars16_tail (x : Vars) : ∀ j, 16 ≤ j → vars16 x j = 0 := fun j hj => by
+  simp only [vars16]; rw [if_neg (by omega)]
+
+/-- The converse of `i3F_A`: build the cut assertion from its parts at a witness `x` that vanishes
+from `16` on (use `vars16`). -/
+theorem i3F_of {ph : I3} {m mh : Machine} (x : Vars) (hx : ∀ j, 16 ≤ j → x j = 0)
+    (hp : Pre cfg m) (hpc : mh.pc.toNat = ph.pc) (hc : Common cfg m mh) (hl : LvOk m (x 0) (x 1))
+    (hi : IpOk m (x 0) (x 1) (x 3) (x 2))
+    (hs : SlotsAre mh (frame cfg m) (ipSlots m (x 0) (x 1) (x 3) ++ ipPull m (x 0) (x 1) (x 3) ++ ph.slots m x))
+    (hP : ph.P m mh x) (hR : RegsAre mh (ph.regs m x)) : (i3F ph).A m mh := by
+  refine ⟨hpc, exs_intro x hx ?_⟩
+  simp only [Form.body, i3F, Facts, Slots]
+  exact ⟨regsAre_iff.mp hR, trivial, hp, hc, hl, hi, hs, hP, trivial⟩
 
 /-! ## The cuts -/
 
