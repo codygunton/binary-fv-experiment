@@ -44,6 +44,12 @@ import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
 import ZesuExec.Fn.MergeInPlace.C10916.Proof
+import ZesuExec.Fn.BaLessThan.Proof
+import ZesuExec.Fn.SortBlock.C10553.Leaves
+import ZesuExec.Fn.SortBlock.C10553.NetLeaves4
+import ZesuExec.Fn.SortBlock.C10553.NetRuns5
+import ZesuExec.Fn.SortBlock.C10553.NetRuns6
+import ZesuExec.Fn.SortBlock.C10553.Pow2
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
@@ -84,6 +90,9 @@ import ZesuExec.Fn.Memset.Proof
 import ZesuExec.Fn.Memset.Sail
 import ZesuExec.Fn.Memmove.Snap
 import ZesuExec.Fn.Memset.Snap
+import ZesuExec.Fn.Entry.Spec
+import ZesuExec.Fn.Entry.Proof
+import ZesuExec.Fn.Entry.Sail
 import ZesuExec.Sym.Compose
 import ZesuExec.Sym.Join
 import ZesuExec.Sym.Env

@@ -49,4 +49,13 @@ def ZiskBoot (m : Machine) : Prop :=
   m.load (BitVec.ofNat 64 Zisk.marchidAddr) 8 = some (BitVec.ofNat 64 Zisk.archId) ∧
   m.reg 10 = BitVec.ofNat 64 Zisk.inputAddr ∧ m.reg 11 = BitVec.ofNat 64 Zisk.outputAddr
 
+/-- ZisK's RAM `[RAM_ADDR, RAM_ADDR + RAM_SIZE)` (`mem.rs:109-111`) is the emulator's one write
+section (`emulator/src/emu_context.rs:53`; `Mem::add_write_section`, `mem.rs:279-310`): every
+byte present and zero (`mem.rs:305`) before the ROM's start-up code copies the ELF's writable
+sections into it (`elf2rom.rs:38-41`, `add_zisk_init_data` at `riscv2zisk_context.rs:2146`;
+`.bss` as zeros, `elf_extraction.rs:81-93`). `ZiskRam` states the presence; the contents the
+loader writes depend on the ELF (`Fn/Entry/Spec.lean`, `ElfLoaded`). -/
+def ZiskRam (m : Machine) : Prop :=
+  ∀ a : Word, Layout.ramLo ≤ a.toNat → a.toNat < Layout.ramHi → (m.mem a).isSome
+
 end ZesuExec

@@ -795,3 +795,211 @@ skipped (forms), 3 diagnoses stopped on time. Leaves per cut point by size band:
 2.94, 2.72, so leaf and cut-point forecasts agree within 4% at p50 ($22,908 against $22,166).
 
 **Gate.** `make -C tools/zmap map test`: 116 tests OK; `zmap check: pass`. Ledger item 489.
+
+## S28
+
+Branch `s28` (agents S28SortBlock, then S28SortBlockB, tier 2). **State after sitting 2: step 1
+done with its snapshot test (`verify.sh` all PASS, commit 8af478a2); step 2: the short input
+(`len < 4`) of `__anon_10553` closed in the form, 10 of 465 cut points (30 of 31 items; commit
+fe0b4253); checkpoint (100 cut points) not reached; the network loop (step 3) not started.**
+No $6/cut-point stop: about $1.9 per cut point (session $19.26, including step 1's snapshot).
+
+**Sitting 2 (S28SortBlockB).**
+- `Fn/SortBlock/Cuts.lean` (shared by every copy): `Common` (sp, s0, saved slots, the `stack`
+  bytes present, memory changed only in items ∪ stack); states `S0 c`, `SW c r off` (a pair swap:
+  one `E + 1`-byte region whose ends are the two bytes exchanged), `SE c`, plus `Rotate.SO`;
+  `entry_step`, `plain_step`, `swap_step` (`revAt i 2 0 k → k+1`, reusing
+  `Rotate.slice_revAt_succ`), `common_call` (a callee writing only below the frame),
+  `epi_post`; `cut0_facts`, `cutW_facts`, `cutE_facts`. `Cfg` gained `saved_le/disj/reg`.
+- `C10553/Forms.lean`: `retF` (after a comparator call: items `G m`, `a0 = res (lt …)`),
+  `swapF` (swap loop, byte `x 0`), `epiF` (items a sorted permutation of the entry's), `fE`;
+  `_iff` lemmas to propositions. Item states `G1` (first conditional swap), `G2` (second).
+- `C10553/Vc.lean`: plan `B10553` (cut table in its doc), comparator callee `ltC` =
+  `BaLessThan.l5392_spec` + `Preserved`; `bound = 2^64`; swap budgets `bW` read the byte index
+  off the loop register (`kOf`).
+- `C10553/Lemmas.lean`: `call_pre`/`call_post` (comparator on two elements), `key_at`, model
+  lemmas `sp_*` (the `ins3` and two-element cases), leaf helpers. `C10553/Leaves.lean`: 10 cut
+  lemmas, 20 leaves; `zesu_auto B10553` records the open leaf.
+- Routing: 10 cut lemmas (class `@CutOK`, tier 1) went to 10 parallel `sonic` provers (effort
+  high), each given only its `zmap pack` and `tools/prove_item.py`, ≤ 5 attempts: 7 ok (mean
+  ~3 attempts, $0.01–0.02 each), 3 out of attempts (wrong `obtain` patterns), escalated
+  (`--escalates`) and closed at tier 2 from their last candidates. Every leaf here was class
+  `cut`/`callee-pre`/`oblig`/`exit` (tier 2 by `routing.json`). Note: the ledger `--agent` of a
+  subagent item must be its session-log stem (`S28SortBlockB.<Name>`), else `zmap cost agents`
+  leaves its dollars unattributed (it did here).
+
+**Small fix (before S28).** `zmap show f_8008a26c` showed spec=no/sail=no because the
+`mergeInPlace` plans `R<n>` prove `m<n>_spec`/`m<n>_sail` and zesu-status looked for
+`r<n>_spec`. The three copies (7964, 10916, 11564) are now in the name table of
+`ZesuExec/Vc/Legacy.lean`, which `planSpec` already reads for plans. `reviews.json` has an entry
+for `f_8008a26c`. After the fix, `zmap show` reports `closed+sail` for f_8008a26c, f_80098ddc and
+f_8004f388.
+
+**Image.** `tools/gen_image.sh` adds `sort.block.block__anon_10553`, the comparator,
+`sort.block.block__anon_9057`, `main.buildAccessedEntries__struct_5732.lt`,
+`mem.swap__anon_9080` and `sort.block.mergeInPlace__anon_9098`, plus the two 5-entry jump tables
+(`0x80110418` for 10553, `0x801103f0` for 9057). A single 5,990-word list literal exceeds the
+elaborator's recursion depth, so `tools/gen_image.py` now writes any function above 1,024 words
+as consecutive segments `<ident>_p<k>`. `Test/Decode.lean` covers the 23,706-entry table.
+
+**Step 1: comparator closed** (`f_8007cdbc`, `ZesuExec/Fn/BaLessThan/`). The contract reads
+`a0 = 1 ⇔ lexLt` of the 20-byte `address` fields (offset 80 of `bal.EncodeEntry`). `Pre`
+requires the two fields to be disjoint: executor regions must be disjoint, so every caller must
+show its two arguments are different elements. Plan `L5392`: 20 cuts and 81 leaves, of which 23
+are infeasible. A run from the entry alone does not terminate: the executor does not know
+`sltu ∈ {0,1}`, so the paths double at each byte. The fix is a cut at each byte comparison.
+Built: `l5392_spec`, `l5392_sail`, `pre_nonvacuous`, `post_snapshot` (sitting 2), and
+`Axioms.lean` entries. The assertions are Prop, not Form: there is one generic lemma per leaf kind
+(`B_next`, `B_epi`, `E_*`, `E_post`), and every byte leaf is one tactic line (`bleaf`). Cost:
+the S28SortBlock session was $14.44 when the comparator closed (from `zmap cost agents`; it also
+includes the small fix and the image work). Only $3.74 is attributed to items, because the
+ledger item opened late. That is about $0.6 per cut point, or $0.15 per leaf.
+
+**Step 2 so far** (`ZesuExec/Fn/SortBlock/`):
+- `Model.lean`: the model `SortedPerm`; `sortedPerm_two` and `sortedPerm_three` (the
+  `items.len < 4` arms, `ins3` = the code's hard-coded insertion sort).
+- `Spec.lean`: the contract parameterised over the copy (`Cfg`: E, fs, stack, saved, key).
+  Stability is left out (see `STATEMENTS.md` S28; the caller sorts distinct addresses).
+- `C10553/Runs.lean`: `cfg` (E=104, fs=54800, stack=55008, saved slots `0xd608…0xd5a8`,
+  key `BaLessThan.key`), all 465 map cut points as `cutPcs`, and the entry state. `runE` gives 4
+  leaves: to the loop at `0x80077198` (len ≥ 4), two comparator calls, and to the epilogue.
+
+**Element size of `__anon_9057`** (STRATEGY §1 "32 B?"): **24 bytes**. The jump-table arm
+computes `items + s2·32 − s2·8`. Its callees `mergeInPlace__anon_9098`, `mem.swap__anon_9080`
+and `buildAccessedEntries.lt` are not closed, so the second copy cannot close until they are.
+
+**Hand-off: next steps (after sitting 2).**
+1. The entry's leaf 0 (`len ≥ 4`, 113 steps through the `floorPowerOfTwo` arithmetic) ends at
+   the network loop head `0x80077198`; append its cut at the end of `B10553`'s `cuts`.
+2. The network loop (`0x80077198`, 445 blocks): per range of 4–8 elements, `switch` through the
+   jump table `0x80110418` into a sorting network of `swap(T, items, &order, x, y)` calls.
+   `swap` (block.zig:1062) is `if lt(y, x) or (order[x] > order[y] and !lt(x, y))` then swap the
+   items and the `order` bytes: up to two comparator calls per swap, `order` an 8-byte frame
+   array. Model: each swap is a compare-exchange on (element, order) pairs under the composite
+   order (key, then order), a strict total order since the order bytes are distinct; the state
+   inside an arm is `applyNet (prefix j) G_range` (deterministic in the entry range, no path
+   split), the end of an arm "range sorted by the composite order ⇒ sorted by key", proved once
+   per network by the 0-1 principle (256 inputs for n = 8) or by `decide` over permutations.
+   Loop invariant: the ranges before `decimal` sorted, the items a permutation of the entry's.
+   Each comparator call return and each element swap loop is a cut (≈ 2 per swap); the leaves
+   reuse `call_pre`/`call_post` and `swap_step` (`i`, `i'` not adjacent there: generalise
+   `swap_step`/`pairR` from `i, i+1` to `x < y`).
+3. Ledger: one item per sitting and per dispatched item; tier-1 items with the full agent id.
+4. Checkpoint at 100 cut points (`zmap cost agents`).
+
+**Snapshot check (sitting 2, S28SortBlockB): closed.** `tools/snap.py --fn L5392`
+(`lessthan_profile`, 22 inputs `tools/snap_inputs/lessthan.json`: all bytes equal, the first
+difference at bytes 0–19 both ways, unsigned bytes, `b` before `a`) writes
+`test/snapshots/L5392`; `tools/snap_post.py --kind lessthan` renders
+`Fn/BaLessThan/Snaps.lean`; `BaLessThan.SnapOk` (`Snap.lean`) is `Post` on the snapshot values
+and `post_snapshot` (`decide +kernel`, axioms `[propext]`) is in `Proof.lean`. `tools/verify.sh`:
+every check passes, `zmap check: pass`.
+
+## S19
+
+**Entry chain, tier 2, S19Entry, 2026-11-28.** `_start` (`0x800f5b30`) → `_zisk_main`
+(`0x800f5b98`) → `root.main` (`0x80041ee0`) → the call of `root.guestMain` (`0x8003c8d8`).
+
+**Final statement** (fixed in STATEMENTS.md before the proof; `Fn/Entry/Proof.lean`):
+
+    theorem Entry.start_spec {Pre : Machine → Prop} {Post : Machine → Machine → Prop} {B : Nat}
+        (hG : Spec zesuImage guestMainEntry B Pre Post)
+        (hPre : ∀ m0 m, StartPre m0 → GuestCall m0 m → Pre m) :
+        Spec zesuImage entry (32 + B) StartPre (fun m0 m' => ∃ m, GuestCall m0 m ∧ Post m m')
+
+`hG`, a contract of `guestMain`, is the one assumption (rule-11 exception; `reviews.json`
+`assumed: [f_8003c8d8]`; `zesu-status` lists it as a hypothesis with `spec_entries`
+`[0x8003c8d8]`, so the map shows `_start` `closed-on-assumptions`, resting on `guestMain`).
+`StartPre = ZiskBoot ∧ ZiskRam ∧ ElfLoaded`: S14's boot registers and `marchid`; every RAM byte
+present (new, `Service/Arch.lean`, ZisK `emu_context.rs:53`, `mem.rs:279-310`); the ELF's
+writable image on `[.bss, __zesu_heap_top)` (`.bss` zero, `.zesu_heap_vars` =
+`0xa0d34530, 0xbfff0000`, zero above). `GuestCall`: `pc`, `ra = 0x80041ef8`,
+`sp = 0xa03fffd0`, `gp`, `s0`, `s1`, `s2`–`s11` kept, both frames' saved words, the bump words
+`ZISK_BUMP_HEAP_POS/TOP = 0xa05340c8, 0xa0d340c8`, memory changed only there, `ZiskRam`, and S13's
+`Init`.
+
+**Proved.** `start_call : Spec zesuImage entry 32 StartPre GuestCall` (32 instructions, straight
+line: the `.init_array` loop test is decided, `__init_array_start = __init_array_end`);
+`start_spec`; `start_sail`, `start_call_sail`; `pre_nonvacuous` (`bootM`); `alloc_initM`: at the
+call every allocator byte (`Arena`) equals `Alloc.initM`'s, so the state this chain establishes
+is S13's non-vacuity start state and `alloc_free_alloc` runs from it (`Init` follows by
+`init_of_arena`). All guarded in `Axioms.lean` (`propext`, `Classical.choice`, `Quot.sound`).
+
+**Forms.** No new instruction form or CSR was needed down to the call: the chain has no CSR; the
+`csrr marchid` (S14 `csrF12`) and the exit `ecall` (`ziskExit`) come after `guestMain` returns.
+Image: `_start`, `_zisk_main`, `root.main` added (`tools/gen_image.sh`, Decode table 8025);
+`Test/Decode.lean` accepts `ecall` and `unimp` as non-decoding words (as `csrrs`).
+
+**Snapshot check (contract rule (b)): partial.** `ziskemu-relaxed12 -l` on the target ELF prints
+the pc of every step: from `0x800f5b30` the 33 pcs are exactly the proof's 32 instructions, then
+`0x8003c8d8`. `-l` prints no registers or memory, and `tools/snap.py` (Unicorn) records only
+function entries and returns of runner profiles, so `GuestCall`'s register and memory clauses are
+not emulator-tested.
+
+**Not covered** (outside S19, the return path): `root.main`'s tail calls `zkvm_log` on an error
+result — blocked by 13 compressed instructions (it also writes to `0xa0400200`, not ZisK's
+`UART_ADDR = 0xa0000200`); `__cxa_finalize` (indirect calls); the empty `.fini_array` loop;
+`_start`'s `marchid` test and the exit `ecall`.
+
+**Glue cost.** Lean: `Fn/Entry/Spec.lean` 102 lines (statement), `Proof.lean` 351 (32 fetch
+lemmas, a staged one-instruction `stp` tactic, memory lemmas, `GuestCall`, `alloc_initM`),
+`Sail.lean` 63; `ZiskRam` 9 lines. `Proof.lean` elaborates in ~23 s. Ledger item 490 (one item
+for statement and proof, `zmap merge`): 58 min, $11.52, 36.3M tokens, 143 requests, 65 builds;
+the reading before the item started (plan, S13/S14 files, ZisK loader) is unattributed. That is
+$0.36 per instruction of the chain. Finding: one `simp` call that decodes and reduces literal `BitVec`
+arithmetic at once yields proofs the kernel rejects (deep recursion); the same reductions in
+separate `simp` calls, with the register file as sorted `upd` updates, check.
+
+**Forecast implication.** Straight-line glue between proved pieces costs one tactic line per
+instruction once the `stp` tactic exists; the entry chain adds no proof debt beyond `guestMain`
+itself.
+
+**Sitting 3 (S28SortBlockC): the network loop's library, plan and first leaves.** 11 of 465 cut
+points closed (one more: `0x8007720c`, both leaves); checkpoint (100) not reached. Cost: session
+$24.14 + subagents $5.52 (`zmap cost agents`) = $29.66; with sittings 1–2 $48.92, $4.4 per
+closed cut point (most of it library; below the $6 stop). Ledger item 507 (open).
+- Library (`Fn/SortBlock/`): `Net.lean` (`xch`, `cx`, `runNet`, `network n` checked against
+  block.zig, `ltc` = key then original index, `network_sorts` by the 0-1 principle, `reach`,
+  `network_lt`); `Iter.lean` (`decAt`/`numAt`, the iterator in closed form); `Pow2.lean` +
+  `C10553/Pow2.lean` (`entry_iter`: the entry's clz/popcount gives `D` with `4D ≤ len < 8D`, `S =
+  len / D`, `R = len % D`); `NetCuts.lean` (states `SF` frame, `SWd lo off dd` swap loop of
+  elements `dd` apart + frame, `ST` jump-table word; `stepF`, `stepWd`, `cutF_facts`,
+  `cutWd_facts`; items `xchB`, `netG`; `LoopInv` and `loopInv_step`: a range through its network
+  is a sorted permutation).
+- Copy: `C10553/NetForms.lean` (form `netF pc n ph rs ss`: vars k, D, byte; registers/slots as
+  `NT` terms; phases `inv`/`net`/`ret1`/`ret2`/`swp`; budgets `bN`/`bS` = `2^62 + 2^20·(len - d)
+  + L`), `NetCheck.lean` (reflective checker: `regs_of_chk`, `slots_of_chk` close all target
+  register/slot equations by `decide`), `NetLemmas.lean` (model steps `sg_swap`/`sg_keep`,
+  `cond_*`, items `netItems_*`, `invItems_done`, `net_call_pre/post`, `regsAre_call`,
+  `slots_call`, `cutF_of_net`/`cutW_of_net`: every network cut lemma is one line), `NetRuns*.lean`
+  (stop list `netStops` = `cutPcs` + the table load `0x800771e4` + 5 network entries; runs of
+  loop + networks 4, 5, 6), `NetVc.lean` (loop forms `nfL`/`nfT`/`nfA`/`nfB`, network-4 cuts),
+  `Plan.lean` (the plan moved out of `Vc.lean`; `cutTable` indices: 0–9 short input, 10 loop
+  head, 11 table, 12–16 entries n=4..8, 17 range end, 18–29 network 4), `NetLeaves4.lean`
+  (templates: `leaf_8007720c_1` answer true → swap loop, `leaf_8007720c_0` answer false, order
+  known by `reach`, → call of the next swap; cut lemmas `cut_8007720c`, `cut_80077218`).
+- Form data are generated by a path-sensitive pass over each network (order bytes concrete,
+  liveness over the whole function): scripts in `/tmp/s28c/` (`ana.py`, `drive.py`, `live.py`,
+  `gen.py` → `forms_N.pkl`, `emit.py`/`emitvc.py` → runs/cuts, `dump.txt` = every leaf's exit,
+  steps, conditions) are in `tools/sortnet/` (working dir `/tmp/s28c`). 19 leaf kinds in networks 4–6 (185
+  leaves; counts in the sitting's notes): ret1→swp 40, ret1→call→ret1 27, swap iteration 26,
+  swap exit→call 21, ret1→call→ret2 16, ret2→swp 10, ret2→call 5, joins and range ends ~40.
+
+**Hand-off: next steps (after sitting 3).**
+1. `emitvc.py` stops on network-5 cuts whose `decimal` is only in a frame slot (no `dc`
+   register): give `bN`/`bS` a slot variant (read `u64` of the frame slot) or pick the budget's
+   `d` from `numR`; then add networks 5, 6 to `NetVc.lean`/`Plan.lean` (the ret addresses of the
+   entries `0x80077370`, `0x800772ac` go into `ltRets`).
+2. Generate the leaves per kind from the two templates in `NetLeaves4.lean` (a generator over
+   `forms_N.pkl` + `dump.txt`); still to write: swap iteration (`stepWd` with `dd`, register `lo
+   + 1`, `bS` decreases by 6), swap exit (`netItems_done`, `sub_swap`), call 2 (`ord_ult` on the
+   order-compare condition, `cond_lt2`/`cond_not_lt2`), range end (`invItems_done`), joins.
+3. Loop leaves: entry leaf 0 → `0x80077198` (`entry_iter`, `loopInv_zero`, slots written by the
+   entry); loop head → table load (flag/carry slots; `bltu s11` branch infeasible by
+   `S_bounds`); `ST` cut facts and the jump-table leaf (rodata word = arm entry, cf.
+   `Fn/DTF/Jump.lean`); range end → loop head (`decAt_succ`, `numAt_succ`; the `(flag-1)&D`
+   word by hand), → epilogue for `len < 8` (`D = 1`, one range), → `0x800790d4` (needs the merge
+   levels' invariant; leave open until designed).
+4. Cut lemmas (tier 1): `cutF_of_net hA` / `cutW_of_net (x := ·) (y := ·) (by decide) …`.
+5. Merge `exec-spike` (s19: union of `tools/gen_image.sh --functions`, rerun it, set
+   `decode_table_size`) before the next image change.

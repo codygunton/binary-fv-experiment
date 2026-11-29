@@ -3,8 +3,10 @@ import Lean
 /-!
 # Functions proved in the spike without a plan (programme plan S2 step 5)
 
-`zesu-status` lists these with `"legacy": true`. The names are checked to exist in
-`ZesuExec.Test.Vc`.
+`zesu-status` lists these with `"legacy": true`. A plan whose entry is in this table keeps the
+table's end-theorem names instead of `<plan lowercase>_spec` (the spike functions converted to
+plans, and the `mergeInPlace` copies, whose plans `R<n>` prove `m<n>_spec`). The names are
+checked to exist in `ZesuExec.Test.Vc`.
 -/
 
 namespace ZesuExec.Vc
@@ -37,6 +39,15 @@ def legacyFns : List LegacyFn := [
   ⟨"sparseRoot", 0x80042c0c, `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_spec,
     `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_sail, none⟩,
   ⟨"progressiveRootAt", 0x80042b2c, `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_spec,
-    `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_sail, none⟩]
+    `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_sail, none⟩,
+  ⟨"sort.block.mergeInPlace__anon_7964", 0x8004f388, `ZesuExec.Fn.MergeInPlace.C7964.m7964_spec,
+    `ZesuExec.Fn.MergeInPlace.C7964.m7964_sail, none⟩,
+  ⟨"sort.block.mergeInPlace__anon_10916", 0x8008a26c,
+    `ZesuExec.Fn.MergeInPlace.C10916.m10916_spec, `ZesuExec.Fn.MergeInPlace.C10916.m10916_sail,
+    none⟩,
+  ⟨"sort.block.mergeInPlace__anon_11564", 0x80098ddc,
+    `ZesuExec.Fn.MergeInPlace.C11564.m11564_spec, `ZesuExec.Fn.MergeInPlace.C11564.m11564_sail,
+    none⟩,
+  ⟨"_start", 0x800f5b30, `ZesuExec.Fn.Entry.start_spec, `ZesuExec.Fn.Entry.start_sail, none⟩]
 
 end ZesuExec.Vc

@@ -86,6 +86,20 @@
       "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
       "source": "S16 sort.block.mergeInPlace__anon_11564: the shared merge contract (ZesuExec/Fn/MergeInPlace/Spec.lean), key = the byte slice an element points to; STATEMENTS.md S16 merge"
     },
+    "f_8008a26c": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
+      "source": "S27 sort.block.mergeInPlace__anon_10916: the shared merge contract (ZesuExec/Fn/MergeInPlace/Spec.lean), key = the u256 value of an element (ltBy_u256), configuration generated from map/varloc by tools/zmap/famconf.py; STATEMENTS.md S16 merge"
+    },
+    "f_8007cdbc": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.lexLt",
+      "source": "S28 step 1 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan: no zesislar contract; drafted from transition.zig computeHash (std.mem.lessThan(u8, &x.address, &y.address), address at offset 80 of bal.EncodeEntry, 104 B) and the binary; ZesuExec/Fn/BaLessThan/Spec.lean; Pre needs the two address fields disjoint; STATEMENTS.md S28"
+    },
     "f_800e06d0": {
       "contract": "draft",
       "review": "unreviewed",
@@ -150,10 +164,20 @@
       "review": "unreviewed",
       "reviewer": "",
       "source": "S13 scratch_arena.alloc: Scratch.AllocPreS/AllocPostS (Fn/Scratch/AllocSpec.lean) over any AllocContract child (ctx+8 = alt_fl_alloc.vtable 0x801136d8), drafted from src/stateless/executor/scratch_arena.zig and the code at 0x800db7a4"
+    },
+    "f_800f5b30": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S19 _start: StartPre (ZiskBoot, ZiskRam, ElfLoaded) / GuestCall, Fn/Entry/Spec.lean; STATEMENTS.md S19"
     }
   },
-  "assumed": [],
-  "assumed_notes": {},
+  "assumed": [
+    "f_8003c8d8"
+  ],
+  "assumed_notes": {
+    "f_8003c8d8": "S19: root.guestMain is the one assumed callee of Entry.start_spec (hypothesis hG); the single exception to rule 11 (plan S19)"
+  },
   "services": [
     "f_800e06c0"
   ],

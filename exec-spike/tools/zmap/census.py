@@ -181,7 +181,7 @@ def run_one(f, elf, exe, work, mem, secs):
 
 # ---------------------------------------------------------------- phase B: leaf_diag
 
-DIAG_TEMPLATE = '''import ZesuExec.Census.Plan
+DIAG_TEMPLATE = '''import ZesuExec.Vc.CensusPlan
 namespace ZesuExec.Census.Run
 open ZesuExec ZesuExec.Census
 

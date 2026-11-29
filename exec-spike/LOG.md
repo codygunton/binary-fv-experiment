@@ -1707,6 +1707,20 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   tokens over 27,708 open leaves; per cut point p50 $22,166) and cost model; `census` metric group
   (98.7% cut points finished, 2.74 leaves/cut, per-class leaves and residual classes, not finished
   and why); map functions carry `census`. `make -C tools/zmap map test` 116 OK, `zmap check: pass`.
+- S28 (S28SortBlock, tier 2, branch s28): zesu-status name table now lists the mergeInPlace
+  copies (f_8008a26c, f_80098ddc, f_8004f388 → closed+sail); image extended with both block copies
+  and their callees (functions > 1,024 words as split segments); comparator `computeHash…lessThan`
+  (f_8007cdbc) closed: `Fn/BaLessThan`, plan L5392 20 cuts / 81 leaves, `l5392_spec`/`_sail`,
+  `pre_nonvacuous`; `Fn/SortBlock` Model (SortedPerm, 2- and 3-element arms), Spec (Cfg), C10553
+  runs (465 cut pcs; entry run 4 leaves). 0 of 465 block cut points closed; checkpoint not
+  reached. `__anon_9057` element size 24 B. Hand-off in GO.md `## S28`.
+- S28 sitting 2 (S28SortBlockB, tier 2, branch s28): comparator `post_snapshot` (`tools/snap.py`
+  profile L5392, 22 inputs; `snap_post.py --kind lessthan`; `BaLessThan.SnapOk`), `verify.sh`
+  all PASS (commit 8af478a2). `__anon_10553` short input (`len < 4`) in the form: shared
+  `Fn/SortBlock/Cuts.lean`, plan `B10553` with 10 cut points, 30 of 31 items closed (open: the
+  entry's leaf to the network loop). Tier 1 dispatched: 10 cut lemmas to `sonic` provers on
+  `zmap pack`, 7 hits (≤ 5 attempts), 3 escalated and closed at tier 2; 20 leaves at tier 2.
+  Session $19.26 at the commit (fe0b4253), about $1.9 per cut point including step 1.
 
 ## S7 tail, DTF buffers stage A (DTFBuffers, 2026-11-28, branch dtf2)
 
@@ -1723,3 +1737,15 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   map test` 116 OK; `tools/verify.sh`: layering, image, map freshness, `zmap check` PASS; item 2
   FAIL only for `unsafe` in `ZesuExec/Census/Plan.lean:83` (`elabCensusDiag`, from S18 `00a7bf27`,
   not DTF; the rule allows `unsafe` only in `Sym/Tactic.lean` and `Vc/`).
+- S19 entry chain (S19Entry, tier 2, branch s19): statement fixed first (STATEMENTS.md S19), then
+  `Fn/Entry/{Spec,Proof,Sail}.lean`: `start_call : Spec zesuImage 0x800f5b30 32 StartPre
+  GuestCall` (32 instructions to `root.guestMain`'s entry), top-level `start_spec` (any `guestMain`
+  contract `hG`, the one assumed callee), `start_sail`, `start_call_sail`, `pre_nonvacuous`,
+  `alloc_initM` (the allocator bytes at the call are `Alloc.initM`'s). New trusted `ZiskRam`
+  (`Service/Arch.lean`) and per-ELF `ElfLoaded`. Image + `_start`, `_zisk_main`, `root.main`
+  (Decode table 8025; `ecall`, `unimp` accepted as non-decoding). `reviews.json`: `_start` draft
+  contract, `guestMain` `assumed`. ziskemu `-l` pc path from `0x800f5b30` = the proof's 32 pcs.
+  Checks: locked full `lake build` 479 jobs OK; `make -C tools/zmap map test` 116 OK (test_merge
+  now expects the `assumed` trust kind); `zmap check: pass`; `tools/verify.sh` image, layering,
+  freshness PASS, item 2 FAIL only on `unsafe` in `ZesuExec/Census/Plan.lean` (S18, unchanged).
+  Ledger 490: 58 min, $11.52.

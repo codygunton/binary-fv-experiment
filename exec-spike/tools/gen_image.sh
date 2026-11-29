@@ -9,9 +9,12 @@ cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesi
     mem.rotate__anon_8330 mem.rotate__anon_10572 mem.rotate__anon_12629 \
     sort.block.mergeInPlace__anon_7964 sort.block.mergeInPlace__anon_11564 sort.block.mergeInPlace__anon_10916 \
     memmove memset scratch_arena.alloc scratch_arena.free scratch_arena.remap zkvm_sha256 \
-    ssz_output.sparseRoot ssz_output.progressiveRootAt \
+    ssz_output.sparseRoot ssz_output.progressiveRootAt _start _zisk_main root.main \
+    sort.block.block__anon_10553 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan \
+    sort.block.block__anon_9057 main.buildAccessedEntries__struct_5732.lt mem.swap__anon_9080 \
+    sort.block.mergeInPlace__anon_9098 \
   --rodata 0x801136d8:32 0x80114fb8:80 0x801152b0:16 0x80110050:40 0x8010fe00:8 0x801153e0:32 \
-    0x801154c0:32 \
+    0x801154c0:32 0x80110418:40 0x801103f0:40 \
     0x80113728:32 0x80113748:32 0x80113768:32 0x80113788:32 0x801137a8:32 0x801137c8:32 \
     0x801137e8:32 0x80113808:32 0x80113828:32 0x80113848:32 0x80113868:32 0x80113888:32 \
     0x801138a8:32 0x801138c8:32 0x801138e8:32 0x80113908:32 0x80113928:32 0x80113948:32 \

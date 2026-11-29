@@ -17,6 +17,7 @@ import tempfile
 
 TEXT_LO = 0x80000000
 RODATA_LO = 0x8010FD80
+PART = 1024
 
 
 def sh(*args):
@@ -127,13 +128,25 @@ def main():
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w") as o:
         o.write(hdr + "import ZesuExec.Image\n\nnamespace ZesuExec.Gen\n\n")
+        # a function above PART words is written as consecutive segments `<ident>_p<k>` (one
+        # list literal of 24 chunks exceeds the elaborator's recursion depth)
+        text_ids = []
         for sym, ident, base, words in segs:
-            o.write(f"/-- `{sym}`, {len(words)} instructions. -/\n")
-            o.write(f"def {ident} : Seg where\n  base := {base:#x}\n  words :=\n    {chunked(words, hex)}\n\n")
+            if len(words) <= PART:
+                o.write(f"/-- `{sym}`, {len(words)} instructions. -/\n")
+                o.write(f"def {ident} : Seg where\n  base := {base:#x}\n  words :=\n    {chunked(words, hex)}\n\n")
+                text_ids.append(ident)
+                continue
+            for k in range(0, len(words), PART):
+                part = words[k:k + PART]
+                pid = f"{ident}_p{k // PART}"
+                o.write(f"/-- `{sym}`, instructions {k} to {k + len(part) - 1} of {len(words)}. -/\n")
+                o.write(f"def {pid} : Seg where\n  base := {base + 4 * k:#x}\n  words :=\n    {chunked(part, hex)}\n\n")
+                text_ids.append(pid)
         for i, (addr, bs) in enumerate(ro):
             o.write(f"def rodata_{addr:x} : RoSeg where\n  base := {addr:#x}\n  bytes :=\n    {chunked(bs, str)}\n\n")
         o.write("end ZesuExec.Gen\n\nopen ZesuExec.Gen in\ndef ZesuExec.zesuImage : ZesuExec.Image where\n")
-        o.write("  text := [" + ", ".join(s[1] for s in segs) + "]\n")
+        o.write("  text := [" + ", ".join(text_ids) + "]\n")
         o.write("  rodata := [" + ", ".join(f"rodata_{r[0]:x}" for r in ro) + "]\n")
 
     d = os.path.dirname(a.out)

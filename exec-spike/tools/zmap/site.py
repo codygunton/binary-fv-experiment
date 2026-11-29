@@ -426,7 +426,9 @@ def build(m, queue, reviews, out, ui, insns=None, metrics=None, history=None, sr
         'functions': rows, 'edges': edges, 'layout': prog,
         'queue': queue, 'trust': m.get('trust', []), 'state_counts': m.get('state_counts'),
         'ledger_totals': m.get('ledger_totals'), 'cost_totals': m.get('cost_totals'),
-        'metrics': metrics, 'history': history,
+        # The time slider reads only state/meaning per function; statement hashes stay in history.jsonl.
+        'metrics': metrics,
+        'history': [{k: v for k, v in r.items() if k != 'hashes'} for r in history] if history else history,
         'derived': derived, 'disassembly': insns is not None,
     }
     data = os.path.join(out, 'data')

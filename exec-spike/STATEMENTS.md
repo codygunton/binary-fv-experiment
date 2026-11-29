@@ -834,3 +834,70 @@ entry machine; `pre`: those strings present, readable, disjoint from the items a
   `sparseRoot`, after the self-call, after `zkvm_sha256`), 6 leaves; `sparseRoot` a `CalleeD`;
   `Prog.progressiveRootAt_spec : ProgSpec` (budget `progCost n d`), `progressiveRootAt_sail`,
   `pre_nonvacuous`.
+
+## S28: `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan` (`0x8007cdbc`) — draft, unreviewed
+
+New contract, no zesislar counterpart, level `model`. Drafted from `transition.zig`
+(`BaTracker.computeHash`: `std.mem.sort(bal.EncodeEntry, …, lessThan)` with
+`lessThan(_, x, y) = std.mem.lessThan(u8, &x.address, &y.address)`) and the binary: the two
+104-byte `bal.EncodeEntry` values are passed by reference (`a0`, `a1`); `address` is the 20 bytes
+at offset 80. The comparator of `sort.block.block__anon_10553` (plan S28 step 1).
+
+- `Pre m` (`ZesuExec/Fn/BaLessThan/Spec.lean`): rodata loaded; `StackOk m 208`; `RetAligned`;
+  the 20 bytes at `a0 + 80` and at `a1 + 80` present and readable; those two fields disjoint
+  from each other and from the 208-byte frame below `sp`. The disjointness of the two fields is
+  a restriction: the executor's regions must be disjoint, so a call `lessThan(e, e)` with the same
+  element is outside the contract; every caller must show its two arguments are different
+  elements (elements are 104 bytes apart) or a frame copy and an element.
+- `Post m m'`: `Returns`; memory changed only in the frame; `a0 = 1` if `lexLt` (the model of
+  `Fn/MergeInPlace/Model.lean`) holds of the two address fields of the entry machine, else `0`.
+  `map/reviews.json` names `ZesuExec.Fn.MergeInPlace.lexLt` as the model.
+- **State:** proved. Plan `L5392` (20 cuts: the entry, the start of each byte comparison
+  `k = 2 … 19`, the epilogue join `0x8007d15c`; a run from the entry alone does not end, since
+  the executor does not know `sltu ∈ {0, 1}` and the paths double per byte), 81 leaves;
+  `l5392_spec`, `l5392_sail`, `pre_nonvacuous`. No snapshot test (`post_snapshot`) yet.
+
+
+## S19 entry chain: `_start` (`0x800f5b30`) → `_zisk_main` (`0x800f5b98`) → `root.main` (`0x80041ee0`) — draft, unreviewed
+
+Fixed before the proof (plan S19, "the final theorem's statement, fixed early"); `Fn/Entry/Spec.lean`.
+
+- **Top-level theorem** (`Fn/Entry/Proof.lean`), `root.guestMain` (`0x8003c8d8`, 5,506
+  instructions) its one assumed callee:
+
+      theorem Entry.start_spec {Pre : Machine → Prop} {Post : Machine → Machine → Prop} {B : Nat}
+          (hG : Spec zesuImage guestMainEntry B Pre Post)
+          (hPre : ∀ m0 m, StartPre m0 → GuestCall m0 m → Pre m) :
+          Spec zesuImage entry (32 + B) StartPre (fun m0 m' => ∃ m, GuestCall m0 m ∧ Post m m')
+
+  For any contract `hG` of `guestMain` whose precondition holds at the call, the run from ZisK's
+  start state reaches a state `guestMain`'s `Post` relates to the call state (`guestMain`'s
+  return into `root.main`; what follows is under "Not covered"). `hG` is the one
+  assumption (map: `guestMain` `assumed`, `reviews.json`; the single exception to rule 11);
+  `zesu-status` reports it as the end theorem's hypothesis with `spec_entries` `[0x8003c8d8]`.
+  The chain itself: `Entry.start_call : Spec zesuImage entry 32 StartPre GuestCall` (32
+  instructions to `guestMain`'s first instruction). Sail level: `start_sail`, `start_call_sail`.
+- **`StartPre m`** = `ZiskBoot m ∧ ZiskRam m ∧ ElfLoaded m`.
+  - `ZiskBoot` (S14, unchanged): `marchid` word, `a0 = INPUT_ADDR`, `a1 = OUTPUT_ADDR`.
+  - `ZiskRam` (new trusted definition, `Service/Arch.lean`): every byte of
+    `[0xa0000000, 0xc0000000)` present. ZisK `eed62f4d9`: the emulator's RAM is one zeroed write
+    section (`emulator/src/emu_context.rs:53`, `core/src/mem.rs:279-310`).
+  - `ElfLoaded` (new trusted definition, per ELF): on `[0xa0430000, 0xbfff0000)` the bytes are
+    `.zesu_heap_vars` (`0xa0d34520`: `ZKVM_HEAP_POS = 0xa0d34530`, `ZKVM_HEAP_TOP = 0xbfff0000`)
+    and zero elsewhere (`.bss`, then RAM above the last section). Source: section table and
+    `.zesu_heap_vars` contents of the pinned ELF; ZisK copies `SHF_WRITE` sections in RAM,
+    `NOBITS` as zeros (`elf_extraction.rs:73-111`, `elf2rom.rs:38-41`).
+- **`GuestCall m0 m`:** `pc = 0x8003c8d8`, `ra = 0x80041ef8` (in `root.main`), `sp = 0xa03fffd0`,
+  `gp = 0xa0430000`, `s0 = sp + 16`, `s1 = 0x80118678`, `s2`–`s11` of `m0`; `root.main`'s frame
+  holds `0x80118678`, `0x800f5bf8`; `_zisk_main`'s frame holds `m0`'s `s2`, `s1`, `s0` and
+  `0x800f5b48`; the bump words `ZISK_BUMP_HEAP_POS/TOP` (`0xa05340b8`) hold `0xa05340c8`,
+  `0xa0d340c8`; memory differs from `m0` only in the two frames and the bump words; `ZiskRam`;
+  and S13's allocator start-up state `Init`.
+- **Allocator start-up state:** `Entry.alloc_initM`: under `StartPre m0` and `GuestCall m0 m`,
+  every allocator byte (`Arena`) of `m` equals that of S13's non-vacuity machine `Alloc.initM`;
+  so `alloc_free_alloc` runs from the state this chain establishes.
+- **Image:** `_start`, `_zisk_main`, `root.main` added to `zesuImage` (`tools/gen_image.sh`).
+  `Test/Decode.lean` accepts `ecall` and `unimp` as words that do not decode (as `csrrs`).
+- **Not covered:** the return path (`root.main`'s tail and `zkvm_log`, blocked by 13 compressed
+  instructions; `__cxa_finalize`; the empty `.fini_array` loop; `_start`'s `marchid` test and the
+  exit `ecall`, `ziskExit`).
