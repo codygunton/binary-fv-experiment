@@ -13,7 +13,9 @@ matched to its `__anon_10553` counterpart by block.zig line and inline chain (`/
 `DUP` are those whose counterpart is reachable only with duplicate keys (10553 assertion `False`),
 with the counterpart and the start state of the run (`SX`, `C9057/IpLib.lean`; `SF cfg` when the
 frame alone suffices). The table order is fixed: `DUP` in address order (indices 235–287), then
-the reachable cuts in address order (`REACH`, indices 288–391) as their forms are added.
+the reachable cuts in `REACH` order (indices 288–391) as their forms are added: address order, except
+that the pair loop's cuts `0x80070258`, `0x80070214`, `0x8007030c` come before `0x800701c4`, `0x80070208` (their
+forms came first).
 """
 import os
 
@@ -73,8 +75,8 @@ REACH = [
     0x8006dd3c, 0x8006dd50, 0x8006ddb0, 0x8006de50, 0x8006de98, 0x8006deec, 0x8006df18, 0x8006dfa0,
     0x8006dfd0, 0x8006e008, 0x8006e014,
     0x8006edbc, 0x8006edd0, 0x8006ede8, 0x8006ee0c, 0x8006ee2c, 0x8006ee84, 0x8006eef8, 0x8006ef48,
-    0x8006ef6c, 0x8006efd4, 0x8006f004, 0x8006f498, 0x8006f524, 0x8006f670, 0x8006f6d8,
-    0x800701c4, 0x80070208, 0x80070214, 0x80070258, 0x8007030c, 0x80070340, 0x80070390, 0x80070420,
+    0x8006ef6c, 0x8006efd4, 0x8006f004, 0x8006f498, 0x8006f524, 0x8006f670, 0x8006f6d8, 0x80070258,
+    0x80070214, 0x8007030c, 0x800701c4, 0x80070208, 0x80070340, 0x80070390, 0x80070420,
     0x800705e0, 0x8007078c, 0x800708f8, 0x80070970, 0x80070b0c, 0x80070b38, 0x80070b98, 0x80070ce8,
     0x80070d90, 0x80070dc8, 0x80070e50, 0x80070ebc, 0x80070f10, 0x80070f18, 0x80070f48, 0x80070f68,
     0x80070f84, 0x80070fe4, 0x800712e0, 0x80071328, 0x8007133c, 0x800713b4, 0x800713dc, 0x80071484,
@@ -102,12 +104,27 @@ open ZesuExec ZesuExec.Sym{vc}
 '''
 END = '\nend ZesuExec.Fn.SortBlock.C9057\n'
 
-# reachable cuts with a form (`C9057/Ip1Forms.lean`), added in `REACH` order:
-# (cut, start state of the run, cut fact)
+# reachable cuts with a form (`C9057/Ip1Forms.lean`, `Ip2Forms.lean`, `IpP2Forms.lean`, `IpPlForms.lean`,
+# `IpRotForms.lean`, `IpP3Forms.lean`; the `SSw` cut facts in `IpRotCuts.lean`), added in
+# `REACH` order: (cut, start state of the run, cut fact); a cut fact `None` is an `ipX` cut (reached
+# only through `DUP` cuts) with the number of leaves of its run, all vacuous like `DUP`'s
 FORMS = {
     0x8006dd3c: ('c1dd3c', 'SF cfg', 'i1_cut'), 0x8006dd50: ('c1dd50', 'SF cfg', 'i1_cut'),
     0x8006ddb0: ('c1ddb0', 'SF cfg', 'i1_cut'), 0x8006de50: ('c1de50', 'SF cfg', 'i1_cut'),
     0x8006de98: ('c1de98', 'SEi', 'i1e_cut'),
+    0x8006deec: ('c2deec', 'SF cfg', 'i2_cut'), 0x8006df18: ('c2df18', 'SF cfg', 'i2_cut'),
+    0x8006dfa0: ('c2dfa0', 'SF cfg', 'i2_cut'), 0x8006dfd0: ('c2dfd0', 'SF cfg', 'i2_cut'),
+    0x8006e008: ('c2e008', 'SF cfg', 'i2_cut'), 0x8006e014: ('c2e014', 'SX [] [] [] [376]', 'i2z_cut'),
+    0x8006edbc: ('ipX 0x8006edbc (SF cfg)', 'SF cfg', None, 1),
+    0x8006edd0: ('c3edd0', 'SF cfg', 'i3_cut'), 0x8006ede8: ('c3ede8', 'SF cfg', 'i3_cut'),
+    0x8006ee0c: ('c3ee0c', 'SF cfg', 'i3_cut'), 0x8006ee2c: ('c3ee2c', 'SPl', 'i3p_cut'),
+    0x8006ee84: ('c4ee84', 'SPd', 'i4d_cut'), 0x8006eef8: ('c4eef8', 'SEj', 'i4e_cut'),
+    0x8006ef48: ('c4ef48', 'SF cfg', 'i4_cut'), 0x8006ef6c: ('c4ef6c', 'SF cfg', 'i4_cut'),
+    0x8006efd4: ('c4efd4', 'SF cfg', 'i4_cut'), 0x8006f004: ('c4f004', 'SF cfg', 'i4_cut'),
+    0x8006f498: ('c5f498', 'SF cfg', 'i5_cut'), 0x8006f524: ('c5f524', 'SSw 15 11 16 23', 'i5o_cut'),
+    0x8006f670: ('c5f670', 'SF cfg', 'i5_cut'), 0x8006f6d8: ('c5f6d8', 'SSw 11 11 10 23', 'i5t_cut'),
+    0x80070258: ('c6_70258', 'SF cfg', 'i6_cut'), 0x80070214: ('c6_70214', 'SF cfg', 'i6_cut'),
+    0x8007030c: ('c6_7030c', 'SF cfg', 'i6_cut'),
 }
 
 
@@ -129,19 +146,20 @@ One run per cut of `DUP` (the cuts reachable only with duplicate keys), from the
     runs.append(END)
     reach = [pc for pc in REACH if pc in FORMS]
     assert reach == REACH[:len(reach)], 'forms are added in table order'
-    runs1 = ['import ZesuExec.Fn.SortBlock.C9057.Runs', 'import ZesuExec.Fn.SortBlock.C9057.IpStates', '',
+    runs1 = ['import ZesuExec.Fn.SortBlock.C9057.IpLib', 'import ZesuExec.Fn.SortBlock.C9057.IpStates', '',
              HEAD.format(what='runs of the in-place branch\'s reachable cuts', vc='', more='''
-One run per reachable cut whose form exists (`FORMS`; `C9057/Ip1Forms.lean`), from `SF cfg` or a
-state of `IpStates.lean`.''')]
+One run per reachable cut whose form exists (`FORMS`; `C9057/Ip1Forms.lean`, `Ip2Forms.lean`,
+`IpP2Forms.lean`, `IpPlForms.lean`, `IpRotForms.lean`), from `SF cfg`, a state of `IpStates.lean`,
+`SSw` (`LvElem.lean`) or `SX` (`IpLib.lean`).''')]
     for pc in reach:
         runs1.append('sym_run %s := run zesuImage cutPcs 400 0x%08x (%s)' % (name(pc), pc, FORMS[pc][1]))
     runs1.append(END)
-    tab = ['import ZesuExec.Fn.SortBlock.C9057.Ip1Forms', '',
+    tab = ['import ZesuExec.Fn.SortBlock.C9057.IpP3Forms', '',
            HEAD.format(what='the in-place merge level\'s cuts in the plan', vc=' ZesuExec.Vc', more='''
 `ipTable` is the in-place branch's cuts (block.zig 319–751) and their leaves, appended to the
 plan after the merge levels' (`C9057/Plan.lean`; first index 235). The order is fixed: the 53
 cuts reachable only with duplicate keys (assertion `False`, `ipX`) in address order (indices
-235–287), then the 104 reachable ones in address order (indices 288–391) as their forms are
+235–287), then the 104 reachable ones in `REACH` order (indices 288–391) as their forms are
 added (now %d).''' % len(reach))]
     tab.append('def ipTable : List (Cut Machine × List Leaf) := [')
     rows = ['  (ipX 0x%08x (%s), %s_leaves)' % (pc, DUP[pc][1], name(pc)) for pc in dup]
@@ -149,12 +167,15 @@ added (now %d).''' % len(reach))]
     tab.append(',\n'.join(rows) + ']')
     tab.append('\ntheorem ipTable_length : ipTable.length = %d := rfl' % (53 + len(reach)))
     tab.append(END)
-    cuts = ['import ZesuExec.Fn.SortBlock.C9057.Plan', 'import ZesuExec.Vc.Tactics', '',
+    cuts = ['import ZesuExec.Fn.SortBlock.C9057.Plan', 'import ZesuExec.Fn.SortBlock.C9057.IpRotCuts',
+            'import ZesuExec.Vc.Tactics', '',
             HEAD.format(what='the in-place branch\'s unreachable cuts: cut lemmas and leaves',
                         vc=' ZesuExec.Vc', more='''
 Plan indices 235–287: assertion `False` (`ipX`), so each cut lemma and each leaf of the cut's run
 is `False.elim` (%d leaves). Then the reachable cuts' cut lemmas (indices from 288), each from
-its phase's cut fact (`i1_cut`).''' % sum(NLEAVES.values())),
+its phase's cut fact (`i1_cut`, `i1e_cut`, `i2_cut`, `i2z_cut`, `i3_cut`, `i3p_cut`, `i4_cut`, `i4d_cut`,
+`i4e_cut`, `i5_cut`, `i5o_cut`, `i5t_cut`, `i6_cut`) or, for a cut
+reached only through those of 235–287 (assertion `False`), `False.elim` like them.''' % sum(NLEAVES.values())),
             'set_option maxRecDepth 8000', '']
     for k, pc in enumerate(dup):
         i = BASE + k
@@ -165,8 +186,17 @@ its phase's cut fact (`i1_cut`).''' % sum(NLEAVES.values())),
                         '(B9057.plan.leaves 0x%08x)[%d]! := by\n'
                         '  intro g m h\n  exact False.elim h' % (pc, j, i, pc, j))
     for k, pc in enumerate(reach):
+        i = BASE + 53 + k
+        if FORMS[pc][2] is None:
+            cuts.append('theorem B9057.cut_%08x : CutOK B9057.plan B9057.plan.cuts[%d]! := by\n'
+                        '  intro g m h\n  exact False.elim h' % (pc, i))
+            for j in range(FORMS[pc][3]):
+                cuts.append('theorem B9057.leaf_%08x_%d : LeafGoal B9057.plan B9057.plan.cuts[%d]! '
+                            '(B9057.plan.leaves 0x%08x)[%d]! := by\n'
+                            '  intro g m h\n  exact False.elim h' % (pc, j, i, pc, j))
+            continue
         cuts.append('theorem B9057.cut_%08x : CutOK B9057.plan B9057.plan.cuts[%d]! := by\n'
-                    '  cut_intro; intro m mh hA; exact %s hA' % (pc, BASE + 53 + k, FORMS[pc][2]))
+                    '  cut_intro; intro m mh hA; exact %s hA' % (pc, i, FORMS[pc][2]))
     cuts.append(END)
     for f, t in (('IpRuns.lean', runs), ('Ip1Runs.lean', runs1), ('IpTable.lean', tab),
                  ('IpCuts.lean', cuts)):

@@ -4,7 +4,8 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564|M10916|M9098|L5392|A4980|S9080|B10553 [--elf ELF] [--inputs FILE ...]
+                 |M7964|M11564|M10916|M9098|L5392|A4980|S9080|B10553|B9057 [--elf ELF]
+                 [--inputs FILE ...]
                  [--input ID ...] --out DIR
             [--cuts [--map MAP] [--max-visits 50]]
 
@@ -14,15 +15,16 @@ none; `alt_fl_alloc.alloc` and `free` use `alloc_profile`, `scratch_arena.free` 
 `scratch_profile`, `scratch_arena.alloc` `scratch_alloc_profile`, the `mem.rotate` copies `R<n>`
 `rotate_profile`, the `sort.block.mergeInPlace` copies `M<n>` `merge_profile`, the
 `computeHash…lessThan` comparator `L5392` and the `buildAccessedEntries…lt` comparator `A4980`
-`lessthan_profile`, the `mem.swap__anon_9080` copy `S9080` `swap_profile`) on each input of
-the given input sets
+`lessthan_profile`, the `mem.swap__anon_9080` copy `S9080` `swap_profile`, the `sort.block.block`
+copies `B10553` and `B9057` `block_profile`) on each input of the given input sets
 (runner schema `oblig-exec-inputs/1`; default: `inputs/<profile>.json` beside `run.py`, for DTF
 `tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
 for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`,
 `merge_ae.json`),
-for L5392 and A4980 `tools/snap_inputs/lessthan.json`, for S9080 `tools/snap_inputs/swap.json`;
+for L5392 and A4980 `tools/snap_inputs/lessthan.json`, for S9080 `tools/snap_inputs/swap.json`,
+for B10553 and B9057 `tools/snap_inputs/block.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
@@ -62,7 +64,8 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
        'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'M9098': 'mergeInPlace',
-       'L5392': 'lessThan', 'A4980': 'lessThan', 'S9080': 'swap', 'B10553': 'block'}
+       'L5392': 'lessThan', 'A4980': 'lessThan', 'S9080': 'swap', 'B10553': 'block',
+       'B9057': 'block'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
@@ -70,7 +73,8 @@ OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
               'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
               'M10916': 'merge_u256.json', 'M9098': 'merge_ae.json', 'L5392': 'lessthan.json',
-              'A4980': 'lessthan.json', 'S9080': 'swap.json', 'B10553': 'block.json'}
+              'A4980': 'lessthan.json', 'S9080': 'swap.json', 'B10553': 'block.json',
+              'B9057': 'block.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -97,6 +101,10 @@ BA_ELEM, BA_OFF, BA_KLEN = 104, 80, 20
 # `addr` at offset 4, for its `lt`).
 LESSTHAN = {'L5392': ('transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan', BA_ELEM, BA_OFF),
             'A4980': ('main.buildAccessedEntries__struct_5732.lt', 24, 4)}
+# `sort.block.block` copies: symbol, element size, offset of the 20-byte address key
+# (`bal.EncodeEntry` for `__anon_10553`; `buildAccessedEntries`' `SortEntry` for `__anon_9057`).
+BLOCK = {'B10553': ('sort.block.block__anon_10553', BA_ELEM, BA_OFF),
+         'B9057': ('sort.block.block__anon_9057', 24, 4)}
 # `mem.swap` copies: symbol and element size.
 SWAP = {'S9080': ('mem.swap__anon_9080', 24)}
 # Where the keyed elements' strings live: `strs[k]` at `STRS + 0x40 k + (3 k) % 8`.
@@ -473,31 +481,35 @@ def block_addrs(row: dict) -> list[bytes]:
     return out
 
 
-def block_items(row: dict) -> bytes:
-    """`n` `bal.EncodeEntry` elements: filler from the element's index, the address at offset 80."""
+def block_items(row: dict, size: int = BA_ELEM, off: int = BA_OFF) -> bytes:
+    """`n` `size`-byte elements (default `bal.EncodeEntry`): filler from the element's index, the
+    address at `off` (default 80)."""
     els = []
     for i, k in enumerate(block_addrs(row)):
-        fill = bytes((53 * i + 7 * j + 3) % 256 for j in range(BA_ELEM))
-        els.append(fill[:BA_OFF] + k + fill[BA_OFF + BA_KLEN:])
+        fill = bytes((53 * i + 7 * j + 3) % 256 for j in range(size))
+        els.append(fill[:off] + k + fill[off + BA_KLEN:])
     return b''.join(els)
 
 
-def block_profile(r):
-    """`sort.block.block__anon_10553(items)` (`a0` = items.ptr at `DATA_PTR`, `a1` = items.len,
-    104-byte `bal.EncodeEntry` values ordered by their `address` field, `computeHash…lessThan`).
+def block_profile(r, fn: str):
+    """`sort.block.block(items)` of `BLOCK[fn]` (`a0` = items.ptr at `DATA_PTR`, `a1` = items.len,
+    elements ordered by their 20-byte address field: the 104-byte `bal.EncodeEntry` at offset 80,
+    `computeHash…lessThan`, for `__anon_10553`; `buildAccessedEntries`' 24-byte `SortEntry` at
+    offset 4, its `lt`, for `__anon_9057`).
     Row fields: `n` and `seed` (distinct pseudo-random addresses) or `addrs` (hex prefixes). The
     `memmove` and `memset` services (CSR `0x813`, `0x816`, which Unicorn lacks) are stubbed like
     the runner's `memcpy`: the bytes moved or filled, the count staged at the scratch word for
     `memmove`. The outcome checks the items are the stable sort by address."""
+    _, size, off = BLOCK[fn]
 
     class Block(r.Profile):
         name = 'block'
-        symbol = 'sort.block.block__anon_10553'
+        symbol = BLOCK[fn][0]
 
         def setup(self, m, row):
-            data = block_items(row)
+            data = block_items(row, size, off)
             m.own('items', r.DATA_PTR, len(data), True, data)
-            return [r.DATA_PTR, len(data) // BA_ELEM]
+            return [r.DATA_PTR, len(data) // size]
 
         def stubs(self, m):
             import struct
@@ -518,11 +530,11 @@ def block_profile(r):
             return {m.elf.sym('memmove'): memmove, m.elf.sym('memset'): memset}
 
         def outcome(self, m, row):
-            before = block_items(row)
-            n = len(before) // BA_ELEM
+            before = block_items(row, size, off)
+            n = len(before) // size
             after = m.read(r.DATA_PTR, len(before))
-            els = lambda d: [d[BA_ELEM * e:BA_ELEM * e + BA_ELEM] for e in range(n)]  # noqa: E731
-            want = sorted(els(before), key=lambda x: x[BA_OFF:BA_OFF + BA_KLEN])
+            els = lambda d: [d[size * e:size * e + size] for e in range(n)]  # noqa: E731
+            want = sorted(els(before), key=lambda x: x[off:off + BA_KLEN])
             return {'kind': 'sorted' if els(after) == want else 'wrong'}
 
     return Block()
@@ -543,8 +555,8 @@ def profile_for(r, fn: str):
         return lessthan_profile(r, fn)
     if fn in SWAP:
         return swap_profile(r, fn)
-    if fn == 'B10553':
-        return block_profile(r)
+    if fn in BLOCK:
+        return block_profile(r, fn)
     if fn == 'ScratchAlloc':
         return scratch_alloc_profile(r)
     return r.PROFILES[FNS[fn]]
