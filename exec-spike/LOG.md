@@ -1737,3 +1737,15 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   map test` 116 OK; `tools/verify.sh`: layering, image, map freshness, `zmap check` PASS; item 2
   FAIL only for `unsafe` in `ZesuExec/Census/Plan.lean:83` (`elabCensusDiag`, from S18 `00a7bf27`,
   not DTF; the rule allows `unsafe` only in `Sym/Tactic.lean` and `Vc/`).
+- S19 entry chain (S19Entry, tier 2, branch s19): statement fixed first (STATEMENTS.md S19), then
+  `Fn/Entry/{Spec,Proof,Sail}.lean`: `start_call : Spec zesuImage 0x800f5b30 32 StartPre
+  GuestCall` (32 instructions to `root.guestMain`'s entry), top-level `start_spec` (any `guestMain`
+  contract `hG`, the one assumed callee), `start_sail`, `start_call_sail`, `pre_nonvacuous`,
+  `alloc_initM` (the allocator bytes at the call are `Alloc.initM`'s). New trusted `ZiskRam`
+  (`Service/Arch.lean`) and per-ELF `ElfLoaded`. Image + `_start`, `_zisk_main`, `root.main`
+  (Decode table 8025; `ecall`, `unimp` accepted as non-decoding). `reviews.json`: `_start` draft
+  contract, `guestMain` `assumed`. ziskemu `-l` pc path from `0x800f5b30` = the proof's 32 pcs.
+  Checks: locked full `lake build` 479 jobs OK; `make -C tools/zmap map test` 116 OK (test_merge
+  now expects the `assumed` trust kind); `zmap check: pass`; `tools/verify.sh` image, layering,
+  freshness PASS, item 2 FAIL only on `unsafe` in `ZesuExec/Census/Plan.lean` (S18, unchanged).
+  Ledger 490: 58 min, $11.52.

@@ -894,3 +894,62 @@ difference at bytes 0–19 both ways, unsigned bytes, `b` before `a`) writes
 `Fn/BaLessThan/Snaps.lean`; `BaLessThan.SnapOk` (`Snap.lean`) is `Post` on the snapshot values
 and `post_snapshot` (`decide +kernel`, axioms `[propext]`) is in `Proof.lean`. `tools/verify.sh`:
 every check passes, `zmap check: pass`.
+
+## S19
+
+**Entry chain, tier 2, S19Entry, 2026-11-28.** `_start` (`0x800f5b30`) → `_zisk_main`
+(`0x800f5b98`) → `root.main` (`0x80041ee0`) → the call of `root.guestMain` (`0x8003c8d8`).
+
+**Final statement** (fixed in STATEMENTS.md before the proof; `Fn/Entry/Proof.lean`):
+
+    theorem Entry.start_spec {Pre : Machine → Prop} {Post : Machine → Machine → Prop} {B : Nat}
+        (hG : Spec zesuImage guestMainEntry B Pre Post)
+        (hPre : ∀ m0 m, StartPre m0 → GuestCall m0 m → Pre m) :
+        Spec zesuImage entry (32 + B) StartPre (fun m0 m' => ∃ m, GuestCall m0 m ∧ Post m m')
+
+`hG`, a contract of `guestMain`, is the one assumption (rule-11 exception; `reviews.json`
+`assumed: [f_8003c8d8]`; `zesu-status` lists it as a hypothesis with `spec_entries`
+`[0x8003c8d8]`, so the map shows `_start` `closed-on-assumptions`, resting on `guestMain`).
+`StartPre = ZiskBoot ∧ ZiskRam ∧ ElfLoaded`: S14's boot registers and `marchid`; every RAM byte
+present (new, `Service/Arch.lean`, ZisK `emu_context.rs:53`, `mem.rs:279-310`); the ELF's
+writable image on `[.bss, __zesu_heap_top)` (`.bss` zero, `.zesu_heap_vars` =
+`0xa0d34530, 0xbfff0000`, zero above). `GuestCall`: `pc`, `ra = 0x80041ef8`,
+`sp = 0xa03fffd0`, `gp`, `s0`, `s1`, `s2`–`s11` kept, both frames' saved words, the bump words
+`ZISK_BUMP_HEAP_POS/TOP = 0xa05340c8, 0xa0d340c8`, memory changed only there, `ZiskRam`, and S13's
+`Init`.
+
+**Proved.** `start_call : Spec zesuImage entry 32 StartPre GuestCall` (32 instructions, straight
+line: the `.init_array` loop test is decided, `__init_array_start = __init_array_end`);
+`start_spec`; `start_sail`, `start_call_sail`; `pre_nonvacuous` (`bootM`); `alloc_initM`: at the
+call every allocator byte (`Arena`) equals `Alloc.initM`'s, so the state this chain establishes
+is S13's non-vacuity start state and `alloc_free_alloc` runs from it (`Init` follows by
+`init_of_arena`). All guarded in `Axioms.lean` (`propext`, `Classical.choice`, `Quot.sound`).
+
+**Forms.** No new instruction form or CSR was needed down to the call: the chain has no CSR; the
+`csrr marchid` (S14 `csrF12`) and the exit `ecall` (`ziskExit`) come after `guestMain` returns.
+Image: `_start`, `_zisk_main`, `root.main` added (`tools/gen_image.sh`, Decode table 8025);
+`Test/Decode.lean` accepts `ecall` and `unimp` as non-decoding words (as `csrrs`).
+
+**Snapshot check (contract rule (b)): partial.** `ziskemu-relaxed12 -l` on the target ELF prints
+the pc of every step: from `0x800f5b30` the 33 pcs are exactly the proof's 32 instructions, then
+`0x8003c8d8`. `-l` prints no registers or memory, and `tools/snap.py` (Unicorn) records only
+function entries and returns of runner profiles, so `GuestCall`'s register and memory clauses are
+not emulator-tested.
+
+**Not covered** (outside S19, the return path): `root.main`'s tail calls `zkvm_log` on an error
+result — blocked by 13 compressed instructions (it also writes to `0xa0400200`, not ZisK's
+`UART_ADDR = 0xa0000200`); `__cxa_finalize` (indirect calls); the empty `.fini_array` loop;
+`_start`'s `marchid` test and the exit `ecall`.
+
+**Glue cost.** Lean: `Fn/Entry/Spec.lean` 102 lines (statement), `Proof.lean` 351 (32 fetch
+lemmas, a staged one-instruction `stp` tactic, memory lemmas, `GuestCall`, `alloc_initM`),
+`Sail.lean` 63; `ZiskRam` 9 lines. `Proof.lean` elaborates in ~23 s. Ledger item 490 (one item
+for statement and proof, `zmap merge`): 58 min, $11.52, 36.3M tokens, 143 requests, 65 builds;
+the reading before the item started (plan, S13/S14 files, ZisK loader) is unattributed. That is
+$0.36 per instruction of the chain. Finding: one `simp` call that decodes and reduces literal `BitVec`
+arithmetic at once yields proofs the kernel rejects (deep recursion); the same reductions in
+separate `simp` calls, with the register file as sorted `upd` updates, check.
+
+**Forecast implication.** Straight-line glue between proved pieces costs one tactic line per
+instruction once the `stp` tactic exists; the entry chain adds no proof debt beyond `guestMain`
+itself.

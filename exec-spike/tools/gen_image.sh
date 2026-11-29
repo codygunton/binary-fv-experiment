@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesi
     mem.rotate__anon_8330 mem.rotate__anon_10572 mem.rotate__anon_12629 \
     sort.block.mergeInPlace__anon_7964 sort.block.mergeInPlace__anon_11564 sort.block.mergeInPlace__anon_10916 \
     memmove memset scratch_arena.alloc scratch_arena.free scratch_arena.remap zkvm_sha256 \
-    ssz_output.sparseRoot ssz_output.progressiveRootAt \
+    ssz_output.sparseRoot ssz_output.progressiveRootAt _start _zisk_main root.main \
     sort.block.block__anon_10553 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan \
     sort.block.block__anon_9057 main.buildAccessedEntries__struct_5732.lt mem.swap__anon_9080 \
     sort.block.mergeInPlace__anon_9098 \

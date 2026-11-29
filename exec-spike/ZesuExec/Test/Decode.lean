@@ -3,10 +3,11 @@ import ZesuExec.Image.Expected
 
 /-!
 Every emitted word decodes, and to the constructor `llvm-objdump -M no-aliases` names.
-The exceptions are `csrrs` and `csrrsi` (`memcpy`, `memmove`, `memset`, `zkvm_sha256`): they must
-not decode, because `step` never executes them; `next` substitutes `ziskMemcpy` at
-`Layout.memcpyEntry` and a registry service step
-(`ZesuExec.svc`) elsewhere.
+The exceptions are `csrrs` and `csrrsi` (`memcpy`, `memmove`, `memset`, `zkvm_sha256`, `_start`):
+they must not decode, because `step` never executes them; `next` substitutes `ziskMemcpy` at
+`Layout.memcpyEntry` and a registry service step (`ZesuExec.svc`) elsewhere. `_start` also holds
+`ecall` (the exit: the machine has no step there, `ziskExit` is its output) and `unimp`
+(`csrrw x0, cycle, x0` after the final self-loop, never reached); neither decodes.
 
 The check is split in two linear passes (a per-entry `zesuImage.word?` lookup is quadratic in the
 segment length and exceeds the kernel's budget once `decodeTxFields` is in the image): the
@@ -24,7 +25,7 @@ def mnemonicAgrees : Nat × Nat × String → Bool
   | (_, w, mn) =>
     match decodeNat w with
     | some i => i.mnemonic == mn
-    | none => mn == "csrrs" || mn == "csrrsi"
+    | none => mn == "csrrs" || mn == "csrrsi" || mn == "ecall" || mn == "unimp"
 
 -- The table grew to 23,706 entries (S28: the `sort.block.block` copies `__anon_10553` and
 -- `__anon_9057` and their callees): the elaborator's recursion limit, not the kernel, stops
@@ -36,7 +37,7 @@ theorem table_pairs : Expected.table.map (fun e => (e.1, e.2.1)) = pairsOf zesuI
 set_option maxRecDepth 100000 in
 theorem decode_table : Expected.table.all mnemonicAgrees = true := by decide +kernel
 
-theorem decode_table_size : Expected.table.length = 23706 := by decide +kernel
+theorem decode_table_size : Expected.table.length = 23799 := by decide +kernel
 
 /-- Words of the forms added in S12 and S12b, taken from functions outside the image (address,
 word, mnemonic as `llvm-objdump -M no-aliases` prints them). -/
