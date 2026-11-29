@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-29T06:21:16Z",
+ "generated": "2026-11-29T08:07:27Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 380,
@@ -222,13 +222,13 @@
    ]
   },
   "trusted_lines": {
-   "contracts": 2660,
+   "contracts": 2671,
    "service_definitions": 503,
    "sail_patch_hunks": 19,
    "configured": 26
   },
   "contracts_reviewed": 0,
-  "contracts_unreviewed": 27,
+  "contracts_unreviewed": 28,
   "rests_on": {
    "columns": [
     "fn",
@@ -400,6 +400,23 @@
      "root.guestMain"
     ]
    ]
+  },
+  "obligations_open": 1,
+  "obligations": {
+   "columns": [
+    "obligor",
+    "name",
+    "imposed by",
+    "obligation"
+   ],
+   "rows": [
+    [
+     "f_80012b64",
+     "transition.BaTracker.computeHash__anon_5051",
+     "sort.block.block__anon_10553",
+     "S28: sort.block.block__anon_10553's Pre (per-copy flag keysDistinct): the entries passed to std.mem.sort (transition.zig:474) have pairwise distinct 20-byte addresses; holds by construction (one entry per key of the hash set all_addrs, transition.zig:399 all_addrs.keyIterator()), to be proved from the hash map's key-uniqueness invariant when computeHash is proved; STATEMENTS.md S28"
+    ]
+   ]
   }
  },
  "contracts": {
@@ -498,8 +515,8 @@
     [
      "f_80076ed0",
      "sort.block.block__anon_10553",
-     "-",
-     "-",
+     "draft",
+     "unreviewed",
      "-",
      "-",
      0
@@ -675,14 +692,14 @@
   "functions": {
    "spec-sail": 5,
    "model": 4,
-   "machine-only": 18,
-   "none": 195
+   "machine-only": 19,
+   "none": 194
   },
   "cut_points": {
    "spec-sail": 214,
    "model": 77,
-   "machine-only": 92,
-   "none": 10106
+   "machine-only": 557,
+   "none": 9641
   },
   "meaning_complete_cut_points": 85,
   "compliance_lines": {
@@ -750,7 +767,7 @@
     [
      "f_80076ed0",
      "sort.block.block__anon_10553",
-     "none",
+     "machine-only",
      0
     ],
     [
@@ -1114,18 +1131,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1240.44,
-   "totalTokens": 3816903770.15,
-   "requests": 15740.35,
-   "minutes": 6903.31,
-   "builds": 2673.84
+   "usd": 1257.13,
+   "totalTokens": 3864065793.15,
+   "requests": 15965.35,
+   "minutes": 7003.99,
+   "builds": 2689.84
   },
-  "session_usd": 1825.51,
-  "unattributed_usd": 582.37,
-  "unattributed_share": 0.319,
+  "session_usd": 1939.37,
+  "unattributed_usd": 679.54,
+  "unattributed_share": 0.3504,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2224,
+  "infrastructure_share": 0.2196,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1200,21 +1217,21 @@
     ],
     [
      "infra",
-     50,
-     275.87,
-     840266502.83,
-     2973.11,
-     1206.11,
+     51,
+     276.09,
+     841099642.83,
+     2974.11,
+     1206.21,
      391.5
     ],
     [
      "leaf",
-     1069,
-     466.06,
-     1353451926.58,
-     4354.28,
-     2460.89,
-     1132.97
+     1070,
+     482.53,
+     1399780809.58,
+     4578.28,
+     2561.47,
+     1148.97
     ],
     [
      "replay",
@@ -1377,14 +1394,14 @@
      "f_80076ed0",
      "sort.block.block__anon_10553",
      "in-proof",
-     341,
-     158.89,
-     473859612.0,
-     2158.0,
-     557.03,
-     326.0,
-     0.34,
-     0.0265
+     342,
+     175.36,
+     520188495.0,
+     2382.0,
+     657.61,
+     342.0,
+     0.38,
+     0.0293
     ],
     [
      "f_8007cc68",
@@ -1634,10 +1651,10 @@
    "rows": [
     [
      "coordinator",
-     146.41,
-     10.79,
-     135.62,
-     0.9263,
+     161.99,
+     11.01,
+     150.98,
+     0.9321,
      0
     ],
     [
@@ -1705,10 +1722,26 @@
      0
     ],
     [
+     "S28SortBlockI.Ip4",
+     28.33,
+     0.0,
+     28.33,
+     1.0,
+     0
+    ],
+    [
      "DTFHashes",
      28.15,
      0.0,
      28.15,
+     1.0,
+     0
+    ],
+    [
+     "S28SortBlockI.Ip3",
+     26.74,
+     0.0,
+     26.74,
      1.0,
      0
     ],
@@ -1945,6 +1978,14 @@
      0
     ],
     [
+     "S28SortBlockI.Ip12",
+     19.61,
+     0.0,
+     19.61,
+     1.0,
+     0
+    ],
+    [
      "DTFFieldsD",
      19.48,
      19.02,
@@ -2038,6 +2079,14 @@
      15.17,
      1.57,
      0.094,
+     0
+    ],
+    [
+     "S28SortBlockI",
+     16.61,
+     16.47,
+     0.14,
+     0.0087,
      0
     ],
     [
@@ -2238,6 +2287,14 @@
      2.78,
      4.26,
      0.6049,
+     0
+    ],
+    [
+     "S28SortBlockI.EngAlt",
+     7.0,
+     0.0,
+     7.0,
+     1.0,
      0
     ],
     [
@@ -8023,8 +8080,8 @@
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.6989,
-  "closed_items": 352,
+  "tier1_closed_share": 0.6969,
+  "closed_items": 353,
   "escalations": 24,
   "tier1_invalid_items": 131,
   "by_tier": {
@@ -8059,13 +8116,13 @@
     ],
     [
      2,
-     132,
-     106,
+     134,
+     107,
      75,
-     738.15,
-     2186818704.0,
-     5.59,
-     16566808,
+     754.84,
+     2233980727.0,
+     5.63,
+     16671498,
      15,
      277,
      1.15,
