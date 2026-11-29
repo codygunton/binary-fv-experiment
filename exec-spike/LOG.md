@@ -1723,3 +1723,16 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   map test` 116 OK; `tools/verify.sh`: layering, image, map freshness, `zmap check` PASS; item 2
   FAIL only for `unsafe` in `ZesuExec/Census/Plan.lean:83` (`elabCensusDiag`, from S18 `00a7bf27`,
   not DTF; the rule allows `unsafe` only in `Sym/Tactic.lean` and `Vc/`).
+- Stage B in progress (DTFBuffersB) on branch `dtf2-stageB-wip` (`b9bebba4`, does not build yet;
+  `dtf2` stays at the green `e6ba14d2`): `BufRow` gains a length location and the pending copy
+  `cp k`; `BufVal.At` over `BytesIn`/`AuthIn`; `Bufs.lean` (keep/mono lemmas); `Gen.lean`
+  `srcBufsOf`, `SrcBufsOk`, `srcBufs_ret` (`memcpy` promotes its destination block into `Xo` and
+  makes `cp` into `data`), `srcHeap_of`, `bufOk`/`bufsCarry`(+sound), `SrcHeap`, `call_idx` and
+  `leaf_gen` carry rows; `Hand.lean` `HeapT`/`IdxT` (hand proofs return `SrcHeap` or rows),
+  `rowsKept` for slot leaves; generated `BufRows.lean` (`OPEN/DTF/gen_bufs.py` +
+  `bufs_infer.lean`): 86 data rows reach `0x80002dc4` on every arm. Done: Gen, Hand, Hash*,
+  Jump, AuthFront, AuthStep, most of AuthGrow (needs `src_extra` to take `C` and return
+  `SrcHeap`). Left: AuthGrow `src_extra`, AuthBack/AuthExit/AuthFields/AuthOwn/AuthStore/ErrWrite/
+  Entry to `HeapT`/`IdxT` (ErrWrite targets have no rows: `.inr (bufsOk_nil rfl)`), then the AL
+  (TX return), hashes (F4 return, `HashLoop` buffer bytes) and auths (`AuthLoop` tuples, owned
+  copy, empty-list hand row at `0x800022e4_3`) origins, the dc4 leaf and the end theorems.
