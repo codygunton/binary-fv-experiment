@@ -313,7 +313,7 @@ def fn_data(m, f, insns, sources, names):
                      'link': flat(lay['exit_bar']['link']) if lay['exit_bar']['link'] else None},
         'vc_cuts': [{'pc': c['pc'], 'cut_lemma': c.get('cut_lemma', 'open'),
                      'residual': c.get('residual'), 'n_leaves': len(c['leaves']),
-                     'thm': c.get('thm')}
+                     'thm': c.get('thm'), **({'alt': c['alt']} if c.get('alt') else {})}
                     for c in f.get('vc_cuts') or []],
         'leaf_paths': {str(pc): dict(lp, leaves=[dict(l, blocks=[index[s] for s in l['blocks']])
                                                  for l in lp['leaves']])

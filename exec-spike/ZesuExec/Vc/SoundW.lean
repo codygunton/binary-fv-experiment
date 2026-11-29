@@ -17,7 +17,9 @@ Goals:
   the calls' `CallFact`s, the `ExitGoal` of the machine at its end (footprint `FootW`);
 * each distinct call record of a cut's leaves has `CallGoal` (`CallHyp` under the assertion).
 
-`vc_soundW` is `vc_sound` with `runWith_sound` in place of `run_sound`.
+`vc_soundW` is `vc_sound` with `runWith_sound` in place of `run_sound`. It has no alt cuts
+(`Cut.alt`, `Plan.leavesAlt`): every cut at a pc must run to `wleaves pc`, whatever its alt, so
+an alt is never assumed away; `zesu_planw` rejects plans with alt cuts.
 -/
 
 namespace ZesuExec.Vc

@@ -444,8 +444,19 @@ def leaf_paths(fn, exits):
                          'residual': leaf.get('residual'), 'thm': leaf.get('thm'),
                          'blocks': paths[i][3] if i is not None else [start],
                          'approx': approx or truncated})
-        out[vc['pc']] = {'cut_lemma': vc.get('cut_lemma', 'open'), 'residual': vc.get('residual'),
-                         'leaves': rows}
+        if vc.get('alt'):
+            for r in rows:
+                r['alt'] = vc['alt']
+        prev = out.get(vc['pc'])
+        if prev is None:
+            out[vc['pc']] = {'cut_lemma': vc.get('cut_lemma', 'open'), 'residual': vc.get('residual'),
+                             'leaves': rows}
+        else:
+            # alt cuts at one pc (S28-engine-2): one entry, the leaves of every alt; its cut lemma
+            # is open when any alt's is
+            if vc.get('cut_lemma', 'open') == 'open':
+                prev['cut_lemma'], prev['residual'] = 'open', vc.get('residual')
+            prev['leaves'] += rows
     return out
 
 

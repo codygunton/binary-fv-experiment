@@ -8,6 +8,8 @@ import ZesuExec.Sym.Sound
 one step, every cut's assertion gives `CutOK` and every leaf goal holds, then from every cut
 point the machine reaches the postcondition within the cut's budget. Strong induction on the
 budget: each leaf spends at least one instruction and hands a smaller budget to the next cut.
+The leaves of a cut are `P.leavesOf c` (alt cuts, S28-engine-2); for a cut with alt `0` that is
+`P.leaves c.pc`.
 
 `AllL` and `forall_mem_of_idx` let `zesu_assemble` prove `∀ x ∈ l, Q x` from one proof per
 index of `l`.
@@ -19,10 +21,10 @@ open ZesuExec ZesuExec.Sym
 variable {σ : Type} {img : Image}
 
 theorem vc_sound (P : Plan σ img)
-    (hruns : ∀ c ∈ P.cuts, run img (P.cuts.map (·.pc)) P.fuel c.pc c.S = some (P.leaves c.pc))
-    (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.leaves c.pc, c.S.steps < l.S.steps)
+    (hruns : ∀ c ∈ P.cuts, run img (P.cuts.map (·.pc)) P.fuel c.pc c.S = some (P.leavesOf c))
+    (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, c.S.steps < l.S.steps)
     (hcut : ∀ c ∈ P.cuts, CutOK P c)
-    (hleaf : ∀ c ∈ P.cuts, ∀ l ∈ P.leaves c.pc, LeafGoal P c l) :
+    (hleaf : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, LeafGoal P c l) :
     ∀ c ∈ P.cuts, ∀ g m, c.A g m → Reaches img (c.budget g m) (P.Post g) m := by
   suffices H : ∀ n, ∀ c ∈ P.cuts, ∀ g m, c.A g m → c.budget g m = n →
       Reaches img n (P.Post g) m from
