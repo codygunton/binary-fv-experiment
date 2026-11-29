@@ -177,6 +177,20 @@
       "reviewer": "",
       "model": "ZesuExec.Fn.SortBlock.SortedPerm",
       "source": "S28 sort.block.block__anon_10553: no zesislar contract; drafted from std/sort/block.zig (Zig 0.16) and the binary; ZesuExec/Fn/SortBlock/Spec.lean (shared over Cfg) with the per-copy flag keysDistinct = true (C10553/Runs.lean cfg): Pre asks the entries' keys (addresses) distinct, justified by transition.zig:399 (entries built one per key of the address set all_addrs); an obligation on computeHash (obligations); STATEMENTS.md S28"
+    },
+    "f_8006b858": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.SortBlock.SortedPerm",
+      "source": "S28 sort.block.block__anon_9057: no zesislar contract; the shared ZesuExec/Fn/SortBlock/Spec.lean contract (as __anon_10553) with Cfg E = 24 (main.buildAccessedEntries SortEntry, addr at offset 4, key AeLessThan.key) and the per-copy flag keysDistinct = true (C9057/Runs.lean cfg): Pre asks the entries' keys (addresses) distinct, justified by main.zig:152/259/262 (one entry per key of access_log.accounts plus post_alloc keys not in it); an obligation on buildAccessedEntries / executeBlockStateless (obligations); STATEMENTS.md S28"
+    },
+    "f_8007416c": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
+      "source": "S28 sort.block.mergeInPlace__anon_9098: no zesislar contract; drafted from std/sort/block.zig mergeInPlace (Zig 0.16) and the binary; 24-byte local version of the shared contract (ZesuExec/Fn/MergeInPlace/C9098/Fam.lean: SortEntry elements, key AeLessThan.key = addr at offset 4, stack fs 0xf0 + the comparator's 208); STATEMENTS.md S28"
     }
   },
   "assumed": [
@@ -237,6 +251,12 @@
       {
         "from": "f_80076ed0",
         "note": "S28: sort.block.block__anon_10553's Pre (per-copy flag keysDistinct): the entries passed to std.mem.sort (transition.zig:474) have pairwise distinct 20-byte addresses; holds by construction (one entry per key of the hash set all_addrs, transition.zig:399 all_addrs.keyIterator()), to be proved from the hash map's key-uniqueness invariant when computeHash is proved; STATEMENTS.md S28"
+      }
+    ],
+    "f_800308b0": [
+      {
+        "from": "f_8006b858",
+        "note": "S28: sort.block.block__anon_9057's Pre (per-copy flag keysDistinct): the SortEntry values buildAccessedEntries (inlined in executeBlockStateless, main.zig:418) passes to std.mem.sort (main.zig:308) have pairwise distinct 20-byte addr fields; holds by construction (one entry per key of the hash map access_log.accounts, main.zig:152, plus keys of post_alloc, main.zig:259, skipping keys already in accounts, main.zig:262; AddressContext.eql is byte equality, evm/primitives/main.zig:63), to be proved from the hash maps' key-uniqueness invariant when executeBlockStateless is proved; STATEMENTS.md S28"
       }
     ]
   }

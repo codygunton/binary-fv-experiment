@@ -8,8 +8,14 @@ for the `post_snapshot` theorems (programme plan, contract rule (b)).
         --snaps test/snapshots/M7964 --out ZesuExec/Fn/MergeInPlace/C7964/Snaps.lean
     snap_post.py --kind keyed --fn M11564 --ns ZesuExec.Fn.MergeInPlace.C11564 \
         --snaps test/snapshots/M11564 --out ZesuExec/Fn/MergeInPlace/C11564/Snaps.lean
+    snap_post.py --kind merge --fn M9098 --ns ZesuExec.Fn.MergeInPlace.C9098 --mod MergeInPlace.C9098 \
+        --elem 24 --snaps test/snapshots/M9098 --out ZesuExec/Fn/MergeInPlace/C9098/Snaps.lean
     snap_post.py --kind lessthan --fn L5392 --ns ZesuExec.Fn.BaLessThan \
         --snaps test/snapshots/L5392 --out ZesuExec/Fn/BaLessThan/Snaps.lean
+    snap_post.py --kind lessthan --fn A4980 --ns ZesuExec.Fn.AeLessThan --mod AeLessThan --off 4 \
+        --snaps test/snapshots/A4980 --out ZesuExec/Fn/AeLessThan/Snaps.lean
+    snap_post.py --kind swap --fn S9080 --ns ZesuExec.Fn.MemSwap.C9080 --mod MemSwap.C9080 \
+        --elem 24 --snaps test/snapshots/S9080 --out ZesuExec/Fn/MemSwap/C9080/Snaps.lean
     snap_post.py --kind dtf --fn DTF --ns ZesuExec.Fn.DTF \
         --snaps test/snapshots/DTF --out ZesuExec/Fn/DTF/Snaps.lean
     snap_post.py --kind block --fn B10553 --ns ZesuExec.Fn.SortBlock.C10553 --elem 104 \
@@ -19,17 +25,24 @@ Rotate (default): per snapshot the argument registers, `sp` and `ra` at entry, t
 registers, the slice bytes (`a1 * elem` bytes at `a0`) at entry and at exit, and the address of
 every byte that changed. The Lean side (`Rotate.SnapOk`) checks `Post` on exactly these values.
 
-Merge (`mergeInPlace(items, &A, &B)`, 32-byte elements): the same registers, `pc` and changed
-addresses, the ranges `A`, `B` (the `u64` pairs at `a1`, `a2` in the entry memory) and the items
-bytes `[0, 32 * B.end)` at `a0` at entry and at exit; checked by `MergeInPlace.SnapOk`.
+Merge (`mergeInPlace(items, &A, &B)`, 32-byte elements unless `--elem`): the same registers, `pc`
+and changed addresses, the ranges `A`, `B` (the `u64` pairs at `a1`, `a2` in the entry memory) and
+the items bytes `[0, elem * B.end)` at `a0` at entry and at exit; checked by `MergeInPlace.SnapOk`
+or, for `--elem 24` (`SortEntry`, keyed by its 20-byte address at offset 4), by the `SnapOk` of
+`--mod MergeInPlace.C9098`.
 
 Keyed (merge whose elements start with a byte slice `{ptr, len}`, ordered by the pointed-to
 bytes): as merge, plus `keys`, the `(ptr, len, bytes)` of every distinct slice among the entry
 elements `[0, B.end)`, its bytes read from the entry memory.
 
-Lessthan (`computeHash…lessThan(&a, &b)`, 104-byte `bal.EncodeEntry` values): the registers,
-`pc` and changed addresses, and `ka`, `kb`, the 20-byte `address` fields at `a0 + 80` and
-`a1 + 80` in the entry memory; checked by `BaLessThan.SnapOk`.
+Lessthan (a comparator `lt(&a, &b)` on elements with a 20-byte address field at `--off`, default
+80 for the 104-byte `bal.EncodeEntry` of `computeHash…lessThan`): the registers, `pc` and changed
+addresses, and `ka`, `kb`, the 20-byte fields at `a0 + off` and `a1 + off` in the entry memory;
+checked by the `SnapOk` of `--mod` (default `BaLessThan`).
+
+Swap (`mem.swap(T, a, b)`, `--elem` bytes per element): the registers, `pc` and changed
+addresses, and the `--elem` bytes at `a0` and at `a1` at entry and at exit; checked by the
+`SnapOk` of `--mod`.
 
 Dtf (`decodeTxFields(res, ao, tx_type, payload.ptr, payload.len)`): the registers, `pc` and
 changed addresses, the payload bytes (`a4` bytes at `a3`) in the entry memory, and `segs`, the
@@ -139,9 +152,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fn', required=True)
     ap.add_argument('--ns', required=True)
-    ap.add_argument('--kind', choices=['rotate', 'merge', 'keyed', 'lessthan', 'dtf', 'block'],
+    ap.add_argument('--kind', choices=['rotate', 'merge', 'keyed', 'lessthan', 'swap', 'dtf', 'block'],
                     default='rotate')
-    ap.add_argument('--elem', type=int, help='element size (rotate; merge elements are 32 bytes)')
+    ap.add_argument('--elem', type=int,
+                    help='element size (rotate, swap, block; merge: default 32, keyed: 32)')
+    ap.add_argument('--off', type=int, default=80, help='key field offset (lessthan)')
+    ap.add_argument('--mod', help='module under ZesuExec.Fn holding Snap and SnapOk')
     ap.add_argument('--snaps', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args()
@@ -151,8 +167,8 @@ def main():
         return block(a)
     if a.kind == 'dtf':
         return dtf(a)
-    if a.kind == 'rotate' and a.elem is None:
-        ap.error('--elem is required for --kind rotate')
+    if a.kind in ('rotate', 'swap') and a.elem is None:
+        ap.error(f'--elem is required for --kind {a.kind}')
     u64 = lambda mem, x: int.from_bytes(bytes(mem[x + j] for j in range(8)), 'little')  # noqa: E731
     items = []
     for f in sorted(a.snaps.glob('*.json')):
@@ -164,15 +180,20 @@ def main():
         mem1 = {**mem0, **chg}
         regs0, regs1 = ent['regs'], ext['regs']
         if a.kind == 'lessthan':
-            key = lambda q: [mem0[q + 80 + j] for j in range(20)]  # noqa: E731
+            key = lambda q: [mem0[q + a.off + j] for j in range(20)]  # noqa: E731
             items.append((s['input'], regs0, regs1, ext['pc'], key(regs0[9]), key(regs0[10]),
                           sorted(chg)))
+            continue
+        if a.kind == 'swap':
+            el = lambda mem, q: [mem[q + j] for j in range(a.elem)]  # noqa: E731
+            items.append((s['input'], regs0, regs1, ext['pc'], el(mem0, regs0[9]), el(mem0, regs0[10]),
+                          el(mem1, regs0[9]), el(mem1, regs0[10]), sorted(chg)))
             continue
         if a.kind in ('merge', 'keyed'):
             p = regs0[9]
             rng = (u64(mem0, regs0[10]), u64(mem0, regs0[10] + 8),
                    u64(mem0, regs0[11]), u64(mem0, regs0[11] + 8))
-            size = 32 * rng[3]
+            size = (a.elem or 32) * rng[3]
         else:
             p, n = regs0[9], regs0[10]
             rng, size = None, n * a.elem
@@ -184,7 +205,7 @@ def main():
             keys = [(q, n, [mem0[q + j] for j in range(n)]) for q, n in sl]
         items.append((s['input'], regs0, regs1, ext['pc'], rng, before, after, sorted(chg), keys))
     lst = lambda xs: '[' + ', '.join(str(x) for x in xs) + ']'  # noqa: E731
-    mod = {'rotate': 'Rotate', 'lessthan': 'BaLessThan'}.get(a.kind, 'MergeInPlace')
+    mod = a.mod or {'rotate': 'Rotate', 'lessthan': 'BaLessThan'}.get(a.kind, 'MergeInPlace')
     with open(a.out, 'w') as o:
         o.write(f'-- Generated by tools/snap_post.py from {a.snaps}. Do not edit.\n')
         o.write(f'import ZesuExec.Fn.{mod}.Snap\n\n')
@@ -195,6 +216,14 @@ def main():
                 o.write(f'/-- Snapshot `{i}`. -/\n'
                         f'def snap{j} : Snap :=\n  {{ regs0 := {lst(r0)},\n    regs1 := {lst(r1)},\n'
                         f'    pc1 := {pc},\n    ka := {lst(ka)},\n    kb := {lst(kb)},\n'
+                        f'    changed := {lst(c)} }}\n\n')
+                continue
+            if a.kind == 'swap':
+                i, r0, r1, pc, ea, eb, ea1, eb1, c = item
+                o.write(f'/-- Snapshot `{i}`. -/\n'
+                        f'def snap{j} : Snap :=\n  {{ regs0 := {lst(r0)},\n    regs1 := {lst(r1)},\n'
+                        f'    pc1 := {pc},\n    ea := {lst(ea)},\n    eb := {lst(eb)},\n'
+                        f'    ea1 := {lst(ea1)},\n    eb1 := {lst(eb1)},\n'
                         f'    changed := {lst(c)} }}\n\n')
                 continue
             i, r0, r1, pc, rng, b, af, c, ks = item
