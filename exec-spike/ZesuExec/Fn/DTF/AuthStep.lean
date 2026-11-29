@@ -136,14 +136,13 @@ theorem out_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
     (auth_load C h (by decide)) ho
 
 theorem buf_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {regs : Bool} (h : authKeep d l regs = true) {n r : Nat}
-    (hb : AuthBuf σ m n r) : AuthBuf σ m' n r :=
-  authBuf_mono (auth_load C h (by decide)) (auth_load C h (by decide))
-    (fun _ _ hl => ctx_live C hl) hb
+    {regs : Bool} (h : authKeep d l regs = true) {Xl : List (Word × Nat)} {n r : Nat}
+    (hb : AuthBuf σ m Xl n r) : AuthBuf σ m' Xl n r :=
+  authBuf_mono (auth_load C h (by decide)) (auth_load C h (by decide)) hb
 
 theorem tup_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    (h : authKeep d l true = true) {b f : Nat} {nx : Bool} (ht : AuthTup σ m b f nx) :
-    AuthTup σ m' b f nx := by
+    (h : authKeep d l true = true) {Xl : List (Word × Nat)} {b f : Nat} {nx : Bool}
+    (ht : AuthTup σ m Xl b f nx) : AuthTup σ m' Xl b f nx := by
   obtain ⟨c, hh, p, n, j, ht', pt, q, ho, l50, hb, hd, hle, l48, hbq, hfq, hqp, r22, r23, hsf, hok,
     hnx⟩ := ht
   obtain ⟨e22, e23⟩ := authKeep_regs h
@@ -164,19 +163,20 @@ theorem addr_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   exact ⟨a, by rw [auth_load C h (by decide)]; exact la, hle⟩
 
 theorem end_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {regs : Bool} (h : authKeep d l regs = true) {f : Nat} {cur : Bool} (he : AuthEnd σ m f cur) :
-    AuthEnd σ m' f false :=
+    {regs : Bool} (h : authKeep d l regs = true) {Xl : List (Word × Nat)} {f : Nat} {cur : Bool}
+    (he : AuthEnd σ m Xl f cur) : AuthEnd σ m' Xl f false :=
   end_mono (fun o ho => auth_load C h (by
     simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho
     simp only [authSlots, List.mem_cons, List.not_mem_nil, or_false]
-    omega)) (fun _ _ hl => ctx_live C hl) he
+    omega)) he
 
 /-- The loop heads' `Extra` survives a leaf that keeps the tuple state (the field cursor too but
 at the s loop `0x80002868`, whose `AuthEnd` does not name it). -/
 theorem loopExtra_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     {pc : Nat} (hp : pc = 0x80002574 ∨ pc = 0x80002690 ∨ pc = 0x80002710 ∨ pc = 0x8000279c ∨
       pc = 0x80002868)
-    (h : authKeep d l (pc != 0x80002868) = true) (hx : Extra pc σ m) : Extra pc σ m' := by
+    (h : authKeep d l (pc != 0x80002868) = true) {Xl : List (Word × Nat)} (hx : Extra pc σ m Xl) :
+    Extra pc σ m' Xl := by
   rcases hp with rfl | rfl | rfl | rfl | rfl <;>
     simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true, true_or, or_true,
       bne_iff_ne, ne_eq] at hx h ⊢
@@ -216,12 +216,12 @@ def stepOkL (d : CutData) (l : Leaf) : Bool :=
       | none => false
     | none => false
 
-/-- A plain cut's `Extra`. -/
+/-- A plain cut's `Extra`, with its live list. -/
 theorem extra_of_A {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) : Extra d.pc σ m := by
-  simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
-    or_false] at hA
-  exact hA.2.2.2.2.2.2.1
+    (hs : d.site = none) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra d.pc σ m Xl := by
+  obtain ⟨L, Xo, Xl, hlive, hx, -⟩ := heapA_of hpc hs hA
+  exact ⟨L, Xo, Xl, hlive, hx⟩
 
 /-- The cursor and the budget after one step of a `.beL` loop. -/
 theorem step_budgetL {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
@@ -281,7 +281,9 @@ theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
   refine leaf_at_xo d d l hpc hcut hsrc (coreChkL_0 hck) (coreChkL_obl hpc hcut hck) hex ht hat
     fun σ m m' hA hc C => ?_
   have hl : restLen d σ m' ≤ restLen d σ m := lenFrom_sound C hlen
-  exact ⟨loopExtra_keep C hp hk (extra_of_A hpc hs hA), step_budgetL C hpc hA hc hl hst⟩
+  obtain ⟨L, Xo, Xl, hlive, hx⟩ := extra_of_A hpc hs hA
+  exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, loopExtra_keep C hp hk hx, bufsOk_nil rfl⟩,
+    step_budgetL C hpc hA hc hl hst⟩
 
 theorem DTF.leaf_80002574_0 :
     LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves 0x80002574)[0]!) :=

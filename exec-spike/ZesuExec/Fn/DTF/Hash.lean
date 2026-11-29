@@ -55,16 +55,23 @@ theorem ctx_load {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
   rw [frame_load (ctx_common C).avail ho, frame_load C.F.common.avail ho, ctx_slot C ho h]
 
 theorem hdr_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    {o n r : Nat} (ho : o + 24 ≤ frameBytes)
+    {Xl : List (Word × Nat)} {o n r : Nat} (ho : o + 24 ≤ frameBytes)
     (h0 : (Loc.slot o).sym l.S = (Loc.slot o).sym d.shape.S)
     (h8 : (Loc.slot (o + 8)).sym l.S = (Loc.slot (o + 8)).sym d.shape.S)
     (h16 : (Loc.slot (o + 16)).sym l.S = (Loc.slot (o + 16)).sym d.shape.S)
-    (hh : ListHdr σ m o n r) : ListHdr σ m' o n r := by
-  obtain ⟨p, cap, l0, l8, l16, hnr, hp, L, X, hlive, hb⟩ := hh
-  refine ⟨p, cap, ?_, ?_, ?_, hnr, hp, L, X, ctx_live C hlive, hb⟩
+    (hh : ListHdr σ m Xl o n r) : ListHdr σ m' Xl o n r := by
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp, hb⟩ := hh
+  refine ⟨p, cap, ?_, ?_, ?_, hnr, hp, hb⟩
   · rw [ctx_load C (by omega) h0]; exact l0
   · rw [ctx_load C (by omega) h8]; exact l8
   · rw [ctx_load C (by omega) h16]; exact l16
+
+/-- The source's heap (a plain cut): its live list, `Extra` and buffers. -/
+theorem heapA_of {d : CutData} {σ : Sig} {m : Machine} (hne : d.pc ≠ entry) (hs : d.site = none)
+    (hA : (mkCut d).A σ m) : HeapA d.pc σ m := by
+  simp only [mkCut, if_neg hne, ACut, hs, reduceCtorEq, false_and, exists_false,
+    or_false] at hA
+  exact hA.2.2.2.2.2.2.1
 
 /-! ## `decodeItem` on the list cursor -/
 
@@ -268,13 +275,13 @@ theorem hwalk_sel {fs : List Field} :
 /-- The call site of the return site `table[i]!`. -/
 def siteAt (i : Nat) : Site := (table[i]!).site.getD default
 
-/-- The source's `HashLoop` from its assertion (a plain cut whose `Extra` it is). -/
+/-- The source's `HashLoop` from its assertion (a plain cut whose `Extra` it is), with the live
+list. -/
 theorem hashLoop_of {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc = 0x800020ac)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) : HashLoop σ m := by
-  simp only [mkCut, hpc, show (0x800020ac : Nat) ≠ entry by decide, if_false, ACut, hs,
-    reduceCtorEq, false_and, exists_false, or_false] at hA
-  obtain ⟨-, -, -, -, -, -, hx, -, -⟩ := hA
-  simpa [Extra, hpc] using hx
+    (hs : d.site = none) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashLoop σ m Xl := by
+  obtain ⟨L, Xo, Xl, hlive, hx, -⟩ := heapA_of (by rw [hpc]; decide) hs hA
+  exact ⟨L, Xo, Xl, hlive, by simpa [Extra, hpc] using hx⟩
 
 /-- Arm 3 at a cut only arm 3 reaches. -/
 theorem arm3 {σ : Sig} {arms : List Nat} (h : ArmOk σ arms) (ha : arms = [3]) : σ.t = 3 := by
@@ -291,15 +298,16 @@ theorem DTF.leaf_800020ac_0 :
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
   have h3 : σ.t = 3 := arm3 C.F.arms (by decide)
-  obtain ⟨c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩ :=
+  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩ :=
     hashLoop_of (by decide) (by decide) hA
+  have hlive' := (heap_leaf C hlive).1
   have e23 := ctx_reg C (i := 23) (i' := 23) (by decide) (by decide) (by decide)
   have e22 := ctx_reg C (i := 22) (i' := 22) (by decide) (by decide) (by decide)
   have e25 := ctx_reg C (i := 25) (i' := 25) (by decide) (by decide) (by decide)
   have e11 := ctx_reg C (i := 11) (i' := 23) (by decide) (by decide) (by decide)
   have e12 := ctx_reg C (i := 12) (i' := 22) (by decide) (by decide) (by decide)
   have hdr' := hdr_keep C (o := 0x258) (by decide) (by decide) (by decide) (by decide) hdr
-  have hloop : HashLoop σ m' := ⟨c, h, p, n, j, hl, hsk, hnj, e23.trans r23, e22.trans r22,
+  have hloop : HashLoop σ m' Xl := ⟨c, h, p, n, j, hl, hsk, hnj, e23.trans r23, e22.trans r22,
     e25.trans r25, hdr', hok⟩
   have hjp : j ≤ p := by
     have := skip_le hsk
@@ -310,16 +318,19 @@ theorem DTF.leaf_800020ac_0 :
   have hout : m'.reg 10 = σ.fr + w 0x2e0 := CF.shape.1 (10, .fr 0x2e0) (by decide) _ rfl
   have hf2 : F2.Pre m' := f2_pre_cur CF.common hsp hout (by decide) (by decide)
     (e11.trans r23) (e12.trans r22) (by omega) CF.aligned
-  have hsx : SiteX (table[108]!).pc σ ([], [], ⟨[], []⟩) m' := by
+  have hsx : SiteX (table[108]!).pc σ m' Xl := by
     rw [show (table[108]!).pc = 0x800020c0 by decide]
     simp only [SiteX, if_true]
     exact ⟨hloop, e11.trans e23.symm, e12.trans e22.symm⟩
-  have hidx : IdxOk (siteAt 108).kind σ ([], [], ⟨[], []⟩) m' := by
-    rw [show (siteAt 108).kind = .f2 by decide]; exact ⟨hf2, trivial⟩
-  refine ⟨_, hidx, hsx, fun m'' hpost => ?_⟩
+  have hidx : IdxOk (siteAt 108).kind (table[108]!).pc σ ([], [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+      rw [show (siteAt 108).kind = .f2 by decide]
+    · exact hf2
+    · trivial
+  refine ⟨_, hidx, fun m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 108) (table[108]!).pc σ ([], [], ⟨[], []⟩) m' :=
-    ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk, hsx⟩
+    ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
   have hSF : (siteAt 108).kind.SiteFine (siteAt 108) = true := by decide
   have hR := ret_len C hSF hsite hpost (by decide)
   have e22' : m''.reg 22 = m'.reg 22 := (ret_common hSF hsite hpost).1.2 22 (by decide)
@@ -393,16 +404,17 @@ theorem DTF.leaf_80002064_3 :
     rw [show (25 : Fin 32) = Fin.ofNat 32 25 from rfl, reg_eval C.hm' (by decide),
       show ((leavesAt 0x80002064)[3]!).S.reg 25 = .lit 0 by decide]
     rfl
-  obtain ⟨L, X, hlive⟩ := (ctx_common C).2.2.2.2.2.2.2.2
-  have hdr : ListHdr σ m' 0x258 0 0 :=
+  obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
+  have hdr : ListHdr σ m' Xl 0x258 0 0 :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
       ctx_word C (o := 0x258 + 8) (s := .lit 0) (by decide) (by decide),
       ctx_word C (o := 0x258 + 16) (s := .lit 0) (by decide) (by decide), by decide, by decide,
-      L, X, hlive, fun h0 => absurd h0 (by decide)⟩
-  have hloop : HashLoop σ m' :=
+      fun h0 => absurd h0 (by decide)⟩
+  have hloop : HashLoop σ m' Xl :=
     ⟨c, h, p, 0, 0, hl, rfl, Nat.le_refl _, r23, r22, r25, hdr, hashesOk_zero _⟩
   refine ⟨?_, ?_, ?_⟩
-  · rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
+  · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩
+    rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
   · rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl]; trivial
   -- the budget: `rest` moved past the list, the bytes left are the list payload
   have hR' := restFrom_sound C (rs' := (table[107]!).rest) (by decide)
@@ -457,21 +469,23 @@ theorem bytesOf_at {m : Machine} {p : Word} {k : Nat} (h : Present m p k) :
 theorem bytesOf_length (m : Machine) (p : Word) (k : Nat) : (bytesOf m p k).length = k := by
   simp [bytesOf]
 
-/-- What a list header gives at a call: the words, the live list with the buffer, its bytes. -/
-theorem hdr_facts {σ : Sig} {m : Machine} (hc : Common σ m) {o n r : Nat}
-    (hh : ListHdr σ m o n r) :
-    ∃ p cap : Word, ∃ L X, m.load (σ.fr + w o) 8 = some p ∧
+/-- What a list header gives at a call: the words, the buffer one of the loop's blocks, its
+bytes. -/
+theorem hdr_facts {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {o n r : Nat} (hh : ListHdr σ m Xl o n r) :
+    ∃ p cap : Word, m.load (σ.fr + w o) 8 = some p ∧
       m.load (σ.fr + w (o + 8)) 8 = some (w n) ∧ m.load (σ.fr + w (o + 16)) 8 = some cap ∧
-      n + r ≤ cap.toNat ∧ 0 < p.toNat ∧ Live σ m L X ∧ BufOwn X p cap ∧
+      n + r ≤ cap.toNat ∧ 0 < p.toNat ∧ BufOwn Xl p cap ∧
       (0 < cap.toNat → RamRange p (cap.toNat * 32) ∧ (p, cap.toNat * 32) ∈ L ∧
         ∀ a, InRange p (cap.toNat * 32) a → σ.A.Priv σ.g.L a) ∧
       Present m p (n * 32) := by
-  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, L, X, hlive, hbuf⟩ := hh
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf⟩ := hh
   have hb : 0 < cap.toNat → RamRange p (cap.toNat * 32) ∧ (p, cap.toNat * 32) ∈ L ∧
       ∀ a, InRange p (cap.toNat * 32) a → σ.A.Priv σ.g.L a := fun h0 => by
-    obtain ⟨-, hram, hpriv⟩ := hlive.2.2 _ (hbuf h0)
-    exact ⟨hram, hlive.2.1.symm.subset (List.mem_append_right _ (hbuf h0)), hpriv⟩
-  refine ⟨p, cap, L, X, l0, l8, l16, hnr, hp0, hlive, hbuf, hb, fun j hj => ?_⟩
+    have hX := List.mem_append_right Xo (hbuf h0)
+    obtain ⟨-, hram, hpriv⟩ := hlive.2.2 _ hX
+    exact ⟨hram, hlive.2.1.symm.subset (List.mem_append_right _ hX), hpriv⟩
+  refine ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, fun j hj => ?_⟩
   rcases Nat.eq_zero_or_pos cap.toNat with h0 | h0
   · omega
   · exact ((σ.A.live_ok L m hlive.1).2 _ (hb h0).2.1).2 j (by simp; omega)
@@ -483,10 +497,10 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
     (hsp : m.reg 2 = σ.fr + w 0) (hres : m.reg 10 = σ.fr + w ko) (hhdr : m.reg 11 = σ.fr + w ho)
     (hao : m.reg 12 = σ.ao + w 0) (hko : ko + 24 + 104 ≤ frameBytes)
     (hho : ho + 24 + 104 ≤ frameBytes) (hko8 : ko % 8 = 0) (hho8 : ho % 8 = 0)
-    (hkh : ko + 24 ≤ ho ∨ ho + 24 ≤ ko) (hh : ListHdr σ m ho n 0) (hra : RetAligned m) :
-    ∃ L X items, F4.Pre σ.A L items m ∧ Live σ m L X ∧
-      BufOwn X (ToOwned.listPtr m) (ToOwned.listCap m) := by
-  obtain ⟨p, cap, L, X, l0, l8, l16, hnr, hp0, hlive, hbuf, hb, hpres⟩ := hdr_facts hc hh
+    (hkh : ko + 24 ≤ ho ∨ ho + 24 ≤ ko) {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) (hh : ListHdr σ m Xl ho n 0) (hra : RetAligned m) :
+    ∃ items, F4.Pre σ.A L items m ∧ BufOwn Xl (ToOwned.listPtr m) (ToOwned.listCap m) := by
+  obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hpres⟩ := hdr_facts hlive hh
   have hpre := hc.2.1
   have hav := hc.avail
   have hS := pre_sp hpre
@@ -536,7 +550,7 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
     hP a (.inr (.inr (.inr (.inl (by
       simp only [InRange, hst, eko, eho, esp] at ha ⊢
       simp only [hsb] at hfS ⊢; omega)))))
-  refine ⟨L, X, bytesOf m p (n * 32), ?_, hlive, by rw [ep, ec]; exact hbuf⟩
+  refine ⟨bytesOf m p (n * 32), ?_, by rw [ep, ec]; exact hbuf⟩
   show ToOwned.Pre F4.elemBytes σ.A L (bytesOf m p (n * 32)) m
   unfold ToOwned.Pre
   simp only [ep, en, ec, hsp, hres, hhdr, hao, hao0, hsp0]
@@ -626,26 +640,28 @@ theorem DTF.leaf_80002064_2 :
     simp only [TX.itemPayload, List.take_zero, List.length_nil]
     exact walkList_nil _ _
   intro σ m m' hA hc C CF
-  obtain ⟨L0, X0, hlive0⟩ := (ctx_common C).2.2.2.2.2.2.2.2
-  have hdr : ListHdr σ m' 0x258 0 0 :=
+  obtain ⟨L0, Xo0, Xl0, hlive0⟩ := C.F.heap
+  have hlive0' := (heap_leaf C hlive0).1
+  have hdr : ListHdr σ m' Xl0 0x258 0 0 :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
       ctx_word C (o := 0x258 + 8) (s := .lit 0) (by decide) (by decide),
       ctx_word C (o := 0x258 + 16) (s := .lit 0) (by decide) (by decide), by decide, by decide,
-      L0, X0, hlive0, fun h0 => absurd h0 (by decide)⟩
+      fun h0 => absurd h0 (by decide)⟩
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hres : m'.reg 10 = σ.fr + w 0x270 := CF.shape.1 (10, .fr 0x270) (by decide) _ rfl
   have hhdr : m'.reg 11 = σ.fr + w 0x258 := CF.shape.1 (11, .fr 0x258) (by decide) _ rfl
   have hao : m'.reg 12 = σ.ao + w 0 := CF.shape.1 (12, .ao 0) (by decide) _ rfl
-  obtain ⟨L, X, items, hpre4, hlive, hbuf⟩ := f4_pre_dtf CF.common hsp hres hhdr hao
-    (by decide) (by decide) (by decide) (by decide) (by decide) hdr CF.aligned
-  have hsx : SiteX (table[111]!).pc σ (L, items, ⟨[], []⟩) m' := by
-    rw [show (table[111]!).pc = 0x80002180 by decide]; exact siteX_of_no (by decide) σ _ m'
-  have hidx : IdxOk (siteAt 111).kind σ (L, items, ⟨[], []⟩) m' := by
-    rw [show (siteAt 111).kind = .f4 by decide]; exact ⟨hpre4, X, hlive, hbuf⟩
-  refine ⟨_, hidx, hsx, fun m'' hpost => ?_⟩
+  obtain ⟨items, hpre4, hbuf⟩ := f4_pre_dtf CF.common hsp hres hhdr hao
+    (by decide) (by decide) (by decide) (by decide) (by decide) hlive0' hdr CF.aligned
+  have hidx : IdxOk (siteAt 111).kind (table[111]!).pc σ (L0, items, ⟨[], []⟩) m' := by
+    refine ⟨?_, L0, Xo0, Xl0, hlive0', ?_, ?_, bufsOk_nil rfl⟩
+    · rw [show (siteAt 111).kind = .f4 by decide]; exact hpre4
+    · rw [show (siteAt 111).kind = .f4 by decide]; exact ⟨rfl, hbuf⟩
+    · rw [show (table[111]!).pc = 0x80002180 by decide]; exact siteX_of_no (by decide) σ m' Xl0
+  refine ⟨_, hidx, fun m'' hpost => ?_⟩
   have hfld := CF.fields
-  have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L, items, ⟨[], []⟩) m' :=
-    ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk, hsx⟩
+  have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L0, items, ⟨[], []⟩) m' :=
+    ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
   have hSF : (siteAt 111).kind.SiteFine (siteAt 111) = true := by decide
   have hR := ret_len C hSF hsite hpost (by decide)
   rw [show (siteAt 111).kind.bound = 194 by decide]

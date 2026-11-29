@@ -386,10 +386,22 @@ Then `DTF.reach` (`zesu_assemble` reports open 0), `dtf_spec` (`Spec`-style, as 
   tuples: `AuthLoop` must record the buffer's `AuthAt`s (store leaf `0x80002434` from the tuple
   fields' values, which need nested-item value facts in `AuthTup`), the growth `memcpy` and the
   owned copy.
-- Step 3 (buffers) not started. Blocker found: separate `∃ L X, Live σ m L X` facts cannot be
-  combined (S13AllocC: `Heap` does not pin `L`; `Heap [] m` and `Heap [(p,n)] m` both hold for a
-  bumped block). A buffer's liveness must be stated against the live list the call sites use, so
-  `PlainA`/`SiteA` need one shared `∃ L X` that `Extra` (`ListHdr`, `AuthBuf`, `BufIs`, `NewL`, …),
-  `FieldsOk` (machine-dependent `buf` kinds) and `call_idx` all use, plus per-callee lemmas that
-  other live blocks keep their bytes (alloc/TX/F1/F4: outside `Priv L`; free: pairwise disjoint
-  blocks). Planned after S13AllocC's re-point to `AllocContract` lands (same files).
+- Step 3 stage A done (DTFBuffers): one shared witness `∃ L Xo Xl, Live σ m L (Xo ++ Xl)` in
+  `HeapA` (`PlainA` position 6: `Live ∧ Extra pc σ m Xl ∧ BufsOk σ m Xo (cutBufs pc)`) and in
+  `IdxOk` (`k.Pre ∧ ∃ L Xo Xl, Live ∧ IdxX k x m L Xl ∧ SiteX r σ m Xl ∧ BufsOk … (siteBufs r)`);
+  `Common` lost its own `Live`; every loop predicate (`ListHdr`, `HashLoop`, `HashItem`, `BufIs`,
+  `AuthBuf`, `AuthLoop` … `AuthOwn`, `BufL`, `NewL`, `TupC`) takes `Xl` (block membership, no own
+  `Live`). `Xo` = result buffers, `Xl` = loop working blocks (list/tuple buffers, memcpy
+  destinations, freed blocks); `IdxX`: memcpy → `MemDst m Xl`, F1/F4 → `x.1 = L ∧ BufOwn Xl …`,
+  free → block `∈ Xl`, TX/alloc → `x.1 = L`. `RetHeap`/`ret_outH` (`Ret.lean`): every callee keeps
+  `Xo`'s bytes and blocks (`XoKept`, `xo_xl_apart`, `live_pairwise`). Buffer rows: `BufVal`
+  (`data`/`al`/`hashes`/`auths`, `Field.lean`), `BufVal.At` and `BufsOk` (`Cuts.lean`); tables
+  `cutBufsTable`/`siteBufsTable` still empty (all leaves use `bufsOk_nil rfl`).
+- Step 3 stage B (open): fill the buffer rows (carry check by location in `AtChk`/`CallChk`
+  like `fieldsCarry`; sources through `ret_heap`), origins: data at the dupe `memcpy` return
+  (promote the new block `Xl → Xo`), access list at TX's return (`OutcomeImage`), hashes at F4's
+  return (`HashLoop` must record the buffer bytes: store leaf `0x80002138`, F1 `PostKeep`), tuples
+  at the owned `memcpy` `0x80002ee0` (`AuthLoop` must record `AuthAt`s; `AuthTup` needs field
+  values). Then `80002dc4_0` = `txAt_of (scal_*) (TxBufs from rows)` + `decode_dc4`; slice
+  sources at dc4: data ptr/len slots `0xe8`/`0xf0`, AL `0x98`/`0x90`, hashes `0xc0`/reg 25,
+  auths `0xc8`/`0x78` (slots reused mid-function: per-pc rows).

@@ -56,4 +56,22 @@ structure Field where
   v : FieldVal
   deriving DecidableEq, Repr
 
+/-- A buffer of the result held at a location (a pointer into one of DTF's blocks, `BufsOk`): the
+copy of top-level item `k`'s payload (`data`), the entries of the access list item `k`
+(`txAccessList`'s image, `al`), the versioned hashes of the list item `k` (`hashes`), the
+authorization tuples of the list item `k` (`auths`). -/
+inductive BufVal
+  | data (k : Nat)
+  | al (k : Nat)
+  | hashes (k : Nat)
+  | auths (k : Nat)
+  deriving DecidableEq, Repr
+
+/-- A buffer `v` held at `loc` when the transaction type is one of `arms` (any when empty). -/
+structure BufRow where
+  loc : Loc
+  arms : List Nat
+  v : BufVal
+  deriving DecidableEq, Repr
+
 end ZesuExec.Fn.DTF

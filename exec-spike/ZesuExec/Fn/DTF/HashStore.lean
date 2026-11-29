@@ -14,15 +14,15 @@ open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 /-- The source's facts at the store cut `0x80002138`. -/
 theorem store_src {σ : Sig} {m : Machine} (hA : (mkCut (table[110]!)).A σ m) :
     Common σ m ∧ ArmOk σ (table[110]!).arms ∧ RestOk σ m (table[110]!).rest ∧
-      SlotOk σ m 32 ∧ HashItem σ m 1 ∧ HashSlot σ m ∧
+      SlotOk σ m 32 ∧ (∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashItem σ m Xl 1) ∧ HashSlot σ m ∧
       ChecksOk σ (chkCount (table[110]!).rest) ∧ FieldsOk σ m (cutFields (table[110]!).pc) := by
   have hne : (table[110]!).pc ≠ entry := by decide
   simp only [mkCut, if_neg hne, ACut, show (table[110]!).site = none by decide, reduceCtorEq,
     false_and, exists_false, or_false] at hA
-  obtain ⟨-, -, hcm, -, harm, hrst, hex, -, hchk, hfs⟩ := hA
+  obtain ⟨-, -, hcm, -, harm, hrst, ⟨L, Xo, Xl, hlive, hex, -⟩, -, hchk, hfs⟩ := hA
   rw [show (table[110]!).pc = 0x80002138 by decide] at hex
   simp only [Extra] at hex
-  exact ⟨hcm, harm, hrst, hex.1, hex.2.1, hex.2.2, hchk, hfs⟩
+  exact ⟨hcm, harm, hrst, hex.1, ⟨L, Xo, Xl, hlive, hex.2.1⟩, hex.2.2, hchk, hfs⟩
 
 /-- What a store leaf leaves: the loop after `n + 1` hashes, `Common`, the `rest` words. -/
 theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
@@ -38,12 +38,12 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
     (hA : (mkCut (table[110]!)).A σ m)
     (hm' : Match (envOf (table[110]!).shape σ m) l.S m')
     (hso : SameOutside (InWritable (envOf (table[110]!).shape σ m) (table[110]!).shape.S) m m') :
-    ∃ c h p n j k, HashList σ c h p ∧
+    ∃ L Xo Xl, Live σ m' L (Xo ++ Xl) ∧ ∃ c h p n j k, HashList σ c h p ∧
       skip (n + 1) (TX.itemPayload (σ.payload.drop c) h p) = some (j + k) ∧ n + 1 ≤ j + k ∧
       32 ≤ k ∧ j + k ≤ p ∧ c + h + p ≤ σ.len ∧ m.reg 22 = w (p - j) ∧
       (Sym.bin .sub (.var 22) (.var 20)).eval (envOf (table[110]!).shape σ m) = w (p - (j + k)) ∧
       m'.reg 23 = σ.inp + w (c + h + (j + k)) ∧ m'.reg 22 = w (p - (j + k)) ∧
-      m'.reg 25 = w (n + 1) ∧ ListHdr σ m' 0x258 (n + 1) 0 ∧ Common σ m' ∧
+      m'.reg 25 = w (n + 1) ∧ ListHdr σ m' Xl 0x258 (n + 1) 0 ∧ Common σ m' ∧
       m'.load (σ.fr + w 336) 8 = m.load (σ.fr + w 336) 8 ∧
       m'.load (σ.fr + w 344) 8 = m.load (σ.fr + w 344) 8 ∧
       HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) := by
@@ -52,7 +52,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
   simp only [mkCut] at hwf hm
   have hx : (table[110]!).shape.extra = [slotR 32] := by decide
   have hS : (table[110]!).shape.S.regions = baseRegions ++ [slotR 32] := by decide
-  obtain ⟨hcm, harm, -, hslot, hit, hhs, -⟩ := store_src hA
+  obtain ⟨hcm, harm, -, hslot, ⟨L, Xo, Xl, hlive, hit⟩, hhs, -⟩ := store_src hA
   obtain ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok⟩ := hit
   have hpre := hcm.2.1
   have hle := hashList_le hpre (arm3 harm (by decide)) hl
@@ -66,11 +66,11 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
   have hR0 : l.S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hR0s : (table[110]!).shape.S.regions[0]? = some frameR := by rw [hS]; rfl
   have hp : Preserved m m' := F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
-  obtain ⟨p0, cap, l0, l8, l16, hnr, hp0, L, X, hlive, hbuf⟩ := hdr
+  obtain ⟨p0, cap, l0, l8, l16, hnr, hp0, hbuf⟩ := hdr
   obtain ⟨p1, lp1, h10⟩ := hhs
   rw [l0, Option.some.injEq] at lp1
   subst lp1
-  have hmem := hbuf (by omega)
+  have hmem := List.mem_append_right Xo (hbuf (by omega))
   have hram := (hlive.2.2 _ hmem).2.1
   simp only at hram
   unfold RamRange Layout.ramHi at hram
@@ -105,8 +105,8 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
     omega
   have e25 : m.reg 25 + 1 = w (n + 1) := by
     rw [r25]; simp only [w]; rw [BitVec.ofNat_add]; rfl
-  refine ⟨c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, ?_, ?_, ?_, ?_, ?_, hcm', k336,
-    k344, hok⟩
+  refine ⟨L, Xo, Xl, hlive', c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, ?_, ?_, ?_, ?_,
+    ?_, hcm', k336, k344, hok⟩
   · simp only [Sym.eval_bin, BinOp.eval, hv 22 (by decide), hv 20 (by decide)]
     exact hsub
   · rw [hreg' 23, show (23 : Fin 32).val = 23 from rfl, h23]
@@ -125,8 +125,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
   · rw [hreg' 25, show (25 : Fin 32).val = 25 from rfl, h25]
     simp only [Sym.eval_bin, BinOp.eval, hv 25 (by decide), Sym.eval_lit]
     exact e25
-  · refine ⟨p0, cap, by rw [k600]; exact l0, ?_, by rw [k616]; exact l16, by omega, hp0, L, X,
-      hlive', hbuf⟩
+  · refine ⟨p0, cap, by rw [k600]; exact l0, ?_, by rw [k616]; exact l16, by omega, hp0, hbuf⟩
     rw [show (0x258 + 8 : Nat) = 608 from rfl, w608]
     simp only [Sym.eval_bin, BinOp.eval, hv 25 (by decide), Sym.eval_lit]
     rw [← e25]
@@ -159,15 +158,16 @@ theorem DTF.leaf_80002138_0 :
   simp only [mkCut] at hm' hso
   rw [hexit] at hexok ⊢
   simp only [ExitOk] at hexok
-  obtain ⟨c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, hsub, e23, e22, e25, hdr, hcm',
-    k336, k344, hok⟩ := store_out hreg (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by decide) (by decide) hA hm' hso
+  obtain ⟨L, Xo, Xl, hlive', c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, hsub, e23, e22,
+    e25, hdr, hcm', k336, k344, hok⟩ := store_out hreg (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA hm' hso
   obtain ⟨-, harm, hrst, -, -, -, hchk, hfs⟩ := store_src hA
   have hcond := hc _ (show SBool.ne (.bin .sub (.var 22) (.var 20)) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, hsub, bne_iff_ne, ne_eq] at hcond
   have hwf' := wf_of_regions hwf (hreg.trans hS.symm)
   have hR0 : ((leavesAt 0x80002138)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
-  have hloop : HashLoop σ m' := ⟨c, h, p, n + 1, j + k, hl, hsk1, hnk, e23, e22, e25, hdr, hok⟩
+  have hloop : HashLoop σ m' Xl :=
+    ⟨c, h, p, n + 1, j + k, hl, hsk1, hnk, e23, e22, e25, hdr, hok⟩
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   refine ExitGoal.at_cut rfl ⟨mkCut (table[107]!),
     List.mem_map_of_mem (targetOf_spec (pc := 0x800020ac) (d' := table[107]!) rfl).1, ?_, ?_, ?_⟩
@@ -187,7 +187,8 @@ theorem DTF.leaf_80002138_0 :
       rcases hr with rfl | rfl
       · simp only [Loc.word, TX.wordAt, k336]
       · simp only [Loc.word, TX.wordAt, k344]
-    · rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
+    · refine ⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩
+      rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
     · rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl]; trivial
     · rw [show chkCount (table[107]!).rest = chkCount (table[110]!).rest by decide]; exact hchk
   · show budgetOf (table[107]!) σ m' ≤ budgetOf (table[110]!) σ m -
@@ -233,9 +234,9 @@ theorem DTF.leaf_80002138_1 :
   simp only [mkCut] at hm' hso
   rw [hexit] at hexok ⊢
   simp only [ExitOk] at hexok
-  obtain ⟨c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, hsub, e23, e22, e25, hdr, hcm',
-    k336, k344, hok⟩ := store_out hreg (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by decide) (by decide) hA hm' hso
+  obtain ⟨L, Xo, Xl, hlive', c, h, p, n, j, k, hl, hsk1, hnk, hk32, hjk, hle, r22, hsub, e23, e22,
+    e25, hdr, hcm', k336, k344, hok⟩ := store_out hreg (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA hm' hso
   obtain ⟨-, harm, hrst, -, -, -, hchk, hfs⟩ := store_src hA
   have hcond := hc _ (show SBool.eq (.bin .sub (.var 22) (.var 20)) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, hsub, beq_iff_eq] at hcond
@@ -262,10 +263,13 @@ theorem DTF.leaf_80002138_1 :
   have hhdr : m'.reg 11 = σ.fr + w 0x258 := hshp.1 (11, .fr 0x258) (by decide) _ rfl
   have hao : m'.reg 12 = σ.ao + w 0 := hshp.1 (12, .ao 0) (by decide) _ rfl
   have hra : RetAligned m' := by unfold RetAligned; rw [hr1]; decide
-  obtain ⟨L, X, items, hpre4, hlive, hbuf⟩ := f4_pre_dtf hcm' hsp hres hhdr hao
-    (by decide) (by decide) (by decide) (by decide) (by decide) hdr hra
-  have hidx : IdxOk (siteAt 111).kind σ (L, items, ⟨[], []⟩) m' := by
-    rw [hkind]; exact ⟨hpre4, X, hlive, hbuf⟩
+  obtain ⟨items, hpre4, hbuf⟩ := f4_pre_dtf hcm' hsp hres hhdr hao
+    (by decide) (by decide) (by decide) (by decide) (by decide) hlive' hdr hra
+  have hidx : IdxOk (siteAt 111).kind (table[111]!).pc σ (L, items, ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, ?_, bufsOk_nil rfl⟩
+    · rw [hkind]; exact hpre4
+    · rw [hkind]; exact ⟨rfl, hbuf⟩
+    · rw [show (table[111]!).pc = 0x80002180 by decide]; exact siteX_of_no (by decide) σ m' Xl
   have hrst' : RestOk σ m' (siteAt 111).rest := by
     rw [hrest, hrest0]
     rw [hrest0] at hrst
@@ -284,8 +288,7 @@ theorem DTF.leaf_80002138_1 :
     refine ⟨hr1, hcm', hshp, harm', hrst', hidx,
       fieldsOk_filter (fun f => f.v != .hwalk 10)
         (keptCarry_sound (by decide) hwf hm (by rw [hS]; rfl) hwf' hm' hR0 harm hfs (by decide))
-        (hwalk_fields hwalk_sel hl hwalk), ?_,
-      siteX_of_no (by decide) σ _ m'⟩
+        (hwalk_fields hwalk_sel hl hwalk), ?_⟩
     · rw [show chkCount (siteAt 111).rest = chkCount (table[110]!).rest by decide]; exact hchk
   refine ⟨calleeOf (siteAt 111).kind, (L, items, ⟨[], []⟩), ?_, ?_, hidx.1, fun m'' hpost => ?_⟩
   · show calleeAt 0x80002180 = _

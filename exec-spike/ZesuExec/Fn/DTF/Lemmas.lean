@@ -112,7 +112,7 @@ theorem present16 {m : Machine} {a : Word} (h0 : (m.load a 8).isSome)
 /-- A byte outside DTF's owned memory and the allocator's private memory is as at the entry. -/
 theorem same_of_apart {σ : Sig} {m : Machine} (hc : Common σ m) {a : Word}
     (hown : ¬ Owned σ a) (hpriv : ¬ σ.A.Priv σ.g.L a) : m.mem a = σ.m.mem a :=
-  hc.2.2.2.2.2.2.2.1 a fun h => h.elim hown hpriv
+  hc.2.2.2.2.2.2.2 a fun h => h.elim hown hpriv
 
 theorem ao_same {σ : Sig} {m : Machine} (hc : Common σ m) {j : Nat} (hj : j < 16) :
     m.mem (σ.ao + BitVec.ofNat 64 j) = σ.m.mem (σ.ao + BitVec.ofNat 64 j) := by
@@ -556,11 +556,11 @@ theorem cut_slot (d : CutData) (n : Nat) (hpc : d.pc ≠ entry) (hs : d.site = n
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
-  obtain ⟨-, hpcm, hc, hsh, -, -, hex, -⟩ := hA
+  obtain ⟨-, hpcm, hc, hsh, -, -, ⟨-, -, Xl, -, hex, -⟩, -⟩ := hA
   have hslot : SlotOk σ m n := by
     rcases hext with ⟨he, rfl⟩ | ⟨he, rfl⟩
-    · simp only [Extra, he, if_pos, reduceCtorEq, if_false] at hex; exact hex.1
-    · simp only [Extra, he, if_pos, reduceCtorEq, if_false] at hex; exact hex.1
+    · simp only [Extra, he] at hex; exact hex.1
+    · simp only [Extra, he] at hex; exact hex.1
   have hok : RegionOk ((m.reg 10, (some n : Option Nat).getD 0), ⟨some n, 1, true⟩) := by
     obtain ⟨hram, -⟩ := hslot
     unfold RamRange at hram
@@ -580,7 +580,7 @@ theorem cut_table (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
-  obtain ⟨-, hpcm, hc, hsh, -, -, hex, -⟩ := hA
+  obtain ⟨-, hpcm, hc, hsh, -, -, ⟨L, Xo, Xl, -, hex, -⟩, -⟩ := hA
   have hpre := hc.2.1
   have h10 : m.reg 10 = w (0x80110050 + 8 * σ.t) := by simpa [Extra, hp] using hex
   have ht : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1

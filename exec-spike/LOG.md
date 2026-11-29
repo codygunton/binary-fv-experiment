@@ -1721,3 +1721,19 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   entry's leaf to the network loop). Tier 1 dispatched: 10 cut lemmas to `sonic` provers on
   `zmap pack`, 7 hits (≤ 5 attempts), 3 escalated and closed at tier 2; 20 leaves at tier 2.
   Session $19.26 at the commit (fe0b4253), about $1.9 per cut point including step 1.
+
+## S7 tail, DTF buffers stage A (DTFBuffers, 2026-11-28, branch dtf2)
+
+- Shared heap witness refactor (OPEN/DTF/CUTS.md § Stage 3, "stage A"): `HeapA`/`IdxOk` bind one
+  `∃ L Xo Xl, Live σ m L (Xo ++ Xl)`; loop predicates take `Xl`; `RetHeap` (callees keep `Xo`);
+  `BufVal`/`BufsOk` rows plumbed with empty tables. All DTF leaves re-proved against it (22 modules
+  under `ZesuExec/Fn/DTF/`); no statement change of end theorems; `80002dc4_0` still the one open
+  leaf.
+- Not done (handoff): stage B (buffer rows, origins, carry) and the dc4 leaf, `DTF.reach`,
+  `dtf_spec`, `dtf_sail`, guards, `pre_nonvacuous`, `post_snapshot`; S20 `dtf_compliance`.
+- Checks run: module builds of `ZesuExec.Fn.DTF.Reach`, `.Success`, `ZesuExec.Axioms` (fenced).
+  Not run: locked full build, `make -C tools/zmap map test`, `tools/verify.sh`.
+- Checks of `35e59323` (DTFBuffersB): locked full `lake build` 476 jobs OK; `make -C tools/zmap
+  map test` 116 OK; `tools/verify.sh`: layering, image, map freshness, `zmap check` PASS; item 2
+  FAIL only for `unsafe` in `ZesuExec/Census/Plan.lean:83` (`elabCensusDiag`, from S18 `00a7bf27`,
+  not DTF; the rule allows `unsafe` only in `Sym/Tactic.lean` and `Vc/`).

@@ -73,17 +73,68 @@ theorem live_keep {σ : Sig} {mc m : Machine} {L X : List (Word × Nat)} (hlive 
   ⟨σ.A.heap_frame' L mc m hlive.1 (fun a h => hso a fun hr => hR a hr h) hp, hlive.2.1,
     hlive.2.2⟩
 
-/-- `Common` survives a step (a call or a leaf) whose writes `R` are `CallR`, given the live list
-after it. -/
+/-- The blocks `Xo` keep their bytes from `mc` to `m`. -/
+def XoKept (Xo : List (Word × Nat)) (mc m : Machine) : Prop :=
+  ∀ b ∈ Xo, ∀ a, InRange b.1 b.2 a → m.mem a = mc.mem a
+
+/-- DTF's blocks are pairwise apart (`live_ok` of the live list). -/
+theorem live_pairwise {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X) :
+    X.Pairwise (fun b c => b.1.toNat + b.2 ≤ c.1.toNat ∨ c.1.toNat + c.2 ≤ b.1.toNat) := by
+  have hpw := (hlive.2.1.pairwise_iff fun {x y} h => Or.symm h).mp (σ.A.live_ok L m hlive.1).1
+  exact (List.pairwise_append.mp hpw).2.1
+
+/-- A byte of a block of `Xo` is in no block of `Xl`. -/
+theorem xo_xl_apart {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {b c : Word × Nat} (hb : b ∈ Xo) (hc : c ∈ Xl) {a : Word}
+    (ha : InRange b.1 b.2 a) : ¬ InRange c.1 c.2 a := by
+  have := (List.pairwise_append.mp (live_pairwise hlive)).2.2 b hb c hc
+  simp only [InRange] at *
+  omega
+
+/-- A block of `Xl` is not one of `Xo`. -/
+theorem xl_not_xo {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ m L (Xo ++ Xl)) {b : Word × Nat} (hb : b ∈ Xl) : b ∉ Xo := fun ho => by
+  obtain ⟨hpos, hram, -⟩ := hlive.2.2 b (List.mem_append_right _ hb)
+  have hin : InRange b.1 b.2 b.1 := by
+    unfold RamRange Layout.ramHi at hram; simp only [InRange]; omega
+  exact xo_xl_apart hlive ho hb hin hin
+
+/-- A byte of one of DTF's blocks is not the allocator's private memory under the live list. -/
+theorem blk_not_priv {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X)
+    {b : Word × Nat} (hb : b ∈ X) {a : Word} (ha : InRange b.1 b.2 a) : ¬ σ.A.Priv L a :=
+  fun hP => σ.A.priv_not_live L a hP ⟨b, hlive.2.1.symm.subset (List.mem_append_right _ hb), ha⟩
+
+/-- A byte of one of DTF's blocks is in `Priv g.L`. -/
+theorem blk_gpriv {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X)
+    {b : Word × Nat} (hb : b ∈ X) {a : Word} (ha : InRange b.1 b.2 a) : σ.A.Priv σ.g.L a :=
+  (hlive.2.2 b hb).2.2 a ha
+
+/-- `Xo` keeps its bytes across a step whose writes `R` are the allocator's private memory, memory
+outside `Priv g.L`, or bytes of blocks of `Xl`. -/
+theorem xoKept_of {σ : Sig} {mc m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ mc L (Xo ++ Xl)) {R : Word → Prop} (hso : SameOutside R mc m)
+    (hR : ∀ a, R a → σ.A.Priv L a ∨ ¬ σ.A.Priv σ.g.L a ∨ ∃ c ∈ Xl, InRange c.1 c.2 a) :
+    XoKept Xo mc m := fun b hb a ha => hso a fun hr => by
+  have hbX : b ∈ Xo ++ Xl := List.mem_append_left _ hb
+  rcases hR a hr with h | h | ⟨c, hc, hca⟩
+  · exact blk_not_priv hlive hbX ha h
+  · exact h (blk_gpriv hlive hbX ha)
+  · exact xo_xl_apart hlive hb hc ha hca
+
+/-- `Live` after a callee that adds the blocks `B` to `Xl`. -/
+theorem live_assoc {σ : Sig} {m : Machine} {L Xo Xl B : List (Word × Nat)}
+    (h : Live σ m L (Xo ++ Xl ++ B)) : Live σ m L (Xo ++ (Xl ++ B)) := by
+  rwa [← List.append_assoc]
+
+/-- `Common` survives a step (a call or a leaf) whose writes `R` are `CallR`. -/
 theorem common_keep {σ : Sig} {mc m : Machine} (hc : Common σ mc)
     (hp : Preserved mc m) {R : Word → Prop} (hso : SameOutside R mc m)
-    (hR : ∀ a, R a → CallR σ a) (hlive : ∃ L X, Live σ m L X) : Common σ m := by
-  obtain ⟨hpc, hpre, hro, hsv, hst, hres, hscr, hfr, -⟩ := hc
+    (hR : ∀ a, R a → CallR σ a) : Common σ m := by
+  obtain ⟨hpc, hpre, hro, hsv, hst, hres, hscr, hfr⟩ := hc
   have hsp := pre_sp hpre
   refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => F1.zesu_rodata_low hb,
     fun k hk => ?_, Present.of_preserved hst hp, Present.of_preserved hres hp,
-    Present.of_preserved hscr hp, fun a ha => (hso a fun hr => ha (hR a hr).1).trans (hfr a ha),
-    hlive⟩
+    Present.of_preserved hscr hp, fun a ha => (hso a fun hr => ha (hR a hr).1).trans (hfr a ha)⟩
   rw [load_congr fun t ht => hso _ fun h => (hR _ h).2 ?_]
   · exact hsv k hk
   · have h1 := S_sub_toNat hpre (k := 104) (by decide)
@@ -180,14 +231,24 @@ def RetOut (σ : Sig) (k : Kind) (s : Site) (mc m : Machine) : Prop :=
   Returns mc m ∧ Common σ m ∧ ∀ o, o + 8 ≤ frameBytes → k.Keeps s o = true →
     m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8
 
+/-- What `ret_heap` gives: for the call site's live list `L` with blocks `Xo ++ Xl` (`IdxOk`), a
+live list after the call with the same `Xo`, whose bytes the callee left alone. -/
+def RetHeap (σ : Sig) (k : Kind) (x : Idx) (mc m : Machine) : Prop :=
+  ∀ L Xo Xl, Live σ mc L (Xo ++ Xl) → IdxX k x mc L Xl →
+    ∃ L' Xl', Live σ m L' (Xo ++ Xl') ∧ XoKept Xo mc m
+
+/-- `RetOut` and `RetHeap`, per callee kind. -/
+def RetOutH (σ : Sig) (k : Kind) (s : Site) (x : Idx) (mc m : Machine) : Prop :=
+  Returns mc m ∧ Common σ m ∧ (∀ o, o + 8 ≤ frameBytes → k.Keeps s o = true →
+    m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8) ∧ RetHeap σ k x mc m
+
 theorem ret_f2 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hk : Kind.SiteFine .f2 s = true) (hsite : SiteA s r σ x mc) (hq : F2.Post mc m)
-    (hp : Preserved mc m) : RetOut σ .f2 s mc m := by
+    (hp : Preserved mc m) : RetOutH σ .f2 s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
-  obtain ⟨L, X, hlive⟩ := hc.2.2.2.2.2.2.2.2
   simp only [Kind.SiteFine, Bool.and_eq_true, beq_iff_eq] at hk
   obtain ⟨h2, h10⟩ := hk
   cases h10' : regFr s 10 with
@@ -209,9 +270,9 @@ theorem ret_f2 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       · rw [r2] at h
         exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega)
           (by rw [e2]; omega) h
-    refine ⟨hret, common_keep hc hp hso (fun a h => (hR a h).1)
-      ⟨L, X, live_keep hlive hso hp fun a h hl => (hR a h).2 (priv_sub hpre hlive hl)⟩,
-      fun o ho hko => ?_⟩
+    refine ⟨hret, common_keep hc hp hso (fun a h => (hR a h).1), fun o ho hko => ?_,
+      fun L Xo Xl hlive _ => ⟨L, Xl, live_keep hlive hso hp fun a h hl =>
+        (hR a h).2 (priv_sub hpre hlive hl), xoKept_of hlive hso fun a h => .inr (.inl (hR a h).2)⟩⟩
     simp only [Kind.Keeps, h10', decide_eq_true_eq] at hko
     refine frame_keep hpre hso ho fun a h => ?_
     rcases h with h | h
@@ -228,87 +289,6 @@ theorem frame_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {o : Nat} (ho : o 
   simp only [InRange, h2]
   unfold frameBytes stackBytes TX.stackBytes at *
   omega
-
-theorem ret_alloc {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
-    (hkd : s.kind = .alloc) (hk : Kind.SiteFine .alloc s = true) (hsite : SiteA s r σ x mc)
-    (hq : allocPost σ.A x.1 mc m) (hp : Preserved mc m) : RetOut σ .alloc s mc m := by
-  have hc := hsite.2.1
-  have hpre := hc.2.1
-  have hfr := fr_toNat hpre
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨hapre, X, hlive⟩ := hix
-  simp only [Kind.SiteFine, beq_iff_eq] at hk
-  have r2 := sp_fr hsite hk
-  have e2 := below_fr_toNat hpre
-  obtain ⟨hret, hso, hnew⟩ := hq
-  have hRs : ∀ a, InRange (mc.reg 2 - 16) 16 a → CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
-    intro a h
-    rw [r2] at h
-    have hsp := pre_sp hpre
-    unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
-    exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega) h
-  have hlive' : ∃ L X, Live σ m L X := by
-    rcases hnew with ⟨-, hh⟩ | ⟨-, hh, hram, -, hin, -⟩
-    · exact ⟨x.1, X, hh, hlive.2.1, hlive.2.2⟩
-    · refine ⟨x.1 ++ [(m.reg 10, (mc.reg 11).toNat)], X ++ [(m.reg 10, (mc.reg 11).toNat)], hh,
-        by rw [← List.append_assoc]; exact hlive.2.1.append_right _, fun b hb => ?_⟩
-      rcases List.mem_append.mp hb with hb | hb
-      · exact hlive.2.2 b hb
-      · simp only [List.mem_singleton] at hb
-        subst hb
-        exact ⟨hapre.2.1, hram, fun a ha => priv_sub hpre hlive (hin a ha)⟩
-  refine ⟨hret, common_keep hc hp hso (fun a h => ?_) hlive', fun o ho _ => ?_⟩
-  · rcases h with h | h
-    · exact priv_R hpre (priv_sub hpre hlive h)
-    · exact (hRs a h).1
-  · refine frame_keep hpre hso ho fun a h => ?_
-    rcases h with h | h
-    · exact frame_not_priv hpre ho (priv_sub hpre hlive h)
-    · have hsp := pre_sp hpre
-      unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
-      rw [r2] at h; simp only [InRange, e2] at h; omega
-
-theorem ret_remap {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
-    (hk : Kind.SiteFine .remap s = true) (hsite : SiteA s r σ x mc) (hq : F0.Post mc m)
-    (hp : Preserved mc m) : RetOut σ .remap s mc m := by
-  have hc := hsite.2.1
-  have hpre := hc.2.1
-  have hfr := fr_toNat hpre
-  obtain ⟨L, X, hlive⟩ := hc.2.2.2.2.2.2.2.2
-  simp only [Kind.SiteFine, beq_iff_eq] at hk
-  have r2 := sp_fr hsite hk
-  have e2 := below_fr_toNat hpre
-  obtain ⟨hret, -, hso⟩ := hq
-  have hR : ∀ a, InRange (mc.reg 2 - 16) 16 a → CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
-    intro a h
-    rw [r2] at h
-    have hsp := pre_sp hpre
-    unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
-    exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega) h
-  refine ⟨hret, common_keep hc hp hso (fun a h => (hR a h).1)
-    ⟨L, X, live_keep hlive hso hp fun a h hl => (hR a h).2 (priv_sub hpre hlive hl)⟩,
-    fun o ho _ => frame_keep hpre hso ho fun a h => ?_⟩
-  have hsp := pre_sp hpre
-  unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
-  rw [r2] at h; simp only [InRange, e2] at h; omega
-
-/-! ### TX -/
-
-/-- The scratch word: DTF's, outside its stack, not the allocator's. -/
-theorem scratch_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : InRange TX.scratch 8 a) :
-    CallR σ a ∧ ¬ σ.A.Priv σ.g.L a ∧ ¬ InRange (σ.S - w stackBytes) stackBytes a := by
-  have h1 := S_sub_toNat hpre (k := 104) (by decide)
-  have h2 := S_sub_toNat hpre (k := stackBytes) (Nat.le_refl _)
-  have hsp := pre_sp hpre
-  have d : TX.Apart TX.scratch 8 (σ.S - w stackBytes) stackBytes := by
-    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, d, -⟩ := hpre
-    exact d
-  unfold TX.Apart at d
-  rw [h2] at d
-  refine ⟨⟨.inl (.inr (.inr h)), fun hs => ?_⟩, owned_not_priv hpre (.inr (.inr h)), fun hs => ?_⟩
-  · simp only [InRange, h1] at hs h; unfold stackBytes TX.stackBytes at *; omega
-  · simp only [InRange, h2] at hs h; omega
 
 /-- A block a callee adds to DTF's live list lies in `Priv g.L`: it is in the allocator's arena
 and apart from the caller's blocks (`arena_split` at the entry and after the call, `live_ok`). -/
@@ -339,6 +319,94 @@ theorem live_ext {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine}
     · exact hlive.2.2 b hb
     · exact ⟨(hB b hb).1, (hB b hb).2, fun a ha => added_priv hpre hlive.2.1 hL' hheap hb ha⟩
 
+theorem ret_alloc {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hkd : s.kind = .alloc) (hk : Kind.SiteFine .alloc s = true) (hsite : SiteA s r σ x mc)
+    (hq : allocPost σ.A x.1 mc m) (hp : Preserved mc m) : RetOutH σ .alloc s x mc m := by
+  have hc := hsite.2.1
+  have hpre := hc.2.1
+  have hfr := fr_toNat hpre
+  have hapre := hsite.2.2.2.2.2.1.1
+  rw [hkd] at hapre
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
+  have hP0 : ∀ a, σ.A.Priv x.1 a → σ.A.Priv σ.g.L a := fun a h => by
+    have hL0 : x.1 = L0 := hix0
+    rw [hL0] at h
+    exact priv_sub hpre hlive0 h
+  simp only [Kind.SiteFine, beq_iff_eq] at hk
+  have r2 := sp_fr hsite hk
+  have e2 := below_fr_toNat hpre
+  obtain ⟨hret, hso, hnew⟩ := hq
+  have hRs : ∀ a, InRange (mc.reg 2 - 16) 16 a → CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
+    intro a h
+    rw [r2] at h
+    have hsp := pre_sp hpre
+    unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+    exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega) h
+  refine ⟨hret, common_keep hc hp hso (fun a h => ?_), fun o ho _ => ?_,
+    fun L Xo Xl hlive hix => ?_⟩
+  · rcases h with h | h
+    · exact priv_R hpre (hP0 a h)
+    · exact (hRs a h).1
+  · refine frame_keep hpre hso ho fun a h => ?_
+    rcases h with h | h
+    · exact frame_not_priv hpre ho (hP0 a h)
+    · have hsp := pre_sp hpre
+      unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+      rw [r2] at h; simp only [InRange, e2] at h; omega
+  · have hL : x.1 = L := hix
+    rw [hL] at hso hnew
+    have kept : XoKept Xo mc m :=
+      xoKept_of hlive hso fun a h => h.elim .inl fun h => .inr (.inl (hRs a h).2)
+    rcases hnew with ⟨-, hh⟩ | ⟨-, hh, hram, -, -, -⟩
+    · exact ⟨L, Xl, ⟨hh, hlive.2.1, hlive.2.2⟩, kept⟩
+    · refine ⟨_, Xl ++ [(m.reg 10, (mc.reg 11).toNat)], live_assoc (live_ext hpre hlive
+        (fun b hb => ?_) (List.Perm.refl _) hh), kept⟩
+      simp only [List.mem_singleton] at hb
+      subst hb
+      exact ⟨hapre.2.1, hram⟩
+
+theorem ret_remap {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hk : Kind.SiteFine .remap s = true) (hsite : SiteA s r σ x mc) (hq : F0.Post mc m)
+    (hp : Preserved mc m) : RetOutH σ .remap s x mc m := by
+  have hc := hsite.2.1
+  have hpre := hc.2.1
+  have hfr := fr_toNat hpre
+  simp only [Kind.SiteFine, beq_iff_eq] at hk
+  have r2 := sp_fr hsite hk
+  have e2 := below_fr_toNat hpre
+  obtain ⟨hret, -, hso⟩ := hq
+  have hR : ∀ a, InRange (mc.reg 2 - 16) 16 a → CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
+    intro a h
+    rw [r2] at h
+    have hsp := pre_sp hpre
+    unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+    exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega) h
+  refine ⟨hret, common_keep hc hp hso (fun a h => (hR a h).1),
+    fun o ho _ => frame_keep hpre hso ho fun a h => ?_,
+    fun L Xo Xl hlive _ => ⟨L, Xl, live_keep hlive hso hp fun a h hl =>
+      (hR a h).2 (priv_sub hpre hlive hl), xoKept_of hlive hso fun a h => .inr (.inl (hR a h).2)⟩⟩
+  have hsp := pre_sp hpre
+  unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
+  rw [r2] at h; simp only [InRange, e2] at h; omega
+
+/-! ### TX -/
+
+/-- The scratch word: DTF's, outside its stack, not the allocator's. -/
+theorem scratch_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : InRange TX.scratch 8 a) :
+    CallR σ a ∧ ¬ σ.A.Priv σ.g.L a ∧ ¬ InRange (σ.S - w stackBytes) stackBytes a := by
+  have h1 := S_sub_toNat hpre (k := 104) (by decide)
+  have h2 := S_sub_toNat hpre (k := stackBytes) (Nat.le_refl _)
+  have hsp := pre_sp hpre
+  have d : TX.Apart TX.scratch 8 (σ.S - w stackBytes) stackBytes := by
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, d, -⟩ := hpre
+    exact d
+  unfold TX.Apart at d
+  rw [h2] at d
+  refine ⟨⟨.inl (.inr (.inr h)), fun hs => ?_⟩, owned_not_priv hpre (.inr (.inr h)), fun hs => ?_⟩
+  · simp only [InRange, h1] at hs h; unfold stackBytes TX.stackBytes at *; omega
+  · simp only [InRange, h2] at hs h; omega
+
 theorem returned_ok {p : Word} {es : List TX.EntryValue} {is : List TX.EntryImage}
     (hne : es ≠ [] → RamRange p (TX.entrySize * es.length))
     (hz : ∀ x ∈ List.zip es is, x.1.keys ≠ [] →
@@ -362,14 +430,17 @@ theorem returned_ok {p : Word} {es : List TX.EntryValue} {is : List TX.EntryImag
 
 theorem ret_tx {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .tx) (hk : Kind.SiteFine .tx s = true) (hsite : SiteA s r σ x mc)
-    (hq : TX.Post σ.A x.2.2 mc m) (hp : Preserved mc m) : RetOut σ .tx s mc m := by
+    (hq : TX.Post σ.A x.2.2 mc m) (hp : Preserved mc m) : RetOutH σ .tx s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨-, hgL, X, hlive⟩ := hix
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
+  obtain ⟨hgL, hL0⟩ : x.2.2.L = x.1 ∧ x.1 = L0 := hix0
+  have hP0 : ∀ a, σ.A.Priv x.1 a → σ.A.Priv σ.g.L a := fun a h => by
+    rw [hL0] at h
+    exact priv_sub hpre hlive0 h
   simp only [Kind.SiteFine, Bool.and_eq_true, beq_iff_eq] at hk
   obtain ⟨h2, h1012⟩ := hk
   cases h10' : regFr s 10 with
@@ -404,28 +475,14 @@ theorem ret_tx {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     · rw [r2] at h
       exact stack_R hpre (by rw [e2]; exact Nat.le_refl _)
         (by rw [e2]; unfold stackBytes TX.stackBytes at *; omega) h
-  have hlive' : ∃ L X, Live σ m L X := by
-    cases cls with
-    | ok es =>
-      obtain ⟨p, is, -, -, -, -, hne, -, hz, L', hperm, hheap⟩ := himg
-      rw [hgL] at hperm
-      exact ⟨L', X ++ TX.returnedBlocks p es is, live_ext hpre hlive
-        (returned_ok hne fun y hy => (hz y hy).2.1) hperm hheap⟩
-    | invalidInput =>
-      obtain ⟨-, -, -, lk, hlk, L', hperm, hheap⟩ := himg
-      rw [hgL] at hperm
-      exact ⟨L', X ++ lk, live_ext hpre hlive hlk hperm hheap⟩
-    | allocationFailure =>
-      obtain ⟨-, -, -, lk, hlk, L', hperm, hheap⟩ := himg
-      rw [hgL] at hperm
-      exact ⟨L', X ++ lk, live_ext hpre hlive hlk hperm hheap⟩
-  refine ⟨hret, common_keep hc hp hso (fun a h => ?_) hlive', fun o ho hko => ?_⟩
+  refine ⟨hret, common_keep hc hp hso (fun a h => ?_), fun o ho hko => ?_,
+    fun L Xo Xl hlive hix => ?_⟩
   · rcases h with h | h | h | h | h
     · exact (hRs a (.inl h)).1
     · exact (hRs a (.inr (.inl h))).1
     · exact (hRs a (.inr (.inr h))).1
     · exact (scratch_R hpre h).1
-    · exact priv_R hpre (priv_sub hpre hlive h)
+    · exact priv_R hpre (hP0 a h)
   · simp only [Kind.Keeps, h10', h12', decide_eq_true_eq] at hko
     refine frame_keep hpre hso ho fun a h => ?_
     rcases h with h | h | h | h | h
@@ -437,7 +494,30 @@ theorem ret_tx {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       simp only [InRange, h2s] at hs
       unfold frameBytes stackBytes TX.stackBytes at *
       omega
-    · exact frame_not_priv hpre ho (priv_sub hpre hlive h)
+    · exact frame_not_priv hpre ho (hP0 a h)
+  · have hL : x.1 = L := hix.2
+    rw [hL] at hso
+    have kept : XoKept Xo mc m := xoKept_of hlive hso fun a h => by
+      rcases h with h | h | h | h | h
+      · exact .inr (.inl (hRs a (.inl h)).2)
+      · exact .inr (.inl (hRs a (.inr (.inl h))).2)
+      · exact .inr (.inl (hRs a (.inr (.inr h))).2)
+      · exact .inr (.inl (scratch_R hpre h).2.1)
+      · exact .inl h
+    cases cls with
+    | ok es =>
+      obtain ⟨p, is, -, -, -, -, hne, -, hz, L', hperm, hheap⟩ := himg
+      rw [hgL, hL] at hperm
+      exact ⟨L', Xl ++ TX.returnedBlocks p es is, live_assoc (live_ext hpre hlive
+        (returned_ok hne fun y hy => (hz y hy).2.1) hperm hheap), kept⟩
+    | invalidInput =>
+      obtain ⟨-, -, -, lk, hlk, L', hperm, hheap⟩ := himg
+      rw [hgL, hL] at hperm
+      exact ⟨L', Xl ++ lk, live_assoc (live_ext hpre hlive hlk hperm hheap), kept⟩
+    | allocationFailure =>
+      obtain ⟨-, -, -, lk, hlk, L', hperm, hheap⟩ := himg
+      rw [hgL, hL] at hperm
+      exact ⟨L', Xl ++ lk, live_assoc (live_ext hpre hlive hlk hperm hheap), kept⟩
 
 /-! ### `memcpy` -/
 
@@ -451,52 +531,53 @@ theorem inRange_off {lo a : Word} {n : Nat} (h : InRange lo n a) :
   rw [toNat_add_ofNat (by omega)]
   omega
 
-/-- `memcpy` writes its destination, bytes of one of DTF's blocks (`MemDst`), and the scratch
-word. -/
+/-- The destination of a `memcpy` of `MemDst`: bytes of a block of `Xl`. -/
+theorem memDst_in {mc : Machine} {Xl : List (Word × Nat)} (hdst : MemDst mc Xl) {a : Word}
+    (ha : InRange (mc.reg 10) (mc.reg 12).toNat a) : ∃ b ∈ Xl, InRange b.1 b.2 a := by
+  rcases hdst with h0 | ⟨b, hb, hin⟩
+  · simp only [InRange, h0] at ha; omega
+  · obtain ⟨j, hj, rfl⟩ := inRange_off ha
+    exact ⟨b, hb, hin j hj⟩
+
+/-- `memcpy` writes its destination, bytes of one of the loop's blocks (`MemDst`), and the
+scratch word. -/
 theorem ret_memcpy {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .memcpy) (hsite : SiteA s r σ x mc) (hq : MemcpyPost mc m)
-    (hp : Preserved mc m) : RetOut σ .memcpy s mc m := by
+    (hp : Preserved mc m) : RetOutH σ .memcpy s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
   have h2 := S_sub_toNat hpre (k := stackBytes) (Nat.le_refl _)
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨-, hdst⟩ := hix
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
   have hq' : ziskMemcpy mc = some m := hq
   let R : Word → Prop := fun a =>
     InRange (mc.reg 10) (mc.reg 12).toNat a ∨ InRange TX.scratch 8 a
   have hso : SameOutside R mc m := fun a ha =>
     memcpy_out hq' (fun h => ha (.inl h)) (fun h => ha (.inr h))
-  -- the live list after the call, and what `R` is
-  obtain ⟨L, X, hlive, hdR⟩ : ∃ L X, Live σ mc L X ∧
-      ∀ a, InRange (mc.reg 10) (mc.reg 12).toNat a → ∃ b ∈ X, InRange b.1 b.2 a := by
-    rcases hdst with h0 | ⟨L, X, hl, b, hb, hin⟩
-    · obtain ⟨L, X, hl⟩ := hc.2.2.2.2.2.2.2.2
-      exact ⟨L, X, hl, fun a ha => by simp only [InRange, h0] at ha; omega⟩
-    · refine ⟨L, X, hl, fun a ha => ?_⟩
-      obtain ⟨j, hj, rfl⟩ := inRange_off ha
-      exact ⟨b, hb, hin j hj⟩
-  have hdP : ∀ a, InRange (mc.reg 10) (mc.reg 12).toNat a → σ.A.Priv σ.g.L a ∧ ¬ σ.A.Priv L a :=
-    fun a ha => by
-      obtain ⟨b, hb, hin⟩ := hdR a ha
-      refine ⟨(hlive.2.2 b hb).2.2 a hin, fun hP => σ.A.priv_not_live L a hP ⟨b, ?_, hin⟩⟩
-      exact hlive.2.1.symm.subset (List.mem_append_right _ hb)
+  have hdG : ∀ a, InRange (mc.reg 10) (mc.reg 12).toNat a → σ.A.Priv σ.g.L a := fun a ha => by
+    obtain ⟨b, hb, hin⟩ := memDst_in hix0 ha
+    exact blk_gpriv hlive0 (List.mem_append_right _ hb) hin
   have hRs : ∀ a, InRange TX.scratch 8 a → ¬ InRange (σ.S - w stackBytes) stackBytes a :=
     fun a h => (scratch_R hpre h).2.2
   refine ⟨⟨by rw [memcpy_eq hq'], fun i _ => memcpy_reg hq' i⟩,
-    common_keep hc hp hso (fun a h => h.elim (fun h => priv_R hpre (hdP a h).1)
-      (fun h => (scratch_R hpre h).1))
-      ⟨L, X, live_keep hlive hso hp fun a h hP => h.elim (fun h => (hdP a h).2 hP)
-        (fun h => (scratch_R hpre h).2.1 (priv_sub hpre hlive hP))⟩,
-    fun o ho _ => frame_keep hpre hso ho fun a h => ?_⟩
-  rcases h with h | h
-  · exact frame_not_priv hpre ho (hdP a h).1
-  · refine Classical.byContradiction fun hn => hRs a h ?_
-    simp only [InRange, h2]
-    unfold frameBytes stackBytes TX.stackBytes at *
-    omega
+    common_keep hc hp hso (fun a h => h.elim (fun h => priv_R hpre (hdG a h))
+      (fun h => (scratch_R hpre h).1)),
+    fun o ho _ => frame_keep hpre hso ho fun a h => ?_, fun L Xo Xl hlive hix => ?_⟩
+  · rcases h with h | h
+    · exact frame_not_priv hpre ho (hdG a h)
+    · refine Classical.byContradiction fun hn => hRs a h ?_
+      simp only [InRange, h2]
+      unfold frameBytes stackBytes TX.stackBytes at *
+      omega
+  · have hix' : MemDst mc Xl := hix
+    refine ⟨L, Xl, live_keep hlive hso hp fun a h hP => h.elim (fun h => ?_)
+      (fun h => (scratch_R hpre h).2.1 (priv_sub hpre hlive hP)),
+      xoKept_of hlive hso fun a h => h.elim (fun h => .inr (.inr (memDst_in hix' h)))
+        (fun h => .inr (.inl (scratch_R hpre h).2.1))⟩
+    obtain ⟨b, hb, hin⟩ := memDst_in hix' h
+    exact blk_not_priv hlive (List.mem_append_right _ hb) hin hP
 
 /-! ### F1 and F4: the list buffer is one of DTF's blocks -/
 
@@ -531,17 +612,36 @@ theorem live_swap {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine} {L X :
     exact ⟨hpos, hram, fun a ha => added_priv hpre hp (List.Perm.refl _) hheap
       (List.mem_singleton_self _) ha⟩
 
+/-- `live_drop` for a block of `Xl`. -/
+theorem live_dropL {σ : Sig} {mc m : Machine} {L Xo Xl : List (Word × Nat)}
+    (hlive : Live σ mc L (Xo ++ Xl)) {b : Word × Nat} (hb : b ∈ Xl)
+    (hheap : σ.A.Heap (L.erase b) m) : Live σ m (L.erase b) (Xo ++ Xl.erase b) := by
+  have := live_drop hlive (List.mem_append_right _ hb) hheap
+  rwa [List.erase_append_right _ (xl_not_xo hlive hb)] at this
+
+/-- `live_swap` for a block of `Xl`. -/
+theorem live_swapL {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine}
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl)) {b nb : Word × Nat}
+    (hb : b ∈ Xl) (hpos : 0 < nb.2) (hram : RamRange nb.1 nb.2)
+    (hheap : σ.A.Heap (L.erase b ++ [nb]) m) :
+    Live σ m (L.erase b ++ [nb]) (Xo ++ (Xl.erase b ++ [nb])) := by
+  have := live_swap hpre hlive (List.mem_append_right _ hb) hpos hram hheap
+  rwa [List.erase_append_right _ (xl_not_xo hlive hb), List.append_assoc] at this
+
 /-- `free` takes back one of DTF's blocks (`IdxOk .free`): it writes that block, the
 allocator's memory and its stack frame. -/
 theorem ret_free {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .free) (hk : Kind.SiteFine .free s = true) (hsite : SiteA s r σ x mc)
-    (hq : freePost σ.A x.1 mc m) (hp : Preserved mc m) : RetOut σ .free s mc m := by
+    (hq : freePost σ.A x.1 mc m) (hp : Preserved mc m) : RetOutH σ .free s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨-, X, hlive, hb⟩ := hix
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
+  obtain ⟨hL0, hb0⟩ : x.1 = L0 ∧ (mc.reg 11, (mc.reg 12).toNat) ∈ Xl0 := hix0
+  have hP0 : ∀ a, σ.A.Priv x.1 a → σ.A.Priv σ.g.L a := fun a h => by
+    rw [hL0] at h
+    exact priv_sub hpre hlive0 h
   simp only [Kind.SiteFine, beq_iff_eq] at hk
   have r2 := sp_fr hsite hk
   have e2 := below_fr_toNat hpre
@@ -553,20 +653,27 @@ theorem ret_free {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
     exact stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega) (by rw [e2]; omega) h
   have hbP : ∀ a, InRange (mc.reg 11) (mc.reg 12).toNat a → σ.A.Priv σ.g.L a :=
-    fun a ha => (hlive.2.2 _ hb).2.2 a ha
-  refine ⟨hret, common_keep hc hp hso (fun a h => ?_) ⟨_, _, live_drop hlive hb hheap⟩,
-    fun o ho _ => ?_⟩
+    fun a ha => blk_gpriv hlive0 (List.mem_append_right _ hb0) ha
+  refine ⟨hret, common_keep hc hp hso (fun a h => ?_), fun o ho _ => ?_,
+    fun L Xo Xl hlive hix => ?_⟩
   · rcases h with h | h | h
-    · exact priv_R hpre (priv_sub hpre hlive h)
+    · exact priv_R hpre (hP0 a h)
     · exact priv_R hpre (hbP a h)
     · exact (hRs a h).1
   · refine frame_keep hpre hso ho fun a h => ?_
     rcases h with h | h | h
-    · exact frame_not_priv hpre ho (priv_sub hpre hlive h)
+    · exact frame_not_priv hpre ho (hP0 a h)
     · exact frame_not_priv hpre ho (hbP a h)
     · have hsp := pre_sp hpre
       unfold frameBytes stackBytes TX.stackBytes Layout.ramLo at *
       rw [r2] at h; simp only [InRange, e2] at h; omega
+  · obtain ⟨hL, hb⟩ : x.1 = L ∧ (mc.reg 11, (mc.reg 12).toNat) ∈ Xl := hix
+    rw [hL] at hso hheap
+    refine ⟨_, _, live_dropL hlive hb hheap, xoKept_of hlive hso fun a h => ?_⟩
+    rcases h with h | h | h
+    · exact .inl h
+    · exact .inr (.inr ⟨_, hb, h⟩)
+    · exact .inr (.inl (hRs a h).2)
 
 /-- The stack a callee with an `n`-byte frame uses below DTF's frame (`sp = fr`). -/
 theorem below_fr_toNat' {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {n : Nat} (hn : n ≤ TX.stackBytes) :
@@ -579,16 +686,20 @@ theorem below_fr_toNat' {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {n : Nat} (hn : n
 
 theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .f1) (hk : Kind.SiteFine .f1 s = true) (hsite : SiteA s r σ x mc)
-    (hq : F1.PostKeep σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOut σ .f1 s mc m := by
+    (hq : F1.PostKeep σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOutH σ .f1 s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
   obtain ⟨n1, n2, n3, n4, n5⟩ : stackBytes = 1584 ∧ frameBytes = 880 ∧ TX.stackBytes = 704 ∧
     Layout.ramLo = 0xa0000000 ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨-, X, hlive, hbuf⟩ := hix
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
+  obtain ⟨hL0, hbuf0⟩ : x.1 = L0 ∧
+      BufOwn Xl0 (F1.wordAt mc (mc.reg 10)) (F1.wordAt mc (mc.reg 10 + 16)) := hix0
+  have hP0 : ∀ a, σ.A.Priv x.1 a → σ.A.Priv σ.g.L a := fun a h => by
+    rw [hL0] at h
+    exact priv_sub hpre hlive0 h
   simp only [Kind.SiteFine, Bool.and_eq_true, beq_iff_eq] at hk
   obtain ⟨h2, h10⟩ := hk
   cases h10' : regFr s 10 with
@@ -603,7 +714,7 @@ theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
   have hbP : ∀ a, (0 < (F1.wordAt mc (mc.reg 10 + 16)).toNat ∧
       InRange (F1.wordAt mc (mc.reg 10))
         ((F1.wordAt mc (mc.reg 10 + 16)).toNat * F1.elemBytes) a) → σ.A.Priv σ.g.L a :=
-    fun a ⟨h0, h⟩ => (hlive.2.2 _ (hbuf h0)).2.2 a h
+    fun a ⟨h0, h⟩ => blk_gpriv hlive0 (List.mem_append_right _ (hbuf0 h0)) h
   have hRs : ∀ a, (InRange (mc.reg 10) 24 a ∨ InRange (mc.reg 2 - 128) 128 a) →
       CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
     rintro a (h | h)
@@ -611,25 +722,13 @@ theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       exact stack_R hpre (by rw [e10]; omega) (by rw [e10]; omega) h
     · rw [r2] at h
       exact stack_R hpre (by rw [e2]; omega) (by rw [e2]; omega) h
-  have hlive' : ∃ L X, Live σ m L X := by
-    split at hbr
-    · obtain ⟨-, -, hheap, -⟩ := hbr
-      exact ⟨x.1, X, hheap, hlive.2.1, hlive.2.2⟩
-    · rcases hbr with ⟨-, p', -, -, hR', -, hheap', -⟩ | ⟨-, -, hheap, -⟩
-      · have hpos : 0 < F1.grown (mc.reg 12).toNat * F1.elemBytes := by
-          unfold F1.grown F1.elemBytes; omega
-        split at hheap'
-        · next h0 => exact ⟨_, _, live_swap hpre hlive (hbuf h0) hpos hR' hheap'⟩
-        · exact ⟨_, _, live_ext hpre hlive (B := [(p', _)])
-            (fun b hb => by simp only [List.mem_singleton] at hb; subst hb; exact ⟨hpos, hR'⟩)
-            (List.Perm.refl _) hheap'⟩
-      · exact ⟨x.1, X, hheap, hlive.2.1, hlive.2.2⟩
-  refine ⟨hret, common_keep hc hp hso (fun a h => ?_) hlive', fun o ho hko => ?_⟩
+  refine ⟨hret, common_keep hc hp hso (fun a h => ?_), fun o ho hko => ?_,
+    fun L Xo Xl hlive hix => ?_⟩
   · rcases h with h | h | h | h | h
     · exact (hRs a (.inl h)).1
     · exact (hRs a (.inr h)).1
     · exact (scratch_R hpre h).1
-    · exact priv_R hpre (priv_sub hpre hlive h)
+    · exact priv_R hpre (hP0 a h)
     · exact priv_R hpre (hbP a h)
   · simp only [Kind.Keeps, h10', decide_eq_true_eq] at hko
     refine frame_keep hpre hso ho fun a h => ?_
@@ -641,21 +740,48 @@ theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       simp only [InRange, h2s] at hs
       unfold frameBytes stackBytes TX.stackBytes at *
       omega
-    · exact frame_not_priv hpre ho (priv_sub hpre hlive h)
+    · exact frame_not_priv hpre ho (hP0 a h)
     · exact frame_not_priv hpre ho (hbP a h)
+  · obtain ⟨hL, hbuf⟩ : x.1 = L ∧
+        BufOwn Xl (F1.wordAt mc (mc.reg 10)) (F1.wordAt mc (mc.reg 10 + 16)) := hix
+    rw [hL] at hso hbr
+    have kept : XoKept Xo mc m := xoKept_of hlive hso fun a h => by
+      rcases h with h | h | h | h | h
+      · exact .inr (.inl (hRs a (.inl h)).2)
+      · exact .inr (.inl (hRs a (.inr h)).2)
+      · exact .inr (.inl (scratch_R hpre h).2.1)
+      · exact .inl h
+      · exact .inr (.inr ⟨_, hbuf h.1, h.2⟩)
+    split at hbr
+    · obtain ⟨-, -, hheap, -⟩ := hbr
+      exact ⟨L, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, kept⟩
+    · rcases hbr with ⟨-, p', -, -, hR', -, hheap', -⟩ | ⟨-, -, hheap, -⟩
+      · have hpos : 0 < F1.grown (mc.reg 12).toNat * F1.elemBytes := by
+          unfold F1.grown F1.elemBytes; omega
+        split at hheap'
+        · next h0 => exact ⟨_, _, live_swapL hpre hlive (hbuf h0) hpos hR' hheap', kept⟩
+        · exact ⟨_, _, live_assoc (live_ext hpre hlive (B := [(p', _)])
+            (fun b hb => by simp only [List.mem_singleton] at hb; subst hb; exact ⟨hpos, hR'⟩)
+            (List.Perm.refl _) hheap'), kept⟩
+      · exact ⟨L, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, kept⟩
 
 theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .f4) (hk : Kind.SiteFine .f4 s = true) (hsite : SiteA s r σ x mc)
-    (hq : F4.Post σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOut σ .f4 s mc m := by
+    (hq : F4.Post σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOutH σ .f4 s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
   obtain ⟨n1, n2, n3, n4, n5⟩ : stackBytes = 1584 ∧ frameBytes = 880 ∧ TX.stackBytes = 704 ∧
     Layout.ramLo = 0xa0000000 ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
-  have hix := hsite.2.2.2.2.2.1
-  rw [hkd] at hix
-  obtain ⟨hpre4, X, hlive, hbuf⟩ := hix
+  have hpre4 := hsite.2.2.2.2.2.1.1
+  rw [hkd] at hpre4
+  obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+  rw [hkd] at hix0
+  obtain ⟨hL0, hbuf0⟩ : x.1 = L0 ∧ BufOwn Xl0 (ToOwned.listPtr mc) (ToOwned.listCap mc) := hix0
+  have hP0 : ∀ a, σ.A.Priv x.1 a → σ.A.Priv σ.g.L a := fun a h => by
+    rw [hL0] at h
+    exact priv_sub hpre hlive0 h
   have hnc : (ToOwned.listLen mc).toNat ≤ (ToOwned.listCap mc).toNat := hpre4.2.2.2.2.2.2.2.2.2.1
   simp only [Kind.SiteFine, Bool.and_eq_true, beq_iff_eq] at hk
   obtain ⟨h2, h1011⟩ := hk
@@ -676,7 +802,7 @@ theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
   have hbP : ∀ a, (0 < (ToOwned.listCap mc).toNat ∧
       InRange (ToOwned.listPtr mc) ((ToOwned.listCap mc).toNat * F4.elemBytes) a) →
       σ.A.Priv σ.g.L a :=
-    fun a ⟨h0, h⟩ => (hlive.2.2 _ (hbuf h0)).2.2 a h
+    fun a ⟨h0, h⟩ => blk_gpriv hlive0 (List.mem_append_right _ (hbuf0 h0)) h
   have hRs : ∀ a, (InRange (mc.reg 10) 24 a ∨ InRange (mc.reg 11) 24 a ∨
       InRange (mc.reg 2 - 112) 112 a) → CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
     rintro a (h | h | h)
@@ -686,25 +812,14 @@ theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       exact stack_R hpre (by rw [e11]; omega) (by rw [e11]; omega) h
     · rw [r2] at h
       exact stack_R hpre (by rw [e2]; omega) (by rw [e2]; omega) h
-  have hlive' : ∃ L X, Live σ m L X := by
-    split at hbr
-    · obtain ⟨-, -, hheap, -⟩ := hbr
-      split at hheap
-      · next h0 => exact ⟨_, _, live_drop hlive (hbuf h0) hheap⟩
-      · exact ⟨x.1, X, hheap, hlive.2.1, hlive.2.2⟩
-    · next hn0 =>
-      rcases hbr with ⟨p', -, hR', -, -, -, hheap', -⟩ | ⟨-, -, hheap, -⟩
-      · have hpos : 0 < (ToOwned.listLen mc).toNat * F4.elemBytes := by
-          unfold F4.elemBytes; omega
-        exact ⟨_, _, live_swap hpre hlive (hbuf (by omega)) hpos hR' hheap'⟩
-      · exact ⟨x.1, X, hheap, hlive.2.1, hlive.2.2⟩
-  refine ⟨hret, common_keep hc hp hso (fun a h => ?_) hlive', fun o ho hko => ?_⟩
+  refine ⟨hret, common_keep hc hp hso (fun a h => ?_), fun o ho hko => ?_,
+    fun L Xo Xl hlive hix => ?_⟩
   · rcases h with h | h | h | h | h | h
     · exact (hRs a (.inl h)).1
     · exact (hRs a (.inr (.inl h))).1
     · exact (hRs a (.inr (.inr h))).1
     · exact (scratch_R hpre h).1
-    · exact priv_R hpre (priv_sub hpre hlive h)
+    · exact priv_R hpre (hP0 a h)
     · exact priv_R hpre (hbP a h)
   · simp only [Kind.Keeps, h10', h11', decide_eq_true_eq] at hko
     refine frame_keep hpre hso ho fun a h => ?_
@@ -717,14 +832,33 @@ theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       simp only [InRange, h2s] at hs
       unfold frameBytes stackBytes TX.stackBytes at *
       omega
-    · exact frame_not_priv hpre ho (priv_sub hpre hlive h)
+    · exact frame_not_priv hpre ho (hP0 a h)
     · exact frame_not_priv hpre ho (hbP a h)
+  · obtain ⟨hL, hbuf⟩ : x.1 = L ∧ BufOwn Xl (ToOwned.listPtr mc) (ToOwned.listCap mc) := hix
+    rw [hL] at hso hbr
+    have kept : XoKept Xo mc m := xoKept_of hlive hso fun a h => by
+      rcases h with h | h | h | h | h | h
+      · exact .inr (.inl (hRs a (.inl h)).2)
+      · exact .inr (.inl (hRs a (.inr (.inl h))).2)
+      · exact .inr (.inl (hRs a (.inr (.inr h))).2)
+      · exact .inr (.inl (scratch_R hpre h).2.1)
+      · exact .inl h
+      · exact .inr (.inr ⟨_, hbuf h.1, h.2⟩)
+    split at hbr
+    · obtain ⟨-, -, hheap, -⟩ := hbr
+      split at hheap
+      · next h0 => exact ⟨_, _, live_dropL hlive (hbuf h0) hheap, kept⟩
+      · exact ⟨L, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, kept⟩
+    · next hn0 =>
+      rcases hbr with ⟨p', -, hR', -, -, -, hheap', -⟩ | ⟨-, -, hheap, -⟩
+      · have hpos : 0 < (ToOwned.listLen mc).toNat * F4.elemBytes := by
+          unfold F4.elemBytes; omega
+        exact ⟨_, _, live_swapL hpre hlive (hbuf (by omega)) hpos hR' hheap', kept⟩
+      · exact ⟨L, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, kept⟩
 
-/-- "`Common` survives the call" for the kinds of `Kind.SiteFine`, with the frame words of
-`Kind.Keeps`. -/
-theorem ret_common {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+theorem ret_outH {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hk : s.kind.SiteFine s = true) (hsite : SiteA s r σ x mc)
-    (hpost : (calleeOf s.kind).Post σ x mc m) : RetOut σ s.kind s mc m := by
+    (hpost : (calleeOf s.kind).Post σ x mc m) : RetOutH σ s.kind s x mc m := by
   obtain ⟨hq, hp⟩ := hpost
   revert hk hq
   cases hkd : s.kind <;> intro hk hq
@@ -737,6 +871,20 @@ theorem ret_common {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
   case f4 => exact ret_f4 hkd hk hsite hq hp
   case free => exact ret_free hkd hk hsite hq hp
   all_goals simp [Kind.SiteFine] at hk
+
+/-- "`Common` survives the call" for the kinds of `Kind.SiteFine`, with the frame words of
+`Kind.Keeps`. -/
+theorem ret_common {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hk : s.kind.SiteFine s = true) (hsite : SiteA s r σ x mc)
+    (hpost : (calleeOf s.kind).Post σ x mc m) : RetOut σ s.kind s mc m :=
+  let h := ret_outH hk hsite hpost
+  ⟨h.1, h.2.1, h.2.2.1⟩
+
+/-- DTF's blocks across the call: `Xo` unchanged and its bytes kept. -/
+theorem ret_heap {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hk : s.kind.SiteFine s = true) (hsite : SiteA s r σ x mc)
+    (hpost : (calleeOf s.kind).Post σ x mc m) : RetHeap σ s.kind x mc m :=
+  (ret_outH hk hsite hpost).2.2.2
 
 /-! ## The cut lemma of a return site -/
 
