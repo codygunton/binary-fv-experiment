@@ -35,6 +35,10 @@ structure Cfg where
   key : List Byte → List Byte
   fs_le : fs ≤ stack := by decide
   fs_align : fs % 16 = 0 := by decide
+  /-- the saved slots lie in the frame, do not overlap, and name registers -/
+  saved_le : ∀ s ∈ saved, s.1 + 8 ≤ fs := by decide
+  saved_disj : saved.Pairwise (fun x y => x.1 + 8 ≤ y.1 ∨ y.1 + 8 ≤ x.1) := by decide
+  saved_reg : ∀ s ∈ saved, s.2 < 32 := by decide
 
 section
 variable (c : Cfg)

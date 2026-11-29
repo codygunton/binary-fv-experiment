@@ -1714,3 +1714,10 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   `pre_nonvacuous`; `Fn/SortBlock` Model (SortedPerm, 2- and 3-element arms), Spec (Cfg), C10553
   runs (465 cut pcs; entry run 4 leaves). 0 of 465 block cut points closed; checkpoint not
   reached. `__anon_9057` element size 24 B. Hand-off in GO.md `## S28`.
+- S28 sitting 2 (S28SortBlockB, tier 2, branch s28): comparator `post_snapshot` (`tools/snap.py`
+  profile L5392, 22 inputs; `snap_post.py --kind lessthan`; `BaLessThan.SnapOk`), `verify.sh`
+  all PASS (commit 8af478a2). `__anon_10553` short input (`len < 4`) in the form: shared
+  `Fn/SortBlock/Cuts.lean`, plan `B10553` with 10 cut points, 30 of 31 items closed (open: the
+  entry's leaf to the network loop). Tier 1 dispatched: 10 cut lemmas to `sonic` provers on
+  `zmap pack`, 7 hits (≤ 5 attempts), 3 escalated and closed at tier 2; 20 leaves at tier 2.
+  Session $19.26 at the commit (fe0b4253), about $1.9 per cut point including step 1.

@@ -1,4 +1,4 @@
-import ZesuExec.Fn.SortBlock.Spec
+import ZesuExec.Fn.SortBlock.Cuts
 import ZesuExec.Fn.BaLessThan.Spec
 
 /-!
@@ -15,7 +15,9 @@ every run stops at each of them. The runs below are the short-input arms (`items
 entry; after each of the three comparator calls of the hard-coded insertion sort of three
 (`0x80076f50`, `0x80076f88`, `0x80076fc0`) and the byte-swap loop after each (`0x80076f5c`,
 `0x80076f98`, `0x80076fcc`); the two-element arm (`0x8007cc00` after its call, `0x8007cc08` its
-swap); the epilogue join `0x8007cc20`.
+swap); the epilogue join `0x8007cc20`. States (`Fn/SortBlock/Cuts`): `S0 cfg` at the entry,
+`Rotate.SO` after a call (no memory access before the next cut), `SW cfg r off` at a swap loop
+(register `r` is the first byte exchanged plus `off`), `SE cfg` at the epilogue.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -93,14 +95,17 @@ def cutPcs : List Nat := [
   0x8007cb38, 0x8007cb4c, 0x8007cb78, 0x8007cb88, 0x8007cb9c, 0x8007cbe4, 0x8007cc00, 0x8007cc08,
   0x8007cc20]
 
-def frameR : Region := ⟨some cfg.fs, 16, true⟩
-/-- The items: `E · len` bytes, a size the run does not know. -/
-def itemsR : Region := ⟨none, 1, true⟩
+/-! ## Short input (`items.len < 4`) -/
 
-def S0 : SState :=
-  entryState (fun i => if i = 2 then some (.ptr 0 cfg.fs) else if i = 10 then some (.ptr 1 0) else none)
-    [frameR, itemsR] []
-
-sym_run runE := run zesuImage cutPcs 400 entry S0
+sym_run runE := run zesuImage cutPcs 400 entry (S0 cfg)
+sym_run run50 := run zesuImage cutPcs 400 0x80076f50 Rotate.SO
+sym_run run5c := run zesuImage cutPcs 400 0x80076f5c (SW cfg 10 0)
+sym_run run88 := run zesuImage cutPcs 400 0x80076f88 Rotate.SO
+sym_run run98 := run zesuImage cutPcs 400 0x80076f98 (SW cfg 19 104)
+sym_run runc0 := run zesuImage cutPcs 400 0x80076fc0 Rotate.SO
+sym_run runcc := run zesuImage cutPcs 400 0x80076fcc (SW cfg 9 0)
+sym_run runcc00 := run zesuImage cutPcs 400 0x8007cc00 Rotate.SO
+sym_run runcc08 := run zesuImage cutPcs 400 0x8007cc08 (SW cfg 9 0)
+sym_run runEp := run zesuImage cutPcs 400 0x8007cc20 (SE cfg)
 
 end ZesuExec.Fn.SortBlock.C10553
