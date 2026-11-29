@@ -184,6 +184,13 @@
       "reviewer": "",
       "model": "ZesuExec.Fn.SortBlock.SortedPerm",
       "source": "S28 sort.block.block__anon_9057: no zesislar contract; the shared ZesuExec/Fn/SortBlock/Spec.lean contract (as __anon_10553) with Cfg E = 24 (main.buildAccessedEntries SortEntry, addr at offset 4, key AeLessThan.key) and the per-copy flag keysDistinct = true (C9057/Runs.lean cfg): Pre asks the entries' keys (addresses) distinct, justified by main.zig:152/259/262 (one entry per key of access_log.accounts plus post_alloc keys not in it); an obligation on buildAccessedEntries / executeBlockStateless (obligations); STATEMENTS.md S28"
+    },
+    "f_8007416c": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
+      "source": "S28 sort.block.mergeInPlace__anon_9098: no zesislar contract; drafted from std/sort/block.zig mergeInPlace (Zig 0.16) and the binary; 24-byte local version of the shared contract (ZesuExec/Fn/MergeInPlace/C9098/Fam.lean: SortEntry elements, key AeLessThan.key = addr at offset 4, stack fs 0xf0 + the comparator's 208); STATEMENTS.md S28"
     }
   },
   "assumed": [

@@ -969,6 +969,14 @@ the copy's `Cfg`: entry, element size `E`, frame size, stack use, saved slots, t
     (`:307`) sorted by `addr` (`:308`). Distinct by construction: the flag is justified for this
     copy too; the obligation falls on `buildAccessedEntries` (inlined in its caller
     `executeBlockStateless`, `:418`).
+  - **Sitting 13 (S28Copy2): set for `__anon_9057`.** `C9057/Runs.lean` `cfg`: `E = 24`
+    (`SortEntry`, `addr` at offset 4), `fs = 0x3330`, `stack = fs + 448` (the deepest callee:
+    `mergeInPlace__anon_9098`'s `0xf0` frame with its comparator's 208 below), key
+    `AeLessThan.key`, `keysDistinct := true`. The obligation is recorded on
+    `executeBlockStateless` (`f_800308b0`, which inlines `buildAccessedEntries`):
+    `map/reviews.json` `obligations`, trust kind `obligation`, open until that function is
+    proved. Contract entry `f_8006b858` in `map/reviews.json` (draft, unreviewed, model
+    `SortedPerm`).
 
 
 ## S19 entry chain: `_start` (`0x800f5b30`) → `_zisk_main` (`0x800f5b98`) → `root.main` (`0x80041ee0`) — draft, unreviewed

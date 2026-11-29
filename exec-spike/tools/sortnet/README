@@ -1,2 +1,12 @@
 Scripts behind the generated network forms of sort.block.block__anon_10553 (GO.md S28 sitting 3).
 They read and write /tmp/s28c (disassembly d10553.txt via llvm-objdump, forms_N.pkl, dump.txt); set that path before reuse.
+
+sort.block.block__anon_9057 (GO.md S28 sitting 13), the second copy: scratch dir $SORTNET (default /tmp/s28c2,
+d9057.txt = llvm-objdump -d of the function). From exec-spike/:
+  python3 tools/sortnet/ana9057.py [--rerun]        forms9057.pkl (path-sensitive pass, ~4 min; visits cached)
+  python3 tools/sortnet/emit9057.py runs            C9057/NetRuns*.lean
+  python3 tools/sortnet/emit9057.py dump            $SORTNET/Dump9057.lean
+  lake env lean $SORTNET/Dump9057.lean > $SORTNET/dump9057.txt
+  python3 tools/sortnet/emit9057.py vc              C9057/NetVc*.lean, NetTable.lean, vc9057.pkl
+  python3 tools/sortnet/leaves9057.py N > ZesuExec/Fn/SortBlock/C9057/NetLeavesN.lean   (N = 4..8)
+The loop's own cuts and the networks' shared tail are hand-written (C9057/NetLoop.lean).

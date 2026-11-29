@@ -10,7 +10,7 @@ None.
 
 None.
 
-## Ready functions (60)
+## Ready functions (59)
 
 | rank | fn | name | n_instr | cuts_needing_assertions | loops_needing_measure | contract_missing |
 |---|---|---|---|---|---|---|
@@ -60,41 +60,40 @@ None.
 | 44 | f_800d5b24 | hash_map.HashMapUnmanaged([32]u8,[]const | 101 | 7 | 1 | True |
 | 45 | f_800dfe5c | hash_map.HashMapUnmanaged([32]u8,[]const | 198 | 7 | 2 | True |
 | 46 | f_80069a50 | main.updResolveRefExIndexed | 101 | 8 | 1 | True |
-| 47 | f_8007416c | sort.block.mergeInPlace__anon_9098 | 435 | 13 | 6 | True |
-| 48 | f_80074d5c | array_list.Aligned(types.AccessedEntry,null).append | 129 | 10 | 0 | True |
-| 49 | f_80074f60 | array_list.Aligned(types.StorageChange,null).toOwnedSlice | 121 | 10 | 0 | True |
-| 50 | f_8010f90c | _RNvNtNtCs81YyRlSEfKv_17compiler_builtins3int19specialized_div_rem12u128_div_rem | 266 | 19 | 1 | True |
-| 51 | f_8003c730 | ssz_output.htProgressiveByteList | 106 | 8 | 0 | True |
-| 52 | f_8004298c | Io.Writer.fixedDrain | 104 | 7 | 2 | True |
-| 53 | f_800d6348 | hash_map.HashMap([32]u8,[]const | 32 | 2 | 0 | True |
-| 54 | f_800421b0 | alt_fl_alloc.resize | 185 | 6 | 0 | True |
-| 55 | f_80042918 | Io.Writer.unimplementedSendFile | 11 | 1 | 0 | True |
-| 56 | f_80042944 | Io.Writer.failingRebase | 9 | 1 | 0 | True |
-| 57 | f_80042968 | Io.Writer.noopFlush | 9 | 1 | 0 | True |
-| 58 | f_800d95b0 | host.JournalVTable.forDb__anon_14899.Impl.blockHashDbFn | 34 | 2 | 1 | True |
-| 59 | f_800e0290 | hash_map.HashMapUnmanaged(u256,main.EvmStorageSlot,main.SlotContext,80).grow | 252 | 9 | 2 | True |
-| 60 | f_800db9d0 | scratch_arena.resize | 27 | 3 | 0 | True |
+| 47 | f_80074d5c | array_list.Aligned(types.AccessedEntry,null).append | 129 | 10 | 0 | True |
+| 48 | f_80074f60 | array_list.Aligned(types.StorageChange,null).toOwnedSlice | 121 | 10 | 0 | True |
+| 49 | f_8010f90c | _RNvNtNtCs81YyRlSEfKv_17compiler_builtins3int19specialized_div_rem12u128_div_rem | 266 | 19 | 1 | True |
+| 50 | f_8003c730 | ssz_output.htProgressiveByteList | 106 | 8 | 0 | True |
+| 51 | f_8004298c | Io.Writer.fixedDrain | 104 | 7 | 2 | True |
+| 52 | f_800d6348 | hash_map.HashMap([32]u8,[]const | 32 | 2 | 0 | True |
+| 53 | f_800421b0 | alt_fl_alloc.resize | 185 | 6 | 0 | True |
+| 54 | f_80042918 | Io.Writer.unimplementedSendFile | 11 | 1 | 0 | True |
+| 55 | f_80042944 | Io.Writer.failingRebase | 9 | 1 | 0 | True |
+| 56 | f_80042968 | Io.Writer.noopFlush | 9 | 1 | 0 | True |
+| 57 | f_800d95b0 | host.JournalVTable.forDb__anon_14899.Impl.blockHashDbFn | 34 | 2 | 1 | True |
+| 58 | f_800e0290 | hash_map.HashMapUnmanaged(u256,main.EvmStorageSlot,main.SlotContext,80).grow | 252 | 9 | 2 | True |
+| 59 | f_800db9d0 | scratch_arena.resize | 27 | 3 | 0 | True |
 
 ## Blockers (18)
 
 | rank | key | target_instr | functions |
 |---|---|---|---|
-| 61 | indirect-call-unresolved | 31900 | 13: f_800056d8, f_80006854, f_8000a48c, f_800308b0, f_8003c8d8, f_8006b494 … |
-| 62 | unsupported-form:csrrs:0x813 | 3911 | 13: f_800e06c0, f_800e06d0, f_800e17b8, f_800e8300, f_800e8c44, f_800ea180 … |
-| 63 | unsupported-form:csrrsi:0x816 | 3743 | 9: f_800e8c44, f_800ea180, f_800f7824, f_800fcc88, f_800fcda8, f_80103308 … |
-| 64 | unsupported-form:csrrs:0x802 | 2878 | 7: f_800e8c44, f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f4f8 … |
-| 65 | unsupported-form:csrrs:0x814 | 2534 | 4: f_800e8c44, f_800fcc88, f_80103308, f_80103a7c |
-| 66 | unsupported-form:csrrwi:0x8c0 | 2230 | 6: f_800e1720, f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f78c |
-| 67 | unsupported-form:csrrs:0x8f2 | 2192 | 5: f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f78c |
-| 68 | unsupported-form:csrrs:0x8f0 | 2010 | 4: f_800e1720, f_80103308, f_80103a7c, f_8010f78c |
-| 69 | unsupported-form:csrrs:0x803 | 1876 | 2: f_80103308, f_80103a7c |
-| 70 | unsupported-form:csrrs:0x804 | 1876 | 2: f_80103308, f_80103a7c |
-| 71 | unsupported-form:csrrs:0xffe | 1876 | 2: f_80103308, f_80103a7c |
-| 72 | unsupported-form:csrrs:0x816 | 1036 | 1: f_800e06f0 |
-| 73 | unsupported-form:csrrs:0x800 | 623 | 1: f_800f7824 |
-| 74 | unsupported-form:csrrs:0x815 | 316 | 3: f_800fcc88, f_800fcda8, f_8010f78c |
-| 75 | unsupported-form:csrrs:0x805 | 242 | 1: f_800ea180 |
-| 76 | unsupported-form:csrrs:marchid | 161 | 2: f_800e17b8, f_800f5b30 |
-| 77 | ecall | 33 | 2: f_800e0680, f_800f5b30 |
-| 78 | compressed | 25 | 2: f_800e0680, f_800e0692 |
+| 60 | indirect-call-unresolved | 31900 | 13: f_800056d8, f_80006854, f_8000a48c, f_800308b0, f_8003c8d8, f_8006b494 … |
+| 61 | unsupported-form:csrrs:0x813 | 3911 | 13: f_800e06c0, f_800e06d0, f_800e17b8, f_800e8300, f_800e8c44, f_800ea180 … |
+| 62 | unsupported-form:csrrsi:0x816 | 3743 | 9: f_800e8c44, f_800ea180, f_800f7824, f_800fcc88, f_800fcda8, f_80103308 … |
+| 63 | unsupported-form:csrrs:0x802 | 2878 | 7: f_800e8c44, f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f4f8 … |
+| 64 | unsupported-form:csrrs:0x814 | 2534 | 4: f_800e8c44, f_800fcc88, f_80103308, f_80103a7c |
+| 65 | unsupported-form:csrrwi:0x8c0 | 2230 | 6: f_800e1720, f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f78c |
+| 66 | unsupported-form:csrrs:0x8f2 | 2192 | 5: f_800fcc88, f_800fcda8, f_80103308, f_80103a7c, f_8010f78c |
+| 67 | unsupported-form:csrrs:0x8f0 | 2010 | 4: f_800e1720, f_80103308, f_80103a7c, f_8010f78c |
+| 68 | unsupported-form:csrrs:0x803 | 1876 | 2: f_80103308, f_80103a7c |
+| 69 | unsupported-form:csrrs:0x804 | 1876 | 2: f_80103308, f_80103a7c |
+| 70 | unsupported-form:csrrs:0xffe | 1876 | 2: f_80103308, f_80103a7c |
+| 71 | unsupported-form:csrrs:0x816 | 1036 | 1: f_800e06f0 |
+| 72 | unsupported-form:csrrs:0x800 | 623 | 1: f_800f7824 |
+| 73 | unsupported-form:csrrs:0x815 | 316 | 3: f_800fcc88, f_800fcda8, f_8010f78c |
+| 74 | unsupported-form:csrrs:0x805 | 242 | 1: f_800ea180 |
+| 75 | unsupported-form:csrrs:marchid | 161 | 2: f_800e17b8, f_800f5b30 |
+| 76 | ecall | 33 | 2: f_800e0680, f_800f5b30 |
+| 77 | compressed | 25 | 2: f_800e0680, f_800e0692 |
 

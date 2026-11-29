@@ -4,7 +4,7 @@ under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
             --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564|M10916|L5392|A4980|S9080|B10553 [--elf ELF] [--inputs FILE ...]
+                 |M7964|M11564|M10916|M9098|L5392|A4980|S9080|B10553 [--elf ELF] [--inputs FILE ...]
                  [--input ID ...] --out DIR
             [--cuts [--map MAP] [--max-visits 50]]
 
@@ -20,7 +20,8 @@ the given input sets
 `tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
-for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`),
+for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`,
+`merge_ae.json`),
 for L5392 and A4980 `tools/snap_inputs/lessthan.json`, for S9080 `tools/snap_inputs/swap.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
@@ -60,16 +61,16 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
-       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan', 'A4980': 'lessThan',
-       'S9080': 'swap', 'B10553': 'block'}
+       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'M9098': 'mergeInPlace',
+       'L5392': 'lessThan', 'A4980': 'lessThan', 'S9080': 'swap', 'B10553': 'block'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
               'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
-              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json', 'A4980': 'lessthan.json',
-              'S9080': 'swap.json', 'B10553': 'block.json'}
+              'M10916': 'merge_u256.json', 'M9098': 'merge_ae.json', 'L5392': 'lessthan.json',
+              'A4980': 'lessthan.json', 'S9080': 'swap.json', 'B10553': 'block.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -80,10 +81,14 @@ ROTATE = {'R8330': ('mem.rotate__anon_8330', 48), 'R10572': ('mem.rotate__anon_1
           'R12629': ('mem.rotate__anon_12629', 64)}
 # `sort.block.mergeInPlace` copies: symbol and element order: `bytes` (the element itself,
 # byte-lexicographic), `slice` (first 16 bytes a byte slice `{ptr, len}`, ordered by the
-# pointed-to bytes) or `u256` (the element as a little-endian number).
+# pointed-to bytes), `u256` (the element as a little-endian number) or `aeaddr`
+# (`buildAccessedEntries`' 24-byte `SortEntry`, ordered by its 20-byte `addr` at offset 4).
 MERGE = {'M7964': ('sort.block.mergeInPlace__anon_7964', 'bytes'),
          'M11564': ('sort.block.mergeInPlace__anon_11564', 'slice'),
-         'M10916': ('sort.block.mergeInPlace__anon_10916', 'u256')}
+         'M10916': ('sort.block.mergeInPlace__anon_10916', 'u256'),
+         'M9098': ('sort.block.mergeInPlace__anon_9098', 'aeaddr')}
+# Element size of a merge order (32 bytes unless listed).
+MERGE_ELEM = {'aeaddr': 24}
 # `bal.EncodeEntry` (104 bytes) and the offset and length of its `address` field, the
 # `computeHash…lessThan` key.
 BA_ELEM, BA_OFF, BA_KLEN = 104, 80, 20
@@ -303,42 +308,54 @@ def slice_element(row: dict, spec: list[int]) -> bytes:
             + bytes((29 * seed + 5 * i) % 256 for i in range(16)))
 
 
+def ae_element(spec: list) -> bytes:
+    """A `SortEntry` element `[addr, seed]` (24 bytes): `ba_element` with the 20-byte `addr`
+    field (the hex prefix `addr`) at offset 4 and the 4-byte `idx` from `seed`."""
+    addr, seed = spec
+    return ba_element(addr, seed, 24, 4)
+
+
 def merge_key(row: dict, order: str):
-    """The order's key of an element spec: the element itself, its string, or its bytes most
-    significant first."""
+    """The order's key of an element spec: the element itself, its string, its bytes most
+    significant first, or its address field."""
     if order == 'slice':
         return lambda s: bytes.fromhex(row['strs'][s[0]])
     if order == 'u256':
         return lambda s: merge_element(s)[::-1]
+    if order == 'aeaddr':
+        return lambda s: ae_element(s)[4:4 + BA_KLEN]
     return merge_element
 
 
-def merge_items(row: dict, keyed: bool) -> tuple[bytes, int, int, int]:
+def merge_items(row: dict, order: str) -> tuple[bytes, int, int, int]:
     """The items array of a merge row (`pre ++ a ++ b ++ post`) and A.start, A.end = B.start, B.end."""
     pre, a, b, post = row['pre'], row['a'], row['b'], row['post']
-    enc = (lambda s: slice_element(row, s)) if keyed else merge_element  # noqa: E731
+    enc = ((lambda s: slice_element(row, s)) if order == 'slice'  # noqa: E731
+           else ae_element if order == 'aeaddr' else merge_element)
     data = b''.join(enc(e) for e in pre + a + b + post)
     return data, len(pre), len(pre) + len(a), len(pre) + len(a) + len(b)
 
 
 def merge_profile(r, fn: str):
-    """`sort.block.mergeInPlace(items, A, B)` on 32-byte elements: a0 = items.ptr (RAM at
-    `DATA_PTR`), a1 = &A and a2 = &B (`Range = {start, end}`, two `u64` LE, at `CELLS` and
-    `CELLS + 0x10`). Row fields `pre`, `a`, `b`, `post`: A = the `a` elements, B = the `b`
-    elements, each sorted. Plain copies: element hex prefixes (`merge_element`), ordered
+    """`sort.block.mergeInPlace(items, A, B)` on 32-byte (`aeaddr`: 24-byte) elements: a0 =
+    items.ptr (RAM at `DATA_PTR`), a1 = &A and a2 = &B (`Range = {start, end}`, two `u64` LE, at
+    `CELLS` and `CELLS + 0x10`). Row fields `pre`, `a`, `b`, `post`: A = the `a` elements, B = the
+    `b` elements, each sorted. Plain copies: element hex prefixes (`merge_element`), ordered
     byte-lexicographically or, for `u256` copies, as little-endian numbers. Keyed copies:
     `[k, seed]` (`slice_element`) over the row's `strs` (hex; `strs[k]` at `str_addr(k)`,
-    read-only), ordered by the strings. The outcome checks `items[A.start..B.end]` is the stable
-    merge and every other element kept."""
+    read-only), ordered by the strings. `aeaddr` copies: `[addr, seed]` (`ae_element`), ordered by
+    the address field. The outcome checks `items[A.start..B.end]` is the stable merge and every
+    other element kept."""
     import struct
     symbol, order = MERGE[fn]
     keyed = order == 'slice'
+    size = MERGE_ELEM.get(order, 32)
 
     class Merge(r.Profile):
         name = 'mergeInPlace'
 
         def setup(self, m, row):
-            data, a_s, a_e, b_e = merge_items(row, keyed)
+            data, a_s, a_e, b_e = merge_items(row, order)
             key = merge_key(row, order)
             for run in ('a', 'b'):
                 assert row[run] == sorted(row[run], key=key), f"{row['id']}: {run} not sorted"
@@ -350,11 +367,11 @@ def merge_profile(r, fn: str):
             return [r.DATA_PTR, r.CELLS, r.CELLS + 0x10]
 
         def outcome(self, m, row):
-            before, a_s, _, b_e = merge_items(row, keyed)
+            before, a_s, _, b_e = merge_items(row, order)
             after = m.read(r.DATA_PTR, len(before))
             key = merge_key(row, order)
             specs = row['pre'] + row['a'] + row['b'] + row['post']
-            els = lambda d: [d[32 * e:32 * e + 32] for e in range(len(d) // 32)]  # noqa: E731
+            els = lambda d: [d[size * e:size * e + size] for e in range(len(d) // size)]  # noqa: E731
             x, y = els(before), els(after)
             mid = sorted(range(a_s, b_e), key=lambda e: key(specs[e]))
             want = x[:a_s] + [x[e] for e in mid] + x[b_e:]

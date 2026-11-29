@@ -8,6 +8,8 @@ for the `post_snapshot` theorems (programme plan, contract rule (b)).
         --snaps test/snapshots/M7964 --out ZesuExec/Fn/MergeInPlace/C7964/Snaps.lean
     snap_post.py --kind keyed --fn M11564 --ns ZesuExec.Fn.MergeInPlace.C11564 \
         --snaps test/snapshots/M11564 --out ZesuExec/Fn/MergeInPlace/C11564/Snaps.lean
+    snap_post.py --kind merge --fn M9098 --ns ZesuExec.Fn.MergeInPlace.C9098 --mod MergeInPlace.C9098 \
+        --elem 24 --snaps test/snapshots/M9098 --out ZesuExec/Fn/MergeInPlace/C9098/Snaps.lean
     snap_post.py --kind lessthan --fn L5392 --ns ZesuExec.Fn.BaLessThan \
         --snaps test/snapshots/L5392 --out ZesuExec/Fn/BaLessThan/Snaps.lean
     snap_post.py --kind lessthan --fn A4980 --ns ZesuExec.Fn.AeLessThan --mod AeLessThan --off 4 \
@@ -23,9 +25,11 @@ Rotate (default): per snapshot the argument registers, `sp` and `ra` at entry, t
 registers, the slice bytes (`a1 * elem` bytes at `a0`) at entry and at exit, and the address of
 every byte that changed. The Lean side (`Rotate.SnapOk`) checks `Post` on exactly these values.
 
-Merge (`mergeInPlace(items, &A, &B)`, 32-byte elements): the same registers, `pc` and changed
-addresses, the ranges `A`, `B` (the `u64` pairs at `a1`, `a2` in the entry memory) and the items
-bytes `[0, 32 * B.end)` at `a0` at entry and at exit; checked by `MergeInPlace.SnapOk`.
+Merge (`mergeInPlace(items, &A, &B)`, 32-byte elements unless `--elem`): the same registers, `pc`
+and changed addresses, the ranges `A`, `B` (the `u64` pairs at `a1`, `a2` in the entry memory) and
+the items bytes `[0, elem * B.end)` at `a0` at entry and at exit; checked by `MergeInPlace.SnapOk`
+or, for `--elem 24` (`SortEntry`, keyed by its 20-byte address at offset 4), by the `SnapOk` of
+`--mod MergeInPlace.C9098`.
 
 Keyed (merge whose elements start with a byte slice `{ptr, len}`, ordered by the pointed-to
 bytes): as merge, plus `keys`, the `(ptr, len, bytes)` of every distinct slice among the entry
@@ -150,7 +154,8 @@ def main():
     ap.add_argument('--ns', required=True)
     ap.add_argument('--kind', choices=['rotate', 'merge', 'keyed', 'lessthan', 'swap', 'dtf', 'block'],
                     default='rotate')
-    ap.add_argument('--elem', type=int, help='element size (rotate, swap, block; merge elements are 32 bytes)')
+    ap.add_argument('--elem', type=int,
+                    help='element size (rotate, swap, block; merge: default 32, keyed: 32)')
     ap.add_argument('--off', type=int, default=80, help='key field offset (lessthan)')
     ap.add_argument('--mod', help='module under ZesuExec.Fn holding Snap and SnapOk')
     ap.add_argument('--snaps', type=Path, required=True)
@@ -188,7 +193,7 @@ def main():
             p = regs0[9]
             rng = (u64(mem0, regs0[10]), u64(mem0, regs0[10] + 8),
                    u64(mem0, regs0[11]), u64(mem0, regs0[11] + 8))
-            size = 32 * rng[3]
+            size = (a.elem or 32) * rng[3]
         else:
             p, n = regs0[9], regs0[10]
             rng, size = None, n * a.elem

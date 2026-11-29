@@ -48,6 +48,9 @@ def legacyFns : List LegacyFn := [
   ⟨"sort.block.mergeInPlace__anon_11564", 0x80098ddc,
     `ZesuExec.Fn.MergeInPlace.C11564.m11564_spec, `ZesuExec.Fn.MergeInPlace.C11564.m11564_sail,
     none⟩,
+  ⟨"sort.block.mergeInPlace__anon_9098", 0x8007416c,
+    `ZesuExec.Fn.MergeInPlace.C9098.m9098_spec, `ZesuExec.Fn.MergeInPlace.C9098.m9098_sail,
+    none⟩,
   ⟨"_start", 0x800f5b30, `ZesuExec.Fn.Entry.start_spec, `ZesuExec.Fn.Entry.start_sail, none⟩]
 
 end ZesuExec.Vc
