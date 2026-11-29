@@ -3621,3 +3621,4 @@
 {"schema": 2, "rec": "note", "ref": 845, "agent": "S28SortBlockJ.CutT4", "ts": "2026-11-29T09:40:54Z", "note": "zmap replay audit: S28SortBlockJ.CutT4 read outside its goal pack (6 calls: read, tool); not tier-1 evidence", "tier1_invalid": true}
 {"schema": 2, "rec": "note", "ref": 846, "agent": "S28SortBlockJ.CutT5", "ts": "2026-11-29T09:40:54Z", "note": "zmap replay audit: S28SortBlockJ.CutT5 read outside its goal pack (3 calls: read, tool); not tier-1 evidence", "tier1_invalid": true}
 {"schema": 2, "rec": "note", "ref": 847, "agent": "S28SortBlockJ.CutT6", "ts": "2026-11-29T09:40:54Z", "note": "zmap replay audit: S28SortBlockJ.CutT6 read outside its goal pack (12 calls: read); not tier-1 evidence", "tier1_invalid": true}
+{"schema": 2, "rec": "stop", "id": 840, "agent": "S28SortBlockJ.Ip4R", "ts": "2026-11-29T09:41:33Z", "outcome": "closed", "note": "12 of 12"}
