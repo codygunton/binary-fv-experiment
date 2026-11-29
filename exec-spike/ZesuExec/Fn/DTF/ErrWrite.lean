@@ -85,7 +85,7 @@ theorem DTF.leaf_80001a70_0 :
   refine leaf_at_x (table[84]!) (table[64]!) ((leavesAt 0x80001a70)[0]!) (by decide)
     DTF.cut_80001a70 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
   rw [show (table[64]!).pc = 0x80001400 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -97,7 +97,7 @@ theorem DTF.leaf_80001c98_0 :
   refine leaf_at_x (table[92]!) (table[64]!) ((leavesAt 0x80001c98)[0]!) (by decide)
     DTF.cut_80001c98 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
   rw [show (table[64]!).pc = 0x80001400 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -109,7 +109,7 @@ theorem DTF.leaf_80001d54_0 :
   refine leaf_at_x (table[95]!) (table[64]!) ((leavesAt 0x80001d54)[0]!) (by decide)
     DTF.cut_80001d54 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
   rw [show (table[64]!).pc = 0x80001400 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -121,7 +121,7 @@ theorem DTF.leaf_80001ec4_0 :
   refine leaf_at_x (table[101]!) (table[64]!) ((leavesAt 0x80001ec4)[0]!) (by decide)
     DTF.cut_80001ec4 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
   rw [show (table[64]!).pc = 0x80001400 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -134,7 +134,7 @@ theorem DTF.leaf_800013fc_0 :
   refine leaf_at_x (table[63]!) (table[64]!) ((leavesAt 0x800013fc)[0]!) (by decide)
     DTF.cut_800013fc (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
   rw [show (table[64]!).pc = 0x80001400 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
@@ -147,9 +147,9 @@ theorem DTF.leaf_80001400_0 :
     LeafGoal DTF.plan DTF.plan.cuts[64]! ((DTF.plan.leaves 0x80001400)[0]!) := by
   refine leaf_at_x (table[64]!) (table[58]!) ((leavesAt 0x80001400)[0]!) (by decide)
     DTF.cut_80001400 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ :=
-    src_extra (by decide) (by decide) hA (show (table[64]!).pc = 0x80001400 by decide)
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  obtain ⟨L, Xo, Xl, hlive, hx, -⟩ :=
+    src_extra C (by decide) (by decide) hA (show (table[64]!).pc = 0x80001400 by decide)
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[58]!).rest) (by decide)) (by decide)⟩
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   rw [show (table[58]!).pc = 0x800011f8 by decide]

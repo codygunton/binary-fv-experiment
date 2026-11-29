@@ -99,6 +99,17 @@ theorem ret_parts {σ : Sig} {m : Machine} {i : Nat} (hne : (table[i]!).pc ≠ e
   subst hs'
   exact ⟨mc, x, hsite, hpost⟩
 
+/-- The return site `table[i]!`'s call site is `siteAt i`. -/
+theorem ret_site {σ : Sig} {m : Machine} {i : Nat} (hne : (table[i]!).pc ≠ entry)
+    (hpl : (table[i]!).plain = false) (hA : (mkCut (table[i]!)).A σ m) :
+    (table[i]!).site = some (siteAt i) := by
+  simp only [mkCut, if_neg hne, ACut] at hA
+  rcases hA with ⟨h, -⟩ | ⟨s, hs, -⟩
+  · rw [hpl] at h; cases h
+  have hs' : s = siteAt i := by
+    show s = ((table[i]!).site).getD default; rw [hs]; rfl
+  rw [hs, hs']
+
 /-- `srcHeap_ret` at the return site `table[i]!` (`ret_parts`). -/
 theorem srcHeap_at {i : Nat} {σ : Sig} {x : Idx} {mc m : Machine}
     (hpl : (table[i]!).plain = false) (hsite' : (table[i]!).site = some (siteAt i))

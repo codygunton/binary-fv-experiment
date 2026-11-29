@@ -2747,3 +2747,4 @@
 {"schema": 2, "rec": "stop", "id": 42, "agent": "S18Census", "ts": "2026-11-28T23:23:55Z", "outcome": "closed", "note": null}
 {"schema": 2, "rec": "start", "id": 489, "ts": "2026-11-28T23:36:36Z", "fn": null, "item": "S29b census replaces leaves_estimate in forecast and cost model; census metric group; map census field", "kind": "infra", "agent": "S29Tracking", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 489, "agent": "S29Tracking", "ts": "2026-11-28T23:41:58Z", "outcome": "closed", "note": "S29b: census leaves in forecast and cost model, census group, map census field; 116 tests OK; check pass"}
+{"schema": 2, "rec": "start", "id": 490, "ts": "2026-11-29T01:16:39Z", "fn": null, "item": "agent session: DTFBuffersC S7 stage B, 80002dc4_0, DTF end theorems, S20", "kind": "infra", "agent": "DTFBuffersC", "tier": 2}

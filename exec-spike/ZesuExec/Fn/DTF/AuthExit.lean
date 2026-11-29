@@ -134,7 +134,7 @@ theorem end_2820c {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) (
     (h1 : SBool.eq (.init 0 768 2) (.lit 0) ∈ l.conds)
     (h2 : SBool.eq (isL 0x2e0) (.lit 0) ∈ l.conds)
     (h3 : SBool.geu (.lit 32) (.init 0 744 8) ∈ l.conds) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 6 false := by
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ AuthEnd σ m Xl 6 false := by
   have herr := hc _ h1
   have hnl := hc _ h2
   have hge := hc _ h3
@@ -276,26 +276,27 @@ theorem cap_mulhu {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
 /-- The remap call of a full buffer (return `0x800029a8`, F0: always null). -/
 theorem remap_call {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (CF : CallFacts (siteAt 138) (table[138]!).pc σ m') {L Xo Xl : List (Word × Nat)}
-    (hlive : Live σ m' L (Xo ++ Xl)) {n : Nat} (hg : AuthGrow σ m' Xl n)
+    (hlive : Live σ m' L (Xo ++ Xl)) (hsh : SrcHeap d σ m Xo) {n : Nat} (hg : AuthGrow σ m' Xl n)
     (hR : retLen d l (siteAt 138) (table[138]!) = true)
     (hk : (Loc.slot 0x68).sym l.S = (Loc.slot 0x68).sym d.shape.S)
     (hlo : listLoc (budgetAt d.pc).2 = some (.slot 0x68))
     (hK : 9 + 2714 + (l.S.steps - d.shape.S.steps) ≤ (budgetAt d.pc).1) :
-    ∃ x, IdxOk (siteAt 138).kind (table[138]!).pc σ x m' ∧
-      ∀ m'', (calleeOf (siteAt 138).kind).Post σ x m' m'' →
+    ∃ x, IdxT d σ m (siteAt 138).kind (table[138]!).pc x m' ∧
+      (IdxOk (siteAt 138).kind (table[138]!).pc σ x m' → ∀ m'',
+        (calleeOf (siteAt 138).kind).Post σ x m' m'' →
         (siteAt 138).kind.bound + budgetOf (table[138]!) σ m'' +
-          (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m := by
+          (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) := by
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hsx : SiteX (table[138]!).pc σ m' Xl := by
     rw [show (table[138]!).pc = 0x800029a8 by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hg⟩
-  have hidx : IdxOk (siteAt 138).kind (table[138]!).pc σ ([], [], ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive, ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT d σ m (siteAt 138).kind (table[138]!).pc ([], [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive, ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 138).kind = .remap by decide]
     · exact ⟨CF.common.2.2.1, stack16 CF.common hsp, CF.aligned⟩
     · trivial
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 138) (table[138]!).pc σ ([], [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
@@ -315,8 +316,8 @@ theorem DTF.leaf_80002868_1 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hlt := hc _ (show SBool.ltu (.init 0 80 8) (.init 0 96 8) ∈ _ by decide)
   simp only [SBool.eval] at hlt
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2868 hA
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2868h C hA
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
   rw [show (table[123]!).pc = 0x80002420 by decide]
   exact store_extra C h4 he (by decide) hlt
@@ -332,8 +333,8 @@ theorem DTF.leaf_80002868_2 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have h0 := hc _ (show SBool.eq (.init 0 96 8) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at h0
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2868 hA
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2868h C hA
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
   rw [show (table[139]!).pc = 0x800029c4 by decide]
   exact grow0_extra C h4 he (by decide) (by decide) (by decide) h0
@@ -349,9 +350,10 @@ theorem DTF.leaf_80002868_3 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hge := hc _ (show SBool.geu (.init 0 80 8) (.init 0 96 8) ∈ _ by decide)
   simp only [SBool.eval] at hge
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2868 hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2868h C hA
   obtain ⟨n, hg⟩ := grow_full C h4 he (by decide) (by decide) hge
-  exact remap_call C CF (heap_leaf C hlive).1 hg (by decide) (by decide) (by decide) (by decide)
+  exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
+    (by decide)
 
 theorem DTF.leaf_80002868_4 :
     LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[4]!) := by
@@ -377,9 +379,9 @@ theorem DTF.leaf_80002820_0 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hlt := hc _ (show SBool.ltu (.init 0 80 8) (.init 0 96 8) ∈ _ by decide)
   simp only [SBool.eval] at hlt
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
     (by decide) (by decide) (by decide)
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
   rw [show (table[123]!).pc = 0x80002420 by decide]
   exact store_extra C h4 he (by decide) hlt
@@ -395,9 +397,9 @@ theorem DTF.leaf_80002820_1 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have h0 := hc _ (show SBool.eq (.init 0 96 8) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at h0
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
     (by decide) (by decide) (by decide)
-  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩,
+  refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
   rw [show (table[139]!).pc = 0x800029c4 by decide]
   exact grow0_extra C h4 he (by decide) (by decide) (by decide) h0
@@ -413,10 +415,11 @@ theorem DTF.leaf_80002820_2 :
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hge := hc _ (show SBool.geu (.init 0 80 8) (.init 0 96 8) ∈ _ by decide)
   simp only [SBool.eval] at hge
-  obtain ⟨L, Xo, Xl, hlive, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
+  obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2820c hA h4 C.F.common.2.1 C.F.common.avail hc
     (by decide) (by decide) (by decide)
   obtain ⟨n, hg⟩ := grow_full C h4 he (by decide) (by decide) hge
-  exact remap_call C CF (heap_leaf C hlive).1 hg (by decide) (by decide) (by decide) (by decide)
+  exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
+    (by decide)
 
 theorem DTF.leaf_80002820_3 :
     LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[3]!) := by

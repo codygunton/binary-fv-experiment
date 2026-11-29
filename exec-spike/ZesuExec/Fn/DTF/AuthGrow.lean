@@ -76,11 +76,12 @@ theorem free_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) (hsp : m.reg 2 
     stack16 hc hsp, hra, fun a ha hP => hst a ha (priv_sub hpre hlive hP),
     fun a ha hb => hst a ha ((hlive.2.2 _ hmem).2.2 a hb)⟩
 
-/-- The plain source's `Extra` at `pc`, with its live list. -/
-theorem src_extra {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) {pc : Nat} (h : d.pc = pc) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra pc σ m Xl := by
-  rw [← h]; exact extra_of_A hpc hs hA
+/-- The plain source's `Extra` at `pc`, with its live list and its buffer rows over the same
+blocks. -/
+theorem src_extra {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hpc : d.pc ≠ entry) (hs : d.site = none) (hA : (mkCut d).A σ m) {pc : Nat} (h : d.pc = pc) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra pc σ m Xl ∧ SrcHeap d σ m Xo := by
+  rw [← h]; exact extra_heap C hpc hs hA
 
 /-- One of DTF's blocks: nonempty, in RAM, present. -/
 theorem blk_facts {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hlive : Live σ m L X)
@@ -133,7 +134,8 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
       m.reg 10 = 0 := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 138) (by decide) (by decide) hA
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
-  have hsh := srcHeap_at (i := 138) (by decide) (by decide) (by decide) (.inl (by decide)) hsite
+  have hsh := srcHeap_at (i := 138) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inl (by decide)) hsite
     hpost hlive hix hb
   rw [show (table[138]!).pc = 0x800029a8 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
@@ -300,7 +302,8 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
         (m.reg 10, newCap n * 0x90) ∈ Xl ∧ (0 < n → (bp, n * 0x90) ∈ Xl) := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 141) (by decide) (by decide) hA
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
-  have hsh := srcHeap_at (i := 141) (by decide) (by decide) (by decide) (.inl (by decide)) hsite
+  have hsh := srcHeap_at (i := 141) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inl (by decide)) hsite
     hpost hlive hix hb
   rw [show (table[141]!).pc = 0x80002a08 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
@@ -432,7 +435,8 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[143]!) σ m Xo ∧ ∃ n, AuthNew σ m Xl n := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts (i := 143) (by decide) (by decide) hA
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
-  have hsh := srcHeap_at (i := 143) (by decide) (by decide) (by decide) (.inr (by decide)) hsite
+  have hsh := srcHeap_at (i := 143) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
+    (.inr (by decide)) hsite
     hpost hlive hix hb
   rw [show (table[143]!).pc = 0x80002a38 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
@@ -450,7 +454,7 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
   have hlen : (mc.reg 12).toNat = n * 0x90 := by
     rw [r12]; simp only [w, BitVec.toNat_ofNat]; omega
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
-  have hlive' := memcpy_live hsite.2.1 hq hpost.2 hlive fun a ha' => by
+  have hlive' := memcpy_liveL hsite.2.1 hq hpost.2 hlive fun a ha' => by
     rw [← l50, hlen] at ha'
     exact ⟨_, hlive.2.1.symm.subset (List.mem_append_right _ (List.mem_append_right _ hnew)), by
       simp only [InRange] at ha' ⊢; omega⟩
@@ -545,7 +549,7 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   · obtain ⟨L, Xo, Xl, hlive, hx, hb⟩ := hpa.2.2.2.2.2.1
     rw [show (table[144]!).pc = 0x80002a6c by decide] at hx
     simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-    exact ⟨L, Xo, Xl, hlive, ⟨⟨L, Xl, hlive⟩, srcBufs_both_plain (s := siteAt 144) (by decide)
+    exact ⟨L, Xo, Xl, hlive, ⟨⟨L, Xl, hlive⟩, srcBufs_both_plain (s := siteAt 144) rfl
       (by decide) C.wf C.hm C.hS hb⟩, hx⟩
   have hs' : s = siteAt 144 := by
     show s = ((table[144]!).site).getD default; rw [hs]; rfl
