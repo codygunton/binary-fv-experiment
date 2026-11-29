@@ -298,12 +298,21 @@ def Done (σ : Sig) (m : Machine) : Prop :=
   ∃ tx, decode σ.t σ.payload = some tx ∧ m.load (σ.res + w errOff) 2 = some 0 ∧ TxAt m σ.res tx
 
 /-- An array list's header `{p, n, cap}` at frame offset `o`: `n + r ≤ cap` (room for `r` more),
-`p ≠ 0`, and the buffer of `cap` 32-byte elements one of the loop's blocks `Xl` (when it has
-one). -/
-def ListHdr (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (o n r : Nat) : Prop :=
+`p ≠ 0`, the buffer of `cap` 32-byte elements one of the loop's blocks `Xl` (when it has one),
+holding the bytes `bs` from `p`. -/
+def ListHdr (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (o n r : Nat) (bs : List Byte) :
+    Prop :=
   ∃ p cap : Word, m.load (σ.fr + w o) 8 = some p ∧ m.load (σ.fr + w (o + 8)) 8 = some (w n) ∧
     m.load (σ.fr + w (o + 16)) 8 = some cap ∧ n + r ≤ cap.toNat ∧ 0 < p.toNat ∧
-    (0 < cap.toNat → (p, cap.toNat * 32) ∈ Xl)
+    (0 < cap.toNat → (p, cap.toNat * 32) ∈ Xl) ∧ BytesAt m p bs
+
+/-- The payloads of the first `n` items of `b`. -/
+def itemsBytes : Nat → List Byte → List Byte
+  | 0, _ => []
+  | n + 1, b =>
+    match F2.decode b with
+    | .success _ h p => TX.itemPayload b h p ++ itemsBytes n (TX.itemRest b h p)
+    | .error => []
 
 /-- Top-level item 10 (arm 3's `blobVersionedHashes`) is a list of payload length `p` at `c + h`. -/
 def HashList (σ : Sig) (c h p : Nat) : Prop :=
@@ -315,20 +324,33 @@ def HashesOk (pl : List Byte) (n : Nat) : Prop :=
 
 /-- The `txHashList` loop (open assertion item 3) after `n` versioned hashes, `j` bytes of the
 list payload: the cursor `s7 = inp + c + h + j`, the bytes left `s6 = p - j`, the count
-`s9 = n`, the list header at `S-0x118` with `n` elements; the `n` items were 32-byte strings. -/
+`s9 = n`, the list header at `S-0x118` with `n` elements holding their payloads; the `n` items
+were 32-byte strings. -/
 def HashLoop (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ c h p n j, HashList σ c h p ∧ skip n (TX.itemPayload (σ.payload.drop c) h p) = some j ∧
     n ≤ j ∧ m.reg 23 = σ.inp + w (c + h + j) ∧ m.reg 22 = w (p - j) ∧ m.reg 25 = w n ∧
-    ListHdr σ m Xl 0x258 n 0 ∧ HashesOk (TX.itemPayload (σ.payload.drop c) h p) n
+    ListHdr σ m Xl 0x258 n 0 (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)) ∧
+    HashesOk (TX.itemPayload (σ.payload.drop c) h p) n
 
 /-- The loop after the `n + 1`-th hash's item (`k` bytes, in `s4`) decoded, the cursor still at it;
-the header has room for `r` more; the `n + 1` items were 32-byte strings. -/
+the header has room for `r` more and holds the first `n` payloads; the `n + 1` items were 32-byte
+strings, the last one's payload copied to `S-0xe0`. -/
 def HashItem (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (r : Nat) : Prop :=
   ∃ c h p n j k, HashList σ c h p ∧ skip n (TX.itemPayload (σ.payload.drop c) h p) = some j ∧
     skip (n + 1) (TX.itemPayload (σ.payload.drop c) h p) = some (j + k) ∧ n + 1 ≤ j + k ∧
     32 ≤ k ∧ m.reg 23 = σ.inp + w (c + h + j) ∧ m.reg 22 = w (p - j) ∧ m.reg 25 = w n ∧
-    m.reg 20 = w k ∧ ListHdr σ m Xl 0x258 n r ∧
-    HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1)
+    m.reg 20 = w k ∧
+    ListHdr σ m Xl 0x258 n r (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)) ∧
+    HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) ∧
+    BytesAt m (σ.fr + w 656) (itemsBytes (n + 1) (TX.itemPayload (σ.payload.drop c) h p) |>.drop
+      (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)).length)
+
+/-- At `toOwnedSlice`'s call (`0x80002180`): the list's `N` items, all 32-byte strings, fill its
+payload, and the header holds their payloads. -/
+def HashDone (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
+  ∃ c h p N, HashList σ c h p ∧ skip N (TX.itemPayload (σ.payload.drop c) h p) = some p ∧
+    HashesOk (TX.itemPayload (σ.payload.drop c) h p) N ∧
+    ListHdr σ m Xl 0x258 N 0 (itemsBytes N (TX.itemPayload (σ.payload.drop c) h p))
 
 /-- The slot `a0` of the store cut `0x80002138`: `p + 32 n`, `p` the header's buffer, `n = s9`. -/
 def HashSlot (σ : Sig) (m : Machine) : Prop :=
