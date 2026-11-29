@@ -36,12 +36,13 @@ for pc in sorted(agg):
         assert len(js)==1, (hex(pc),phs)
         jj=list(js)[0]
         if any(p[0]=='swapped' for p in phs): JOIN=('net',jj+1)
-        else:
-            op,args=L[pc]; assert op=='mv', hex(pc)
-            dst,srcr=[x.strip() for x in args.split(',')]
-            nx=pc+4
-            assert L[nx][0]=='lbu', hex(nx)
+        elif L[pc][0]=='mv' and L[pc+4][0]=='lbu':
+            dst,srcr=[x.strip() for x in L[pc][1].split(',')]
             JOIN=('dec',jj,RN[srcr],RN[dst])
+        else:
+            # both comparisons' "no exchange" outcomes meet: swap jj skipped
+            assert all(p[0] in ('ret1','ret2') for p in phs), (hex(pc),phs)
+            JOIN=('net',jj+1)
         ph=list(phs)[0]
     n=list(ns)[0]
     if not JOIN: ph=list(phs)[0]

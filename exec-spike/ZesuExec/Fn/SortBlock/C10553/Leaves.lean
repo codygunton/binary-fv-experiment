@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Plan
+import ZesuExec.Fn.SortBlock.C10553.NetLeafLib
 import ZesuExec.Vc.Tactics
 
 /-!
@@ -14,6 +15,9 @@ namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+
+-- `exit_intro` walks the plan's cut list (150 cuts)
+set_option maxRecDepth 4000
 
 /-! ## Cut points (tier 1: `sonic` provers on `zmap pack`; `cut_80076f98`, `cut_80076fc0`,
 `cut_8007cc08` finished at tier 2) -/

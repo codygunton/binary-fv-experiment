@@ -1003,3 +1003,48 @@ closed cut point (most of it library; below the $6 stop). Ledger item 507 (open)
 4. Cut lemmas (tier 1): `cutF_of_net hA` / `cutW_of_net (x := ·) (y := ·) (by decide) …`.
 5. Merge `exec-spike` (s19: union of `tools/gen_image.sh --functions`, rerun it, set
    `decode_table_size`) before the next image change.
+
+**Sitting 4 (S28SortBlockD): checkpoint, 141 of 465 cut points closed.** All of networks 4–7
+(132 map cut points: every cut lemma and every leaf) plus the 9 short-input cuts. The loop's
+cuts are in the plan, and so are their cut lemmas (`C10553/NetLoop.lean`), but their leaves are
+open: the entry's `len ≥ 4` leaf, the loop head, the table load, the 5 entries and the range end.
+Network 8 is not in the plan.
+- **Merge.** `s28` fast-forwarded to `exec-spike` (`0ea5766a`). That commit already held the s19
+  image union and sitting 3, so no image work was needed.
+- **Budgets.** `bNs`/`bSs` (`NetForms.lean`) read `d` from frame slot 392.
+- **Plan.** Networks 5 and 6 are at indices 30–99 and network 7 at 100–149; `ltRets` is
+  extended to match. The `exit_intro` tactic walks the 150-cut list, so every leaf file needs
+  `set_option maxRecDepth 4000`, `Leaves.lean` included.
+- **Generator.** `tools/sortnet/leaves.py N` writes `NetLeavesN.lean`: cut lemmas (the tier-1
+  proofs, verbatim) plus one template per leaf kind: comparator answer, order-byte branch
+  (`sym_ord`, `ord_cmp`), known order (`ord_lt_of_reach`), swap-loop test (`swp_cond`),
+  `regs_of_chk`/`slots_of_chk`, items, budgets.
+- **`C10553/NetLeafLib.lean`.** Budget readings (`bN_dc`…`bSs_dc`), `stepWd_net`,
+  `swp_gap`/`swp_test`/`swp_reg_next`, `noOrd`/`regsAre_nj`, and `redPair`: on a path that knows
+  `sg y < sg x` (second comparison reached), the compiler keeps the order bytes as constants.
+- **Form-data fixes.** `gen.py` also handles skip joins (both "no exchange" outcomes meeting,
+  network 7). `emitvc.join_regs` adds the swap join's loop register (kb = 0) as an item address.
+- **Size.** 328 generated leaves; every leaf file elaborates in under 25 s. Scripts:
+  `tools/sortnet/`, working dir `/tmp/s28c` (backup in `~/.cache/zesu-tmp/s28c-backup`).
+- **Routing.** 137 cut lemmas went to 24 parallel `sonic` provers (CutProverA–X, effort high,
+  ≤ 5 attempts, `zmap pack` + `prove_item.py`; ledger under `S28SortBlockD.<Name>`, `--tier 1`).
+  118 closed at tier 1, a tier-1 share of 86%. 19 ran out of attempts, mostly swap-state cuts
+  whose pair the pack does not show; they were escalated (`--escalates`) and closed at tier 2 in
+  1 attempt each. Escalation items 659–667 carry the ledger agent `S28SortBlockD.Esc`, an alias
+  for this session, because one agent may hold only one open item. The leaves are tier 2
+  (generated).
+- **Contract rework.** None. The only form change is the join form `nf80078720`, which gained
+  its loop register.
+- **Cost** (`zmap cost agents`). Session $17.27, sonic provers $0.57, so $17.84 for this
+  sitting. With sittings 1–3 the total is $66.76, which is **$0.47 per closed cut point** (well
+  below the $6 stop). This sitting alone: $0.13 per newly closed cut point (130). Tokens per cut
+  point were not extracted (the `cost agents` table gives dollars only).
+- **Ledger.** Item 507 closed (open, continued here). 508 and 607 are this sitting's segments.
+
+**Hand-off: next steps (after sitting 4).**
+1. Loop leaves: entry leaf 0 → `0x80077198`; loop head → `0x80077158` (infeasible, since
+   `S + carry - 4 ≤ 4`); loop head → table load (`regs_of_chk`: the table address is `NT.tbl`).
+   `ST` cut facts (`cnT`), the jump-table leaf, the 5 entry leaves (A → first comparator call)
+   and the range end (leave `→ 0x800790d4` open: merge levels).
+2. Network 8: `gen.py 8` already writes `forms_8.pkl` (52 cuts). Then: `emit.py runs`, Dump,
+   `emitvc.py`, plan indices 150+, `leaves.py 8`, tier-1 cut lemmas.

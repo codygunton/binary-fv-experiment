@@ -193,4 +193,12 @@ def bS (rd lo hi L : Nat) (m mh : Machine) : Nat :=
   netB (len m) (mh.reg (Fin.ofNat 32 rd)).toNat + L +
     6 * (mh.reg (Fin.ofNat 32 hi) - mh.reg (Fin.ofNat 32 lo)).toNat
 
+/-- `bN` with `d` read off frame slot `sl` (no register holds it at the cut). -/
+def bNs (sl L : Nat) (m mh : Machine) : Nat := netB (len m) (MergeInPlace.u64 mh (frame cfg m) sl) + L
+
+/-- `bS` with `d` read off frame slot `sl`. -/
+def bSs (sl lo hi L : Nat) (m mh : Machine) : Nat :=
+  netB (len m) (MergeInPlace.u64 mh (frame cfg m) sl) + L +
+    6 * (mh.reg (Fin.ofNat 32 hi) - mh.reg (Fin.ofNat 32 lo)).toNat
+
 end ZesuExec.Fn.SortBlock.C10553
