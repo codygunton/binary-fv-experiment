@@ -1133,3 +1133,47 @@ Network 8 is not in the plan.
 3. 4-way branch, then the in-place branch; then the end theorems; then `__anon_9057`.
 4. Re-run tier-1 routing only after `pack.py` shows sibling lemmas; forbid repository reads in
    the prover contract explicitly (CutProverA ignored "work only from the pack").
+
+**Sitting 7 (S28SortBlockG): the 2-way cache branch closed.** Ledger items 785 (S28SortBlockG; the
+id collided with PackFix's 785 on merge, the ledger pairs by agent) and 786.
+- **Merges.** `exec-spike` (DTF S7 close, `8bbba4b4`) fast-forward; later `exec-spike` with the pack fix
+  (`ec071234`), no conflicts.
+- **Form fix (`PwForms.lean`).** Phase `cpy` (`0x8007a420`) now carries slot 400 (`A_index = ai`): the
+  run from `0x8007a420` reads it (`a2 = A_index + 1`); without it `0x8007a420`'s leaves could not be
+  proved. No proved leaf changed.
+- **Proved.** `PwLeaves3.lean`: the rotation leaf `0x8007a30c_0` (`rot_pre`, `rot_post`: rotate's
+  Post → `rotG` slice; `rowsAt_rotG`, `pair_rot_all`, `pinv_step`). `PwLeaves4.lean`: `memcpy` library
+  (`cpy_pre` as `TX/Grow.memcpy_pre`, `common_cpy`, `slots_cpy`, `items_cpy`, `cpy_keep`) and the
+  cache-copy leaf `0x8007a328_1`. `PwLeaves5.lean`: merge loop's non-call leaves (`0x8007a35c` ×3, two
+  infeasible; `0x8007a394`; `0x8007a3fc` ×2; `0x8007a420` ×2), `frame_keep_hi`/`cache_keep` (runs
+  writing the frame below the cache), counter words (`neg_succ` via `neg_add_neg`: a direct `omega`
+  proof hits kernel deep recursion). `PwLeaves6.lean`: comparator with one argument in the cache
+  (`call_pre_gen`/`call_post_gen`, `field_ok_frame`), `0x8007a3cc`, `0x8007a3e0` ×2 (`cpy_elem`,
+  `inv_first`, `inv_last` with `A₁ = []`), `0x8007a4e0` (`cpy_range`, `inv_done`, `pinv_step`).
+- **Figures.** Closed map cut points: **209 of 465** (from `map/status.json`: cut lemma and every leaf
+  proved); plan cuts 215 of 216 closed, the open one is the level head `0x800790d4` (leaf 0 → 4-way
+  branch, leaf 1 → in-place branch). Cost (`zmap cost agents`): this session $17.15; all
+  `S28SortBlock*` rows sum to $150.3, about $0.72 per closed cut point. No tier-1 dispatch this
+  sitting (no new cut lemmas). Checks on the committed tree: locked `lake build` (546 jobs),
+  `make -C tools/zmap map test` (121 OK), every line of `tools/verify.sh` passes.
+- **Rules.** Two `sorry` placeholders were written into the uncommitted `PwLeaves4.lean` draft and
+  replaced by proofs before any check or commit; no committed file had one. All Lean edits with the
+  edit tool (`PwLeaves3.lean` started as a copy of the sitting-6 draft).
+
+**Hand-off: next steps (after sitting 7).**
+1. 4-way cache branch (`0x8007913c`…`0x80079b1c`, 37 cut points; source `std/sort/block.zig`
+   lines 228–300). Per quad `A1 B1 A2 B2` (ranges `4j..4j+3` of group size `g`): three merge stages,
+   each with three cases (reverse order: two `memcpy`; out of order: `mergeInto`; in order: two
+   `memcpy`, or for stage 1 the `continue` when all four are in order). Cut map (from the code):
+   `913c` quad head; `922c` after `lt(B1.last, A1.first)`; `9278`/`9298` the reverse copies;
+   `92cc` after `lt(B1.first, A1.last)`; `933c` `mergeInto(A1,B1 → cache)` outer head, `9378`/`9388`/
+   `93a8`/`93cc` its comparator and `memcpy` returns; `9420`/`9450` the in-order checks; `9484`/`94b8`/
+   `94f0` copies; `9544`… stage 2 (`A2,B2` into `cache[A1.len..]`), `96a0`… its `mergeInto`;
+   `97fc`… stage 3 (`cache → items`), `9954`… its `mergeInto`; `9b04` quad loop end, `9b1c` → level end.
+   New invariant: `QInv g j` (quads `< j` sorted at group size `4g`, ranges `≥ 4j` sorted at `g`) and
+   a cache-state form like `MS` but with the destination in the cache (stages 1–2) or the items
+   (stage 3). The branch ends at the level end `0x800790a0` with `lvF … true` at `g' = 2g`
+   (`MInv (4g)`; `2g < D` from `4·lS g ≤ len`).
+2. In-place branch (`0x80079b2c`, the WikiSort block merge), then the end theorems, then `__anon_9057`.
+3. Tier-1 dispatch (pack fix landed): include `replay.INTEGRITY` verbatim, pass `--pack` to
+   `tools/prove_item.py`, then `python3 -m zmap replay audit <logs> --notes`.
