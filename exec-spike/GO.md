@@ -1177,3 +1177,53 @@ id collided with PackFix's 785 on merge, the ledger pairs by agent) and 786.
 2. In-place branch (`0x80079b2c`, the WikiSort block merge), then the end theorems, then `__anon_9057`.
 3. Tier-1 dispatch (pack fix landed): include `replay.INTEGRITY` verbatim, pass `--pack` to
    `tools/prove_item.py`, then `python3 -m zmap replay audit <logs> --notes`.
+
+## S20
+
+**`decodeTxFields` meaning: `spec-sail`. Tier 2, S20Compliance (sitting 1) and S20ComplianceB
+(sitting 2), 2026-11-29, branch `s20`.** `dtf_compliance` and `dtf_compliance_sail` (with their
+`_of` forms, `dtf_candidate_agrees` and the pure `decode_rel`) prove that the binary reaches
+`Post`, and that on `Pre`'s domain every EVM-Sail run of `decode_legacy_tx`,
+`decode_access_list_tx`, `decode_fee_market_tx`, `decode_blob_tx` (any blob limit) and
+`decode_set_code_tx` relates to the reference decoder `Fn.DTF.decode` on the fields both return,
+or one of 14 listed divergence classes applies (STATEMENTS.md § "DTF compliance"). All are
+guarded in `Axioms.lean` (`propext`, `Classical.choice`, `Quot.sound`).
+
+**Divergence classes.** No zesislar transcription exists, so the classes were read off the
+decoder against EVM-Sail: 11 new (`DtfBug`: non-canonical integers, nonce and fee clamping, `to`
+length, a list as data, typed `v` over 8 bytes, blob-hash header, version and count, authorization
+tuple fields, trailing bytes) plus TX's three access-list classes. Each is a claim that the binary
+differs from EVM-Sail; each has a `decide` witness in `DTF.lean` on which the two decoders differ
+and only that class triggers. Several (`toLength`, `dataList`, `vOver8`, `authTupleFields`, the
+blob classes) are the binary being stricter or laxer than EVM-Sail on malformed input; none was
+checked against a third implementation.
+
+**Shape.** Sail side: closed forms of the five decoders (`DTFSail.lean`) and one evaluation
+theorem per decoder (`DTFEval.lean`); the signing hash is shown tame, not evaluated. Agreement
+(`DTFAgree.lean`): a field-by-field relation `Relates` over a schedule of field kinds, one lemma
+per field kind, TX's `access_rel` for the access list, list walks for blob hashes and
+authorizations; the five bodies are chains of one `Relates.cons` step per field. Trap recorded
+by sitting 1: `rcases`/`obtain` on a goal holding an unfolded Sail decoder takes minutes; split
+with `item_split`/`opt_split`/`res_split` first.
+
+| | txAccessList (S6) | decodeTxFields (S20) |
+|---|---:|---:|
+| Sail side (closed form + evaluation) | 333 (`TXSail`) | 1,202 (`DTFSail` 731, `DTFEval` 471) |
+| agreement, meaning, end theorems, witnesses | 476 (`TX`) | 1,374 (`DTFAgree` 1,111, `DTF` 263) |
+| total lines | 809 | 2,576 |
+| divergence classes | 3 (transcribed) | 14 (11 derived + TX's 3) |
+| elaboration | — | `DTFEval` ~9 s, the rest ~2 s each |
+
+**Cost** (`zmap cost agents`). Sitting 1 (ledger 787, open): session $25.44, $22.14 in the item.
+Sitting 2 (ledger 788, closed): session $7.82, $2.46 in the item (opened late; the rest is
+unattributed). S20 total: $33.26 of sessions. txAccessList's compliance is ledgered as S6.8
+($9.72 + $0.20) and `tx_compliance` ($2.42 of a shared TXFinish slot): about $12; its Sail
+evaluation came with the spike's TX work and is not separately costed. So `decodeTxFields`'
+meaning cost about 3.2× txAccessList's in lines and about 2.7× in ledgered dollars.
+
+**Forecast implication.** A Sail-side compliance proof scales with the number of fields and
+field kinds of the Sail function, not with the binary's size: once the item and field lemmas
+exist (TX's `access_rel`, F2's `sailItem`), each new field kind is one ~20-line lemma and each
+envelope body one chain of steps. The cost is in deriving the divergence classes when no
+zesislar transcription exists, and in evaluating the Sail decoder through its monad without
+timeouts.

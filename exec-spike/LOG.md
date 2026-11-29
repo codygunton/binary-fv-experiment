@@ -1786,3 +1786,20 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   Checks on the merge with `exec-spike`: locked full `lake build` 537 jobs OK; `make -C
   tools/zmap map test` 116 OK; `tools/verify.sh` forbidden constructs, layering, image, map
   freshness, `zmap check` PASS.
+
+## S20 `decodeTxFields` compliance (S20Compliance, S20ComplianceB, 2026-11-29, branch s20)
+
+- Sitting 1 (ledger 787, open): `DTFSail.lean` (closed forms of EVM-Sail's field decoders,
+  `sailBody`/`sailDecode`, `tame_signing`) and `DTFEval.lean` (`legacy_eval` … `set_code_eval`:
+  each Sail run relates to `sailDecode` when the payload has at most `2^30` bytes).
+- Sitting 2 (ledger 788, closed): `DTFAgree.lean` — field relations, typed head, the five bodies,
+  `decode_rel` (candidate vs `sailDecode`: `CandRel` or a `DtfBug` class); `DTF.lean` —
+  `sailRun`, `TxRelates`, `DtfMeaningModuloKnownBugs`, `dtf_candidate_agrees`,
+  `dtf_compliance(_sail)(_of)` from `dtf_spec` (`len_le` for the bound), and one `decide` witness
+  per divergence class (11 `DtfBug` classes + TX's three, STATEMENTS.md § "DTF compliance").
+  Axiom guards added; root imports the four modules; `reviews.json` meaning `spec-sail` (and
+  `test_layout` expects it); the map shows DTF `closed+compliance`, `spec-sail`. Ledger ids
+  669/670 of this branch collided with S28's after the merge and were renumbered 787/788.
+  Gate: S20 done; GO.md § S20 (2,576 lines vs txAccessList's 809; $33.26 of sessions).
+  Checks on the merge with `exec-spike` (`7a2e2b13`): locked full `lake build` 550 jobs OK;
+  `make -C tools/zmap map test` 121 OK; `tools/verify.sh` (see the commit message).

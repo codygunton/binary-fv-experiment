@@ -190,7 +190,7 @@ class Site(unittest.TestCase):
     def test_meaning_from_reviews(self):
         by_id = {f['id']: f for f in INDEX['functions']}
         self.assertEqual(by_id['f_80000000']['meaning'], 'spec-sail')
-        self.assertEqual(by_id['f_8000050c']['meaning'], 'machine-only')
+        self.assertEqual(by_id['f_8000050c']['meaning'], 'spec-sail')
         # `root.guestMain`: the one function the programme leaves without a contract
         self.assertEqual(by_id['f_8003c8d8']['meaning'], 'none')
 
