@@ -115,14 +115,14 @@ def returnsB (s : Snap) : Bool :=
   s.pc1 == s.r0 1 - s.r0 1 % 2 &&
     [2, 8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].all fun i => s.r1 i == s.r0 i
 
-def inR (lo n a : Nat) : Bool := lo ≤ a && a < lo + n
+def inSpan (lo n a : Nat) : Bool := lo ≤ a && a < lo + n
 
 /-- `tx_type ≤ 4` and `Post` on a snapshot of `decodeTxFields`. -/
 def dtfOk (s : Snap) : Bool :=
   let res := s.r0 10; let t := s.r0 12; let sp := s.r0 2
   t ≤ 4 && returnsB s &&
-  s.changed.all (fun a => inR res resultBytes a || inR (sp - stackBytes) stackBytes a ||
-    inR Layout.extraParams 8 a || Alloc.arenaB a) &&
+  s.changed.all (fun a => inSpan res resultBytes a || inSpan (sp - stackBytes) stackBytes a ||
+    inSpan Layout.extraParams 8 a || Alloc.arenaB a) &&
   (bytesB s.segs (res + errOff) [3, 0] ||
    (bytesB s.segs (res + errOff) [0, 0] &&
     match decode t (s.payload.map (BitVec.ofNat 8)) with
