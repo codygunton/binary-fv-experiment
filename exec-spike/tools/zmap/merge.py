@@ -278,6 +278,13 @@ def merge(static, status, reviews, items, status_source=''):
         if c.get('review') == 'unreviewed':
             trust.append({'kind': 'contract-unreviewed', 'fn': fid, 'name': by_id[fid]['name'],
                           'contract': c.get('contract'), 'source': c.get('source')})
+    # callee-imposed obligations: a callee's Pre conjunct its caller (the obligor) must discharge;
+    # open until the obligor is proved (`zmap check` does not fail on them)
+    for fid, obs in sorted(reviews.get('obligations', {}).items()):
+        for ob in obs:
+            trust.append({'kind': 'obligation', 'fn': fid, 'name': by_id[fid]['name'],
+                          'from': ob['from'], 'from_name': by_id[ob['from']]['name'],
+                          'note': ob['note'], 'open': by_id[fid]['state'] not in PROVED})
 
     out = dict(static)
     out['schema'] = 'zmap.map.v1'

@@ -46,7 +46,11 @@ class Legacy(unittest.TestCase):
         # S19: root.guestMain is the one assumed function (rule-11 exception)
         self.assertEqual(by['f_8003c8d8']['state'], 'assumed')
         kinds = {t['kind'] for t in m['trust']}
-        self.assertEqual(kinds, {'service', 'contract-unreviewed', 'assumed'})
+        self.assertEqual(kinds, {'service', 'contract-unreviewed', 'assumed', 'obligation'})
+        # S28: computeHash owes sort.block.block__anon_10553's distinct keys, open while unproved
+        ob = [t for t in m['trust'] if t['kind'] == 'obligation']
+        self.assertEqual([(t['fn'], t['from'], t['open']) for t in ob],
+                         [('f_80012b64', 'f_80076ed0', True)])
 
     def test_card(self):
         m = run(STATUS)

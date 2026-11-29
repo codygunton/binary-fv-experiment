@@ -13,6 +13,10 @@ a key of an element's `E` bytes.
 `E · len` below `2^32`, the items present writable RAM disjoint from the stack, and the 8-byte
 scratch word of the `memcpy` service (`Layout.extraParams`) present and apart from both (the
 cache branches copy elements with `memcpy`/`memmove`, which stage their length there).
+`KeysDistinct` (only for a copy whose flag `keysDistinct` is set): the entry elements' keys
+pairwise distinct. The flag is per copy, set in the copy's `Cfg` and justified from that copy's
+caller (`STATEMENTS.md` S28); it is off by default, and with it off `Pre` is the shared contract
+without the conjunct (other callers of `block` sort duplicate keys).
 `Post`: a return (callee-saved registers restored), memory changed only in the items, the stack
 and the scratch word, and the items a sorted permutation of the entry's (`SortedPerm`, the model).
 -/
@@ -35,6 +39,9 @@ structure Cfg where
   saved : List (Nat × Nat)
   /-- the order key of an element (its `E` bytes) -/
   key : List Byte → List Byte
+  /-- per-copy flag: `Pre` asks for distinct keys (`KeysDistinct`); set only where the copy's
+  caller sorts distinct keys (`STATEMENTS.md` S28) -/
+  keysDistinct : Bool := false
   fs_le : fs ≤ stack := by decide
   fs_align : fs % 16 = 0 := by decide
   /-- the saved slots lie in the frame, do not overlap, and name registers -/
@@ -65,11 +72,15 @@ def ScratchOk (m : Machine) : Prop :=
   (∀ j < 8, (m.mem (scratch + w j)).isSome) ∧
   Disjoint (ptr m, c.E * len m) (scratch, 8) ∧ Disjoint (low c m, c.stack) (scratch, 8)
 
+/-- The entry elements' keys pairwise distinct. -/
+def KeysDistinct (m : Machine) : Prop := ((elems c m (ptr m) (len m)).map c.key).Nodup
+
 def Pre (m : Machine) : Prop :=
   RodataLoaded zesuImage m ∧ StackOk m c.stack ∧ RetAligned m ∧ c.E * len m < 2 ^ 32 ∧
   Machine.writable (ptr m).toNat (c.E * len m) = true ∧
   (∀ j < c.E * len m, (m.mem (ptr m + w j)).isSome) ∧
-  Disjoint (ptr m, c.E * len m) (low c m, c.stack) ∧ ScratchOk c m
+  Disjoint (ptr m, c.E * len m) (low c m, c.stack) ∧ ScratchOk c m ∧
+  (c.keysDistinct = true → KeysDistinct c m)
 
 /-- The items, the stack or the scratch word. -/
 def Writes (m : Machine) (a : Word) : Prop :=

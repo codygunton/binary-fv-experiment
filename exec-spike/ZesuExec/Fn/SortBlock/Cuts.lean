@@ -126,12 +126,12 @@ theorem items_not_stack (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * le
 
 theorem items_not_scratch (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
     ¬ InRange scratch 8 a := by
-  have hd := h.2.2.2.2.2.2.2.2.1
+  have hd := h.2.2.2.2.2.2.2.1.2.1
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
 
 theorem stack_not_scratch (h : Pre c m) {a : Word} (ha : InRange (low c m) c.stack a) :
     ¬ InRange scratch 8 a := by
-  have hd := h.2.2.2.2.2.2.2.2.2
+  have hd := h.2.2.2.2.2.2.2.1.2.2
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
 
 theorem in_scratch {j : Nat} (hj : j < 8) : InRange scratch 8 (scratch + w j) := by
@@ -344,7 +344,7 @@ theorem entry_step (h : Pre c m) (hm : Match (env0 c m) lS m')
     · exact inW_some hm (by simp [S0, entryState, hr]) hw
     · rw [hso _ hw]; exact entry_some h hj
   · exact hso a fun hw => ha (inW_0_writes h hw)
-  · rw [hso _ fun hw => inW_0_not_scratch h hw (in_scratch hj)]; exact h.2.2.2.2.2.2.2.1 j hj
+  · rw [hso _ fun hw => inW_0_not_scratch h hw (in_scratch hj)]; exact h.2.2.2.2.2.2.2.1.1 j hj
   · intro e he o ho
     have hq := elem_lt he ho
     rw [← hb1, hm.mem 1 (c.E * e + o) (by omega) (by simpa [env0, entryEnv, Env.size] using hq),

@@ -920,6 +920,35 @@ the copy's `Cfg`: entry, element size `E`, frame size, stack use, saved slots, t
   set. The merge levels' cache branches copy elements with `memcpy`/`memmove`, and the service
   stages its length in that word (`ziskMemcpyMem`); without it no run through a cache branch can
   meet `Post`. `Common` (every cut) carries the word's presence. Same pattern as F1's contract.
+- **Change in sitting 9 (S28SortBlockI, user ruling "Option A"): distinct keys, per copy.** `Cfg`
+  gained the flag `keysDistinct` (default `false`); `Pre` gained `keysDistinct = true →
+  KeysDistinct` (the entry elements' keys pairwise distinct, `List.Nodup` of the keys). With the
+  flag off `Pre` is the contract above, unchanged. The flag is set per copy, in the copy's `Cfg`,
+  from that copy's caller:
+  - `__anon_10553` (`C10553/Runs.lean`, `keysDistinct := true`): the one caller
+    `BaTracker.computeHash` builds `entries` one per key of the hash set `all_addrs`
+    (`src/stateless/executor/transition.zig:399`, `var addr_it = all_addrs.keyIterator();`; the
+    loop appends at most one entry per address) and sorts them by `address` (`:474`). So the keys
+    are distinct by construction; this is an **open obligation on `computeHash`** (`f_80012b64`),
+    to be proved from the hash map's key-uniqueness invariant when `computeHash` is proved
+    (`map/reviews.json` `obligations`, a trust item of kind `obligation` in the map; metrics
+    `trust.obligations_open`). Stability follows: a sorted permutation of distinct keys is unique.
+  - **Not in the shared contract:** other `block` callers sort duplicates: the per-address
+    `storage_reads` list is sorted and then deduplicated (`transition.zig:432`, "sorted and
+    deduplicated"), and the two read sources may overlap and are deduplicated adjacently after the
+    sort (`:319`). A copy reusing the flag must justify it from its own caller.
+  - The in-place branch's "not enough unique values" fallbacks (the B-subarray buffer search,
+    `find_separately`, the largest-buffer arm, `mergeInPlace` when `buffer2` is empty) are closed
+    as **infeasible leaves** from `KeysDistinct`, not removed from the plan (GO.md S28 counts them).
+  - `__anon_9057` (`0x8006b858`, `main.buildAccessedEntries`, `src/stateless/executor/main.zig`):
+    keys `SortEntry.addr`; the entries come from the keys of the hash map `access_log.accounts`
+    (`:152`, `std.HashMap(Address, …, AddressContext, 80)`, `evm/context/journal.zig:66`, whose
+    `eql` is byte equality, `evm/primitives/main.zig:63`) and of `post_alloc` (`:259`,
+    `AutoHashMapUnmanaged`) skipping keys already in `accounts` (`:262`,
+    `if (access_log.accounts.contains(address)) continue;`); `sort_buf` has one element per entry
+    (`:307`) sorted by `addr` (`:308`). Distinct by construction: the flag is justified for this
+    copy too; the obligation falls on `buildAccessedEntries` (inlined in its caller
+    `executeBlockStateless`, `:418`).
 
 
 ## S19 entry chain: `_start` (`0x800f5b30`) → `_zisk_main` (`0x800f5b98`) → `root.main` (`0x80041ee0`) — draft, unreviewed

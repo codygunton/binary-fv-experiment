@@ -124,6 +124,8 @@ def trust(m, target, reviews_csr, package_dir):
     rests = [[f['id'], f['name'], f['state'],
               ', '.join(by_id[r]['name'] for r in f['rests_on']) or '-']
              for f in m['functions'] if f['state'] in PROVED]
+    obl = [[t['fn'], t['name'], t['from_name'], t['note']]
+           for t in m.get('trust', []) if t['kind'] == 'obligation' and t['open']]
     return {'assumed_non_service': len(assumed),
             'assumed_non_service_fns': [f['id'] for f in assumed],
             'csr': {'defined': len(defined), 'emulator_tested': len(tested),
@@ -132,7 +134,9 @@ def trust(m, target, reviews_csr, package_dir):
                               'sail_patch_hunks': hunks, 'configured': configured},
             'contracts_reviewed': rev.get('reviewed', 0),
             'contracts_unreviewed': rev.get('unreviewed', 0),
-            'rests_on': table(('fn', 'name', 'state', 'rests on'), rests)}
+            'rests_on': table(('fn', 'name', 'state', 'rests on'), rests),
+            'obligations_open': len(obl),
+            'obligations': table(('obligor', 'name', 'imposed by', 'obligation'), obl)}
 
 
 def rework(fid, history):

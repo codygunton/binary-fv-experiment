@@ -54,6 +54,7 @@ import ZesuExec.Fn.SortBlock.C10553.NetLeaves8
 import ZesuExec.Fn.SortBlock.C10553.LvLeaves
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves6
 import ZesuExec.Fn.SortBlock.C10553.QwCuts
+import ZesuExec.Fn.SortBlock.InPlace
 import ZesuExec.Fn.SortBlock.C10553.QwLeaves2
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesA
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesB

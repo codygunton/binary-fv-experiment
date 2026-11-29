@@ -170,6 +170,13 @@
       "review": "unreviewed",
       "reviewer": "",
       "source": "S19 _start: StartPre (ZiskBoot, ZiskRam, ElfLoaded) / GuestCall, Fn/Entry/Spec.lean; STATEMENTS.md S19"
+    },
+    "f_80076ed0": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "model": "ZesuExec.Fn.SortBlock.SortedPerm",
+      "source": "S28 sort.block.block__anon_10553: no zesislar contract; drafted from std/sort/block.zig (Zig 0.16) and the binary; ZesuExec/Fn/SortBlock/Spec.lean (shared over Cfg) with the per-copy flag keysDistinct = true (C10553/Runs.lean cfg): Pre asks the entries' keys (addresses) distinct, justified by transition.zig:399 (entries built one per key of the address set all_addrs); an obligation on computeHash (obligations); STATEMENTS.md S28"
     }
   },
   "assumed": [
@@ -224,5 +231,13 @@
       "test": "svc_test 0xf12 100/100 (marchid, after ZiskBoot); exit ecall 100/100",
       "lines": 52
     }
+  },
+  "obligations": {
+    "f_80012b64": [
+      {
+        "from": "f_80076ed0",
+        "note": "S28: sort.block.block__anon_10553's Pre (per-copy flag keysDistinct): the entries passed to std.mem.sort (transition.zig:474) have pairwise distinct 20-byte addresses; holds by construction (one entry per key of the hash set all_addrs, transition.zig:399 all_addrs.keyIterator()), to be proved from the hash map's key-uniqueness invariant when computeHash is proved; STATEMENTS.md S28"
+      }
+    ]
   }
 }

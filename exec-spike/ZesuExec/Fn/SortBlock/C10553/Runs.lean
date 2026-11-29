@@ -30,6 +30,11 @@ def cfg : Cfg where
   stack := 55008
   saved := [(0xd608, 1), (0xd600, 8), (0xd5f8, 9), (0xd5f0, 18), (0xd5e8, 19), (0xd5e0, 20), (0xd5d8, 21), (0xd5d0, 22), (0xd5c8, 23), (0xd5c0, 24), (0xd5b8, 25), (0xd5b0, 26), (0xd5a8, 27)]
   key := BaLessThan.key
+  /- Per-copy distinct keys (`STATEMENTS.md` S28): the one caller, `BaTracker.computeHash`, builds
+  the entries one per key of the address set `all_addrs` (`transition.zig:399`
+  `all_addrs.keyIterator()`) and sorts them by address (`:474`). An obligation on `computeHash`.
+  Not for the shared contract: other copies sort duplicates (`:432`, `:319`). -/
+  keysDistinct := true
 
 def entry : Nat := 0x80076ed0
 
