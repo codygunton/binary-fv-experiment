@@ -8345,7 +8345,7 @@
    "legacy": false,
    "id": "f_8000050c",
    "hyps": [],
-   "hashes": {"cuts": "2f567490c2aa8e65", "callees": "2b8dd714b7499576"},
+   "hashes": {"cuts": "89f2827501b3ff7b", "callees": "2b8dd714b7499576"},
    "fn": "ZesuExec.Fn.DTF.DTF",
    "entry": 2147484940,
    "cuts":
@@ -8360,7 +8360,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000050c_0",
-        "lines": [39, 167],
+        "lines": [43, 172],
         "file": "ZesuExec/Fn/DTF/Entry.lean"},
        "target_sym": null,
        "target": 2147485044,
@@ -8383,7 +8383,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80000574_0",
-        "lines": [71, 197],
+        "lines": [71, 199],
         "file": "ZesuExec/Fn/DTF/Jump.lean"},
        "target_sym":
        "ZesuExec.Sym.Sym.bin (ZesuExec.Sym.BinOp.and) (ZesuExec.Sym.Sym.init 4 0 8) (ZesuExec.Sym.Sym.lit 18446744073709551614)",
@@ -11571,7 +11571,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800011f8_0",
-        "lines": [54, 147],
+        "lines": [54, 148],
         "file": "ZesuExec/Fn/DTF/Exit.lean"},
        "target_sym":
        "ZesuExec.Sym.Sym.bin\n  (ZesuExec.Sym.BinOp.and)\n  (ZesuExec.Sym.Sym.init 0 872 8)\n  (ZesuExec.Sym.Sym.lit 18446744073709551614)",
@@ -11813,7 +11813,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800013fc_0",
-        "lines": [123, 133],
+        "lines": [131, 143],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488768,
@@ -11836,7 +11836,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001400_0",
-        "lines": [135, 157],
+        "lines": [145, 169],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488248,
@@ -12814,7 +12814,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001a70_0",
-        "lines": [83, 91],
+        "lines": [83, 93],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488768,
@@ -13222,7 +13222,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001c98_0",
-        "lines": [93, 101],
+        "lines": [95, 105],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488768,
@@ -13287,7 +13287,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001ccc_2",
-        "lines": [487, 526],
+        "lines": [489, 529],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147492580,
@@ -13301,7 +13301,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001ccc_3",
-        "lines": [33, 97],
+        "lines": [33, 98],
         "file": "ZesuExec/Fn/DTF/AuthFront.lean"},
        "target_sym": null,
        "target": 2147493072,
@@ -13347,7 +13347,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001d54_0",
-        "lines": [103, 111],
+        "lines": [107, 117],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488768,
@@ -13639,7 +13639,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80001ec4_0",
-        "lines": [113, 121],
+        "lines": [119, 129],
         "file": "ZesuExec/Fn/DTF/ErrWrite.lean"},
        "target_sym": null,
        "target": 2147488768,
@@ -13992,7 +13992,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002064_2",
-        "lines": [605, 657],
+        "lines": [619, 673],
         "file": "ZesuExec/Fn/DTF/Hash.lean"},
        "target_sym": null,
        "target": 2148362108,
@@ -14006,7 +14006,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002064_3",
-        "lines": [363, 430],
+        "lines": [374, 442],
         "file": "ZesuExec/Fn/DTF/Hash.lean"},
        "target_sym": null,
        "target": 2147492012,
@@ -14029,7 +14029,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800020ac_0",
-        "lines": [285, 334],
+        "lines": [292, 345],
         "file": "ZesuExec/Fn/DTF/Hash.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -14094,7 +14094,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800020c0_3",
-        "lines": [385, 459],
+        "lines": [387, 465],
         "file": "ZesuExec/Fn/DTF/HashF1.lean"},
        "target_sym": null,
        "target": 2148316172,
@@ -14131,7 +14131,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000211c_1",
-        "lines": [131, 196],
+        "lines": [136, 204],
         "file": "ZesuExec/Fn/DTF/HashSlot.lean"},
        "target_sym": null,
        "target": 2147492152,
@@ -14154,7 +14154,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002138_0",
-        "lines": [135, 205],
+        "lines": [134, 206],
         "file": "ZesuExec/Fn/DTF/HashStore.lean"},
        "target_sym": null,
        "target": 2147492012,
@@ -14168,7 +14168,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002138_1",
-        "lines": [207, 316],
+        "lines": [208, 319],
         "file": "ZesuExec/Fn/DTF/HashStore.lean"},
        "target_sym": null,
        "target": 2148362108,
@@ -14460,7 +14460,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800022e4_0",
-        "lines": [152, 181],
+        "lines": [154, 184],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147495628,
@@ -14474,7 +14474,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800022e4_1",
-        "lines": [183, 236],
+        "lines": [186, 242],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147755156,
@@ -14780,7 +14780,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000241c_0",
-        "lines": [593, 609],
+        "lines": [592, 609],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147492896,
@@ -14803,7 +14803,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002420_0",
-        "lines": [632, 660],
+        "lines": [634, 663],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147492916,
@@ -14826,7 +14826,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002434_0",
-        "lines": [207, 311],
+        "lines": [209, 315],
         "file": "ZesuExec/Fn/DTF/AuthStore.lean"},
        "target_sym": null,
        "target": 2147754380,
@@ -14840,7 +14840,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002434_1",
-        "lines": [313, 333],
+        "lines": [317, 337],
         "file": "ZesuExec/Fn/DTF/AuthStore.lean"},
        "target_sym": null,
        "target": 2147492580,
@@ -14854,7 +14854,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002434_2",
-        "lines": [135, 205],
+        "lines": [136, 207],
         "file": "ZesuExec/Fn/DTF/AuthStore.lean"},
        "target_sym": null,
        "target": 2147493072,
@@ -14877,7 +14877,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800024d0_0",
-        "lines": [344, 378],
+        "lines": [352, 387],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -14900,7 +14900,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800024ec_0",
-        "lines": [391, 466],
+        "lines": [400, 475],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -14951,7 +14951,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000252c_0",
-        "lines": [470, 503],
+        "lines": [479, 513],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -14965,7 +14965,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000252c_1",
-        "lines": [700, 734],
+        "lines": [714, 749],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2147493236,
@@ -15030,7 +15030,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002574_0",
-        "lines": [286, 290],
+        "lines": [288, 292],
         "file": "ZesuExec/Fn/DTF/AuthStep.lean"},
        "target_sym": null,
        "target": 2147493236,
@@ -15044,7 +15044,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002574_1",
-        "lines": [892, 917],
+        "lines": [910, 935],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15067,7 +15067,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002600_0",
-        "lines": [505, 554],
+        "lines": [515, 565],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15132,7 +15132,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002654_0",
-        "lines": [563, 596],
+        "lines": [574, 608],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15146,7 +15146,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002654_1",
-        "lines": [736, 771],
+        "lines": [751, 787],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2147493520,
@@ -15211,7 +15211,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002690_0",
-        "lines": [292, 296],
+        "lines": [294, 298],
         "file": "ZesuExec/Fn/DTF/AuthStep.lean"},
        "target_sym": null,
        "target": 2147493520,
@@ -15225,7 +15225,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002690_1",
-        "lines": [919, 945],
+        "lines": [937, 963],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15248,7 +15248,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800026d4_0",
-        "lines": [598, 631],
+        "lines": [610, 644],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15262,7 +15262,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800026d4_1",
-        "lines": [773, 808],
+        "lines": [789, 825],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2147493648,
@@ -15327,7 +15327,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002710_0",
-        "lines": [298, 302],
+        "lines": [300, 304],
         "file": "ZesuExec/Fn/DTF/AuthStep.lean"},
        "target_sym": null,
        "target": 2147493648,
@@ -15341,7 +15341,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002710_1",
-        "lines": [947, 973],
+        "lines": [965, 991],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15364,7 +15364,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002754_0",
-        "lines": [633, 666],
+        "lines": [646, 680],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15378,7 +15378,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002754_1",
-        "lines": [810, 845],
+        "lines": [827, 863],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2147493788,
@@ -15443,7 +15443,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000279c_0",
-        "lines": [304, 308],
+        "lines": [306, 310],
         "file": "ZesuExec/Fn/DTF/AuthStep.lean"},
        "target_sym": null,
        "target": 2147493788,
@@ -15457,7 +15457,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_8000279c_1",
-        "lines": [975, 1002],
+        "lines": [993, 1020],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2148362592,
@@ -15480,7 +15480,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002820_0",
-        "lines": [352, 366],
+        "lines": [369, 385],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147492896,
@@ -15494,7 +15494,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002820_1",
-        "lines": [368, 382],
+        "lines": [387, 403],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147494340,
@@ -15508,7 +15508,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002820_2",
-        "lines": [384, 396],
+        "lines": [405, 419],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147754380,
@@ -15522,7 +15522,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002820_3",
-        "lines": [398, 407],
+        "lines": [421, 432],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147494340,
@@ -15536,7 +15536,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002820_4",
-        "lines": [847, 871],
+        "lines": [865, 889],
         "file": "ZesuExec/Fn/DTF/AuthFields.lean"},
        "target_sym": null,
        "target": 2147493992,
@@ -15601,7 +15601,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002868_0",
-        "lines": [310, 314],
+        "lines": [312, 316],
         "file": "ZesuExec/Fn/DTF/AuthStep.lean"},
        "target_sym": null,
        "target": 2147493992,
@@ -15615,7 +15615,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002868_1",
-        "lines": [298, 311],
+        "lines": [307, 322],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147492896,
@@ -15629,7 +15629,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002868_2",
-        "lines": [313, 326],
+        "lines": [324, 339],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147494340,
@@ -15643,7 +15643,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002868_3",
-        "lines": [328, 339],
+        "lines": [341, 354],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147754380,
@@ -15657,7 +15657,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002868_4",
-        "lines": [341, 350],
+        "lines": [356, 367],
         "file": "ZesuExec/Fn/DTF/AuthExit.lean"},
        "target_sym": null,
        "target": 2147494340,
@@ -15680,7 +15680,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029a8_0",
-        "lines": [151, 164],
+        "lines": [145, 158],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494340,
@@ -15694,7 +15694,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029a8_1",
-        "lines": [166, 176],
+        "lines": [160, 170],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494344,
@@ -15717,7 +15717,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029c4_0",
-        "lines": [180, 195],
+        "lines": [174, 190],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494344,
@@ -15740,7 +15740,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029c8_0",
-        "lines": [203, 212],
+        "lines": [199, 208],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147492892,
@@ -15754,7 +15754,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029c8_1",
-        "lines": [232, 246],
+        "lines": [228, 242],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494428,
@@ -15768,7 +15768,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_800029c8_2",
-        "lines": [248, 284],
+        "lines": [244, 283],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147755156,
@@ -15805,7 +15805,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002a08_0",
-        "lines": [327, 348],
+        "lines": [328, 348],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494428,
@@ -15842,7 +15842,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002a1c_0",
-        "lines": [350, 418],
+        "lines": [350, 420],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2148402880,
@@ -15865,7 +15865,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002a38_0",
-        "lines": [448, 461],
+        "lines": [449, 461],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147494508,
@@ -15879,7 +15879,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002a38_1",
-        "lines": [463, 523],
+        "lines": [463, 524],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147753784,
@@ -15902,7 +15902,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002a6c_0",
-        "lines": [566, 589],
+        "lines": [565, 588],
         "file": "ZesuExec/Fn/DTF/AuthGrow.lean"},
        "target_sym": null,
        "target": 2147492892,
@@ -16041,7 +16041,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002c68_0",
-        "lines": [290, 313],
+        "lines": [295, 319],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147495628,
@@ -16259,7 +16259,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002ecc_0",
-        "lines": [315, 383],
+        "lines": [321, 395],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2148402880,
@@ -16296,7 +16296,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002ee0_1",
-        "lines": [428, 485],
+        "lines": [429, 487],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147753784,
@@ -16342,7 +16342,7 @@
      [{"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002f54_0",
-        "lines": [117, 129],
+        "lines": [117, 130],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147492580,
@@ -16356,7 +16356,7 @@
       {"thm":
        {"rule": "manual",
         "name": "ZesuExec.Fn.DTF.DTF.leaf_80002f54_1",
-        "lines": [131, 142],
+        "lines": [132, 143],
         "file": "ZesuExec/Fn/DTF/AuthOwn.lean"},
        "target_sym": null,
        "target": 2147492580,

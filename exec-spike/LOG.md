@@ -1719,3 +1719,7 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   `dtf_spec`, `dtf_sail`, guards, `pre_nonvacuous`, `post_snapshot`; S20 `dtf_compliance`.
 - Checks run: module builds of `ZesuExec.Fn.DTF.Reach`, `.Success`, `ZesuExec.Axioms` (fenced).
   Not run: locked full build, `make -C tools/zmap map test`, `tools/verify.sh`.
+- Checks of `35e59323` (DTFBuffersB): locked full `lake build` 476 jobs OK; `make -C tools/zmap
+  map test` 116 OK; `tools/verify.sh`: layering, image, map freshness, `zmap check` PASS; item 2
+  FAIL only for `unsafe` in `ZesuExec/Census/Plan.lean:83` (`elabCensusDiag`, from S18 `00a7bf27`,
+  not DTF; the rule allows `unsafe` only in `Sym/Tactic.lean` and `Vc/`).
