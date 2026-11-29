@@ -146,9 +146,9 @@ def Pw.slots (m : Machine) (g D j ai : Nat) : Pw → List (Nat × Word)
   | .head | .r1 | .r2 | .done => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g))]
   | .cp | .fin => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g)),
       (408, w (pb m D g j - pa m D g j))]
-  | .oh | .cpy => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g)), (368, neg (pe m D g j)),
+  | .oh => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g)), (368, neg (pe m D g j)),
       (376, pfl m D g j), (392, w (pnn m D g j)), (408, w (pb m D g j - pa m D g j))]
-  | .ih | .ir | .mv => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g)), (368, neg (pe m D g j)),
+  | .ih | .ir | .mv | .cpy => lvSlots m D ++ [(264, w (lR m D g)), (280, w (lS m D g)), (368, neg (pe m D g j)),
       (376, pfl m D g j), (392, w (pnn m D g j)), (400, w ai), (408, w (pb m D g j - pa m D g j))]
 
 /-- The phase's items and model facts. -/
