@@ -1,4 +1,4 @@
-import ZesuExec.Fn.SortBlock.C10553.Lemmas
+import ZesuExec.Fn.SortBlock.C10553.Plan
 import ZesuExec.Vc.Tactics
 
 /-!

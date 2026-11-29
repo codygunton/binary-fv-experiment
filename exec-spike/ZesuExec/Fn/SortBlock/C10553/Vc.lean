@@ -52,7 +52,7 @@ def ltC : Callee Machine zesuImage where
   Post _ _ m m' := BaLessThan.Post m m' ∧ Fn.Preserved m m'
   spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (BaLessThan.l5392_spec m hpc hpre)
 
-/-! ## The plan -/
+/-! ## The short input's cuts (the plan is in `C10553/Plan.lean`) -/
 
 def cE : Cut Machine := ⟨entry, S0 cfg, fE.A, fun m _ => env0 cfg m, fun _ _ => bound⟩
 def c50 : Cut Machine := ⟨0x80076f50, Rotate.SO, f50.A, fun _ mh => Rotate.envO mh, fun _ _ => 2730⟩
@@ -65,20 +65,5 @@ def ccc : Cut Machine := ⟨0x80076fcc, SW cfg 9 0, fcc.A, fun _ mh => envW cfg 
 def cc00 : Cut Machine := ⟨0x8007cc00, Rotate.SO, fcc00.A, fun _ mh => Rotate.envO mh, fun _ _ => 650⟩
 def cc08 : Cut Machine := ⟨0x8007cc08, SW cfg 9 0, fcc08.A, fun _ mh => envW cfg 9 0 mh, bW 9 0 20⟩
 def cEp : Cut Machine := ⟨epi, SE cfg, epiF.A, fun m mh => envE cfg m mh, fun _ _ => 20⟩
-
-def vcPlan : Plan Machine zesuImage where
-  cuts := [cE, c50, c5c, c88, c98, cc0, ccc, cc00, cc08, cEp]
-  fuel := 400
-  leaves := fun pc =>
-    if pc = entry then runE_leaves else if pc = 0x80076f50 then run50_leaves
-    else if pc = 0x80076f5c then run5c_leaves else if pc = 0x80076f88 then run88_leaves
-    else if pc = 0x80076f98 then run98_leaves else if pc = 0x80076fc0 then runc0_leaves
-    else if pc = 0x80076fcc then runcc_leaves else if pc = 0x8007cc00 then runcc00_leaves
-    else if pc = 0x8007cc08 then runcc08_leaves else if pc = epi then runEp_leaves else []
-  callee := fun r =>
-    if r = 0x80076f50 ∨ r = 0x80076f88 ∨ r = 0x80076fc0 ∨ r = 0x8007cc00 then some ltC else none
-  Post := Post cfg
-
-zesu_plan B10553 := vcPlan
 
 end ZesuExec.Fn.SortBlock.C10553

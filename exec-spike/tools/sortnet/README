@@ -1,0 +1,2 @@
+Scripts behind the generated network forms of sort.block.block__anon_10553 (GO.md S28 sitting 3).
+They read and write /tmp/s28c (disassembly d10553.txt via llvm-objdump, forms_N.pkl, dump.txt); set that path before reuse.
