@@ -792,4 +792,320 @@ theorem rel_auths (xs : List Byte) (hf : Fn.TX.HeaderFits xs) (hl : xs.length �
       | some ts => intro hw'; left; exact ⟨ts, ts.length, by simp, by simp [← hw'], rfl⟩
     · right; right; exact ⟨.authTupleFields, by simpa [fieldBug, inner, h] using hw'⟩
 
+/-! ## Fits along the walk -/
+
+/-- The inner fit `Fn.DTF.Fits` asks of every top-level list item's payload. -/
+abbrev IF : List Byte → Prop := fun p => InnerFits p
+
+theorem fits_skip {I : List Byte → Prop} : ∀ (n m : Nat) (xs r : List Byte),
+    Fn.DTF.ItemsFit I (m + n) xs → xs.length ≤ 2 ^ 30 → skip n xs = some r →
+    Fn.DTF.ItemsFit I m r ∧ r.length ≤ xs.length := by
+  intro n
+  induction n with
+  | zero =>
+    intro m xs r hf _ hs
+    simp only [skip, Option.some.injEq] at hs
+    subst hs
+    exact ⟨hf, Nat.le_refl _⟩
+  | succ n ih =>
+    intro m xs r hf hl hs
+    rcases h : sailItem xs with _ | ⟨l, off, len⟩
+    · simp [skip, h] at hs
+    · have hw := sailItem_len_lt _ _ _ _ h
+      have hs' : skip n (xs.drop (off + len)) = some r := by simpa [skip, h] using hs
+      obtain ⟨-, -, hf'⟩ := fits_step hf hl h
+      have hl' : (xs.drop (off + len)).length ≤ xs.length := by rw [List.length_drop]; omega
+      obtain ⟨h1, h2⟩ := ih m _ r hf' (by omega) hs'
+      exact ⟨h1, by omega⟩
+
+/-- `Relates.bind` carrying the fits and the length bound to the rest. -/
+theorem Relates.app {I : List Byte → Prop} {α β γ δ : Type} {R1 : α → β → Prop}
+    {R2 : γ → δ → Prop} {ks1 ks2 : List FK} {m : Nat} {p : P α} {q : P β} {f : α → P γ}
+    {g : β → P δ} {xs : List Byte} (hfit : Fn.DTF.ItemsFit I (m + ks2.length + ks1.length) xs)
+    (hl : xs.length ≤ 2 ^ 30) (h1 : Relates R1 ks1 p q xs)
+    (h2 : ∀ a b r, R1 a b → p xs = some (a, r) → Fn.DTF.ItemsFit I (m + ks2.length) r →
+      r.length ≤ 2 ^ 30 → Relates R2 ks2 (f a) (g b) r) :
+    Relates R2 (ks1 ++ ks2) (p >>= f) (q >>= g) xs :=
+  Relates.bind h1 fun a b r hR hp _ hs =>
+    have h := fits_skip ks1.length (m + ks2.length) xs r hfit hl hs
+    h2 a b r hR hp h.1 (Nat.le_trans h.2 hl)
+
+/-- One field, then the rest. -/
+theorem Relates.cons {I : List Byte → Prop} {α β γ δ : Type} {R1 : α → β → Prop}
+    {R2 : γ → δ → Prop} {k : FK} {ks : List FK} {m : Nat} {p : P α} {q : P β} {f : α → P γ}
+    {g : β → P δ} {xs : List Byte} (hfit : Fn.DTF.ItemsFit I (m + (k :: ks).length) xs)
+    (hl : xs.length ≤ 2 ^ 30)
+    (h1 : Fn.TX.HeaderFits xs →
+      (∀ off len, sailItem xs = some (true, off, len) → I ((xs.drop off).take len)) →
+      Relates R1 [k] p q xs)
+    (h2 : ∀ a b r, R1 a b → p xs = some (a, r) → Fn.DTF.ItemsFit I (m + ks.length) r →
+      r.length ≤ 2 ^ 30 → Relates R2 ks (f a) (g b) r) :
+    Relates R2 (k :: ks) (p >>= f) (q >>= g) xs :=
+  Relates.app (ks1 := [k]) hfit hl
+    (h1 hfit.1 fun _ _ h => (fits_step hfit hl h).2.1 rfl) h2
+
+theorem Relates.pureBind {α β γ δ : Type} {R : γ → δ → Prop} {ks : List FK} {a : α} {b : β}
+    {f : α → P γ} {g : β → P δ} {xs : List Byte} (h : Relates R ks (f a) (g b) xs) :
+    Relates R ks (Pure.pure a >>= f) (Pure.pure b >>= g) xs := by
+  simpa only [pure_bind] using h
+
+theorem Relates.done {α β : Type} {R : α → β → Prop} {p : P α} {q : P β} {xs : List Byte}
+    {a : α} {b : β} (hp : p xs = some (a, xs)) (hq : q xs = some (b, xs)) (h : R a b) :
+    Relates R [] p q xs :=
+  .inl ⟨a, b, xs, hp, hq, h, rfl⟩
+
+/-! ## The typed head -/
+
+/-- The fields of `typedHead prio` (`sailHead prio n64`). -/
+def headSched : Bool → Bool → List FK
+  | false, n64 => [.u64, if n64 then .nonce64 else .nonce, .fee, .u64, .to, .u256, .data]
+  | true, n64 => [.u64, if n64 then .nonce64 else .nonce, .fee, .fee, .u64, .to, .u256, .data]
+
+/-- The typed heads agree field by field. -/
+def RHead : Nat × Nat × Option Nat × Nat × Nat × Option (List Byte) × Nat × List Byte →
+    Nat × Nat × Option Nat × Nat × Nat × (Bool × Nat) × Nat × List Byte → Prop
+  | (c, n, pf, gp, gl, to, val, d), (c', n', mp, gp', gl', to', val', d') =>
+    c = c' ∧ n = n' ∧ pf = mp ∧ gp = gp' ∧ gl = gl' ∧ RTo to to' ∧ val = val' ∧ d = d'
+
+theorem rel_head (prio n64 : Bool) (m : Nat) (xs : List Byte)
+    (hfit : Fn.DTF.ItemsFit IF (m + (headSched prio n64).length) xs) (hl : xs.length ≤ 2 ^ 30) :
+    Relates RHead (headSched prio n64) (Fn.DTF.typedHead prio) (sailHead prio n64) xs := by
+  cases prio <;> cases n64 <;>
+    simp only [Fn.DTF.typedHead, sailHead, Bool.false_eq_true, ↓reduceIte] at hfit ⊢
+  all_goals refine Relates.cons hfit hl (fun hf _ => rel_u64 xs hf hl) fun c _ x1 h _ f1 l1 => ?_
+  all_goals subst h
+  all_goals
+    refine Relates.cons f1 l1
+      (fun hf _ => by first | exact rel_nonce x1 hf l1 | exact rel_nonce64 x1 hf l1)
+      fun n _ x2 h _ f2 l2 => ?_
+  all_goals subst h
+  · refine Relates.pureBind ?_
+    refine Relates.cons f2 l2 (fun hf _ => rel_fee x2 hf l2) fun gp _ x3 h _ f3 l3 => ?_
+    subst h
+    refine Relates.cons f3 l3 (fun hf _ => rel_u64 x3 hf l3) fun gl _ x4 h _ f4 l4 => ?_
+    subst h
+    refine Relates.cons f4 l4 (fun hf _ => rel_to x4 hf l4) fun to to' x5 hto _ f5 l5 => ?_
+    refine Relates.cons f5 l5 (fun hf _ => rel_u256 x5 hf l5) fun val _ x6 h _ f6 l6 => ?_
+    subst h
+    refine Relates.cons f6 l6 (fun hf _ => rel_data x6 hf l6) fun d _ x7 h _ _ _ => ?_
+    subst h
+    exact Relates.done rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩
+  · refine Relates.pureBind ?_
+    refine Relates.cons f2 l2 (fun hf _ => rel_fee x2 hf l2) fun gp _ x3 h _ f3 l3 => ?_
+    subst h
+    refine Relates.cons f3 l3 (fun hf _ => rel_u64 x3 hf l3) fun gl _ x4 h _ f4 l4 => ?_
+    subst h
+    refine Relates.cons f4 l4 (fun hf _ => rel_to x4 hf l4) fun to to' x5 hto _ f5 l5 => ?_
+    refine Relates.cons f5 l5 (fun hf _ => rel_u256 x5 hf l5) fun val _ x6 h _ f6 l6 => ?_
+    subst h
+    refine Relates.cons f6 l6 (fun hf _ => rel_data x6 hf l6) fun d _ x7 h _ _ _ => ?_
+    subst h
+    exact Relates.done rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩
+  all_goals
+    refine Relates.cons f2 l2 (fun hf _ => Relates.map (R2 := Eq) (rel_fee x2 hf l2)
+      fun _ _ h => congrArg some h) fun pf _ x3 h _ f3 l3 => ?_
+    subst h
+    refine Relates.cons f3 l3 (fun hf _ => rel_fee x3 hf l3) fun gp _ x4 h _ f4 l4 => ?_
+    subst h
+    refine Relates.cons f4 l4 (fun hf _ => rel_u64 x4 hf l4) fun gl _ x5 h _ f5 l5 => ?_
+    subst h
+    refine Relates.cons f5 l5 (fun hf _ => rel_to x5 hf l5) fun to to' x6 hto _ f6 l6 => ?_
+    refine Relates.cons f6 l6 (fun hf _ => rel_u256 x6 hf l6) fun val _ x7 h _ f7 l7 => ?_
+    subst h
+    refine Relates.cons f7 l7 (fun hf _ => rel_data x7 hf l7) fun d _ x8 h _ _ _ => ?_
+    subst h
+    exact Relates.done rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩
+
+/-- The access list's input once the typed head decodes. -/
+theorem al_input {t : Nat} (ht : t ≠ 0) {xs r : List Byte}
+    {a : Nat × Nat × Option Nat × Nat × Nat × Option (List Byte) × Nat × List Byte}
+    (h : Fn.DTF.typedHead (t == 2 || 3 ≤ t) xs = some (a, r)) :
+    Fn.DTF.accessListInput t xs = some r := by
+  unfold Fn.DTF.accessListInput
+  rw [if_neg ht]
+  show Prod.fst <$> ((Fn.DTF.typedHead (t == 2 || 3 ≤ t) >>= fun _ => get) xs) = some r
+  rw [bind_app, h]
+  rfl
+
+/-! ## The five bodies -/
+
+/-- The compared fields: Sail's view of the record against `decodeTxFields`' transaction. A legacy
+`v` is compared through `legacyV` (chain id and parity); a missing priority fee is the gas price,
+as Sail stores it. -/
+def Agree (tx : Fn.DTF.Tx) (v : SView) : Prop :=
+  tx.txType = v.txType ∧ tx.nonce = v.nonce ∧
+  (if tx.txType = 0 then Fn.DTF.legacyV v.v = (tx.chainId, tx.v)
+   else tx.chainId = some v.chainId ∧ tx.v = v.v) ∧
+  tx.gasLimit = v.gasLimit ∧ RTo tx.to (v.isCreate, v.recipient) ∧ tx.value = v.value ∧
+  tx.data = v.data ∧ Compliance.TX.counts tx.accessList = v.access ∧ tx.gasPrice = v.maxFee ∧
+  tx.gasPriorityFee.getD tx.gasPrice = v.maxPriorityFee ∧ tx.maxFeePerBlobGas = v.maxBlobFee ∧
+  tx.blobHashes.length = v.blobCount ∧ tx.authorizationList.length = v.authCount ∧
+  tx.r = v.r ∧ tx.s = v.s
+
+theorem rel_body0 (limit m : Nat) (xs : List Byte)
+    (hfit : Fn.DTF.ItemsFit IF (m + (sched 0 limit).length) xs) (hl : xs.length ≤ 2 ^ 30) :
+    Relates Agree (sched 0 limit) (Fn.DTF.body 0) (sailBody 0 limit) xs := by
+  refine Relates.cons hfit hl (fun hf _ => rel_nonce xs hf hl) fun n _ x1 h _ f1 l1 => ?_
+  subst h
+  refine Relates.cons f1 l1 (fun hf _ => rel_fee x1 hf l1) fun gp _ x2 h _ f2 l2 => ?_
+  subst h
+  refine Relates.cons f2 l2 (fun hf _ => rel_u64 x2 hf l2) fun gl _ x3 h _ f3 l3 => ?_
+  subst h
+  refine Relates.cons f3 l3 (fun hf _ => rel_to x3 hf l3) fun to to' x4 hto _ f4 l4 => ?_
+  refine Relates.cons f4 l4 (fun hf _ => rel_u256 x4 hf l4) fun val _ x5 h _ f5 l5 => ?_
+  subst h
+  refine Relates.cons f5 l5 (fun hf _ => rel_data x5 hf l5) fun d _ x6 h _ f6 l6 => ?_
+  subst h
+  refine Relates.cons f6 l6 (fun hf _ => rel_vLegacy x6 hf l6) fun v _ x7 h _ f7 l7 => ?_
+  subst h
+  refine Relates.cons f7 l7 (fun hf _ => rel_u256 x7 hf l7) fun r _ x8 h _ f8 l8 => ?_
+  subst h
+  refine Relates.cons f8 l8 (fun hf _ => rel_u256 x8 hf l8) fun s _ x9 h _ _ _ => ?_
+  subst h
+  exact Relates.done rfl rfl
+    ⟨rfl, rfl, rfl, rfl, hto, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem rel_body12 (t limit m : Nat) (ht : t = 1 ∨ t = 2) (xs : List Byte)
+    (hd : ∀ r, Fn.DTF.accessListInput t xs = some r → Fn.TX.Domain r)
+    (hfit : Fn.DTF.ItemsFit IF (m + (sched t limit).length) xs) (hl : xs.length ≤ 2 ^ 30) :
+    Relates Agree (sched t limit) (Fn.DTF.body t) (sailBody t limit) xs := by
+  rcases ht with rfl | rfl <;>
+  · refine Relates.app (ks1 := headSched _ false) (ks2 := [.al, .vTyped, .u256, .u256]) (m := m)
+      (by exact hfit) hl (rel_head _ false (m + 4) xs (by exact hfit) hl)
+      fun a b x1 hR hp f1 l1 => ?_
+    obtain ⟨c, n, pf, gp, gl, to, val, d⟩ := a
+    obtain ⟨c', n', mp, gp', gl', to', val', d'⟩ := b
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩ := hR
+    have hdom := hd x1 (al_input (by decide) hp)
+    refine Relates.cons f1 l1 (fun _ _ => rel_al x1 hdom l1) fun al al' x2 hal _ f2 l2 => ?_
+    refine Relates.cons f2 l2 (fun hf _ => rel_vTyped x2 hf l2) fun v _ x3 h _ f3 l3 => ?_
+    subst h
+    refine Relates.cons f3 l3 (fun hf _ => rel_u256 x3 hf l3) fun r _ x4 h _ f4 l4 => ?_
+    subst h
+    refine Relates.cons f4 l4 (fun hf _ => rel_u256 x4 hf l4) fun s _ x5 h _ _ _ => ?_
+    subst h
+    exact Relates.done rfl rfl
+      ⟨rfl, rfl, ⟨rfl, rfl⟩, rfl, hto, rfl, rfl, hal, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem rel_body3 (limit m : Nat) (xs : List Byte)
+    (hd : ∀ r, Fn.DTF.accessListInput 3 xs = some r → Fn.TX.Domain r)
+    (hfit : Fn.DTF.ItemsFit IF (m + (sched 3 limit).length) xs) (hl : xs.length ≤ 2 ^ 30) :
+    Relates Agree (sched 3 limit) (Fn.DTF.body 3) (sailBody 3 limit) xs := by
+  refine Relates.app (ks1 := headSched true false)
+    (ks2 := [.al, .fee, .blobs limit, .vTyped, .u256, .u256]) (m := m)
+    hfit hl (rel_head true false (m + 6) xs hfit hl) fun a b x1 hR hp f1 l1 => ?_
+  obtain ⟨c, n, pf, gp, gl, to, val, d⟩ := a
+  obtain ⟨c', n', mp, gp', gl', to', val', d'⟩ := b
+  obtain ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩ := hR
+  have hdom := hd x1 (al_input (by decide) hp)
+  refine Relates.cons f1 l1 (fun _ _ => rel_al x1 hdom l1) fun al al' x2 hal _ f2 l2 => ?_
+  refine Relates.cons f2 l2 (fun hf _ => rel_fee x2 hf l2) fun bf _ x3 h _ f3 l3 => ?_
+  subst h
+  refine Relates.cons f3 l3 (fun hf hin => rel_blobs limit x3 hf l3 hin)
+    fun bh bc x4 hbc _ f4 l4 => ?_
+  refine Relates.cons f4 l4 (fun hf _ => rel_vTyped x4 hf l4) fun v _ x5 h _ f5 l5 => ?_
+  subst h
+  refine Relates.cons f5 l5 (fun hf _ => rel_u256 x5 hf l5) fun r _ x6 h _ f6 l6 => ?_
+  subst h
+  refine Relates.cons f6 l6 (fun hf _ => rel_u256 x6 hf l6) fun s _ x7 h _ _ _ => ?_
+  subst h
+  exact Relates.done rfl rfl
+    ⟨rfl, rfl, ⟨rfl, rfl⟩, rfl, hto, rfl, rfl, hal, rfl, rfl, rfl, hbc, rfl, rfl, rfl⟩
+
+theorem rel_body4 (limit m : Nat) (xs : List Byte)
+    (hd : ∀ r, Fn.DTF.accessListInput 4 xs = some r → Fn.TX.Domain r)
+    (hfit : Fn.DTF.ItemsFit IF (m + (sched 4 limit).length) xs) (hl : xs.length ≤ 2 ^ 30) :
+    Relates Agree (sched 4 limit) (Fn.DTF.body 4) (sailBody 4 limit) xs := by
+  refine Relates.app (ks1 := headSched true true)
+    (ks2 := [.al, .auths, .vTyped, .u256, .u256]) (m := m)
+    hfit hl (rel_head true true (m + 5) xs hfit hl) fun a b x1 hR hp f1 l1 => ?_
+  obtain ⟨c, n, pf, gp, gl, to, val, d⟩ := a
+  obtain ⟨c', n', mp, gp', gl', to', val', d'⟩ := b
+  obtain ⟨rfl, rfl, rfl, rfl, rfl, hto, rfl, rfl⟩ := hR
+  have hdom := hd x1 (al_input (by decide) hp)
+  refine Relates.cons f1 l1 (fun _ _ => rel_al x1 hdom l1) fun al al' x2 hal _ f2 l2 => ?_
+  refine Relates.cons f2 l2 (fun hf hin => rel_auths x2 hf l2 hin)
+    fun au ac x3 hac _ f3 l3 => ?_
+  refine Relates.cons f3 l3 (fun hf _ => rel_vTyped x3 hf l3) fun v _ x4 h _ f4 l4 => ?_
+  subst h
+  refine Relates.cons f4 l4 (fun hf _ => rel_u256 x4 hf l4) fun r _ x5 h _ f5 l5 => ?_
+  subst h
+  refine Relates.cons f5 l5 (fun hf _ => rel_u256 x5 hf l5) fun s _ x6 h _ _ _ => ?_
+  subst h
+  exact Relates.done rfl rfl
+    ⟨rfl, rfl, ⟨rfl, rfl⟩, rfl, hto, rfl, rfl, hal, rfl, rfl, rfl, rfl, hac, rfl, rfl⟩
+
+theorem sched_len (t limit : Nat) : (sched t limit).length = Fn.DTF.fieldCount t := by
+  rcases t with _ | _ | _ | _ | t <;> rfl
+
+theorem body_rel (t limit : Nat) (ht : t ≤ 4) (payload : List Byte)
+    (hd : Fn.DTF.Domain t payload) (hl : payload.length ≤ 2 ^ 30) :
+    Relates Agree (sched t limit) (Fn.DTF.body t) (sailBody t limit) payload := by
+  have hfit : Fn.DTF.ItemsFit IF (0 + (sched t limit).length) payload := by
+    rw [Nat.zero_add, sched_len]; exact hd.2
+  obtain rfl | rfl | rfl | rfl | rfl : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 := by omega
+  · exact rel_body0 limit 0 payload hfit hl
+  · exact rel_body12 1 limit 0 (.inl rfl) payload hd.1 hfit hl
+  · exact rel_body12 2 limit 0 (.inr rfl) payload hd.1 hfit hl
+  · exact rel_body3 limit 0 payload hd.1 hfit hl
+  · exact rel_body4 limit 0 payload hd.1 hfit hl
+
+/-! ## The agreement -/
+
+/-- Both reject, or both accept and the compared fields agree. -/
+def CandRel (o : Option Fn.DTF.Tx) (s : Option SView) : Prop :=
+  (o = none ∧ s = none) ∨ ∃ tx v, o = some tx ∧ s = some v ∧ Agree tx v
+
+theorem fieldBug_mem (k : FK) (bug : DtfBug) (xs : List Byte) (h : fieldBug k bug xs = true) :
+    bug ∈ dtfBugs ∧ bug ≠ .trailingBytes := by
+  cases bug with
+  | tx b =>
+    refine ⟨?_, nofun⟩
+    cases k <;> try cases h
+    cases b <;> first | (simp [dtfBugs]; done) | cases h
+  | trailingBytes => cases k <;> cases h
+  | _ => exact ⟨by simp [dtfBugs], nofun⟩
+
+theorem atField_mem : ∀ (ks : List FK) (bug : DtfBug) (xs : List Byte),
+    atField ks bug xs = true → bug ∈ dtfBugs ∧ bug ≠ .trailingBytes
+  | [], _, _, h => by cases h
+  | k :: ks, bug, xs, h => by
+    simp only [atField, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact fieldBug_mem k bug xs h
+    · revert h
+      rcases sailItem xs with _ | ⟨l, off, len⟩
+      · intro h; cases h
+      · exact atField_mem ks bug _
+
+theorem decode_eq (t : Nat) (xs : List Byte) :
+    Fn.DTF.decode t xs = (Fn.DTF.body t xs).map Prod.fst := by
+  show Prod.fst <$> Fn.DTF.body t xs = _
+  cases Fn.DTF.body t xs <;> rfl
+
+/-- `decodeTxFields` against Sail's closed form: on the domain, the candidate and Sail both reject
+or agree on the compared fields, or a listed divergence class applies. -/
+theorem decode_rel (t limit : Nat) (ht : t ≤ 4) (payload : List Byte)
+    (hd : Fn.DTF.Domain t payload) (hl : payload.length ≤ 2 ^ 30) :
+    CandRel (Fn.DTF.decode t payload) (sailDecode t limit payload) ∨
+      ∃ bug ∈ dtfBugs, bugTrigger t limit payload bug = true := by
+  rw [decode_eq]
+  unfold sailDecode
+  rw [← sched_len t limit]
+  rcases body_rel t limit ht payload hd hl with ⟨a, b, r, hp, hq, hR, hs⟩ | ⟨hp, hq⟩ | ⟨bug, hb⟩
+  · rw [hp, hs]
+    cases r with
+    | nil => exact .inl (.inr ⟨a, b, rfl, by rw [hq]; rfl, hR⟩)
+    | cons x r =>
+      exact .inr ⟨.trailingBytes, by simp [dtfBugs], by simp [bugTrigger, hs]⟩
+  · rw [hp]
+    left; left
+    refine ⟨rfl, ?_⟩
+    split
+    · rw [hq]; rfl
+    · rfl
+  · obtain ⟨hm, hn⟩ := atField_mem _ bug payload hb
+    refine .inr ⟨bug, hm, ?_⟩
+    cases bug <;> first | exact hb | exact absurd rfl hn
+
 end ZesuExec.Compliance.DTF
