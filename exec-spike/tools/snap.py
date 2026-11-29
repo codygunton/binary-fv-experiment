@@ -58,14 +58,14 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
-       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan'}
+       'M11564': 'mergeInPlace', 'M10916': 'mergeInPlace', 'L5392': 'lessThan', 'B10553': 'block'}
 # Own inputs (the runner has no profile for these functions).
 OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
               'R12629': 'rotate.json', 'M7964': 'merge.json', 'M11564': 'merge_slices.json',
-              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json'}
+              'M10916': 'merge_u256.json', 'L5392': 'lessthan.json', 'B10553': 'block.json'}
 # `ScratchArena` (also `scratch_alloc_profile`'s) and its newest chunk header for `scratch_profile`
 # (owned argument cells).
 SCRATCH_CTX, SCRATCH_CHUNK = 0xa0600000, 0xa0610000
@@ -391,6 +391,72 @@ def lessthan_profile(r):
     return LessThan()
 
 
+def block_addrs(row: dict) -> list[bytes]:
+    """The 20-byte `address` keys of a block row: `addrs` (hex, padded with the field filler) if
+    given, else `n` distinct pseudo-random addresses from `seed` (sha256 of `seed:i`)."""
+    import hashlib
+    if 'addrs' in row:
+        return [ba_element(a, 0)[BA_OFF:BA_OFF + BA_KLEN] for a in row['addrs']]
+    out = [hashlib.sha256(f"{row['seed']}:{i}".encode()).digest()[:BA_KLEN] for i in range(row['n'])]
+    assert len(set(out)) == len(out), row['id']
+    return out
+
+
+def block_items(row: dict) -> bytes:
+    """`n` `bal.EncodeEntry` elements: filler from the element's index, the address at offset 80."""
+    els = []
+    for i, k in enumerate(block_addrs(row)):
+        fill = bytes((53 * i + 7 * j + 3) % 256 for j in range(BA_ELEM))
+        els.append(fill[:BA_OFF] + k + fill[BA_OFF + BA_KLEN:])
+    return b''.join(els)
+
+
+def block_profile(r):
+    """`sort.block.block__anon_10553(items)` (`a0` = items.ptr at `DATA_PTR`, `a1` = items.len,
+    104-byte `bal.EncodeEntry` values ordered by their `address` field, `computeHash…lessThan`).
+    Row fields: `n` and `seed` (distinct pseudo-random addresses) or `addrs` (hex prefixes). The
+    `memmove` and `memset` services (CSR `0x813`, `0x816`, which Unicorn lacks) are stubbed like
+    the runner's `memcpy`: the bytes moved or filled, the count staged at the scratch word for
+    `memmove`. The outcome checks the items are the stable sort by address."""
+
+    class Block(r.Profile):
+        name = 'block'
+        symbol = 'sort.block.block__anon_10553'
+
+        def setup(self, m, row):
+            data = block_items(row)
+            m.own('items', r.DATA_PTR, len(data), True, data)
+            return [r.DATA_PTR, len(data) // BA_ELEM]
+
+        def stubs(self, m):
+            import struct
+
+            def memmove():
+                dst, src, n = (m.reg(x) for x in r.A[:3])
+                m.uc.mem_write(dst, m.read(src, n))
+                m.uc.mem_write(r.ZISK_SCRATCH, struct.pack('<Q', n))
+                m.memcpy.append({'site': m._caller(), 'dst': dst, 'src': src, 'len': n})
+                m._return(None)
+
+            def memset():
+                dst, c, n = (m.reg(x) for x in r.A[:3])
+                m.uc.mem_write(dst, bytes([c & 0xff]) * n)
+                m.memcpy.append({'site': m._caller(), 'dst': dst, 'src': dst, 'len': n})
+                m._return(None)
+
+            return {m.elf.sym('memmove'): memmove, m.elf.sym('memset'): memset}
+
+        def outcome(self, m, row):
+            before = block_items(row)
+            n = len(before) // BA_ELEM
+            after = m.read(r.DATA_PTR, len(before))
+            els = lambda d: [d[BA_ELEM * e:BA_ELEM * e + BA_ELEM] for e in range(n)]  # noqa: E731
+            want = sorted(els(before), key=lambda x: x[BA_OFF:BA_OFF + BA_KLEN])
+            return {'kind': 'sorted' if els(after) == want else 'wrong'}
+
+    return Block()
+
+
 def profile_for(r, fn: str):
     if fn == 'DTF':
         return dtf_profile(r)
@@ -404,6 +470,8 @@ def profile_for(r, fn: str):
         return merge_profile(r, fn)
     if fn == 'L5392':
         return lessthan_profile(r)
+    if fn == 'B10553':
+        return block_profile(r)
     if fn == 'ScratchAlloc':
         return scratch_alloc_profile(r)
     return r.PROFILES[FNS[fn]]
@@ -470,6 +538,8 @@ def snapshot(r, elf, fn: str, row: dict, max_insns: int, cuts: list[int] | None 
     def machine():
         m = r.Machine(elf, profile, row, [], None, 'top', max_insns)
         m.stubs = {elf.sym('memcpy'): m._memcpy}   # real alloc, remap, free
+        if hasattr(profile, 'stubs'):
+            m.stubs.update(profile.stubs(m))
         return m
 
     m0, m = machine(), machine()

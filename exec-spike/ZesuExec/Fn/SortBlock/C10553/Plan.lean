@@ -5,6 +5,9 @@ import ZesuExec.Fn.SortBlock.C10553.NetVc8
 import ZesuExec.Fn.SortBlock.C10553.LvForms
 import ZesuExec.Fn.SortBlock.C10553.PwForms
 import ZesuExec.Fn.SortBlock.C10553.QwForms
+import ZesuExec.Fn.SortBlock.C10553.Ip4Cuts
+import ZesuExec.Fn.SortBlock.C10553.Ip1Lib
+import ZesuExec.Fn.SortBlock.C10553.Ip3Cuts
 import ZesuExec.Fn.Rotate.C10572.Proof
 import ZesuExec.Fn.Memmove.Proof
 
@@ -14,7 +17,9 @@ import ZesuExec.Fn.Memmove.Proof
 The cuts in order (indices are stable: new cuts go at the end): the short input's ten
 (`C10553/Vc.lean`), then the network loop's (`C10553/NetVc.lean`): the loop head, the jump-table
 load, the five network entries, the range's end, then each network's cuts by address; the merge
-levels' head and end; the 2-way cache branch; the 4-way cache branch.
+levels' head and end; the 2-way cache branch; the 4-way cache branch; the in-place branch's
+phases (P4 first: `Ip4List.lean`; then P1+P2: `Ip1Lib.lean`; then P3: `Ip3FormsB.lean`, whose
+second cut at `0x8007b450` is alt `1`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -128,7 +133,13 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cq98a0, runQ98a0_leaves), (cq98dc, runQ98dc_leaves), (cq9954, runQ9954_leaves),
   (cq9998, runQ9998_leaves), (cq99a8, runQ99a8_leaves), (cq99c8, runQ99c8_leaves),
   (cq99ec, runQ99ec_leaves), (cq9a50, runQ9a50_leaves), (cq9a6c, runQ9a6c_leaves),
-  (cq9a98, runQ9a98_leaves)]
+  (cq9a98, runQ9a98_leaves)] ++
+  -- the in-place branch: P4, insertion sort of buffer2 and redistribution (indices 253–294)
+  ip4_cuts ++
+  -- P1+P2: block size, buffer search, pull-out (indices 295–364)
+  ip1_cuts ++
+  -- P3: the pair loop (indices 365–471; index 399 is `0x8007b450` alt 1)
+  ip3_cuts
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
@@ -152,7 +163,7 @@ def ltRets : List Nat :=
    0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c,
    0x8007a30c, 0x8007a328, 0x8007a3e0,
    0x8007922c, 0x800792cc, 0x80079388, 0x80079420, 0x80079450, 0x80079544, 0x800795d0, 0x800796dc,
-   0x80079868, 0x800798dc, 0x800799a8]
+   0x80079868, 0x800798dc, 0x800799a8] ++ ip4LtRets
 
 /-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
 def rotC : Callee Machine zesuImage where
@@ -174,14 +185,31 @@ def memmoveC : Callee Machine zesuImage where
 def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518,
   0x80079278, 0x80079298, 0x800793a8, 0x800793cc, 0x80079484, 0x800794b8, 0x800794f0, 0x80079598,
   0x800796fc, 0x80079724, 0x800797ac, 0x800797d0, 0x800797fc, 0x800798a0, 0x800799c8, 0x800799ec,
-  0x80079a50, 0x80079a6c, 0x80079a98]
+  0x80079a50, 0x80079a6c, 0x80079a98] ++ ip4CpyRets
+
+/-- P3's comparator returns (the pair loop's tests, `binaryFirst`/`binaryLast`, the merges). -/
+def ip3LtRets : List Nat :=
+  [0x8007af6c, 0x8007af88, 0x8007b168, 0x8007b1fc, 0x8007b33c, 0x8007b3c0, 0x8007b554,
+   0x8007b644, 0x8007b6f0, 0x8007b88c, 0x8007bc84, 0x8007c164, 0x8007c380]
+
+/-- P3's `memcpy` returns (the cache and buffer copies). -/
+def ip3CpyRets : List Nat :=
+  [0x8007b048, 0x8007b134, 0x8007b1cc, 0x8007b380, 0x8007b594, 0x8007b6bc, 0x8007b85c,
+   0x8007b958, 0x8007b9b8, 0x8007c1a4, 0x8007c280]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)
   fuel := 400
   leaves := fun pc => ((cutTable.find? fun p => p.1.pc == pc).map (·.2)).getD []
+  leavesAlt := fun pc k =>
+    ((cutTable.find? fun p => p.1.pc == pc && p.1.alt.idx == k).map (·.2)).getD []
   callee := fun r => if r ∈ ltRets then some ltC else if r ∈ cpyRets then some (Callee.memcpy _ _)
-    else if r = 0x8007a3fc then some memmoveC else if r = 0x8007a280 then some rotC else none
+    else if r = 0x8007a3fc then some memmoveC else if r = 0x8007a280 then some rotC
+    else if r ∈ ip1LtRets ++ ip3LtRets then some ltC
+    else if r ∈ ip1CpyRets ++ ip3CpyRets then some (Callee.memcpy _ _)
+    else if r ∈ ip1SetRets then some memsetC
+    else if r = 0x8007b570 ∨ r = 0x8007c180 then some memmoveC
+    else if r = 0x8007adac ∨ r = 0x8007b19c then some rotC else none
   Post := Post cfg
 
 zesu_plan B10553 := vcPlan
