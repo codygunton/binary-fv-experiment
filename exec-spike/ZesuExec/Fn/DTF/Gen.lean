@@ -1,4 +1,4 @@
-import ZesuExec.Fn.DTF.Fields
+import ZesuExec.Fn.DTF.Bufs
 
 /-!
 # DTF: `decodeItem` outcomes and `rest` advances (programme plan S7 step 4)
@@ -2567,6 +2567,433 @@ theorem len_lt {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 63 := by
   unfold Layout.inputHi Layout.ramHi at hia'
   omega
 
+/-! ## Result buffers carried by a leaf (stage B) -/
+
+theorem ret_noCp (v : BufVal) : v.ret.isCp = false := by cases v <;> rfl
+
+/-- The source's buffer rows, pointer and length as symbolic values of its state, from the tables
+`cb` (cuts reached by jumps) and `sb` (call sites): at a cut reached by jumps its `cb` rows; at a
+return site the call site's `sb` rows at locations the call keeps, read as `keptSym` (a `memcpy`
+makes the pending copy, `BufVal.ret`); at a cut that is both, the `cb` rows the call site's row
+also states at kept locations read alike either way. -/
+def srcBufsOf (cb sb : Nat → List BufRow) (d : CutData) : List (Sym × Sym × BufRow) :=
+  match d.site with
+  | none => (cb d.pc).filterMap fun b =>
+      if b.loc.fine && b.len.fine && !b.v.isCp then
+        some (b.loc.sym d.shape.S, b.len.sym d.shape.S, b) else none
+  | some s => if d.plain then
+      (cb d.pc).filterMap fun b =>
+        if b.loc.fine && b.len.fine && !b.v.isCp && siteKeeps s b.loc && siteKeeps s b.len &&
+            (sb d.pc).contains b && keptSym b.loc == some (b.loc.sym d.shape.S) &&
+            keptSym b.len == some (b.len.sym d.shape.S) then
+          some (b.loc.sym d.shape.S, b.len.sym d.shape.S, b) else none
+    else
+      (sb d.pc).filterMap fun b =>
+        if siteKeeps s b.loc && siteKeeps s b.len && (!b.v.isCp || s.kind == .memcpy) then
+          match keptSym b.loc, keptSym b.len with
+          | some x, some y => some (x, y, { b with v := b.v.ret })
+          | _, _ => none
+        else none
+
+def srcBufs (d : CutData) : List (Sym × Sym × BufRow) := srcBufsOf cutBufs siteBufs d
+
+/-- The source's buffer rows hold over the blocks `Xo`. -/
+def SrcBufsOk (d : CutData) (σ : Sig) (m : Machine) (Xo : List (Word × Nat)) : Prop :=
+  ∀ a ∈ srcBufs d, ArmOk σ a.2.2.arms →
+    a.2.2.v.At σ m Xo (a.1.eval (envOf d.shape σ m)) (a.2.1.eval (envOf d.shape σ m))
+
+theorem srcBufs_noCp {d : CutData} {a : Sym × Sym × BufRow} (ha : a ∈ srcBufs d) :
+    a.2.2.v.isCp = false := by
+  unfold srcBufs srcBufsOf at ha
+  split at ha
+  · obtain ⟨b, -, hb⟩ := List.mem_filterMap.mp ha
+    split at hb
+    · next h =>
+      simp only [Option.some.injEq] at hb; subst hb
+      simp only [Bool.and_eq_true, Bool.not_eq_true'] at h; exact h.2
+    · cases hb
+  · split at ha
+    · obtain ⟨b, -, hb⟩ := List.mem_filterMap.mp ha
+      split at hb
+      · next h =>
+        simp only [Option.some.injEq] at hb; subst hb
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at h; exact h.1.1.1.1.1.2
+      · cases hb
+    · obtain ⟨b, -, hb⟩ := List.mem_filterMap.mp ha
+      split at hb
+      · split at hb
+        · simp only [Option.some.injEq] at hb; subst hb; exact ret_noCp _
+        · cases hb
+      · cases hb
+
+/-- The rows of a cut reached by jumps from its `BufsOk`. -/
+theorem srcBufs_plain {d : CutData} {σ : Sig} {m : Machine} {Xo : List (Word × Nat)}
+    (hs : d.site = none) (hwf : Env.WF (envOf d.shape σ m) d.shape.S)
+    (hm : Match (envOf d.shape σ m) d.shape.S m) (hS : BaseRegs d.shape.S)
+    (hb : BufsOk σ m Xo (cutBufs d.pc)) : SrcBufsOk d σ m Xo := by
+  intro a ha hg
+  unfold srcBufs srcBufsOf at ha
+  rw [hs] at ha
+  obtain ⟨b, hbm, hba⟩ := List.mem_filterMap.mp ha
+  split at hba
+  · next h =>
+    simp only [Option.some.injEq] at hba; subst hba
+    simp only [Bool.and_eq_true] at h
+    have := hb b hbm hg
+    rwa [loc_word_eval hwf hm hS h.1.1, loc_word_eval hwf hm hS h.1.2] at this
+  · cases hba
+
+/-- A location a call keeps, read as `keptSym` at the return machine, is its word at the call. -/
+theorem kept_word {d : CutData} {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
+    (hk : s.kind.SiteFine s = true) (hsite : SiteA s r σ x mc)
+    (hpost : (calleeOf s.kind).Post σ x mc m) {loc : Loc} (hl : siteKeeps s loc = true)
+    {y : Sym} (hy : keptSym loc = some y) : y.eval (envOf d.shape σ m) = loc.word σ mc := by
+  obtain ⟨hret, hcm, hkeep⟩ := ret_common hk hsite hpost
+  exact kept_sym hcm.avail hret (fun o he ho => hkeep o ho (by rw [he] at hl; exact hl)) hy
+
+/-- `memcpy`'s pending copy of item `k`'s payload into the block `b`, once made. -/
+theorem memcpy_data {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : ziskMemcpy mc = some m)
+    {L X Xo : List (Word × Nat)} (hlive : Live σ mc L X) {b : Word × Nat} (hbX : b ∈ X)
+    (hbo : b ∈ Xo) (hcov : ∀ j < (mc.reg 12).toNat, InRange b.1 b.2 (mc.reg 10 + BitVec.ofNat 64 j))
+    {k : Nat} (hlen : (FieldVal.len k).Holds σ mc (mc.reg 12))
+    (hptr : (FieldVal.ptr k).Holds σ mc (mc.reg 11)) :
+    BufVal.At σ m Xo (mc.reg 10) (mc.reg 12) (.data k) := by
+  intro c hs hf l h p hd hp
+  have hpre := hc.2.1
+  have hl12 : mc.reg 12 = w p := hlen c hs l h p hd
+  have hp11 := hptr c hs l h p hd
+  simp only [FieldVal.At] at hl12 hp11
+  obtain ⟨-, hle, h64⟩ := TX.fits_bounds hf hd
+  have hpl := payload_length hf hd
+  have hlen' := payload_len hpre
+  have hcl := skip_le hs
+  simp only [List.length_drop] at hle
+  have hnot : (σ.payload.drop c).head? ≠ some 128 := fun h' => by
+    have := (decode_hdr hd).2 h'; omega
+  rw [if_neg hnot] at hp11
+  have h12 : (mc.reg 12).toNat = p := by rw [hl12]; simp only [w, BitVec.toNat_ofNat]; omega
+  have hlt := len_lt hpre
+  have hfit := pre_fit hpre ((σ.inp, σ.len), inR) (by simp [shapeFull])
+  simp only at hfit
+  have hio : (mc.reg 11).toNat = σ.inp.toNat + (c + h) := by
+    rw [hp11]; exact toNat_add_ofNat (by omega)
+  obtain ⟨hpos, hram, -⟩ := hlive.2.2 b hbX
+  have hb0 := hcov 0 (by omega)
+  rw [show mc.reg 10 + BitVec.ofNat 64 0 = mc.reg 10 by simp] at hb0
+  unfold RamRange at hram
+  simp only [InRange] at hb0
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hia, hbytes, -, -, -, -, -, -, -, -, -, -, -, -, d24, -,
+    hP⟩ := hpre
+  have hia' : (Layout.inputLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.inputHi) ∨
+      (Layout.ramLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.ramHi) := hia
+  have hne : mc.reg 10 ≠ mc.reg 11 := by
+    intro he
+    apply hP (mc.reg 11) (.inr (.inr (.inl ?_)))
+    · rw [← he]
+      exact blk_gpriv hlive hbX (a := mc.reg 10) (by simp only [InRange]; omega)
+    · show σ.inp.toNat ≤ (mc.reg 11).toNat ∧ (mc.reg 11).toNat < σ.inp.toNat + σ.len
+      rw [hio]; omega
+  refine ⟨hl12, ⟨b, hbo, fun j hj => hcov j (by rw [hpl] at hj; omega)⟩, fun j hj => ?_⟩
+  rw [hpl] at hj
+  rw [memcpy_dst hq (by omega) hne (by unfold Layout.ramHi at hram; omega) (by
+    rw [hio]; unfold Layout.inputHi Layout.ramHi at hia'; omega) (by
+    show ¬ ((BitVec.ofNat 64 Layout.extraParams).toNat ≤ (mc.reg 11 + BitVec.ofNat 64 j).toNat ∧
+      (mc.reg 11 + BitVec.ofNat 64 j).toNat < (BitVec.ofNat 64 Layout.extraParams).toNat + 8)
+    rw [toNat_add_ofNat (by rw [hio]; omega), hio]
+    change TX.Apart TX.scratch 8 σ.inp σ.len at d24
+    unfold TX.Apart TX.scratch at d24
+    simp only [BitVec.toNat_ofNat, Layout.extraParams] at d24 ⊢
+    omega)]
+  rw [hp11, show σ.inp + w (c + h) + BitVec.ofNat 64 j = σ.inp + BitVec.ofNat 64 (c + h + j) by
+    simp only [w]; rw [F1.add_add_ofNat], input_same hc (by omega),
+    hbytes (c + h + j) (by rw [hlen']; omega)]
+  simp only [TX.itemPayload, List.getElem_take, List.getElem_drop]
+  congr 2; omega
+
+/-- `memcpy` keeps `Live` and the blocks `Xo`. -/
+theorem memcpy_live {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : ziskMemcpy mc = some m)
+    (hp : Preserved mc m) {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl))
+    (hix : MemDst mc Xl) : Live σ m L (Xo ++ Xl) ∧ XoKept Xo mc m := by
+  have hpre := hc.2.1
+  let R : Word → Prop := fun a =>
+    InRange (mc.reg 10) (mc.reg 12).toNat a ∨ InRange TX.scratch 8 a
+  have hso : SameOutside R mc m := fun a ha =>
+    memcpy_out hq (fun h => ha (.inl h)) (fun h => ha (.inr h))
+  refine ⟨live_keep hlive hso hp fun a h hP => h.elim (fun h => ?_)
+      (fun h => (scratch_R hpre h).2.1 (priv_sub hpre hlive hP)),
+    xoKept_of hlive hso fun a h => h.elim (fun h => .inr (.inr (memDst_in hix h)))
+      (fun h => .inr (.inl (scratch_R hpre h).2.1))⟩
+  obtain ⟨b, hb, hin⟩ := memDst_in hix h
+  exact blk_not_priv hlive (List.mem_append_right _ hb) hin hP
+
+/-- A return site's rows (not also a jump target) from the call site's live list and rows:
+the blocks `Xo` and their rows survive the call; after `memcpy` its destination block joins
+`Xo` with the copied item. -/
+theorem srcBufs_ret {d : CutData} {s : Site} {σ : Sig} {x : Idx} {mc m : Machine}
+    (hs : d.site = some s) (hpl : d.plain = false) (hk : s.kind.SiteFine s = true)
+    (hsite : SiteA s d.pc σ x mc) (hpost : (calleeOf s.kind).Post σ x mc m)
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl)) (hix : IdxX s.kind x mc L Xl)
+    (hb : BufsOk σ mc Xo (siteBufs d.pc)) :
+    ∃ L' Xo' Xl', Live σ m L' (Xo' ++ Xl') ∧ SrcBufsOk d σ m Xo' ∧
+      (s.kind ≠ .memcpy ∨ (siteBufs d.pc).all (fun b => !b.v.isCp) = true → Xo' = Xo) := by
+  have hrow : ∀ a ∈ srcBufs d, ∃ b ∈ siteBufs d.pc, a.2.2 = { b with v := b.v.ret } ∧
+      (!b.v.isCp || s.kind == .memcpy) = true ∧
+      a.1.eval (envOf d.shape σ m) = b.loc.word σ mc ∧
+      a.2.1.eval (envOf d.shape σ m) = b.len.word σ mc := by
+    intro a ha
+    unfold srcBufs srcBufsOf at ha
+    rw [hs] at ha
+    simp only [hpl, Bool.false_eq_true, if_false] at ha
+    obtain ⟨b, hbm, hba⟩ := List.mem_filterMap.mp ha
+    split at hba
+    · next h =>
+      simp only [Bool.and_eq_true] at h
+      split at hba
+      · next y1 y2 h1 h2 =>
+        simp only [Option.some.injEq] at hba; subst hba
+        exact ⟨b, hbm, rfl, h.2, kept_word hk hsite hpost h.1.1 h1,
+          kept_word hk hsite hpost h.1.2 h2⟩
+      · cases hba
+    · cases hba
+  have hret_keep : ∀ a ∈ srcBufs d, ∀ (X : List (Word × Nat)), (∀ c ∈ Xo, c ∈ X) →
+      XoKept Xo mc m → ArmOk σ a.2.2.arms →
+      a.2.2.v.At σ m X (a.1.eval (envOf d.shape σ m)) (a.2.1.eval (envOf d.shape σ m)) ∨
+        (s.kind = .memcpy ∧ (∃ b ∈ siteBufs d.pc, b.v.isCp = true) ∧ ∃ k, a.2.2.v = .data k ∧
+          BufVal.At σ mc Xo (a.1.eval (envOf d.shape σ m)) (a.2.1.eval (envOf d.shape σ m))
+            (.cp k)) := by
+    intro a ha X hX hkp hg
+    obtain ⟨b, hbm, he, hcp, h1, h2⟩ := hrow a ha
+    rw [he] at hg ⊢
+    have hbv := hb b hbm hg
+    rw [← h1, ← h2] at hbv
+    cases hv : b.v with
+    | cp k =>
+      rw [hv] at hbv hcp
+      simp only [BufVal.isCp, Bool.not_true, Bool.false_or, beq_iff_eq] at hcp
+      exact .inr ⟨hcp, ⟨b, hbm, by rw [hv]; rfl⟩, k, by simp [BufVal.ret, hv], hbv⟩
+    | _ =>
+      rw [hv] at hbv
+      left
+      simp only [hv, BufVal.ret]
+      exact bufAt_mono hX (bufAt_keep hkp rfl hbv)
+  by_cases hkd : s.kind = .memcpy
+  · have hix' : MemDst mc Xl := by rw [hkd] at hix; exact hix
+    have hq : ziskMemcpy mc = some m := by have := hpost.1; rw [hkd] at this; exact this
+    obtain ⟨hlive', hkp⟩ := memcpy_live hsite.2.1 hq hpost.2 hlive hix'
+    by_cases hnc : (siteBufs d.pc).all (fun b => !b.v.isCp) = true
+    · refine ⟨L, Xo, Xl, hlive', fun a ha hg => ?_, fun _ => rfl⟩
+      rcases hret_keep a ha Xo (fun _ h => h) hkp hg with h | ⟨-, ⟨b, hbm, hbc⟩, -⟩
+      · exact h
+      · have := List.all_eq_true.mp hnc b hbm
+        rw [hbc] at this; cases this
+    have hcp : ∀ a ∈ srcBufs d, ∀ X, (∀ c ∈ Xo, c ∈ X) → ArmOk σ a.2.2.arms →
+        (∀ k, (FieldVal.len k).Holds σ mc (mc.reg 12) → (FieldVal.ptr k).Holds σ mc (mc.reg 11) →
+          BufVal.At σ m X (mc.reg 10) (mc.reg 12) (.data k)) →
+        a.2.2.v.At σ m X (a.1.eval (envOf d.shape σ m)) (a.2.1.eval (envOf d.shape σ m)) := by
+      intro a ha X hX hg hdat
+      rcases hret_keep a ha X hX hkp hg with h | ⟨-, -, k, hk', hcp⟩
+      · exact h
+      · obtain ⟨e1, e2, hl, hp⟩ := hcp
+        rw [hk', e1, e2]
+        exact hdat k hl hp
+    rcases hix' with h0 | ⟨b, hbXl, hcov⟩
+    · refine ⟨L, Xo, Xl, hlive', fun a ha hg => hcp a ha Xo (fun _ h => h) hg fun k hl _ => ?_,
+        fun h => h.elim (absurd hkd) (absurd · hnc)⟩
+      intro c hs' hf l h p hd hp
+      have := hl c hs' l h p hd
+      simp only [FieldVal.At] at this
+      obtain ⟨-, -, h64⟩ := TX.fits_bounds hf hd
+      rw [this] at h0
+      simp only [w, BitVec.toNat_ofNat] at h0
+      omega
+    · have hperm : (Xo ++ Xl).Perm ((Xo ++ [b]) ++ Xl.erase b) := by
+        rw [List.append_assoc, List.singleton_append]
+        exact (List.perm_cons_erase hbXl).append_left Xo
+      refine ⟨L, Xo ++ [b], Xl.erase b, live_perm hlive' hperm, fun a ha hg =>
+        hcp a ha (Xo ++ [b]) (fun _ h => List.mem_append_left _ h) hg fun k hl hp =>
+          memcpy_data hsite.2.1 hq hlive (List.mem_append_right _ hbXl)
+            (List.mem_append_right _ (List.mem_singleton_self _)) hcov hl hp,
+        fun h => h.elim (absurd hkd) (absurd · hnc)⟩
+  · obtain ⟨L', Xl', hlive', hkp⟩ := ret_heap hk hsite hpost L Xo Xl hlive hix
+    refine ⟨L', Xo, Xl', hlive', fun a ha hg => ?_, fun _ => rfl⟩
+    rcases hret_keep a ha Xo (fun _ h => h) hkp hg with h | ⟨hm, -⟩
+    · exact h
+    · exact absurd hm hkd
+
+/-- The source's rows over one of its live lists' `Xo`. -/
+theorem srcHeap_of {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
+    (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m) (hwf : Env.WF (envOf d.shape σ m) d.shape.S)
+    (hm : Match (envOf d.shape σ m) d.shape.S m) (hS : BaseRegs d.shape.S) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcBufsOk d σ m Xo := by
+  have hA' := hA
+  simp only [mkCut, if_neg hpc, ACut] at hA'
+  cases hs : d.site with
+  | none =>
+    rcases hA' with ⟨-, hP⟩ | ⟨s, hs', -⟩
+    · obtain ⟨L, Xo, Xl, hlive, -, hb⟩ := hP.2.2.2.2.2.1
+      exact ⟨L, Xo, Xl, hlive, srcBufs_plain hs hwf hm hS hb⟩
+    · rw [hs] at hs'; cases hs'
+  | some s =>
+    have hSF : s.kind.SiteFine s = true := by
+      simp only [SrcOk, hs, RetCheck, Bool.and_eq_true] at hsrc; exact hsrc.1.1.1
+    cases hpl : d.plain with
+    | false =>
+      rcases hA' with ⟨hpl', -⟩ | ⟨s', hs', mc, x, hsite, hpost⟩
+      · rw [hpl] at hpl'; cases hpl'
+      rw [hs, Option.some.injEq] at hs'
+      subst hs'
+      obtain ⟨L, Xo, Xl, hlive, hix, -, hb⟩ := hsite.2.2.2.2.2.1.2
+      obtain ⟨L', Xo', Xl', h1, h2, -⟩ := srcBufs_ret hs hpl hSF hsite hpost hlive hix hb
+      exact ⟨L', Xo', Xl', h1, h2⟩
+    | true =>
+      have hrow : ∀ a ∈ srcBufs d, ∃ b ∈ cutBufs d.pc, a.2.2 = b ∧ b.loc.fine = true ∧
+          b.len.fine = true ∧ b.v.isCp = false ∧ siteKeeps s b.loc = true ∧
+          siteKeeps s b.len = true ∧ b ∈ siteBufs d.pc ∧ a.1 = b.loc.sym d.shape.S ∧
+          a.2.1 = b.len.sym d.shape.S ∧ keptSym b.loc = some (b.loc.sym d.shape.S) ∧
+          keptSym b.len = some (b.len.sym d.shape.S) := by
+        intro a ha
+        unfold srcBufs srcBufsOf at ha
+        rw [hs] at ha
+        simp only [hpl, if_true] at ha
+        obtain ⟨b, hbm, hba⟩ := List.mem_filterMap.mp ha
+        split at hba
+        · next h =>
+          simp only [Option.some.injEq] at hba
+          subst hba
+          simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_iff_mem, beq_iff_eq] at h
+          obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
+          exact ⟨b, hbm, rfl, h1, h2, h3, h4, h5, h6, rfl, rfl, h7, h8⟩
+        · cases hba
+      rcases hA' with ⟨-, hP⟩ | ⟨s', hs', mc, x, hsite, hpost⟩
+      · obtain ⟨L, Xo, Xl, hlive, -, hb⟩ := hP.2.2.2.2.2.1
+        refine ⟨L, Xo, Xl, hlive, fun a ha hg => ?_⟩
+        obtain ⟨b, hbm, he, hf1, hf2, -, -, -, -, e1, e2, -, -⟩ := hrow a ha
+        rw [he] at hg ⊢
+        rw [e1, e2, ← loc_word_eval hwf hm hS hf1, ← loc_word_eval hwf hm hS hf2]
+        exact hb b hbm hg
+      · rw [hs, Option.some.injEq] at hs'
+        subst hs'
+        obtain ⟨L, Xo, Xl, hlive, hix, -, hb⟩ := hsite.2.2.2.2.2.1.2
+        obtain ⟨L', Xl', hlive', hkp⟩ := ret_heap hSF hsite hpost L Xo Xl hlive hix
+        refine ⟨L', Xo, Xl', hlive', fun a ha hg => ?_⟩
+        obtain ⟨b, -, he, -, -, hnc, hk1, hk2, hbs, e1, e2, hy1, hy2⟩ := hrow a ha
+        rw [he] at hg ⊢
+        rw [e1, e2, kept_word hSF hsite hpost hk1 hy1, kept_word hSF hsite hpost hk2 hy2]
+        exact bufAt_keep hkp hnc (hb b hbs hg)
+
+/-- A cut that is both a jump target and a return site: its rows are cut rows the call site
+also states, at kept locations read alike either way. -/
+theorem srcBufs_both_row {d : CutData} {s : Site} (hs : d.site = some s) (hpl : d.plain = true)
+    {a : Sym × Sym × BufRow} (ha : a ∈ srcBufs d) :
+    ∃ b ∈ cutBufs d.pc, a.2.2 = b ∧ b.loc.fine = true ∧ b.len.fine = true ∧ b.v.isCp = false ∧
+      siteKeeps s b.loc = true ∧ siteKeeps s b.len = true ∧ b ∈ siteBufs d.pc ∧
+      a.1 = b.loc.sym d.shape.S ∧ a.2.1 = b.len.sym d.shape.S ∧
+      keptSym b.loc = some (b.loc.sym d.shape.S) ∧ keptSym b.len = some (b.len.sym d.shape.S) := by
+  unfold srcBufs srcBufsOf at ha
+  rw [hs] at ha
+  simp only [hpl, if_true] at ha
+  obtain ⟨b, hbm, hba⟩ := List.mem_filterMap.mp ha
+  split at hba
+  · next h =>
+    simp only [Option.some.injEq] at hba
+    subst hba
+    simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_iff_mem, beq_iff_eq] at h
+    obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
+    exact ⟨b, hbm, rfl, h1, h2, h3, h4, h5, h6, rfl, rfl, h7, h8⟩
+  · cases hba
+
+/-- The rows of a cut that is both, from its jump branch's `BufsOk`. -/
+theorem srcBufs_both_plain {d : CutData} {s : Site} {σ : Sig} {m : Machine}
+    {Xo : List (Word × Nat)} (hs : d.site = some s) (hpl : d.plain = true)
+    (hwf : Env.WF (envOf d.shape σ m) d.shape.S) (hm : Match (envOf d.shape σ m) d.shape.S m)
+    (hS : BaseRegs d.shape.S) (hb : BufsOk σ m Xo (cutBufs d.pc)) : SrcBufsOk d σ m Xo := by
+  intro a ha hg
+  obtain ⟨b, hbm, he, hf1, hf2, -, -, -, -, e1, e2, -, -⟩ := srcBufs_both_row hs hpl ha
+  rw [he] at hg ⊢
+  rw [e1, e2, ← loc_word_eval hwf hm hS hf1, ← loc_word_eval hwf hm hS hf2]
+  exact hb b hbm hg
+
+/-- The rows of a cut that is both, from its return branch: the call site's rows over its `Xo`. -/
+theorem srcBufs_both_ret {d : CutData} {s : Site} {σ : Sig} {x : Idx} {mc m : Machine}
+    (hs : d.site = some s) (hpl : d.plain = true) (hk : s.kind.SiteFine s = true)
+    (hsite : SiteA s d.pc σ x mc) (hpost : (calleeOf s.kind).Post σ x mc m)
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl)) (hix : IdxX s.kind x mc L Xl)
+    (hb : BufsOk σ mc Xo (siteBufs d.pc)) :
+    (∃ L' Xl', Live σ m L' (Xo ++ Xl')) ∧ SrcBufsOk d σ m Xo := by
+  obtain ⟨L', Xl', hlive', hkp⟩ := ret_heap hk hsite hpost L Xo Xl hlive hix
+  refine ⟨⟨L', Xl', hlive'⟩, fun a ha hg => ?_⟩
+  obtain ⟨b, -, he, -, -, hnc, hk1, hk2, hbs, e1, e2, hy1, hy2⟩ := srcBufs_both_row hs hpl ha
+  rw [he] at hg ⊢
+  rw [e1, e2, kept_word hk hsite hpost hk1 hy1, kept_word hk hsite hpost hk2 hy2]
+  exact bufAt_keep hkp hnc (hb b hbs hg)
+
+/-- A target buffer row a leaf carries: vacuous (`armsOff`), kept (a source row with the same
+value, guard and symbolic pointer and length), or a `memcpy` call's pending copy of item `k`
+(destination `a0`, length `a2` at the row's locations; `a2` and `a1` item `k`'s length and
+payload pointer by the item-value carry rules). -/
+def bufOk (src : List (Sym × Sym × BufRow)) (d : CutData) (l : Leaf) (b : BufRow) : Bool :=
+  b.loc.fine && b.len.fine &&
+  (armsOff d.arms b.arms ||
+   (!b.v.isCp && src.any fun a => a.2.2.v == b.v && guardOk d.arms a.2.2.arms b.arms &&
+      a.1 == b.loc.sym l.S && a.2.1 == b.len.sym l.S) ||
+   match b.v with
+   | .cp k => b.loc.sym l.S == l.S.reg 10 && b.len.sym l.S == l.S.reg 12 &&
+       fieldOk (srcFields d) d l ⟨.reg 12, b.arms, .len k⟩ &&
+       fieldOk (srcFields d) d l ⟨.reg 11, b.arms, .ptr k⟩
+   | _ => false)
+
+/-- The carry check of a leaf for the target's buffer rows `bs`. -/
+def bufsCarry (d : CutData) (l : Leaf) (bs : List BufRow) : Bool := bs.all (bufOk (srcBufs d) d l)
+
+theorem bufsCarry_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
+    (C : Ctx d l σ m m') (hpc : d.pc ≠ entry) (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m)
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) {Xo : List (Word × Nat)}
+    (hsb : SrcBufsOk d σ m Xo) (hk : XoKept Xo m m') {bs : List BufRow}
+    (h : bufsCarry d l bs = true) : BufsOk σ m' Xo bs := by
+  intro b hb hg
+  have h1 := List.all_eq_true.mp h b hb
+  simp only [bufOk, Bool.and_eq_true, Bool.or_eq_true] at h1
+  obtain ⟨⟨hf1, hf2⟩, (hoff | ⟨hnc, hany⟩) | hcp⟩ := h1
+  · exact (armsOff_sound hoff C.F.arms hg).elim
+  · simp only [List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at hany
+    obtain ⟨a, ha, ⟨⟨hv, hga⟩, hs1⟩, hs2⟩ := hany
+    have := hsb a ha (guard_ok hga C.F.arms hg)
+    rw [loc_word_eval C.wf' C.hm' C.hS' hf1, loc_word_eval C.wf' C.hm' C.hS' hf2, ← hs1, ← hs2,
+      ← hv]
+    exact bufAt_keep hk (srcBufs_noCp ha) this
+  · split at hcp
+    · next k hk' =>
+      simp only [Bool.and_eq_true, beq_iff_eq] at hcp
+      obtain ⟨⟨⟨h10, h12⟩, hl⟩, hp⟩ := hcp
+      have hF := fieldsCarry_sound C hpc hsrc hA hc (fs := [⟨.reg 12, b.arms, .len k⟩,
+        ⟨.reg 11, b.arms, .ptr k⟩]) (by simp [fieldsCarry, hl, hp])
+      rw [hk', loc_word_eval C.wf' C.hm' C.hS' hf1, loc_word_eval C.wf' C.hm' C.hS' hf2, h10, h12]
+      refine ⟨C.hm'.regs 10, C.hm'.regs 12, ?_, ?_⟩
+      · exact hF _ (List.mem_cons_self ..) hg
+      · exact hF _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)) hg
+    · cases hcp
+
+/-- The source's rows over `Xo`, the blocks of one of its live lists. -/
+def SrcHeap (d : CutData) (σ : Sig) (m : Machine) (Xo : List (Word × Nat)) : Prop :=
+  (∃ L Xl, Live σ m L (Xo ++ Xl)) ∧ SrcBufsOk d σ m Xo
+
+/-- The target's buffer rows by the carry check, from the source's rows over `Xo`. -/
+theorem bufs_of_src {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
+    (C : Ctx d l σ m m') (hpc : d.pc ≠ entry) (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m)
+    (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) {Xo : List (Word × Nat)}
+    (hs : SrcHeap d σ m Xo) {bs : List BufRow} (h : bufsCarry d l bs = true) :
+    BufsOk σ m' Xo bs := by
+  obtain ⟨⟨L, Xl, hlive⟩, hsb⟩ := hs
+  have hk := (live_leaf C.F.common C.wf C.hS C.hS' C.hm' C.so hlive).2
+  exact bufsCarry_sound C hpc hsrc hA hc hsb (fun b hb => hk b (List.mem_append_left _ hb)) h
+
+/-- The source's rows at the end of a leaf (`Ctx`). -/
+theorem src_heap {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hpc : d.pc ≠ entry) (hsrc : SrcOk d = true) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo := by
+  obtain ⟨L, Xo, Xl, hlive, hsb⟩ := srcHeap_of hpc hsrc hA C.wf C.hm C.hS
+  exact ⟨L, Xo, Xl, hlive, ⟨L, Xl, hlive⟩, hsb⟩
+
 /-- At the end of a leaf calling the callee of the return site `s`, given the leaf's live list `L`
 with DTF's blocks `Xo ++ Xl`: an index, the callee's precondition and `IdxX` for a live list
 (the leaf's, or after an `alloc` the one with the new block for its `memcpy`). -/
@@ -2576,8 +3003,9 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     (hcm : Common σ m') (hshp : ShapeOk σ s.shape m') (harm : ArmOk σ s.arms)
     (hrst : RestOk σ m' s.rest) (hchk : ChecksOk σ (chkCount s.rest))
     (hSF : s.kind.SiteFine s = true) (hargs : argsOk d l s = true) (hraM : RetAligned m')
-    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m' L (Xo ++ Xl)) :
-    ∃ x L' Xo' Xl', Live σ m' L' (Xo' ++ Xl') ∧ s.kind.Pre σ x m' ∧ IdxX s.kind x m' L' Xl' := by
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m' L (Xo ++ Xl)) (hsh : SrcHeap d σ m Xo) :
+    ∃ x L' Xo' Xl', Live σ m' L' (Xo' ++ Xl') ∧ SrcHeap d σ m Xo' ∧ s.kind.Pre σ x m' ∧
+      IdxX s.kind x m' L' Xl' := by
   have hpre := hcm.2.1
   unfold argsOk at hargs
   split at hargs
@@ -2604,7 +3032,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     simp only [Loc.word, if_true, Bool.false_eq_true, if_false] at hw1 hw2
     have hcl : c1 ≤ σ.len := by
       have := skip_le hs1; rw [payload_len hpre] at this; exact this
-    refine ⟨([], [], ⟨[], []⟩), L, Xo, Xl, hlive, ?_⟩
+    refine ⟨([], [], ⟨[], []⟩), L, Xo, Xl, hlive, hsh, ?_⟩
     rw [hkind]
     exact ⟨f2_pre_dtf hcm hsp hout hko' hargs hw1 hw2 hcl hraM, trivial⟩
   · next hkind =>
@@ -2646,7 +3074,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
       split at h12
       · next v hv => simp only [decide_eq_true_eq] at h12; rw [hv]; simpa [Sym.eval] using h12
       · cases h12
-    refine ⟨(L, [], ⟨[], []⟩), L, Xo, Xl, hlive, ?_⟩
+    refine ⟨(L, [], ⟨[], []⟩), L, Xo, Xl, hlive, hsh, ?_⟩
     rw [hkind]
     refine ⟨⟨hlive.1, hsize.1, hsize.2, halign, stack16 hcm hsp, hraM, fun a ha hP => ?_⟩, rfl⟩
     rw [hsp] at ha
@@ -2668,7 +3096,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     · have h0' := hc _ (List.contains_iff_mem.mp h0)
       simp only [SBool.eval, Sym.eval_lit, beq_iff_eq] at h0'
       have hz : (m'.reg 12).toNat = 0 := by rw [e12, h0']; rfl
-      exact ⟨L, Xo, Xl, hlive, memcpy_pre_gen hraM hscr fun h => absurd hz (by omega), .inl hz⟩
+      exact ⟨L, Xo, Xl, hlive, hsh, memcpy_pre_gen hraM hscr fun h => absurd hz (by omega), .inl hz⟩
     simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, List.contains_iff_mem] at hargs
     obtain ⟨⟨⟨⟨hpl, hsk⟩, h10⟩, hne⟩, hk⟩ := hargs
     split at hsk
@@ -2687,7 +3115,10 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
       fun o ho => hkeep o ho (by rw [hsk]; rfl)
     have hapre := hsite.2.2.2.2.2.1.1
     rw [hsk] at hapre
-    obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
+    obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, hb0⟩ := hsite.2.2.2.2.2.1.2
+    obtain ⟨-, Xo1, -, -, hsb1, hXo1⟩ :=
+      srcBufs_ret hs0 (by simpa using hpl) hSF0 hsite hpost hlive0 hix0 hb0
+    obtain rfl : Xo0 = Xo1 := (hXo1 (.inl (by rw [hsk]; decide))).symm
     rw [hsk] at hix0
     have hL0 : x.1 = L0 := hix0
     have hpost' : allocPost σ.A x.1 mc m := by have := hpost.1; rw [hsk] at this; exact this
@@ -2746,7 +3177,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     have hliveM' : Live σ m' (L0 ++ [(m.reg 10, p)]) (Xo0 ++ (Xl0 ++ [(m.reg 10, p)])) :=
       live_keep hliveM C.so hpM fun a hw hP =>
         owned_not_priv hpre (inWritable_owned hpre C.hS hw).1 (priv_sub hpre hliveM hP)
-    refine ⟨_, _, _, hliveM', memcpy_pre_gen hraM hscr fun hpos => ?_, .inr ⟨(m.reg 10, p),
+    refine ⟨_, _, _, hliveM', ⟨⟨_, _, hliveM⟩, hsb1⟩, memcpy_pre_gen hraM hscr fun hpos => ?_, .inr ⟨(m.reg 10, p),
       List.mem_append_right _ (List.mem_singleton_self _), fun j hj => ?_⟩⟩
     · rw [hp12] at hpos ⊢
       obtain ⟨hh9, h128⟩ := decode_hdr hd
@@ -2802,7 +3233,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     simp only [Loc.word, Bool.false_eq_true, if_false, if_true] at hw0 hw8
     have hcl : c ≤ σ.len := by have := skip_le hs0; rwa [payload_len hpre] at this
     have hdom := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1 _ (al_input hpre h1 (hchk.mono hk) hs0)
-    refine ⟨(L, [], ⟨σ.payload.drop c, L⟩), L, Xo, Xl, hlive, ?_⟩
+    refine ⟨(L, [], ⟨σ.payload.drop c, L⟩), L, Xo, Xl, hlive, hsh, ?_⟩
     rw [hkind]
     exact ⟨tx_pre_dtf hcm hsp hres hao hrs hko hro hko8 hro8 hkr hw0 hw8 hcl hdom hraM hlive, rfl,
       rfl⟩
@@ -2946,7 +3377,7 @@ def GenCheck (d : CutData) (l : Leaf) : Bool :=
         restFrom d.shape.S l.S adv (srcRest d l) d'.rest &&
         lenFrom d.shape.S l.S adv d.rest (srcRest d l) d'.rest &&
         tgtOk d l d'.pc && chkStep d l (chkCount d'.rest) &&
-        fieldsCarry (srcFields d) d l (cutFields d'.pc)
+        fieldsCarry (srcFields d) d l (cutFields d'.pc) && bufsCarry d l (cutBufs d'.pc)
     | none => false
   | .call t r =>
     match targetOf r with
@@ -2958,7 +3389,8 @@ def GenCheck (d : CutData) (l : Leaf) : Bool :=
           retLen d l s d' &&
           l.S.reg 1 == .lit r && decide ((w r &&& ~~~(1 : Word)).toNat = r) &&
           decide (r % 4 = 0) && budgetCall d.pc d'.pc s.kind.bound steps &&
-          fieldsCarry (srcFields d) d l (siteFields r) && chkStep d l (chkCount s.rest)
+          fieldsCarry (srcFields d) d l (siteFields r) && chkStep d l (chkCount s.rest) &&
+          bufsCarry d l (siteBufs r)
       | none => false
     | none => false
   | _ => false
@@ -3013,21 +3445,22 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
     rename_i d' ht
     obtain ⟨hd', hpc'⟩ := targetOf_spec ht
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at hex
-    obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hne, hpl⟩, hnx⟩, hx'⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hlen⟩, hbud⟩,
-      hchk⟩, hfc⟩ := hex
+    obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hne, hpl⟩, hnx⟩, hx'⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hlen⟩, hbud⟩,
+      hchk⟩, hfc⟩, hbc⟩ := hex
     refine ⟨hob', tgt_steps hpc hA hm hbud, fun m' hm' hexok hso => ?_⟩
     simp only [mkCut] at hm' hso
     simp only [ExitOk] at hexok
     have C : Ctx d l σ m m' := ⟨F, hwf, hm, hS, hwf', hm', hS', hso, hlow, hadv, hrest0⟩
     obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
-    obtain ⟨L, Xo, Xl, hlive'⟩ := target_live C
+    obtain ⟨L, Xo, Xl, hliveS, hsrcH⟩ := src_heap C hpc hsrc hA
+    have hlive' := (live_leaf C.F.common C.wf C.hS C.hS' C.hm' C.so hliveS).1
     have hlen' := lenFrom_sound C hlen
     obtain ⟨hcur', hbud'⟩ := tgt_ok C hpc hsrc hA hc
       (show restLen d' σ m' ≤ restLen d σ m from hlen') hbud
     refine ExitGoal.at_cut rfl ⟨mkCut d', List.mem_map_of_mem hd', hexok.trans hpc'.symm, ?_, ?_⟩
     · simp only [mkCut, if_neg hne, ACut]
       refine .inl ⟨hpl, hexok.trans hpc'.symm, hcm, hshp, harm, hrst,
-        ⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩, hcur',
+        ⟨L, Xo, Xl, hlive', ?_, bufs_of_src C hpc hsrc hA hc hsrcH hbc⟩, hcur',
         chkStep_sound hpc hsrc hA hc F hchk, fieldsCarry_sound C hpc hsrc hA hc hfc⟩
       simp only [Bool.or_eq_true] at hnx
       rcases hnx with (hnx | hnx) | hnx
@@ -3047,8 +3480,8 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
     case h_2 => cases hex
     rename_i s hs
     simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq] at hex
-    obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨ht', hne⟩, hsrc'⟩, hargs⟩, hnsx⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hlr⟩,
-      hra1⟩, hra⟩, hr4⟩, hbud⟩, hfld⟩, hchk⟩ := hex
+    obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨ht', hne⟩, hsrc'⟩, hargs⟩, hnsx⟩, hfine'⟩, hsh⟩, harms⟩, hrest⟩, hlr⟩,
+      hra1⟩, hra⟩, hr4⟩, hbud⟩, hfld⟩, hchk⟩, hbc⟩ := hex
     simp only [budgetCall] at hbud
     split at hbud
     case h_2 => cases hbud
@@ -3061,7 +3494,8 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
     simp only [ExitOk] at hexok
     have C : Ctx d l σ m m' := ⟨F, hwf, hm, hS, hwf', hm', hS', hso, hlow, hadv, hrest0⟩
     obtain ⟨hcm, hshp, harm, hrst⟩ := target_facts C hfine' hsh harms hrest
-    obtain ⟨L, Xo, Xl, hlive'⟩ := target_live C
+    obtain ⟨L, Xo, Xl, hliveS, hsrcH⟩ := src_heap C hpc hsrc hA
+    have hlive' := (live_leaf C.F.common C.wf C.hS C.hS' C.hm' C.so hliveS).1
     -- the call site's facts
     have hSF : s.kind.SiteFine s = true := by
       simp only [SrcOk, hs, RetCheck, Bool.and_eq_true] at hsrc'; exact hsrc'.1.1.1
@@ -3069,10 +3503,11 @@ theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK v
       rw [← C.hm'.regs 1]; show (l.S.reg 1).eval _ = _; rw [hra1]; rfl
     have hraM : RetAligned m' := by unfold RetAligned; rw [hr1, hra]; exact hr4
     have hchk' := chkStep_sound hpc hsrc hA hc F hchk
-    obtain ⟨x0, L', Xo', Xl', hl', hpre0, hix0⟩ :=
-      call_idx C hpc hsrc hA hc hcm hshp harm hrst hchk' hSF hargs hraM hlive'
+    obtain ⟨x0, L', Xo', Xl', hl', hsrcH', hpre0, hix0⟩ :=
+      call_idx C hpc hsrc hA hc hcm hshp harm hrst hchk' hSF hargs hraM hlive' hsrcH
     have hidx : IdxOk s.kind d'.pc σ x0 m' :=
-      ⟨hpre0, L', Xo', Xl', hl', hix0, by rw [hpc']; exact siteX_of_no hnsx σ m' Xl', bufsOk_nil rfl⟩
+      ⟨hpre0, L', Xo', Xl', hl', hix0, by rw [hpc']; exact siteX_of_no hnsx σ m' Xl',
+        by rw [hpc']; exact bufs_of_src C hpc hsrc hA hc hsrcH' hbc⟩
     have hsite : SiteA s d'.pc σ x0 m' := ⟨by rw [hpc']; exact hr1, hcm, hshp, harm, hrst, hidx,
       by rw [hpc']; exact fieldsCarry_sound C hpc hsrc hA hc hfld, hchk'⟩
     refine ⟨calleeOf s.kind, x0, ?_, ?_, hidx.1, fun m'' hpost => ?_⟩

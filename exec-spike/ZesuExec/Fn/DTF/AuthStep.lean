@@ -216,12 +216,11 @@ def stepOkL (d : CutData) (l : Leaf) : Bool :=
       | none => false
     | none => false
 
-/-- A plain cut's `Extra`, with its live list. -/
-theorem extra_of_A {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ entry)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra d.pc σ m Xl := by
-  obtain ⟨L, Xo, Xl, hlive, hx, -⟩ := heapA_of hpc hs hA
-  exact ⟨L, Xo, Xl, hlive, hx⟩
+/-- A plain cut's `Extra`, with its live list and its buffer rows over the same blocks. -/
+theorem extra_of_A {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hpc : d.pc ≠ entry) (hs : d.site = none) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ Extra d.pc σ m Xl ∧ SrcHeap d σ m Xo :=
+  heapS_of C hpc hs hA
 
 /-- The cursor and the budget after one step of a `.beL` loop. -/
 theorem step_budgetL {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
@@ -281,8 +280,8 @@ theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
   refine leaf_at_xo d d l hpc hcut hsrc (coreChkL_0 hck) (coreChkL_obl hpc hcut hck) hex ht hat
     fun σ m m' hA hc C => ?_
   have hl : restLen d σ m' ≤ restLen d σ m := lenFrom_sound C hlen
-  obtain ⟨L, Xo, Xl, hlive, hx⟩ := extra_of_A hpc hs hA
-  exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, loopExtra_keep C hp hk hx, bufsOk_nil rfl⟩,
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_of_A C hpc hs hA
+  exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, loopExtra_keep C hp hk hx, .inl hsh⟩,
     step_budgetL C hpc hA hc hl hst⟩
 
 theorem DTF.leaf_80002574_0 :

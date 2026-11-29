@@ -276,12 +276,12 @@ theorem hwalk_sel {fs : List Field} :
 def siteAt (i : Nat) : Site := (table[i]!).site.getD default
 
 /-- The source's `HashLoop` from its assertion (a plain cut whose `Extra` it is), with the live
-list. -/
-theorem hashLoop_of {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc = 0x800020ac)
-    (hs : d.site = none) (hA : (mkCut d).A σ m) :
-    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashLoop σ m Xl := by
-  obtain ⟨L, Xo, Xl, hlive, hx, -⟩ := heapA_of (by rw [hpc]; decide) hs hA
-  exact ⟨L, Xo, Xl, hlive, by simpa [Extra, hpc] using hx⟩
+list and the source's buffer rows over its blocks. -/
+theorem hashLoop_of {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
+    (hpc : d.pc = 0x800020ac) (hs : d.site = none) (hA : (mkCut d).A σ m) :
+    ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo ∧ HashLoop σ m Xl := by
+  obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := heapS_of C (by rw [hpc]; decide) hs hA
+  exact ⟨L, Xo, Xl, hlive, hsh, by simpa [Extra, hpc] using hx⟩
 
 /-- Arm 3 at a cut only arm 3 reaches. -/
 theorem arm3 {σ : Sig} {arms : List Nat} (h : ArmOk σ arms) (ha : arms = [3]) : σ.t = 3 := by
@@ -298,8 +298,8 @@ theorem DTF.leaf_800020ac_0 :
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
   have h3 : σ.t = 3 := arm3 C.F.arms (by decide)
-  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩ :=
-    hashLoop_of (by decide) (by decide) hA
+  obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩ :=
+    hashLoop_of C (by decide) (by decide) hA
   have hlive' := (heap_leaf C hlive).1
   have e23 := ctx_reg C (i := 23) (i' := 23) (by decide) (by decide) (by decide)
   have e22 := ctx_reg C (i := 22) (i' := 22) (by decide) (by decide) (by decide)
@@ -322,12 +322,12 @@ theorem DTF.leaf_800020ac_0 :
     rw [show (table[108]!).pc = 0x800020c0 by decide]
     simp only [SiteX, if_true]
     exact ⟨hloop, e11.trans e23.symm, e12.trans e22.symm⟩
-  have hidx : IdxOk (siteAt 108).kind (table[108]!).pc σ ([], [], ⟨[], []⟩) m' := by
-    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, bufsOk_nil rfl⟩ <;>
+  have hidxT : IdxT (table[107]!) σ m (siteAt 108).kind (table[108]!).pc ([], [], ⟨[], []⟩) m' := by
+    refine ⟨?_, L, Xo, Xl, hlive', ?_, hsx, .inl hsh⟩ <;>
       rw [show (siteAt 108).kind = .f2 by decide]
     · exact hf2
     · trivial
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 108) (table[108]!).pc σ ([], [], ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩
@@ -404,7 +404,7 @@ theorem DTF.leaf_80002064_3 :
     rw [show (25 : Fin 32) = Fin.ofNat 32 25 from rfl, reg_eval C.hm' (by decide),
       show ((leavesAt 0x80002064)[3]!).S.reg 25 = .lit 0 by decide]
     rfl
-  obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
+  obtain ⟨L, Xo, Xl, hlive, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hdr : ListHdr σ m' Xl 0x258 0 0 :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
       ctx_word C (o := 0x258 + 8) (s := .lit 0) (by decide) (by decide),
@@ -413,7 +413,7 @@ theorem DTF.leaf_80002064_3 :
   have hloop : HashLoop σ m' Xl :=
     ⟨c, h, p, 0, 0, hl, rfl, Nat.le_refl _, r23, r22, r25, hdr, hashesOk_zero _⟩
   refine ⟨?_, ?_, ?_⟩
-  · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩
+  · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩
     rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
   · rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl]; trivial
   -- the budget: `rest` moved past the list, the bytes left are the list payload
@@ -640,7 +640,7 @@ theorem DTF.leaf_80002064_2 :
     simp only [TX.itemPayload, List.take_zero, List.length_nil]
     exact walkList_nil _ _
   intro σ m m' hA hc C CF
-  obtain ⟨L0, Xo0, Xl0, hlive0⟩ := C.F.heap
+  obtain ⟨L0, Xo0, Xl0, hlive0, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hlive0' := (heap_leaf C hlive0).1
   have hdr : ListHdr σ m' Xl0 0x258 0 0 :=
     ⟨1, 0, ctx_word C (o := 0x258) (s := .lit 1) (by decide) (by decide),
@@ -653,12 +653,12 @@ theorem DTF.leaf_80002064_2 :
   have hao : m'.reg 12 = σ.ao + w 0 := CF.shape.1 (12, .ao 0) (by decide) _ rfl
   obtain ⟨items, hpre4, hbuf⟩ := f4_pre_dtf CF.common hsp hres hhdr hao
     (by decide) (by decide) (by decide) (by decide) (by decide) hlive0' hdr CF.aligned
-  have hidx : IdxOk (siteAt 111).kind (table[111]!).pc σ (L0, items, ⟨[], []⟩) m' := by
-    refine ⟨?_, L0, Xo0, Xl0, hlive0', ?_, ?_, bufsOk_nil rfl⟩
+  have hidxT : IdxT (table[106]!) σ m (siteAt 111).kind (table[111]!).pc (L0, items, ⟨[], []⟩) m' := by
+    refine ⟨?_, L0, Xo0, Xl0, hlive0', ?_, ?_, .inl hsh⟩
     · rw [show (siteAt 111).kind = .f4 by decide]; exact hpre4
     · rw [show (siteAt 111).kind = .f4 by decide]; exact ⟨rfl, hbuf⟩
     · rw [show (table[111]!).pc = 0x80002180 by decide]; exact siteX_of_no (by decide) σ m' Xl0
-  refine ⟨_, hidx, fun m'' hpost => ?_⟩
+  refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
   have hfld := CF.fields
   have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L0, items, ⟨[], []⟩) m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, hfld, CF.chk⟩

@@ -56,20 +56,25 @@ structure Field where
   v : FieldVal
   deriving DecidableEq, Repr
 
-/-- A buffer of the result held at a location (a pointer into one of DTF's blocks, `BufsOk`): the
-copy of top-level item `k`'s payload (`data`), the entries of the access list item `k`
-(`txAccessList`'s image, `al`), the versioned hashes of the list item `k` (`hashes`), the
-authorization tuples of the list item `k` (`auths`). -/
+/-- A buffer of the result held at a location (a pointer into one of DTF's blocks, `BufsOk`), with
+its length at a second location: the copy of top-level item `k`'s payload (`data`), the entries
+of the access list item `k` (`txAccessList`'s image, `al`), the versioned hashes of the list item
+`k` (`hashes`), the authorization tuples of the list item `k` (`auths`); at a `memcpy` call site
+the copy of item `k`'s payload about to be made (`cp`: the destination and length are the call's
+`a0`/`a2`, the source `a1` the item's payload), which becomes `data k` at the return. -/
 inductive BufVal
   | data (k : Nat)
   | al (k : Nat)
   | hashes (k : Nat)
   | auths (k : Nat)
+  | cp (k : Nat)
   deriving DecidableEq, Repr
 
-/-- A buffer `v` held at `loc` when the transaction type is one of `arms` (any when empty). -/
+/-- A buffer `v` whose pointer is held at `loc` and its length at `len`, when the transaction type
+is one of `arms` (any when empty). -/
 structure BufRow where
   loc : Loc
+  len : Loc
   arms : List Nat
   v : BufVal
   deriving DecidableEq, Repr

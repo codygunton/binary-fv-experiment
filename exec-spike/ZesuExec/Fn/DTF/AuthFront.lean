@@ -66,7 +66,7 @@ theorem DTF.leaf_80001ccc_3 :
     exact congrArg some hpw
   have l78 : m'.load (σ.fr + w 0x78) 8 = some (w 0) :=
     ctx_word C (o := 0x78) (s := .lit 0) (by decide) (by decide)
-  obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
+  obtain ⟨L, Xo, Xl, hlive, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hbuf : AuthBuf σ m' Xl 0 0 :=
     ⟨16, 0, ctx_word C (o := 0x58) (s := .lit 16) (by decide) (by decide),
       ctx_word C (o := 0x60) (s := .lit 0) (by decide) (by decide), by decide, by decide,
@@ -74,7 +74,7 @@ theorem DTF.leaf_80001ccc_3 :
   have hloop : AuthLoop σ m' Xl :=
     ⟨c, h, p, 0, 0, ⟨⟨hs, hd⟩, rfl, Nat.le_refl _, l70, l68, l30, authsOk_zero _⟩, l78, hbuf⟩
   refine ⟨?_, ?_, ?_⟩
-  · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, bufsOk_nil rfl⟩
+  · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩
     rw [show (table[125]!).pc = 0x800024d0 by decide]; simpa [Extra, AuthExtra] using hloop
   · rw [show budgetAt (table[125]!).pc = (7043, .list (.slot 0x68)) from rfl]; trivial
   -- the budget: `rest` moved past the list, the bytes left are the list payload

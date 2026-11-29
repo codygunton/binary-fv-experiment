@@ -91,6 +91,19 @@ theorem common_slot {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} {n 
   · exact .inl h
   · exact .inr (hslot.2.2 a h)
 
+/-- The blocks `Xo` keep their bytes across a leaf from a store cut whose slot lies in a block of
+`Xl`. -/
+theorem slot_xoKept {sh : Shape} {σ : Sig} {m m' : Machine} {S : SState} {n : Nat}
+    (hc : Common σ m) (hS : S.regions = baseRegions ++ [slotR n]) (hx : sh.extra = [slotR n])
+    (hso : SameOutside (InWritable (envOf sh σ m) S) m m') (hslot : SlotOk σ m n)
+    {L Xo Xl : List (Word × Nat)} (hlive : Live σ m L (Xo ++ Xl))
+    (hin : ∀ a, InRange (m.reg 10) n a → ∃ c ∈ Xl, InRange c.1 c.2 a) : XoKept Xo m m' :=
+  fun b hb a ha => hso a fun hw => by
+    rcases inWritable_slot hc.2.1 hS hx hslot.1 hw with h | h
+    · exact owned_not_priv hc.2.1 h (blk_gpriv hlive (List.mem_append_left _ hb) ha)
+    · obtain ⟨c, hc', hca⟩ := hin a h
+      exact xo_xl_apart hlive hb hc' ha hca
+
 /-- A frame word whose symbolic value the leaf keeps keeps its value. -/
 theorem slot_word_keep {env : Env} {S S' : SState} {m m' : Machine} {σ : Sig}
     (hwf : Env.WF env S) (hm : Match env S m) (hR : S.regions[0]? = some frameR)

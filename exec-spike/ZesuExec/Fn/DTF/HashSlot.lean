@@ -64,7 +64,8 @@ theorem hdr_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
 /-- At `0x8000211c`: F1 failed with `OutOfMemory`, or the loop state with room for the item and
 its live list (the buffer kept, or grown into a new block of `Xl`). -/
 theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
-    m.reg 10 = 2 ∨ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashItem σ m Xl 1 := by
+    m.reg 10 = 2 ∨ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[109]!) σ m Xo ∧
+      HashItem σ m Xl 1 := by
   have hpc : (table[109]!).pc ≠ entry := by decide
   simp only [mkCut, if_neg hpc, ACut] at hA
   rcases hA with ⟨h, -⟩ | ⟨s, hs, mc, x, hsite, hpost⟩
@@ -78,7 +79,11 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
   have hc := hsite.2.1
   have hpre := hc.2.1
   have h3 : σ.t = 3 := arm3 hsite.2.2.2.1 (by decide)
-  obtain ⟨L, Xo, Xl, hlive, hix, hsx, -⟩ := hsite.2.2.2.2.2.1.2
+  obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
+  have hsh : SrcHeap (table[109]!) σ m Xo := by
+    obtain ⟨L', Xo', Xl', hl', hsb, hX⟩ := srcBufs_ret hs (by decide) hSF hsite hpost hlive hix hb
+    obtain rfl : Xo' = Xo := hX (.inl (by rw [hkind]; decide))
+    exact ⟨⟨L', Xl', hl'⟩, hsb⟩
   rw [show (table[109]!).pc = 0x8000211c by decide] at hsx
   simp only [SiteX, show (0x8000211c : Nat) ≠ 0x800020c0 by decide, if_false, if_true] at hsx
   obtain ⟨⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok⟩, a12⟩ := hsx
@@ -111,7 +116,7 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
   split at hbr
   · next hle' =>
     obtain ⟨-, hH, hheap, -⟩ := hbr
-    exact .inr ⟨L, Xo, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, c, h, p, n, j, k, hl, hsk, hsk1, hnk,
+    exact .inr ⟨L, Xo, Xl, ⟨hheap, hlive.2.1, hlive.2.2⟩, hsh, c, h, p, n, j, k, hl, hsk, hsk1, hnk,
       hk32, e23.trans r23, e22.trans r22, e25.trans r25, e20.trans r20,
       hdr_of_is hH (by omega) hp0 hbuf, hok⟩
   · rcases hbr with ⟨-, p', hH, hp', hR', -, hheap', -⟩ | ⟨h2, -⟩
@@ -127,7 +132,7 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
             (fun b hb => by simp only [List.mem_singleton] at hb; subst hb; exact ⟨hpos, hR'⟩)
             (List.Perm.refl _) hheap'), List.mem_append_right _ (List.mem_singleton_self _)⟩
       obtain ⟨L', Xl', hl', hmem⟩ := hlive'
-      exact .inr ⟨L', Xo, Xl', hl', c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
+      exact .inr ⟨L', Xo, Xl', hl', hsh, c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
         e22.trans r22, e25.trans r25, e20.trans r20,
         hdr_of_is hH (by rw [hg]; unfold F1.grown; omega) hp' (fun _ => by rw [hg]; exact hmem),
         hok⟩
@@ -146,7 +151,7 @@ theorem DTF.leaf_8000211c_1 :
     simp only [SBool.eval, Sym.eval, BinOp.eval, envOf, show (10 : Nat) < 32 by decide, if_true,
       show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, h2, beq_iff_eq] at hcond
     exact absurd hcond (by decide)
-  obtain ⟨L, Xo, Xl, hlive, c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr,
+  obtain ⟨L, Xo, Xl, hlive, hsh, c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr,
     hok⟩ := hit
   have hlive' := (heap_leaf C hlive).1
   have hdr' := hdr_keep C (o := 0x258) (by decide) (by decide) (by decide) (by decide) hdr
@@ -183,7 +188,7 @@ theorem DTF.leaf_8000211c_1 :
   have hitem : HashItem σ m' Xl 1 := ⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, e23.trans r23,
     e22.trans r22, e25, e20.trans r20, hdr', hok⟩
   refine ⟨?_, ?_, ?_⟩
-  · refine ⟨L, Xo, Xl, hlive', ?_, bufsOk_nil rfl⟩
+  · refine ⟨L, Xo, Xl, hlive', ?_, .inl hsh⟩
     rw [show (table[110]!).pc = 0x80002138 by decide]
     simp only [Extra]
     refine ⟨⟨hs1, hs2, hs3⟩, hitem, p0, by rw [ctx_load C (by decide) (by decide)]; exact l0, ?_⟩
