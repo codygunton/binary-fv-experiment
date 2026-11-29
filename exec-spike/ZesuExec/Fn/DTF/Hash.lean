@@ -574,20 +574,6 @@ theorem apart_priv {σ : Sig} {p q : Word} {k k' : Nat}
   · exact hq q (by simp only [InRange]; omega) (hp q (by simp only [InRange]; omega))
   · exact hq p (by simp only [InRange]; omega) (hp p (by simp only [InRange]; omega))
 
-/-- The bytes at `p`, read off a machine where they are present. -/
-def bytesOf (m : Machine) (p : Word) (k : Nat) : List Byte :=
-  (List.range k).map fun j => (m.mem (p + BitVec.ofNat 64 j)).getD 0
-
-theorem bytesOf_at {m : Machine} {p : Word} {k : Nat} (h : Present m p k) :
-    BytesAt m p (bytesOf m p k) := by
-  intro i hi
-  simp only [bytesOf, List.length_map, List.length_range] at hi
-  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (h i hi)
-  simp [bytesOf, hb]
-
-theorem bytesOf_length (m : Machine) (p : Word) (k : Nat) : (bytesOf m p k).length = k := by
-  simp [bytesOf]
-
 /-- What a list header gives at a call: the words, the buffer one of the loop's blocks, its
 bytes. -/
 theorem hdr_facts {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
