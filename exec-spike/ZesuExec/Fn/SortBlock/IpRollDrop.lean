@@ -216,7 +216,7 @@ theorem nlt_of_le {key : List Byte → List Byte} {a b c : List Byte} (h1 : leBy
     (h2 : ltBy key a c = false) : ltBy key b c = false := by
   cases h : ltBy key b c
   · rfl
-  · have := lt_of_le_lt h1 h; rw [this] at h2; exact absurd h2 (by simp)
+  · have := roll_lt_of_le_lt h1 h; rw [this] at h2; exact absurd h2 (by simp)
 
 /-- The drop step: `RollInv` at `ix + 1`. -/
 theorem drop_step {key : List Byte → List Byte} {Gp G1 Chr Gr G4 G5 Ch : Nat → Nat → Byte} {P : RPar}
@@ -372,23 +372,23 @@ theorem drop_step {key : List Byte → List Byte} {Gp G1 Chr Gr G4 G5 Ch : Nat �
     rw [hA, hB] at hinv
     rw [hA2]
     refine inv_drop_v hinv hM1 (fun b hb => ?_) (fun b hb => ?_)
-    · obtain ⟨t, ht, rfl⟩ := mem_rowsAt.mp hb
+    · obtain ⟨t, ht, rfl⟩ := roll_mem_rowsAt.mp hb
       rw [hroll' t (by omega)]
       rcases Nat.lt_or_ge t (lr - lbl) with h | h
-      · exact hlt hix _ (mem_rowsAt.mpr ⟨t, h, rfl⟩)
-      · have := hspl (row E Gr (la + ll + t)) (mem_rowsAt.mpr ⟨la + ll + t - (bs - lbl), by omega,
+      · exact hlt hix _ (roll_mem_rowsAt.mpr ⟨t, h, rfl⟩)
+      · have := hspl (row E Gr (la + ll + t)) (roll_mem_rowsAt.mpr ⟨la + ll + t - (bs - lbl), by omega,
           by congr 1; omega⟩)
         rw [hv, show la + ll + t = (la + ll) + t from rfl] at this
         rwa [← row_of_rowsAt hroll (by omega)] 
     · rw [rB, rowsAt_drop] at hb
-      obtain ⟨t, ht, rfl⟩ := mem_rowsAt.mp hb
+      obtain ⟨t, ht, rfl⟩ := roll_mem_rowsAt.mp hb
       have hx : P.mA + (bAe - P.mA - Br) + t = bAe - Br + t := by omega
       rw [hx]
       rcases Nat.lt_or_ge t Br with h | h
       · have e1 := row_of_rowsAt hroll (t := lr - Br + t) (by omega)
         rw [show bAe - lr + (lr - Br + t) = bAe - Br + t by omega] at e1
         rw [← e1, ← hv]
-        exact hspr _ (mem_rowsAt.mpr ⟨t, by omega, by congr 1; omega⟩)
+        exact hspr _ (roll_mem_rowsAt.mpr ⟨t, by omega, by congr 1; omega⟩)
       · rcases hdc with ⟨h0, hnl⟩ | h0
         · have e1 := row_of_rowsAt hroll (t := lr - 1) (by omega)
           rw [show la + ll + (lr - 1) = bs - 1 by omega, show bAe - lr + (lr - 1) = bAe - 1 by omega] at e1

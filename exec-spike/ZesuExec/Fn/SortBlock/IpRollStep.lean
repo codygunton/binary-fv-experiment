@@ -29,7 +29,7 @@ theorem row_bswap_snd {G : Nat → Nat → Byte} {p q n x : Nat} (h1 : ¬(p ≤ 
     (h2 : q ≤ x ∧ x < q + n) : row E (bswapG G p q n) x = row E G (x - q + p) := by
   unfold row bswapG; simp only [if_neg h1, if_pos h2]
 
-theorem mem_rowsAt {G : Nat → Nat → Byte} {a n : Nat} {y : List Byte} :
+theorem roll_mem_rowsAt {G : Nat → Nat → Byte} {a n : Nat} {y : List Byte} :
     y ∈ rowsAt E G a n ↔ ∃ t < n, y = row E G (a + t) := by
   unfold rowsAt; simp only [List.mem_map, List.mem_range]
   constructor
@@ -44,7 +44,7 @@ theorem rowsAt_sorted_le {key : List Byte → List Byte} {G : Nat → Nat → By
   simp only [rowsAt, List.getElem_map, List.getElem_range] at this
   rwa [show a + (x - a) = x by omega, show a + (y - a) = y by omega] at this
 
-theorem lt_of_le_lt {key : List Byte → List Byte} {a b c : List Byte} (h1 : leBy key a b)
+theorem roll_lt_of_le_lt {key : List Byte → List Byte} {a b c : List Byte} (h1 : leBy key a b)
     (h2 : ltBy key b c = true) : ltBy key a c = true :=
   search_lt.lt_of_le_lt' h1 h2
 
@@ -131,9 +131,9 @@ theorem roll_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat → 
   · -- the rolled elements before `lastB` are below `v`
     intro _ y hy
     rw [hBl, show lr + P.K - P.K = lr by omega] at hy
-    obtain ⟨t, ht, rfl⟩ := mem_rowsAt.mp hy
+    obtain ⟨t, ht, rfl⟩ := roll_mem_rowsAt.mp hy
     rcases Nat.lt_or_ge t (lr - lbl) with h | h
-    · exact hlt hix _ (mem_rowsAt.mpr ⟨t, h, rfl⟩)
+    · exact hlt hix _ (roll_mem_rowsAt.mpr ⟨t, h, rfl⟩)
     · rcases hno with h0 | h0
       · omega
       have hl : row E G (bs - 1) = row E Gp (bAe - 1) := by
@@ -142,7 +142,7 @@ theorem roll_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat → 
           at this
       have hv : row E G ix = row E Gp (P.blk ix) := by have := hbuf ix hix; rwa [if_pos (Nat.le_refl _)] at this
       rw [hl, hv] at h0
-      exact lt_of_le_lt (rowsAt_sorted_le hBs (by omega) (by omega) (by omega)) h0
+      exact roll_lt_of_le_lt (rowsAt_sorted_le hBs (by omega) (by omega) (by omega)) h0
   · -- the remaining blocks rotate by one
     obtain ⟨π, hπr, hπi, hπw⟩ := hblk
     refine ⟨fun i => if i + 1 < P.n - ix then π (i + 1) else π 0, fun i hi => ?_, fun i i' hi hi' he => ?_,
@@ -276,9 +276,9 @@ theorem uneven_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat �
         exact hsuf _ (by omega) (by omega)
   · intro _ y hy
     rw [hBl, show lr + u - u = lr by omega] at hy
-    obtain ⟨t, ht, rfl⟩ := mem_rowsAt.mp hy
+    obtain ⟨t, ht, rfl⟩ := roll_mem_rowsAt.mp hy
     rcases Nat.lt_or_ge t (lr - lbl) with h | h
-    · exact hlt hix _ (mem_rowsAt.mpr ⟨t, h, rfl⟩)
+    · exact hlt hix _ (roll_mem_rowsAt.mpr ⟨t, h, rfl⟩)
     · rcases hno with h0 | h0
       · omega
       have hl : row E G (bs - 1) = row E Gp (bAe - 1) := by
@@ -287,7 +287,7 @@ theorem uneven_step {key : List Byte → List Byte} {Gp G1 Ch G : Nat → Nat �
           at this
       have hv : row E G ix = row E Gp (P.blk ix) := by have := hbuf ix hix; rwa [if_pos (Nat.le_refl _)] at this
       rw [hl, hv] at h0
-      exact lt_of_le_lt (rowsAt_sorted_le hBs (by omega) (by omega) (by omega)) h0
+      exact roll_lt_of_le_lt (rowsAt_sorted_le hBs (by omega) (by omega) (by omega)) h0
   · obtain ⟨π, hπr, hπi, hπw⟩ := hblk
     refine ⟨π, hπr, hπi, fun i hi => ?_⟩
     obtain ⟨hw1, hw2⟩ := hπw i hi

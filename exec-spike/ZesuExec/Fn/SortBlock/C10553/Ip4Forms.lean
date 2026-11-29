@@ -94,10 +94,10 @@ abbrev ValIs (G : Nat → Nat → Byte) (e : Nat) : Prop := SliceIs cfg.E 1 (vba
 abbrev RdB (Gs : Nat → Nat → Byte) : Prop :=
   RdBase cfg (G0 cfg m) (sS m D) (sR m D) D g (iF4 m D g s) Gs
 
-/-- The redistribution's state. -/
+/-- The redistribution's state (the buffer left at most the values pulled out). -/
 abbrev RdS (Gs Gi : Nat → Nat → Byte) (bS cnt : Nat) : Prop :=
   RdBase cfg (G0 cfg m) (sS m D) (sR m D) D g (iF4 m D g s) Gs ∧
-    RdAt cfg (sS m D) (sR m D) D g (iF4 m D g s) Gs Gi bS cnt
+    RdAt cfg (sS m D) (sR m D) D g (iF4 m D g s) Gs Gi bS cnt ∧ cnt ≤ iF4 m D g s
 
 /-- The level's end. -/
 abbrev Done (G : Nat → Nat → Byte) : Prop := MInv cfg (G0 cfg m) (sS m D) (sR m D) D (2 * g) G

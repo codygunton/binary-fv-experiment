@@ -64,6 +64,10 @@ import ZesuExec.Fn.SortBlock.C10553.QwLeavesD
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesE
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesF
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesG
+import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD2
+import ZesuExec.Fn.SortBlock.IpRollDrop
+import ZesuExec.Fn.SortBlock.C10553.SnapCheck
+import ZesuExec.Fn.SortBlock.C10553.NonVac
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck

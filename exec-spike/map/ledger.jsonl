@@ -3589,3 +3589,5 @@
 {"schema": 2, "rec": "stop", "id": 835, "agent": "S28SortBlockI.Ip12", "ts": "2026-11-29T08:27:48Z", "outcome": "closed", "note": "P1+P2 stage 1 forms/runs/model; snapshots, pre_nonvacuous"}
 {"schema": 2, "rec": "stop", "id": 836, "agent": "S28SortBlockI.Ip3", "ts": "2026-11-29T08:27:49Z", "outcome": "closed", "note": "P3 stage 1 forms/runs/model + RollInv step lemmas; Ip1 renames"}
 {"schema": 2, "rec": "stop", "id": 838, "agent": "S28SortBlockI.EngAlt", "ts": "2026-11-29T08:27:49Z", "outcome": "closed", "note": "S28-engine-2 alt cuts c310c7f3"}
+{"schema": 2, "rec": "stop", "id": 837, "agent": "S28SortBlockI.Ip4", "ts": "2026-11-29T08:36:03Z", "outcome": "open", "note": "closed by S28SortBlockJ after Ip4 ended"}
+{"schema": 2, "rec": "start", "id": 839, "ts": "2026-11-29T08:36:09Z", "fn": "f_80076ed0", "item": "S28 sitting 10: merge engine-2, integrate P1-P3 into the plan, Ip4 leaves, in-place cut lemmas/leaves, end theorems; __anon_9057", "kind": "leaf", "agent": "S28SortBlockJ", "tier": 2}

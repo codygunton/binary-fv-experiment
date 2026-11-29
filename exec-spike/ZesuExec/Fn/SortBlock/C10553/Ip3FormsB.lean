@@ -639,8 +639,11 @@ keys' buffer extraction excludes). -/
 def cu3 (pc : Nat) (S : SState) (env : Machine → Machine → Env) : Cut Machine :=
   ⟨pc, S, fun _ _ => False, env, fun _ _ => 0⟩
 
+/-- The second cut at `0x8007b450` (`b450b`, `minA = blockA.start`): alt `1` of that pc. -/
+def ci3_b450b : Cut Machine := { ci3 .b450b with alt := 1 }
 
-/-- The pair loop's cuts and their leaves, in address order (`0x8007b450` twice). -/
+/-- The pair loop's cuts and their leaves, in address order (`0x8007b450` twice, the second as
+alt `1`). -/
 def ip3_cuts : List (Cut Machine × List Leaf) := [
   (ci_adac, runI3_adac_leaves),
   (ci_add0, runI3_add0_leaves),
@@ -676,7 +679,7 @@ def ip3_cuts : List (Cut Machine × List Leaf) := [
   (ci3 .b410, runI3_b410_leaves),
   (ci3 .b43c, runI3_b43c_leaves),
   (ci3 .b450a, runI3_b450a_leaves),
-  (ci3 .b450b, runI3_b450b_leaves),
+  (ci3_b450b, runI3_b450b_leaves),
   (ci3 .b48c, runI3_b48c_leaves),
   (ci3 .b4fc, runI3_b4fc_leaves),
   (ci3 .b540, runI3_b540_leaves),

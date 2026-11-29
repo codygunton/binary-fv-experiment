@@ -31,6 +31,30 @@ def LvOk (m : Machine) (g D : Nat) : Prop :=
 abbrev lS (m : Machine) (D g : Nat) : Nat := decAt (sS m D) (sR m D) D g
 abbrev lR (m : Machine) (D g : Nat) : Nat := numAt (sR m D) D g
 
+/-! ## Facts of a level (used by the cut facts, below the plan) -/
+
+section
+variable {m : Machine} {g D : Nat}
+
+theorem lv_sR (h : LvOk m g D) : sR m D < D := Nat.mod_lt _ h.1
+
+theorem lv_len (h : LvOk m g D) : len m = D * sS m D + sR m D := (Nat.div_add_mod (len m) D).symm
+
+/-- `decimal_step` of a level below `D` ranges is below `len`, at least `4`. -/
+theorem lS_bounds (h : LvOk m g D) : 4 ≤ lS m D g ∧ lS m D g < len m := by
+  obtain ⟨hD0, hD4, hD8, -, hg0, hgD, -⟩ := h
+  have hR : sR m D < D := Nat.mod_lt _ hD0
+  have hS : 4 ≤ sS m D := (Nat.le_div_iff_mul_le hD0).2 (by omega)
+  have h1 : decAt (sS m D) (sR m D) D 1 ≤ decAt (sS m D) (sR m D) D g := decAt_mono hR hg0
+  have h2 : decAt (sS m D) (sR m D) D (g + 1) ≤ decAt (sS m D) (sR m D) D D := decAt_mono hR hgD
+  rw [decAt_succ hR, decAt_D hR] at h2
+  have e1 : decAt (sS m D) (sR m D) D 1 = sS m D := by simp [decAt, Nat.div_eq_of_lt hR]
+  have hl : len m = D * sS m D + sR m D := (Nat.div_add_mod _ _).symm
+  show 4 ≤ decAt (sS m D) (sR m D) D g ∧ decAt (sS m D) (sR m D) D g < len m
+  omega
+
+end
+
 /-- The registers live at the level head. -/
 def lvRegs (m : Machine) (g D : Nat) : List (Nat × Word) :=
   [(9, ptr m + w 0), (14, w (lR m D g)), (15, w (lS m D g)), (18, w (2 ^ 64 - 104)), (20, w D),
