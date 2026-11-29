@@ -8,6 +8,12 @@ Schema 2: an item is a `start` record and a `stop` record with the same `id`.
     {"schema": 2, "rec": "start", "id": N, "ts": ..., "fn": ..., "item": ..., "kind": ...,
      "agent": ..., "tier": 1|2[, "escalates": M]}
     {"schema": 2, "rec": "stop", "id": N, "agent": ..., "ts": ..., "outcome": ..., "note": ...}
+    {"schema": 2, "rec": "note", "ref": N, "agent": ..., "ts": ..., "tier1_invalid": true,
+     "note": ...}
+
+A `note` record corrects item (`agent`, `ref`) after the fact. `tier1_invalid` (written by `zmap
+replay audit` when the item's agent read files outside its goal pack): the item is no tier-1
+evidence, and the metrics' tier-1 share leaves it out.
 
 `tier` is the model tier the item runs at (plan rule 14: 1 the `prover` model, 2 the strongest
 model); `zmap check` fails on a start record without it unless the record is older than
@@ -126,6 +132,24 @@ def stop(path, item_id, outcome, note=None, now=None):
                              + ', '.join(it['agent'] for it in held))
         return {'schema': 2, 'rec': 'stop', 'id': item_id, 'agent': held[0]['agent'],
                 'ts': now_ts(now), 'outcome': outcome, 'note': note}
+    return _append_locked(path, build)
+
+
+def note(path, ref, agent, text, tier1_invalid=False, now=None):
+    """Append a `note` record on item (`agent`, `ref`); None when an identical `tier1_invalid`
+    note is already there."""
+    def build(rows):
+        if not any(it['id'] == ref and it['agent'] == agent for it in pair(rows)):
+            raise ValueError(f'no started item {ref} of {agent}')
+        rec = {'schema': 2, 'rec': 'note', 'ref': ref, 'agent': agent, 'ts': now_ts(now),
+               'note': text}
+        if tier1_invalid:
+            rec['tier1_invalid'] = True
+        return rec
+    if tier1_invalid and any(r.get('rec') == 'note' and r.get('ref') == ref
+                             and r.get('agent') == agent and r.get('tier1_invalid')
+                             for r in read(path) if is_v2(r)):
+        return None
     return _append_locked(path, build)
 
 

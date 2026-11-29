@@ -13,11 +13,14 @@ the candidate file. `ok` needs: no error, no `sorry`, no banned word in the cand
 Attempt budget: with `--attempts-log PATH`, every call appends one JSON row (fn, item, ok, wall
 seconds, time, `--tag` as a label); with `--max-attempts N` a call refuses once N non-original rows
 exist for the item in that log, whatever their tag (one log per replay run). `--original` checks
-the item's existing proof (tool self-test; never given to a prover).
+the item's existing proof (tool self-test; never given to a prover). `--pack FILE` records the goal
+pack the prover worked from: its path and SHA-256 go into the attempt row (`pack`, `pack_sha256`),
+so `zmap replay audit` and the replay rows can tie each attempt to the text the prover was given.
 """
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -100,6 +103,7 @@ def main(argv=None):
     p.add_argument('--attempts-log')
     p.add_argument('--max-attempts', type=int)
     p.add_argument('--tag', default='')
+    p.add_argument('--pack', help='goal pack the candidate was written from (provenance record)')
     p.add_argument('--timeout', type=int, default=900)
     p.add_argument('--json', action='store_true')
     a = p.parse_args(argv)
@@ -118,11 +122,16 @@ def main(argv=None):
             and _attempts(a.attempts_log, it) >= a.max_attempts:
         print(f'refused: {a.max_attempts} attempts used for {it["name"]}')
         sys.exit(3)
+    prov = {}
+    if a.pack:
+        with open(a.pack, 'rb') as fh:
+            prov = {'pack': os.path.abspath(a.pack),
+                    'pack_sha256': hashlib.sha256(fh.read()).hexdigest()}
     ok, txt, wall = check(it, cand, a.timeout)
     if a.attempts_log:
         _log(a.attempts_log, {'ts': datetime.datetime.now(datetime.timezone.utc).strftime(
             '%Y-%m-%dT%H:%M:%SZ'), 'fn': it['fn'], 'item': it['name'], 'tag': a.tag, 'ok': ok,
-            'wall_s': round(wall, 1), 'original': a.original})
+            'wall_s': round(wall, 1), 'original': a.original, **prov})
     if a.json:
         print(json.dumps({'item': it['name'], 'ok': ok, 'report': txt, 'wall_s': round(wall, 1)}))
     else:
