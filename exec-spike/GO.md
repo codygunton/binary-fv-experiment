@@ -680,10 +680,35 @@ dollars come from `zmap cost` over the session logs after the merge (not typed h
 
 ## S28
 
-Branch `s28` (agent S28SortBlock, tier 2). **State at hand-off: step 1 done; step 2 started
-(library skeleton, 0 of 465 cut points of `__anon_10553` closed); checkpoint (100 cut points)
-not reached; steps 3–5 not started.** No $6/cut-point stop condition was triggered, because no
-`__anon_10553` cut point has been closed yet.
+Branch `s28` (agents S28SortBlock, then S28SortBlockB, tier 2). **State after sitting 2: step 1
+done with its snapshot test (`verify.sh` all PASS, commit 8af478a2); step 2: the short input
+(`len < 4`) of `__anon_10553` closed in the form, 10 of 465 cut points (30 of 31 items; commit
+fe0b4253); checkpoint (100 cut points) not reached; the network loop (step 3) not started.**
+No $6/cut-point stop: about $1.9 per cut point (session $19.26, including step 1's snapshot).
+
+**Sitting 2 (S28SortBlockB).**
+- `Fn/SortBlock/Cuts.lean` (shared by every copy): `Common` (sp, s0, saved slots, the `stack`
+  bytes present, memory changed only in items ∪ stack); states `S0 c`, `SW c r off` (a pair swap:
+  one `E + 1`-byte region whose ends are the two bytes exchanged), `SE c`, plus `Rotate.SO`;
+  `entry_step`, `plain_step`, `swap_step` (`revAt i 2 0 k → k+1`, reusing
+  `Rotate.slice_revAt_succ`), `common_call` (a callee writing only below the frame),
+  `epi_post`; `cut0_facts`, `cutW_facts`, `cutE_facts`. `Cfg` gained `saved_le/disj/reg`.
+- `C10553/Forms.lean`: `retF` (after a comparator call: items `G m`, `a0 = res (lt …)`),
+  `swapF` (swap loop, byte `x 0`), `epiF` (items a sorted permutation of the entry's), `fE`;
+  `_iff` lemmas to propositions. Item states `G1` (first conditional swap), `G2` (second).
+- `C10553/Vc.lean`: plan `B10553` (cut table in its doc), comparator callee `ltC` =
+  `BaLessThan.l5392_spec` + `Preserved`; `bound = 2^64`; swap budgets `bW` read the byte index
+  off the loop register (`kOf`).
+- `C10553/Lemmas.lean`: `call_pre`/`call_post` (comparator on two elements), `key_at`, model
+  lemmas `sp_*` (the `ins3` and two-element cases), leaf helpers. `C10553/Leaves.lean`: 10 cut
+  lemmas, 20 leaves; `zesu_auto B10553` records the open leaf.
+- Routing: 10 cut lemmas (class `@CutOK`, tier 1) went to 10 parallel `sonic` provers (effort
+  high), each given only its `zmap pack` and `tools/prove_item.py`, ≤ 5 attempts: 7 ok (mean
+  ~3 attempts, $0.01–0.02 each), 3 out of attempts (wrong `obtain` patterns), escalated
+  (`--escalates`) and closed at tier 2 from their last candidates. Every leaf here was class
+  `cut`/`callee-pre`/`oblig`/`exit` (tier 2 by `routing.json`). Note: the ledger `--agent` of a
+  subagent item must be its session-log stem (`S28SortBlockB.<Name>`), else `zmap cost agents`
+  leaves its dollars unattributed (it did here).
 
 **Small fix (before S28).** `zmap show f_8008a26c` showed spec=no/sail=no because the
 `mergeInPlace` plans `R<n>` prove `m<n>_spec`/`m<n>_sail` and zesu-status looked for
@@ -725,16 +750,24 @@ ledger item opened late. That is about $0.6 per cut point, or $0.15 per leaf.
 computes `items + s2·32 − s2·8`. Its callees `mergeInPlace__anon_9098`, `mem.swap__anon_9080`
 and `buildAccessedEntries.lt` are not closed, so the second copy cannot close until they are.
 
-**Hand-off: next steps.**
-1. In `C10553`, add `Vc.lean` with Form assertions for the short-input cuts: `0x80076f50/88/c0`
-   are call returns that carry the comparator result; `0x80076f5c/98/cc` are byte-swap loops with
-   a byte index (as in `Rotate.InnerA`); `0x8007cc00/08` are the two-element arm; `0x8007cc20` is
-   the epilogue (`SE`-like, saved slots known). Callee: `BaLessThan.l5392_spec`, consumed as
-   `Callee` (`X` = Unit). Append new cuts at the end of `cuts` so leaf indices stay stable.
-2. Then the network loop `0x80077198` (445 blocks). Its invariant is "ranges before `decimal`
-   sorted, items a permutation of the entry's". The comparator-call cuts dominate (211 calls).
-3. Open a ledger item at the start of each sitting; after 100 cut points, take $ and tokens per
-   cut point from `zmap cost agents` and record the checkpoint here.
+**Hand-off: next steps (after sitting 2).**
+1. The entry's leaf 0 (`len ≥ 4`, 113 steps through the `floorPowerOfTwo` arithmetic) ends at
+   the network loop head `0x80077198`; append its cut at the end of `B10553`'s `cuts`.
+2. The network loop (`0x80077198`, 445 blocks): per range of 4–8 elements, `switch` through the
+   jump table `0x80110418` into a sorting network of `swap(T, items, &order, x, y)` calls.
+   `swap` (block.zig:1062) is `if lt(y, x) or (order[x] > order[y] and !lt(x, y))` then swap the
+   items and the `order` bytes: up to two comparator calls per swap, `order` an 8-byte frame
+   array. Model: each swap is a compare-exchange on (element, order) pairs under the composite
+   order (key, then order), a strict total order since the order bytes are distinct; the state
+   inside an arm is `applyNet (prefix j) G_range` (deterministic in the entry range, no path
+   split), the end of an arm "range sorted by the composite order ⇒ sorted by key", proved once
+   per network by the 0-1 principle (256 inputs for n = 8) or by `decide` over permutations.
+   Loop invariant: the ranges before `decimal` sorted, the items a permutation of the entry's.
+   Each comparator call return and each element swap loop is a cut (≈ 2 per swap); the leaves
+   reuse `call_pre`/`call_post` and `swap_step` (`i`, `i'` not adjacent there: generalise
+   `swap_step`/`pairR` from `i, i+1` to `x < y`).
+3. Ledger: one item per sitting and per dispatched item; tier-1 items with the full agent id.
+4. Checkpoint at 100 cut points (`zmap cost agents`).
 
 **Snapshot check (sitting 2, S28SortBlockB): closed.** `tools/snap.py --fn L5392`
 (`lessthan_profile`, 22 inputs `tools/snap_inputs/lessthan.json`: all bytes equal, the first
