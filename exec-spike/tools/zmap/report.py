@@ -365,6 +365,7 @@ def gate_census(met, m, ctx):
 def gate_reuse(met, m, ctx):
     rows = _rows((met.get('reuse') or {}).get('ratios'))
     names = {f['id']: f['name'] for f in m['functions']}
+    states = {f['id']: f.get('state') for f in m['functions']}
     parts, results, changes = [], [], []
     for label, key, val, stage in REUSE_ROWS:
         rs = [r for r in rows if (r['stem'] if key == 'stem' else names.get(r['copy'])) == val]
@@ -375,11 +376,14 @@ def gate_reuse(met, m, ctx):
             continue
         for r in rs:
             ratio = r.get('usd ratio')
-            ok = ratio is not None and ratio <= REUSE_MAX
+            open_copy = states.get(r['copy']) not in CLOSED
+            # An unfinished copy's ratio is a lower bound: it cannot pass the gate.
+            ok = ratio is not None and ratio <= REUSE_MAX and not open_copy
             results.append(ok)
             parts.append(f'{label} `{names.get(r["copy"], r["copy"])}`: {usd(r["copy usd"])} vs '
                          f'{usd(r["first usd"])} for `{names.get(r["first copy"], r["first copy"])}` '
-                         f'= {r["usd ratio"]} (tokens {r.get("tokens ratio")})')
+                         f'= {r["usd ratio"]} (tokens {r.get("tokens ratio")})'
+                         + (' so far; copy not closed, lower bound' if open_copy else ''))
             if not ok:
                 changes.append(f'{label}: generate the copy\'s leaves from the family\'s register and '
                                f'spill maps (a per-family leaf tactic): the copy re-proved its leaves '
