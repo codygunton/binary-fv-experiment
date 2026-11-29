@@ -88,6 +88,17 @@ import ZesuExec.Fn.SortBlock.C9057.NetLeaves
 import ZesuExec.Fn.SortBlock.C9057.LvAll
 import ZesuExec.Fn.SortBlock.C9057.IpCuts
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves4
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves5
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves6
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9
+import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves10
+import ZesuExec.Fn.SortBlock.C9057.SnapCheck
+import ZesuExec.Fn.SortBlock.C9057.NonVac
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Proof
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck

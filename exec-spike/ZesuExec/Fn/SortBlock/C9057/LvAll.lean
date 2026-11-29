@@ -8,6 +8,9 @@ import ZesuExec.Fn.SortBlock.C9057.QwLeaves2
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves3
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves4
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves5
+import ZesuExec.Fn.SortBlock.C9057.QwLeaves6
+import ZesuExec.Fn.SortBlock.C9057.QwLeaves7
+import ZesuExec.Fn.SortBlock.C9057.PwLeaves4
 
 /-!
 # `sort.block.block__anon_9057`: the merge levels' proofs (programme plan S28)

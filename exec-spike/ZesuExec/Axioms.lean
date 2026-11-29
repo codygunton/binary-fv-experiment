@@ -54,6 +54,8 @@ import ZesuExec.Fn.AeLessThan.Proof
 import ZesuExec.Fn.MemSwap.C9080.Proof
 import ZesuExec.Fn.MergeInPlace.C9098.Proof
 import ZesuExec.Fn.MergeInPlace.C9098.SnapCheck
+import ZesuExec.Fn.SortBlock.C9057.SnapCheck
+import ZesuExec.Fn.SortBlock.C9057.NonVac
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -832,3 +834,15 @@ info: 'ZesuExec.Fn.MergeInPlace.C9098.post_snapshot' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.MergeInPlace.C9098.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C9057.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C9057.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.SortBlock.C9057.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SortBlock.C9057.post_snapshot
