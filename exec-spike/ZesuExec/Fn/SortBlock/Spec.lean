@@ -10,9 +10,11 @@ import ZesuExec.Fn.Common
 a key of an element's `E` bytes.
 
 `Pre`: rodata loaded, `stack` bytes below `sp` present (`StackOk`), a 4-aligned return address,
-`E · len` below `2^32`, the items present writable RAM disjoint from the stack.
-`Post`: a return (callee-saved registers restored), memory changed only in the items and the
-stack, and the items a sorted permutation of the entry's (`SortedPerm`, the model).
+`E · len` below `2^32`, the items present writable RAM disjoint from the stack, and the 8-byte
+scratch word of the `memcpy` service (`Layout.extraParams`) present and apart from both (the
+cache branches copy elements with `memcpy`/`memmove`, which stage their length there).
+`Post`: a return (callee-saved registers restored), memory changed only in the items, the stack
+and the scratch word, and the items a sorted permutation of the entry's (`SortedPerm`, the model).
 -/
 
 namespace ZesuExec.Fn.SortBlock
@@ -55,16 +57,23 @@ def elem (m : Machine) (p : Word) (e : Nat) : List Byte :=
 
 /-- The `n` elements at `p` in `m`. -/
 def elems (m : Machine) (p : Word) (n : Nat) : List (List Byte) := (List.range n).map (elem c m p)
+/-- The `memcpy` service's scratch word (`ziskMemcpyMem` stages the length there). -/
+def scratch : Word := w Layout.extraParams
+
+/-- The scratch word present, apart from the items and the stack. -/
+def ScratchOk (m : Machine) : Prop :=
+  (∀ j < 8, (m.mem (scratch + w j)).isSome) ∧
+  Disjoint (ptr m, c.E * len m) (scratch, 8) ∧ Disjoint (low c m, c.stack) (scratch, 8)
 
 def Pre (m : Machine) : Prop :=
   RodataLoaded zesuImage m ∧ StackOk m c.stack ∧ RetAligned m ∧ c.E * len m < 2 ^ 32 ∧
   Machine.writable (ptr m).toNat (c.E * len m) = true ∧
   (∀ j < c.E * len m, (m.mem (ptr m + w j)).isSome) ∧
-  Disjoint (ptr m, c.E * len m) (low c m, c.stack)
+  Disjoint (ptr m, c.E * len m) (low c m, c.stack) ∧ ScratchOk c m
 
-/-- The items or the stack. -/
+/-- The items, the stack or the scratch word. -/
 def Writes (m : Machine) (a : Word) : Prop :=
-  InRange (ptr m) (c.E * len m) a ∨ InRange (low c m) c.stack a
+  InRange (ptr m) (c.E * len m) a ∨ InRange (low c m) c.stack a ∨ InRange scratch 8 a
 
 def Post (m m' : Machine) : Prop :=
   Returns m m' ∧ SameOutside (Writes c m) m m' ∧

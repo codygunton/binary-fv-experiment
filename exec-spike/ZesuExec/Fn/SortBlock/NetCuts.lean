@@ -141,16 +141,16 @@ theorem common_frame (h : Pre c m) (hc : Common c m mh)
       (∃ j < c.fs, a = frame c m + w j ∧ j ∉ savedOffs c) ∨ InRange (ptr m) (c.E * len m) a)
     (hpres : ∀ j < c.fs, (m'.mem (frame c m + w j)).isSome)
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' := by
-  obtain ⟨hro, h2', h8', hsv, hpr, hout⟩ := hc
+  obtain ⟨hro, h2', h8', hsv, hpr, hout, hsc⟩ := hc
   have hfs := c.fs_le
   have same : ∀ a, ¬ ((∃ j < c.fs, a = frame c m + w j ∧ j ∉ savedOffs c) ∨
       InRange (ptr m) (c.E * len m) a) → m'.mem a = mh.mem a :=
     fun a ha => Classical.byContradiction fun hne => ha (hW a hne)
   refine ⟨fun a b hb => ?_, h2.trans h2', h8.trans h8', fun s hs t ht => ?_, fun j hj => ?_,
-    fun a ha => ?_⟩
+    fun a ha => ?_, fun j hj => ?_⟩
   · rw [same _ (fun hx => rodata_not_writes h hb (by
       rcases hx with ⟨j, hj, he, _⟩ | hi
-      · exact .inr (he ▸ frame_in_stack h hj)
+      · exact .inr (.inl (he ▸ frame_in_stack h hj))
       · exact .inl hi))]
     exact hro a b hb
   · have hle := c.saved_le s hs
@@ -173,9 +173,14 @@ theorem common_frame (h : Pre c m) (hc : Common c m mh)
       exact hpr j hj
   · rw [same _ (fun hx => by
       rcases hx with ⟨j, hj, he, _⟩ | hi
-      · exact ha (.inr (he ▸ frame_in_stack h hj))
+      · exact ha (.inr (.inl (he ▸ frame_in_stack h hj)))
       · exact ha (.inl hi))]
     exact hout a ha
+  · rw [same _ (fun hx => by
+      rcases hx with ⟨j', hj', he, _⟩ | hi
+      · exact stack_not_scratch h (he ▸ frame_in_stack h hj') (in_scratch hj)
+      · exact items_not_scratch h hi (in_scratch hj))]
+    exact hsc j hj
 
 /-- The items are not in the frame. -/
 theorem items_not_frame (h : Pre c m) {e o j : Nat} (he : e < len m) (ho : o < c.E) (hj : j < c.fs) :
@@ -284,7 +289,8 @@ theorem entry_step_ex {ex : List Write} (h : Pre c m) (hm : Match (env0 c m) lS 
     List.pairwise_reverse.mpr (c.saved_disj.imp fun h => h.symm)
   have hw' : lS.mem = ex ++ c.saved.reverse.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write) := by
     rw [hw, List.map_reverse]
-  refine ⟨⟨fun a b hb => ?_, ?_, ?_, fun s hs t ht => ?_, fun j hj => ?_, fun a ha => ?_⟩, ?_⟩
+  refine ⟨⟨fun a b hb => ?_, ?_, ?_, fun s hs t ht => ?_, fun j hj => ?_, fun a ha => ?_,
+    fun j hj => ?_⟩, ?_⟩
   · rw [hso _ (fun hw => rodata_not_writes h hb (inW_0_writes h hw))]; exact h.1 a b hb
   · rw [← hm.regs 2]; show Sym.eval _ (lS.reg 2) = _
     rw [hsp]; simp [Sym.eval, env0, entryEnv, Env.base]
@@ -309,6 +315,7 @@ theorem entry_step_ex {ex : List Write} (h : Pre c m) (hm : Match (env0 c m) lS 
     · exact inW_some hm (by simp [S0, entryState, hr]) hw
     · rw [hso _ hw]; exact entry_some h hj
   · exact hso a fun hw => ha (inW_0_writes h hw)
+  · rw [hso _ fun hw => inW_0_not_scratch h hw (in_scratch hj)]; exact h.2.2.2.2.2.2.2.1 j hj
   · intro e he o ho
     have hq := elem_lt he ho
     rw [← hb1, hm.mem 1 (c.E * e + o) (by omega) (by simpa [env0, entryEnv, Env.size] using hq),
@@ -403,7 +410,7 @@ theorem cutWd_facts {r off a b k : Nat} {G : Nat → Nat → Byte} (h : Pre c m)
     rw [Nat.mul_add, Nat.mul_one] at h2; omega
   have hbn : (ptr m + w (c.E * a + k)).toNat = (ptr m).toNat + (c.E * a + k) :=
     toNat_add_ofNat (by omega)
-  have hd := h.2.2.2.2.2.2
+  have hd := h.2.2.2.2.2.2.1
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   refine ⟨entry_wf (m := mh) [((mh.reg (Fin.ofNat 32 r) - w off, c.E * (b - a) + 1), pairRd c (b - a)),
     ((frame c m, c.fs), frameR c)] ?_ ?_, ?_⟩
