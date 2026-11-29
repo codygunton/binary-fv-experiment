@@ -107,4 +107,11 @@ theorem odd_halfword_accepted : (loadSym ⟨[], []⟩ S0 (.ptr 0 9) 2).isSome = 
 /-- A two-byte load that runs past the region's end is refused. -/
 theorem halfword_past_end_refused : loadSym ⟨[], []⟩ S0 (.ptr 0 63) 2 = none := by decide +kernel
 
+/-- `base + counter` with `base = p - counter` folds to the pointer `p`, in both orders (S28). -/
+theorem add_fold_left : mkAdd (.bin .sub (.ptr 0 0) (.var 13)) (.var 13) = .ptr 0 0 := by decide
+theorem add_fold_right : mkAdd (.var 13) (.bin .sub (.ptr 0 0) (.var 13)) = .ptr 0 0 := by decide
+/-- A different counter does not fold. -/
+theorem add_fold_other : mkAdd (.bin .sub (.ptr 0 0) (.var 13)) (.var 14) =
+    .bin .add (.bin .sub (.ptr 0 0) (.var 13)) (.var 14) := by decide
+
 end ZesuExec.Test.SymTest

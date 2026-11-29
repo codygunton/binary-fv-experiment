@@ -27,13 +27,21 @@ def addLit (a : Sym) (c : Nat) : Sym :=
 def subLit (a : Sym) (c : Nat) : Sym :=
   if c % 2 ^ 64 = 0 then a else (addConst a (-toInt64 c)).getD (.bin .sub a (.lit c))
 
+/-- `a + b` with neither a literal nor `b` a pointer: `(p - x) + x` and `x + (p - x)` fold to the
+pointer `p` (a byte loop addressing `base + counter` with `base = p - counter`). -/
+def addFold (a b : Sym) : Sym :=
+  match a, b with
+  | .bin .sub (.ptr r o) x, y => if x = y then .ptr r o else .bin .add a b
+  | x, .bin .sub (.ptr r o) y => if x = y then .ptr r o else .bin .add a b
+  | a, b => .bin .add a b
+
 def mkAdd (a b : Sym) : Sym :=
   match a, b with
   | .lit x, .lit y => .lit ((x + y) % 2 ^ 64)
   | a, .lit c => addLit a c
   | .lit c, b => addLit b c
   | a, .ptr r o => .bin .add (.ptr r o) a
-  | a, b => .bin .add a b
+  | a, b => addFold a b
 
 def mkSub (a b : Sym) : Sym :=
   match a, b with

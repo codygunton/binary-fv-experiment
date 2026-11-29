@@ -40,6 +40,17 @@ theorem subLit_eval (env : Env) (a : Sym) (c : Nat) :
     | some s =>
       simp [addConst_eval h, toInt64, BitVec.ofInt_neg, BitVec.sub_eq_add_neg]
 
+theorem addFold_eval (env : Env) (a b : Sym) : (addFold a b).eval env = a.eval env + b.eval env := by
+  unfold addFold
+  split
+  · split
+    · subst_vars; simp only [Sym.eval, BinOp.eval]; bv_omega
+    · simp [Sym.eval, BinOp.eval]
+  · split
+    · subst_vars; simp only [Sym.eval, BinOp.eval]; bv_omega
+    · simp [Sym.eval, BinOp.eval]
+  · simp [Sym.eval, BinOp.eval]
+
 @[simp] theorem mkAdd_eval (env : Env) (a b : Sym) : (mkAdd a b).eval env = a.eval env + b.eval env := by
   unfold mkAdd
   split
@@ -47,7 +58,7 @@ theorem subLit_eval (env : Env) (a : Sym) (c : Nat) :
   · simp [addLit_eval, Sym.eval]
   · simp [addLit_eval, Sym.eval, BitVec.add_comm]
   · simp [Sym.eval, BinOp.eval, BitVec.add_comm]
-  · simp [Sym.eval, BinOp.eval]
+  · exact addFold_eval env _ _
 
 theorem ofNat_toNat64 (x : BitVec 64) : BitVec.ofNat 64 x.toNat = x := by simp
 

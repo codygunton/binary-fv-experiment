@@ -1803,3 +1803,12 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
   Gate: S20 done; GO.md § S20 (2,576 lines vs txAccessList's 809; $33.26 of sessions).
   Checks on the merge with `exec-spike` (`7a2e2b13`): locked full `lake build` 550 jobs OK;
   `make -C tools/zmap map test` 121 OK; `tools/verify.sh` (see the commit message).
+
+## S28-engine (2026-11-29, S28SortBlockI)
+
+- `Sym/Smart.lean`: `mkAdd`'s default case is `addFold`, which folds `(ptr r o − x) + x` and
+  `x + (ptr r o − x)` (syntactically equal `x`) to `ptr r o`, so a byte loop that addresses
+  `base + counter` runs from a start state with `base = ptr − counter` (the executor stores only
+  at constant places). Sound: `addFold_eval` (`SmartLemmas.lean`); `mkAdd_eval`'s statement is
+  unchanged. Tests `add_fold_left/right/other` in `Test/Sym.lean`. Needed by the in-place branch
+  of `sort.block.block__anon_10553` (9+ byte loops). No other function's proof edited.
