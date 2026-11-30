@@ -2030,3 +2030,21 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
 - Cost (`zmap cost agents`): S33LeafChain 17.15 (ledger 905 steps 1–3, 906 step 4), Seg1 20.47,
   Seg2 17.62, Seg3 19.33, Seg4 20.77, Seg5 19.26: step 4 ≈ $106 so far (cap $300).
 - Hand-off: see GO.md § S33.
+- **S33 finish (S33Finish + W1–W6; ledger 908, provers 909).**
+  - Integration `50268de8`: S2/S4 forms into `C9057.S2`/`C9057.S4` (S33-12), segment heads
+    merged, `Ip1Runs`/`IpTable`/`IpCuts` regenerated (`IpCuts` build 32 min, `Ip1Runs` ≈ 20 GB),
+    segment leaf modules root-imported. Rule-18 audit of `IpS3Leaves1.lean`: correct (S33-11).
+  - Wave 2 (six shares; rate limit stopped all at once, resumed ≤ 3 concurrent): W4 forms for
+    `0x800701c4`/`0x80070208` (`IpW4Forms`, S33-15), so every cut of the plan has a form and a cut
+    lemma; leaves proved W1 18, W2 11, W3 23, W4 21, W5 18 (share closed), W6 28 = 119.
+  - Open: 19 leaves, 0 cuts (`missing_B9057.txt`): `49bc_1/2`, `52b4_2` (memcpy), `55f8_3/4`,
+    `5664_5/6`, `6bd4_1/2`, `70d8_0`, `7180_1/2` (no blocker named, budget), `5cc4_0`, `621c_1`,
+    `63f0_1`, `578c_a1_1/_3`, `578c_a3_1/_3` (need form changes across owners, S33-18).
+  - Of the 75 cut points: 66 closed (form, cut lemma, every leaf); open 52b4, 55f8, 5664, 5cc4,
+    621c, 63f0, 6bd4, 70d8, 7180; alts 392/394 open, 393 closed.
+  - Condition 4 (`__anon_9057`, both waves): 38 leaves infeasible by arithmetic only (Seg1 8,
+    Seg3 2, W1 1, W2 3, W3 2, W4 1, W5 3, W6 18), none by distinct keys only.
+  - Census at depth 2 on the final plans: B9057 4 of 809 tried (5 hung, skipped; before 2 of 606
+    on the pre-S33 plan), 0.71 s/leaf; B10553 6 of 987 (8 skipped; before 6 of 943), 1.29 s/leaf.
+  - No end theorem (S33-19). Ledger ids: W1–W6 all got 909 from parallel starts (stop records carry
+    the agent).

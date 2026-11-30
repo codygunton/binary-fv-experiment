@@ -121,6 +121,13 @@ import ZesuExec.Fn.SortBlock.C9057.IpW1Leaves2
 import ZesuExec.Fn.SortBlock.C9057.IpW1Leaves3
 import ZesuExec.Fn.SortBlock.C9057.IpW1Leaves4
 import ZesuExec.Fn.SortBlock.C9057.IpW1Leaves5
+import ZesuExec.Fn.SortBlock.C9057.IpW2A
+import ZesuExec.Fn.SortBlock.C9057.IpW2B
+import ZesuExec.Fn.SortBlock.C9057.IpW2C
+import ZesuExec.Fn.SortBlock.C9057.IpW2D
+import ZesuExec.Fn.SortBlock.C9057.IpW2E
+import ZesuExec.Fn.SortBlock.C9057.IpW2F
+import ZesuExec.Fn.SortBlock.C9057.IpW2G
 import ZesuExec.Fn.SortBlock.C9057.IpW3Bw2
 import ZesuExec.Fn.SortBlock.C9057.IpW3Cpy
 import ZesuExec.Fn.SortBlock.C9057.IpW3Fin
@@ -140,6 +147,10 @@ import ZesuExec.Fn.SortBlock.C9057.IpW5B
 import ZesuExec.Fn.SortBlock.C9057.IpW5C
 import ZesuExec.Fn.SortBlock.C9057.IpW5D
 import ZesuExec.Fn.SortBlock.C9057.IpW5E
+import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves1
+import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves2
+import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves3
+import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves4
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.NonVac
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
