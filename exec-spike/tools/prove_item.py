@@ -7,7 +7,8 @@ The candidate is the text that follows `:=` (a term or `by ...`; for a configura
 definition's body). It goes into a scratch copy of the item's module (cut after the item; a
 configuration item keeps its module and the copy's `Leaves.lean`), which `lake env lean`
 elaborates under the memory fence. Prints `ok`, or the error text with line numbers relative to
-the candidate file. `ok` needs: no error, no `sorry`, no banned word in the candidate, and
+the candidate file. A candidate that fails `tools/forbidden.sh` is rejected before Lean runs (a
+failed attempt). `ok` needs: no error, no `sorry`, no banned word in the candidate, and
 `#print axioms` of the item listing only `propext`, `Classical.choice`, `Quot.sound`.
 
 Attempt budget: with `--attempts-log PATH`, every call appends one JSON row (fn, item, ok, wall
@@ -24,10 +25,14 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from zmap import pack  # noqa: E402
+
+FORBIDDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'forbidden.sh')
 
 
 def _attempts(path, it):
@@ -47,8 +52,23 @@ def _log(path, row):
         fcntl.flock(fh, fcntl.LOCK_UN)
 
 
+def forbidden(candidate):
+    """tools/forbidden.sh's report on the candidate text, or None when it passes."""
+    with tempfile.NamedTemporaryFile('w', suffix='.lean', prefix='candidate-') as fh:
+        fh.write(candidate)
+        fh.flush()
+        r = subprocess.run([FORBIDDEN, fh.name], capture_output=True, text=True)
+    if r.returncode == 0:
+        return None
+    return (r.stdout + r.stderr).replace(fh.name, 'candidate').strip() or f'exit {r.returncode}'
+
+
 def check(it, candidate, timeout=900):
-    """(ok, report text, wall seconds)."""
+    """(ok, report text, wall seconds). A candidate failing tools/forbidden.sh is rejected before
+    Lean runs (plan S30.1 step 5); the caller logs it as a failed attempt like any other."""
+    bad = forbidden(candidate)
+    if bad:
+        return False, f'rejected by tools/forbidden.sh:\n{bad}', 0.0
     m = pack.BANNED.search(candidate)
     if m:
         return False, f'rejected: the candidate contains `{m.group(0)}`', 0.0

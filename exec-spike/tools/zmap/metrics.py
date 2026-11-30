@@ -1058,6 +1058,34 @@ def check(package_dir, now=None):
     return fails
 
 
+def worktrees(package_dir):
+    """[(path, core.hooksPath or None)] for W (the worktree on branch exec-spike) and every
+    `wt-*` worktree of the repository holding `package_dir` (plan S30.1 step 6). Worktrees whose
+    directory is gone (prunable) are skipped."""
+    out = subprocess.run(['git', '-C', package_dir, 'worktree', 'list', '--porcelain', '-z'],
+                         capture_output=True, text=True, check=True).stdout
+    res = []
+    for rec in out.split('\0\0'):
+        fields = dict((f.split(' ', 1) + [''])[:2] for f in rec.split('\0') if f)
+        path = fields.get('worktree')
+        if not path or 'prunable' in fields or not os.path.isdir(path):
+            continue
+        if fields.get('branch') != 'refs/heads/exec-spike' \
+                and not os.path.basename(path).startswith('wt-'):
+            continue
+        hp = subprocess.run(['git', '-C', path, 'config', '--get', 'core.hooksPath'],
+                            capture_output=True, text=True).stdout.strip()
+        res.append((path, hp or None))
+    return res
+
+
+def hook_failures(wts):
+    """Failures for worktrees from `worktrees` that have no core.hooksPath (plan S30.1 step 6)."""
+    return [f'worktree {p} has no core.hooksPath (tools/new_worktree.sh installs the pre-commit '
+            f'hook: git config --worktree core.hooksPath {p}/exec-spike/tools/hooks)'
+            for p, hp in wts if not hp]
+
+
 def register(sub, package, load):
     import sys
     mp = os.path.join(package, 'map')
@@ -1112,7 +1140,7 @@ def register(sub, package, load):
     ck = sub.add_parser('check', help='tracking check (plan S10.7); exit 1 on a failure')
 
     def go_check(a):
-        fails = check(package)
+        fails = check(package) + hook_failures(worktrees(package))
         for x in fails:
             print('FAIL ' + x)
         if fails:

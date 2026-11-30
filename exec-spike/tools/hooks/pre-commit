@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Pre-commit hook (programme plan S30.1 step 3), installed per worktree by
+# `git config --worktree core.hooksPath <worktree>/exec-spike/tools/hooks` (tools/new_worktree.sh).
+# Checks the staged content (the index, not the working tree); runs no build. Rejects the commit
+# when
+#   - a staged Lean file under exec-spike/ (outside the generated Sail model
+#     exec-spike/sail-riscv-lean/) fails tools/forbidden.sh;
+#   - a staged file under exec-spike/map/ or exec-spike/ZesuExec/ contains a conflict marker.
+# Bypassing it with `--no-verify` is forbidden (plan rule 18).
+set -uo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top"
+
+lean=() marked=()
+while IFS= read -r -d '' f; do
+  case "$f" in
+    exec-spike/sail-riscv-lean/*) ;;
+    exec-spike/*.lean) lean+=("$f") ;;
+  esac
+  case "$f" in
+    exec-spike/map/*|exec-spike/ZesuExec/*) marked+=("$f") ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+[ ${#lean[@]} -eq 0 ] && [ ${#marked[@]} -eq 0 ] && exit 0
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/zesu-precommit.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+# Staged blobs of the checked files, at their repository paths under $tmp.
+printf '%s\0' "${lean[@]}" "${marked[@]}" | sort -zu | git checkout-index -z --stdin --prefix="$tmp/" || exit 1
+
+fail=0
+if [ ${#lean[@]} -gt 0 ]; then
+  out=$("$here/../forbidden.sh" "${lean[@]/#/$tmp/}")
+  if [ $? -ne 0 ]; then
+    echo "pre-commit: staged Lean files fail tools/forbidden.sh (plan rule 2):" >&2
+    printf '%s\n' "${out//$tmp\//}" >&2
+    fail=1
+  fi
+fi
+if [ ${#marked[@]} -gt 0 ]; then
+  conf=$(grep -IHnE '^(<<<<<<<|>>>>>>>)( |$)' -- "${marked[@]/#/$tmp/}")
+  if [ -n "$conf" ]; then
+    echo "pre-commit: conflict markers in staged files under exec-spike/map/ or exec-spike/ZesuExec/:" >&2
+    printf '%s\n' "${conf//$tmp\//}" >&2
+    fail=1
+  fi
+fi
+
+# ---- HOOK POINT (plan S31): `zmap names check` ----------------------------------------------
+# S31 adds here: reject a staged hand-written Lean file (in "${lean[@]}", staged copy under
+# $tmp/) that contains an address literal `zmap names check` rejects; set fail=1 on rejection.
+# ----------------------------------------------------------------------------------------------
+
+[ $fail -eq 0 ] || echo "pre-commit: commit rejected; fix the staged files (never --no-verify)." >&2
+exit $fail

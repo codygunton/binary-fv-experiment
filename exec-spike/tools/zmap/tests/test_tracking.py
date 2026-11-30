@@ -652,6 +652,46 @@ class Check(unittest.TestCase):
             self.assertEqual(metrics.check(self.make(d, [], {}, extra_fns=unproved)), [])
 
 
+class HooksPath(unittest.TestCase):
+    """`zmap check` fails when W (the exec-spike worktree) or a `wt-*` worktree has no
+    core.hooksPath (plan S30.1 step 6)."""
+
+    def test_worktrees(self):
+        import shutil
+        import subprocess
+        from unittest import mock
+        env = {'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1',
+               'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't',
+               'GIT_COMMITTER_EMAIL': 't@t'}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env):
+            d = os.path.realpath(d)
+
+            def git(*a, cwd=d):
+                subprocess.run(['git', '-C', cwd, *a], check=True, capture_output=True)
+            repo, w = os.path.join(d, 'repo'), os.path.join(d, 'W')
+            wta, wtb, other = (os.path.join(d, n) for n in ('wt-a', 'wt-b', 'other'))
+            git('init', '-q', '-b', 'main', repo)
+            git('commit', '-q', '--allow-empty', '-m', 'c', cwd=repo)
+            git('config', 'extensions.worktreeConfig', 'true', cwd=repo)
+            git('worktree', 'add', '-q', '-b', 'exec-spike', w, cwd=repo)
+            for p, b in ((wta, 'a'), (wtb, 'b'), (other, 'o')):
+                git('worktree', 'add', '-q', '-b', b, p, cwd=repo)
+            pkg = os.path.join(w, 'exec-spike')
+            os.makedirs(pkg)
+            fails = metrics.hook_failures(metrics.worktrees(pkg))
+            self.assertEqual(len(fails), 3)  # W, wt-a, wt-b; neither the main checkout nor other
+            for p in (w, wta, wtb):
+                self.assertTrue(any(f.startswith(f'worktree {p} has no core.hooksPath')
+                                    for f in fails), p)
+            git('config', '--worktree', 'core.hooksPath', f'{wta}/exec-spike/tools/hooks', cwd=wta)
+            fails = metrics.hook_failures(metrics.worktrees(pkg))
+            self.assertEqual(len(fails), 2)  # the setting is per worktree
+            git('config', '--worktree', 'core.hooksPath', f'{w}/exec-spike/tools/hooks', cwd=w)
+            shutil.rmtree(wtb)  # a worktree whose directory is gone is not checked
+            self.assertEqual(metrics.hook_failures(metrics.worktrees(pkg)), [])
+            self.assertEqual([p for p, _ in metrics.worktrees(pkg)], [w, wta])
+
+
 class BuildStat(unittest.TestCase):
     def test_parse_time(self):
         spec = importlib.util.spec_from_file_location(
