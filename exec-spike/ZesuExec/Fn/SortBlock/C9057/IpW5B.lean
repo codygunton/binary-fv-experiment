@@ -31,6 +31,38 @@ theorem rdS9_step {m : Machine} {g D s a b c : Nat} {Gs Gi : Nat → Nat → Byt
     RdS9 m g D s Gs (rdRot a b c Gi) (a + (c - (a + b)) + 1) (b - 1) :=
   ⟨hrs.1, rd_step hrs.2.1 hb0 habc hcE hbl hnb, by have := hrs.2.2; omega⟩
 
+
+/-- The next `bS`: `bS + 1 - be + idx`. -/
+theorem w_nextS {a b c : Nat} (hab : a + b ≤ c) :
+    w a + BitVec.ofNat 64 1 - w (a + b) + w c = w (a + (c - (a + b)) + 1) := by
+  rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add]
+  have key : w (a + (c - (a + b)) + 1) + w (a + b) = w (a + 1) + w c := by
+    rw [w_add, w_add]; congr 1; omega
+  generalize w (a + (c - (a + b)) + 1) = r at key ⊢
+  generalize w (a + b) = y at key ⊢
+  generalize w (a + 1) = x at key ⊢
+  generalize w c = z at key ⊢
+  bv_omega
+
+/-- The next `cnt`: `-(bS + 1 - be)`. -/
+theorem w_nextC {a b : Nat} (hb : 1 ≤ b) :
+    BitVec.ofNat 64 0 - (w a + BitVec.ofNat 64 1 - w (a + b)) = w (b - 1) := by
+  rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add]
+  have key : w (a + 1) + w (b - 1) = w (a + b) := by rw [w_add]; congr 1; omega
+  generalize w (a + b) = y at key ⊢
+  generalize w (a + 1) = x at key ⊢
+  generalize w (b - 1) = r at key ⊢
+  bv_omega
+
+/-- `2·cnt - 2`. -/
+theorem w_next2 {b : Nat} (hb : 1 ≤ b) :
+    w (2 * b) + BitVec.ofNat 64 18446744073709551614 = w (2 * (b - 1)) := by
+  have key : w (2 * (b - 1)) + w 2 = w (2 * b) := by rw [w_add]; congr 1; omega
+  generalize w (2 * b) = x at key ⊢
+  generalize w (2 * (b - 1)) = r at key ⊢
+  rw [show w 2 = BitVec.ofNat 64 2 from rfl] at key
+  bv_omega
+
 end W5
 
 set_option maxHeartbeats 400000 in
@@ -97,8 +129,7 @@ theorem B9057.leaf_798c_1 : LeafGoal B9057.plan B9057.plan.cuts[378]! (B9057.pla
   have s248 : (Sym.init 0 248 8).eval (envF cfg m mh) = ptr m := lvSlot hsl (by simp [s5B, i1B, Lv.slots, lvBase])
   have c1 := hc _ List.mem_cons_self
   simp only [SBool.eval, Sym.eval_bin, Sym.eval_lit, BinOp.eval, s376, s328, bne_iff_ne, ne_eq] at c1
-  have hb1 : b ≠ 1 := fun h1 => c1 (by
-    subst h1; apply BitVec.eq_of_toNat_eq; simp only [w, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  have hb1 : b ≠ 1 := fun h1 => c1 (by rw [h1, show (BitVec.ofNat 64 1) = w 1 from rfl, w_add])
   have hst' := W5.rdS9_step hrd hb0 hbl hnb hbc hcE
   refine ⟨by simp, by dsimp only; simp only [bS5]; omega, fun m' hm' he hso => ?_⟩
   dsimp only at hm' he hso
@@ -113,20 +144,17 @@ theorem B9057.leaf_798c_1 : LeafGoal B9057.plan B9057.plan.cuts[378]! (B9057.pla
   have g13 : m'.reg (Fin.ofNat 32 13) = w (a + (c - (a + b)) + 1) := by
     rd hm' 13
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 23 (by decide), r23, s376, s328]
-    apply BitVec.eq_of_toNat_eq
-    simp only [w, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    exact W5.w_nextS hbc
   have g19 : m'.reg (Fin.ofNat 32 19) = w (2 * (b - 1)) := by
     rd hm' 19
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s384]
-    apply BitVec.eq_of_toNat_eq
-    simp only [w, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    exact W5.w_next2 (by omega)
   have g23 : m'.reg (Fin.ofNat 32 23) = w (a + (c - (a + b)) + 1 + (b - 1)) := by
     rw [(ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23]; congr 1; omega
   have g26 : m'.reg (Fin.ofNat 32 26) = w (b - 1) := by
     rd hm' 26
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s376, s328]
-    apply BitVec.eq_of_toNat_eq
-    simp only [w, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_neg, BitVec.toNat_ofNat]; omega
+    exact W5.w_nextC (by omega)
   have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := by rd hm' 27; exact s248
   exit_intro
   all_goals dsimp only
