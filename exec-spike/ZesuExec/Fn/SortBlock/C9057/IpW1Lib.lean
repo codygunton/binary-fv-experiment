@@ -179,6 +179,33 @@ theorem s2n_le_K {m : Machine} {x : Vars} (hlv : LvOk m (x 0) (x 1)) (hip : IpOk
   have h3 : ipBuf (lS m (x 1) (x 0)) (x 3) ≤ 2 * yK m x := hBK
   omega
 
+/-- A drop is never taken before the first roll or drop (`ix = 0 ∧ lr = 0`): `lastB` is empty
+there and `blockB` full (`blockA.end = A.end < B.end`). -/
+theorem s2_not_first {m : Machine} {x : Vars} {G1 Gp Ch G : Nat → Nat → Byte} (hctx : S2Ctx m x G1 Gp)
+    (hR : RollInv cfg.E cfg.key Gp G1 (s2P m x) Ch G (x 4) (x 5) (x 6) (x 9))
+    (hB : BlkB (s2P m x) (x 6) (x 7) (x 8))
+    (hD : DropCond cfg.E cfg.key (s2P m x) G (x 4) (x 5) (x 6) (x 9) (x 7) (x 8)) :
+    ¬ (x 9 = 0 ∧ x 4 = 0) := by
+  intro h04
+  obtain ⟨hK0, -, hmAe, -⟩ := s2_pair hctx
+  have h54 : x 5 ≤ x 4 := hR.1.2.2.1
+  have h6 : x 6 = ymA m x + x 4 := hR.2.2.2.2.2.2.2.2.2 h04.1
+  have hK0' : 0 < yK m x := hK0
+  have hmAe' : ymA m x < ye m x := hmAe
+  rcases hD with ⟨h0, -⟩ | hbb
+  · omega
+  · rcases hB with ⟨h1, h2⟩ | ⟨-, h2⟩
+    · have : x 8 = min (x 6 + yK m x) (ye m x) := h2
+      omega
+    · have : x 6 = ye m x := h2
+      omega
+
+theorem s3sN_eq (o : Nat) (m mh : Machine) : S3.sN o m mh = sN2 o m mh := rfl
+theorem s3rN_eq (r : Nat) (mh : Machine) : S3.rN r mh = rN2 r mh := rfl
+
+/-- `x` with `mn` (`x 11`) and the scan count (`x 12`) set. -/
+def setMS (x : Vars) (mn k : Nat) : Vars := fun j => if j = 11 then mn else if j = 12 then k else x j
+
 end W1
 
 end ZesuExec.Fn.SortBlock.C9057
