@@ -151,6 +151,9 @@ import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves1
 import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves2
 import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves3
 import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves4
+import ZesuExec.Fn.SortBlock.C9057.IpXDc8
+import ZesuExec.Fn.SortBlock.C9057.IpXIh2
+import ZesuExec.Fn.SortBlock.C9057.IpXBs2
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.NonVac
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck

@@ -51,7 +51,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5c70_0 : LeafGoal B9057.plan B9057.plan.cuts[346]! (B9057.plan.leaves addr% B9057 + 0x5c70)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have s384 : (Sym.init 0 384 8).eval (envF cfg m mh) = ip m (xbs m x) :=
     lvSlot hsl (by simp [S3.slots, dS])
   refine ⟨by simp, by dsimp only; simp only [S3.bud, bM, bF9, bI0]; omega, fun m' hm' he hso => ?_⟩
@@ -64,7 +64,7 @@ theorem B9057.leaf_5c70_0 : LeafGoal B9057.plan B9057.plan.cuts[346]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip (by simpa [S3.slots] using hsl') ?_ ?_
+  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip (by simpa [S3.slots] using hsl') ?_ ?_ h8
     · have h' := xdrop_keep hall hP
       obtain ⟨G1, Gp, Chr, Gr, Ch, G, h1, hs, hcc, h2, h3, h4, -, h5⟩ := h'
       exact ⟨G1, Gp, Chr, Gr, Ch, G, h1, hs, hcc, h2, h3, h4, h5⟩
@@ -105,7 +105,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5a88_0 : LeafGoal B9057.plan B9057.plan.cuts[340]! (B9057.plan.leaves addr% B9057 + 0x5a88)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, -, -, -, -, hl1, hl2, hl3, -, -⟩ := hn
@@ -150,7 +150,7 @@ theorem B9057.leaf_5a88_0 : LeafGoal B9057.plan B9057.plan.cuts[340]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .ih) (vset (v16 x) 14 0) (vset_tail x) hpre he hcom' hlv hip hsl' (xdrop_keep hall hP) ?_
+  · refine s3F_of (ph := .ih) (vset (v16 x) 14 0) (vset_tail x) hpre he hcom' hlv hip hsl' (xdrop_keep hall hP) ?_ h8
     exact ⟨g9, g10, g18, g19, g20, g21, g22, g24, g25, g26, g27, trivial⟩
   · simp only [S3.bud, bM, pD, bF9, sN_keep hall, bI0_keep hall, rN, tN, g10, g25]
     simp only [r25, neg, w, BitVec.toNat_ofNat]
@@ -214,7 +214,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_65d4_0 : LeafGoal B9057.plan B9057.plan.cuts[351]! (B9057.plan.leaves addr% B9057 + 0x65d4)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -257,7 +257,7 @@ theorem B9057.leaf_65d4_0 : LeafGoal B9057.plan B9057.plan.cuts[351]! (B9057.pla
   all_goals dsimp only
   · exact he
   · refine s3F_of (ph := .im) (v16 x) (v16_tail x) hpre he hst.1 hlv hip hsl'
-      (xdrop_keep2 hst.2 (fun Ch hC => cacheKeep9 hm' (by decide) rfl hC) hP) ?_
+      (xdrop_keep2 hst.2 (fun Ch hC => cacheKeep9 hm' (by decide) rfl hC) hP) ?_ h8
     exact ⟨g10, g19, g22, g23, trivial⟩
   · have e := fun o h => sN_same hsl hsl' (fun p hp => List.mem_append_left _ hp) (o := o) h
     have eI : bI0 m m' = bI0 m mh := by

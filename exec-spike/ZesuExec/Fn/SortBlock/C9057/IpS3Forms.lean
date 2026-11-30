@@ -211,11 +211,13 @@ def iS2 (m : Machine) (x : Vars) : List (Nat × Word) :=
     (168, w (32 * xla m x)), (176, w (8 * xla m x)),
     (360, w (x 10 - (xla m x + xll m x)))]
 
-/-- The frame slots of a phase. -/
+/-- The frame slots of a phase. The final `blockSwap` (`bs2`) keeps only the drop's: its runs read
+no frame slot, and the entry from the drop's `blockSwap` loop with `Y` empty stores none of
+`mergeInternal`'s (DECISIONS S33-21). -/
 def S3.slots (m : Machine) (x : Vars) : S3 → List (Nat × Word)
   | .sc | .sr => pS m x ++ rS m x
-  | .oh | .ih | .ir | .fin | .cr | .md | .cc | .b2 | .bb => pS m x ++ dS m x
-  | .ih2 | .bs2 => pS m x ++ iS2 m x
+  | .oh | .ih | .ir | .fin | .cr | .md | .cc | .b2 | .bb | .bs2 => pS m x ++ dS m x
+  | .ih2 => pS m x ++ iS2 m x
   | .im | .ir2 => pS m x ++ iS2 m x ++ [(192, w (x 12)), (368, ip m (xb2s m x + x 12))]
 
 /-- The phase's items and model facts. -/
@@ -303,6 +305,10 @@ def S3.env (m mh : Machine) : S3 → Env
 
 /-! ## The form -/
 
+/-- `blockB.end ≤ B.end`: `BlkB`'s second case (`blockB` empty) leaves `x 8` free, and the
+rolling head `B9057+0x5570` (`S2Roll`) needs it (DECISIONS S33-21). -/
+abbrev xB8 (m : Machine) (x : Vars) : Prop := x 8 ≤ xe m x
+
 def s3F (ph : S3) : Form Machine where
   pc := ph.pc
   nv := 16
@@ -311,7 +317,8 @@ def s3F (ph : S3) : Form Machine where
     ⟨.lin, "level", fun m x _ => LvOk m (x 0) (x 1), none⟩,
     ⟨.lin, "inplace", fun m x _ => IpOk9 m (x 0) (x 1) (x 3) (x 2), none⟩,
     ⟨.mem, "slots", fun m x mh => SlotsAre mh (frame cfg m) (ph.slots m x), none⟩,
-    ⟨.atom, "items", fun m x mh => ph.P m mh x, none⟩]
+    ⟨.atom, "items", fun m x mh => ph.P m mh x, none⟩,
+    ⟨.lin, "blockB", fun m x _ => xB8 m x, none⟩]
 
 /-- What `s3F` says, as a proposition over the 16 variables. -/
 def S3A (ph : S3) (m mh : Machine) : Prop :=
@@ -334,21 +341,31 @@ theorem exs_intro : ∀ {n : Nat} {P : Vars → Prop} (x : Vars), (∀ j, n ≤ 
     have : Vars.cons (x 0) (fun j => x (j + 1)) = x := funext fun j => by cases j <;> rfl
     rw [this]; exact hx
 
-theorem s3F_A {ph : S3} {m mh : Machine} (h : (s3F ph).A m mh) : S3A ph m mh := by
+/-- `S3A` with `xB8`. -/
+def S3A8 (ph : S3) (m mh : Machine) : Prop :=
+  ∃ x : Vars, Pre cfg m ∧ mh.pc.toNat = ph.pc ∧ Common cfg m mh ∧ LvOk m (x 0) (x 1) ∧
+    IpOk9 m (x 0) (x 1) (x 3) (x 2) ∧ SlotsAre mh (frame cfg m) (ph.slots m x) ∧
+    ph.P m mh x ∧ RegsAre mh (ph.regs m x) ∧ xB8 m x
+
+theorem s3F_A8 {ph : S3} {m mh : Machine} (h : (s3F ph).A m mh) : S3A8 ph m mh := by
   obtain ⟨hpc, hx⟩ := h
   refine exs_elim (fun x hb => ?_) hx
   simp only [Form.body, s3F, Facts, Slots] at hb
-  obtain ⟨hr, -, hp, hc, hl, hi, hs, ht, -⟩ := hb
-  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, regsAre_iff.mpr hr⟩
+  obtain ⟨hr, -, hp, hc, hl, hi, hs, ht, h8, -⟩ := hb
+  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, regsAre_iff.mpr hr, h8⟩
 
-/-- The converse of `s3F_A` at a witness vanishing from `16` on. -/
+theorem s3F_A {ph : S3} {m mh : Machine} (h : (s3F ph).A m mh) : S3A ph m mh := by
+  obtain ⟨x, hp, hpc, hc, hl, hi, hs, ht, hr, -⟩ := s3F_A8 h
+  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, hr⟩
+
+/-- The converse of `s3F_A8` at a witness vanishing from `16` on. -/
 theorem s3F_of {ph : S3} {m mh : Machine} (x : Vars) (hx : ∀ j, 16 ≤ j → x j = 0)
     (hp : Pre cfg m) (hpc : mh.pc.toNat = ph.pc) (hc : Common cfg m mh) (hl : LvOk m (x 0) (x 1))
     (hi : IpOk9 m (x 0) (x 1) (x 3) (x 2)) (hs : SlotsAre mh (frame cfg m) (ph.slots m x))
-    (hP : ph.P m mh x) (hR : RegsAre mh (ph.regs m x)) : (s3F ph).A m mh := by
+    (hP : ph.P m mh x) (hR : RegsAre mh (ph.regs m x)) (h8 : xB8 m x) : (s3F ph).A m mh := by
   refine ⟨hpc, exs_intro x hx ?_⟩
   simp only [Form.body, s3F, Facts, Slots]
-  exact ⟨regsAre_iff.mp hR, trivial, hp, hc, hl, hi, hs, hP, trivial⟩
+  exact ⟨regsAre_iff.mp hR, trivial, hp, hc, hl, hi, hs, hP, h8, trivial⟩
 
 /-! ## Budgets -/
 
@@ -392,7 +409,7 @@ def S3.bud (m mh : Machine) : S3 → Nat
   | .cc => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 1100
   | .b2 => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 2 ^ 11 * (sN 312 m mh - rN 10 mh) + 64
   | .bb => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * (sN 376 m mh - rN 10 mh) + 1024
-  | .ih2 => bM (sN 344 m mh - (sN 328 m mh + rN 18 mh)) 2000 m mh
+  | .ih2 => bM (sN 344 m mh - (sN 328 m mh + rN 18 mh)) 1940 m mh
   | .im => bM (sN 344 m mh + 1 - (sN 328 m mh + rN 10 mh)) 1900 m mh
   | .ir2 => bM (sN 344 m mh + 1 - (sN 328 m mh + rN 18 mh)) 1400 m mh
   | .bs2 => bM (rN 10 mh) 1024 m mh

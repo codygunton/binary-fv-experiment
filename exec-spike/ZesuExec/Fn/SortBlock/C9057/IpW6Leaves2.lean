@@ -29,7 +29,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_578c_0 : LeafGoal B9057.plan B9057.plan.cuts[339]! (B9057.plan.leaves addr% B9057 + 0x578c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, h0, hne⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   rw [h0, Nat.add_zero] at n3 n4
@@ -104,7 +104,7 @@ theorem B9057.leaf_578c_0 : LeafGoal B9057.plan B9057.plan.cuts[339]! (B9057.pla
         by show swapE G (ybs m x) (x 11) = bswapG Gr (ybs m x) (x 11) 1
            rw [hGe, h0, ← bswapG_succ Gr (show 0 < yK m x by omega) (.inl hsep)]; rfl,
         show 1 < yK m x by omega, hCh, show 0 < 1 by omega, hne⟩
-      ⟨g1, g10, g11, g12, g21, trivial⟩
+      ⟨g1, g10, g11, g12, g21, trivial⟩ h8
   · show S2.bud m m' .d1 ≤ S2.bud m mh .d0 - (91 - 0)
     simp only [S2.bud, bF2, bI0, bE2]
     rw [hS1, k184, k264, k272, k312, k328, k336, k344, q12, q12', h0]
@@ -115,7 +115,7 @@ theorem B9057.leaf_578c_a1_0 :
     LeafGoal B9057.plan B9057.plan.cuts[392]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 1)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, hk0, hne⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   have hsep := n5 hne
@@ -208,7 +208,7 @@ theorem B9057.leaf_578c_a1_0 :
         by show swapE G (ybs m x + x 12) (x 11 + x 12) = bswapG Gr (ybs m x) (x 11) (x 12 + 1)
            rw [hGe, ← bswapG_succ Gr hK (.inl hsep)],
         show x 12 + 1 < yK m x from hk1, hCh, show 0 < x 12 + 1 by omega, hne⟩
-      ⟨g1, g10, g11, g12, g21, trivial⟩
+      ⟨g1, g10, g11, g12, g21, trivial⟩ h8
   · show S2.bud m m' .d1 ≤ S2.bud m mh .d1 - (91 - 0)
     simp only [S2.bud, bF2, bI0, bE2]
     rw [hS1, k184, k264, k272, k312, k328, k336, k344, q12, q12']
@@ -219,7 +219,7 @@ theorem B9057.leaf_578c_a2_0 :
     LeafGoal B9057.plan B9057.plan.cuts[393]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 2)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, h0, hbq⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   rw [h0, Nat.add_zero] at n3 n4
@@ -284,7 +284,7 @@ theorem B9057.leaf_578c_a2_0 :
         by show G = bswapG Gr (ybs m x) (x 11) 1
            rw [hGe, hbq, bswapG_self, bswapG_self],
         show 1 < yK m x by omega, hCh, show 0 < 1 by omega, hbq⟩
-      ⟨g1, g10, g11, g12, g21, trivial⟩
+      ⟨g1, g10, g11, g12, g21, trivial⟩ h8
   · show S2.bud m m' .d3 ≤ S2.bud m mh .d2 - (91 - 0)
     simp only [S2.bud, bF2, bI0, bE2]
     rw [hS1, k184, k264, k272, k312, k328, k336, k344, q12, q12', h0]
@@ -295,7 +295,7 @@ theorem B9057.leaf_578c_a3_0 :
     LeafGoal B9057.plan B9057.plan.cuts[394]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 3)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, hk0, hbq⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   have hl28 := lvLen hpre
@@ -373,7 +373,7 @@ theorem B9057.leaf_578c_a3_0 :
         by show G = bswapG Gr (ybs m x) (x 11) (x 12 + 1)
            rw [hGe, hbq, bswapG_self, bswapG_self],
         show x 12 + 1 < yK m x from hk1, hCh, show 0 < x 12 + 1 by omega, hbq⟩
-      ⟨g1, g10, g11, g12, g21, trivial⟩
+      ⟨g1, g10, g11, g12, g21, trivial⟩ h8
   · show S2.bud m m' .d3 ≤ S2.bud m mh .d3 - (91 - 0)
     simp only [S2.bud, bF2, bI0, bE2]
     rw [hS1, k184, k264, k272, k312, k328, k336, k344, q12, q12']

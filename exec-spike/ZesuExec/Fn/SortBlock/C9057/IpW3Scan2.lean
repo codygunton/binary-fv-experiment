@@ -21,7 +21,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5b84_0 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.plan.leaves addr% B9057 + 0x5b84)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hl28 := lvLen hpre
   obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   have hr' := hr
@@ -87,7 +87,7 @@ theorem B9057.leaf_5b84_0 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   all_goals dsimp only
   · exact he
   · refine S2.s2F_of (ph := .f84) (vset (v16 x) 11 (xbs m x + x 12 * xK m x)) (vset_tail x) hpre he hcom'
-      hlv hip ?_ ?_ ?_
+      hlv hip ?_ ?_ ?_ h8
     · have h1 : SlotsAre m' (frame cfg m) (pS m x ++ rS m x) := hsl'
       have hp : SlotsAre m' (frame cfg m) (ip3S m (x 0) (x 1) (x 3) ++
           IpH9.slots m (x 0) (x 1) (x 2) .b0 ++ [(208, w (pe m (x 1) (x 0) (x 2)))]) := SlotsAre.left h1

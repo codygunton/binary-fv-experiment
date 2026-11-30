@@ -158,7 +158,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_621c_0 : LeafGoal B9057.plan B9057.plan.cuts[349]! (B9057.plan.leaves addr% B9057 + 0x621c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, hb2, hl1, hl2, hl3, -, -⟩ := hn
@@ -203,7 +203,7 @@ theorem B9057.leaf_621c_0 : LeafGoal B9057.plan B9057.plan.cuts[349]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .b2) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .b2) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt, G4, hMg,
         hG', h512, (show x 12 + 1 < xK m x by omega)⟩
       rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)
@@ -223,7 +223,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_63f0_0 : LeafGoal B9057.plan B9057.plan.cuts[350]! (B9057.plan.leaves addr% B9057 + 0x63f0)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, hb2, hl1, hl2, hl3, -, -⟩ := hn
@@ -262,7 +262,7 @@ theorem B9057.leaf_63f0_0 : LeafGoal B9057.plan B9057.plan.cuts[350]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .bb) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .bb) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt, G5, hCp,
         hG', (show x 12 + 1 < xbs m x - x 10 by omega)⟩
       rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)

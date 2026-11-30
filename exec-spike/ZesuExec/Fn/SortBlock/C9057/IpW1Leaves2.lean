@@ -100,7 +100,7 @@ theorem B9057.leaf_5710_0 : LeafGoal B9057.plan B9057.plan.cuts[337]! (B9057.pla
   · exact S3.s3F_of (ph := .sc) (s2vars (setMS x (ybs m x) 1)) (s2vars_tail _) hpre he hst.1 hlv hip hsl3
       ⟨G1, Gp, Ch, G, hctx, hs.keep hst.2, cacheKeep9 hm' (by simp) (by rfl) hC, hR, hB,
         hix, hD, hSp, Nat.le_refl 1, hn2, hMin⟩
-      ⟨g9, k18, k19, g20, k21, k22, k23, k24, k26, k27, trivial⟩
+      ⟨g9, k18, k19, g20, k21, k22, k23, k24, k26, k27, trivial⟩ h8e
   · simp only [S2.bud, S3.S3.bud, bF2, S3.bF9, bI0, bD2, psi2, S3.pS9, S3.psi9, s3sN_eq, s3rN_eq]
     rw [hS, hS3, s2sN hsl (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
       s2sN hsl' (o := 208) (v := ye m x) (by simp [s2Base]) (by omega),
@@ -171,7 +171,7 @@ theorem B9057.leaf_5710_1 : LeafGoal B9057.plan B9057.plan.cuts[337]! (B9057.pla
   · exact s2F_of (ph := .f84) (s2vars (setMS x (ybs m x) 0)) (s2vars_tail _) hpre he hst.1 hlv hip hsl'
       ⟨G1, Gp, Ch, G, Ch, G, hctx, hs.keep hst.2, cacheKeep9 hm' (by simp) (by rfl) hC, ⟨hR, hB, hix, hD⟩,
         hSp, hMin, rfl, rfl⟩
-      ⟨g9, k18, k19, k21, k22, k23, k26, k27, trivial⟩
+      ⟨g9, k18, k19, k21, k22, k23, k26, k27, trivial⟩ h8e
   · simp only [S2.bud, bF2, bI0, bD2, psi2]
     rw [hS, hS', s2sN hsl (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
       s2sN hsl' (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
@@ -193,7 +193,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_572c_0 : LeafGoal B9057.plan B9057.plan.cuts[338]! (B9057.plan.leaves addr% B9057 + 0x572c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hDP, hSp, hMin, rfl, rfl⟩ := hP
   obtain ⟨hR, hB, hix, hD⟩ := hDP
   have hl28 := lvLen hpre
@@ -290,7 +290,7 @@ theorem B9057.leaf_572c_0 : LeafGoal B9057.plan B9057.plan.cuts[338]! (B9057.pla
           ⟨hR, hB, hix, hD⟩, hSp, ⟨i0, hi0, hmn, hle⟩,
           by show G = bswapG G (ybs m x) (x 11) 0; rw [bswapG_zero],
           show 0 < yK m x by omega, rfl, rfl, hb⟩
-        ⟨g1, g10, g11, g12, g21, trivial⟩
+        ⟨g1, g10, g11, g12, g21, trivial⟩ h8
     · show S2.bud m m' .d2 ≤ S2.bud m mh .f84 - (24 - 0)
       have : S2.bud m m' .d2 = S2.bud m m' .d0 := rfl
       omega
@@ -302,7 +302,7 @@ theorem B9057.leaf_572c_0 : LeafGoal B9057.plan B9057.plan.cuts[338]! (B9057.pla
           ⟨hR, hB, hix, hD⟩, hSp, ⟨i0, hi0, hmn, hle⟩,
           by show G = bswapG G (ybs m x) (x 11) 0; rw [bswapG_zero],
           show 0 < yK m x by omega, rfl, rfl, hb⟩
-        ⟨g1, g10, g11, g12, g21, trivial⟩
+        ⟨g1, g10, g11, g12, g21, trivial⟩ h8
     · show S2.bud m m' .d0 ≤ S2.bud m mh .f84 - (24 - 0)
       omega
 

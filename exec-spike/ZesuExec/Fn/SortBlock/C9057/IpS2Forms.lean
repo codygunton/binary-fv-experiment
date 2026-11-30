@@ -242,6 +242,12 @@ def S2.P (m mh : Machine) (x : Vars) : S2 → Prop
 
 /-! ## The form -/
 
+/-- `blockB.end ≤ B.end` inside a drop (`S2Roll` states it; `BlkB` alone leaves `x 8` free when
+`blockB` is empty), for the rolling head `B9057+0x5570` after the drop (DECISIONS S33-21). -/
+def S2.B8 (m : Machine) (x : Vars) : S2 → Prop
+  | .f84 | .d0 | .d1 | .d2 | .d3 => x 8 ≤ ye m x
+  | _ => True
+
 /-- A cut of segment 2 at phase `ph`. -/
 def s2F (ph : S2) : Form Machine where
   pc := ph.pc
@@ -251,7 +257,8 @@ def s2F (ph : S2) : Form Machine where
     ⟨.lin, "level", fun m x _ => LvOk m (x 0) (x 1), none⟩,
     ⟨.lin, "inplace", fun m x _ => IpOk9 m (x 0) (x 1) (x 3) (x 2), none⟩,
     ⟨.mem, "slots", fun m x mh => SlotsAre mh (frame cfg m) (s2Base m x ++ ph.slots m x), none⟩,
-    ⟨.atom, "items", fun m x mh => ph.P m mh x, none⟩]
+    ⟨.atom, "items", fun m x mh => ph.P m mh x, none⟩,
+    ⟨.lin, "blockB", fun m x _ => ph.B8 m x, none⟩]
 
 /-- What `s2F` says, as a proposition over the 16 variables. -/
 def S2A (ph : S2) (m mh : Machine) : Prop :=
@@ -259,17 +266,27 @@ def S2A (ph : S2) (m mh : Machine) : Prop :=
     IpOk9 m (x 0) (x 1) (x 3) (x 2) ∧ SlotsAre mh (frame cfg m) (s2Base m x ++ ph.slots m x) ∧
     ph.P m mh x ∧ RegsAre mh (ph.regs m x)
 
+/-- `S2A` with `S2.B8`. -/
+def S2A8 (ph : S2) (m mh : Machine) : Prop :=
+  ∃ x : Vars, Pre cfg m ∧ mh.pc.toNat = ph.pc ∧ Common cfg m mh ∧ LvOk m (x 0) (x 1) ∧
+    IpOk9 m (x 0) (x 1) (x 3) (x 2) ∧ SlotsAre mh (frame cfg m) (s2Base m x ++ ph.slots m x) ∧
+    ph.P m mh x ∧ RegsAre mh (ph.regs m x) ∧ ph.B8 m x
+
 theorem s2exs_elim {n : Nat} {P : Vars → Prop} : ∀ {Q : Prop}, (∀ x, P x → Q) → Exs n P → Q := by
   induction n generalizing P with
   | zero => intro Q h hx; exact h _ hx
   | succ n ih => intro Q h ⟨a, hx⟩; exact ih (fun x hx' => h _ hx') hx
 
-theorem s2F_A {ph : S2} {m mh : Machine} (h : (s2F ph).A m mh) : S2A ph m mh := by
+theorem s2F_A8 {ph : S2} {m mh : Machine} (h : (s2F ph).A m mh) : S2A8 ph m mh := by
   obtain ⟨hpc, hx⟩ := h
   refine s2exs_elim (fun x hb => ?_) hx
   simp only [Form.body, s2F, Facts, Slots] at hb
-  obtain ⟨hr, -, hp, hc, hl, hi, hs, ht, -⟩ := hb
-  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, regsAre_iff.mpr hr⟩
+  obtain ⟨hr, -, hp, hc, hl, hi, hs, ht, h8, -⟩ := hb
+  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, regsAre_iff.mpr hr, h8⟩
+
+theorem s2F_A {ph : S2} {m mh : Machine} (h : (s2F ph).A m mh) : S2A ph m mh := by
+  obtain ⟨x, hp, hpc, hc, hl, hi, hs, ht, hr, -⟩ := s2F_A8 h
+  exact ⟨x, hp, hpc, hc, hl, hi, hs, ht, hr⟩
 
 /-- `Exs n P` from a witness whose variables from `n` on are `0`. -/
 theorem s2exs_intro : ∀ {n : Nat} {P : Vars → Prop} (x : Vars), (∀ j, n ≤ j → x j = 0) → P x → Exs n P
@@ -287,15 +304,17 @@ def s2vars (x : Vars) : Vars := fun j => if j < 16 then x j else 0
 theorem s2vars_tail (x : Vars) : ∀ j, 16 ≤ j → s2vars x j = 0 := fun j hj => by
   simp only [s2vars]; rw [if_neg (by omega)]
 
-/-- The converse of `s2F_A` at a witness that vanishes from `16` on (use `s2vars`). -/
+/-- The converse of `s2F_A8` at a witness that vanishes from `16` on (use `s2vars`); `h8` is
+`trivial` outside the drop. -/
 theorem s2F_of {ph : S2} {m mh : Machine} (x : Vars) (hx : ∀ j, 16 ≤ j → x j = 0)
     (hp : Pre cfg m) (hpc : mh.pc.toNat = ph.pc) (hc : Common cfg m mh) (hl : LvOk m (x 0) (x 1))
     (hi : IpOk9 m (x 0) (x 1) (x 3) (x 2))
     (hs : SlotsAre mh (frame cfg m) (s2Base m x ++ ph.slots m x))
-    (hP : ph.P m mh x) (hR : RegsAre mh (ph.regs m x)) : (s2F ph).A m mh := by
+    (hP : ph.P m mh x) (hR : RegsAre mh (ph.regs m x)) (h8 : ph.B8 m x := by exact trivial) :
+    (s2F ph).A m mh := by
   refine ⟨hpc, s2exs_intro x hx ?_⟩
   simp only [Form.body, s2F, Facts, Slots]
-  exact ⟨regsAre_iff.mp hR, trivial, hp, hc, hl, hi, hs, hP, trivial⟩
+  exact ⟨regsAre_iff.mp hR, trivial, hp, hc, hl, hi, hs, hP, h8, trivial⟩
 
 /-! ## Budgets -/
 

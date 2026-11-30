@@ -167,7 +167,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6648_3 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.plan.leaves addr% B9057 + 0x6648)[3]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -224,7 +224,7 @@ theorem B9057.leaf_6648_3 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .im) (vset (v16 x) 13 (x 13 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .im) (vset (v16 x) 13 (x 13 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt,
         ⟨h512, hMA', hMI'⟩, hai, ?_⟩
       · rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)
@@ -252,7 +252,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6648_0 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.plan.leaves addr% B9057 + 0x6648)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -303,7 +303,7 @@ theorem B9057.leaf_6648_0 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.pla
   all_goals dsimp only
   · exact he
   · refine s3F_of (ph := .ih2) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip
-      (SlotsAre.left hsl') ?_ ?_
+      (SlotsAre.left hsl') ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt,
         ⟨h512, hMA', hMI'⟩, (show x 12 + 1 < xll m x by omega), ?_⟩
       · rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)

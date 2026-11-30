@@ -22,7 +22,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6a0c_1 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.plan.leaves addr% B9057 + 0x6a0c)[1]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -57,7 +57,7 @@ theorem B9057.leaf_6a0c_1 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip (W3.slots_dS hsl') ?_ ?_
+  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt,
         C10553.MergedP.of_eq hMP (show xla m x + xll m x + (xY m x (xG3 m x Gr)).length = x 10 by
           rw [rows_len]; omega)⟩
@@ -66,7 +66,7 @@ theorem B9057.leaf_6a0c_1 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.pla
   · have n10 : rN 10 mh = xll m x - x 12 - x 14 := by
       simp only [rN, r10, w, BitVec.toNat_ofNat]; omega
     simp only [S3.bud]
-    rw [W3.bM_same (W3.slots_dS hsl) (W3.slots_dS hsl')]
+    rw [W3.bM_same hsl hsl']
     simp only [bM, n10]
     omega
 

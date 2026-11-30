@@ -53,7 +53,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5c2c_0 : LeafGoal B9057.plan B9057.plan.cuts[345]! (B9057.plan.leaves addr% B9057 + 0x5c2c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, -, -, hl1, hl2, hl3, -, -⟩ := hn
@@ -112,7 +112,7 @@ theorem B9057.leaf_5c2c_0 : LeafGoal B9057.plan B9057.plan.cuts[345]! (B9057.pla
     refine s3F_of (ph := .cr) (v16 x) (v16_tail x) hpre hpc'' hcom'' hlv hip hsl''
       ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hI'', hC'', hdp, hspl, hmt, h512,
         C10553.MergedP.of_eq hMP (show xla m x + xll m x + (xY m x (xG3 m x Gr)).length = x 10 by
-          rw [rows_len]; omega)⟩ trivial
+          rw [rows_len]; omega)⟩ trivial h8
   · simp only [S3.bud]
     rw [W3.bM_same hsl hsl'']
     simp only [bM, Callee.memcpy]
@@ -122,7 +122,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5c7c_3 : LeafGoal B9057.plan B9057.plan.cuts[347]! (B9057.plan.leaves addr% B9057 + 0x5c7c)[3]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, hb2, hl1, hl2, hl3, -, -⟩ := hn
@@ -170,7 +170,7 @@ theorem B9057.leaf_5c7c_3 : LeafGoal B9057.plan B9057.plan.cuts[347]! (B9057.pla
     W3.slots_lohi (fun j hj hj' => hj'.elim (fun h => hfk j h) (fun h => hhi j h hj)) rfl hsl'
   · exact hpc''
   · refine s3F_of (ph := .cc) (v16 x) (v16_tail x) hpre hpc'' hcom'' hlv hip hsl''
-      ⟨G1, Gp, Chr, Gr, _, G, hctx, hI'', hC'', hdp, hspl, hmt, ⟨G, hMg, .inl ⟨hK512, rfl, ?_⟩⟩, hK512⟩ trivial
+      ⟨G1, Gp, Chr, Gr, _, G, hctx, hI'', hC'', hdp, hspl, hmt, ⟨G, hMg, .inl ⟨hK512, rfl, ?_⟩⟩, hK512⟩ trivial h8
     exact C10553.rowsAt_cpyG_in _ _ (Nat.le_refl _) (Nat.le_refl _)
   · obtain ⟨hb, h312, h376⟩ := W3.bP_same hsl hsl''
     have n376 : sN 376 m mh = xbs m x - x 10 := by

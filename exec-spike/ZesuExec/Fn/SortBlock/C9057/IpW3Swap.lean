@@ -22,7 +22,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5c7c_2 : LeafGoal B9057.plan B9057.plan.cuts[347]! (B9057.plan.leaves addr% B9057 + 0x5c7c)[2]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, hb2, hl1, hl2, hl3, -, -⟩ := hn
@@ -69,7 +69,7 @@ theorem B9057.leaf_5c7c_2 : LeafGoal B9057.plan B9057.plan.cuts[347]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .b2) (vset (v16 x) 12 0) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .b2) (vset (v16 x) 12 0) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · exact ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs.keep fun _ _ _ _ => hall _, hcc.keep fun _ _ _ _ => hall _,
         hdp, hspl, hmt, G, hMg, (bswapG_zero G _ _).symm, hK512, hK⟩
     · exact ⟨(Rotate.reg_at hm' 1).trans r1, g10, g11, g12, trivial⟩
@@ -103,7 +103,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6a0c_0 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.plan.leaves addr% B9057 + 0x6a0c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -147,7 +147,7 @@ theorem B9057.leaf_6a0c_0 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .bs2) (vset (v16 x) 14 (x 14 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .bs2) (vset (v16 x) 14 (x 14 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt, h512, Gm, hMA, hMI,
         by rw [rows_len]; exact hbY, (show x 14 + 1 < xll m x - x 12 by omega), rfl⟩
       rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)
@@ -157,7 +157,7 @@ theorem B9057.leaf_6a0c_0 : LeafGoal B9057.plan B9057.plan.cuts[354]! (B9057.pla
     have n10' : rN 10 m' = xll m x - x 12 - (x 14 + 1) := by
       simp only [rN, g10, w, BitVec.toNat_ofNat]; omega
     simp only [S3.bud]
-    rw [W3.bM_same (W3.slots_dS hsl) (W3.slots_dS hsl')]
+    rw [W3.bM_same hsl hsl']
     simp only [bM, n10, n10']
     omega
 

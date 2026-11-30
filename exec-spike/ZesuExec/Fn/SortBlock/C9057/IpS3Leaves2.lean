@@ -26,7 +26,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5ad0_0 : LeafGoal B9057.plan B9057.plan.cuts[341]! (B9057.plan.leaves addr% B9057 + 0x5ad0)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, -, -, -, -, hl1, hl2, hl3, -, -⟩ := hn
@@ -77,7 +77,7 @@ theorem B9057.leaf_5ad0_0 : LeafGoal B9057.plan B9057.plan.cuts[341]! (B9057.pla
   all_goals have hk'' := qRegsSaved hcs rfl hk
   · rw [hpc'', g1]; decide
   · exact s3F_of (ph := .ir) (v16 x) (v16_tail x) hpre (by rw [hpc'', g1]; decide) hcom'' hlv hip hsl''
-      ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hdp, hspl, hmt, hmx, hal, hbt, h10''⟩ hk''
+      ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hdp, hspl, hmt, hmx, hal, hbt, h10''⟩ hk'' h8
   · have e := fun o h => sN_same hsl hsl'' (fun p hp => hp) (o := o) h
     have eI : bI0 m m'' = bI0 m mh := by
       have h112 := e 112 (by simp [S3.slots, pS, ip3S, i1B, exists_or, exists_eq', exists_eq])
@@ -103,7 +103,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5b5c_0 : LeafGoal B9057.plan B9057.plan.cuts[343]! (B9057.plan.leaves addr% B9057 + 0x5b5c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hl28 := lvLen hpre
   obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   have hr' := hr
@@ -162,7 +162,7 @@ theorem B9057.leaf_5b5c_0 : LeafGoal B9057.plan B9057.plan.cuts[343]! (B9057.pla
   · rw [hpc'', g1]; decide
   · exact s3F_of (ph := .sr) (v16 x) (v16_tail x) hpre (by rw [hpc'', g1]; decide) hcom'' hlv hip hsl''
       ⟨G1, Gp, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hri, hbb,
-        hix, hdc, hspl, hq1, hq, ⟨i0, hi0, hmn, hle⟩, h10''⟩ hk''
+        hix, hdc, hspl, hq1, hq, ⟨i0, hi0, hmn, hle⟩, h10''⟩ hk'' h8
   · have e := fun o h => sN_same hsl hsl'' (fun p hp => hp) (o := o) h
     have eI : bI0 m m'' = bI0 m mh := by
       have h112 := e 112 (by simp [S3.slots, pS, ip3S, i1B, exists_or, exists_eq', exists_eq])
@@ -186,7 +186,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_662c_0 : LeafGoal B9057.plan B9057.plan.cuts[352]! (B9057.plan.leaves addr% B9057 + 0x662c)[0]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -231,7 +231,7 @@ theorem B9057.leaf_662c_0 : LeafGoal B9057.plan B9057.plan.cuts[352]! (B9057.pla
   all_goals have hk'' := qRegsSaved hcs rfl hk
   · rw [hpc'', g1]; decide
   · exact s3F_of (ph := .ir2) (v16 x) (v16_tail x) hpre (by rw [hpc'', g1]; decide) hcom'' hlv hip hsl''
-      ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hdp, hspl, hmt, hmi, hal, hbt, h10''⟩ hk''
+      ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hdp, hspl, hmt, hmi, hal, hbt, h10''⟩ hk'' h8
   · have e := fun o h => sN_same hsl hsl'' (fun p hp => hp) (o := o) h
     have eI : bI0 m m'' = bI0 m mh := by
       have h112 := e 112 (by simp [S3.slots, pS, ip3S, i1B, exists_or, exists_eq', exists_eq])

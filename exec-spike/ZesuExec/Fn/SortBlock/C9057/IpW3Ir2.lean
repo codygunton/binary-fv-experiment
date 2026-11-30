@@ -72,7 +72,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6648_1 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.plan.leaves addr% B9057 + 0x6648)[1]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -114,7 +114,7 @@ theorem B9057.leaf_6648_1 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip (W3.slots_dS (SlotsAre.left hsl')) ?_ ?_
+  · refine s3F_of (ph := .md) (v16 x) (v16_tail x) hpre he hcom' hlv hip (W3.slots_dS (SlotsAre.left hsl')) ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt,
         C10553.MergedP.of_eq hMP (show xla m x + xll m x + (xY m x (xG3 m x Gr)).length = x 10 by
           rw [rows_len]; omega)⟩
@@ -135,7 +135,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_6648_5 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.plan.leaves addr% B9057 + 0x6648)[5]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hn := drop_nums hlv hip hP
   have hl28 := lvLen hpre
   obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
@@ -208,7 +208,7 @@ theorem B9057.leaf_6648_5 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.pla
   all_goals dsimp only
   · exact he
   · refine s3F_of (ph := .bs2) (vset (vset (v16 x) 13 (x 13 + 1)) 14 0) (W3.vsetw_tail x) hpre he hcom' hlv hip
-      (SlotsAre.left hsl') ?_ ?_
+      (W3.slots_dS (SlotsAre.left hsl')) ?_ ?_ h8
     · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt, h512, _,
         hMA', hMI', ?_, (show 0 < xll m x - x 12 by omega), (bswapG_zero _ _ _).symm⟩
       · rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)

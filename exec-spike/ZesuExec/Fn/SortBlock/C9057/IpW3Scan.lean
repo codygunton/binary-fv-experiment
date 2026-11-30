@@ -51,7 +51,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5b84_3 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.plan.leaves addr% B9057 + 0x5b84)[3]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hl28 := lvLen hpre
   obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   have hr' := hr
@@ -123,7 +123,7 @@ theorem B9057.leaf_5b84_3 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine s3F_of (ph := .sc) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_
+  · refine s3F_of (ph := .sc) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · exact ⟨G1, Gp, Ch, G, hctx, hs.keep fun _ _ _ _ => hall _, hcc.keep fun _ _ _ _ => hall _, hri, hbb,
         hix, hdc, hspl, (show 1 ≤ x 12 + 1 by omega), hq', W3.minTag_nlt hmt hlt⟩
     · exact ⟨g9, g18, g19, g20, g21, g22, g23, g24, g26, g27, trivial⟩
@@ -136,7 +136,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5b84_1 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.plan.leaves addr% B9057 + 0x5b84)[1]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hl28 := lvLen hpre
   obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   have hr' := hr
@@ -212,7 +212,7 @@ theorem B9057.leaf_5b84_1 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   all_goals dsimp only
   · exact he
   · refine s3F_of (ph := .sc) (vset (vset (v16 x) 11 (xbs m x + x 12 * xK m x)) 12 (x 12 + 1))
-      (W3.vset2_tail x _ _) hpre he hcom' hlv hip hsl' ?_ ?_
+      (W3.vset2_tail x _ _) hpre he hcom' hlv hip hsl' ?_ ?_ h8
     · exact ⟨G1, Gp, Ch, G, hctx, hs.keep fun _ _ _ _ => hall _, hcc.keep fun _ _ _ _ => hall _, hri, hbb,
         hix, hdc, hspl, (show 1 ≤ x 12 + 1 by omega), hq', W3.minTag_lt hmt hlt⟩
     · exact ⟨g9, g18, g19, g20, g21, g22, g23, g24, g26, g27, trivial⟩
@@ -247,7 +247,7 @@ set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5b84_2 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.plan.leaves addr% B9057 + 0x5b84)[2]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s3F_A8 hA
   have hl28 := lvLen hpre
   obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   have hr' := hr
@@ -309,7 +309,7 @@ theorem B9057.leaf_5b84_2 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   exit_intro
   all_goals dsimp only
   · exact he
-  · refine S2.s2F_of (ph := .f84) (v16 x) (v16_tail x) hpre he hcom' hlv hip ?_ ?_ ?_
+  · refine S2.s2F_of (ph := .f84) (v16 x) (v16_tail x) hpre he hcom' hlv hip ?_ ?_ ?_ h8
     · have h1 : SlotsAre m' (frame cfg m) (pS m x ++ rS m x) := hsl'
       have hp : SlotsAre m' (frame cfg m) (ip3S m (x 0) (x 1) (x 3) ++
           IpH9.slots m (x 0) (x 1) (x 2) .b0 ++ [(208, w (pe m (x 1) (x 0) (x 2)))]) := SlotsAre.left h1

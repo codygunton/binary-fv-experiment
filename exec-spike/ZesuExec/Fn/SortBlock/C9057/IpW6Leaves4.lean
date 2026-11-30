@@ -27,7 +27,7 @@ theorem B9057.leaf_578c_a3_5 :
     LeafGoal B9057.plan B9057.plan.cuts[394]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 3)[5]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, hk0, hbq⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   have hl28 := lvLen hpre
@@ -91,7 +91,7 @@ theorem B9057.leaf_578c_a3_5 :
         ⟨⟨show yll m x ≤ 512 by omega, hMA, by rw [hCh]; exact hMX hl5⟩,
         .inr (show 0 = (rowsAt cfg.E (dropG Gr (ybs m x) (x 11) (x 9) (yK m x)) (yla m x + yll m x)
           (x 10 - (yla m x + yll m x))).length by rw [S3.rows_len]; omega)⟩⟩
-      ⟨g18, g20, g25, g27, trivial⟩
+      ⟨g18, g20, g25, g27, trivial⟩ h8
   · show S3.S3.bud m m' .fin ≤ S2.bud m mh .d3 - (188 - 0)
     have kN : ∀ o v, (o, w v) ∈ s2Base m x ++ S2.slots m x .d1 → v < 2 ^ 64 → o + 8 ≤ 13104 →
         S3.sN o m m' = v ∧ sN2 o m mh = v := fun o v hm hv ho =>
@@ -116,7 +116,7 @@ theorem B9057.leaf_578c_a3_6 :
     LeafGoal B9057.plan B9057.plan.cuts[394]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 3)[6]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, hk0, hbq⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   have hl28 := lvLen hpre
@@ -180,7 +180,7 @@ theorem B9057.leaf_578c_a3_6 :
       ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs3, hC', ⟨hR, hB, hix, hDC⟩, hS, hM,
         ⟨⟨show yll m x ≤ 512 by omega, hMA, by rw [hCh]; exact hMX hl5⟩,
         .inl (show 0 = yll m x by omega)⟩⟩
-      ⟨g18, g20, g25, g27, trivial⟩
+      ⟨g18, g20, g25, g27, trivial⟩ h8
   · show S3.S3.bud m m' .fin ≤ S2.bud m mh .d3 - (189 - 0)
     have kN : ∀ o v, (o, w v) ∈ s2Base m x ++ S2.slots m x .d1 → v < 2 ^ 64 → o + 8 ≤ 13104 →
         S3.sN o m m' = v ∧ sN2 o m mh = v := fun o v hm hv ho =>
@@ -205,7 +205,7 @@ theorem B9057.leaf_578c_a3_7 :
     LeafGoal B9057.plan B9057.plan.cuts[394]! (B9057.plan.leavesAlt addr% B9057 + 0x578c 3)[7]! := by
   leaf_intro
   intro m mh hA hc
-  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr, h8⟩ := s2F_A8 hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hC, hD, hS, hM, hGe, hK, hCh, hk0, hbq⟩ := hP
   obtain ⟨n1, n2, n3, n4, n5, n6⟩ := s2d_nums hlv hip hctx hD hM hK
   have hl28 := lvLen hpre
@@ -272,7 +272,7 @@ theorem B9057.leaf_578c_a3_7 :
         show 0 < yll m x by omega,
         show 0 < (rowsAt cfg.E (dropG Gr (ybs m x) (x 11) (x 9) (yK m x)) (yla m x + yll m x)
           (x 10 - (yla m x + yll m x))).length by rw [S3.rows_len]; omega⟩
-      ⟨g18, g19, g20, g24, g25, g27, trivial⟩
+      ⟨g18, g19, g20, g24, g25, g27, trivial⟩ h8
   · show S3.S3.bud m m' .oh ≤ S2.bud m mh .d3 - (191 - 0)
     have kN : ∀ o v, (o, w v) ∈ s2Base m x ++ S2.slots m x .d1 → v < 2 ^ 64 → o + 8 ≤ 13104 →
         S3.sN o m m' = v ∧ sN2 o m mh = v := fun o v hm hv ho =>
