@@ -248,4 +248,83 @@ theorem B9057.leaf_6648_3 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.pla
     simp only [bM]
     omega
 
+set_option maxHeartbeats 400000 in
+theorem B9057.leaf_6648_0 : LeafGoal B9057.plan B9057.plan.cuts[353]! (B9057.plan.leaves addr% B9057 + 0x6648)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  have hn := drop_nums hlv hip hP
+  have hl28 := lvLen hpre
+  obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
+  have hr' := hr
+  simp only [S3.regs, RegsAre] at hr'
+  obtain ⟨r18, r19, r22, r23, -⟩ := hr'
+  obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hcc, hdp, hspl, hmt, ⟨h512, hMA, hMI⟩, hai, hbt, h10⟩ := hP
+  have hb2' := hb2 h512
+  have hbt' := hbt
+  rw [rows_len] at hbt'
+  have hE : S3.env m mh .ir2 = envIr m mh := rfl
+  have h368 : FrameU64 mh (frame cfg m) 368 (ip m (xb2s m x + x 12)) := SlotsAre.get hsl (by simp [S3.slots])
+  have s192 : (Sym.init 2 192 8).eval (envIr m mh) = w (x 12) := W3.irSlot hsl (by simp [S3.slots])
+  have s56 : (Sym.init 2 56 8).eval (envIr m mh) = w (xll m x) := W3.irSlot hsl (by simp [S3.slots, iS2])
+  have s48 : (Sym.init 2 48 8).eval (envIr m mh) = ip m (xla m x) + w 11 := W3.irSlot hsl (by simp [S3.slots, iS2])
+  have s40 : (Sym.init 2 40 8).eval (envIr m mh) = ip m (xla m x + xll m x) :=
+    W3.irSlot hsl (by simp [S3.slots, iS2])
+  have hlt := res_eq h10 (by simpa [SBool.eval, Sym.eval, BinOp.eval, S3.env, envIr, entryEnv] using hc _ List.mem_cons_self)
+  have hc1 := hc _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  simp only [hE, SBool.eval, Sym.eval_bin, Sym.eval_lit, BinOp.eval, s192, s56, C10553.w_add_one] at hc1
+  rw [C10553.w_ult (by omega) (by omega)] at hc1
+  simp only [decide_eq_true_eq] at hc1
+  refine ⟨by simp, by dsimp only; simp only [S3.bud, bM, bF9, bI0]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only at hm' he hso
+  simp only [ExitOk] at he
+  change Match (envIr m mh) _ m' at hm'
+  change SameOutside (InWritable (envIr m mh) SIr) mh m' at hso
+  have hb0 : (envIr m mh).base 0 = ip m (xla m x + xll m x + x 13) := W3.irBase0.trans r22
+  have hb1 : (envIr m mh).base 1 = ip m (xla m x + x 12 + x 13) := by
+    rw [W3.irBase1]; exact (congrArg (· - w 11) r23).trans (pSubC _ _)
+  have hb3 : (envIr m mh).base 3 = ip m (xb2s m x + x 12) := W3.irBase3 h368
+  obtain ⟨hcom', hs', hfk⟩ := W3.irStep hpre hcom (.inr ⟨rfl, rfl, rfl⟩) hm' hso rfl (by decide) (by decide) rfl rfl
+    hb1 hb3 hb0 (by omega) (by simp only [xb2s] at *; omega) (by omega) (by simp only [xb2s] at *; omega) hs
+  obtain ⟨hMA', hMI'⟩ := mergeAtI_takeX (Gm' := swG G (xla m x + x 12 + x 13) (xb2s m x + x 12))
+    hMA hMI hai hbt (by omega) (by simp only [xb2s] at *; omega) hlt
+    (fun z => by rw [W3.row_swG])
+  have hsl' := slots_frame hfk rfl hsl
+  have g16 : m'.reg (Fin.ofNat 32 16) = ip m (xla m x) + w 11 := (Rotate.reg_at hm' 16).trans s48
+  have g17 : m'.reg (Fin.ofNat 32 17) = ip m (xla m x + xll m x) := (Rotate.reg_at hm' 17).trans s40
+  have g18 : m'.reg (Fin.ofNat 32 18) = w (x 12 + 1 + x 13) :=
+    (Rotate.reg_at hm' 18).trans (r18.trans (congrArg w (by omega)))
+  have g19 : m'.reg (Fin.ofNat 32 19) = w (x 13) := (Rotate.reg_at hm' 19).trans r19
+  have g30 : m'.reg (Fin.ofNat 32 30) = w (x 12 + 1) := by
+    refine (Rotate.reg_at hm' 30).trans ?_
+    show (Sym.bin .add (.init 2 192 8) (.lit 1)).eval (envIr m mh) = _
+    simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s192, C10553.w_add_one]
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine s3F_of (ph := .ih2) (vset (v16 x) 12 (x 12 + 1)) (vset_tail x) hpre he hcom' hlv hip
+      (SlotsAre.left hsl') ?_ ?_
+    · refine ⟨G1, Gp, Chr, Gr, Ch, _, hctx, hs', hcc.keep fun e he' o ho => ?_, hdp, hspl, hmt,
+        ⟨h512, hMA', hMI'⟩, (show x 12 + 1 < xll m x by omega), ?_⟩
+      · rw [cbase, add_w_add]; exact hfk _ (by simp only [cfg_fs, cfgE] at *; omega)
+      · show x 13 < (xY m x (xG3 m x Gr)).length
+        rw [rows_len]; omega
+    · exact ⟨g16, g17, g18, g19, g30, trivial⟩
+  · have hd := W3.slots_dS (SlotsAre.left hsl)
+    have hd' := W3.slots_dS (SlotsAre.left hsl')
+    have n344 : sN 344 m mh = x 10 := by
+      rw [sN_val hsl (v := w (x 10)) (by simp [S3.slots, iS2, dS])]; exact C10553.w_toNat (by omega)
+    have n344' : sN 344 m m' = x 10 := by
+      rw [sN_val hsl' (v := w (x 10)) (by simp [S3.slots, iS2, dS])]; exact C10553.w_toNat (by omega)
+    have n328 : sN 328 m mh = xla m x := by
+      rw [sN_val hsl (v := w (xla m x)) (by simp [S3.slots, iS2, dS, rS])]; exact C10553.w_toNat (by omega)
+    have n328' : sN 328 m m' = xla m x := by
+      rw [sN_val hsl' (v := w (xla m x)) (by simp [S3.slots, iS2, dS, rS])]; exact C10553.w_toNat (by omega)
+    have n18 : rN 18 mh = x 12 + x 13 + 1 := by simp only [rN, r18, w, BitVec.toNat_ofNat]; omega
+    have n18' : rN 18 m' = x 12 + 1 + x 13 := by simp only [rN, g18, w, BitVec.toNat_ofNat]; omega
+    simp only [S3.bud, n344, n344', n328, n328', n18, n18']
+    rw [W3.bM_same hd hd']
+    simp only [bM]
+    omega
+
 end ZesuExec.Fn.SortBlock.C9057
