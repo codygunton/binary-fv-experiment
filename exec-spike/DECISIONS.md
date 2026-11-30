@@ -560,3 +560,9 @@ Numbered by stage so that stages running beside each other do not collide.
 
 - **Question:** after the image grew, `F6.pre_nonvacuous` timed out: its `decide +kernel` goals evaluated `witness.mem`, which looked up every address in the whole rodata list.
 - **Choice:** `witnessMem` is a separate irreducible definition; `witnessMem_ram` proves (from `zesu_rodata_range`) that above `Layout.rodataHi` it is `witnessRam`, so the 600 RAM bytes are decided without the image; the proof is split into per-conjunct lemmas. Statement of `pre_nonvacuous` unchanged. **Rule:** rule 26. **Undo:** revert `Fn/F6/Spec.lean`.
+
+## D57. `zesu_plan` gives each cut its own heartbeat budget (rule 26)
+
+- **Question:** `C10553/Plan` (472 cuts) timed out at the default 200,000 heartbeats after the image grew; its source did not change. The whole command shared one budget across 472 leaf-list elaborations.
+- **Options:** `set_option maxHeartbeats 400000` (within rule 2, but rule 26 asks for the evaluation fix); give each cut's leaf-list evaluation its own budget.
+- **Choice:** `withCurrHeartbeats` around each cut's leaf-list evaluation in `Vc/Assemble.lean` `elabZesuPlan`; the limit per evaluation stays rule 2's default. `C10553/Plan` builds in 148 s. **Rule:** rule 26 (no limit raised). **Undo:** remove the wrapper.
