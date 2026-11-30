@@ -1,36 +1,58 @@
 /-!
 # Platform constants (programme plan S31 step 4, S30.5 step 2)
 
-The one home of the ZisK platform addresses the model and the proofs use. Every other file
+The one home of the ZisK platform constants the model and the proofs use. Every other file
 writes `plat% name` (or `plat% name + 0x<off>`), which elaborates to the same numeral as the
-literal (`ZesuExec/Vc/Addr.lean`); `tools/zmap/platform_addrs.json` lists these literals, and
-`zmap names check` allows them only here.
+literal (`ZesuExec/Vc/Addr.lean`); `tools/zmap/platform_addrs.json` lists the address literals,
+and `zmap names check` allows them only here. `Layout.*` (`Machine.lean`) and `Zisk.*`
+(`Service/Basic.lean`) are defined by these names.
 
-S31 created this file with the values the model used at that point. Each doc comment names the
-pinned ZisK source (`/home/cody/zesislar/_build/stock-zisk/sources/zisk`, commit `fbbc69bc`,
-`core/src/mem.rs`); where the value there differs, the comment says so. S30.5 audits each
-constant against the pin and the ELF and corrects it.
+Each value is the pinned ZisK's (`/home/cody/zesislar/_build/stock-zisk/sources/zisk`, commit
+`fbbc69bc`; `mem.rs` = `core/src/mem.rs`, `ctx.rs` = `transpilers/riscv/src/riscv2zisk_context.rs`)
+or the ELF's, cited in its doc comment; `zmap platform` (`tools/zmap/platform.py`, part of
+`zmap check`) evaluates those sources and fails on any difference. Each `def` stays one line
+`def NAME : Nat := <literal>`: the guard parses exactly this. Audit: `REVIEW/platform-audit.md`.
 -/
 
 namespace ZesuExec.Platform
 
-/-- `ROM_ADDR`, the first program instruction (`mem.rs:137`, `0x80000000`; agrees). -/
+/-- `ROM_ADDR`, the first program instruction (`mem.rs:137`). -/
 def romAddr : Nat := 0x80000000
 
-/-- `RAM_ADDR`, the first RAM address (`mem.rs:113`, `0xa0000000`; agrees). -/
+/-- `RAM_ADDR`, the first RAM address (`mem.rs:113`). -/
 def ramAddr : Nat := 0xa0000000
 
-/-- `EXTRA_PARAMS_ADDR`, the staging word of the `memcpy` service. The pin has
-`SYS_ADDR + 0xF00` with `SYS_ADDR = RAM_ADDR + STACK_SIZE` (`mem.rs:161`, `:121`, `:119`), so
-`RAM_ADDR + 0x400f00`: differs (S30.5). -/
-def extraParamsAddr : Nat := 0xa0000f00
+/-- `RAM_ADDR + RAM_SIZE`, the end of RAM (`mem.rs:113`, `:115`). -/
+def ramHi : Nat := 0xc0000000
 
-/-- `CSR_ADDR`, the CSR block. The pin has `SYS_ADDR + 0x8000` (`mem.rs:165`),
-`RAM_ADDR + 0x408000`: differs (S30.5). -/
-def csrAddr : Nat := 0xa0008000
+/-- `INPUT_ADDR`, the first input address (`mem.rs:107`). -/
+def inputAddr : Nat := 0x40000000
 
-/-- `OUTPUT_ADDR`, the output region. The pin has `SYS_ADDR + SYS_SIZE` (`mem.rs:125`),
-`RAM_ADDR + 0x410000`: differs (S30.5). -/
-def outputAddr : Nat := 0xa0010000
+/-- `INPUT_ADDR + MAX_INPUT_SIZE`, the end of the input region (`mem.rs:107`, `:109`). -/
+def inputHi : Nat := 0x80000000
+
+/-- The stack top: the ELF's symbol `_init_stack_top`, which `_start` loads into `sp`; ZisK's
+`RAM_ADDR + STACK_SIZE` (`STACK_ADDR = RAM_ADDR`, `mem.rs:117`, `:119`). -/
+def initStackTop : Nat := 0xa0400000
+
+/-- `SYS_ADDR = RAM_ADDR + STACK_SIZE`, the system area (`mem.rs:121`). -/
+def sysAddr : Nat := 0xa0400000
+
+/-- `EXTRA_PARAMS_ADDR = SYS_ADDR + 0x0F00`, the staging word of the `memcpy` service
+(`mem.rs:161`). -/
+def extraParamsAddr : Nat := 0xa0400f00
+
+/-- `CSR_ADDR = SYS_ADDR + 0x8000`, the CSR block: CSR `c` lives at `CSR_ADDR + 8 c`
+(`mem.rs:165`). -/
+def csrAddr : Nat := 0xa0408000
+
+/-- `OUTPUT_ADDR = SYS_ADDR + SYS_SIZE`, the output region (`mem.rs:123`, `:125`). -/
+def outputAddr : Nat := 0xa0410000
+
+/-- `ARCH_ID_ZISK`, the value of `marchid` (`mem.rs:157`). -/
+def archIdZisk : Nat := 0xFFFEEEE
+
+/-- `CAUSE_EXIT`, the `a7` value of the exit `ecall` (`ctx.rs:73`). -/
+def causeExit : Nat := 93
 
 end ZesuExec.Platform

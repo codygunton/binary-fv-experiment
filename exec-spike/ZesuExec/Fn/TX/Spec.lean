@@ -309,7 +309,7 @@ def nvByte (a : Nat) : Option Nat :=
   else none
 
 def nvMachine (m0 : Machine) : Machine where
-  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1800 else if i.val = 1 then addr% TX
+  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1800 else if i.val = 1 then plat% romAddr
     else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2020
     else if i.val = 12 then plat% ramAddr + 0x2040 else 0
   pc := BitVec.ofNat 64 entry
@@ -364,7 +364,7 @@ theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap []
     (hP : ∀ a, A.Priv [] a → plat% ramAddr + 0x3000 ≤ a.toNat ∧
       ¬ (Layout.extraParams ≤ a.toNat ∧ a.toNat < Layout.extraParams + 8)) :
     ∃ m, Pre A ⟨[0xc0], []⟩ m := by
-  have r1 : (nvMachine m0).reg 1 = addr% TX := rfl
+  have r1 : (nvMachine m0).reg 1 = plat% romAddr := rfl
   have r2 : (nvMachine m0).reg 2 = plat% ramAddr + 0x1800 := rfl
   have r10 : (nvMachine m0).reg 10 = plat% ramAddr + 0x2000 := rfl
   have r11 : (nvMachine m0).reg 11 = plat% ramAddr + 0x2020 := rfl

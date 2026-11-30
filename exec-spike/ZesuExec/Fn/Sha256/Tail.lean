@@ -81,7 +81,7 @@ theorem t_fill {m0 m : Machine} (hpre : Pre m0) (h : TAt m0 m) :
 theorem mid_frame_st {m0 m m' : Machine} (hn : Nums m0) (hmid : Mid m0 m)
     (hreg : ∀ i, m'.reg i = m.reg i) {lo len : Nat} (hlo : lo + len ≤ 0x78)
     (hout : ∀ x : Word, ¬ ((spM m0).toNat + lo ≤ x.toNat ∧ x.toNat < (spM m0).toNat + lo + len) →
-      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0xf08) → m'.mem x = m.mem x)
+      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% extraParamsAddr + 0x8) → m'.mem x = m.mem x)
     (hin : ∀ j < len, (m'.mem (spM m0 + BitVec.ofNat 64 (lo + j))).isSome)
     (hstg : ∀ j < 8, (m'.mem (stageW + BitVec.ofNat 64 j)).isSome) : Mid m0 m' := by
   have hsp : m'.reg 2 = spM m0 := by rw [hreg, hmid.sp]
@@ -183,7 +183,7 @@ theorem t_copy {m0 m : Machine} (hpre : Pre m0) (hmid : Mid m0 m) (hpc : m.pc.to
       (m.reg 14) x := fun x => by rw [hm1]
   -- outside the copy and the staging word, memory is unchanged
   have hout : ∀ x : Word, ¬ ((spM m0).toNat + 0x28 ≤ x.toNat ∧ x.toNat < (spM m0).toNat + 0x28 + r) →
-      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0xf08) → m1.mem x = m.mem x := by
+      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% extraParamsAddr + 0x8) → m1.mem x = m.mem x := by
     intro x hx hxs
     rw [hmem1]
     simp only [dmaMemcpyMem, hc, hd, Layout.extraParams]

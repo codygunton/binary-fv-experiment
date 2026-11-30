@@ -14,10 +14,10 @@ theorem sha256_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage 
       (fun s' => ∃ m', Rel zesuImage m' s' ∧ Post m m') s :=
   sail_reaches h (sha256_spec _ m hpc ⟨hpre, rfl⟩)
 
-/-- The witness's own bytes: the frame below `sp = outputAddr+0x0`, `out` at `ramAddr+0x20000`, three
+/-- The witness's own bytes: the frame below `sp = ramAddr+0x10000`, `out` at `ramAddr+0x20000`, three
 input bytes at `ramAddr+0x30000`, the bump words and the staging word. -/
 def nvByte (a : Nat) : Option Nat :=
-  if plat% ramAddr + 0xff20 ≤ a ∧ a < plat% outputAddr then some 0
+  if plat% ramAddr + 0xff20 ≤ a ∧ a < plat% ramAddr + 0x10000 then some 0
   else if plat% ramAddr + 0x20000 ≤ a ∧ a < plat% ramAddr + 0x20020 then some 0
   else if plat% ramAddr + 0x30000 ≤ a ∧ a < plat% ramAddr + 0x30003 then some (0x61 + (a - plat% ramAddr + 0x30000))
   else if bump ≤ a ∧ a < bump + 16 then some 0
@@ -26,7 +26,7 @@ def nvByte (a : Nat) : Option Nat :=
 
 /-- `zkvm_sha256("abc", 3, ramAddr+0x20000)` with rodata loaded. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 2 then plat% outputAddr else if i.val = 1 then addr% TX
+  regs := fun i => if i.val = 2 then plat% ramAddr + 0x10000 else if i.val = 1 then plat% romAddr
     else if i.val = 10 then plat% ramAddr + 0x30000 else if i.val = 11 then 3
     else if i.val = 12 then plat% ramAddr + 0x20000 else 0
   pc := BitVec.ofNat 64 entry

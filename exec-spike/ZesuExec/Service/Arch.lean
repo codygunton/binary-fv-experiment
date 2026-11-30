@@ -3,16 +3,18 @@ import ZesuExec.Service.Basic
 /-!
 # CSR `0xf12` (`marchid`), the exit `ecall`, and ZisK's start-up state
 
+Pinned ZisK `fbbc69bc`; `ctx.rs` = `transpilers/riscv/src/riscv2zisk_context.rs`.
+
 * `csrrs rd, csr, x0` with `rd ≠ x0` reads CSR `csr` from memory: `rd := mem64[CSR_ADDR + 8 csr]`
-  (`core/src/riscv2zisk_context.rs:1408-1426`; `CSR_ADDR`, `core/src/mem.rs:151`). Only `marchid`
-  (`0xf12`, `mem.rs:157`) is defined here; `_start` reads it (`_start+0x18`).
-* The ROM's start-up code (`add_entry_exit_jmp`, `riscv2zisk_context.rs:2276-2340`) stores
-  `ARCH_ID_ZISK` at `CSR_ADDR + 8·0xf12` (`:2283-2293`), the trap vector, `x10 = INPUT_ADDR`
-  (`:2306-2317`) and `x11 = OUTPUT_ADDR` (`:2319-2330`), then calls the program. `ZiskBoot` states
-  the facts a program can observe.
-* `ecall` jumps to the trap handler (`:1117-1128`); with `x17 = CAUSE_EXIT` the handler
-  (`:2486-2497`) runs the output loop, which publishes the 32 little-endian `u64` at
-  `OUTPUT_ADDR` (`:2355-2470`), and ends. `ziskExit` is that output; the machine has no step
+  (`ctx.rs:1879-1901`; `CSR_ADDR`, `core/src/mem.rs:165`). Only `marchid` (`ARCH_ID_CSR = 0xf12`,
+  `mem.rs:171`) is defined here; `_start` reads it (`_start+0x18`).
+* The ROM's start-up code (`add_entry_exit_jmp`, `ctx.rs:2864-2933`) stores `ARCH_ID_ZISK` at
+  `CSR_ADDR + 8·0xf12` (`:2875-2885`), the trap vector, `x10 = INPUT_ADDR` (`:2899-2909`) and
+  `x11 = OUTPUT_ADDR` (`:2911-2921`), then calls the program. `ZiskBoot` states the facts a
+  program can observe.
+* `ecall` jumps to the trap handler (`:1550-1570`); with `x17 = CAUSE_EXIT` the handler
+  (`:3148-3156`) runs the output loop, which publishes the 32 little-endian `u64` at
+  `OUTPUT_ADDR` (`:2936-3049`), and ends. `ziskExit` is that output; the machine has no step
   after it.
 -/
 
@@ -49,12 +51,12 @@ def ZiskBoot (m : Machine) : Prop :=
   m.load (BitVec.ofNat 64 Zisk.marchidAddr) 8 = some (BitVec.ofNat 64 Zisk.archId) ∧
   m.reg 10 = BitVec.ofNat 64 Zisk.inputAddr ∧ m.reg 11 = BitVec.ofNat 64 Zisk.outputAddr
 
-/-- ZisK's RAM `[RAM_ADDR, RAM_ADDR + RAM_SIZE)` (`mem.rs:109-111`) is the emulator's one write
-section (`emulator/src/emu_context.rs:53`; `Mem::add_write_section`, `mem.rs:279-310`): every
-byte present and zero (`mem.rs:305`) before the ROM's start-up code copies the ELF's writable
-sections into it (`elf2rom.rs:38-41`, `add_zisk_init_data` at `riscv2zisk_context.rs:2146`;
-`.bss` as zeros, `elf_extraction.rs:81-93`). `ZiskRam` states the presence; the contents the
-loader writes depend on the ELF (`Fn/Entry/Spec.lean`, `ElfLoaded`). -/
+/-- ZisK's RAM `[RAM_ADDR, RAM_ADDR + RAM_SIZE)` (`mem.rs:113-115`) is the emulator's one write
+section (`emulator/src/emu_context.rs:71`; `Mem::add_write_section`, `mem.rs:300`): every byte
+present and zero (`mem.rs:326`) before the ELF's writable sections are written into it
+(`rw_data_64`, `transpilers/common/src/elf2rom.rs:169-200`, written by `emulator/src/emu.rs:146`;
+`.bss` as zeros, `transpilers/common/src/elf_extraction.rs:166-167`). `ZiskRam` states the
+presence; the contents the loader writes depend on the ELF (`Fn/Entry/Spec.lean`, `ElfLoaded`). -/
 def ZiskRam (m : Machine) : Prop :=
   ∀ a : Word, Layout.ramLo ≤ a.toNat → a.toNat < Layout.ramHi → (m.mem a).isSome
 

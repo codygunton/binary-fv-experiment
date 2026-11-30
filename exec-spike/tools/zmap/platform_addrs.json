@@ -1,17 +1,23 @@
 {
- "comment": "Platform literals (programme plan rule 19, S31 step 4, S30.5 step 2). `constants`: the literal of the constant ZesuExec.Platform.<name>; allowed only in ZesuExec/Platform.lean, written `plat% <name>` elsewhere. `ranges`: a literal in [lo, hi) is written `plat% <base> + 0x<off>`. `not_addresses`: literals of the address pattern that are no address, allowed in the listed files. `files` limits an entry to those package-relative files. Read by tools/zmap/names.py (Platform): zmap names check, zmap relocate. Values are the model's at S31; S30.5 audits them against the pinned ZisK and the ELF.",
+ "comment": "Platform literals (programme plan rule 19, S31 step 4, S30.5 step 2). `constants`: the literal of the constant ZesuExec.Platform.<name>; allowed only in ZesuExec/Platform.lean, written `plat% <name>` elsewhere. `ranges`: a literal in [lo, hi) is written `plat% <base> + 0x<off>`. `not_addresses`: literals of the address pattern that are no address, allowed in the listed files. `files` limits an entry to those package-relative files. Read by tools/zmap/names.py (Platform): zmap names check, zmap relocate. Values are the pinned ZisK's (fbbc69bc) and the ELF's since S30.5; `zmap platform` checks Platform.lean against them.",
  "constants": [
   {"addr": "0x80000000", "name": "romAddr",
-   "reason": "ROM_ADDR. Elsewhere 0x80000000 is the entry of TX, so the name applies only where the literal means the ROM base: the layout, the Sail PMA table, and the toy images of the framework tests",
+   "reason": "ROM_ADDR (also INPUT_ADDR + MAX_INPUT_SIZE, Platform.inputHi). Elsewhere 0x80000000 is the entry of TX, so the name applies only where the literal means the ROM base: the layout, the Sail PMA table, and the toy images of the framework tests",
    "files": ["ZesuExec/Machine.lean", "ZesuExec/Sail/Rel.lean", "ZesuExec/Test/Vc.lean", "ZesuExec/Test/VcAlt.lean", "ZesuExec/Test/Auto.lean"]},
   {"addr": "0xa0000000", "name": "ramAddr", "reason": "RAM_ADDR"},
-  {"addr": "0xa0000f00", "name": "extraParamsAddr", "reason": "EXTRA_PARAMS_ADDR, the memcpy staging word (model value; S30.5)"},
-  {"addr": "0xa0008000", "name": "csrAddr", "reason": "CSR_ADDR (model value; S30.5)"},
-  {"addr": "0xa0010000", "name": "outputAddr", "reason": "OUTPUT_ADDR (model value; S30.5)"}
+  {"addr": "0xa0400000", "name": "initStackTop", "reason": "the ELF's _init_stack_top = RAM_ADDR + STACK_SIZE"},
+  {"addr": "0xa0400000", "name": "sysAddr", "reason": "SYS_ADDR = RAM_ADDR + STACK_SIZE (the same literal as initStackTop, which names it first)"},
+  {"addr": "0xa0400f00", "name": "extraParamsAddr", "reason": "EXTRA_PARAMS_ADDR, the memcpy staging word"},
+  {"addr": "0xa0408000", "name": "csrAddr", "reason": "CSR_ADDR"},
+  {"addr": "0xa0410000", "name": "outputAddr", "reason": "OUTPUT_ADDR"}
  ],
  "ranges": [
   {"lo": "0xa0000000", "hi": "0xa0400000", "base": "ramAddr",
    "reason": "RAM below the stack top (the ELF's _init_stack_top is 0xa0400000): stack frames and buffers chosen by witnesses, snapshots and examples; no ELF symbol names them"},
+  {"lo": "0xa0400000", "hi": "0xa0410000", "base": "sysAddr",
+   "reason": "ZisK's system area [SYS_ADDR, SYS_ADDR + SYS_SIZE) (mem.rs:121,123): the staging parameters and the CSR block"},
+  {"lo": "0xa0410000", "hi": "0xa0430000", "base": "outputAddr",
+   "reason": "ZisK's output region [OUTPUT_ADDR, OUTPUT_ADDR + OUTPUT_MAX_SIZE) (mem.rs:125,127)"},
   {"lo": "0x80000000", "hi": "0x80001000", "base": "romAddr",
    "reason": "the synthetic toy images these framework tests place at the ROM base (toyImage, tailImage in Test/Vc.lean, used by Test/Auto.lean; toyImage in Test/VcAlt.lean)",
    "files": ["ZesuExec/Test/Vc.lean", "ZesuExec/Test/VcAlt.lean", "ZesuExec/Test/Auto.lean"]}

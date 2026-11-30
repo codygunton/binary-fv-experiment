@@ -16,7 +16,7 @@ theorem memmove_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage
 /-- A machine at `memmove`'s entry that satisfies the precondition: an 8-byte move inside a
 present RAM window, the staging word present. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 1 then addr% TX else if i.val = 10 then plat% ramAddr + 0x100004
+  regs := fun i => if i.val = 1 then plat% romAddr else if i.val = 10 then plat% ramAddr + 0x100004
     else if i.val = 11 then plat% ramAddr + 0x100000 else if i.val = 12 then 8 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun x => if (plat% ramAddr + 0x100000 ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0x100010) ∨

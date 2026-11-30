@@ -20,10 +20,10 @@ def Pre (m : Machine) : Prop := RodataLoaded zesuImage m ∧ StackOk m 16 ∧ Re
 def Post (m m' : Machine) : Prop :=
   Returns m m' ∧ m'.reg 10 = 0 ∧ SameOutside (InRange (m.reg 2 - 16) 16) m m'
 
-/-- A machine satisfying `Pre`: `sp = ramAddr+0x1000`, the 16 bytes below it zero, `ra = TX+0x0`,
+/-- A machine satisfying `Pre`: `sp = ramAddr+0x1000`, the 16 bytes below it zero, `ra = romAddr+0x0`,
 the image's rodata loaded. -/
 def witness : Machine where
-  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then addr% TX else 0
+  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then plat% romAddr else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a =>
     match zesuImage.rodataByte? a.toNat with

@@ -6,7 +6,8 @@ import ZesuExec.Platform
 # ZisK services: common vocabulary (plan S14)
 
 A *service step* is what ZisK does at an instruction sequence that its transpiler replaces by a
-precompile (`/home/cody/zisk/core/src/riscv2zisk_context.rs`). Each CSR of the registry
+precompile (pinned ZisK `fbbc69bc`, `transpilers/riscv/src/riscv2zisk_context.rs`, cited `ctx.rs`
+below and in the service files). Each CSR of the registry
 (`ZesuExec/Service/*.lean`, one file per CSR number) gives a partial function
 `Image → Machine → Option SvcEffect`: `none` outside the pattern or outside the domain where
 the definition is stated.
@@ -18,21 +19,22 @@ the definition is stated.
 
 namespace ZesuExec
 
--- ZisK system-area addresses (`/home/cody/zisk/core/src/mem.rs`).
+-- ZisK system-area addresses: the values are `ZesuExec/Platform.lean`'s, which cites the pinned
+-- `core/src/mem.rs` (`fbbc69bc`).
 namespace Zisk
-/-- `SYS_ADDR = RAM_ADDR` (`mem.rs:113`, `:109`). -/
-def sysAddr : Nat := plat% ramAddr
-/-- `OUTPUT_ADDR = SYS_ADDR + SYS_SIZE` (`mem.rs:117`). -/
+/-- `SYS_ADDR = RAM_ADDR + STACK_SIZE` (`mem.rs:121`). -/
+def sysAddr : Nat := plat% sysAddr
+/-- `OUTPUT_ADDR = SYS_ADDR + SYS_SIZE` (`mem.rs:125`). -/
 def outputAddr : Nat := plat% outputAddr
-/-- `INPUT_ADDR` (`mem.rs:103`). -/
-def inputAddr : Nat := 0x40000000
-/-- `CSR_ADDR = SYS_ADDR + 0x8000` (`mem.rs:151`): CSR `c` lives at `CSR_ADDR + 8 c`. -/
+/-- `INPUT_ADDR` (`mem.rs:107`). -/
+def inputAddr : Nat := plat% inputAddr
+/-- `CSR_ADDR = SYS_ADDR + 0x8000` (`mem.rs:165`): CSR `c` lives at `CSR_ADDR + 8 c`. -/
 def csrAddr : Nat := plat% csrAddr
-/-- `ARCH_ID_ZISK` (`mem.rs:143`). -/
-def archId : Nat := 0xFFFEEEE
-/-- `CAUSE_EXIT` (`a7` value of the exit `ecall`; `riscv2zisk_context.rs:67`, trap handler
-`:2486-2497`, output loop `:2276` `add_entry_exit_jmp`). -/
-def causeExit : Nat := 93
+/-- `ARCH_ID_ZISK` (`mem.rs:157`). -/
+def archId : Nat := plat% archIdZisk
+/-- `CAUSE_EXIT` (`a7` value of the exit `ecall`; `ctx.rs:73`; the trap handler's
+`beq r17, CAUSE_EXIT` `ctx.rs:3148-3156`, then the output loop `:2936-3049`). -/
+def causeExit : Nat := plat% causeExit
 end Zisk
 
 /-- The effect of one service step. -/

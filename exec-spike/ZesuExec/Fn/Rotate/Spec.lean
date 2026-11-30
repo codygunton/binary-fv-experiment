@@ -111,14 +111,14 @@ end
 
 /-! ## Non-vacuity: a machine satisfying `Pre` -/
 
-/-- RAM bytes the witness holds: `[ramAddr+0x0, outputAddr+0x0)`. -/
-def witnessRam (a : Nat) : Bool := plat% ramAddr ≤ a && a < plat% outputAddr
+/-- RAM bytes the witness holds: `[ramAddr+0x0, ramAddr+0x10000)`. -/
+def witnessRam (a : Nat) : Bool := plat% ramAddr ≤ a && a < plat% ramAddr + 0x10000
 
-/-- `sp = ramAddr+0x1000`, `ra = TX+0x0`, a slice of `n` elements at `ramAddr+0x2000`, `amount = a`;
+/-- `sp = ramAddr+0x1000`, `ra = romAddr+0x0`, a slice of `n` elements at `ramAddr+0x2000`, `amount = a`;
 the image's rodata and the witness RAM present (zero), nothing else. -/
 def witness (c : Cfg) (n a : Nat) : Machine where
   regs := fun i =>
-    if i.val = 2 then BitVec.ofNat 64 plat% ramAddr + 0x1000 else if i.val = 1 then BitVec.ofNat 64 addr% TX
+    if i.val = 2 then BitVec.ofNat 64 plat% ramAddr + 0x1000 else if i.val = 1 then BitVec.ofNat 64 plat% romAddr
     else if i.val = 10 then BitVec.ofNat 64 plat% ramAddr + 0x2000 else if i.val = 11 then BitVec.ofNat 64 n
     else if i.val = 12 then BitVec.ofNat 64 a else 0
   pc := BitVec.ofNat 64 c.entry
@@ -137,14 +137,14 @@ theorem witness_present (c : Cfg) (n a : Nat) {x : Word} (h : witnessRam x.toNat
   simp only [witness, hro, h, if_true, Option.isSome_some]
 
 theorem witnessRam_of {x : Word} {v : Nat} (hx : x.toNat = v) (h1 : plat% ramAddr ≤ v)
-    (h2 : v < plat% outputAddr) : witnessRam x.toNat = true := by
+    (h2 : v < plat% ramAddr + 0x10000) : witnessRam x.toNat = true := by
   rw [hx]; simp [witnessRam]; omega
 
 /-- `Pre` holds of the witness for a slice of `n ≤ 2` elements (`E ≤ 0x4000`), `a ≤ n`, and any
 copy whose frame is at most 4 KiB. -/
 theorem pre_witness (c : Cfg) {n a : Nat} (hn : n ≤ 2) (ha : a ≤ n) (hfs : c.fs ≤ 0x1000)
     (hE : c.E ≤ 0x4000) : Pre c (witness c n a) := by
-  have r1 : (witness c n a).reg 1 = BitVec.ofNat 64 addr% TX := rfl
+  have r1 : (witness c n a).reg 1 = BitVec.ofNat 64 plat% romAddr := rfl
   have r2 : (witness c n a).reg 2 = BitVec.ofNat 64 plat% ramAddr + 0x1000 := rfl
   have r10 : (witness c n a).reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := rfl
   have r11' : (witness c n a).reg 11 = BitVec.ofNat 64 n := rfl

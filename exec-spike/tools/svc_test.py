@@ -14,11 +14,13 @@ and an instruction pattern. The pattern runs twice:
   machine and prints the same bytes.
 
 A check passes when the bytes agree on every case. Parts of a dump are compared separately
-(`parts`), so a divergence in one part (e.g. the `memcpy` staging word,
-`OPEN/services/extra_params.md`) is reported without hiding the rest.
+(`parts`), so a divergence in one part (e.g. the `memcpy` staging word) is reported without
+hiding the rest.
 
-`ziskemu` is built from `/home/cody/zisk` (`eed62f4d9`) as recorded in `LOG.md` (S14); it needs
-`LD_LIBRARY_PATH` to find `libiomp5.so`.
+`ziskemu` is built unpatched from the pinned ZisK (`fbbc69bc`, `tools/zmap/emulators.json`,
+`REVIEW/platform-audit.md`); it needs `LD_LIBRARY_PATH` to find `libiomp5.so`. The platform
+addresses come from `map/platform.json`, which `zmap platform --emit` writes from
+`ZesuExec/Platform.lean` after checking it against the pin.
 """
 from __future__ import annotations
 
@@ -36,18 +38,18 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PKG = Path(__file__).resolve().parent.parent
-# `ziskemu` of ZisK eed62f4d9 (LOG.md S14 records the build); `--ziskemu` selects another build,
-# e.g. `ziskemu-relaxed12` (the same with the `inst_size` assertion of
-# `riscv2zisk_context.rs:695` admitting 12, which the immediate-count `memset` form needs).
-ZISKEMU = '/home/cody/.cache/zesu-tmp/ziskemu-eed62f4d9'
+# `ziskemu` built unpatched from the ZisK pin (plan S30.5 step 4; sha256 in tools/zmap/emulators.json)
+ZISKEMU = '/home/cody/.cache/zesu-tmp/zisk-pin-target/release/ziskemu'
 LIBDIR = '/home/cody/.local/lib'
-OUTPUT_ADDR = 0xa0010000
+with open(PKG / 'map' / 'platform.json') as _f:
+    PLATFORM = json.load(_f)     # ZesuExec/Platform.lean's constants (`zmap platform --emit`)
+OUTPUT_ADDR = PLATFORM['outputAddr']
 PAT_PC = 0x80001000          # where the Lean image holds the pattern
 WIN = 0xa0100000             # data window
-EXTRA_ZISK = 0xa0000f00      # EXTRA_PARAMS_ADDR, core/src/mem.rs:147 = Layout.extraParams
-EXTRA_OLD = 0xa0400f00       # Layout.extraParams before the correction; must stay untouched
-MARCHID_ADDR = 0xa0008000 + 8 * 0xf12
-ARCH_ID = 0xFFFEEEE
+EXTRA_ZISK = PLATFORM['extraParamsAddr']   # EXTRA_PARAMS_ADDR = Layout.extraParams
+EXTRA_OLD = 0xa0000f00       # Layout.extraParams before S30.5 (ZisK eed62f4d9); must stay untouched
+MARCHID_ADDR = PLATFORM['csrAddr'] + 8 * 0xf12
+ARCH_ID = PLATFORM['archIdZisk']
 POOL = [5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17]   # registers a pattern may use; all dumped
 REGNAME = {5: 't0', 6: 't1', 7: 't2', 10: 'a0', 11: 'a1', 12: 'a2', 13: 'a3', 14: 'a4',
            15: 'a5', 16: 'a6', 17: 'a7'}
@@ -121,8 +123,8 @@ def case_813_reg(rng):
     regs.update({rs: WIN + os_, rd: WIN + od, rn: n})
     regions = [(WIN, rbytes(rng, 64)), (EXTRA_ZISK, rbytes(rng, 8)), (EXTRA_OLD, rbytes(rng, 8))]
     return Case(regs, regions, [csrrs(0, 0x813, rs), add(0, rd, rn)], 8,
-                [('window', WIN, 64), ('staging@0xa0000f00', EXTRA_ZISK, 8),
-                 ('old@0xa0400f00', EXTRA_OLD, 8)])
+                [('window', WIN, 64), (f'staging@{EXTRA_ZISK:#x}', EXTRA_ZISK, 8),
+                 (f'old@{EXTRA_OLD:#x}', EXTRA_OLD, 8)])
 
 
 def case_813_imm(rng):
@@ -185,7 +187,7 @@ ELF = '/home/cody/zesislar/build/stock-zisk/zesu-zisk.elf'
 FN_LO, FN_HI = 0x800e06d0, 0x800e06f0 + 4 * 1036      # memmove, memset
 FN = {'memmove': 0x800e06d0, 'memset': 0x800e06f0, 'sha256': 0x800ea180,
       'sparseRoot': 0x80042c0c, 'progressiveRootAt': 0x80042b2c}
-# functions run with the whole patched `.text` and `.rodata` (`LINK_SHA`, `sha_text`)
+# functions run with the binary's whole `.text` and `.rodata` (`LINK_SHA`)
 SHA_FNS = ('sha256', 'sparseRoot', 'progressiveRootAt')
 _FN_WORDS = None
 
@@ -211,8 +213,8 @@ def case_fn_memmove(rng):
     n = rng.randrange(0, 64 - max(od, os_) + 1)
     regs.update({10: WIN + od, 11: WIN + os_, 12: n})
     regions = [(WIN, rbytes(rng, 64)), (EXTRA_ZISK, rbytes(rng, 8)), (EXTRA_OLD, rbytes(rng, 8))]
-    return Case(regs, regions, [], 0, [('window', WIN, 64), ('staging@0xa0000f00', EXTRA_ZISK, 8),
-                                       ('old@0xa0400f00', EXTRA_OLD, 8)], fn='memmove')
+    return Case(regs, regions, [], 0, [('window', WIN, 64), (f'staging@{EXTRA_ZISK:#x}', EXTRA_ZISK, 8),
+                                       (f'old@{EXTRA_OLD:#x}', EXTRA_OLD, 8)], fn='memmove')
 
 
 def case_fn_memset(rng):
@@ -234,7 +236,7 @@ SHA_FRAME = 0xe0             # Sha256.frameSize
 SHA_IN = 512                 # input window: lengths 0..300 at offsets 0..7
 SHA_LENS = [0, 55, 56, 63, 64, 119, 120, 128]     # padding and block boundaries
 SHA_STACK_BELOW, SHA_STACK_ABOVE = 0x200, 0x100
-SCRATCH = 0xa0600000         # `gp`: where the rev8 stubs spill (outside every window)
+SCRATCH = 0xa0600000         # `gp` for those functions: a fixed value outside every window
 CALLEE_SAVED = ['sp', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11']
 
 
@@ -260,7 +262,7 @@ def case_fn_sha256(rng, i):
                  ('unchanged sp-0x200..sp+0x100 except frame', 2,
                   [(SHA_STACK_BELOW - SHA_FRAME, SHA_STACK_BELOW)]),
                  ('unchanged bump-64..bump+80 except bump', 3, [(64, 80)]),
-                 ('unchanged extra params 0xa0000f00+256 except staging', 4, [(0, 8)])]
+                 (f'unchanged extra params {EXTRA_ZISK:#x}+256 except staging', 4, [(0, 8)])]
     h = hashlib.sha256(inp[off:off + n]).digest()
     k = rng.randrange(32)
     flipped = h[:k] + bytes([h[k] ^ rng.randrange(1, 256)]) + h[k + 1:]
@@ -340,7 +342,7 @@ def ssz_case(rng, fn, n, d):
                  ('unchanged sp-need-0x100..sp+0x100 except [sp-need, sp)', 2,
                   [(0x100, 0x100 + need)]),
                  ('unchanged bump-64..bump+80 except bump', 3, [(64, 80)]),
-                 ('unchanged extra params 0xa0000f00+256 except staging', 4, [(0, 8)])]
+                 (f'unchanged extra params {EXTRA_ZISK:#x}+256 except staging', 4, [(0, 8)])]
     ls = [win[off + 32 * i:off + 32 * i + 32] for i in range(n)]
     root = ssz_sparse(ls, d) if sparse else ssz_prog(ls, d)
     k = rng.randrange(32)
@@ -400,18 +402,16 @@ CHECKS = {
     'exit': (case_exit, 'ziskExit, public output of the exit ecall'),
     'fn-memmove': (case_fn_memmove, 'memmove (0x800e06d0) run by ziskemu vs MemcpyPost (ziskMemcpy)'),
     'fn-memset': (case_fn_memset, 'memset (0x800e06f0) run by ziskemu vs Memset.Post'),
-    'fn-sha256': (case_fn_sha256, 'zkvm_sha256 (0x800ea180) run by ziskemu (rev8 sites through '
-                  'harness stubs) vs Sha256.Post: digest (Lean Sha256.hash and hashlib), a0, '
-                  'callee-saved, return to ra, bump words, memory outside Written (needs a ziskemu '
-                  'that loads csrsi 0x816,2)'),
-    'fn-sparseRoot': (case_fn_sparse, 'ssz_output.sparseRoot (0x80042c0c) run by ziskemu (zkvm_sha256 '
-                      'rev8 sites through harness stubs) vs SparsePost: root (Lean model and Python '
-                      'mirror), callee-saved, return to ra, memory outside WrittenN (sparseStack), '
-                      'bump words'),
+    'fn-sha256': (case_fn_sha256, 'zkvm_sha256 (0x800ea180) run by ziskemu vs Sha256.Post: digest '
+                  '(Lean Sha256.hash and hashlib), a0, callee-saved, return to ra, bump words, '
+                  'memory outside Written'),
+    'fn-sparseRoot': (case_fn_sparse, 'ssz_output.sparseRoot (0x80042c0c) run by ziskemu vs '
+                      'SparsePost: root (Lean model and Python mirror), callee-saved, return to ra, '
+                      'memory outside WrittenN (sparseStack), bump words'),
     'fn-progressiveRootAt': (case_fn_prog, 'ssz_output.progressiveRootAt (0x80042b2c) run by '
-                             'ziskemu (zkvm_sha256 rev8 sites through harness stubs) vs ProgPost: '
-                             'root (Lean model and Python mirror), callee-saved, return to ra, '
-                             'memory outside WrittenN (progStack), bump words'),
+                             'ziskemu vs ProgPost: root (Lean model and Python mirror), '
+                             'callee-saved, return to ra, memory outside WrittenN (progStack), '
+                             'bump words'),
 }
 
 
@@ -422,17 +422,14 @@ SECTIONS { . = 0x80120000; .text : { *(.text) } :text
            . = 0x800e06d0; .fntext : { *(.fntext) } :fn
            . = 0x80200000; .rodata : { *(.rodata*) } :rodata }
 """
-# `zkvm_sha256` with the whole of the binary's `.text` (its `rev8` sites patched, `sha_text`) and
-# `.rodata` at their addresses; the `rev8` stubs at `STUBS`
-STUBS = 0x80130000
-LINK_SHA = f"""ENTRY(_start)
-PHDRS {{ text PT_LOAD FLAGS(5); fn PT_LOAD FLAGS(5); zro PT_LOAD FLAGS(4); stub PT_LOAD FLAGS(5);
-        rodata PT_LOAD FLAGS(4); }}
-SECTIONS {{ . = 0x80120000; .text : {{ *(.text) }} :text
-           . = 0x80000000; .fntext : {{ *(.fntext) }} :fn
-           . = 0x8010fd80; .zrodata : {{ *(.zrodata) }} :zro
-           . = {STUBS:#x}; .stubs : {{ *(.stubs) }} :stub
-           . = 0x80200000; .rodata : {{ *(.rodata*) }} :rodata }}
+# `zkvm_sha256` with the whole of the binary's `.text` and `.rodata` at their addresses; the
+# pinned ZisK transpiles its `rev8` (`ctx.rs:537-538`), so the code runs unchanged
+LINK_SHA = """ENTRY(_start)
+PHDRS { text PT_LOAD FLAGS(5); fn PT_LOAD FLAGS(5); zro PT_LOAD FLAGS(4); rodata PT_LOAD FLAGS(4); }
+SECTIONS { . = 0x80120000; .text : { *(.text) } :text
+           . = 0x80000000; .fntext : { *(.fntext) } :fn
+           . = 0x8010fd80; .zrodata : { *(.zrodata) } :zro
+           . = 0x80200000; .rodata : { *(.rodata*) } :rodata }
 """
 _ZBIN: dict[str, str] = {}
 _ZLOCK = threading.Lock()
@@ -444,37 +441,6 @@ def zesu_bin(section: str) -> str:
         return zesu_bin_unlocked(section)
 
 
-# ZisK eed62f4d9 has no Zbb: its decoder (`riscv/src/riscv_rvd.rs`, opcode 19 funct3 5) maps
-# `rev8` to "reserved", which transpiles to `halt_with_error` (`riscv2zisk_context.rs:442`), so
-# ziskemu stops at the first `rev8` of `zkvm_sha256` (0x800ea2d0 or 0x800ea33c) with the output
-# never written. Each `rev8 rd, rs` of the function is replaced by `jal x0, stub` to a stub that
-# computes the byte reversal into `tp` (with one more temporary, both spilled at `gp` = `SCRATCH`),
-# moves it to `rd` and jumps back: every register but `rd` and all memory the test observes keep
-# their values, so the patched function has the state transitions of the original. Later ZisK
-# (`op_rev8`, `core/src/ops_core.rs` of fe919f2) defines the instruction the same way.
-SHA_WORDS = 242
-_SHA_TEXT: list = []
-
-
-def sha_text():
-    """(path of the patched `.text`, [(site, rd, rs)]), cached for the run."""
-    with _ZLOCK:
-        if not _SHA_TEXT:
-            src = Path(zesu_bin_unlocked('.text')).read_bytes()
-            data, sites = bytearray(src), []
-            for a in range(FN['sha256'], FN['sha256'] + 4 * SHA_WORDS, 4):
-                w = int.from_bytes(data[a - 0x80000000:a - 0x80000000 + 4], 'little')
-                if w & 0xfff0707f == 0x6b805013:            # rev8 rd, rs
-                    stub = STUBS + 256 * len(sites)
-                    sites.append((a, (w >> 7) & 31, (w >> 15) & 31))
-                    data[a - 0x80000000:a - 0x80000000 + 4] = jal0(stub - a).to_bytes(4, 'little')
-            assert len(sites) == 10, sites
-            out = Path(tempfile.mkdtemp(prefix='svc-zesu-')) / 'text-rev8.bin'
-            out.write_bytes(data)
-            _SHA_TEXT[:] = [str(out), sites]
-        return _SHA_TEXT[0], _SHA_TEXT[1]
-
-
 def zesu_bin_unlocked(section: str) -> str:
     """`zesu_bin` with `_ZLOCK` held by the caller."""
     if section not in _ZBIN:
@@ -483,25 +449,6 @@ def zesu_bin_unlocked(section: str) -> str:
                         ELF, str(out)], check=True)
         _ZBIN[section] = str(out)
     return _ZBIN[section]
-
-
-def jal0(off):
-    """`jal x0, off`."""
-    assert -(1 << 20) <= off < (1 << 20) and off % 2 == 0
-    o = off & 0x1fffff
-    return ((o >> 20) << 31) | (((o >> 1) & 0x3ff) << 21) | (((o >> 11) & 1) << 20) | \
-        (((o >> 12) & 0xff) << 12) | 0x6f
-
-
-def rev8_stub(site, rd, rs):
-    x = lambda r: f'x{r}'
-    t = next(r for r in (5, 6, 7, 28, 29, 30, 31) if r not in (rd, rs))
-    out = ['  .balign 256', '  sd tp, 0(gp)', f'  sd {x(t)}, 8(gp)', '  li tp, 0']
-    for k in range(8):
-        out += [f'  srli {x(t)}, {x(rs)}, {8 * k}', f'  andi {x(t)}, {x(t)}, 255',
-                f'  slli {x(t)}, {x(t)}, {56 - 8 * k}', f'  or tp, tp, {x(t)}']
-    return out + [f'  mv {x(rd)}, tp', f'  ld {x(t)}, 8(gp)', '  ld tp, 0(gp)',
-                  f'  jal x0, {site + 4:#x}']
 
 
 def dump_layout(c: Case):
@@ -536,6 +483,8 @@ def load_regions(c: Case):
             continue                      # ZisK's start-up code writes it
         data.append(f'blob{k}: .byte ' + ','.join(str(b) for b in bs))
         out += [f'  la t3, blob{k}', f'  li t4, {addr:#x}', f'  li t5, {len(bs)}', '  jal copy']
+    if len(data) == 1:
+        data.append('  .byte 0')          # no empty `rodata` segment (see `library`)
     return out, data
 
 
@@ -591,14 +540,14 @@ def library(c: Case):
             '3: addi t3, t3, 1', '  addi t4, t4, 1', '  addi a1, a1, 1', '  addi t5, t5, -1',
             '  bnez t5, 1b', '2: sd a3, 0(a2)', '  ret']
     if c.fn in SHA_FNS:
-        text, sites = sha_text()
-        out += ['.section .fntext,"ax"', f'  .incbin "{text}"',
-                '.section .zrodata,"a"', f'  .incbin "{zesu_bin(".rodata")}"',
-                '.section .stubs,"ax"']
-        for site in sites:
-            out += rev8_stub(*site)
+        out += ['.section .fntext,"ax"', f'  .incbin "{zesu_bin(".text")}"',
+                '.section .zrodata,"a"', f'  .incbin "{zesu_bin(".rodata")}"']
     elif c.fn:
         out += ['.section .fntext,"ax"'] + [f'  .word {w:#010x}' for w in fn_words()]
+    else:
+        # one `nop` so the `fn` segment is not empty: the pinned ZisK rejects an empty `PT_LOAD`
+        # at 0x0 (`elf_extraction.rs`, "outside ZisK addressable space"); never executed
+        out += ['.section .fntext,"ax"', '  .word 0x00000013']
     return out
 
 
@@ -617,7 +566,9 @@ def emu_bytes(src: str, c: Case, work: Path, tag: str, ziskemu: str):
     env = dict(os.environ, LD_LIBRARY_PATH=LIBDIR)
     r = subprocess.run([ziskemu, '-e', str(elf), '-c'], capture_output=True, text=True, env=env,
                        timeout=120)
-    words = [int(x, 16) for x in r.stdout.split() if len(x) == 8]
+    # the pinned ZisK prints a `#`-framed warning for each execute-and-read segment on stdout
+    words = [int(x, 16) for ln in r.stdout.splitlines() if not ln.startswith('#')
+             for x in ln.split() if re.fullmatch(r'[0-9a-f]{8}', x)]
     if len(words) < 64:
         panic = [ln for ln in r.stderr.splitlines() if 'panicked' in ln or 'assertion' in ln]
         return (re.sub(r"thread 'main' \(\d+\) ", '', ' | '.join(panic)) or

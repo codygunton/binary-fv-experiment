@@ -182,14 +182,14 @@ macro "rs_tac" : tactic => `(tactic| (
 section pma
 variable (a : BitVec 64) (n : Nat)
 
-theorem matching_input (h : 0x40000000 ≤ a.toNat ∧ a.toNat + n ≤ addr% TX) :
+theorem matching_input (h : 0x40000000 ≤ a.toNat ∧ a.toNat + n ≤ plat% romAddr) :
     matching_pma_region zesuPmaRegions (.Physaddr a) n = some zesuPmaRegions[0] := by
   have ha := a.isLt
   simp only [matching_pma_region, matching_pma_region_bits_range, zesuPmaRegions,
     List.getElem_cons_zero, List.getElem_cons_succ]
   rw [if_pos (by rs_tac)]
 
-theorem matching_rom (hn : 0 < n) (h : addr% TX ≤ a.toNat ∧ a.toNat + n ≤ 0x88000000) :
+theorem matching_rom (hn : 0 < n) (h : plat% romAddr ≤ a.toNat ∧ a.toNat + n ≤ 0x88000000) :
     matching_pma_region zesuPmaRegions (.Physaddr a) n = some zesuPmaRegions[1] := by
   have ha := a.isLt
   simp only [matching_pma_region, matching_pma_region_bits_range, zesuPmaRegions,

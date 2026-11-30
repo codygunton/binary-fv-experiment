@@ -1937,3 +1937,58 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   unchanged, `--check` passes). Reported, not converted: see GO.md § S31.
 - Checks: `make -C tools/zmap map test` 137 OK; `tools/verify.sh`: forbidden constructs, layering,
   image check, map freshness, `zmap check` all PASS.
+
+
+## S30.5 Platform layout follows the pin (S305Prep, S305Fix, S305Fin; 2026-11-30, branch `s305b`)
+
+- Step 2. `ZesuExec/Platform.lean` holds the 12 constants the guard checks, one line each with
+  the pinned line (`mem.rs`, `ctx.rs` at ZisK `fbbc69bc`); `Layout.*` (`Machine.lean`) and `Zisk.*`
+  (`Service/Basic.lean`) are defined from them (D35); `stackTop` stays `sym% _init_stack_top`
+  (D36). `platform_addrs.json` lists the new literals and the system/output ranges.
+  `python3 -m zmap platform --strict`: 12 rows agree, 0 warnings.
+- Step 3. Moved: `extraParams` `0xa0000f00`→`0xa0400f00`, `sysAddr` `0xa0000000`→`0xa0400000`,
+  `csrAddr` `0xa0008000`→`0xa0408000`, `outputAddr` `0xa0010000`→`0xa0410000` (`marchidAddr`
+  `0xa040f890`). Service headers re-cited at the pin; no service changes behaviour; `git grep
+  "eed62f4d9\|/home/cody/zisk" ZesuExec` is empty. `REVIEW/platform-audit.md` has no "differ" row;
+  `REVIEW/memcpy-staging.md` rewritten for `0xa0400f00`; `OPEN/services/extra_params.md` marked
+  superseded.
+- Step 4. `tools/svc_test.py` defaults to the pinned `ziskemu` (sha256 `ef6a04b2…e2b5`), takes its
+  addresses from `map/platform.json`, harness patch applied (D11), `rev8` stubs removed (D37).
+  No tool default uses an `eed62f4d9` emulator (D42).
+- Step 5. `map/platform.json` emitted by `zmap platform --emit`; `zmap platform` fails when it is
+  stale (D38). `tools/snap.py` reads the staging word and regions from it and refuses a runner
+  whose `ZISK_SCRATCH` differs. All 21 Unicorn sets and 5 emulator sets re-taken
+  (`/home/cody/.cache/zesu-tmp/s305b/retake_unicorn.sh`, `render.py`), the 23 generated Lean data
+  files re-rendered (7 changed: DTF, B10553, B9057 `Snaps`; `Memmove`/`Sha256` `SnapData`;
+  `SszRoot` `Prog`/`SparseSnapData`), every `post_snapshot` rebuilt.
+- `zesu-difftest` (`Test/Difftest.lean`): builds again (`Gen.DTF_p0`, D22 closed) and accepts 19
+  sets (adds M9098, L5392, A4980, S9080; not B10553/B9057, D40): 233 of 233 snapshots agree
+  (`s305b/difftest.out`, after the final rebuild).
+- Step 6. Proofs. Three wave builds (the last one full: a comment edit in `Service/Memcpy.lean`) (`s305b/sched.py`, each wave one `flock fullbuild.lock
+  systemd-run … MemoryMax=64G lake build +M…`). Repairs:
+  - S31 had named the witness value `0xa0010000` `plat% outputAddr`; with the move 14 witnesses
+    changed silently; written back as `plat% ramAddr + 0x10000` (D39).
+  - Witnesses that reach `memcpy` and held the old staging word in their window: the 8 bytes at
+    `extraParamsAddr` added (`SortBlock` `C10553`/`C9057` `NonVac`, `F4/Witness`; D44).
+  - `Sha256/Body`, `Sha256/Tail`: the staging word's end `ramAddr + 0xf08` → `extraParamsAddr + 0x8`.
+  - ROM base written `addr% TX` → `plat% romAddr` at 46 sites in 24 files (D43); a comment literal
+    in `Service/Memcpy.lean` the names check caught.
+  No restated proof needed more than a few edits; contingency (twice the original ledger cost →
+  conditional) not taken; no function changed status.
+- Hashes. `zesu-status`'s `constHash` kept only the name of a definition in its memo (`return`
+  inside a `match` arm, D45): `pre`/`post` hashes saw no definition bodies. Fixed; the fixed tool on
+  HEAD's build (`wt-s31`) and on this one: 13 of 32 plans change, 44 of 133 hashes; the
+  per-constant comparison of everything those statements reach finds exactly
+  `Layout.extraParams`, `Zisk.csrAddr`, `Zisk.outputAddr` changed (so nothing from the
+  `plat% romAddr` edit). `STATEMENTS.md` § S30.5 lists each. Items: 3,906, equal. `#print axioms` of
+  the 133 guarded theorems byte-identical to HEAD.
+- Step 7. `STRICT_IN_CHECK = True` in `tools/zmap/platform.py`.
+- Gate S30.5 (after the last rebuild): locked `lake build` 742 jobs OK, then `ZesuExec.Axioms`,
+  `zesu-status`, `zesu-difftest` (812 jobs OK); audit without a "differ" row; `tools/svc_test.py` on
+  the unpatched pinned emulator: 12 of 12 checks PASS, 100/100 cases each (`map/svc_test.json`);
+  `zesu-difftest` 233/233 agree on the 19 accepted sets; `zmap platform --strict` pass (12
+  constants, 0 warnings); `make -C tools/zmap map test` 155 OK; `tools/verify.sh`: forbidden
+  constructs, layering, image check, map freshness, `zmap check` (strict platform guard and
+  snapshot regeneration) all PASS. Regenerated map outputs committed as in S31.
+- Cost (`zmap cost agents`): S305Prep $7.84, S305Fix $14.80 (ledger 903), S305Fin $7.23 at the gate
+  (ledger 904).

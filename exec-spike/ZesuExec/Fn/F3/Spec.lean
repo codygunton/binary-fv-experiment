@@ -87,10 +87,10 @@ def witnessRam (n : Nat) : Bool :=
   (plat% ramAddr + 0xf90 ≤ n && n < plat% ramAddr + 0x1000) || (plat% ramAddr + 0x2000 ≤ n && n < plat% ramAddr + 0x2010) || n == plat% ramAddr + 0x3000
 
 /-- `a0 = ramAddr+0x2000` (result), `a1 = ramAddr+0x2010` (slice `{ramAddr+0x3000, 1}`), input `[0x00]`,
-`sp = ramAddr+0x1000`, `ra = TX+0x0`, rodata loaded. -/
+`sp = ramAddr+0x1000`, `ra = romAddr+0x0`, rodata loaded. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then addr% TX
+    if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then plat% romAddr
     else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2010 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a =>

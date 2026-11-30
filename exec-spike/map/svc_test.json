@@ -10,12 +10,12 @@
     "disagree": 0,
     "first": null
    },
-   "staging@0xa0000f00": {
+   "staging@0xa0400f00": {
     "agree": 100,
     "disagree": 0,
     "first": null
    },
-   "old@0xa0400f00": {
+   "old@0xa0000f00": {
     "agree": 100,
     "disagree": 0,
     "first": null
@@ -76,20 +76,18 @@
   "lean_none": 0,
   "parts": {
    "window": {
-    "agree": 0,
+    "agree": 100,
     "disagree": 0,
     "first": null
    },
    "regs": {
-    "agree": 0,
+    "agree": 100,
     "disagree": 0,
     "first": null
    }
   },
-  "emulator_errors": {
-   "panicked at core/src/riscv2zisk_context.rs:695:9: | assertion failed: inst_size == 2 || inst_size == 4 || inst_size == 8": 100
-  },
-  "pass": false
+  "emulator_errors": {},
+  "pass": true
  },
  {
   "check": "0x805",
@@ -157,12 +155,12 @@
     "disagree": 0,
     "first": null
    },
-   "staging@0xa0000f00": {
+   "staging@0xa0400f00": {
     "agree": 100,
     "disagree": 0,
     "first": null
    },
-   "old@0xa0400f00": {
+   "old@0xa0000f00": {
     "agree": 100,
     "disagree": 0,
     "first": null
@@ -188,6 +186,206 @@
     "first": null
    },
    "regs": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   }
+  },
+  "emulator_errors": {},
+  "pass": true
+ },
+ {
+  "check": "fn-sha256",
+  "definition": "zkvm_sha256 (0x800ea180) run by ziskemu vs Sha256.Post: digest (Lean Sha256.hash and hashlib), a0, callee-saved, return to ra, bump words, memory outside Written",
+  "cases": 100,
+  "lean_none": 0,
+  "parts": {
+   "digest": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "bump words": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "regs": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "callee-saved": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "returned to ra": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged input [a0-off, +512)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged out-64..out+96 except out": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged sp-0x200..sp+0x100 except frame": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged bump-64..bump+80 except bump": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged extra params 0xa0400f00+256 except staging": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "digest = hashlib": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "flipped hashlib digest rejected": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   }
+  },
+  "emulator_errors": {},
+  "pass": true
+ },
+ {
+  "check": "fn-sparseRoot",
+  "definition": "ssz_output.sparseRoot (0x80042c0c) run by ziskemu vs SparsePost: root (Lean model and Python mirror), callee-saved, return to ra, memory outside WrittenN (sparseStack), bump words",
+  "cases": 100,
+  "lean_none": 0,
+  "parts": {
+   "root": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "bump words (Sha256.bumpBytes iff a call)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "callee-saved": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "returned to ra": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged chunks [a1-off, +32n+40)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged out-64..out+96 except out": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged sp-need-0x100..sp+0x100 except [sp-need, sp)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged bump-64..bump+80 except bump": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged extra params 0xa0400f00+256 except staging": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "root = Python mirror": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "flipped Python root rejected": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   }
+  },
+  "emulator_errors": {},
+  "pass": true
+ },
+ {
+  "check": "fn-progressiveRootAt",
+  "definition": "ssz_output.progressiveRootAt (0x80042b2c) run by ziskemu vs ProgPost: root (Lean model and Python mirror), callee-saved, return to ra, memory outside WrittenN (progStack), bump words",
+  "cases": 100,
+  "lean_none": 0,
+  "parts": {
+   "root": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "bump words (Sha256.bumpBytes iff a call)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "callee-saved": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "returned to ra": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged chunks [a1-off, +32n+40)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged out-64..out+96 except out": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged sp-need-0x100..sp+0x100 except [sp-need, sp)": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged bump-64..bump+80 except bump": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "unchanged extra params 0xa0400f00+256 except staging": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "root = Python mirror": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   },
+   "flipped Python root rejected": {
     "agree": 100,
     "disagree": 0,
     "first": null
