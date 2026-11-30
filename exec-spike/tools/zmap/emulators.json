@@ -1,0 +1,23 @@
+{
+ "comment": "Every ziskemu binary a snapshot header or svc_test run may name, keyed by sha256: the ZisK source commit it was built from and the patch applied (null = unpatched). `zmap platform` (plan S30.5 step 7) fails on a snapshot whose emulator is not here or not built from the ZisK pin of build-recipe.json.",
+ "emulators": {
+  "ef6a04b22810a55bf6fe7b55d327e15f5f462af534c42026a8e1db2b0cc7e2b5": {
+   "path": "/home/cody/.cache/zesu-tmp/zisk-pin-target/release/ziskemu",
+   "commit": "fbbc69bcd2ea9a78d1a438b4a897bc48ff0b00a3",
+   "patch": null,
+   "built": "S30.5 step 4: cargo build --release -p ziskemu --bin ziskemu in /home/cody/.cache/zesu-tmp/zisk-pin, LIBRARY_PATH=/home/cody/.local/lib (libiomp5)"
+  },
+  "cf8e526e2e88e6c05f789583dedb262bcd0ede974b6a81ed63b38fe71f490971": {
+   "path": "/home/cody/.cache/zesu-tmp/ziskemu-eed62f4d9",
+   "commit": "eed62f4d9843cf61974dc034f8da015e9c69d88a",
+   "patch": null,
+   "built": "S14 (LOG.md): /home/cody/zisk, not the pin"
+  },
+  "718697215d86bb1895105dfb9a594b79185e9a91eb56e96121a7e5e339e580b9": {
+   "path": "/home/cody/.cache/zesu-tmp/ziskemu-relaxed12",
+   "commit": "eed62f4d9843cf61974dc034f8da015e9c69d88a",
+   "patch": "inst_size assertion of riscv2zisk_context.rs:695 admits 12 (LOG.md S14)",
+   "built": "S14 (LOG.md): /home/cody/zisk, not the pin"
+  }
+ }
+}

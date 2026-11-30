@@ -3729,3 +3729,5 @@
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S302Snap", "ts": "2026-11-30T05:32:08Z", "outcome": "closed", "note": "S30.2: cause (63e26e39 scratch repoint not applied to s13/s16 sets), snapshots re-taken with provenance, zmap check regenerates 22"}
 {"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:49Z", "fn": null, "item": "S32 steps 1-4", "kind": "infra", "agent": "S32Upgrade", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S32Upgrade", "ts": "2026-11-30T05:35:52Z", "outcome": "closed", "note": "S32 steps 1-4: control reproduces ELF; S, L built; zmap upgrade classify; class tables in /home/cody/.cache/zesu-tmp/upgrade"}
+{"schema": 2, "rec": "start", "id": 902, "ts": "2026-11-30T05:45:17Z", "fn": null, "item": "S30.5 prep", "kind": "infra", "agent": "S305Prep", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 902, "agent": "S305Prep", "ts": "2026-11-30T06:04:42Z", "outcome": "closed", "note": "S30.5 prep: platform-audit.md, pinned ziskemu built, svc_test runs recorded, zmap platform guard (non-strict), PLAN-ZesuExec.md"}
