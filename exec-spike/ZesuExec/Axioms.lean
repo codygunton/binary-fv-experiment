@@ -56,6 +56,7 @@ import ZesuExec.Fn.MergeInPlace.C9098.Proof
 import ZesuExec.Fn.MergeInPlace.C9098.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.NonVac
+import ZesuExec.Fn.Entry.GuestPre
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -846,3 +847,45 @@ info: 'ZesuExec.Fn.SortBlock.C9057.post_snapshot' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.SortBlock.C9057.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.GuestMain.params_nonempty' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.GuestMain.params_nonempty
+
+/--
+info: 'ZesuExec.Fn.Entry.guest_pre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.guest_pre
+
+/--
+info: 'ZesuExec.Fn.Entry.start_guestMain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_guestMain
+
+/--
+info: 'ZesuExec.Fn.Entry.start_guestMain_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_guestMain_sail
+
+/--
+info: 'ZesuExec.Fn.Entry.zesuCorrect_of_guestMain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.zesuCorrect_of_guestMain
+
+/--
+info: 'ZesuExec.Fn.Entry.ziskStart_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.ziskStart_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.Entry.guest_pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.guest_pre_nonvacuous

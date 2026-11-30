@@ -1992,3 +1992,26 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regeneration) all PASS. Regenerated map outputs committed as in S31.
 - Cost (`zmap cost agents`): S305Prep $7.84, S305Fix $14.80 (ledger 903), S305Fin $7.23 at the gate
   (ledger 904).
+
+## S35 steps 2-4: the top of the proof (S35Top; 2026-11-30, branch `s35b`)
+
+- Level (`OPEN/top/MEANING.md`, ends with the recommended level of each of the 36 files): the
+  execution side over EVM-Sail's `verify_stateless_payload`, the envelope as models (D-S35.1).
+- Step 2. `ZesuExec/Fn/GuestMain/Model.lean`: M3 output (`resultBytes`, `failedOutput`),
+  `sailVerify`/`sailAccepts`, `Params` (fields M1 `decode`, M2 `requestRoot`, M12 `blockSizeOk`,
+  M15 `fits`, `accel`; hypothesis `oracle` on EVM-Sail's private `nativeAccelerateBytes`),
+  `expected`. `Fn/GuestMain/Spec.lean`: M14 (`InputAt`, `IoFresh`, `Published`), `Pre`, `Post`,
+  `Contract` (draft, unreviewed; `map/reviews.json`). `Fn/GuestMain/EvmInit.lean`: verbatim copy
+  of EVM-Sail's `sail_model_init`, `rfl`-checked by `ZesuExec/Test/EvmInitCheck.lean` in a new
+  default `lean_lib` (the first full build failed: `Evm` and `LeanRV64DExecutable` both declare
+  `main`; D-S35.10).
+- Step 3. `ZesuExec/Top/Statement.lean`: `ZiskStart`, `Outcome`, `def ZesuCorrect (P : Params) :
+  Prop` over `SailReaches`/`Rel` from `_start`; elaborates; no proof.
+- Step 4. `ZesuExec/Fn/Entry/GuestPre.lean`: `guest_pre` (`hPre` for the draft), `start_guestMain`
+  (its one hypothesis `Contract P inp B`), `zesuCorrect_of_guestMain`, `ziskStart_nonvacuous`,
+  `guest_pre_nonvacuous`; axioms `propext`, `Classical.choice`, `Quot.sound` (guarded in
+  `Axioms.lean`).
+- Decisions D-S35.1 to D-S35.12; statements `STATEMENTS.md` § S35. Ledger 905 (step 2), 906
+  (steps 3-4 and gate).
+- Gate S35: `MEANING.md` done; the statement elaborates; `_start` has no hypothesis other than
+  `guestMain`'s contract (`start_guestMain`). Checks: see GO.md § S35.

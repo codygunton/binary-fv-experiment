@@ -197,7 +197,7 @@
     "f_8003c8d8"
   ],
   "assumed_notes": {
-    "f_8003c8d8": "S19: root.guestMain is the one assumed callee of Entry.start_spec (hypothesis hG); the single exception to rule 11 (plan S19)"
+    "f_8003c8d8": "S19: root.guestMain is the one assumed callee of Entry.start_spec (hypothesis hG); the single exception to rule 11 (plan S19). S35: its contract is drafted, unreviewed (Fn/GuestMain/Spec.lean Contract, relation Fn/GuestMain/Model.lean expected); Entry.start_guestMain has it as its one hypothesis and Top.ZesuCorrect follows from it (Entry.zesuCorrect_of_guestMain); STATEMENTS.md S35"
   },
   "services": [
     "f_800e06c0"

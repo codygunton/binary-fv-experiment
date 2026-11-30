@@ -42,8 +42,9 @@ review. `machine-only` means a specification tied to no model, with the reason s
    ways forward. (a) Re-vendor an EVM-Sail revision that targets zkevm@v0.8.4, if one exists;
    this file does not check that. (b) State the relation with the envelope as models (M1-M3
    below) and the execution part as EVM-Sail definitions: `index_execution_witness`,
-   `validate_execution_payload`, `execute_block_body`, `validate_executed_block`. The user
-   should choose.
+   `validate_execution_payload`, `execute_block_body`, `validate_executed_block`. Decided
+   (rule 23, `DECISIONS.md` D-S35.1): (b). Steps 2 to 4 state the execution side over
+   `verify_stateless_payload` (which calls the four) and the envelope as models.
 3. **Failure output is not in the Lean model.** `fatal_error` is `throw Error.Exit`
    (`Evm/Exceptions.lean`). The comment in `Evm/Main.lean` says the C host publishes the
    invalid result, but the Lean model writes nothing. Zesu writes `DEFAULT_FAILED_OUTPUT` (43
@@ -195,3 +196,56 @@ failure (finding 3), and its crypto is opaque (finding 4). Step 3 can state `Zes
 the execution part over Sail's block-level definitions and the envelope over M1-M3 and M14.
 Those models are fields of step 2's parameter record, together with the oracle hypotheses for
 keccak, sha256 and ecrecover.
+
+## Recommended level for every file
+
+The level steps 2 to 4 proceed on (S35, `DECISIONS.md` D-S35.1 to D-S35.12). "spec-sail" means
+the file's functions are related to EVM-Sail definitions (through M7 where the state is Zesu's
+heap); "model" a Lean model we write; "machine-only" no model, for the reason in the table above.
+Where a file mixes levels, the first named is the file's recommended level and the exceptions
+follow.
+
+Added by step 2: M15, the resource model (`Params.fits`: the run fits ZisK's heap and stack),
+because `guestMain` aborts or returns an error when an allocation fails. Written in step 2: M3
+(`resultBytes`, `failedOutput`) and M14 (`InputAt`, `IoFresh`, `Published`). Fields of
+`GuestMain.Params`, not written: M1, M2, M12, M15, and the accelerators (`accel`) with the oracle
+hypothesis.
+
+| # | File | Recommended level |
+|---|---|---|
+| 1 | `zkvm/root.zig` | spec-sail: `guestMain`, `main` (execution over `verify_stateless_payload`; envelope models M1, M2, M3, M14, M12, M15 and the oracle hypothesis: `Fn/GuestMain/Model.lean`); `panic` machine-only |
+| 2 | `stateless/executor/main.zig` | spec-sail (M9, M11, M12 inside); `lt` machine-only |
+| 3 | `stateless/executor/transition.zig` | spec-sail through M7; `computeHash` model (M11); `lessThan` model (exists) |
+| 4 | `stateless/executor/system_calls.zig` | spec-sail through M7 |
+| 5 | `stateless/executor/output.zig` | model (M9, M10) |
+| 6 | `stateless/executor/rlp_encode.zig` | model (M10) |
+| 7 | `stateless/executor/scratch_arena.zig` | machine-only |
+| 8 | `stateless/executor/tx_signing.zig` | model (M10) |
+| 9 | `stateless/rlp_decode.zig` | spec-sail |
+| 10 | `stateless/stateless/ssz_output.zig` | model (M2) |
+| 11 | `stateless/mpt/main.zig` | model (M9) for the updates and encoders; `verifyProofIndexed`, `verifyAccountIndexed` spec-sail |
+| 12 | `stateless/mpt/builder.zig` | model (M9, M10, M4) |
+| 13 | `stateless/mpt/nibbles.zig` | spec-sail |
+| 14 | `stateless/mpt/node.zig` | spec-sail |
+| 15 | `stateless/mpt/rlp.zig` | spec-sail |
+| 16 | `stateless/db/main.zig` | spec-sail (M7 for the cache); `deinit` machine-only |
+| 17 | `evm/context/journal.zig` | spec-sail through M7; 2 `deinit` machine-only |
+| 18 | `evm/interpreter/host.zig` | spec-sail through M7; `releaseOutput` machine-only |
+| 19 | `evm/interpreter/interpreter.zig` | spec-sail through M7; `deinit` machine-only |
+| 20 | `evm/interpreter/instruction_context.zig` | spec-sail |
+| 21 | `evm/interpreter/opcodes/call.zig` | spec-sail |
+| 22 | `evm/handler/mainnet_builder.zig` | spec-sail through M7 |
+| 23 | `evm/handler/validation.zig` | spec-sail |
+| 24 | `evm/handler/main.zig` | machine-only |
+| 25 | `evm/context/tx.zig` | machine-only |
+| 26 | `evm/bytecode/main.zig` | machine-only |
+| 27 | `evm/precompile/main.zig` | model (M8) |
+| 28 | `zkvm/alt_fl_alloc.zig` | machine-only |
+| 29 | `std/hash_map.zig` | model (M8); `eql`, `deinit` machine-only |
+| 30 | `std/array_list.zig` | machine-only |
+| 31 | `std/mem.zig` | machine-only |
+| 32 | `std/sort/block.zig` | model (M13, exists) |
+| 33 | `std/Io/Writer.zig` | machine-only |
+| 34 | `std/log.zig` | machine-only |
+| 35 | `std/builtin.zig` | machine-only |
+| 36 | (no Zig source) | model: keccak (M4), sha256 (M6), ecrecover (M5), `read_input`/`write_output` (M14, written: `Fn/GuestMain/Spec.lean`); service: `memcpy`; machine-only: `memmove`, `memset`, division, panics, `zkvm_log`, `zkvm_abort`, entry chain |

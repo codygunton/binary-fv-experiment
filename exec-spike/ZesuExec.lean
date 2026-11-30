@@ -144,6 +144,10 @@ import ZesuExec.Fn.Memset.Snap
 import ZesuExec.Fn.Entry.Spec
 import ZesuExec.Fn.Entry.Proof
 import ZesuExec.Fn.Entry.Sail
+import ZesuExec.Fn.GuestMain.Model
+import ZesuExec.Fn.GuestMain.Spec
+import ZesuExec.Top.Statement
+import ZesuExec.Fn.Entry.GuestPre
 import ZesuExec.Sym.Compose
 import ZesuExec.Sym.Join
 import ZesuExec.Sym.Env

@@ -235,3 +235,140 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   in both.
 - **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
 
+
+## D-S35.1–D-S35.12. S35 steps 2 to 4 (S35Top; 2026-11-30, branch `s35b`)
+
+Numbered per stage because S33, S34 and S30.3 append beside this branch; the coordinator may
+renumber at merge.
+
+### D-S35.1. The relation's level: envelope as models, execution over EVM-Sail
+
+- **Question:** `MEANING.md` finding 2: the vendored EVM-Sail (d0e4aabd) has an older zkevm
+  envelope than the pinned Zesu (v0.8.4). (a) re-vendor an EVM-Sail for v0.8.4; (b) envelope as
+  models, execution over EVM-Sail's block-level definitions.
+- **Choice:** (b). **Rule:** anything else: fewer trusted lines changed and smaller scope ((a)
+  would replace the vendored model and re-check every closed compliance proof).
+- **Evidence:** `Evm/Lib/Ssz/StatelessInput.lean:79-85,169` vs `stateless/stateless/ssz.zig:7`;
+  `Evm/Executor/Result.lean:83-103` vs `ssz_output.zig:471-498`.
+- **What changed:** `Fn/GuestMain/Model.lean`: `sailAccepts` over `verify_stateless_payload`;
+  `MEANING.md` finding 2 records the decision. **Undo:** re-vendor and restate `expected`.
+
+### D-S35.2. Which envelope models are written now
+
+- **Options:** write M1 (v0.8.4 decode, ~350 lines), M2 (progressive root, ~250), M3 (output),
+  M14 (ZisK I/O), M12 (EIP-7934), M15 (resources) now; or make some of them `Params` fields.
+- **Choice:** M3 and M14 written (`resultBytes`, `failedOutput`; `InputAt`, `IoFresh`,
+  `Published`); M1, M2, M12, M15 fields of `GuestMain.Params`. **Rule:** plan S35 step 2 ("none"
+  cases are named fields of a parameter record); smaller scope for the large models.
+- **Evidence:** `ssz_output.zig:471-498`; ZisK `zkvm_io.rs:53-141`, `lib.rs:196,328-350`,
+  `emulator/src/emu_context.rs:66-68`; `read_input+0x54`, `+0x70`.
+- **Undo:** replace a field by a written model and drop it from `Params`.
+
+### D-S35.3. Crypto agreement: one hypothesis over EVM-Sail's whole oracle
+
+- **Options:** (a) hypotheses for selectors 0, 1, 18 (keccak, SHA-256, ecrecover); (b) one
+  hypothesis `oracle` that `nativeAccelerateBytes` equals the field `accel` on every selector;
+  (c) hypotheses over the public wrappers (`keccak256_address`, …), which miss the private uses.
+- **Choice:** (b): the verdict also depends on the precompile selectors 2-17 once a transaction
+  calls a precompile. The private constant is named by the elaborator `evm_native_oracle%`
+  (`Lean.mkPrivateNameCore`), which adds no fact. **Rule:** strongest correct statement; fewer
+  lines.
+- **Evidence:** `Evm/HostAxioms.lean:1241-1259` (opaque oracle, `callNative`), `:1262,1267,1767`.
+- **Undo:** split `oracle` per selector in `Model.lean`.
+
+### D-S35.4. The verdict is `sail_main` without its output writer
+
+- **Options:** `.ok` of `sail_main`; of its body without `write_validation_result`; or of the four
+  pipeline functions restated.
+- **Choice:** `sailVerify` = EVM-Sail's init, then `sail_main` through `verify_stateless_payload`.
+  `write_validation_result` writes the older envelope's output and can only add failures that
+  are not EVM semantics. Register state: the one EVM-Sail's own `main` uses (`Evm.lean:116`).
+  **Rule:** the model disagrees with the pinned sources (older output) → leave it out; fewer
+  trusted lines than restating the pipeline.
+- **Evidence:** `Evm/Main.lean` `sail_main`; `Evm/Executor/Stateless.lean` `verify_stateless_payload`.
+- **Undo:** use `sail_main` in `sailVerify`.
+
+### D-S35.5. EIP-7934 is a conjunct of the verdict (possible divergence, no witness yet)
+
+- **Question:** Zesu rejects a block whose RLP size exceeds `MAX_RLP_BLOCK_SIZE`
+  (`stateless/executor/block_rlp_size.zig:1-4,119`, used at `executor/main.zig:89`); EVM-Sail
+  d0e4aabd has no such check (`grep -rn "7934\|MAX_RLP_BLOCK" vendor/evm-sail-lean/Evm`: none).
+- **Choice:** `verdict P d = sailAccepts d.sailInput && P.blockSizeOk d` (M12 a field).
+  **Rule:** "Zesu differs from EVM-Sail": recorded as a divergence class of EVM-Sail's revision
+  (Osaka's EIP-7934 missing), not a Zesu bug; no concrete witness constructed in S35 (it needs an
+  over-limit block input). Listed under possible divergences for S36.
+- **Undo:** drop the conjunct and the field.
+
+### D-S35.6. `Post` allows failure only when the run does not fit (M15)
+
+- **Question:** `guestMain` can stop at `zkvm_abort` (`root.panic`, `root.zig`) or return an error
+  (`try ssz_output.serialize`, `run.zig`) when memory runs out; a total contract that always
+  publishes would be false.
+- **Choice:** `Post`: return with error code 0 and `expected` published; or, only under
+  `¬ P.fits inp`, an error return or an exit `ecall` with `a0 = 1`. **Rule:** strongest provable
+  statement.
+- **Evidence:** `zkvm_abort+0x8`: `li a7, 93; li a0, 1; ecall`; `root.main+0x18`: `slli a0, a0, 0x30`.
+- **Undo:** remove the `¬ P.fits inp` disjunct from `Post` and `Outcome`.
+
+### D-S35.7. A new reset predicate instead of a changed `StartPre`
+
+- **Question:** `StartPre` (S19) states no rodata and no input, so `guestMain`'s `Pre`
+  (`RodataLoaded`, the input) cannot follow from it; `bootM` has no byte outside RAM.
+- **Options:** (a) add both to `StartPre` (changes S19's end theorems); (b) `Top.ZiskStart inp =
+  StartPre ∧ RodataLoaded zesuImage ∧ InputAt inp` for the new theorems only.
+- **Choice:** (b). **Rule:** rule 7 (existing statements unchanged); fewer trusted lines changed.
+  ZisK loads rodata as ROM read sections and the input at `INPUT_ADDR + 8`
+  (`emulator/src/emu_context.rs:66-68`). `ziskStart_nonvacuous` shows the predicate holds for
+  every input that fits.
+- **Evidence:** `Fn/Entry/Spec.lean` `StartPre`; `Fn/Entry/Sail.lean` `bootM`.
+- **Undo:** delete `ZiskStart`; strengthen `StartPre` instead.
+
+### D-S35.8. `ZesuCorrect` takes the parameter record
+
+- **Question:** "`def ZesuCorrect : Prop`" with unwritten models: `∀ P` is false (arbitrary
+  models), `∃ P` is near vacuous.
+- **Choice:** `def ZesuCorrect (P : Params) : Prop`, a `Prop` for each record. **Rule:** plan S35
+  contingency ("state `ZesuCorrect` over the parameter record of step 2"); strongest meaningful.
+- **Undo:** instantiate `P` once the models are written.
+
+### D-S35.9. The statement ends at `guestMain`'s return into `root.main`
+
+- **Options:** end at the return (`root.main+0x18`) or at the exit `ecall` (`ziskExit`).
+- **Choice:** the return. **Rule:** smaller scope; S19 leaves the return path out (13 compressed
+  instructions in `root.main`'s tail and `zkvm_log`).
+- **Undo:** extend `Outcome` to `ziskExit` when the return path is proved.
+
+### D-S35.10. EVM-Sail's `sail_model_init` copied, checked by `rfl` in its own library
+
+- **Question:** `sail_model_init` exists only in EVM-Sail's root module `Evm`, which declares
+  `main`, as does `LeanRV64DExecutable` (imported by `ZesuExec`): the first full build failed
+  (`import LeanRV64DExecutable failed, environment already contains 'main' from Evm`).
+- **Choice:** the verbatim copy `evmModelInit` (`Fn/GuestMain/EvmInit.lean`, last line
+  `pure ()` for `pure (initialize_registers ())`), and `evmModelInit_eq : evmModelInit =
+  Evm.Functions.sail_model_init () := rfl` in `ZesuExec/Test/EvmInitCheck.lean`, built by a new
+  default target `lean_lib EvmInitCheck` (3 lines in `lakefile.lean`). **Rule:** the pattern of
+  `Sail/ModelInit.lean` and `Sail/InitCheck.lean` (no second convention); fewest trusted lines
+  that keep the check in `lake build`.
+- **Undo:** remove the library and the copy; import `Evm` where `ZesuExec` does not import
+  `LeanRV64DExecutable`.
+
+### D-S35.11. Stage-local decision numbers
+
+- **Choice:** `D-S35.n`. **Rule:** anything else (cheaper merge; three stages append beside
+  this one). **Undo:** renumber.
+
+### D-S35.12. `_start`'s end theorem in `zesu-status` becomes `start_guestMain`
+
+- **Question:** the status plan of `_start` (`Vc/Legacy.lean`) named `start_spec`, whose
+  hypothesis `hPre` the report counts as a non-`Pre` hypothesis; step 4 proves it for the draft.
+  Also: record the draft contract as a `reviews.json` contract (state `contract-draft`) or keep
+  `guestMain` `assumed`.
+- **Choice:** the plan names `start_guestMain` / `start_guestMain_sail` (hypotheses: `hG`, the
+  contract in `Spec` form, and `P`, the parameter record with the oracle hypothesis);
+  `start_spec` stays proved and guarded. `guestMain` stays `assumed` (its contract is not
+  proved); the draft is noted in `assumed_notes`, because a `contracts` entry turns the state into
+  `contract-draft` and fails three tracking tests that pin `guestMain` as the one assumed
+  function (`tools/zmap/tests/test_tracking.py:323`). **Rule:** `start_spec` spoke about an
+  incomplete start state (no rodata, no input; D-S35.7), so its replacement as the plan's end
+  theorem is allowed; fewer lines changed than editing the tests.
+- **Undo:** restore the tuple in `Vc/Legacy.lean`.

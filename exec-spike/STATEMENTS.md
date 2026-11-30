@@ -1081,3 +1081,56 @@ Fixed before the proof (plan S19, "the final theorem's statement, fixed early");
   re-rendered Lean data changed for DTF, B10553, B9057 and the emulator sets
   (`Memmove`/`Sha256` `SnapData`, `SszRoot` `ProgSnapData`/`SparseSnapData`); every
   `post_snapshot` rebuilt.
+
+## S35: `root.guestMain` contract, the top statement, `_start`'s `hPre` (S35Top; 2026-11-30) — draft, unreviewed
+
+New statements only; no existing statement changes (`start_spec`, `start_call`, `StartPre`,
+`GuestCall` as in S19). Level per `OPEN/top/MEANING.md` (decisions D-S35.1 to D-S35.12 in
+`DECISIONS.md`).
+
+- **Relation** (`Fn/GuestMain/Model.lean`): `expected P inp` = `failedOutput` (43 zero bytes) when
+  `P.decode inp = none`, else `resultBytes (P.requestRoot d.request) (verdict P d) d.chainId
+  d.schemaId` (`root ‖ 0x01|0x00 ‖ chain_id u64 LE ‖ schema_id u16 LE`, `ssz_output.zig:471-498`);
+  `verdict P d = sailAccepts d.sailInput && P.blockSizeOk d`; `sailAccepts bytes` = EVM-Sail's
+  `sail_model_init` then `sail_main`'s body through `verify_stateless_payload` ends in `.ok`, on
+  `hostOf bytes` and `main`'s register state (`Evm.lean`). New trusted text: M3 (`resultBytes`,
+  `failedOutput`, `leBytes`), `sailVerify`/`sailAccepts` (5 lines over EVM-Sail), the elaborator
+  `evm_native_oracle%` that names `Evm.Functions.nativeAccelerateBytes` (private), `Decoded`,
+  `Params`.
+- **`Params`** (fields, no `axiom`): `decode` (M1, v0.8.4 envelope; `sailInput` the same input in
+  EVM-Sail's envelope), `requestRoot` (M2, progressive `hash_tree_root`), `blockSizeOk` (M12,
+  EIP-7934), `fits` (M15, resources), `accel` (M4/M5/M6 and precompiles), and the hypothesis
+  `oracle : ∀ sel inp a b c, nativeOracle sel inp a b c = accel sel inp a b c`.
+  `params_nonempty : Nonempty Params`.
+- **Contract** (`Fn/GuestMain/Spec.lean`): `Contract P inp B := Spec zesuImage guestMainEntry B
+  (Pre inp) (Post P inp)`.
+  - `Pre inp m`: `RodataLoaded`; `ZiskRam`; `marchid = ARCH_ID_ZISK`; `InputAt inp` (M14: length
+    word at `INPUT_ADDR + 8`, bytes from `INPUT_ADDR + 16`, inside the input region); `gp`; `sp`
+    16-aligned in `[RAM_ADDR, _init_stack_top]`; `RetAligned`; the writable sections as loaded
+    (`rwByte`) on `[.bss, __zesu_heap_top)` outside the bump words; the bump words; `Alloc.Init`;
+    `IoFresh` (`INPUT_READY`, `OUTPUT_WORD_SLOT`, `OUTPUT_PENDING_LEN` zero).
+  - `Post P inp m m'`: `Returns m m' ∧ OkCode m' ∧ Published (expected P inp) m m'`, or
+    `¬ P.fits inp` and (`Returns` with a nonzero error code, or `Aborted`: an exit `ecall` with
+    `a0 = 1`). `Published out base m'`: the bytes at `OUTPUT_ADDR` are `out ++ [0]`, the rest of
+    the 256 published bytes as in `base`.
+- **Top statement** (`Top/Statement.lean`, no proof):
+
+      def ZesuCorrect (P : Params) : Prop :=
+        ∀ (inp : List Byte) (m : Machine) (s : BinaryFv.RiscV.State),
+          Rel zesuImage m s → m.pc.toNat = entry → ZiskStart inp m →
+          ∃ B, SailReaches zesuImage B (fun s' => ∃ m', Rel zesuImage m' s' ∧ Outcome P inp m m') s
+
+  `ZiskStart inp m = StartPre m ∧ RodataLoaded zesuImage m ∧ InputAt inp m`; `Outcome` is `Post`
+  with the return address fixed to `root.main+0x18` and `Published` relative to the start.
+- **Proved** (`Fn/Entry/GuestPre.lean`, axioms `propext`, `Classical.choice`, `Quot.sound`):
+  `guest_pre : ZiskStart inp m0 → GuestCall m0 m → GuestMain.Pre inp m` (`start_spec`'s `hPre`
+  for the draft); `start_guestMain (hG : Contract P inp B) : Spec zesuImage entry (32 + B)
+  (ZiskStart inp) (fun m0 m' => ∃ m, GuestCall m0 m ∧ Post P inp m m')`, its one hypothesis
+  `guestMain`'s contract; `zesuCorrect_of_guestMain : (∀ inp, ∃ B, Contract P inp B) →
+  ZesuCorrect P`; `ziskStart_nonvacuous` (for every input the region holds) and
+  `guest_pre_nonvacuous` (contract rule (a) for the draft).
+- **`zesu-status`:** `_start`'s end theorems are now `start_guestMain` and
+  `start_guestMain_sail` (`SailReaches` form, via `sail_reaches`) instead of `start_spec` /
+  `start_sail` (`Vc/Legacy.lean`; D-S35.12); its hypotheses are `hG` (the contract, written as
+  `Spec zesuImage guestMainEntry B (Pre inp) (Post P inp)`) and `P`. `start_spec` and `start_sail`
+  are unchanged and still guarded.
