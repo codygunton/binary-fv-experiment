@@ -284,7 +284,7 @@ theorem B9057.leaf_4b38_0 : LeafGoal B9057.plan B9057.plan.cuts[320]! (B9057.pla
   · have hS'' := lvSlS hsl'' (by simp [Ip9B.slots, ip9BS, ip3S, i1B]) hlv hl28
     obtain ⟨h208'', hwp'', h384''⟩ := s1WP (L := [(352, _)]) (by simpa [Ip9B.slots] using hsl'') hl28 h4 (by omega)
     unfold bQ9 bI0; dsimp only
-    rw [hS, hS'', h208, h208'', hwp, h384, h384'']
+    rw [hS, hS'', h208, h208'', hwp, hwp'', h384, h384'']
     simp only [ltC, AeLessThan.bound]
     omega
 
@@ -321,8 +321,8 @@ theorem B9057.leaf_50a0_0 : LeafGoal B9057.plan B9057.plan.cuts[324]! (B9057.pla
   · exact ih9F_iff.mpr ⟨g, D, j, s, hpre, he, hcom', hlv, hip, hslD, hit,
       g1, (Rotate.reg_at hm' 27).trans r27, trivial⟩
   · have hS' := lvSlS hslD (by simp [ip3S, i1B, IpH9.slots]) hlv hl28
-    unfold bQ9 bPq bI0; dsimp only
-    rw [hS, hS', h208, h384, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1,
+    unfold bQ9 bPq bI0
+    rw [hS, hS', h208, hwp, h384, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1,
       C10553.w_toNat (x := pe m D g j) (by omega)]
     omega
 
@@ -331,7 +331,7 @@ theorem s1_k_firstA {m mh : Machine} (hA : (ip9BF addr% B9057 + 0x50a0 .k).A m m
     (h : (!((mh.reg (Fin.ofNat 32 22) - mh.reg (Fin.ofNat 32 19)).umod ((Sym.init 0 312 8).eval (envF cfg m mh)) +
       mh.reg (Fin.ofNat 32 19)).ult (mh.reg (Fin.ofNat 32 22))) = true) : False := by
   obtain ⟨g, D, j, s, t, hpre, hpc, hcom, hlv, hip, hsl, -, hr⟩ := ip9BF_iff.mp hA
-  obtain ⟨h1, h2, h3, h4, hl28, -, hK0, hK⟩ := ip9_bounds hpre hlv hip
+  obtain ⟨h1, h2, h3, h4, hl28, -, hK0, hK, -⟩ := ip9_bounds hpre hlv hip
   simp only [Ip9B.regs, RegsAre] at hr
   obtain ⟨-, r19, -, r22, -⟩ := hr
   have s312 := lvSlot hsl (off := 312) (v := w (ipBlk (lS m D g) s)) (by simp [Ip9B.slots, ip9BS, ip3S])

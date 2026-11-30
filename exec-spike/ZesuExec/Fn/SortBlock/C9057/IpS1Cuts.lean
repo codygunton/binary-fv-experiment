@@ -20,7 +20,7 @@ theorem ip9_bounds {m : Machine} {g D s j : Nat} (hpre : Pre cfg m) (hlv : LvOk 
     (hip : IpOk9 m g D s j) :
     ia m D g s j + 2 ≤ pb m D g j ∧ s + ia m D g s j ≤ pb m D g j ∧ pb m D g j + 2 ≤ pe m D g j ∧
       pe m D g j ≤ len m ∧ len m < 2 ^ 28 ∧ pa m D g j ≤ ia m D g s j ∧
-      0 < ipBlk (lS m D g) s ∧ ipBlk (lS m D g) s ≤ s := by
+      0 < ipBlk (lS m D g) s ∧ ipBlk (lS m D g) s ≤ s ∧ 0 < ia m D g s j := by
   have hl28 := lvLen hpre
   obtain ⟨hab, hbe, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   obtain ⟨e1, -, e3, -⟩ := C10553.pair_succ (m := m) (g := g) (j := j) hlv.1
@@ -42,9 +42,13 @@ theorem ip9_bounds {m : Machine} {g D s j : Nat} (hpre : Pre cfg m) (hlv : LvOk 
   · have : pb m D g 0 = lS m D g := C10553.lv_one
     have hpa : pa m D g 0 = 0 := by simp [pa, lv, decAt_zero]
     rw [show ia m D g s 0 = iF m D g s from if_pos rfl]
-    refine ⟨by omega, by omega, by split at e3 <;> omega, hel, hl28, by omega, hK0, hK⟩
+    refine ⟨by omega, by omega, by split at e3 <;> omega, hel, hl28, by omega, hK0, hK, by omega⟩
   · rw [show ia m D g s j = pa m D g j from if_neg (show j ≠ 0 by omega)]
-    refine ⟨by omega, by split at e1 <;> omega, by split at e3 <;> omega, hel, hl28, by omega, hK0, hK⟩
+    have h1 : lv (len m / D) (len m % D) D g 1 = lS m D g := C10553.lv_one
+    have hmono := lv_mono (S := len m / D) (R := len m % D) (D := D) (g := g) (C10553.lv_sR hlv)
+      (show 1 ≤ 2 * j by omega)
+    have epa : pa m D g j = lv (len m / D) (len m % D) D g (2 * j) := rfl
+    refine ⟨by omega, by split at e1 <;> omega, by split at e3 <;> omega, hel, hl28, by omega, hK0, hK, by omega⟩
 
 theorem s1rA_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rA).A m mh) :
     Env.WF (envSw 12 12 10 11 m mh) (SSw 12 12 10 11) ∧ Match (envSw 12 12 10 11 m mh) (SSw 12 12 10 11) mh ∧
