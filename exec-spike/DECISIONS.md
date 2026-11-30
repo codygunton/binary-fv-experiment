@@ -542,3 +542,10 @@ Numbered by stage so that stages running beside each other do not collide.
 - **Question:** continue to 40 cut points? **Choice:** stop (run's request budget); report the
   measured state and cost; precise hand-off in `LOG.md`. **Rule:** a gate not reached is reported
   with its measured value. **Undo:** continue from the hand-off.
+
+## D54. Dispatch-table rodata split into 32-byte segments (2026-11-30, merge of s34c/s34b)
+
+- **Question:** after merging S34's interpreter image (one 2048-byte rodata segment at `0x80113d20`), `decide` over image rodata hit "maximum recursion depth" in `F1/Spec`, `F3/Spec`, `TX/Spec`, `Scratch/AllocNonVacuous`, `Test/Decode`, and `C10553/Plan` timed out; neither probe had run the full build.
+- **Options:** drop the interpreter from the shared image; split the segment like every other rodata range (32 bytes each).
+- **Choice:** split into 64 segments of 32 bytes in `tools/gen_image.sh`; regenerate. Same bytes (`check_image`: 0 mismatches). Also `decode_table_size` 34256 (both probes left it at 23799). **Rule:** fewer trusted lines, smaller scope.
+- **Undo:** restore `0x80113d20:2048` and regenerate.
