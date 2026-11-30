@@ -466,3 +466,11 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   `cutPcs`, which lacks 6 plan pcs (`netExtra`), so `run_stops`/`plan_stops` cannot alias them as
   for 10553 (needs the run generators to emit `netStops`). **Choice:** stop without; no sub-agent
   tool in this session (as S33-20). **Rule:** stop rule. **Undo:** n/a.
+
+## S33-25. S33 ends with its stop report (coordinator, 2026-11-30)
+
+- **Question:** step 4 is at about $262 of its $300 cap with 12 leaves open and `RunAliases` blocked (215 runs use a stop list missing 6 cut points; S33-24).
+- **Options:** another sitting on the remaining ~$38; stop.
+- **Choice:** stop. The remaining work (12 leaves at the observed ~$3.6 per closed cut point, plus regenerating four run families on `netStops` and assembly) does not fit in $38; a partial sitting would leave the same open items. **Rule:** S33 gate ("closed, or the stop report with what remains"); a gate's stop is recorded and the next stage starts.
+- **What remains:** the 12 leaves listed in GO § S33 finish; run generators on `netStops`; `RunAliases`; `zesu_assemble B9057`; `b9057_spec`/`_sail` and guards.
+- **Undo:** dispatch a sitting with a new cap.
