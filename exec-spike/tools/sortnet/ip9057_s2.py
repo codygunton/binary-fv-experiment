@@ -26,5 +26,21 @@ FORMS = {
     0x80070f68: ('cs2 .f68', 'SF cfg', 's2_cut'),
     0x80070f84: ('cs2 .f84', 'SF cfg', 's2_cut'),
 }
+
+# `B9057+0x578c` (the drop's `blockSwap` loop): four start states (`SD0` … `SD3`, `IpS2Forms.lean`),
+# written out as `SIx` is; alt 0 in `FORMS`, alts 1–3 in `ALT_FORMS` (plan indices 392–394).
+_SDH = "entryState (fun i => if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 cfg.fs) else if i = 1 then some (%s) "
+_SD = {
+    0: _SDH % '.ptr 1 0' + "else if i = 10 then some (.lit 0) else if i = 11 then some (.ptr 2 11) else if i = 21 then some (.ptr 3 0) else none) [frameR cfg, elemW, elemW, elemW] [⟨0, 384, 8, .ptr 1 0⟩]",
+    1: _SDH % '.bin .sub (.ptr 1 0) (ix24 10)' + "else if i = 11 then some (.ptr 2 11) else if i = 21 then some (.ptr 3 0) else none) [frameR cfg, elemW, elemW, elemW, elemW] [⟨0, 384, 8, .ptr 4 0⟩]",
+    2: _SDH % '.ptr 1 0' + "else if i = 10 then some (.lit 0) else if i = 11 then some (.ptr 1 11) else if i = 21 then some (.ptr 2 0) else none) [frameR cfg, elemW, elemW] [⟨0, 384, 8, .ptr 1 0⟩]",
+    3: _SDH % '.bin .sub (.ptr 1 0) (ix24 10)' + "else if i = 11 then some (.ptr 1 11) else if i = 21 then some (.ptr 2 0) else none) [frameR cfg, elemW, elemW, elemW] [⟨0, 384, 8, .ptr 3 0⟩]",
+}
+FORMS[0x80070fe4] = ('cs2 .d0', _SD[0], 's2d0_cut')
+ALT_FORMS = {
+    (0x80070fe4, 1): ('cs2d1', _SD[1], 's2d1_cut'),
+    (0x80070fe4, 2): ('cs2d2', _SD[2], 's2d2_cut'),
+    (0x80070fe4, 3): ('cs2d3', _SD[3], 's2d3_cut'),
+}
 IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS2Forms']
 CUT_IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS2Cuts']
