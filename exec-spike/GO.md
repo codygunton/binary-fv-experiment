@@ -1779,3 +1779,27 @@ the new reset predicate `ZiskStart` adds both (D-S35.7). EVM-Sail's root module 
 `guestMain`'s proof (5,506 instructions, every callee in the target set) and the models: about
 3,600-4,100 trusted lines (`MEANING.md`), of which M7 (Zesu heap → EVM-Sail `HostState`) is the
 largest. The statement fixes their interfaces now: each model enters as one field of `Params`.
+
+## S30.3
+
+**Backfill. Tier 1 for the four non-vacuity theorems, tier 2 (S303Backfill) for the rest,
+2026-11-30, branch `s303`. Gate passed:** `zmap check` passes with an empty waiver list. Every one
+of the 30 closed functions now has a `pre_nonvacuous` and a `post_snapshot`; the go report's
+Tracking and Contracts gates turn from FAIL to pass.
+
+**Proved or measured.** `F0`, `F2`, `F3`, `F6` `pre_nonvacuous`: four `sonic` provers, each from a
+goal pack alone, hit in 1, 2, 3 and 2 attempts at $0.01 each; the replay audit found no
+outside read. Snapshot tests for `txAccessList`, `remap`, `ensureTotalCapacity`,
+`decodeParentHeader`, `nextUint64`, both `toOwnedSlice` copies and `decodeItem`: 120 Unicorn
+snapshots, each checked against `Pre`'s numeric clauses and `Post` by `decide` (the allocator's
+`Heap` is left to the allocator's own snapshots, as for `decodeTxFields`), and all 120 agree with
+the Sail model under `zesu-difftest`. Seven input rows lie outside `Pre` and were left out
+(D303.6); none showed a contract fault.
+
+**Cost.** `zmap cost agents`: S303Backfill $15.42, provers $0.04 in all. Most of the wall time was
+one wave rebuild (21 min), caused by editing `F0.Spec` and `F2.Spec`, which DTF and TX import.
+
+**Forecast implication.** A non-vacuity theorem for a function whose `Pre` is a plain machine
+predicate is a tier-1 item at about a cent. A snapshot test for a function with an existing runner
+profile costs a short check definition over the shared window format; the per-function cost is
+writing `snapOk` against the contract, not the tooling.

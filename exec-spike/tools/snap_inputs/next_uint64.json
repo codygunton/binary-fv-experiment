@@ -1,0 +1,20 @@
+{
+ "schema": "oblig-exec-inputs/1",
+ "function": "nextUint64",
+ "note": "rlp_decode.nextUint64 for tools/snap.py --fn F3: single bytes, the empty string, short strings of 1, 2 and 8 bytes (leading zeros, the largest value), trailing input left in rest, and the errors: empty input, 9 bytes, a list, a truncated string, a long string.",
+ "inputs": [
+  {"id": "byte_00", "hex": "00"},
+  {"id": "byte_7f", "hex": "7f"},
+  {"id": "empty_string", "hex": "80"},
+  {"id": "one_byte_80", "hex": "8180"},
+  {"id": "two_bytes", "hex": "820102"},
+  {"id": "leading_zero", "hex": "820001"},
+  {"id": "max_u64", "hex": "88ffffffffffffffff"},
+  {"id": "trailing", "hex": "8203e8c0aa"},
+  {"id": "err_empty_input", "hex": ""},
+  {"id": "err_nine_bytes", "hex": "89010203040506070809"},
+  {"id": "err_list", "hex": "c101"},
+  {"id": "err_truncated", "hex": "830102"},
+  {"id": "err_long_string", "hex": "b8380000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}
+ ]
+}

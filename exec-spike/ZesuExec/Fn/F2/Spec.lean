@@ -126,34 +126,10 @@ theorem witness_rodata : RodataLoaded zesuImage witness := by
     have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
   simp [witness, Nat.mod_eq_of_lt ha, h]
 
-theorem witness_present (c j : Nat) (h : witnessRam (c + j) = true) (hc : c + j < 2 ^ 64) :
-    (witness.mem (BitVec.ofNat 64 c + BitVec.ofNat 64 j)).isSome := by
-  have ha : (BitVec.ofNat 64 c + BitVec.ofNat 64 j).toNat = c + j := by
-    simp [BitVec.toNat_add]; omega
-  have hlo : plat% ramAddr ≤ c + j := by
-    simp [witnessRam] at h; omega
-  have hro : zesuImage.rodataByte? (c + j) = none := by
-    cases h' : zesuImage.rodataByte? (c + j) with
-    | none => rfl
-    | some b => have := zesu_rodata_range h'; unfold Layout.rodataHi at this; omega
-  simp only [witness, ha, hro, h, if_true, Option.isSome_some]
-
-example : ∃ m, Pre m := by
-  refine ⟨witness, witness_rodata, ⟨by decide, by decide, by decide, fun j hj => ?_⟩,
-    by unfold RetAligned; decide, by decide, fun j hj => ?_, by decide, by decide,
-    fun j hj => ?_, by unfold Disjoint; decide, by unfold Disjoint; decide,
-    by unfold Disjoint; decide⟩
-  · have e : witness.reg 2 - BitVec.ofNat 64 16 = BitVec.ofNat 64 plat% ramAddr + 0xff0 := by decide
-    rw [e]
-    exact witness_present _ _ (by simp [witnessRam]; omega) (by omega)
-  · have e : witness.reg 11 = BitVec.ofNat 64 plat% ramAddr + 0x3000 := by decide
-    have hj' : j = 0 := by
-      have : (witness.reg 12).toNat = 1 := by decide
-      omega
-    rw [e, hj']
-    exact witness_present _ _ (by decide) (by decide)
-  · have e : witness.reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := by decide
-    rw [e]
-    exact witness_present _ _ (by simp [witnessRam]; omega) (by omega)
+/-- Contract rule (a): `witness` satisfies `Pre`. -/
+theorem pre_nonvacuous : ∃ m, Pre m := by
+  refine ⟨witness, ?_⟩
+  refine ⟨witness_rodata, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (try unfold StackOk) <;> (try unfold RetAligned) <;> (try unfold Disjoint) <;> decide +kernel
 
 end ZesuExec.Fn.F2

@@ -1,0 +1,12 @@
+{
+ "schema": "oblig-exec-inputs/1",
+ "function": "remap",
+ "note": "alt_fl_alloc.remap for tools/snap.py --fn F0 (always null): shrink, grow, the same length, an empty buffer, alignments 1, 8 and 4096.",
+ "inputs": [
+  {"id": "shrink", "len": 64, "align": 3, "new_len": 16},
+  {"id": "grow", "len": 64, "align": 3, "new_len": 4096},
+  {"id": "same", "len": 32, "align": 0, "new_len": 32},
+  {"id": "empty_buf", "ptr": 8, "len": 0, "align": 0, "new_len": 1},
+  {"id": "page_align", "len": 8192, "align": 12, "new_len": 16384}
+ ]
+}

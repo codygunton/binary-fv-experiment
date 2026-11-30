@@ -155,35 +155,21 @@ theorem witness_rodata : RodataLoaded zesuImage witness := by
     have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
   simp [witness, Nat.mod_eq_of_lt ha, h]
 
-theorem witness_present (c j : Nat) (hc : c + j < 2 ^ 64) (h : witnessRam (c + j) = true) :
-    (witness.mem (BitVec.ofNat 64 c + BitVec.ofNat 64 j)).isSome := by
-  have ha : (BitVec.ofNat 64 c + BitVec.ofNat 64 j).toNat = c + j := by
-    simp [BitVec.toNat_add]; omega
-  have hlo : plat% ramAddr ≤ c + j := by
-    simp [witnessRam, Layout.extraParams] at h; omega
-  have hro : zesuImage.rodataByte? (c + j) = none := by
-    cases h' : zesuImage.rodataByte? (c + j) with
-    | none => rfl
-    | some b => have := zesu_rodata_range h'; unfold Layout.rodataHi at this; omega
-  simp only [witness, ha, hro, h, if_true, Option.isSome_some]
-
-example : ∃ m, Pre m := by
-  refine ⟨witness, witness_rodata, ⟨by decide, by decide, by decide, fun j hj => ?_⟩,
-    by unfold RetAligned; decide, by decide, by decide, fun j hj => ?_, by decide, by decide,
-    fun j hj => ?_, fun j hj => ?_, by unfold Disjoint; decide, by unfold Disjoint; decide,
-    by unfold Disjoint; decide, fun input _ hl => ?_⟩
-  · have e : witness.reg 2 - BitVec.ofNat 64 512 = BitVec.ofNat 64 plat% ramAddr + 0x1600 := by decide
-    rw [e]
-    exact witness_present _ _ (by omega) (by simp [witnessRam]; omega)
-  · have : (witness.reg 12).toNat = 0 := by decide
-    omega
-  · have e : witness.reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := by decide
-    rw [e]
-    exact witness_present _ _ (by omega) (by simp [witnessRam]; omega)
-  · exact witness_present _ _ (by simp [Layout.extraParams]; omega)
-      (by simp [witnessRam, Layout.extraParams]; omega)
-  · have : (witness.reg 12).toNat = 0 := by decide
-    rw [this, List.length_eq_zero_iff] at hl
-    subst hl; trivial
+/-- Contract rule (a): `witness` satisfies `Pre`. -/
+theorem pre_nonvacuous : ∃ m, Pre m := by
+  refine ⟨witness, ?_⟩
+  unfold Pre
+  exact ⟨witness_rodata, by unfold StackOk; decide +kernel, by unfold RetAligned; decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel, by decide +kernel,
+    by unfold Disjoint; decide +kernel, by unfold Disjoint; decide +kernel,
+    by unfold Disjoint; decide +kernel, by
+      intro input _ h2
+      cases input with
+      | nil => trivial
+      | cons a l =>
+        simp only [List.length_cons] at h2
+        have h0 : (witness.reg 12).toNat = 0 := by decide +kernel
+        omega⟩
 
 end ZesuExec.Fn.F6

@@ -104,55 +104,23 @@ def witness : Machine where
         some (Sym.byteOf 1 (a.toNat - plat% ramAddr + 0x2018))
       else none
 
-theorem witness_inp : wordAt witness (witness.reg 11) = plat% ramAddr + 0x3000 := by decide
-theorem witness_len : wordAt witness (witness.reg 11 + 8) = 1 := by decide
-
 theorem witness_rodata : RodataLoaded zesuImage witness := by
   intro a b h
   have ha : a < 2 ^ 64 := by
     have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
   simp [witness, Nat.mod_eq_of_lt ha, h]
 
-theorem witness_present (c j : Nat) (hc : c + j < 2 ^ 64)
-    (h : witnessRam (c + j) = true ∨ (plat% ramAddr + 0x2010 ≤ c + j ∧ c + j < plat% ramAddr + 0x2020)) :
-    (witness.mem (BitVec.ofNat 64 c + BitVec.ofNat 64 j)).isSome := by
-  have ha : (BitVec.ofNat 64 c + BitVec.ofNat 64 j).toNat = c + j := by
-    simp [BitVec.toNat_add]; omega
-  have hlo : plat% ramAddr ≤ c + j := by
-    rcases h with h | h
-    · simp [witnessRam] at h; omega
-    · omega
-  have hro : zesuImage.rodataByte? (c + j) = none := by
-    cases h' : zesuImage.rodataByte? (c + j) with
-    | none => rfl
-    | some b => have := zesu_rodata_range h'; unfold Layout.rodataHi at this; omega
-  simp only [witness, ha, hro]
-  split <;> (try rfl)
-  split <;> (try rfl)
-  split <;> (try rfl)
-  rcases h with h | h
-  · contradiction
-  · omega
-
-example : ∃ m, Pre m := by
-  have hinp := witness_inp
-  have hlen := witness_len
-  refine ⟨witness, witness_rodata, ⟨by decide, by decide, by decide, fun j hj => ?_⟩,
-    by unfold RetAligned; decide, by decide, by decide, fun j hj => ?_, by decide, by decide,
-    fun j hj => ?_, by rw [hinp, hlen]; decide, fun j hj => ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have e : witness.reg 2 - BitVec.ofNat 64 112 = BitVec.ofNat 64 plat% ramAddr + 0xf90 := by decide
-    rw [e]
-    exact witness_present _ _ (by omega) (.inl (by simp [witnessRam]; omega))
-  · have e : witness.reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := by decide
-    rw [e]
-    exact witness_present _ _ (by omega) (.inl (by simp [witnessRam]; omega))
-  · have e : witness.reg 11 = BitVec.ofNat 64 plat% ramAddr + 0x2010 := by decide
-    rw [e]
-    exact witness_present _ _ (by omega) (.inr (by omega))
-  · rw [hlen] at hj
-    have hj' : j = 0 := by simp at hj; omega
-    rw [hinp, hj']
-    exact witness_present plat% ramAddr + 0x3000 0 (by omega) (.inl (by decide))
-  all_goals unfold Disjoint; simp only [hinp, hlen]; decide
+/-- Contract rule (a): `witness` satisfies `Pre`. -/
+theorem pre_nonvacuous : ∃ m, Pre m := by
+  refine ⟨witness, ?_⟩
+  unfold Pre
+  refine ⟨witness_rodata, ?_⟩
+  repeat' apply And.intro
+  all_goals first
+    | decide +kernel
+    | exact Or.inl (by decide +kernel)
+    | exact Or.inr (by decide +kernel)
+    | (unfold StackOk; decide +kernel)
+    | (unfold RetAligned; decide +kernel)
 
 end ZesuExec.Fn.F3
