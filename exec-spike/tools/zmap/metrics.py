@@ -1137,10 +1137,14 @@ def register(sub, package, load):
                                                   '(zmap varloc build)')
     br.set_defaults(func=go_brief)
 
-    ck = sub.add_parser('check', help='tracking check (plan S10.7); exit 1 on a failure')
+    ck = sub.add_parser('check', help='tracking check (plan S10.7, S30.1, S30.2); exit 1 on a '
+                                      'failure')
 
     def go_check(a):
+        from . import snapcheck
         fails = check(package) + hook_failures(worktrees(package))
+        if os.path.exists(os.path.join(mp, 'map.json')):
+            fails += snapcheck.failures(package, load(os.path.join(mp, 'map.json')))
         for x in fails:
             print('FAIL ' + x)
         if fails:

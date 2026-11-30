@@ -1579,3 +1579,23 @@ open).
 **Hand-off: next steps (after sitting 14).**
 1. In-place, `REACH` order (`tools/sortnet/ip9057.py`; reports `agent://S28Copy2B.Ip`, `agent://S28Copy2B.Ip2`): form for 0x80070340 (closes 7030c_0/1), then 0x80070390 onward; 701c4/70208 once the pair body around them has forms; the redistribution 7305c/7317c (closes 70214_1/2); then P3/P4 rest. Batch `IpTable` regenerations; `IpRuns.lean` unchanged since sitting 13.
 2. Then `B9057.reach` (`RunAliases` via `tools/sortnet/runaliases.py` if the kernel re-check times out), `b9057_spec`/`_sail` (Post `SortedPerm`, meaning `model`), their axiom guards; `post_snapshot` and `pre_nonvacuous` exist.
+
+## S30.2 (snapshot drift)
+
+**Measured.** Regenerated `M7964` snapshots differ from the stored ones only in the base of the
+`memcpy` staging-word page (0xa0400000 stored, 0xa0000000 now). Cause: `63e26e39` repointed the
+runner's `ZISK_SCRATCH` to 0xa0000f00 in `snap.py`, but seven sets taken on branches s13/s16
+before the merge (Alloc, Free, M7964, M11564, R8330, R10572, R12629) were never re-taken; the
+`snap.py` of `0c3ceda8` reproduces them byte for byte. The Lean data rendered from re-taken
+snapshots equal all 23 committed `Snaps*`/`SnapData` files, so no `post_snapshot` changed and
+`ZesuExec/` was not touched; difftest agrees on the 63 changed snapshots. All stored snapshots
+are re-taken and carry their provenance (tool blob id, runner/emulator sha256, Unicorn version,
+staging address, input set, ELF sha256); `zmap check` regenerates one per closed function (22,
+about 9 s) and compares bytes. Open question for the coordinator: the ELF's ZisK pin `fbbc69bc`
+stages at 0xa0400f00, `Layout.extraParams` and the tools follow ZisK `eed62f4d9` (0xa0000f00)
+(LOG.md S30.2).
+
+**Cost.** Ledger item 901: $3.36 by `zmap cost agents` (agent S302Snap).
+
+**Forecast.** No change to proof work. Future edits of `snap.py`/`svc_test.py` cost a re-take
+(under a minute) and a re-render comparison.

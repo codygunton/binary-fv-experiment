@@ -28,14 +28,22 @@ for B10553 and B9057 `tools/snap_inputs/block.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
-runner's `ZISK_SCRATCH`; `load_runner` repoints it to `EXTRA_PARAMS` (ZisK's address, see
-`OPEN/services/extra_params.md`) before any machine is built.
+runner's `ZISK_SCRATCH`; `load_runner` repoints it to `EXTRA_PARAMS` (`ZesuExec.Layout.extraParams`,
+see `OPEN/services/extra_params.md`) before any machine is built.
 
 Writes `DIR/<Fn>/<input id>.json`, schema `zesu-snap/1`:
 
-    {"schema", "fn", "symbol", "elf_sha256", "input", "stop", "unicorn_insns",
+    {"schema", "fn", "symbol", "elf_sha256", "snap_py_blob", "runner", "runner_sha256", "unicorn",
+     "zisk_scratch", "inputs", "input", "stop", "unicorn_insns", "outcome", "unmapped",
      "entry": {"pc", "regs": [x1..x31], "mem": [{"base", "hex"}]},
      "exit":  {"pc", "regs": [x1..x31], "changed": [{"base", "hex"}]}}
+
+Provenance (programme plan S30.2 step 4; `zmap check` regenerates one snapshot per closed function
+from these fields and compares the bytes): `snap_py_blob`, the git blob id of this file (`git log
+--find-object=<id>` names the commit; a blob id exists before the commit that adds it, and for an
+uncommitted file); `runner` and `runner_sha256`, the runner's path and the sha256 of its bytes;
+`unicorn`, the Unicorn version; `zisk_scratch`, the address where the `memcpy` hook staged the
+count; `inputs`, the input set the row came from (relative to the package when inside it).
 
 `entry.mem`: every byte (zero or not) of every 4 KiB page, clipped to rodata, input and RAM, that the
 run reads or writes (including `memcpy` source, destination and the ZisK scratch word) or that holds
@@ -54,10 +62,15 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import importlib.util
 import json
 import sys
 from pathlib import Path
+
+import unicorn
+
+PKG = Path(__file__).resolve().parent.parent
 
 FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DTF': 'decodeTxFields',
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
@@ -112,8 +125,10 @@ STRS = 0xa0800000
 PAGE = 0x1000
 # Readable regions of `ZesuExec.Layout` (half-open): rodata, input, RAM.
 REGIONS = [(0x8010fd80, 0x80118678), (0x40000000, 0x80000000), (0xa0000000, 0xc0000000)]
-# `ZesuExec.Layout.extraParams`: ZisK's EXTRA_PARAMS_ADDR (`zisk/core/src/mem.rs:147`), where the
-# `memcpy` service (CSR 0x813) stages the count. The runner's own constant (0xa0400f00) is wrong.
+# `ZesuExec.Layout.extraParams` (0xa0000f00): EXTRA_PARAMS_ADDR = SYS_ADDR + 0xf00 of ZisK eed62f4d9
+# (`/home/cody/zisk/core/src/mem.rs:113,147`, SYS_ADDR = RAM_ADDR), where the `memcpy` service
+# (CSR 0x813) stages the count. The runner's constant (0xa0400f00) is the same address under the
+# layout of the ELF's ZisK pin fbbc69bc (SYS_ADDR = RAM_ADDR + STACK_SIZE 0x400000).
 EXTRA_PARAMS = 0xa0000f00
 
 
@@ -617,7 +632,8 @@ def cut_pcs(map_path: Path, symbol: str) -> list[int]:
 
 
 def snapshot(r, elf, fn: str, row: dict, max_insns: int, cuts: list[int] | None = None,
-             max_visits: int = 50) -> dict:
+             max_visits: int = 50, head: dict | None = None) -> dict:
+    """The snapshot of `row`; `head` (provenance) follows `elf_sha256`."""
     profile = profile_for(r, fn)
 
     def machine():
@@ -682,6 +698,7 @@ def snapshot(r, elf, fn: str, row: dict, max_insns: int, cuts: list[int] | None 
     entry['mem'] = [row_ for lo, hi in spans for row_ in runs(lo, m0.read(lo, hi - lo))]
     changed = [c for lo, hi in spans for c in changed_runs(lo, m0.read(lo, hi - lo), m.read(lo, hi - lo))]
     s = {'schema': 'zesu-snap/1', 'fn': fn, 'symbol': profile.symbol, 'elf_sha256': elf.sha256,
+         **(head or {}),
          'input': row['id'], 'stop': m.stop, 'unicorn_insns': m.insns,
          'outcome': profile.outcome(m, row), 'unmapped': len(m.unmapped),
          'entry': entry,
@@ -707,7 +724,12 @@ def main(argv=None) -> int:
                     help='map.json with the cut points (default: map/map.json)')
     ap.add_argument('--max-visits', type=int, default=50, help='visits kept per cut point and input')
     args = ap.parse_args(argv)
-    r = load_runner(args.runner.resolve())
+    runner = args.runner.resolve()
+    r = load_runner(runner)
+    me = Path(__file__).read_bytes()
+    head = {'snap_py_blob': hashlib.sha1(b'blob %d\0' % len(me) + me).hexdigest(),
+            'runner': str(runner), 'runner_sha256': hashlib.sha256(runner.read_bytes()).hexdigest(),
+            'unicorn': unicorn.__version__, 'zisk_scratch': r.ZISK_SCRATCH}
     elf = r.Elf(args.elf or r.DEFAULT_ELF)
     rows = []
     default = (Path(__file__).parent / 'snap_inputs' / OWN_INPUTS[args.fn] if args.fn in OWN_INPUTS
@@ -716,14 +738,17 @@ def main(argv=None) -> int:
         spec = json.loads(f.read_text())
         if spec.get('function') != FNS[args.fn]:
             raise SystemExit(f'{f}: inputs are for {spec.get("function")!r}, not {FNS[args.fn]!r}')
-        rows += [row for row in spec['inputs'] if not args.input or row['id'] in args.input]
+        fr = f.resolve()
+        src = str(fr.relative_to(PKG)) if fr.is_relative_to(PKG) else str(fr)
+        rows += [(src, row) for row in spec['inputs'] if not args.input or row['id'] in args.input]
     symbol = profile_for(r, args.fn).symbol
     cuts = cut_pcs(args.map, symbol) if args.cuts else None
     out = args.out / (symbol if args.cuts else args.fn)
     out.mkdir(parents=True, exist_ok=True)
     bad = 0
-    for row in rows:
-        s = snapshot(r, elf, args.fn, row, args.max_insns, cuts, args.max_visits)
+    for src, row in rows:
+        s = snapshot(r, elf, args.fn, row, args.max_insns, cuts, args.max_visits,
+                     {**head, 'inputs': src})
         if args.cuts:
             with gzip.open(out / f"{row['id']}.json.gz", 'wt') as fh:
                 fh.write(json.dumps(s) + '\n')

@@ -3,6 +3,11 @@
  "fn": "f_800ea180",
  "check": "fn-sha256",
  "case": 1,
+ "svc_test_blob": "324ec96a2d07e6662be1f773051b61f917d47431",
+ "ziskemu": "/home/cody/.cache/zesu-tmp/ziskemu-relaxed12",
+ "ziskemu_sha256": "718697215d86bb1895105dfb9a594b79185e9a91eb56e96121a7e5e339e580b9",
+ "elf_sha256": "e44c18d54ae3d77832df92aceb6eb7119de8eb2e8f1f1b4e585a6e33ea04ff95",
+ "seed": "14",
  "regs0": [
   2148664308,
   2687501360,
