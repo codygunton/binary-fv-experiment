@@ -121,7 +121,7 @@ FORMS = {
     0x8006deec: ('c2deec', 'SF cfg', 'i2_cut'), 0x8006df18: ('c2df18', 'SF cfg', 'i2_cut'),
     0x8006dfa0: ('c2dfa0', 'SF cfg', 'i2_cut'), 0x8006dfd0: ('c2dfd0', 'SF cfg', 'i2_cut'),
     0x8006e008: ('c2e008', 'SF cfg', 'i2_cut'), 0x8006e014: ('c2e014', 'SX [] [] [] [376]', 'i2z_cut'),
-    0x8006edbc: ('ipX 0x8006edbc (SF cfg)', 'SF cfg', None, 1),
+    0x8006edbc: ('ipX (addr% B9057 + 0x3564) (SF cfg)', 'SF cfg', None, 1),
     0x8006edd0: ('c3edd0', 'SF cfg', 'i3_cut'), 0x8006ede8: ('c3ede8', 'SF cfg', 'i3_cut'),
     0x8006ee0c: ('c3ee0c', 'SF cfg', 'i3_cut'), 0x8006ee2c: ('c3ee2c', 'SPl', 'i3p_cut'),
     0x8006ee84: ('c4ee84', 'SPd', 'i4d_cut'), 0x8006eef8: ('c4eef8', 'SEj', 'i4e_cut'),
@@ -139,6 +139,7 @@ FORMS = {
 # the leaves into it stay open and no index moves when its form arrives.
 SEGS = ['ip9057_s%d' % k for k in range(1, 6)]
 SEG_IMPORTS = []
+ALT_FORMS = {}
 CUT_IMPORTS = []  # modules with cut facts that need the plan (imported by `IpCuts.lean` only)
 for _s in SEGS:
     _m = importlib.import_module(_s)
@@ -146,6 +147,13 @@ for _s in SEGS:
     FORMS.update(_m.FORMS)
     SEG_IMPORTS += _m.IMPORTS
     CUT_IMPORTS += getattr(_m, 'CUT_IMPORTS', [])
+    ALT_FORMS.update(getattr(_m, 'ALT_FORMS', {}))
+
+# alt cuts (a second cut at a `REACH` pc, `alt := k` in its `Cut`), after `REACH` in this fixed
+# order (indices from 392; append only, the coordinator assigns): (pc, alt). Their forms are a
+# segment's `ALT_FORMS` (pc, alt) -> (cut definition, start state, cut fact); one not yet given is
+# a placeholder `ipX` with `alt` set.
+ALTS = [(0x80070fe4, 1), (0x80070fe4, 2), (0x80070fe4, 3)]
 
 ENTRY = 0x8006b858
 
@@ -185,6 +193,10 @@ One run per reachable cut whose form exists (`FORMS`; `C9057/Ip1Forms.lean`, `Ip
 `SSw` (`LvElem.lean`) or `SX` (`IpLib.lean`).''')]
     for pc in formed:
         runs1.append('sym_run %s := run zesuImage cutPcs 400 %s (%s)' % (name(pc), rel(pc), FORMS[pc][1]))
+    for pc, a in ALTS:
+        if (pc, a) in ALT_FORMS:
+            runs1.append('sym_run %s_a%d := run zesuImage cutPcs 400 %s (%s)' %
+                         (name(pc), a, rel(pc), ALT_FORMS[(pc, a)][1]))
     runs1.append(END)
     tab = ['import ZesuExec.Fn.SortBlock.C9057.IpP3Forms'] + ['import %s' % m for m in SEG_IMPORTS] + ['',
            HEAD.format(what='the in-place merge level\'s cuts in the plan', vc=' ZesuExec.Vc', more='''
@@ -194,11 +206,13 @@ cuts reachable only with duplicate keys (assertion `False`, `ipX`) in address or
 235–287), then the 104 reachable ones in `REACH` order (indices 288–391); %d have their form,
 the other %d are placeholders (`ipX` with no leaves) until theirs is added.''' % (len(formed), 104 - len(formed)))]
     tab.append('def ipTable : List (Cut Machine × List Leaf) := [')
-    rows = ['  (ipX 0x%08x (%s), %s_leaves)' % (pc, DUP[pc][1], name(pc)) for pc in dup]
+    rows = ['  (ipX (%s) (%s), %s_leaves)' % (rel(pc), DUP[pc][1], name(pc)) for pc in dup]
     rows += ['  (%s, %s_leaves)' % (FORMS[pc][0], name(pc)) if pc in FORMS
-             else '  (ipX 0x%08x (SF cfg), [])' % pc for pc in REACH]
+             else '  (ipX (%s) (SF cfg), [])' % rel(pc) for pc in REACH]
+    rows += ['  (%s, %s_a%d_leaves)' % (ALT_FORMS[(pc, a)][0], name(pc), a) if (pc, a) in ALT_FORMS
+             else '  ({ ipX (%s) (SF cfg) with alt := %d }, [])' % (rel(pc), a) for pc, a in ALTS]
     tab.append(',\n'.join(rows) + ']')
-    tab.append('\ntheorem ipTable_length : ipTable.length = %d := rfl' % (53 + len(REACH)))
+    tab.append('\ntheorem ipTable_length : ipTable.length = %d := rfl' % (53 + len(REACH) + len(ALTS)))
     tab.append(END)
     cuts = ['import ZesuExec.Fn.SortBlock.C9057.Plan', 'import ZesuExec.Fn.SortBlock.C9057.IpRotCuts',
             'import ZesuExec.Vc.Tactics', 'import ZesuExec.Image.Names'] + \
@@ -233,6 +247,11 @@ reached only through those of 235–287 (assertion `False`), `False.elim` like t
             continue
         cuts.append('theorem B9057.cut_%s : CutOK B9057.plan B9057.plan.cuts[%d]! := by\n'
                     '  cut_intro; intro m mh hA; exact %s hA' % (off(pc), i, FORMS[pc][2]))
+    for k, (pc, a) in enumerate(ALTS):
+        i = BASE + 53 + len(REACH) + k
+        if (pc, a) in ALT_FORMS:
+            cuts.append('theorem B9057.cut_%s_a%d : CutOK B9057.plan B9057.plan.cuts[%d]! := by\n'
+                        '  cut_intro; intro m mh hA; exact %s hA' % (off(pc), a, i, ALT_FORMS[(pc, a)][2]))
     cuts.append(END)
     for f, t in (('IpRuns.lean', runs), ('Ip1Runs.lean', runs1), ('IpTable.lean', tab),
                  ('IpCuts.lean', cuts)):

@@ -1992,3 +1992,41 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regeneration) all PASS. Regenerated map outputs committed as in S31.
 - Cost (`zmap cost agents`): S305Prep $7.84, S305Fix $14.80 (ledger 903), S305Fin $7.23 at the gate
   (ledger 904).
+
+## S33 leaf-check chain, then `__anon_9057` (S33LeafChain + Seg1–Seg5; 2026-11-30, branch `s33`)
+
+- Step 1. `Vc/LeafCheck.lean`: `leaf_check` (depth 2) / `leaf_check n`. An atom premise of a step
+  lemma no hypothesis closes may be closed by one more tagged lemma (declaration order, first
+  that closes). Arithmetic premises left open are deferred to the arithmetic stage (S33-2). Two
+  S25 defects fixed (S33-3): conclusion conjuncts join the known facts one by one; the lemma's
+  telescope stops at its own binders.
+- Step 2. `Fn/Rotate/Steps.lean`: `slice_revAt_zero`, `slice_rev_short`, `slice_next_k`,
+  `slice_end_k` tagged (S33-1). `C8330/Leaves.lean`: 7 hand leaves deleted; `zesu_auto R8330`
+  closes 14 of 14 (was 7). `FreeF` unchanged 29 of 29. `Test/Auto.lean` item 7: `TA` closes only
+  through two chained lemmas (`leaf_check`), `leaf_check 1` fails, the false leaf `TC` fails.
+- Step 3 (census `s33/LcCensus.lean`, `s33/cen_*.jsonl`; before = W `098d8eb7`):
+  - the 13 rotate leaves S25 missed: 7 close (`50_1`, `c0_1`, `120_1`, `50_4`, `c0_2`, `c0_3`,
+    `120_2`); `0_2`, `0_3` chain but their register equations defeat the arithmetic stage; `0_0`,
+    `0_1`, `50_2`, `50_3` need three lemmas in sequence.
+  - automatic leaves before → depth 1 → depth 2: R8330 7 → 11 → 14 of 20; FreeF 29 → 29 → 29 of
+    32; B9057 2 of 606 tried (before; d2 run disturbed by the step-4 rebuild, 1 of 562); B10553
+    6 of 897 / 6 of 917 so far (run unfinished at hand-off). SortBlock forms have no tagged step
+    lemma, so chaining cannot add there.
+  - seconds per leaf (one process, no import): R8330 1.17 → 1.41 → 1.91; FreeF 4.92 → 4.94 → 5.30;
+    SortBlock ≈ 0.5–1.2 (fast failures). Below 10 s: contingency not taken, depth 2 default.
+- Step 4. Generator `tools/sortnet/ip9057.py`: S31 names, `addr%` in `IpTable`, placeholders for
+  formless `REACH` cuts (S33-6), segment modules `ip9057_s1..5.py` (`FORMS`, `IMPORTS`,
+  `CUT_IMPORTS`, `ALT_FORMS`), `ALTS` (3 alt cuts at `0x80070fe4`, indices 392–394). Five
+  segment provers in worktrees `wt-s33-s1..5`, branches `s33-s1..5`:
+  - forms: 73 of the 75 cuts (all but `0x800701c4`, `0x80070208`, Seg1), plus the 3 alts.
+  - leaves proved: Seg1 27 (incl. S28's `4ab4_0/1`), Seg2 3, Seg3 8, Seg4 13, Seg5 24 = 75.
+  - open: Seg1 `5118_1/2`; Seg2 ~40 (b0c, b98, ce8, dc8_1, f10, f18, f48, f68, f84, e50, ebc, fe4
+    and alts); Seg3 26; Seg4 the rotation exits, `mergeExternal` loop, f0, i1/i2, `75e4_1`,
+    `7664_1`; Seg5 16 + S28's `49bc_1/2`. Lists in each report (history://S33LeafChain.SegN).
+  - condition 4: infeasible by arithmetic Seg1 8 (`4b38_1..3`, `4bc8_1/2`, `4d88_1`, `50a0_1/2`),
+    Seg3 `5c7c_0/1`; by distinct keys none.
+  - rule breaches reported by provers: `sorry` in a draft for one edit (Seg2, Seg3, Seg4), a
+    Python string replace on `IpS3Leaves1.lean` (Seg3). None committed with `sorry`.
+- Cost (`zmap cost agents`): S33LeafChain 17.15 (ledger 905 steps 1–3, 906 step 4), Seg1 20.47,
+  Seg2 17.62, Seg3 19.33, Seg4 20.77, Seg5 19.26: step 4 ≈ $106 so far (cap $300).
+- Hand-off: see GO.md § S33.

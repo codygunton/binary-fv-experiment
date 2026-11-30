@@ -235,3 +235,87 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   in both.
 - **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
 
+## S33-1 … S33-n. S33 leaf-check chain and `__anon_9057` (S33LeafChain; 2026-11-30, branch `s33`; numbered `S33-k` because other stages add entries in parallel, renumber at merge)
+
+### S33-1. The four rotate lemmas are tagged through `SliceIs`-headed restatements
+
+- **Question:** plan S33 step 2 says tag `rev_short`, `revAt_zero`, `slice_next`, `slice_end`. The
+  first two are equations between byte functions (head `Eq`), which `leaf_check` treats as
+  arithmetic and never closes by a step lemma; the last two fix the finished swap's byte count as
+  the element size `E`, which does not unify with `inner_step`'s `k + 1`.
+- **Options:** (a) tag the four as they are (no leaf closes); (b) change their statements in
+  `Model.lean`/`Cuts.lean` (every Rotate, MergeInPlace and SortBlock dependant rebuilds, 30 call
+  sites); (c) four restatements with the slice as conclusion in a new module.
+- **Choice:** (c) `Fn/Rotate/Steps.lean`: `slice_revAt_zero`, `slice_rev_short`, `slice_next_k`
+  (byte count `k` with premise `k = E`), `slice_end_k`, each proved from the original.
+- **Rule:** anything else: fewer trusted lines, cheaper. **Evidence:** `Fn/Rotate/Model.lean:44,96`,
+  `Fn/Rotate/Cuts.lean:310,315`; census `s33/cen_R8330_*.jsonl`.
+- **Undo:** delete `Fn/Rotate/Steps.lean` and its import in `C8330/Leaves.lean`; restore the 7
+  hand leaves from `098d8eb7`.
+
+### S33-2. `leaf_check` defers an arithmetic premise of a step lemma to its arithmetic stage
+
+- **Question:** a step lemma's premise like `k = E` or `L / 2 = 0` holds by the leaf's register
+  values, not by a hypothesis or `decide`; S25 failed the lemma then.
+- **Options:** (a) keep failing (S33-1's lemmas never apply); (b) the premise becomes a goal of the
+  arithmetic stage (step 3 of `leaf_check`: normalisation and `omega`), a decision procedure.
+- **Choice:** (b), for relations and equations of numbers or words only; a premise with an
+  undetermined variable still fails. **Rule:** rule 6 (decision procedure; no search added);
+  otherwise the plan's step 2 is void. **Evidence:** `Vc/LeafCheck.lean` `deferrable`, `stepFor`;
+  FreeF 29/32 before and after (`cen_FreeF_*.jsonl`).
+- **Undo:** revert `Vc/LeafCheck.lean` to `098d8eb7`.
+
+### S33-3. Two defects of S25's `leaf_check` fixed
+
+- **Question:** (i) the step lemma's whole conclusion joined the known facts as one conjunction,
+  so (contrary to its doc) its other conjuncts never closed later facts; (ii) the lemma's binders
+  were opened with a reducing telescope, which unfolded a conclusion defined as a `∀` (`SliceIs`)
+  into its body, so no `SliceIs` lemma could match.
+- **Options:** fix / keep.
+- **Choice:** fix: each conjunct joins the known facts; the telescope stops at the lemma's own
+  binders (`getForallArity`). **Rule:** the tool disagrees with its stated behaviour: change it to
+  agree. **Evidence:** traces in `s33/t1.lean`, `t3.lean`; S25 counts unchanged (FreeF 29, R8330 7
+  at depth one before the new lemmas).
+- **Undo:** revert `Vc/LeafCheck.lean`.
+
+### S33-4. Depth two is the default; `leaf_check 1` stays available
+
+- **Question:** contingency S33: depth one default if chaining is slower than 10 s per leaf.
+- **Choice:** depth two default (`leaf_check`), `leaf_check n` for any depth (measurement and
+  fallback). Measured below 10 s (LOG § S33). **Rule:** the plan's contingency, not triggered.
+- **Undo:** `evalLeafCheck` → `leafCheck 1`.
+
+### S33-5. Step 3 "before" is the S25 tactic at `098d8eb7`
+
+- **Question:** what to compare "automatic leaves before and after" against for each plan whose
+  assertions are forms (FreeF, R8330, B10553, B9057).
+- **Choice:** `#lc_census` (scratch `s33/LcCensus.lean`) tries the tactic on every leaf of the plan
+  in a fresh namespace: "before" with W's build of `098d8eb7`, "after" `leaf_check 1`/`leaf_check 2`
+  with `Steps.lean` in scope; a leaf that hangs past the wall limit is skipped and counted failed.
+  **Rule:** smaller scope than re-running `zesu_auto` with the hand proofs removed in the
+  SortBlock plans (thousands of leaves, hours of rebuild).
+- **Undo:** none needed (measurement only).
+
+### S33-6. Placeholder cuts keep plan indices stable while five agents add forms
+
+- **Question:** the in-place table required forms in `REACH` order, so 75 cuts could only be done
+  one after another.
+- **Options:** (a) one prover in order; (b) every `REACH` cut without a form is a placeholder
+  `(ipX pc (SF cfg), [])` (assertion `False`, no leaves, no item; the leaves into it stay open), so
+  indices never move and segments proceed in parallel.
+- **Choice:** (b); the segments' forms in `tools/sortnet/ip9057_s1.py` … `_s5.py`, one owner each;
+  the generator now writes S31 names (`B9057.cut_<off>`, `addr%`) and reproduces the committed
+  files byte for byte. **Rule:** cheaper (smaller contexts per prover). A placeholder proves
+  nothing: it has no cut lemma and no leaf theorem, and a leaf into it cannot be proved.
+- **Undo:** revert `tools/sortnet/ip9057*.py` and regenerate.
+
+### S33-7. Pair-loop forms carry `s11 = ptr`
+
+- **Question (Seg1, Seg5):** the code after the pair loop's head/done/body reads `s11` (=
+  `items.ptr`, kept since the pull-out) without reloading it, but `IpH9.regs` (`IpP3Forms.lean`)
+  drops register 27, so leaves out of `0x8007030c`/`0x80070214` were unprovable.
+- **Choice:** add `(27, ptr m)` to `IpH9.regs` for `.head`, `.done`, `.b0` and re-prove the leaves
+  into them (Seg1 owns `IpP3Forms.lean`, `Ip1Leaves9/10.lean` for this). **Rule:** the model must
+  say what the code keeps; smallest change. **Evidence:** `B9057+0x4ae8`, `B9057+0x7a08`
+  (`add a0, s11, a0`). **Undo:** revert those files.
+

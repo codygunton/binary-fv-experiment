@@ -1735,3 +1735,46 @@ conditional past twice its original cost) was not used and no function changed s
 re-render snapshots (minutes), and a full rebuild (about 1.5 h in waves); proofs break only where a
 witness or bound spelled the old layout. Witnesses written relative to a platform name that only
 happened to equal their value are the main risk; the names check cannot see that.
+
+## S33
+
+**Leaf-check chain (steps 1–3): done. `__anon_9057` (step 4): not closed; stopped at the
+coordinator's request budget with $194 of the $300 step cap unspent.** Tier 2, S33LeafChain with
+provers Seg1–Seg5, 2026-11-30, branch `s33` (segments on `s33-s1..5`).
+
+- **Chained `leaf_check`.** Depth two (default; `leaf_check n` for any depth); arithmetic premises
+  of step lemmas go to the arithmetic stage; two S25 defects fixed (DECISIONS S33-1…S33-4).
+  Of the 13 rotate leaves S25 missed, **7 close**; `zesu_auto R8330` closes 14 (was 7). FreeF
+  stays 29 of 32. SortBlock plans: no tagged lemma matches their forms, so nothing changes there
+  (B9057 2 of 606, B10553 6 of ~900 tried). Seconds per leaf 1.9 (R8330) and 5.3 (FreeF) at depth
+  two, against 1.2 and 4.9 at S25's depth one: under the 10 s contingency.
+- **`__anon_9057` in-place.** Forms for 73 of the 75 cuts and 3 alt cuts at `0x80070fe4`; 75 new
+  leaves proved (incl. S28's `4ab4_0/1`); open: about 140 leaves (each prover's list in LOG § S33
+  and its report), the forms of `0x800701c4`/`0x80070208` (the end of the final merge, Seg4's
+  `YFin`), S28's `49bc_1/2`. No end theorem (`B9057.reach`, `b9057_spec`/`_sail`) yet.
+- **Cost** (`zmap cost agents`): steps 1–3 ≈ $8 (ledger 905); step 4 ≈ $106 (906 + Seg1–5's 907s).
+  9057 total ≈ 232.3 + 106 = **$338 = 55% of the first copy ($614.7)**.
+- **Rate (step 5, provisional).** S28Copy2B before S31: $91.7 for 56 newly closed map cut points
+  ($1.64 per cut point; in-place agents $43.1 for 24 cuts with forms, $1.80 per cut). S33 with
+  `addr%`: $106 for 73 cuts with forms and 75 leaves, but few cuts fully closed yet, so dollars per
+  closed cut point is not measurable at this stop; per formed cut $1.45. The provers stopped on
+  their request budgets (~190 requests at 400–500K context), not on dollars: large contexts, not
+  named addresses, set the price. No prover reported a cost from `addr%`.
+- **Forecast implication.** Parallel segment provers with placeholder cuts scale the form work,
+  but leaves of inlined loops (24-byte swaps, `memcpy`, merges) still need per-state step lemmas;
+  budget the rest of 9057 at about $1.5–2 per open leaf group, i.e. ≈ $150 more, inside the cap.
+
+**Hand-off: next steps.**
+1. `s33` holds merge commits of the segment branches' form commits; the generated
+   `Ip1Runs`/`IpTable`/`IpCuts` are still the pre-merge ones (committed tree builds as before).
+   Regenerating with all five segments fails: `IpS2Forms.lean` and `IpS4Items.lean` both define
+   `C9057.ybs` (and likely other `y*` abbrevs): put each segment's definitions in its own
+   namespace (`C9057.S2`, `C9057.S4`, as Seg3/Seg5 did) first. Then `git merge` the latest heads of
+   `s33-s1` (6cce1458), `s33-s2` (a73567ae), `s33-s3` (497ccf3b), `s33-s4` (0a9f3bb3), `s33-s5`
+   (5e6e5049), rerun `python3 tools/sortnet/ip9057.py`, build `+…C9057.IpCuts` and every
+   `C9057/IpS*Leaves*.lean` (wrapped), commit. Seg2 notes the alt cut offset is `0x578c`.
+2. Second wave of provers per segment for the open leaves (fresh contexts; each report names
+   the lemma it lacked: `SBw` swap steps, shifted slot stores `w <<< 3`/`<<< 5`, `rd_step`,
+   `insIn_swap`, the final-merge done lemma, forms for `0x800701c4`/`0x80070208`).
+3. Then `B9057.reach` (RunAliases if needed), `b9057_spec`/`_sail`, axiom guards; rerun the B9057
+   census after the plan stops changing.
