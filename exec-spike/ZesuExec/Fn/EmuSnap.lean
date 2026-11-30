@@ -10,7 +10,9 @@ rendered as Lean data by `tools/snap_emu.py`. An `ESnap` holds the registers `x1
 and as dumped after the return, the return address the run reached, and the dumped windows, each
 `(base, bytes at entry, bytes after the return)` (given to `ESnap.ofLE` as numbers). The
 per-function checks (`*Ok`) evaluate the clauses of `Post` the windows observe; memory outside
-the windows is not observed.
+the windows is not observed. A function that ends in the exit `ecall` instead of returning
+(`zkvm_abort`) has one window, the output `OUTPUT_ADDR` that the `ecall` publishes, no dumped
+registers (`regs1 = []`) and `pc1 = 0`.
 -/
 
 namespace ZesuExec.Fn.Emu

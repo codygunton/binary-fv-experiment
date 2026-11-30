@@ -252,6 +252,11 @@ inductive bop where | BEQ | BNE | BLT | BGE | BLTU | BGEU
   deriving BEq, Inhabited, Repr
   open bop
 
+inductive cregidx where
+  | Cregidx (_ : (BitVec 3))
+  deriving Inhabited, BEq, Repr
+  open cregidx
+
 inductive iop where | ADDI | SLTI | SLTIU | XORI | ORI | ANDI
   deriving BEq, Inhabited, Repr
   open iop
@@ -364,6 +369,40 @@ inductive instruction where
   | CTZW (_ : (regidx × regidx))
   | ZBS_IOP (_ : ((BitVec 6) × regidx × regidx × biop_zbs))
   | ZBS_RTYPE (_ : (regidx × regidx × regidx × brop_zbs))
+  | C_NOP (_ : (BitVec 6))
+  | C_ADDI4SPN (_ : (cregidx × (BitVec 8)))
+  | C_LW (_ : ((BitVec 5) × cregidx × cregidx))
+  | C_LD (_ : ((BitVec 5) × cregidx × cregidx))
+  | C_SW (_ : ((BitVec 5) × cregidx × cregidx))
+  | C_SD (_ : ((BitVec 5) × cregidx × cregidx))
+  | C_ADDI (_ : ((BitVec 6) × regidx))
+  | C_JAL (_ : (BitVec 11))
+  | C_ADDIW (_ : ((BitVec 6) × regidx))
+  | C_LI (_ : ((BitVec 6) × regidx))
+  | C_ADDI16SP (_ : (BitVec 6))
+  | C_LUI (_ : ((BitVec 6) × regidx))
+  | C_SRLI (_ : ((BitVec 6) × cregidx))
+  | C_SRAI (_ : ((BitVec 6) × cregidx))
+  | C_ANDI (_ : ((BitVec 6) × cregidx))
+  | C_SUB (_ : (cregidx × cregidx))
+  | C_XOR (_ : (cregidx × cregidx))
+  | C_OR (_ : (cregidx × cregidx))
+  | C_AND (_ : (cregidx × cregidx))
+  | C_SUBW (_ : (cregidx × cregidx))
+  | C_ADDW (_ : (cregidx × cregidx))
+  | C_J (_ : (BitVec 11))
+  | C_BEQZ (_ : ((BitVec 8) × cregidx))
+  | C_BNEZ (_ : ((BitVec 8) × cregidx))
+  | C_SLLI (_ : ((BitVec 6) × regidx))
+  | C_LWSP (_ : ((BitVec 6) × regidx))
+  | C_LDSP (_ : ((BitVec 6) × regidx))
+  | C_SWSP (_ : ((BitVec 6) × regidx))
+  | C_SDSP (_ : ((BitVec 6) × regidx))
+  | C_JR (_ : regidx)
+  | C_JALR (_ : regidx)
+  | C_MV (_ : (regidx × regidx))
+  | C_EBREAK (_ : Unit)
+  | C_ADD (_ : (regidx × regidx))
   | ZBKB_RTYPE (_ : (regidx × regidx × regidx × brop_zbkb))
   | ZBKB_PACKW (_ : (regidx × regidx × regidx))
   | ZIP (_ : (regidx × regidx))
@@ -539,11 +578,6 @@ abbrev ext_ptw_fail := Unit
 abbrev instbits := (BitVec 32)
 
 abbrev pagesize_bits : Int := 12
-
-inductive cregidx where
-  | Cregidx (_ : (BitVec 3))
-  deriving Inhabited, BEq, Repr
-  open cregidx
 
 inductive regno where
   | Regno (_ : Nat)

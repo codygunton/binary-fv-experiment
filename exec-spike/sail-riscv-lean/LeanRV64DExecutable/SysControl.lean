@@ -283,39 +283,39 @@ def is_CSR_accessible (arg0 : (BitVec 12)) (arg1 : Privilege) (arg2 : CSRAccessT
   | (0x141, g__88, g__89) => (currentlyEnabled Ext_S)
   | (0x305, g__90, g__91) => (pure true)
   | (0x341, g__92, g__93) => (pure true)
-  | (v__744, g__94, g__95) =>
+  | (v__1008, g__94, g__95) =>
     (do
-      if (((Sail.BitVec.extractLsb v__744 11 4) == (0x3A#8 : (BitVec 8))) : Bool)
+      if (((Sail.BitVec.extractLsb v__1008 11 4) == (0x3A#8 : (BitVec 8))) : Bool)
       then
-        (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__744 3 0)
+        (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__1008 3 0)
         (pure ((sys_pmp_count >b (4 *i (BitVec.toNatInt idx))) && (((BitVec.access idx 0) == 0#1) || (xlen == 32)))))
       else
         (do
-          if (((Sail.BitVec.extractLsb v__744 11 4) == (0x3B#8 : (BitVec 8))) : Bool)
+          if (((Sail.BitVec.extractLsb v__1008 11 4) == (0x3B#8 : (BitVec 8))) : Bool)
           then
-            (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__744 3 0)
+            (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__1008 3 0)
             (pure (sys_pmp_count >b (BitVec.toNatInt (0b00#2 ++ idx)))))
           else
             (do
-              if (((Sail.BitVec.extractLsb v__744 11 4) == (0x3C#8 : (BitVec 8))) : Bool)
+              if (((Sail.BitVec.extractLsb v__1008 11 4) == (0x3C#8 : (BitVec 8))) : Bool)
               then
-                (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__744 3 0)
+                (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__1008 3 0)
                 (pure (sys_pmp_count >b (BitVec.toNatInt (0b01#2 ++ idx)))))
               else
                 (do
-                  if (((Sail.BitVec.extractLsb v__744 11 4) == (0x3D#8 : (BitVec 8))) : Bool)
+                  if (((Sail.BitVec.extractLsb v__1008 11 4) == (0x3D#8 : (BitVec 8))) : Bool)
                   then
-                    (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__744 3 0)
+                    (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__1008 3 0)
                     (pure (sys_pmp_count >b (BitVec.toNatInt (0b10#2 ++ idx)))))
                   else
                     (do
-                      if (((Sail.BitVec.extractLsb v__744 11 4) == (0x3E#8 : (BitVec 8))) : Bool)
+                      if (((Sail.BitVec.extractLsb v__1008 11 4) == (0x3E#8 : (BitVec 8))) : Bool)
                       then
-                        (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__744 3 0)
+                        (let idx : (BitVec 4) := (Sail.BitVec.extractLsb v__1008 3 0)
                         (pure (sys_pmp_count >b (BitVec.toNatInt (0b11#2 ++ idx)))))
                       else
                         (do
-                          match (v__744, g__94, g__95) with
+                          match (v__1008, g__94, g__95) with
                           | (0x001, g__96, g__97) =>
                             (pure ((← (currentlyEnabled Ext_F)) || (← (currentlyEnabled
                                     Ext_Zfinx))))
@@ -462,7 +462,7 @@ def tval (excinfo : (Option (BitVec 64))) : (BitVec 64) :=
   | .some e => e
   | none => (zeros (n := 64))
 
-/-- Type quantifiers: k_ex272865_ : Bool -/
+/-- Type quantifiers: k_ex284425_ : Bool -/
 def track_trap (p : Privilege) (is_interrupt : Bool) (cause : (BitVec 6)) : SailM Unit := do
   (long_csr_write_callback "mstatus" "mstatush" (← readReg mstatus))
   match p with

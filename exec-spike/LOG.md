@@ -1992,3 +1992,26 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regeneration) all PASS. Regenerated map outputs committed as in S31.
 - Cost (`zmap cost agents`): S305Prep $7.84, S305Fix $14.80 (ledger 903), S305Fin $7.23 at the gate
   (ledger 904).
+
+## S34 step 1: compressed forms and `zkvm_abort` (S34Ecall, S34EcallB; 2026-11-30, branch `s34a`)
+
+- Sail model regenerated with `Zca`; `Configured.misa` requires `misa.C`; machine model `decodeC`,
+  `execC`, `stepC` (in `next` after the services); `ziskExit` fetches at any 2-aligned `pc`.
+- `Sail/Forms/Compressed.lean`: 2-byte fetch, `F_RVC` fetch at 4-aligned and `≡ 2 mod 4` `pc`,
+  the `F_RVC` arm, nine decode and nine redirect lemmas, `decC_sound`, `fetchedC`, seven
+  `simC_*`, `sail_stepC_sim`. `Forms/Common` etc. generalised (`Fetched`, `sim_of_run`, `*_at`).
+  `Sail/Run.sail_runsIn` and `Fn/Preserve.next_preserved` cover `stepC`.
+- `Fn/SvcSteps`: `cStep`, `next_cStep`, `cStop`, `next_cStop`. `Fn/Abort`: `abort_spec`,
+  `abort_sail`, `pre_nonvacuous`, `post_snapshot`; `legacyFns` entry; `Axioms.lean` guards for
+  `decC_sound`, `sail_stepC_sim` and the four `Abort` theorems.
+- `Test/Decode`: table size 23804, `decode_ctable` (8 instructions of `zkvm_abort`).
+  `tools/check_image.sh` reads compressed encodings (0 mismatches, 23804 words).
+- `namespaces.json` registers `zisk_host.zkvm_abort`; `names gen`. `analyze.py`: blocker
+  `misaligned-32` (`zkvm_log` 3 sites); census skips it; `static.json` rebuilt; new test.
+- `svc_test.py` check `fn-zkvm_abort` (noreturn harness): 100/100; `exit` 100/100. Emulator set
+  `fn-zkvm_abort` taken; the other five sets re-taken (only `svc_test_blob` differs).
+- Checks run: focused builds of every changed module and `ZesuExec.Fn.Abort.Proof`/`Snap`;
+  `#print axioms` of the new theorems; `unittest discover tools/zmap/tests` 163 OK. The full wave
+  build was at 245 modules, 0 failed, when this was committed; `make map`, `verify.sh` not run
+  (handoff in the S34EcallB report).
+- Ledger 908 (S34EcallB); 905 (S34Ecall) was already stopped `open`.

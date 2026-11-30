@@ -3,7 +3,7 @@
  "fn": "f_80042c0c",
  "check": "fn-sparseRoot",
  "case": 3,
- "svc_test_blob": "1ee72f30f10394cb61f68e27c211065dded73336",
+ "svc_test_blob": "9ef7dd1b19bd6c26e9e2b7ed8362eb4d9fe99111",
  "ziskemu": "/home/cody/.cache/zesu-tmp/zisk-pin-target/release/ziskemu",
  "ziskemu_sha256": "ef6a04b22810a55bf6fe7b55d327e15f5f462af534c42026a8e1db2b0cc7e2b5",
  "elf_sha256": "e44c18d54ae3d77832df92aceb6eb7119de8eb2e8f1f1b4e585a6e33ea04ff95",

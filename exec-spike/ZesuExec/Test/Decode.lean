@@ -8,12 +8,19 @@ The exceptions are `csrrs` and `csrrsi` (`memcpy`, `memmove`, `memset`, `zkvm_sh
 they must not decode, because `step` never executes them; `next` substitutes `ziskMemcpy` at
 `Layout.memcpyEntry` and a registry service step (`ZesuExec.svc`) elsewhere. `_start` also holds
 `ecall` (the exit: the machine has no step there, `ziskExit` is its output) and `unimp`
-(`csrrw x0, cycle, x0` after the final self-loop, never reached); neither decodes.
+(`csrrw x0, cycle, x0` after the final self-loop, never reached); neither decodes. A word of a
+function with compressed code (`zkvm_abort`) carries the mnemonic of the instruction that starts
+at it, `""` when none does; a compressed one (`c.*`) does not decode as a word.
 
 The check is split in two linear passes (a per-entry `zesuImage.word?` lookup is quadratic in the
 segment length and exceeds the kernel's budget once `decodeTxFields` is in the image): the
 `(pc, word)` pairs of the table are exactly those of the image's segments, in order, and every
 table word decodes to the table's mnemonic.
+
+`decode_ctable` checks the instructions of the functions with compressed code one by one: each
+compressed parcel is the image's parcel at its address and `decodeC` expands it to the base
+instruction the compressed mnemonic names; each 4-byte instruction is the image's 32 bits at its
+address (which may be `≡ 2 mod 4`) and passes `mnemonicAgrees`.
 -/
 
 namespace ZesuExec.Test
@@ -26,7 +33,8 @@ def mnemonicAgrees : Nat × Nat × String → Bool
   | (_, w, mn) =>
     match decodeNat w with
     | some i => i.mnemonic == mn
-    | none => mn == "csrrs" || mn == "csrrsi" || mn == "ecall" || mn == "unimp"
+    | none => mn == "csrrs" || mn == "csrrsi" || mn == "ecall" || mn == "unimp" ||
+      mn.startsWith "c." || mn == ""
 
 -- The table grew to 23,706 entries (S28: the `sort.block.block` copies `__anon_10553` and
 -- `__anon_9057` and their callees): the elaborator's recursion limit, not the kernel, stops
@@ -38,7 +46,34 @@ theorem table_pairs : Expected.table.map (fun e => (e.1, e.2.1)) = pairsOf zesuI
 set_option maxRecDepth 100000 in
 theorem decode_table : Expected.table.all mnemonicAgrees = true := by decide +kernel
 
-theorem decode_table_size : Expected.table.length = 23799 := by decide +kernel
+theorem decode_table_size : Expected.table.length = 23804 := by decide +kernel
+
+/-- The base instruction of each compressed mnemonic `decodeC` covers (sail-riscv
+`zca_insts.sail`'s `ExecuteAs`). -/
+def cBase : String → Option String
+  | "c.addi" | "c.addi4spn" | "c.li" => some "addi"
+  | "c.beqz" => some "beq"
+  | "c.slli" => some "slli"
+  | "c.ldsp" => some "ld"
+  | "c.jr" => some "jalr"
+  | "c.add" => some "add"
+  | "c.sdsp" => some "sd"
+  | _ => none
+
+def cAgrees : Nat × Nat × String → Bool
+  | (pc, enc, mn) =>
+    if enc < 65536 && enc % 4 != 3 then
+      zesuImage.half? pc == some enc &&
+        match decodeC enc, cBase mn with
+        | some i, some b => i.mnemonic == b
+        | _, _ => false
+    else
+      zesuImage.half? pc == some (enc % 65536) && zesuImage.half? (pc + 2) == some (enc / 65536) &&
+        mnemonicAgrees (pc, enc, mn)
+
+theorem decode_ctable : Expected.ctable.all cAgrees = true := by decide +kernel
+
+theorem decode_ctable_size : Expected.ctable.length = 8 := by decide +kernel
 
 /-- Words of the forms added in S12 and S12b, taken from functions outside the image (address,
 word, mnemonic as `llvm-objdump -M no-aliases` prints them). -/

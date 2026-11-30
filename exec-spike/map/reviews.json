@@ -112,6 +112,13 @@
       "reviewer": "",
       "source": "S14 memset: Fn/Memset/Spec.lean drafted from the code; STATEMENTS.md S14"
     },
+    "f_800e0680": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34 zisk_host.zkvm_abort: Fn/Abort/Spec.lean drafted from the code (guest/zisk/src/zisk_host.zig:32-38); STATEMENTS.md S34",
+      "emulator_test": "svc_test fn-zkvm_abort on the pinned ziskemu (ZisK fbbc69bc, unpatched), 100/100: the output the exit ecall publishes = the machine's six steps then ziskExit, the frame inside the output window in even cases; map/svc_test.json (S34)"
+    },
     "f_800ea180": {
       "contract": "draft",
       "review": "unreviewed",

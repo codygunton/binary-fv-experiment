@@ -181,6 +181,60 @@ def decodeNat (w : Nat) : Option Instr :=
 
 def decodeWord (w : BitVec 32) : Option Instr := decodeNat w.toNat
 
+open Decode in
+/-- Decoder for the nine compressed (`Zca`) forms of `zisk_host.zkvm_abort` and
+`zisk_host.zkvm_log` (programme plan S34 step 1): a 16-bit parcel `h` (low two bits not `11`)
+decodes to the base instruction it expands to. The expansions are the `execute` clauses of
+sail-riscv `65ddde80` `model/extensions/C/zca_insts.sail` (`ExecuteAs` of a base instruction) and
+the mappings of the pinned ZisK decoder (`transpilers/riscv/src/riscv_decoder.rs:545-655`,
+`decode_16`). Encodings Sail calls reserved (`c.addi4spn` with a zero immediate, `c.ldsp` and
+`c.jr` with register `x0`), `c.nop` (`c.addi` with `rd = x0`) and every other parcel decode to
+`none`. `Machine.execC` gives the effect: the base effect with a 2-byte successor and link.
+
+* `c.addi4spn rd', nzuimm` (`op = 00`, `funct3 = 000`) → `addi rd', x2, nzuimm`
+* `c.addi rd, imm` (`01`, `000`, `rd ≠ 0`) → `addi rd, rd, imm`
+* `c.li rd, imm` (`01`, `010`) → `addi rd, x0, imm`
+* `c.beqz rs1', off` (`01`, `110`) → `beq rs1', x0, off`
+* `c.slli rd, shamt` (`10`, `000`) → `slli rd, rd, shamt`
+* `c.ldsp rd, off` (`10`, `011`, `rd ≠ 0`) → `ld rd, off(x2)`
+* `c.jr rs1` (`10`, `100`, bit 12 `0`, `rs2 = 0`, `rs1 ≠ 0`) → `jalr x0, 0(rs1)`
+* `c.add rd, rs2` (`10`, `100`, bit 12 `1`, `rs2 ≠ 0`) → `add rd, rd, rs2`
+* `c.sdsp rs2, off` (`10`, `111`) → `sd rs2, off(x2)` -/
+def decodeC (h : Nat) : Option Instr :=
+  if h < 65536 then
+    let op := field h 0 2
+    let f3 := field h 13 3
+    let rd := reg h 7
+    let rs2 := reg h 2
+    let rp : Fin 32 := ⟨8 + field h 2 3, by unfold field; omega⟩
+    let rs1p : Fin 32 := ⟨8 + field h 7 3, by unfold field; omega⟩
+    let imm6 : BitVec 12 := (BitVec.ofNat 6 (field h 12 1 * 32 + field h 2 5)).signExtend 12
+    if op = 0 then
+      if f3 = 0 then
+        let nz := field h 11 2 * 16 + field h 7 4 * 64 + field h 6 1 * 4 + field h 5 1 * 8
+        if nz = 0 then none else some (.addi rp 2 (BitVec.ofNat 12 nz))
+      else none
+    else if op = 1 then
+      if f3 = 0 then (if rd.val = 0 then none else some (.addi rd rd imm6))
+      else if f3 = 2 then some (.addi rd 0 imm6)
+      else if f3 = 6 then
+        some (.beq rs1p 0 ((BitVec.ofNat 9 (field h 12 1 * 256 + field h 10 2 * 8 +
+          field h 5 2 * 64 + field h 3 2 * 2 + field h 2 1 * 32)).signExtend 13))
+      else none
+    else if op = 2 then
+      if f3 = 0 then some (.slli rd rd (BitVec.ofNat 6 (field h 12 1 * 32 + field h 2 5)))
+      else if f3 = 3 then
+        (if rd.val = 0 then none
+         else some (.ld rd 2 (BitVec.ofNat 12 ((field h 12 1 * 4 + field h 5 2 + field h 2 3 * 8) * 8))))
+      else if f3 = 4 then
+        if field h 12 1 = 0 then
+          (if rs2.val = 0 ∧ rd.val ≠ 0 then some (.jalr 0 rd 0) else none)
+        else (if rs2.val ≠ 0 then some (.add rd rd rs2) else none)
+      else if f3 = 7 then some (.sd 2 rs2 (BitVec.ofNat 12 ((field h 10 3 + field h 7 3 * 8) * 8)))
+      else none
+    else none
+  else none
+
 /-- Constructor name, used by the decode table check in `ZesuExec.Test.Decode`. -/
 def Instr.mnemonic : Instr → String
   | .lui .. => "lui" | .auipc .. => "auipc" | .jal .. => "jal" | .jalr .. => "jalr"

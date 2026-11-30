@@ -65,6 +65,7 @@ def fns : List (String × Nat × Nat) := [
   ("transition.BaTracker.computeHash__anon_5051", 0x80012b64, 0xbd98),
   ("transition.transitionWithContext__anon_2321", 0x8001e8fc, 0x11fb4),
   ("write_output", 0x800e17b8, 0x21c),
+  ("zisk_host.zkvm_abort", 0x800e0680, 0x12),
   ("ziskos.zisklib.lib.bls12_381.twist.scalar_mul_twist_bls12_381", 0x800f02ac, 0x374),
   ("ziskos.zisklib.lib.secp256k1.field.sqrt_fp_secp256k1", 0x8010f78c, 0x180),
   ("ziskos.zisklib.lib.secp256k1.glv.glv_scalar_mul_secp256k1", 0x80103308, 0x774),

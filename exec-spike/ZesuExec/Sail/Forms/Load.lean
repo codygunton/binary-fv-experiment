@@ -42,14 +42,11 @@ theorem extend_signed (bs : List (BitVec 8)) (h : bs.length ≤ 8) :
       ((Machine.ofBytesLE bs).truncate (8 * bs.length)).signExtend 64 := by
   rw [truncate_ofBytesLE bs h]; rfl
 
-theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
-    (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some (.ld rd rs1 imm))
-    (hs : step img m = some m') :
-    ∀ n, ∃ s', Runs (try_step n false) s s' false ∧ Rel img m' s' := by
-  intro n
-  obtain ⟨hpc, hex⟩ := step_inv hs hw hd
-  simp only [Machine.exec, Machine.loadInto, Option.map_eq_some_iff] at hex
-  obtain ⟨v, hl, rfl⟩ := hex
+/-- `ld` from the `execute` state `T s q`, at any alignment. -/
+theorem sim_ld_at {rd rs1 : Fin 32} {imm : BitVec 12} {q : BitVec 64} {n : Nat} {v : Word}
+    (hR : Rel img m s) (hF : Fetched s q (.ld rd rs1 imm) n)
+    (hl : m.load (m.reg rs1 + Machine.sx imm) 8 = some v) :
+    ∃ s', Runs (try_step n false) s s' false ∧ Rel img { m.setReg rd v with pc := q + 4 } s' := by
   unfold Machine.load at hl
   split at hl
   · rename_i hc
@@ -61,7 +58,7 @@ theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
         ∃ b0 b1 b2 b3 b4 b5 b6 b7, bs = [b0, b1, b2, b3, b4, b5, b6, b7] := by
       match bs, hlen with
       | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨_, _, _, _, _, _, _, _, rfl⟩
-    refine sim_wreg hR hw hd hpc ?_ n
+    refine sim_wreg_at hR hF ?_
     obtain ⟨mst, hmst, hmprv⟩ := hR.conf.mstatus
     obtain ⟨sec, hsec, hpmm⟩ := hR.conf.mseccfg
     have hrange : (m.reg rs1 + Machine.sx imm).toNat + 8 ≤ 2 ^ 64 := by
@@ -69,7 +66,7 @@ theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
         decide_eq_true_eq, Layout.rodataLo, Layout.rodataHi, Layout.inputLo, Layout.inputHi,
         Layout.ramLo, Layout.ramHi] at hrd
       omega
-    let st := T s m.pc
+    let st := T s q
     have hmst' : st.regs.get? mstatus = some mst := by rw [T_get? (by decide) (by decide)]; exact hmst
     have hpriv : st.regs.get? cur_privilege = some .Machine := by
       rw [T_get? (by decide) (by decide)]; exact hR.conf.privilege
@@ -79,7 +76,7 @@ theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
     have addrReg : Runs (get_transformed_data_addr (rg rs1) (sign_extend (m := 64) imm)
         (Load Data) 8) st st (.Ext_DataAddr_OK (virtaddr.Virtaddr (m.reg rs1 + Machine.sx imm))) := by
       exact get_transformed_data_addr_machine_data_run .load st (rg rs1) 8 (m.reg rs1)
-        (sign_extend (m := 64) imm) mst sec (rX_rg_run (RegsAgree.T (m := m) hR.regs m.pc) rs1)
+        (sign_extend (m := 64) imm) mst sec (rX_rg_run (RegsAgree.T (m := m) hR.regs q) rs1)
         hmst' hpriv hmprv hsec' hpmm
     have hmem : ∀ (i : Nat) (h : i < [b0, b1, b2, b3, b4, b5, b6, b7].length),
         st.mem.get? ((m.reg rs1 + Machine.sx imm).toNat + i) =
@@ -100,9 +97,22 @@ theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
     have hx : extend_value false (leWord [b0, b1, b2, b3, b4, b5, b6, b7] : BitVec (8 * 8)) =
         Machine.ofBytesLE [b0, b1, b2, b3, b4, b5, b6, b7] := by
       rw [← hval]; simp [extend_value, sign_extend, Sail.BitVec.signExtend]
-    rw [show id (Machine.ofBytesLE [b0, b1, b2, b3, b4, b5, b6, b7]) = _ from hx.symm]
+    rw [← hx]
     exact wX_rg_run st rd _
   · cases hl
+
+theorem sim_ld {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
+    (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some (.ld rd rs1 imm))
+    (hs : step img m = some m') :
+    ∀ n, ∃ s', Runs (try_step n false) s s' false ∧ Rel img m' s' := by
+  intro n
+  obtain ⟨hpc, hex⟩ := step_inv hs hw hd
+  simp only [Machine.exec, Machine.loadInto, Option.map_eq_some_iff] at hex
+  obtain ⟨v, hl, rfl⟩ := hex
+  show ∃ s', _ ∧ Rel img (m.setReg rd v).advance s'
+  have e : (m.setReg rd v).advance = { m.setReg rd v with pc := m.pc + 4 } := by
+    unfold Machine.advance Machine.setReg; split <;> rfl
+  rw [e]; exact sim_ld_at hR (fetched_base hR hw hd hpc n) hl
 
 theorem sim_lw {rd rs1 : Fin 32} {imm : BitVec 12} (hR : Rel img m s)
     (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some (.lw rd rs1 imm))

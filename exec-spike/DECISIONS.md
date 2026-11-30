@@ -303,3 +303,55 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Choice:** states `closed`, `closed+sail`, `closed+compliance` (`merge.CLOSED`), not
   `closed-on-assumptions`; otherwise at least 30 map cut points with `closed` and ledgered
   dollars > 0 for the function. **Rule:** literal plan text; smaller scope. **Undo:** use `PROVED`.
+
+### D-S34.1a. Compressed forms in the Sail model (2026-11-30, S34 step 1)
+
+- **Question:** keep the Sail model without `Zca`, or regenerate with it. **Choice:** regenerate.
+  **Rule:** the model disagrees with the binary or the pinned sources. **Evidence:** generated
+  `encdec_compressed_backwards` returned `C_ILLEGAL`; ELF `zkvm_abort` (`addr% zisk_host.zkvm_abort`)
+  is compressed code; ZisK `riscv2zisk_context.rs:319-386`. **Changed:** `nix/proof.nix`,
+  `sail-riscv-lean/` (generator output installed as in S12b), `Configured.misa` requires
+  `misa.C`. **Undo:** drop `Zca`, regenerate, revert the `Rel.lean` hunk.
+
+### D-S34.1b. Where compressed steps live
+
+- **Options:** inside `step`, or a separate `stepC` after the service steps in `next`.
+  **Choice:** `stepC`. **Rule:** "anything else": fewer trusted lines (the 55 `step` proofs stay).
+  **Undo:** revert `Image.lean`, `Service.lean`.
+
+### D-S34.1c. Reusing the 4-byte form proofs for compressed steps
+
+- **Options:** duplicate the execute proofs of `addi slli add ld sd beq jalr` from `T s (pc-2)`,
+  or generalise the shared simulation lemmas over the execute state `T s q`. **Choice:** generalise
+  (`Fetched`, `sim_of_run`, `*_at`), the old names kept as specialisations. **Rule:** "anything
+  else": fewer lines. **Undo:** revert `Forms/Common`, `Mem`, `Misaligned`, `Load`, `Store`.
+
+### D-S34.1d. The `ecall` exit service
+
+- **Question:** register the exit `ecall` as a service. **Choice:** not again: S19 registered it
+  (`ziskExit`, svc_test check `exit`); only its fetch is widened to 2-aligned `pc`
+  (`Svc.fetchAny`, ZisK `elf_extraction.rs:19-21`). `exit` re-run 100/100.
+
+### D-S34.1e. `zkvm_abort` proof route and snapshot
+
+- **Options:** the symbolic executor (no compressed support) or a hand proof over `next`.
+  **Choice:** hand proof (`next_cStep`, `next_cStop`, six steps). Snapshot: emulator
+  (`svc_test.py --snap-out`, check `fn-zkvm_abort`), the output window at the exit `ecall`;
+  Unicorn's `snap.py` stops only at a return. **Rule:** smaller scope. Changing `svc_test.py`
+  changed its blob, so the five other emulator sets were re-taken (only `svc_test_blob` differs,
+  checked field by field). **Undo:** drop `Fn/Abort`, the check and the set; re-take the five.
+
+### D-S34.1f. Blockers in `analyze.py`
+
+- **Question:** do compressed forms stop being a blocker. **Choice:** no: `compressed` stays (the
+  symbolic executor, used by every plan proof and the census, reads 4-aligned words); new kind
+  `misaligned-32` for a 4-byte instruction at `pc ≡ 2 mod 4` other than the exit `ecall`
+  (`zkvm_log`: three, not four as the S34Ecall handoff said; ELF). Census skips it.
+  **Rule:** the model disagrees with the binary → record truthfully; smaller scope.
+
+### D-S34.1g. Stop rule accounting
+
+- **Choice:** the forms, model change and Sail proofs are infrastructure (ledger 905, 908); the
+  `zkvm_abort` contract and proof were a small part of 908. **Rule:** plan S34 "a probe stops above
+  $6 per cut point" applies to the probe's proof cost. **Undo:** count 905+908 against the one
+  cut point.

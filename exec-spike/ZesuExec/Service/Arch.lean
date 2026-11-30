@@ -40,9 +40,20 @@ def csrF12 (img : Image) (m : Machine) : Option SvcEffect :=
     else none
   | none => none
 
-/-- The exit `ecall` at `m.pc`: the public output, 256 bytes at `OUTPUT_ADDR`. -/
+/-- The 32-bit word at a 2-aligned `pc` inside `.text`, from the image's bytes (an instruction of
+a function with compressed code may start at `pc ≡ 2 mod 4`; ZisK decodes it there,
+`transpilers/common/src/elf_extraction.rs:19-21`). -/
+def Svc.fetchAny (img : Image) (pc : Nat) : Option Nat :=
+  if Layout.textLo ≤ pc ∧ pc < Layout.textHi ∧ pc % 2 = 0 then
+    match img.half? pc, img.half? (pc + 2) with
+    | some lo, some hi => some (lo + 65536 * hi)
+    | _, _ => none
+  else none
+
+/-- The exit `ecall` at `m.pc` (any 2-aligned `pc`; `zisk_host.zkvm_abort`'s is at `≡ 2 mod 4`):
+the public output, 256 bytes at `OUTPUT_ADDR`. -/
 def ziskExit (img : Image) (m : Machine) : Option (List Byte) :=
-  if Svc.fetch img m.pc.toNat = some 0x73 ∧ m.reg 17 = BitVec.ofNat 64 Zisk.causeExit then
+  if Svc.fetchAny img m.pc.toNat = some 0x73 ∧ m.reg 17 = BitVec.ofNat 64 Zisk.causeExit then
     readBytes m.mem Zisk.outputAddr 256
   else none
 

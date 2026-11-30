@@ -88,6 +88,31 @@ theorem exec_preserved {m m' : Machine} {i : Instr} (h : m.exec i = some m') : P
     subst h
     exact Preserved.of_mem_eq (by simp [Machine.advance, setReg_mem'])
 
+theorem execC_preserved {m m' : Machine} {i : Instr} (h : m.execC i = some m') :
+    Preserved m m' := by
+  cases i
+  case sd =>
+    simp only [Machine.execC, Option.map_eq_some_iff] at h
+    obtain ⟨m₁, hs, rfl⟩ := h
+    exact (store_preserved hs).trans (Preserved.of_mem_eq rfl)
+  case ld =>
+    simp only [Machine.execC, Option.map_eq_some_iff] at h
+    obtain ⟨v, -, rfl⟩ := h
+    exact Preserved.of_mem_eq (by simp [Machine.advance2, setReg_mem'])
+  case jalr =>
+    simp only [Machine.execC] at h
+    exact Preserved.of_mem_eq ((jumpTo_mem h).trans (setReg_mem' _ _ _))
+  case beq =>
+    simp only [Machine.execC] at h
+    split at h
+    · exact Preserved.of_mem_eq (jumpTo_mem h)
+    · cases h; exact Preserved.of_mem_eq rfl
+  case addi | slli | add =>
+    simp only [Machine.execC, Option.some.injEq] at h
+    subst h
+    exact Preserved.of_mem_eq (by simp [Machine.advance2, setReg_mem'])
+  all_goals simp [Machine.execC] at h
+
 theorem memcpy_preserved {m m' : Machine} (h : ziskMemcpy m = some m') : Preserved m m' := by
   unfold ziskMemcpy at h
   split at h
@@ -313,9 +338,22 @@ theorem next_preserved {img : Image} {m m' : Machine} {c : Nat} (h : next img m 
     | some m₁ => simp [hz] at h; obtain ⟨rfl, -⟩ := h; exact memcpy_preserved hz
   · cases hs : step img m with
     | none =>
-      simp only [hs, Option.map_eq_some_iff, Prod.mk.injEq] at h
-      obtain ⟨e, he, rfl, -⟩ := h
-      exact framed_preserved (svc_framed he)
+      cases he : svc img m with
+      | some e =>
+        simp only [hs, he, Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, -⟩ := h
+        exact framed_preserved (svc_framed he)
+      | none =>
+        simp only [hs, he, Option.map_eq_some_iff, Prod.mk.injEq] at h
+        obtain ⟨m₁, hc, rfl, -⟩ := h
+        unfold stepC at hc
+        split at hc
+        · split at hc
+          · split at hc
+            · exact execC_preserved hc
+            · simp at hc
+          · simp at hc
+        · simp at hc
     | some m₁ =>
       simp [hs] at h; obtain ⟨rfl, -⟩ := h
       unfold step at hs

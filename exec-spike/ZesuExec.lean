@@ -121,6 +121,7 @@ import ZesuExec.Sail.Axioms
 import ZesuExec.Sail.Decode
 import ZesuExec.Sail.Forms.Branch
 import ZesuExec.Sail.Forms.Common
+import ZesuExec.Sail.Forms.Compressed
 import ZesuExec.Sail.Forms.Jump
 import ZesuExec.Sail.Forms.Load
 import ZesuExec.Sail.Forms.Mem
@@ -144,6 +145,10 @@ import ZesuExec.Fn.Memset.Snap
 import ZesuExec.Fn.Entry.Spec
 import ZesuExec.Fn.Entry.Proof
 import ZesuExec.Fn.Entry.Sail
+import ZesuExec.Fn.Abort.Spec
+import ZesuExec.Fn.Abort.Proof
+import ZesuExec.Fn.Abort.SnapData
+import ZesuExec.Fn.Abort.Snap
 import ZesuExec.Sym.Compose
 import ZesuExec.Sym.Join
 import ZesuExec.Sym.Env

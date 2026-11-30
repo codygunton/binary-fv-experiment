@@ -79,9 +79,12 @@ class Case:
 
     def __init__(self, regs, regions, words, plen, dump, exit_only=False, fn=None, mask=(),
                  extra=None, pool=POOL, ret_bit=None, unchanged=(), expect=None, alt=(),
-                 lean_skip=()):
+                 lean_skip=(), noreturn=False):
         self.regs, self.regions, self.words, self.plen = regs, regions, words, plen
         self.dump, self.exit_only = dump, exit_only
+        # noreturn: the function ends in the exit `ecall`; the output is OUTPUT_ADDR as it then
+        # holds (the harness overwrites its first and last 8 bytes if the function returns)
+        self.noreturn = noreturn
         # fn: call the binary's own function (its words at their addresses) instead of a pattern;
         # mask: registers the contract leaves unconstrained (not compared); pool: registers dumped
         self.fn, self.mask, self.pool = fn, mask, pool
@@ -186,9 +189,13 @@ def case_exit(rng):
 ELF = '/home/cody/zesislar/build/stock-zisk/zesu-zisk.elf'
 FN_LO, FN_HI = 0x800e06d0, 0x800e06f0 + 4 * 1036      # memmove, memset
 FN = {'memmove': 0x800e06d0, 'memset': 0x800e06f0, 'sha256': 0x800ea180,
-      'sparseRoot': 0x80042c0c, 'progressiveRootAt': 0x80042b2c}
+      'sparseRoot': 0x80042c0c, 'progressiveRootAt': 0x80042b2c, 'abort': 0x800e0680}
 # functions run with the binary's whole `.text` and `.rodata` (`LINK_SHA`)
-SHA_FNS = ('sha256', 'sparseRoot', 'progressiveRootAt')
+SHA_FNS = ('sha256', 'sparseRoot', 'progressiveRootAt', 'abort')
+# after the call of a `noreturn` function: reached only if it returns, and then visible in the
+# output (a marker over its first and last 8 bytes, which a 16-byte frame cannot both cover)
+RETURNED = [f'  li t6, {OUTPUT_ADDR:#x}', '  li t3, 0x52455455524e4544', '  sd t3, 0(t6)',
+            '  sd t3, 248(t6)', '  li a7, 93', '  ecall']
 _FN_WORDS = None
 
 
@@ -392,6 +399,25 @@ def case_fn_prog(rng, i):
 case_fn_sparse.indexed = case_fn_prog.indexed = True
 
 
+def case_fn_abort(rng, i):
+    """`zkvm_abort` (`Abort.Pre`: a 16-aligned `sp` with 16 present bytes below it). Even cases put
+    the frame `[sp-16, sp)` inside the output window, so the output shows the two `c.sdsp` stores
+    (`ra`, `s0`); odd cases put it on the stack, so the output is the entry window."""
+    regs = base_regs(rng)
+    out = rbytes(rng, 256)
+    if i % 2 == 0:
+        sp = OUTPUT_ADDR + 16 * rng.randrange(1, 17)
+        regions = [(OUTPUT_ADDR, out)]
+    else:
+        sp = 0xa0300000 + 16 * rng.randrange(1, 256)
+        regions = [(OUTPUT_ADDR, out), (sp - 16, rbytes(rng, 16))]
+    extra = {'ra': rng.getrandbits(64), 'sp': sp, 's0': rng.getrandbits(64)}
+    return Case(regs, regions, [], 0, [], fn='abort', pool=[], extra=extra, noreturn=True)
+
+
+case_fn_abort.indexed = True
+
+
 CHECKS = {
     '0x813-reg': (case_813_reg, 'csr813, register count (memcpy, memmove, inline sites)'),
     '0x813-imm': (case_813_imm, 'csr813, immediate count'),
@@ -412,6 +438,9 @@ CHECKS = {
                              'ziskemu vs ProgPost: root (Lean model and Python mirror), '
                              'callee-saved, return to ra, memory outside WrittenN (progStack), '
                              'bump words'),
+    'fn-zkvm_abort': (case_fn_abort, 'zisk_host.zkvm_abort (0x800e0680) run by ziskemu vs the '
+                      'machine (six steps, four of them compressed) and ziskExit: the output '
+                      'published at the exit ecall, the frame inside it in even cases'),
 }
 
 
@@ -453,7 +482,7 @@ def zesu_bin_unlocked(section: str) -> str:
 
 def dump_layout(c: Case):
     """(name, offset, len) of each dumped part in the 256 output bytes."""
-    if c.exit_only:
+    if c.exit_only or c.noreturn:
         return [('output', 0, 256)]
     parts, off = [], 0
     for name, _, n in c.dump:
@@ -499,6 +528,8 @@ def program(c: Case) -> str:
         out.append(f'  li {name}, {v:#x}')
     if c.exit_only:
         out += ['  .word 0x00000073']
+    elif c.noreturn:
+        out += [f'  li t6, {FN[c.fn]:#x}', '  jr t6'] + RETURNED
     else:
         if c.fn and c.ret_bit is not None:
             # t3 = 1 only when the callee returns to `ra & ~1`
@@ -588,7 +619,7 @@ def emu_bytes(src: str, c: Case, work: Path, tag: str, ziskemu: str):
 # function from it and compares the bytes): `svc_test_blob`, the git blob id of this file;
 # `ziskemu` and `ziskemu_sha256`; `elf_sha256` of `ELF` (the code under test); `seed`.
 SNAP_SCHEMA = 'zesu-emusnap/1'
-ABI = {'sp': 2, 's0': 8, 's1': 9, **{f's{i}': 16 + i for i in range(2, 12)}}
+ABI = {'ra': 1, 'sp': 2, 's0': 8, 's1': 9, **{f's{i}': 16 + i for i in range(2, 12)}}
 
 
 def snap_regs(c: Case, rng) -> dict:
@@ -628,9 +659,29 @@ def snap_program(c: Case, regs: dict, k: int) -> str:
     return '\n'.join(out + library(c) + data) + '\n'
 
 
+def snap_program_noreturn(c: Case, regs: dict) -> str:
+    """Every register x1..x31 set (`ra` too: the function stores it), a jump to the function;
+    its exit `ecall` publishes OUTPUT_ADDR."""
+    out, data = load_regions(c)
+    out = ['.section .text', '.globl _start', '_start:'] + out
+    out += [f'  li x{r}, {regs[r]:#x}' for r in range(1, 32)]
+    out += ['  jr x31'] + RETURNED
+    return '\n'.join(out + library(c) + data) + '\n'
+
+
 def snap_case(name: str, i: int, c: Case, work: Path, ziskemu: str) -> dict:
     regs = snap_regs(c, random.Random(f'snap:{name}:{i}'))
     wins = snap_windows(c)
+    if c.noreturn:
+        # observed: the output window at the exit `ecall`; no registers, no return (`pc1 = 0`)
+        got, _ = emu_bytes(snap_program_noreturn(c, regs), c, work, f'snap{i}', ziskemu)
+        if isinstance(got, str):
+            raise RuntimeError(f'{name} case {i}: {got}')
+        out = [(a, bs) for a, bs in wins if a == OUTPUT_ADDR]
+        return {'schema': SNAP_SCHEMA, 'fn': f'f_{FN[c.fn]:08x}', 'check': name, 'case': i,
+                'regs0': [regs[r] for r in range(1, 32)], 'regs1': [], 'pc1': 0,
+                'mem0': [{'base': a, 'hex': bytes(bs).hex()} for a, bs in out],
+                'mem1': [{'base': OUTPUT_ADDR, 'hex': got.hex()}]}
     total = 256 + sum(len(bs) for _, bs in wins)
     img, labels = b'', set()
     for k in range((total + 255) // 256):
@@ -767,6 +818,15 @@ def tExit (regs : List (Nat × Nat)) (rs : List (Nat × List Nat)) : String :=
   match ziskExit (tImg {pc} [0x73]) (tM regs {pc} rs) with
   | some bs => String.join (bs.map fun b => hex2 b.toNat)
   | none => "NONE"
+
+/-- `zkvm_abort` called at its entry: the machine's six steps (`Abort.abort_spec`), then the
+output `ziskExit` publishes at the `ecall`. -/
+def tAbort (regs : List (Nat × Nat)) (rs : List (Nat × List Nat)) : String :=
+  let run := (List.range 6).foldl (fun o _ => o.bind fun m => (next zesuImage m).map (·.1))
+    (some (tM regs 0x800e0680 rs))
+  match run.bind (ziskExit zesuImage) with
+  | some bs => String.join (bs.map fun b => hex2 b.toNat)
+  | none => "NONE"
 """
 
 
@@ -785,6 +845,10 @@ def lean_case(c: Case) -> str:
                    for k, (a, bs) in enumerate(c.regions) if k not in c.lean_skip)
     if c.exit_only:
         return f'tExit {regs} {rs}'
+    if c.noreturn:
+        regs = lean_list(f'({r}, {v})' for r, v in
+                         sorted((c.regs | {ABI[n]: v for n, v in c.extra.items()}).items()))
+        return f'tAbort {regs} {rs}'
     dump = lean_list(f'({a}, {n})' for _, a, n in c.dump)
     if c.fn:
         f = {'memmove': 'tMemmove', 'memset': 'tMemset', 'sha256': 'tSha256',
@@ -891,8 +955,9 @@ def main(argv=None):
         for c in a.check:
             if CHECKS[c][0].__name__.startswith('case_fn_'):
                 snaps = write_snaps(c, a.snap_n, a.seed, a.ziskemu, a.jobs, Path(a.snap_out))
+                # `pc1 = 0`: a `noreturn` function's snapshot, which observes no return
                 print(f"{c}: {len(snaps)} snapshots, reached ret_ok "
-                      f"{sum(s['pc1'] is not None for s in snaps)}/{len(snaps)}")
+                      f"{sum(bool(s['pc1']) for s in snaps)}/{len(snaps)}")
         return 0
     results = [run_check(c, a.n, a.seed, a.ziskemu, a.jobs) for c in a.check]
     for r in results:

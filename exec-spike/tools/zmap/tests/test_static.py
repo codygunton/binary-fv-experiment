@@ -61,6 +61,15 @@ class Structure(unittest.TestCase):
     def test_start_in_target(self):
         self.assertEqual(fn('_start')['set'], 'target')
 
+    def test_compressed_blockers(self):
+        """S34: `zkvm_abort`'s exit `ecall` at 2 mod 4 is no misaligned blocker; `zkvm_log` has
+        three 4-byte instructions at 2 mod 4."""
+        kinds = lambda f: {b['kind']: b['detail'] for b in f['blockers']}
+        a = kinds(fn('zisk_host.zkvm_abort'))
+        self.assertEqual(a['compressed'], 5)
+        self.assertNotIn('misaligned-32', a)
+        self.assertEqual(len(kinds(fn('zisk_host.zkvm_log'))['misaligned-32']), 3)
+
 
 class Resolution(unittest.TestCase):
     """Indirect transfers resolved by `precision` (plan S17)."""

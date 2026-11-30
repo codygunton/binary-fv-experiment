@@ -267,19 +267,53 @@ def CodeKept (img : Image) (a : State) : Prop :=
     Layout.textLo ≤ seg.base + 4 * k → seg.base + 4 * k < Layout.textHi →
     CodeAt a (seg.base + 4 * k) w
 
-/-- **Generic step.** A run of the decoded instruction's `execute` from `T s m.pc` to a state `a`
+/-- The fetch-and-decode half of a step: every retiring run of `execute (toSail i)` from `T s q`
+is a retiring `run_hart_active` from `Inc s`. `fetched_base` gives it for a 4-byte word at `q`
+(`m.pc`); `fetchedC` (`Forms/Compressed.lean`) for a compressed parcel at `q + 2`, whose `F_RVC`
+arm hands `execute` the state `T s q` (`nextPC = q + 4`, the parcel's `pc + 2`). -/
+def Fetched (s : State) (q : BitVec 64) (i : Instr) (n : Nat) : Prop :=
+  ∀ a, Runs (execute (toSail i)) (T s q) a (.Retire_Success ()) →
+    ∃ bits, Runs (run_hart_active n) (Inc s) a (.Step_Execute (.Retire_Success (), bits))
+
+/-- **Generic step.** A run of the fetched instruction's `execute` from `T s q` to a state `a`
 that matches `m'` lifts to a retiring `try_step` from `s` to a state related to `m'`. -/
-theorem sim_of_exec {img : Image} {m m' : Machine} {s a : State} {w : Nat} {i : Instr}
-    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
-    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
-    (hexec : Runs (execute (toSail i)) (T s m.pc) a (.Retire_Success ()))
-    (hnext : a.regs.get? nextPC = some m'.pc) (hframe : Frame s m.pc a)
+theorem sim_of_run {img : Image} {m m' : Machine} {s a : State} {q : BitVec 64} {i : Instr}
+    {n : Nat} (hR : Rel img m s) (hF : Fetched s q i n)
+    (hexec : Runs (execute (toSail i)) (T s q) a (.Retire_Success ()))
+    (hnext : a.regs.get? nextPC = some m'.pc) (hframe : Frame s q a)
     (hregs : RegsAgree m' a) (hmem : ∀ x b, m'.mem x = some b → a.mem.get? x.toNat = some b)
-    (hcode : CodeKept img a) (n : Nat) :
+    (hcode : CodeKept img a) :
     ∃ s', Runs (try_step n false) s s' false ∧ Rel img m' s' := by
   obtain ⟨retired, hret⟩ := hR.conf.instret
   obtain ⟨inhibit, hinh, hinh0⟩ := hR.conf.inhibit
   obtain ⟨config, hcfg, hcfg0⟩ := hR.conf.instretcfg
+  obtain ⟨bits, active⟩ := hF a hexec
+  have agreeInc : ∀ r, r ≠ nextPC → (∀ j, xreg j ≠ r) → a.regs.get? r = (Inc s).regs.get? r :=
+    fun r h1 h2 => (hframe r h1 h2).trans (T_get?_inc h1)
+  have run := tryStepGenericRetires n s a m'.pc retired inhibit config _
+    (by rw [Inc_get? (by decide)]; exact hR.conf.privilege) active hnext
+    (agreeInc _ (by decide) (by decide)) (agreeInc _ (by decide) (by decide))
+    (agreeInc _ (by decide) (by decide)) hR.conf.hart hinh hcfg hinh0 hcfg0 hret
+  refine ⟨_, run, ?_⟩
+  have fin : ∀ r, r ≠ PC → r ≠ minstret →
+      (tryStepControlFlowAfterRetired a m'.pc retired).regs.get? r = a.regs.get? r := by
+    intro r h1 h2
+    simp only [tryStepControlFlowAfterRetired, tryStepControlFlowAfterTick]
+    rw [get?_insert_ne _ h2, get?_insert_ne _ h1]
+  refine ⟨?_, ?_, ?_, hmem, hcode⟩
+  · refine Configured.of_agree hR.conf (fun r h1 h2 h3 h4 h5 => ?_) ⟨_, get?_insert_self _⟩
+    rw [fin r h2 h3, agreeInc r h1 h5, Inc_get? h4]
+  · intro j hj
+    rw [fin _ (xreg_ne_PC j) (xreg_ne_minstret j)]; exact hregs j hj
+  · simp only [tryStepControlFlowAfterRetired, tryStepControlFlowAfterTick]
+    rw [get?_insert_ne _ (by decide)]; exact get?_insert_self _
+
+/-- The 4-byte fetch: the image's word at `m.pc` decodes to `i`. -/
+theorem fetched_base {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
+    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
+    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
+    (n : Nat) : Fetched s m.pc i n := by
+  intro a hexec
   obtain ⟨misaB, hmisa, _⟩ := hR.conf.misa
   obtain ⟨mstB, hmst, _⟩ := hR.conf.mstatus
   obtain ⟨hlt, hw3⟩ := decodeNat_low hd
@@ -303,33 +337,26 @@ theorem sim_of_exec {img : Image} {m m' : Machine} {s a : State} {w : Nat} {i : 
         (by rw [Inc_get? (by decide)]; exact hR.conf.privilege) hpc.2.2 hpma)
   have hconfInc : Configured (Inc s) :=
     Configured.of_agree hR.conf (fun r _ _ _ h4 _ => Inc_get? h4)
-      ⟨retired, by rw [Inc_get? (by decide)]; exact hret⟩
+      (by obtain ⟨retired, hret⟩ := hR.conf.instret
+          exact ⟨retired, by rw [Inc_get? (by decide)]; exact hret⟩)
   have decode : Runs (ext_decode (fetchWord (BitVec.ofNat 8 (w / 256 ^ 0))
       (BitVec.ofNat 8 (w / 256 ^ 1)) (BitVec.ofNat 8 (w / 256 ^ 2))
       (BitVec.ofNat 8 (w / 256 ^ 3)))) (Inc s) (Inc s) (toSail i) := by
     rw [fetchWord_bytes hlt]
     exact decode_sound (by simp [decodeWord, Nat.mod_eq_of_lt hlt, hd]) hconfInc
-  have active := runHartActiveControlFlow n (Inc s) a m.pc _ _ _ _ (toSail i) platform bytes
-    (baseEncoding_of_low hw3) decode hexec
-  have agreeInc : ∀ r, r ≠ nextPC → (∀ j, xreg j ≠ r) → a.regs.get? r = (Inc s).regs.get? r :=
-    fun r h1 h2 => (hframe r h1 h2).trans (T_get?_inc h1)
-  have run := tryStepGenericRetires n s a m'.pc retired inhibit config _
-    (by rw [Inc_get? (by decide)]; exact hR.conf.privilege) active hnext
-    (agreeInc _ (by decide) (by decide)) (agreeInc _ (by decide) (by decide))
-    (agreeInc _ (by decide) (by decide)) hR.conf.hart hinh hcfg hinh0 hcfg0 hret
-  refine ⟨_, run, ?_⟩
-  have fin : ∀ r, r ≠ PC → r ≠ minstret →
-      (tryStepControlFlowAfterRetired a m'.pc retired).regs.get? r = a.regs.get? r := by
-    intro r h1 h2
-    simp only [tryStepControlFlowAfterRetired, tryStepControlFlowAfterTick]
-    rw [get?_insert_ne _ h2, get?_insert_ne _ h1]
-  refine ⟨?_, ?_, ?_, hmem, hcode⟩
-  · refine Configured.of_agree hR.conf (fun r h1 h2 h3 h4 h5 => ?_) ⟨_, get?_insert_self _⟩
-    rw [fin r h2 h3, agreeInc r h1 h5, Inc_get? h4]
-  · intro j hj
-    rw [fin _ (xreg_ne_PC j) (xreg_ne_minstret j)]; exact hregs j hj
-  · simp only [tryStepControlFlowAfterRetired, tryStepControlFlowAfterTick]
-    rw [get?_insert_ne _ (by decide)]; exact get?_insert_self _
+  exact ⟨_, runHartActiveControlFlow n (Inc s) a m.pc _ _ _ _ (toSail i) platform bytes
+    (baseEncoding_of_low hw3) decode hexec⟩
+
+/-- `sim_of_run` for a 4-byte word at `m.pc`. -/
+theorem sim_of_exec {img : Image} {m m' : Machine} {s a : State} {w : Nat} {i : Instr}
+    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
+    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
+    (hexec : Runs (execute (toSail i)) (T s m.pc) a (.Retire_Success ()))
+    (hnext : a.regs.get? nextPC = some m'.pc) (hframe : Frame s m.pc a)
+    (hregs : RegsAgree m' a) (hmem : ∀ x b, m'.mem x = some b → a.mem.get? x.toNat = some b)
+    (hcode : CodeKept img a) (n : Nat) :
+    ∃ s', Runs (try_step n false) s s' false ∧ Rel img m' s' :=
+  sim_of_run hR (fetched_base hR hw hd hpc n) hexec hnext hframe hregs hmem hcode
 
 /-- Inverting `step`: the guard holds and the decoded instruction's effect is `m'`. -/
 theorem step_inv {img : Image} {m m' : Machine} {w : Nat} {i : Instr}
@@ -344,7 +371,27 @@ theorem step_inv {img : Image} {m m' : Machine} {w : Nat} {i : Instr}
     exact ⟨hg, hs⟩
   · cases hs
 
-/-- The common shape of the 16 register-writing forms: `execute` writes `x rd` and falls through. -/
+/-- The common shape of the register-writing forms: `execute` writes `x rd` and falls through to
+`nextPC = q + 4`. -/
+theorem sim_wreg_at {img : Image} {m : Machine} {s : State} {q : BitVec 64} {i : Instr} {n : Nat}
+    (hR : Rel img m s) (hF : Fetched s q i n) {rd : Fin 32} {v : BitVec 64}
+    (hexec : Runs (execute (toSail i)) (T s q) (setX (T s q) rd v) (.Retire_Success ())) :
+    ∃ s', Runs (try_step n false) s s' false ∧ Rel img { m.setReg rd v with pc := q + 4 } s' := by
+  have hmem : (setX (T s q) rd v).mem = s.mem := setX_mem _ _ _
+  refine sim_of_run hR hF hexec ?_ ?_ ?_ ?_ ?_
+  · rw [setX_get?_ne (Ne.symm (xreg_ne_nextPC rd)), T_nextPC]
+  · intro r h1 h2; exact setX_get?_ne (Ne.symm (h2 rd))
+  · have h := RegsAgree.setX (RegsAgree.T (m := m) hR.regs q) rd v
+    unfold Machine.setReg at h ⊢; split <;> rename_i h0 <;>
+      simp only [h0, if_true, if_false] at h <;> exact h
+  · intro x b hb
+    rw [hmem]
+    have : ({ m.setReg rd v with pc := q + 4 } : Machine).mem = m.mem := by
+      unfold Machine.setReg; split <;> rfl
+    rw [this] at hb; exact hR.mem x b hb
+  · intro seg hseg k w hk h1 h2; unfold CodeAt; rw [hmem]; exact hR.code seg hseg k w hk h1 h2
+
+/-- `sim_wreg_at` for a 4-byte word at `m.pc`. -/
 theorem sim_wreg {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
     (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
     (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
@@ -352,19 +399,9 @@ theorem sim_wreg {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
     (hexec : Runs (execute (toSail i)) (T s m.pc) (setX (T s m.pc) rd v) (.Retire_Success ()))
     (n : Nat) :
     ∃ s', Runs (try_step n false) s s' false ∧ Rel img (m.setReg rd v).advance s' := by
-  have hmem : (setX (T s m.pc) rd v).mem = s.mem := setX_mem _ _ _
-  refine sim_of_exec hR hw hd hpc hexec ?_ ?_ ?_ ?_ ?_ n
-  · rw [setX_get?_ne (Ne.symm (xreg_ne_nextPC rd)), T_nextPC]
-    unfold Machine.setReg; split <;> rfl
-  · intro r h1 h2; exact setX_get?_ne (Ne.symm (h2 rd))
-  · have h := RegsAgree.setX (RegsAgree.T (m := m) hR.regs m.pc) rd v
-    unfold Machine.advance; unfold Machine.setReg at h ⊢; split <;> rename_i h0 <;>
-      simp only [h0, if_true, if_false] at h <;> exact h
-  · intro x b hb
-    rw [hmem]
-    have : (m.setReg rd v).advance.mem = m.mem := by unfold Machine.advance Machine.setReg; split <;> rfl
-    rw [this] at hb; exact hR.mem x b hb
-  · intro seg hseg k w hk h1 h2; unfold CodeAt; rw [hmem]; exact hR.code seg hseg k w hk h1 h2
+  have e : (m.setReg rd v).advance = { m.setReg rd v with pc := m.pc + 4 } := by
+    unfold Machine.advance Machine.setReg; split <;> rfl
+  rw [e]; exact sim_wreg_at hR (fetched_base hR hw hd hpc n) hexec
 
 theorem sign_extend_eq {k : Nat} (x : BitVec k) : sign_extend (m := 64) x = x.signExtend 64 := by
   simp [sign_extend, Sail.BitVec.signExtend]
@@ -386,20 +423,16 @@ abbrev J (s : State) (pc t : BitVec 64) : State :=
   { T s pc with regs := (T s pc).regs.insert nextPC t }
 
 /-- A control transfer to `t` that also writes the link `link` to `x rd` (`rd = 0`: no link). -/
-theorem sim_ctl {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
-    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
-    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
-    {rd : Fin 32} {t link : Word}
-    (hexec : Runs (execute (toSail i)) (T s m.pc) (setX (J s m.pc t) rd link)
-      (.Retire_Success ()))
-    (n : Nat) :
+theorem sim_ctl_at {img : Image} {m : Machine} {s : State} {q : BitVec 64} {i : Instr} {n : Nat}
+    (hR : Rel img m s) (hF : Fetched s q i n) {rd : Fin 32} {t link : Word}
+    (hexec : Runs (execute (toSail i)) (T s q) (setX (J s q t) rd link) (.Retire_Success ())) :
     ∃ s', Runs (try_step n false) s s' false ∧ Rel img { m.setReg rd link with pc := t } s' := by
-  have hmem : (setX (J s m.pc t) rd link).mem = s.mem := setX_mem _ _ _
-  refine sim_of_exec hR hw hd hpc hexec ?_ ?_ ?_ ?_ ?_ n
+  have hmem : (setX (J s q t) rd link).mem = s.mem := setX_mem _ _ _
+  refine sim_of_run hR hF hexec ?_ ?_ ?_ ?_ ?_
   · rw [setX_get?_ne (Ne.symm (xreg_ne_nextPC rd))]; exact get?_insert_self _
   · intro r h1 h2; rw [setX_get?_ne (Ne.symm (h2 rd))]; exact get?_insert_ne _ h1
-  · have hJ : RegsAgree m (J s m.pc t) := fun j hj => by
-      rw [get?_insert_ne _ (xreg_ne_nextPC j)]; exact RegsAgree.T (m := m) hR.regs m.pc j hj
+  · have hJ : RegsAgree m (J s q t) := fun j hj => by
+      rw [get?_insert_ne _ (xreg_ne_nextPC j)]; exact RegsAgree.T (m := m) hR.regs q j hj
     exact hJ.setX rd link
   · intro x b hb
     rw [hmem]
@@ -407,6 +440,17 @@ theorem sim_ctl {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
       unfold Machine.setReg; split <;> rfl
     rw [this] at hb; exact hR.mem x b hb
   · intro seg hseg k w hk h1 h2; unfold CodeAt; rw [hmem]; exact hR.code seg hseg k w hk h1 h2
+
+/-- `sim_ctl_at` for a 4-byte word at `m.pc`. -/
+theorem sim_ctl {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
+    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
+    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
+    {rd : Fin 32} {t link : Word}
+    (hexec : Runs (execute (toSail i)) (T s m.pc) (setX (J s m.pc t) rd link)
+      (.Retire_Success ()))
+    (n : Nat) :
+    ∃ s', Runs (try_step n false) s s' false ∧ Rel img { m.setReg rd link with pc := t } s' :=
+  sim_ctl_at hR (fetched_base hR hw hd hpc n) hexec
 
 /-- A 4-aligned jump target passes the generated `jump_to` alignment checks. -/
 theorem jump_aligned {t : BitVec 64} (h : t.toNat % 4 = 0) :
