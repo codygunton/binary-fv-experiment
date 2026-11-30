@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpRotForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place pair loop's head (S28, P3)
@@ -7,18 +8,18 @@ As `C10553/Ip3Forms.lean`: after the pull-out the in-place level merges pair `j`
 `2j + 1` of group size `g`, `A = [pa, pb)`, `B = [pb, pe)`), the items `IpPair` (`InPlace.lean`)
 of the level's start items `G1` (`MInv g`) after `j` pairs.
 
-* `head` (`0x80070258`, from `0x8006ee0c` with `j = 0`): pair `j` about to start; registers
+* `head` (`B9057+0x4a00`, from `B9057+0x35b4` with `j = 0`): pair `j` about to start; registers
   `ra = pa` (the iterator's `decimal`), `a1 = pn0` (its `numerator`), `a5 = D`;
-* `done` (`0x80070214`): pair `j` finished; `ra = pe`, and the frame slots 232 = `pnn` (`numerator`
+* `done` (`B9057+0x49bc`): pair `j` finished; `ra = pe`, and the frame slots 232 = `pnn` (`numerator`
   after the pair, unreduced) and 216 = `pfl` (`pnn < D`) the head stored; the exits to the
-  redistribution (`0x8007317c`, `0x8007305c`) leave from here when `pe ≥ len`;
-* `b0` (`0x8007030c`, the pair's body after `pull[0]`'s check): `ra = s1 = pe` (the iterator
+  redistribution (`B9057+0x7924`, `B9057+0x7804`) leave from here when `pe ≥ len`;
+* `b0` (`B9057+0x4ab4`, the pair's body after `pull[0]`'s check): `ra = s1 = pe` (the iterator
   advanced), `a0 = pa`, `s3 = A.start` (`ia`: `F` for pair 0, else `pa`), `s6 = pb`, slots 232/216
   as at `done`.
 
 The frame slots: the level's (`i1B`, `decimal_step` in 112, `numerator_step` in 128), the `pull`
-array (`ipPull`), the buffers' bounds (72, 88, 96) and the values hoisted at `0x8006ee0c` …
-`0x80070258`: `24·block_size` (64), `&items[buffer1.start] + 11` (16), `&items[buffer2.start] + 11`
+array (`ipPull`), the buffers' bounds (72, 88, 96) and the values hoisted at `B9057+0x35b4` …
+`B9057+0x4a00`: `24·block_size` (64), `&items[buffer1.start] + 11` (16), `&items[buffer2.start] + 11`
 (32, 80), `&items[buffer2.start]` (160), `decimal_step / buffer_size` (200), `buffer2.length > 0 or
 block_size ≤ 512` (280, always true), `block_size` (312).
 -/
@@ -105,16 +106,16 @@ theorem ih9F_iff {pc : Nat} {ph : IpH9} {m mh : Machine} :
 def bPq (K : Nat) (m mh : Machine) : Nat := bI0 m mh + 2 ^ 27 * (len m - (mh.reg 1).toNat) + 2 ^ 21 + K
 
 def c6_70258 : Cut Machine :=
-  ⟨0x80070258, SF cfg, (ih9F 0x80070258 .head).A, fun m mh => envF cfg m mh, bPq 0⟩
+  ⟨addr% B9057 + 0x4a00, SF cfg, (ih9F addr% B9057 + 0x4a00 .head).A, fun m mh => envF cfg m mh, bPq 0⟩
 def c6_70214 : Cut Machine :=
-  ⟨0x80070214, SF cfg, (ih9F 0x80070214 .done).A, fun m mh => envF cfg m mh, bPq 64⟩
+  ⟨addr% B9057 + 0x49bc, SF cfg, (ih9F addr% B9057 + 0x49bc .done).A, fun m mh => envF cfg m mh, bPq 64⟩
 
 /-- In the pair's body: `2^27` per element from `a0 = pa` and `2^20 + K`. -/
 def bPb (K : Nat) (m mh : Machine) : Nat :=
   bI0 m mh + 2 ^ 27 * (len m - (mh.reg (Fin.ofNat 32 10)).toNat) + 2 ^ 20 + K
 
 def c6_7030c : Cut Machine :=
-  ⟨0x8007030c, SF cfg, (ih9F 0x8007030c .b0).A, fun m mh => envF cfg m mh, bPb 100⟩
+  ⟨addr% B9057 + 0x4ab4, SF cfg, (ih9F addr% B9057 + 0x4ab4 .b0).A, fun m mh => envF cfg m mh, bPb 100⟩
 
 /-- A pair-loop head cut in `SF`. -/
 theorem i6_cut {pc : Nat} {ph : IpH9} {m mh : Machine} (hA : (ih9F pc ph).A m mh) :

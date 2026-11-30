@@ -1,13 +1,14 @@
 import ZesuExec.Fn.DTF.AuthExit
+import ZesuExec.Image.Names
 
 /-!
 # DTF: growing the tuple buffer and the store's slot (programme plan S7 step 4)
 
-The remap call returns null (`0x800029a8`), the old block's address is cleared (`0x800029c4`),
-`alloc(0x90 newCap, log2 alignment 4)` (`0x800029c8`, return `0x80002a08`), `memcpy` of the `n`
-tuples (`0x80002a1c`, return `0x80002a38`), `free(bp, 0x90 n, 4)` when there was an old block
-(return `0x80002a6c`), the new block becomes the buffer (`0x8000241c`, `0x80002420`) and the slot
-`bp + 0x90 n` is DTF's (`0x80002434`'s `SlotOk`). Tools: `alloc_pre_dtf`, `free_pre_dtf`,
+The remap call returns null (`DTF+0x249c`), the old block's address is cleared (`DTF+0x24b8`),
+`alloc(0x90 newCap, log2 alignment 4)` (`DTF+0x24bc`, return `DTF+0x24fc`), `memcpy` of the `n`
+tuples (`DTF+0x2510`, return `DTF+0x252c`), `free(bp, 0x90 n, 4)` when there was an old block
+(return `DTF+0x2560`), the new block becomes the buffer (`DTF+0x1f10`, `DTF+0x1f14`) and the slot
+`bp + 0x90 n` is DTF's (`DTF+0x1f28`'s `SlotOk`). Tools: `alloc_pre_dtf`, `free_pre_dtf`,
 `keptOn`, `app_on`, `blk_facts`, `buf_slot`.
 -/
 
@@ -252,7 +253,7 @@ theorem app_n {σ : Sig} {m : Machine} {n : Nat} (hpre : Pre σ.A σ.g σ.m) (h4
   obtain ⟨⟨c, hh, p, j, k, ho, -⟩, -⟩ := ha
   exact (out_n hpre h4 ho).2.2
 
-/-! ## After the remap call (`0x800029a8`): null, the buffer still full -/
+/-! ## After the remap call (`DTF+0x249c`): null, the buffer still full -/
 
 theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[138]!) σ m Xo ∧ (∃ n, AuthGrow σ m Xl n) ∧
@@ -262,7 +263,7 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
   have hsh := srcHeap_at (i := 138) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
     (.inl (by decide)) hsite
     hpost hlive hix hb
-  rw [show (table[138]!).pc = 0x800029a8 by decide] at hsx
+  rw [show (table[138]!).pc = addr% DTF + 0x249c by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hg⟩ := hsx
   have hkd : (siteAt 138).kind = .remap := by decide
@@ -274,15 +275,15 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
   exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh,
     ⟨n, grow_lk hk (ret_sKeep (ret_common hSF hsite hpost).1) hX hg⟩, hq.2.1⟩
 
-theorem DTF.leaf_800029a8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves 0x800029a8)[0]!) := by
-  refine leaf_at_xo (table[138]!) (table[139]!) ((leavesAt 0x800029a8)[0]!) (by decide)
-    DTF.cut_800029a8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_249c_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves addr% DTF + 0x249c)[0]!) := by
+  refine leaf_at_xo (table[138]!) (table[139]!) ((leavesAt addr% DTF + 0x249c)[0]!) (by decide)
+    DTF.cut_249c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, h10⟩ := remap_ret hA
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[139]!).pc = 0x800029c4 by decide]
+  rw [show (table[139]!).pc = addr% DTF + 0x24b8 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hg⟩,
     ?_⟩
@@ -291,10 +292,10 @@ theorem DTF.leaf_800029a8_0 :
   exact h10
 
 /-- F0 returned null: the non-null branch is vacuous. -/
-theorem DTF.leaf_800029a8_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves 0x800029a8)[1]!) := by
-  refine leaf_at_xo (table[138]!) (table[140]!) ((leavesAt 0x800029a8)[1]!) (by decide)
-    DTF.cut_800029a8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+theorem DTF.leaf_249c_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves addr% DTF + 0x249c)[1]!) := by
+  refine leaf_at_xo (table[138]!) (table[140]!) ((leavesAt addr% DTF + 0x249c)[1]!) (by decide)
+    DTF.cut_249c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨-, -, -, -, -, -, h10⟩ := remap_ret hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
@@ -302,20 +303,20 @@ theorem DTF.leaf_800029a8_1 :
   rw [show (Fin.ofNat 32 10 : Fin 32) = 10 from rfl, h10] at hne
   exact absurd hne (by decide)
 
-/-! ## `0x800029c4`, `0x800029c8`: the old block's address cleared, the allocation -/
+/-! ## `DTF+0x24b8`, `DTF+0x24bc`: the old block's address cleared, the allocation -/
 
-theorem DTF.leaf_800029c4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[139]! ((DTF.plan.leaves 0x800029c4)[0]!) := by
-  refine leaf_at_xo (table[139]!) (table[140]!) ((leavesAt 0x800029c4)[0]!) (by decide)
-    DTF.cut_800029c4 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_24b8_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[139]! ((DTF.plan.leaves addr% DTF + 0x24b8)[0]!) := by
+  refine leaf_at_xo (table[139]!) (table[140]!) ((leavesAt addr% DTF + 0x24b8)[0]!) (by decide)
+    DTF.cut_24b8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[139]!).pc = 0x800029c4 by decide)
+    src_extra C (by decide) (by decide) hA (show (table[139]!).pc = addr% DTF + 0x24b8 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨⟨n, hg⟩, h10⟩ := hx
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[140]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[140]!).pc = 0x800029c8 by decide]
+  rw [show (table[140]!).pc = addr% DTF + 0x24bc by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   refine ⟨⟨n, grow_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hg⟩,
     ?_⟩
@@ -329,14 +330,14 @@ theorem grow_29c8 {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
       m.reg 10 = 0 := by
   subst hd
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[140]!).pc = 0x800029c8 by decide)
+    src_extra C (by decide) (by decide) hA (show (table[140]!).pc = addr% DTF + 0x24bc by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   exact ⟨L, Xo, Xl, hlive, hsh, hx⟩
 
-theorem DTF.leaf_800029c8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves 0x800029c8)[0]!) := by
-  refine leaf_at_xo (table[140]!) (table[122]!) ((leavesAt 0x800029c8)[0]!) (by decide)
-    DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+theorem DTF.leaf_24bc_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[0]!) := by
+  refine leaf_at_xo (table[140]!) (table[122]!) ((leavesAt addr% DTF + 0x24bc)[0]!) (by decide)
+    DTF.cut_24bc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨-, -, -, -, -, -, h10⟩ := grow_29c8 C rfl hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
@@ -363,10 +364,10 @@ theorem grow_size {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   omega
 
 /-- The size is never 0: the zero-size branch is vacuous. -/
-theorem DTF.leaf_800029c8_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves 0x800029c8)[1]!) := by
-  refine leaf_at_xo (table[140]!) (table[142]!) ((leavesAt 0x800029c8)[1]!) (by decide)
-    DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+theorem DTF.leaf_24bc_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[1]!) := by
+  refine leaf_at_xo (table[140]!) (table[142]!) ((leavesAt addr% DTF + 0x24bc)[1]!) (by decide)
+    DTF.cut_24bc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, -, -, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
   obtain ⟨e, h0, h63⟩ := grow_size C hg (arm4 C.F.arms (by decide)) (by decide) (by decide)
@@ -378,12 +379,12 @@ theorem DTF.leaf_800029c8_1 :
   rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.zero_mod, Nat.mod_eq_of_lt h64] at this
   exact absurd this (Nat.pos_iff_ne_zero.mp h0)
 
-/-- The allocation of the new block (`0x800029c8`, leaf 2; return `0x80002a08`): size
+/-- The allocation of the new block (`DTF+0x24bc`, leaf 2; return `DTF+0x24fc`): size
 `0x90 newCap`, log2 alignment 4. -/
-theorem DTF.leaf_800029c8_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves 0x800029c8)[2]!) := by
-  refine leaf_call_xo (table[140]!) (table[141]!) (siteAt 141) ((leavesAt 0x800029c8)[2]!)
-    allocEntry (by decide) DTF.cut_800029c8 (by decide) (by decide) (noObl (by decide))
+theorem DTF.leaf_24bc_2 :
+    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[2]!) := by
+  refine leaf_call_xo (table[140]!) (table[141]!) (siteAt 141) ((leavesAt addr% DTF + 0x24bc)[2]!)
+    allocEntry (by decide) DTF.cut_24bc (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
@@ -403,7 +404,7 @@ theorem DTF.leaf_800029c8_2 :
   have hsz : (m'.reg 11).toNat = newCap n * 0x90 := by
     rw [r11]; simp only [w, BitVec.toNat_ofNat]; omega
   have hsx : SiteX (table[141]!).pc σ m' Xl := by
-    rw [show (table[141]!).pc = 0x80002a08 by decide]
+    rw [show (table[141]!).pc = addr% DTF + 0x24fc by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hg', r11, bp, cap, l58, l60, hmem⟩
   have hidxT : IdxT (table[140]!) σ m (siteAt 141).kind (table[141]!).pc (L, [], ⟨[], []⟩) m' := by
@@ -419,9 +420,9 @@ theorem DTF.leaf_800029c8_2 :
   exact call_list_budget C (by decide) hsite hpost (by decide) (o := 0x68) (by decide)
     (by decide) (by decide) (by decide) rfl (by decide)
 
-/-! ## The new block (`0x80002a08` on) -/
+/-! ## The new block (`DTF+0x24fc` on) -/
 
-/-- After a non-null allocation (`0x80002a08`): the new block beside (and apart from) the old one,
+/-- After a non-null allocation (`DTF+0x24fc`): the new block beside (and apart from) the old one,
 which holds the `n` tuples, both blocks of the loop's `Xl`. -/
 theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     (hnz : m.reg 10 ≠ 0) :
@@ -435,7 +436,7 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
   have hsh := srcHeap_at (i := 141) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
     (.inl (by decide)) hsite
     hpost hlive hix hb
-  rw [show (table[141]!).pc = 0x80002a08 by decide] at hsx
+  rw [show (table[141]!).pc = addr% DTF + 0x24fc by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hg, r11, bp, cap, l58, l60c, hmem⟩ := hsx
   have hkd : (siteAt 141).kind = .alloc := by decide
@@ -475,10 +476,10 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     fun hn0 => List.mem_append_left _ (by rw [← hcap]; exact hmem (by omega)), hst',
     fun hn0 => apart_last hliveM (a := (bp, n * 0x90)) (by rw [← hcap]; exact hmem (by omega))⟩
 
-theorem DTF.leaf_80002a08_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves 0x80002a08)[0]!) := by
-  refine leaf_at_xo (table[141]!) (table[142]!) ((leavesAt 0x80002a08)[0]!) (by decide)
-    DTF.cut_80002a08 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_24fc_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves addr% DTF + 0x24fc)[0]!) := by
+  refine leaf_at_xo (table[141]!) (table[142]!) ((leavesAt addr% DTF + 0x24fc)[0]!) (by decide)
+    DTF.cut_24fc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit, bne_iff_ne,
@@ -492,21 +493,21 @@ theorem DTF.leaf_80002a08_0 :
   rw [var_reg (by decide)] at l50
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[142]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[142]!).pc = 0x80002a1c by decide]
+  rw [show (table[142]!).pc = addr% DTF + 0x2510 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) (ctx_sKeep C (by decide)) ha,
     bp, m.reg 10, e _ (by decide) l58, e _ (by decide) l60, e _ (by decide) l08, l50, hnew, hold,
     stored_blk (ctx_blk C hlive) hold (Nat.le_refl _) hst, hap⟩
 
-/-- The copy of the `n` tuples into the new block (`0x80002a1c`; return `0x80002a38`). -/
-theorem DTF.leaf_80002a1c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[142]! ((DTF.plan.leaves 0x80002a1c)[0]!) := by
-  refine leaf_call_xo (table[142]!) (table[143]!) (siteAt 143) ((leavesAt 0x80002a1c)[0]!)
-    Layout.memcpyEntry (by decide) DTF.cut_80002a1c (by decide) (by decide) (noObl (by decide))
+/-- The copy of the `n` tuples into the new block (`DTF+0x2510`; return `DTF+0x252c`). -/
+theorem DTF.leaf_2510_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[142]! ((DTF.plan.leaves addr% DTF + 0x2510)[0]!) := by
+  refine leaf_call_xo (table[142]!) (table[143]!) (siteAt 143) ((leavesAt addr% DTF + 0x2510)[0]!)
+    Layout.memcpyEntry (by decide) DTF.cut_2510 (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[142]!).pc = 0x80002a1c by decide)
+    src_extra C (by decide) (by decide) hA (show (table[142]!).pc = addr% DTF + 0x2510 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, hn⟩ := hx
   have hpre := C.F.common.2.1
@@ -539,7 +540,7 @@ theorem DTF.leaf_80002a1c_0 :
   have hscr : Present m' TX.scratch 8 := CF.common.2.2.2.2.2.2.1
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
   have hsx : SiteX (table[143]!).pc σ m' Xl := by
-    rw [show (table[143]!).pc = 0x80002a38 by decide]
+    rw [show (table[143]!).pc = addr% DTF + 0x252c by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     refine ⟨n, hn', ?_, ?_, r12⟩
     · rw [r10]
@@ -572,7 +573,7 @@ theorem DTF.leaf_80002a1c_0 :
   exact call_list_budget C (by decide) hsite hpost (by decide) (o := 0x68) (by decide)
     (by decide) (by decide) (by decide) rfl (by decide)
 
-/-- After the copy (`0x80002a38`): the new block, beside the old one, holding the `n` tuples. -/
+/-- After the copy (`DTF+0x252c`): the new block, beside the old one, holding the `n` tuples. -/
 theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[143]!) σ m Xo ∧ ∃ n, AuthNew σ m Xl n ∧
       ∀ newp, m.load (σ.fr + w 0x50) 8 = some newp → Stored σ m newp n := by
@@ -581,7 +582,7 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
   have hsh := srcHeap_at (i := 143) (by decide) (ret_site (by decide) (by decide) hA) (by decide)
     (.inr (by decide)) hsite
     hpost hlive hix hb
-  rw [show (table[143]!).pc = 0x80002a38 by decide] at hsx
+  rw [show (table[143]!).pc = addr% DTF + 0x252c by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hn, l50, l58r, r12⟩ := hsx
   have hkd : (siteAt 143).kind = .memcpy := by decide
@@ -617,18 +618,18 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
   rw [lk hk (by decide) l50', Option.some.injEq] at h'
   rw [← h']; exact hstN
 
-/-- No old block (`cap = 0`, `0x80002a38` leaf 0): straight to `0x80002a6c`. -/
-theorem DTF.leaf_80002a38_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves 0x80002a38)[0]!) := by
-  refine leaf_at_xo (table[143]!) (table[144]!) ((leavesAt 0x80002a38)[0]!) (by decide)
-    DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+/-- No old block (`cap = 0`, `DTF+0x252c` leaf 0): straight to `DTF+0x2560`. -/
+theorem DTF.leaf_252c_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves addr% DTF + 0x252c)[0]!) := by
+  refine leaf_at_xo (table[143]!) (table[144]!) ((leavesAt addr% DTF + 0x252c)[0]!) (by decide)
+    DTF.cut_252c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
   obtain ⟨ha, bp, newp, -, -, l08, l50, hnew, -⟩ :=
     new_lk (ctx_lowKeep C (by decide)) (ctx_sKeep C (by decide)) (ctx_blk C hlive) hn
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[144]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[144]!).pc = 0x80002a6c by decide]
+  rw [show (table[144]!).pc = addr% DTF + 0x2560 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
   have e50 : m.load (σ.fr + w 0x50) 8 = some newp := by
@@ -636,12 +637,12 @@ theorem DTF.leaf_80002a38_0 :
   exact ⟨n, ha, newp, l08, l50, hnew,
     stored_blk (ctx_blk C hlive) (fun _ => hnew) hsub (hstN newp e50)⟩
 
-/-- The old block back to the allocator (`0x80002a38` leaf 1; return `0x80002a6c`): `free(bp,
+/-- The old block back to the allocator (`DTF+0x252c` leaf 1; return `DTF+0x2560`): `free(bp,
 0x90 n, log2 alignment 4)`. -/
-theorem DTF.leaf_80002a38_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves 0x80002a38)[1]!) := by
-  refine leaf_call_xo (table[143]!) (table[144]!) (siteAt 144) ((leavesAt 0x80002a38)[1]!)
-    freeEntry (by decide) DTF.cut_80002a38 (by decide) (by decide) (noObl (by decide))
+theorem DTF.leaf_252c_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves addr% DTF + 0x252c)[1]!) := by
+  refine leaf_call_xo (table[143]!) (table[144]!) (siteAt 144) ((leavesAt addr% DTF + 0x252c)[1]!)
+    freeEntry (by decide) DTF.cut_252c (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
@@ -685,7 +686,7 @@ theorem DTF.leaf_80002a38_1 :
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hmemL : (m'.reg 11, (m'.reg 12).toNat) ∈ Xl := by rw [r11, hlen]; exact hold hn0
   have hsx : SiteX (table[144]!).pc σ m' Xl := by
-    rw [show (table[144]!).pc = 0x80002a6c by decide]
+    rw [show (table[144]!).pc = addr% DTF + 0x2560 by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hn', by rw [r11]; exact l58, r12, newp, l50, hnew, hstN'⟩
   have hidxT : IdxT (table[143]!) σ m (siteAt 144).kind (table[144]!).pc (L, [], ⟨[], []⟩) m' := by
@@ -701,7 +702,7 @@ theorem DTF.leaf_80002a38_1 :
   exact call_list_budget C (by decide) hsite hpost (by decide) (o := 0x68) (by decide)
     (by decide) (by decide) (by decide) rfl (by decide)
 
-/-- At `0x80002a6c` (from `0x80002a38` without an old block, or after `free`): the new block. -/
+/-- At `DTF+0x2560` (from `DTF+0x252c` without an old block, or after `free`): the new block. -/
 theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (hd : d = table[144]!) (hA : (mkCut d).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo ∧ ∃ n, AuthNewF σ m Xl n := by
@@ -711,7 +712,7 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   simp only [mkCut, if_neg hne, ACut] at hA
   rcases hA with ⟨-, hpa⟩ | ⟨s, hs, mc, x, hsite, hpost⟩
   · obtain ⟨L, Xo, Xl, hlive, hx, hb⟩ := hpa.2.2.2.2.2.1
-    rw [show (table[144]!).pc = 0x80002a6c by decide] at hx
+    rw [show (table[144]!).pc = addr% DTF + 0x2560 by decide] at hx
     simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
     exact ⟨L, Xo, Xl, hlive, ⟨⟨L, Xl, hlive⟩, srcBufs_both_plain (s := siteAt 144) rfl
       (by decide) C.wf C.hm C.hS hb⟩, hx⟩
@@ -721,7 +722,7 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   obtain ⟨L, Xo, Xl, hlive, hix, hsx, hb⟩ := hsite.2.2.2.2.2.1.2
   have hsh : SrcHeap (table[144]!) σ m Xo := srcBufs_both_ret hs (by decide) (by decide) hsite
     hpost hlive hix hb
-  rw [show (table[144]!).pc = 0x80002a6c by decide] at hsx
+  rw [show (table[144]!).pc = addr% DTF + 0x2560 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨n, hn, l58r, r12, newp, l50, hnew, hstN⟩ := hsx
   have hkd : (siteAt 144).kind = .free := by decide
@@ -755,12 +756,12 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   exact ⟨_, _, _, live_dropL hlive hb hheap, hsh, n, app_lk hk hr ha, newp, lk hk (by decide) l08,
     lk hk (by decide) l50, List.mem_erase_of_ne hneq |>.mpr hnew, hstN'⟩
 
-/-- The new block becomes the buffer (`0x80002a6c` → `0x8000241c`): `cap := newCap n`,
+/-- The new block becomes the buffer (`DTF+0x2560` → `DTF+0x1f10`): `cap := newCap n`,
 `a0 := newp`. -/
-theorem DTF.leaf_80002a6c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[144]! ((DTF.plan.leaves 0x80002a6c)[0]!) := by
-  refine leaf_at_xo (table[144]!) (table[122]!) ((leavesAt 0x80002a6c)[0]!) (by decide)
-    DTF.cut_80002a6c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_2560_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[144]! ((DTF.plan.leaves addr% DTF + 0x2560)[0]!) := by
+  refine leaf_at_xo (table[144]!) (table[122]!) ((leavesAt addr% DTF + 0x2560)[0]!) (by decide)
+    DTF.cut_2560 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, n, ha, newp, l08, l50, hnew, hstN⟩ := newF_2a6c C rfl hA
   have hpre := C.F.common.2.1
@@ -775,7 +776,7 @@ theorem DTF.leaf_80002a6c_0 :
   have hc' : (w (newCap n)).toNat = newCap n := by simp only [w, BitVec.toNat_ofNat]; omega
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[122]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[122]!).pc = 0x8000241c by decide]
+  rw [show (table[122]!).pc = addr% DTF + 0x1f10 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   have hsub : n * 0x90 ≤ newCap n * 0x90 := Nat.mul_le_mul_right _ (by unfold newCap; omega)
   refine ⟨n, app_on hk (ctx_sKeep C (by decide)) ha, w (newCap n), l60,
@@ -784,15 +785,15 @@ theorem DTF.leaf_80002a6c_0 :
   rw [r10]
   exact stored_blk (ctx_blk C hlive) (fun _ => hnew) hsub hstN
 
-/-! ## The store's slot (`0x8000241c`, `0x80002420`) -/
+/-! ## The store's slot (`DTF+0x1f10`, `DTF+0x1f14`) -/
 
-theorem DTF.leaf_8000241c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[122]! ((DTF.plan.leaves 0x8000241c)[0]!) := by
-  refine leaf_at_xo (table[122]!) (table[123]!) ((leavesAt 0x8000241c)[0]!) (by decide)
-    DTF.cut_8000241c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_1f10_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[122]! ((DTF.plan.leaves addr% DTF + 0x1f10)[0]!) := by
+  refine leaf_at_xo (table[122]!) (table[123]!) ((leavesAt addr% DTF + 0x1f10)[0]!) (by decide)
+    DTF.cut_1f10 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[122]!).pc = 0x8000241c by decide)
+    src_extra C (by decide) (by decide) hA (show (table[122]!).pc = addr% DTF + 0x1f10 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, ha, cap, l60, hb, hst⟩ := hx
   have hk := ctx_keptOn C (os := appSlots ++ [0x60]) (by decide)
@@ -800,7 +801,7 @@ theorem DTF.leaf_8000241c_0 :
   rw [var_reg (by decide)] at l58
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[123]!).pc = 0x80002420 by decide]
+  rw [show (table[123]!).pc = addr% DTF + 0x1f14 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact ⟨n, app_on (fun o ho => hk o (List.mem_append_left _ ho)) (ctx_sKeep C (by decide)) ha, _,
     cap, l58, by rw [hk _ (by decide)]; exact l60, hb,
@@ -830,13 +831,13 @@ theorem buf_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
       rw [ha]; simp only [w]; rw [F1.add_add_ofNat]] at this
   · simp only [InRange] at hx ⊢; omega
 
-theorem DTF.leaf_80002420_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[123]! ((DTF.plan.leaves 0x80002420)[0]!) := by
-  refine leaf_at_xo (table[123]!) (table[124]!) ((leavesAt 0x80002420)[0]!) (by decide)
-    DTF.cut_80002420 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+theorem DTF.leaf_1f14_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[123]! ((DTF.plan.leaves addr% DTF + 0x1f14)[0]!) := by
+  refine leaf_at_xo (table[123]!) (table[124]!) ((leavesAt addr% DTF + 0x1f14)[0]!) (by decide)
+    DTF.cut_1f14 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[123]!).pc = 0x80002420 by decide)
+    src_extra C (by decide) (by decide) hA (show (table[123]!).pc = addr% DTF + 0x1f14 by decide)
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   obtain ⟨n, ha, bp, cap, l58, l60, hb, hst⟩ := hx
   have hpre := C.F.common.2.1
@@ -856,7 +857,7 @@ theorem DTF.leaf_80002420_0 :
     congr 2; omega
   refine ⟨⟨L, Xo, Xl, hlive', ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[124]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[124]!).pc = 0x80002434 by decide]
+  rw [show (table[124]!).pc = addr% DTF + 0x1f28 by decide]
   simp only [Extra, if_true]
   exact ⟨buf_slot hlive' hb r10, n, ha', ⟨bp, cap, lk hk (by decide) l58, lk hk (by decide) l60,
     hb, stored_blk (ctx_blk C hlive) (k := cap.toNat * 0x90) (fun h => hb.2.2 (by have := hb.1; omega))

@@ -4,7 +4,7 @@ import ZesuExec.Fn.SortBlock.C9057.LvElemCuts
 /-!
 # `sort.block.block__anon_9057`: the cut facts of the rotation's reversal loops (S28, P2)
 
-`0x8006f524` and `0x8006f6d8` (`IpRotForms.lean`) start in `SSw`: region 0 the item `F - 1 - t`,
+`B9057+0x3ccc` and `B9057+0x3e80` (`IpRotForms.lean`) start in `SSw`: region 0 the item `F - 1 - t`,
 region 1 the item `F - a + t` (`sw_facts`, `x < y` from `2t + 2 ≤ a`).
 -/
 

@@ -6,8 +6,8 @@ import ZesuExec.Fn.TX.Store
 Facts of the cut assertions in the form the leaves' conditions take after `sym_simp` (registers
 as `(envB σ m).vars i`, frame words as `Sym.init 0 off 8` reads), so that the infeasible-leaf rule
 of `leaf_auto` closes the dead paths of the annotation file: `dead-344` (`remap` returns null:
-`0x80000340` leaves with `a0 ≠ 0`), the zero-size copy (`0x80000340` with `40 c' = 0`) and the
-growth overflow of `0x8000025c` (the entries list length is below `2^32`).
+`TX+0x340` leaves with `a0 ≠ 0`), the zero-size copy (`TX+0x340` with `40 c' = 0`) and the
+growth overflow of `TX+0x25c` (the entries list length is below `2^32`).
 -/
 
 namespace ZesuExec.Fn.TX
@@ -64,7 +64,7 @@ nonzero `40 c'`. -/
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
   simp at this; omega
 
-/-- At `0x8000025c` (after `toOwnedSlice` of the keys): the entries list header is as at the
+/-- At `TX+0x25c` (after `toOwnedSlice` of the keys): the entries list header is as at the
 call, so its length (`S-0x1b8`) and capacity (`S-0x1b0`) are below `2^32`. -/
 theorem A25c_hdr {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
     ∃ o : Obs, m.load (σ.sl 0x1b8) 8 = some (w o.done.length) ∧
@@ -119,7 +119,7 @@ theorem A25c_hdr {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
   rw [show (136 : Nat) = 576 - 0x1b8 from rfl, frame_init hpre (by decide) (by decide) hl]
   simp only [w, BitVec.toNat_ofNat]; omega
 
-/-! ## Growth of a full entries list (`0x8000025c`): `c' = n + 1 + (n + 1) / 2 + 1` with
+/-! ## Growth of a full entries list (`TX+0x25c`): `c' = n + 1 + (n + 1) / 2 + 1` with
 `n < 2^32` neither overflows `40 c'` nor makes it zero. The statements are the leaves' conditions
 in `leaf_norm` form over the length word `x`. -/
 

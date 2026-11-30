@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pair loop's head into the pair's body (S28, P3; plan 314, 316)
 
-`0x80070258` → `0x8007030c` (`b0`): the iterator advanced over the pair (`A.end = pb`, `B.end = pe`,
+`B9057+0x4a00` → `B9057+0x4ab4` (`b0`): the iterator advanced over the pair (`A.end = pb`, `B.end = pe`,
 `numerator` after the pair and its flag stored in slots 232/216, as `C10553/Ip3LeavesA.lean`'s
 `ihead_words`), `A.start = pa` (pair `j > 0`) or `pa + count = F` (pair 0, `pull[0]` taken out).
-At `0x8007030c`, `pull[1]`'s arms with `pull[1].from ≠ pull[1].to` are infeasible (`pull[1] = 0`).
+At `B9057+0x4ab4`, `pull[1]`'s arms with `pull[1].from ≠ pull[1].to` are infeasible (`pull[1] = 0`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -101,10 +102,10 @@ theorem q_pa0 : pa m D g 0 = 0 := by simp [pa, lv, decAt_zero]
 
 end
 
-/-! ## `0x80070258` → `0x8007030c` -/
+/-! ## `B9057+0x4a00` → `B9057+0x4ab4` -/
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_80070258_0 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[0]! := by
+theorem B9057.leaf_4a00_0 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, s, hpre, hpc, hcom, hlv, hip, hsl, hit, hr⟩ := ih9F_iff.mp hA
@@ -146,7 +147,7 @@ theorem B9057.leaf_80070258_0 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_80070258_5 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[5]! := by
+theorem B9057.leaf_4a00_5 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[5]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, s, hpre, hpc, hcom, hlv, hip, hsl, hit, hr⟩ := ih9F_iff.mp hA
@@ -197,14 +198,14 @@ theorem B9057.leaf_80070258_5 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-/-! ## `0x8007030c`: `pull[1]`'s infeasible arms (`pull[1].from = to = 0`) -/
+/-! ## `B9057+0x4ab4`: `pull[1]`'s infeasible arms (`pull[1].from = to = 0`) -/
 
 theorem qb_pull1 {pc : Nat} {m mh : Machine} (hA : (ih9F pc .b0).A m mh) :
     (Sym.init 0 12720 8).eval (envF cfg m mh) = w 0 ∧ (Sym.init 0 12728 8).eval (envF cfg m mh) = w 0 := by
   obtain ⟨g, D, j, s, -, -, -, -, -, hsl, -, -⟩ := ih9F_iff.mp hA
   exact ⟨lvSlot hsl (by simp [ip3S, ipPull, IpH9.slots]), lvSlot hsl (by simp [ip3S, ipPull, IpH9.slots])⟩
 
-theorem B9057.leaf_8007030c_2 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves 0x8007030c)[2]! := by
+theorem B9057.leaf_4ab4_2 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves addr% B9057 + 0x4ab4)[2]! := by
   -- infeasible (arithmetic): `pull[1].from < pull[1].to` with both `0`
   leaf_intro
   intro m mh hA hc
@@ -213,7 +214,7 @@ theorem B9057.leaf_8007030c_2 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057
   simp only [SBool.eval, p0, p1] at c
   exact absurd c (by decide)
 
-theorem B9057.leaf_8007030c_3 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves 0x8007030c)[3]! := by
+theorem B9057.leaf_4ab4_3 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves addr% B9057 + 0x4ab4)[3]! := by
   -- infeasible (arithmetic): `pull[1].from < pull[1].to` with both `0`
   leaf_intro
   intro m mh hA hc
@@ -222,7 +223,7 @@ theorem B9057.leaf_8007030c_3 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057
   simp only [SBool.eval, p0, p1] at c
   exact absurd c (by decide)
 
-theorem B9057.leaf_8007030c_4 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves 0x8007030c)[4]! := by
+theorem B9057.leaf_4ab4_4 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves addr% B9057 + 0x4ab4)[4]! := by
   -- infeasible (arithmetic): `pull[1].to < pull[1].from` with both `0`
   leaf_intro
   intro m mh hA hc
@@ -231,7 +232,7 @@ theorem B9057.leaf_8007030c_4 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057
   simp only [SBool.eval, p0, p1] at c
   exact absurd c (by decide)
 
-theorem B9057.leaf_8007030c_5 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves 0x8007030c)[5]! := by
+theorem B9057.leaf_4ab4_5 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.plan.leaves addr% B9057 + 0x4ab4)[5]! := by
   -- infeasible (arithmetic): `pull[1].to < pull[1].from` with both `0`
   leaf_intro
   intro m mh hA hc

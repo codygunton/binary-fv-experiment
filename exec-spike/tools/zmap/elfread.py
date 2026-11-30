@@ -34,11 +34,17 @@ def sections(elf):
     return out
 
 
+def symbol_fields(line):
+    """The fields of one `llvm-readelf -sW` line; the name (the eighth) keeps its spaces
+    (`hash_map.HashMap(struct { [20]u8, u256 },…).put`)."""
+    return line.rstrip().split(None, 7)
+
+
 def func_symbols(elf):
     """[(entry, size, name)] for every FUNC symbol with nonzero size."""
     out = []
     for line in tool('llvm-readelf', '-sW', elf).splitlines():
-        parts = line.split()
+        parts = symbol_fields(line)
         if len(parts) >= 8 and parts[3] == 'FUNC':
             size = int(parts[2], 0)
             if size:
@@ -48,10 +54,41 @@ def func_symbols(elf):
 
 def symbol_value(elf, name):
     for line in tool('llvm-readelf', '-sW', elf).splitlines():
-        parts = line.split()
+        parts = symbol_fields(line)
         if len(parts) >= 8 and parts[7] == name:
             return int(parts[1], 16)
     raise KeyError(name)
+
+
+PAIRS = (('_start', '_end'), ('_bottom', '_top'))
+
+
+def data_symbols(elf):
+    """The data names of the ELF (programme plan S31 step 2), sorted by address, each
+    `{name, addr, size, kind}`: `object` for an OBJECT symbol with nonzero size; `marker` for a
+    defined global NOTYPE symbol (a linker symbol), its size the distance to its partner when it
+    starts a pair `X_start`/`X_end` or `X_bottom`/`X_top`, else 0; `section` for a section with an
+    address."""
+    out, markers = [], {}
+    for line in tool('llvm-readelf', '-sW', elf).splitlines():
+        parts = symbol_fields(line)
+        if len(parts) < 8 or not parts[0][:-1].isdigit() or parts[6] == 'UND':
+            continue
+        addr, size, typ, bind, name = int(parts[1], 16), int(parts[2], 0), parts[3], parts[4], parts[7]
+        if typ == 'OBJECT' and size:
+            out.append({'name': name, 'addr': addr, 'size': size, 'kind': 'object'})
+        elif typ == 'NOTYPE' and bind == 'GLOBAL':
+            markers[name] = addr
+    for name, addr in markers.items():
+        size = 0
+        for a, b in PAIRS:
+            if name.endswith(a) and name[:-len(a)] + b in markers:
+                size = max(0, markers[name[:-len(a)] + b] - addr)
+        out.append({'name': name, 'addr': addr, 'size': size, 'kind': 'marker'})
+    for name, (addr, size) in sections(elf).items():
+        if addr:
+            out.append({'name': name, 'addr': addr, 'size': size, 'kind': 'section'})
+    return sorted(out, key=lambda d: (d['addr'], d['kind'], d['name']))
 
 
 def section_bytes(elf, name):

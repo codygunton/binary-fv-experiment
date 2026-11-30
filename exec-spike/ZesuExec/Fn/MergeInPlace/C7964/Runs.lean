@@ -1,55 +1,56 @@
 import ZesuExec.Fn.MergeInPlace.Cuts
+import ZesuExec.Image.Names
 
 /-!
-# `sort.block.mergeInPlace__anon_7964` (`0x8004f388`, 507 instructions, 8 loops): copy data and runs
+# `sort.block.mergeInPlace__anon_7964` (`R7964+0x0`, 507 instructions, 8 loops): copy data and runs
 
 Elements are `[32]u8`, ordered by `std.mem.lessThan(u8, …)` on the element itself (`key = id`).
 A 0x70-byte frame saving `s4`, `s3`, `s2`, `s1`, `s0`, `ra` at 0x40 … 0x68; each search copies
 the compared elements into the frame at 0x20 (`s0-0x50`) and 0 (`s0-0x70`) and compares the
 copies byte by byte.
 
-Cut points: the map's loop heads and joins, plus `0x8004f43c` and `0x8004faf0` (each search's
+Cut points: the map's loop heads and joins, plus `R7964+0xb4` and `R7964+0x768` (each search's
 load of its probe: the address `a0 + 32·curr + 32·half` has two index terms, so the cut makes the
-probe a region) and the joins `0x8004f3f8`, `0x8004faac` after each comparison.
+probe a region) and the joins `R7964+0x70`, `R7964+0x724` after each comparison.
 -/
 
 namespace ZesuExec.Fn.MergeInPlace.C7964
 open ZesuExec ZesuExec.Sym
 
 def cfg : Cfg where
-  entry := 0x8004f388
+  entry := addr% R7964
   fs := 0x70
   saved := [(0x40, 20), (0x48, 19), (0x50, 18), (0x58, 9), (0x60, 8), (0x68, 1)]
   kept := [21, 22, 23, 24, 25, 26, 27]
   key := fun _ x => x
   pre := fun _ => True
 
-def entry : Nat := 0x8004f388
+def entry : Nat := addr% R7964
 /-- outer loop head; `binaryFirst` on `B` begins -/
-def cOut : Nat := 0x8004f3dc
+def cOut : Nat := addr% R7964 + 0x54
 /-- `binaryFirst`: loop latch (after a comparison) and head -/
-def cFj : Nat := 0x8004f3f8
-def cF : Nat := 0x8004f3fc
+def cFj : Nat := addr% R7964 + 0x70
+def cF : Nat := addr% R7964 + 0x74
 /-- `binaryFirst`: the probe's load -/
-def cFp : Nat := 0x8004f43c
+def cFp : Nat := addr% R7964 + 0xb4
 /-- `binaryFirst`: the byte comparison loop -/
-def cFc : Nat := 0x8004f460
+def cFc : Nat := addr% R7964 + 0xd8
 /-- the rotation: first reversal (`A`), second (`B[..mid]`), third (all) -/
-def cR0 : Nat := 0x8004f4ac
-def cR1 : Nat := 0x8004f4d0
-def cS0 : Nat := 0x8004f69c
-def cS1 : Nat := 0x8004f6c4
-def cT0 : Nat := 0x8004f890
-def cT1 : Nat := 0x8004f8ac
+def cR0 : Nat := addr% R7964 + 0x124
+def cR1 : Nat := addr% R7964 + 0x148
+def cS0 : Nat := addr% R7964 + 0x314
+def cS1 : Nat := addr% R7964 + 0x33c
+def cT0 : Nat := addr% R7964 + 0x508
+def cT1 : Nat := addr% R7964 + 0x524
 /-- after the rotation -/
-def cJ : Nat := 0x8004fa78
+def cJ : Nat := addr% R7964 + 0x6f0
 /-- `binaryLast`: head, probe load, comparison, latch -/
-def cL : Nat := 0x8004fab0
-def cLp : Nat := 0x8004faf0
-def cLc : Nat := 0x8004fb14
-def cLj : Nat := 0x8004faac
+def cL : Nat := addr% R7964 + 0x728
+def cLp : Nat := addr% R7964 + 0x768
+def cLc : Nat := addr% R7964 + 0x78c
+def cLj : Nat := addr% R7964 + 0x724
 /-- the epilogue -/
-def cEp : Nat := 0x8004fb54
+def cEp : Nat := addr% R7964 + 0x7cc
 
 def cutPcs : List Nat :=
   [entry, cOut, cFj, cF, cFp, cFc, cR0, cR1, cS0, cS1, cT0, cT1, cJ, cL, cLp, cLc, cLj, cEp]

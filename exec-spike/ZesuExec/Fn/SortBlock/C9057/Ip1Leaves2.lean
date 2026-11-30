@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip2Lib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the buffer search's leaves (S28, P1; plan 292–297)
 
-`findLastForward` from the frame copy of `items[a - 1]` (`0x8006deec`, `0x8006df18`), its
-`binaryLast` (`0x8006dfa0`, `0x8006dfd0`) and the search's end (`0x8006e008`), as
+`findLastForward` from the frame copy of `items[a - 1]` (`B9057+0x2694`, `B9057+0x26c0`), its
+`binaryLast` (`B9057+0x2748`, `B9057+0x2778`) and the search's end (`B9057+0x27b0`), as
 `C10553/Ip1LeavesA.lean` with this copy's registers.
 -/
 
@@ -35,7 +36,7 @@ theorem w24n {n : Nat} (hn : n < 2 ^ 58) : w (24 * (w n).toNat) = w (24 * n) := 
   rw [show (w n).toNat = n by simp only [w, BitVec.toNat_ofNat]; omega]
 
 
-/-! ## The frame copy of `items[a - 1]` (`0x8006de98` → `0x8006deec`) -/
+/-! ## The frame copy of `items[a - 1]` (`B9057+0x2640` → `B9057+0x2694`) -/
 
 theorem envEi_vars {m mh : Machine} (i : Nat) : (envEi m mh).vars i = mh.reg (Fin.ofNat 32 i) := rfl
 
@@ -57,7 +58,7 @@ theorem slots_lo12760 {m mh m' : Machine} {L : List (Nat × Word)}
     simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hL
     exact ⟨hs.1.keep fun t ht => hk _ (by omega), ih hL.2 hs.2⟩
 
-theorem B9057.leaf_8006de98_1 : LeafGoal B9057.plan B9057.plan.cuts[292]! (B9057.plan.leaves 0x8006de98)[1]! := by
+theorem B9057.leaf_2640_1 : LeafGoal B9057.plan B9057.plan.cuts[292]! (B9057.plan.leaves addr% B9057 + 0x2640)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i1F_iff.mp hA
@@ -150,7 +151,7 @@ theorem B9057.leaf_8006de98_1 : LeafGoal B9057.plan B9057.plan.cuts[292]! (B9057
     omega
 /-! ## `findLastForward`: the linear step -/
 
-theorem B9057.leaf_8006deec_0 : LeafGoal B9057.plan B9057.plan.cuts[293]! (B9057.plan.leaves 0x8006deec)[0]! := by
+theorem B9057.leaf_2694_0 : LeafGoal B9057.plan B9057.plan.cuts[293]! (B9057.plan.leaves addr% B9057 + 0x2694)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -174,7 +175,7 @@ theorem B9057.leaf_8006deec_0 : LeafGoal B9057.plan B9057.plan.cuts[293]! (B9057
   have hsl' := SlotsAre.same hall hsl
   have s256 : (Sym.init 0 256 8).eval (envF cfg m mh) = pmk m 24 :=
     lvSlot hsl (by simp [I1.slots, i1B, Lv.slots, lvBase])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8006df18 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x26c0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = frame cfg m + w 12760 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]
     rd hm' 10; simp [Sym.eval, envF, entryEnv, Env.base]
@@ -200,7 +201,7 @@ theorem B9057.leaf_8006deec_0 : LeafGoal B9057.plan B9057.plan.cuts[293]! (B9057
       (by unfold RetAligned; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide)
   all_goals rename_i m'' hpost
   all_goals have hq' := callV_post hpre hst.1 hs' (by omega) hv' g10 g11 hpost
-  all_goals have hpc'' : m''.pc.toNat = 0x8006df18 := by rw [hq'.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B9057 + 0x26c0 := by rw [hq'.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hS'' := slots_keepF hq'.2.2.2.2.1 (by rfl) hsl'
   all_goals have hR'' : RegsAre m'' (I2.regs m g D s a b .fr) := regs_saved hq'.2.2.2.1 (by rfl) hR'
   · exact hpc''
@@ -214,7 +215,7 @@ theorem B9057.leaf_8006deec_0 : LeafGoal B9057.plan B9057.plan.cuts[293]! (B9057
 
 /-! ## `findLastForward`'s comparison (true) -/
 
-theorem B9057.leaf_8006df18_0 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves 0x8006df18)[0]! := by
+theorem B9057.leaf_26c0_0 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves addr% B9057 + 0x26c0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -254,7 +255,7 @@ theorem B9057.leaf_8006df18_0 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057
       rN1_w hkr.1 (by omega), rN1_w g19 (by omega), rN1_w g22 (by omega), rN1_w g9 (by omega)]
     omega
 
-theorem B9057.leaf_8006df18_1 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves 0x8006df18)[1]! := by
+theorem B9057.leaf_26c0_1 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves addr% B9057 + 0x26c0)[1]! := by
   -- infeasible (distinct keys)
   leaf_intro
   intro m mh hA hc
@@ -265,7 +266,7 @@ theorem B9057.leaf_8006df18_1 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057
   rw [show mh.reg (Fin.ofNat 32 10) = mh.reg 10 from rfl, h10] at hc0
   exact absurd hc0 (by decide)
 
-theorem B9057.leaf_8006df18_2 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves 0x8006df18)[2]! := by
+theorem B9057.leaf_26c0_2 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves addr% B9057 + 0x26c0)[2]! := by
   -- infeasible (distinct keys)
   leaf_intro
   intro m mh hA hc
@@ -276,7 +277,7 @@ theorem B9057.leaf_8006df18_2 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057
   rw [show mh.reg (Fin.ofNat 32 10) = mh.reg 10 from rfl, h10] at hc0
   exact absurd hc0 (by decide)
 
-theorem B9057.leaf_8006df18_3 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves 0x8006df18)[3]! := by
+theorem B9057.leaf_26c0_3 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057.plan.leaves addr% B9057 + 0x26c0)[3]! := by
   -- infeasible (distinct keys)
   leaf_intro
   intro m mh hA hc
@@ -289,7 +290,7 @@ theorem B9057.leaf_8006df18_3 : LeafGoal B9057.plan B9057.plan.cuts[294]! (B9057
 
 /-! ## `binaryLast` over `[a, a + skip)` -/
 
-theorem B9057.leaf_8006dfa0_0 : LeafGoal B9057.plan B9057.plan.cuts[295]! (B9057.plan.leaves 0x8006dfa0)[0]! := by
+theorem B9057.leaf_2748_0 : LeafGoal B9057.plan B9057.plan.cuts[295]! (B9057.plan.leaves addr% B9057 + 0x2748)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -311,7 +312,7 @@ theorem B9057.leaf_8006dfa0_0 : LeafGoal B9057.plan B9057.plan.cuts[295]! (B9057
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G1 := hs.keep fun _ _ _ _ => hall _
   have hv' : VCp m m' G1 (a - 1) := hv.keep fun _ _ _ _ => hall _
   have hsl' := SlotsAre.same hall hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8006dfd0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x2778 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = frame cfg m + w 12760 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]
     rd hm' 10; simp [Sym.eval, envF, entryEnv, Env.base]
@@ -338,7 +339,7 @@ theorem B9057.leaf_8006dfa0_0 : LeafGoal B9057.plan B9057.plan.cuts[295]! (B9057
       (by unfold RetAligned; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide)
   all_goals rename_i m'' hpost
   all_goals have hq' := callV_post hpre hst.1 hs' (by omega) hv' g10 g11 hpost
-  all_goals have hpc'' : m''.pc.toNat = 0x8006dfd0 := by rw [hq'.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B9057 + 0x2778 := by rw [hq'.2.2.1, show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hS'' := slots_keepF hq'.2.2.2.2.1 (by rfl) hsl'
   all_goals have hR'' : RegsAre m'' (I2.regs m g D s a b .br) := regs_saved hq'.2.2.2.1 (by rfl) hR'
   · exact hpc''
@@ -352,7 +353,7 @@ theorem B9057.leaf_8006dfa0_0 : LeafGoal B9057.plan B9057.plan.cuts[295]! (B9057
 
 /-! ## `binaryLast`'s comparison (true) -/
 
-theorem B9057.leaf_8006dfd0_0 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves 0x8006dfd0)[0]! := by
+theorem B9057.leaf_2778_0 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves addr% B9057 + 0x2778)[0]! := by
   leaf_intro
   intro m mh hA hc
   have h10 := br_res hA
@@ -400,7 +401,7 @@ theorem B9057.leaf_8006dfd0_0 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057
       rN1_w g9' (by omega), rN1_w g19 (by omega), rN1_w g22 (by omega), rN1_w g9 (by omega)]
     omega
 
-theorem B9057.leaf_8006dfd0_1 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves 0x8006dfd0)[1]! := by
+theorem B9057.leaf_2778_1 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves addr% B9057 + 0x2778)[1]! := by
   -- infeasible (arithmetic): `index = a < find ≤ L = end`
   leaf_intro
   intro m mh hA hc
@@ -418,7 +419,7 @@ theorem B9057.leaf_8006dfd0_1 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057
     w_beq (by omega) (by omega)] at hc1
   simp at hc1; omega
 
-theorem B9057.leaf_8006dfd0_2 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves 0x8006dfd0)[2]! := by
+theorem B9057.leaf_2778_2 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves addr% B9057 + 0x2778)[2]! := by
   leaf_intro
   intro m mh hA hc
   have h10 := br_res hA
@@ -465,7 +466,7 @@ theorem B9057.leaf_8006dfd0_2 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057
     have hlg := log2_lt28 (x := b) (by omega)
     omega
 
-theorem B9057.leaf_8006dfd0_3 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves 0x8006dfd0)[3]! := by
+theorem B9057.leaf_2778_3 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057.plan.leaves addr% B9057 + 0x2778)[3]! := by
   leaf_intro
   intro m mh hA hc
   have h10 := br_res hA
@@ -515,7 +516,7 @@ theorem B9057.leaf_8006dfd0_3 : LeafGoal B9057.plan B9057.plan.cuts[296]! (B9057
 
 /-! ## The search's end -/
 
-theorem B9057.leaf_8006e008_0 : LeafGoal B9057.plan B9057.plan.cuts[297]! (B9057.plan.leaves 0x8006e008)[0]! := by
+theorem B9057.leaf_27b0_0 : LeafGoal B9057.plan B9057.plan.cuts[297]! (B9057.plan.leaves addr% B9057 + 0x27b0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -548,9 +549,9 @@ theorem B9057.leaf_8006e008_0 : LeafGoal B9057.plan B9057.plan.cuts[297]! (B9057
       rN1_w g19 (by omega), rN1_w g22 (by omega)]
     omega
 
-/-! ## After the search (`0x8006e014`): the infeasible arms -/
+/-! ## After the search (`B9057+0x27bc`): the infeasible arms -/
 
-/-- The facts the infeasible leaves of `0x8006e014` read. -/
+/-- The facts the infeasible leaves of `B9057+0x27bc` read. -/
 theorem fe_facts {pc : Nat} {m mh : Machine} (hA : (i2F pc .fe).A m mh) :
     ∃ g D s, (Sym.init 0 384 8).eval (envF cfg m mh) = w (lS m D g / s) ∧
       (Sym.init 0 360 8).eval (envF cfg m mh) = w (2 * iB m D g s) ∧
@@ -566,7 +567,7 @@ theorem fe_facts {pc : Nat} {m mh : Machine} (hA : (i2F pc .fe).A m mh) :
   exact ⟨g, D, s, lvSlot hsl (by simp [I1.slots]), lvSlot hsl (by simp [I1.slots]), g18, g19, g22,
     hz.1, hz.2.2.2.2.2.2.2.2, by omega, hz.2.2.2.1, rfl, hz.2.2.1⟩
 
-theorem B9057.leaf_8006e014_0 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[0]! := by
+theorem B9057.leaf_27bc_0 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[0]! := by
   -- infeasible (arithmetic): `L / s < bs ≤ find = count`
   leaf_intro
   intro m mh hA hc
@@ -577,7 +578,7 @@ theorem B9057.leaf_8006e014_0 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
   rw [w_ult (by omega) (by split at hF <;> omega)] at hc0
   simp at hc0; split at hF <;> omega
 
-theorem B9057.leaf_8006e014_1 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[1]! := by
+theorem B9057.leaf_27bc_1 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[1]! := by
   -- infeasible (arithmetic): `L / s < bs ≤ find = count`
   leaf_intro
   intro m mh hA hc
@@ -588,7 +589,7 @@ theorem B9057.leaf_8006e014_1 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
   rw [w_ult (by omega) (by split at hF <;> omega)] at hc0
   simp at hc0; split at hF <;> omega
 
-theorem B9057.leaf_8006e014_4 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[4]! := by
+theorem B9057.leaf_27bc_4 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[4]! := by
   -- infeasible (arithmetic): `s > 512` gives `find = 2·bs`
   leaf_intro
   intro m mh hA hc
@@ -602,7 +603,7 @@ theorem B9057.leaf_8006e014_4 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
   rw [show (BitVec.ofNat 64 513 : Word) = w 513 from rfl, w_ult (by omega) (by omega)] at c3
   simp at c1 c3; rw [if_neg (by omega)] at hF; omega
 
-theorem B9057.leaf_8006e014_5 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[5]! := by
+theorem B9057.leaf_27bc_5 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[5]! := by
   -- infeasible (arithmetic): `s > 512` gives `find = 2·bs`
   leaf_intro
   intro m mh hA hc
@@ -616,7 +617,7 @@ theorem B9057.leaf_8006e014_5 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
   rw [show (BitVec.ofNat 64 513 : Word) = w 513 from rfl, w_ult (by omega) (by omega)] at c3
   simp at c1 c3; rw [if_neg (by omega)] at hF; omega
 
-theorem B9057.leaf_8006e014_6 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[6]! := by
+theorem B9057.leaf_27bc_6 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[6]! := by
   -- infeasible (arithmetic): `count = find` (`s6 = s3`)
   leaf_intro
   intro m mh hA hc

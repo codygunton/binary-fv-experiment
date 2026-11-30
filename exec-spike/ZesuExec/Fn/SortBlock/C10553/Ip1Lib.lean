@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip1Forms
 import ZesuExec.Fn.Memset.Proof
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: P1/P2 library: callee, cut facts, strictness (S28)
 
-* `memsetC`: `memset` (`0x800e06f0`, `Fn/Memset` `memset_spec`) as a callee (the `pull` array);
+* `memsetC`: `memset` (`memset+0x0`, `Fn/Memset` `memset_spec`) as a callee (the `pull` array);
 * the callee return pcs of P1/P2 (`ip1LtRets`, `ip1CpyRets`, `ip1SetRets`);
 * `ip_strict`: with distinct keys, range 0 of the level (`[0, L)`) strictly increasing;
 * cut facts for the start states of `Ip1Runs.lean`: `SF` (`i1_cut`), `SFt` (`i1t_cut`, phase `fe`),
@@ -26,16 +27,16 @@ def memsetC : Callee Machine zesuImage where
   Post _ _ := Fn.Memset.Post
   spec _ _ := Fn.Memset.memset_spec
 
-/-- The comparator's returns in P1/P2 (reachable: `0x80079d34`, `0x80079db4`, `0x8007a750`,
-`0x8007a7cc`). -/
+/-- The comparator's returns in P1/P2 (reachable: `B10553+0x2e64`, `B10553+0x2ee4`, `B10553+0x3880`,
+`B10553+0x38fc`). -/
 def ip1LtRets : List Nat :=
-  [0x80079d34, 0x80079d6c, 0x80079db4, 0x80079fe8, 0x8007a01c, 0x8007a060,
-   0x8007a750, 0x8007a784, 0x8007a7cc, 0x8007aa24, 0x8007aa7c, 0x8007aac4]
+  [addr% B10553 + 0x2e64, addr% B10553 + 0x2e9c, addr% B10553 + 0x2ee4, addr% B10553 + 0x3118, addr% B10553 + 0x314c, addr% B10553 + 0x3190,
+   addr% B10553 + 0x3880, addr% B10553 + 0x38b4, addr% B10553 + 0x38fc, addr% B10553 + 0x3b54, addr% B10553 + 0x3bac, addr% B10553 + 0x3bf4]
 /-- The `memcpy` returns (the `findLast/FirstForward/Backward` value copies; reachable:
-`0x80079cf0`, `0x8007a700`). -/
-def ip1CpyRets : List Nat := [0x80079cf0, 0x80079fa0, 0x8007a700, 0x8007a9c8]
+`B10553+0x2e20`, `B10553+0x3830`). -/
+def ip1CpyRets : List Nat := [addr% B10553 + 0x2e20, addr% B10553 + 0x30d0, addr% B10553 + 0x3830, addr% B10553 + 0x3af8]
 /-- The `memset` return. -/
-def ip1SetRets : List Nat := [0x80079bb8]
+def ip1SetRets : List Nat := [addr% B10553 + 0x2ce8]
 
 /-! ## Distinct keys: range 0 strictly increasing -/
 
@@ -99,7 +100,7 @@ theorem i1_cut {pc : Nat} {ph : I1} (hA : (i1F pc ph).A m mh) :
   obtain ⟨_, _, _, _, _, _, hp, hpc, hc, -⟩ := i1_regs hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-/-- `0x80079e30` in `SFt` (`t0 = 0`). -/
+/-- `B10553+0x2f60` in `SFt` (`t0 = 0`). -/
 theorem i1t_cut {pc : Nat} (hA : (i1F pc .fe).A m mh) :
     Env.WF (envF cfg m mh) SFt ∧ Match (envF cfg m mh) SFt mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
@@ -155,7 +156,7 @@ theorem sf_ov {i : Fin 32} {s : Sym} (hc : Common cfg m mh)
       rw [show mh.reg 8 = m.reg 2 from h8]; unfold frame; exact ofInt_cancel _ _
     · simp [e2, e8] at hs
 
-/-- `0x8007a624` in `SFk` (slot 368 = `&pull[0]`). -/
+/-- `B10553+0x3754` in `SFk` (slot 368 = `&pull[0]`). -/
 theorem i1k_cut {pc : Nat} (hA : (i1F pc .pp).A m mh) :
     Env.WF (envF cfg m mh) SFk ∧ Match (envF cfg m mh) SFk mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
@@ -176,7 +177,7 @@ theorem i1k_cut {pc : Nat} (hA : (i1F pc .pp).A m mh) :
     simp only [Env.byte0, entryEnv, List.getD_cons_zero, Sym.eval_ptr, Env.base] at ht ⊢
     rw [h368 t ht]; rfl
 
-/-- `0x8007a668` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
+/-- `B10553+0x3798` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
 theorem i1p_cut {pc : Nat} (hA : (i1F pc .ph).A m mh) :
     Env.WF (envPl m mh) SPl ∧ Match (envPl m mh) SPl mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
@@ -243,7 +244,7 @@ theorem i1p_cut {pc : Nat} (hA : (i1F pc .ph).A m mh) :
 
 end
 
-/-- The second reversal's byte loop (`0x8007a8a8`, `SBK cfg 7 none 6 none`). -/
+/-- The second reversal's byte loop (`B10553+0x39d8`, `SBK cfg 7 none 6 none`). -/
 theorem i1w2_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r2b).A m mh) :
     Env.WF (envBK cfg 7 none 6 none m mh) (SBK cfg 7 none 6 none) ∧
       Match (envBK cfg 7 none 6 none m mh) (SBK cfg 7 none 6 none) mh ∧
@@ -262,7 +263,7 @@ theorem i1w2_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r2b).A m mh) :
     (by simp only [bkAddr]; rw [show (Fin.ofNat 32 6 : Fin 32) = 6 from rfl, h6, add_w_add])
   exact ⟨this.1, this.2, hc.1, hpc⟩
 
-/-- The third reversal's byte loop (`0x8007a8fc`, `SBK cfg 17 none 16 none`). -/
+/-- The third reversal's byte loop (`B10553+0x3a2c`, `SBK cfg 17 none 16 none`). -/
 theorem i1w3_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r3b).A m mh) :
     Env.WF (envBK cfg 17 none 16 none m mh) (SBK cfg 17 none 16 none) ∧
       Match (envBK cfg 17 none 16 none m mh) (SBK cfg 17 none 16 none) mh ∧

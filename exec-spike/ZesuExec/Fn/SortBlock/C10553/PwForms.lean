@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C10553.LvForms
 import ZesuExec.Fn.SortBlock.C10553.PwRuns
 import ZesuExec.Fn.SortBlock.Cache
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch in the assertion form (programme plan S28)
@@ -17,11 +18,11 @@ A cut's form `pwF pc ph` has six logical variables: `x 0 = g`, `x 1 = D`, `x 2 =
 `x 3 = ai` (elements of `A` merged), `x 4 = bi` (of `B`), `x 5 = t` (elements of `B` taken in the
 inner loop since its start). The phase `ph` gives the registers and the items:
 
-* `head` (`0x8007a2b8`), `r1`/`r2` (after the two comparisons), `cp` (after `A` was copied into the
-  cache), `done` (`0x8007a280`, `0x8007a518`: the pair merged): `PInv g j` (`PInv g (j+1)`);
-* `oh` (`0x8007a394`, the merge loop), `ih` (`0x8007a3cc`, its run of `B` elements), `ir` (after
+* `head` (`B10553+0x33e8`), `r1`/`r2` (after the two comparisons), `cp` (after `A` was copied into the
+  cache), `done` (`B10553+0x33b0`, `B10553+0x3648`: the pair merged): `PInv g j` (`PInv g (j+1)`);
+* `oh` (`B10553+0x34c4`, the merge loop), `ih` (`B10553+0x34fc`, its run of `B` elements), `ir` (after
   the comparison), `mv` (after the `memmove`), `cpy` (after the `memcpy` of a cache element),
-  `fin` (`0x8007a4e0`, one run used up): `MS ai bi`, the merge's state over the pair.
+  `fin` (`B10553+0x3610`, one run used up): `MS ai bi`, the merge's state over the pair.
 
 Budgets: `bLe` (the level's end) plus `2^30` per element from the pair's start (`pa` at the head,
 `pe` for the merge and after it), the merge `2^12` per element of the pair left.
@@ -213,17 +214,17 @@ def bM (ri : Nat) (rt : Option Nat) (K : Nat) (m mh : Machine) : Nat :=
     2 ^ 12 * ((mh.reg 22).toNat - ((mh.reg (Fin.ofNat 32 ri)).toNat +
       (match rt with | none => 0 | some r => (0 - mh.reg (Fin.ofNat 32 r)).toNat))) + K
 
-def cpH : Cut Machine := ⟨0x8007a2b8, SF cfg, (pwF 0x8007a2b8 .head).A, fun m mh => envF cfg m mh, bP 22 1100⟩
-def cp30c : Cut Machine := ⟨0x8007a30c, SF cfg, (pwF 0x8007a30c .r1).A, fun m mh => envF cfg m mh, bP 24 600⟩
-def cp328 : Cut Machine := ⟨0x8007a328, SF cfg, (pwF 0x8007a328 .r2).A, fun m mh => envF cfg m mh, bP 24 100⟩
-def cp35c : Cut Machine := ⟨0x8007a35c, SF cfg, (pwF 0x8007a35c .cp).A, fun m mh => envF cfg m mh, bM 24 none 5200⟩
-def cp280 : Cut Machine := ⟨0x8007a280, SF cfg, (pwF 0x8007a280 .done).A, fun m mh => envF cfg m mh, bP 22 1200⟩
-def cp394 : Cut Machine := ⟨0x8007a394, SF cfg, (pwF 0x8007a394 .oh).A, fun m mh => envF cfg m mh, bM 24 none 5100⟩
-def cp3cc : Cut Machine := ⟨0x8007a3cc, SF cfg, (pwF 0x8007a3cc .ih).A, fun m mh => envF cfg m mh, bM 24 (some 10) 5000⟩
-def cp3e0 : Cut Machine := ⟨0x8007a3e0, SF cfg, (pwF 0x8007a3e0 .ir).A, fun m mh => envF cfg m mh, bM 24 (some 25) 4500⟩
-def cp3fc : Cut Machine := ⟨0x8007a3fc, SF cfg, (pwF 0x8007a3fc .mv).A, fun m mh => envF cfg m mh, bM 24 (some 25) 1000⟩
-def cp420 : Cut Machine := ⟨0x8007a420, SF cfg, (pwF 0x8007a420 .cpy).A, fun m mh => envF cfg m mh, bM 24 (some 25) 1100⟩
-def cp4e0 : Cut Machine := ⟨0x8007a4e0, SF cfg, (pwF 0x8007a4e0 .fin).A, fun m mh => envF cfg m mh, bM 24 none 4000⟩
-def cp518 : Cut Machine := ⟨0x8007a518, SF cfg, (pwF 0x8007a518 .done).A, fun m mh => envF cfg m mh, bP 22 1300⟩
+def cpH : Cut Machine := ⟨addr% B10553 + 0x33e8, SF cfg, (pwF addr% B10553 + 0x33e8 .head).A, fun m mh => envF cfg m mh, bP 22 1100⟩
+def cp30c : Cut Machine := ⟨addr% B10553 + 0x343c, SF cfg, (pwF addr% B10553 + 0x343c .r1).A, fun m mh => envF cfg m mh, bP 24 600⟩
+def cp328 : Cut Machine := ⟨addr% B10553 + 0x3458, SF cfg, (pwF addr% B10553 + 0x3458 .r2).A, fun m mh => envF cfg m mh, bP 24 100⟩
+def cp35c : Cut Machine := ⟨addr% B10553 + 0x348c, SF cfg, (pwF addr% B10553 + 0x348c .cp).A, fun m mh => envF cfg m mh, bM 24 none 5200⟩
+def cp280 : Cut Machine := ⟨addr% B10553 + 0x33b0, SF cfg, (pwF addr% B10553 + 0x33b0 .done).A, fun m mh => envF cfg m mh, bP 22 1200⟩
+def cp394 : Cut Machine := ⟨addr% B10553 + 0x34c4, SF cfg, (pwF addr% B10553 + 0x34c4 .oh).A, fun m mh => envF cfg m mh, bM 24 none 5100⟩
+def cp3cc : Cut Machine := ⟨addr% B10553 + 0x34fc, SF cfg, (pwF addr% B10553 + 0x34fc .ih).A, fun m mh => envF cfg m mh, bM 24 (some 10) 5000⟩
+def cp3e0 : Cut Machine := ⟨addr% B10553 + 0x3510, SF cfg, (pwF addr% B10553 + 0x3510 .ir).A, fun m mh => envF cfg m mh, bM 24 (some 25) 4500⟩
+def cp3fc : Cut Machine := ⟨addr% B10553 + 0x352c, SF cfg, (pwF addr% B10553 + 0x352c .mv).A, fun m mh => envF cfg m mh, bM 24 (some 25) 1000⟩
+def cp420 : Cut Machine := ⟨addr% B10553 + 0x3550, SF cfg, (pwF addr% B10553 + 0x3550 .cpy).A, fun m mh => envF cfg m mh, bM 24 (some 25) 1100⟩
+def cp4e0 : Cut Machine := ⟨addr% B10553 + 0x3610, SF cfg, (pwF addr% B10553 + 0x3610 .fin).A, fun m mh => envF cfg m mh, bM 24 none 4000⟩
+def cp518 : Cut Machine := ⟨addr% B10553 + 0x3648, SF cfg, (pwF addr% B10553 + 0x3648 .done).A, fun m mh => envF cfg m mh, bP 22 1300⟩
 
 end ZesuExec.Fn.SortBlock.C10553

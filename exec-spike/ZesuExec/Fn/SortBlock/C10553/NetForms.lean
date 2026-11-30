@@ -1,13 +1,14 @@
 import ZesuExec.Fn.SortBlock.C10553.Lemmas
 import ZesuExec.Fn.SortBlock.NetCuts
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the sorting-network loop in the assertion form (programme plan S28)
 
-The loop at `0x80077198` takes the ranges `[decAt k, decAt (k+1))` of `Iterator.init(len, 4)`
+The loop at `B10553+0x2c8` takes the ranges `[decAt k, decAt (k+1))` of `Iterator.init(len, 4)`
 (`D = floorPowerOfTwo(len) / 4`, `S = len / D`, `R = len % D`; `Fn/SortBlock/Iter.lean`) and
 sorts each with the network of its length (`network n`, 4 ≤ n ≤ 8, `Fn/SortBlock/Net.lean`)
-through the jump table `0x80110418`. The compiler keeps `order` (the original index of the
+through the jump table `B10553.jt0+0x0`. The compiler keeps `order` (the original index of the
 element at each position) in registers and frame slots and drops the second comparison of a
 `swap` where it knows the order bytes.
 
@@ -73,7 +74,7 @@ def NT.eval (m : Machine) (k D n j : Nat) : NT → Word
   | .ptrc off => ptr m + w off
   | .item i off => ptr m + w (cfg.E * (dec m D k + i) + off)
   | .ord p => w (sg m D k n j p)
-  | .tbl => w (0x80110418 + 8 * (sS m D + (if nc m D k then 0 else 1) - 4))
+  | .tbl => w (sym% B10553.jt0 + 0x0 + 8 * (sS m D + (if nc m D k then 0 else 1) - 4))
 
 /-! ## Facts -/
 

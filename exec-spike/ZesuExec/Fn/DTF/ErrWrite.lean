@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.AuthOwn
+import ZesuExec.Image.Names
 
 /-!
-# DTF: the error write (`0x80001400`, programme plan S7 step 4)
+# DTF: the error write (`DTF+0xef4`, programme plan S7 step 4)
 
-`Extra 0x80001400` states `a0 = 3`: every path into it sets it (`0x800013fc`: OOM or an invalid
+`Extra DTF+0xef4` states `a0 = 3`: every path into it sets it (`DTF+0xef0`: OOM or an invalid
 item, `a0 := 3`; the four TX return sites: TX's error code is not 0, and TX writes only 0 or 3,
-`tx_err`). The leaf from `0x80001400` writes the low two bytes of `a0` as the result's error code
+`tx_err`). The leaf from `DTF+0xef4` writes the low two bytes of `a0` as the result's error code
 (`Done`'s error disjunct).
 -/
 
@@ -54,7 +55,7 @@ theorem tx_err {σ : Sig} {m : Machine} {i ka : Nat} (hne : (table[i]!).pc ≠ e
     rw [ha] at h16
     exact .inr ((load2_of_load8 h16).trans (by decide))
 
-/-- A TX return leaf to the error write `0x80001400`: TX's code is not 0, so it is 3. -/
+/-- A TX return leaf to the error write `DTF+0xef4`: TX's code is not 0, so it is 3. -/
 theorem tx_err_a0 {i ka : Nat} {l : Leaf} {σ : Sig} {m m' : Machine}
     (hne : (table[i]!).pc ≠ entry) (hpl : (table[i]!).plain = false)
     (hkd : (siteAt i).kind = .tx) (h10 : (10, Val.fr ka) ∈ (siteAt i).shape.regs)
@@ -80,85 +81,85 @@ theorem tx_err_a0 {i ka : Nat} {l : Leaf} {σ : Sig} {m m' : Machine}
       Option.some.injEq] at h
     exact h
 
-theorem DTF.leaf_80001a70_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves 0x80001a70)[0]!) := by
-  refine leaf_at_x (table[84]!) (table[64]!) ((leavesAt 0x80001a70)[0]!) (by decide)
-    DTF.cut_80001a70 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+theorem DTF.leaf_1564_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves addr% DTF + 0x1564)[0]!) := by
+  refine leaf_at_x (table[84]!) (table[64]!) ((leavesAt addr% DTF + 0x1564)[0]!) (by decide)
+    DTF.cut_1564 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[64]!).pc = 0x80001400 by decide]
+  rw [show (table[64]!).pc = addr% DTF + 0xef4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact tx_err_a0 (ka := 400) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_80001c98_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves 0x80001c98)[0]!) := by
-  refine leaf_at_x (table[92]!) (table[64]!) ((leavesAt 0x80001c98)[0]!) (by decide)
-    DTF.cut_80001c98 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+theorem DTF.leaf_178c_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves addr% DTF + 0x178c)[0]!) := by
+  refine leaf_at_x (table[92]!) (table[64]!) ((leavesAt addr% DTF + 0x178c)[0]!) (by decide)
+    DTF.cut_178c (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[64]!).pc = 0x80001400 by decide]
+  rw [show (table[64]!).pc = addr% DTF + 0xef4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact tx_err_a0 (ka := 544) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_80001d54_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves 0x80001d54)[0]!) := by
-  refine leaf_at_x (table[95]!) (table[64]!) ((leavesAt 0x80001d54)[0]!) (by decide)
-    DTF.cut_80001d54 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+theorem DTF.leaf_1848_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves addr% DTF + 0x1848)[0]!) := by
+  refine leaf_at_x (table[95]!) (table[64]!) ((leavesAt addr% DTF + 0x1848)[0]!) (by decide)
+    DTF.cut_1848 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[64]!).pc = 0x80001400 by decide]
+  rw [show (table[64]!).pc = addr% DTF + 0xef4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact tx_err_a0 (ka := 448) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_80001ec4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves 0x80001ec4)[0]!) := by
-  refine leaf_at_x (table[101]!) (table[64]!) ((leavesAt 0x80001ec4)[0]!) (by decide)
-    DTF.cut_80001ec4 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+theorem DTF.leaf_19b8_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves addr% DTF + 0x19b8)[0]!) := by
+  refine leaf_at_x (table[101]!) (table[64]!) ((leavesAt addr% DTF + 0x19b8)[0]!) (by decide)
+    DTF.cut_19b8 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[64]!).pc = 0x80001400 by decide]
+  rw [show (table[64]!).pc = addr% DTF + 0xef4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact tx_err_a0 (ka := 496) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-/-- OOM or an invalid item (`0x800013fc`): error code 3 in `a0`. -/
-theorem DTF.leaf_800013fc_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[63]! ((DTF.plan.leaves 0x800013fc)[0]!) := by
-  refine leaf_at_x (table[63]!) (table[64]!) ((leavesAt 0x800013fc)[0]!) (by decide)
-    DTF.cut_800013fc (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+/-- OOM or an invalid item (`DTF+0xef0`): error code 3 in `a0`. -/
+theorem DTF.leaf_ef0_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[63]! ((DTF.plan.leaves addr% DTF + 0xef0)[0]!) := by
+  refine leaf_at_x (table[63]!) (table[64]!) ((leavesAt addr% DTF + 0xef0)[0]!) (by decide)
+    DTF.cut_ef0 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[64]!).pc = 0x80001400 by decide]
+  rw [show (table[64]!).pc = addr% DTF + 0xef4 by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, ctx_regv C (by decide) (s := .lit 3)
     (by decide)]
   rfl
 
-/-- The error write (`0x80001400`): code 3 into the result. -/
-theorem DTF.leaf_80001400_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[64]! ((DTF.plan.leaves 0x80001400)[0]!) := by
-  refine leaf_at_x (table[64]!) (table[58]!) ((leavesAt 0x80001400)[0]!) (by decide)
-    DTF.cut_80001400 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+/-- The error write (`DTF+0xef4`): code 3 into the result. -/
+theorem DTF.leaf_ef4_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[64]! ((DTF.plan.leaves addr% DTF + 0xef4)[0]!) := by
+  refine leaf_at_x (table[64]!) (table[58]!) ((leavesAt addr% DTF + 0xef4)[0]!) (by decide)
+    DTF.cut_ef4 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive, hx, -⟩ :=
-    src_extra C (by decide) (by decide) hA (show (table[64]!).pc = 0x80001400 by decide)
+    src_extra C (by decide) (by decide) hA (show (table[64]!).pc = addr% DTF + 0xef4 by decide)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[58]!).rest) (by decide)) (by decide)⟩
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
-  rw [show (table[58]!).pc = 0x800011f8 by decide]
+  rw [show (table[58]!).pc = addr% DTF + 0xcec by decide]
   simp only [Extra, Nat.reduceEqDiff, if_false, if_true]
   left
-  have hR : ((leavesAt 0x80001400)[0]!).S.regions[1]? = some resR := by rw [C.hS']; rfl
+  have hR : ((leavesAt addr% DTF + 0xef4)[0]!).S.regions[1]? = some resR := by rw [C.hS']; rfl
   have := load_cst C.wf' C.hm' hR (off := errOff) (n := 2)
     (by simp [envOf, entryEnv, Env.size, regionsOf, resultBytes, errOff])
-  rw [env_base1, show readConst ((leavesAt 0x80001400)[0]!).S 1 errOff 2 = .bytes (.var 10) 0 2
+  rw [env_base1, show readConst ((leavesAt addr% DTF + 0xef4)[0]!).S 1 errOff 2 = .bytes (.var 10) 0 2
     by decide] at this
   rw [this]
   congr 1

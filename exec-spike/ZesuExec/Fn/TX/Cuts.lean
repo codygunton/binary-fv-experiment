@@ -15,7 +15,7 @@ Everything an assertion says about the entry is read off `σ.m`: `S` = the entry
 
 Assertions (`OPEN/TX/CUTS.md`):
 * the entry: `σ.m` itself with `Pre`;
-* the loop heads `0x800000c4`, `0x8000018c` and the store sites `0x80000230`, `0x80000460`: the
+* the loop heads `TX+0xc4`, `TX+0x18c` and the store sites `TX+0x230`, `TX+0x460`: the
   common facts `Common` (registers `sp`, `s0`, `s1`, `s2`, `s3`, the saved registers, the frame
   `SameOutside` from the entry, presence), the walk state `OuterOk` (`txAccessListOuterWalked`
   over `entriesWalk`), the entries list `EList`, the live list `Live`, and for the keys loop
@@ -23,7 +23,7 @@ Assertions (`OPEN/TX/CUTS.md`):
 * a call return site: the call-site predicate of the call that returns there, at the machine of
   the call, and the callee's `Post` from that machine (`∃ mc, Site mc ∧ Post mc m`). Its `CutOK`
   and the leaves of its segment read the callee's effect out of `Post`; the leaf that makes the
-  call proves `Site`. `0x8000042c` is also reached from `0x80000400` without the `free` call
+  call proves `Site`. `TX+0x42c` is also reached from `TX+0x400` without the `free` call
   (old capacity 0), so its assertion is a disjunction.
 
 Budgets: `32` instructions per outer payload byte still ahead of the current read position plus
@@ -422,19 +422,19 @@ def InEntry (σ : Sig) (m : Machine) (o : Obs) (k : Kobs) (L : List (Word × Nat
 
 def AEntry (σ : Sig) (m : Machine) : Prop := m = σ.m ∧ m.pc.toNat = entry ∧ Pre σ.A σ.g m
 
-/-- `0x800000c4` (`loop-c4`). -/
+/-- `TX+0xc4` (`loop-c4`). -/
 def OuterState (σ : Sig) (m : Machine) (o : Obs) (L : List (Word × Nat)) : Prop :=
   Common σ m ∧ OuterOk σ m o ∧ OuterRegs σ m o ∧ Consts m ∧ EList σ m o o.done.length ∧
     Live σ m L (EX o)
 
 def AOuter (σ : Sig) (m : Machine) : Prop := m.pc.toNat = c0c4 ∧ ∃ o L, OuterState σ m o L
 
-/-- `0x8000018c` (`loop-18c`): keys left. -/
+/-- `TX+0x18c` (`loop-18c`): keys left. -/
 def AKeys (σ : Sig) (m : Machine) : Prop :=
   m.pc.toNat = c18c ∧ ∃ o k L, InEntry σ m o k L ∧ KeysOk σ m o k ∧
     KList σ m k k.keys.length ∧ k.j < k.kl
 
-/-- `0x80000230`: a key was accepted and the keys buffer has room; `a0` = its slot, `a1..a4`
+/-- `TX+0x230`: a key was accepted and the keys buffer has room; `a0` = its slot, `a1..a4`
 the key's words, `s8` the new length (already stored), `s6` the bytes left after it, `s9` its
 size. -/
 def AKeyStore (σ : Sig) (m : Machine) : Prop :=
@@ -453,7 +453,7 @@ def AKeyStore (σ : Sig) (m : Machine) : Prop :=
 def entryValue (σ : Sig) (o : Obs) (k : Kobs) : EntryValue :=
   ⟨itemPayload (ent σ o k) k.ah 20, k.keys⟩
 
-/-- `0x80000460`: the entry is finished and the entries buffer has room; `a0` = the slot of
+/-- `TX+0x460`: the entry is finished and the entries buffer has room; `a0` = the slot of
 entry `|done|`, `a4`/`a5` its keys slice `{kp', |keys|}`; the header already holds length
 `|done| + 1`; copy B (`S-0xa0`) holds the address. -/
 def AEntryStore (σ : Sig) (m : Machine) : Prop :=
@@ -680,7 +680,7 @@ def ARet (k : Callee Sig zesuImage) (site : Sig → k.X → Machine → Prop) (�
 /-- A site that does not depend on the callee's index. -/
 abbrev unit (site : Sig → Machine → Prop) : Sig → Unit → Machine → Prop := fun σ _ m => site σ m
 
-/-- `0x8000042c`: after `free`, or straight from `0x80000400` when the old capacity was 0. -/
+/-- `TX+0x42c`: after `free`, or straight from `TX+0x400` when the old capacity was 0. -/
 def A42c (σ : Sig) (m : Machine) : Prop :=
   (m.pc.toNat = c42c ∧ ∃ o k L kp' p'', Copied σ m o k L kp' p'' ∧ o.ec.toNat = 0) ∨
   ARet freeC Site428 σ m

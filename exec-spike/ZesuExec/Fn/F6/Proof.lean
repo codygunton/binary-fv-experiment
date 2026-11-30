@@ -1,7 +1,7 @@
 import ZesuExec.Fn.F6.Vc
 
 /-!
-# F6 proof: `f6_spec : Spec zesuImage 0x800d5cb8 2178 Pre Post`
+# F6 proof: `f6_spec : Spec zesuImage F6+0x0 2178 Pre Post`
 
 From `F6.reach` (`Fn/F6/Vc.lean`) at the entry cut, whose assertion is `Pre` of the entry
 machine and whose budget is 2178.

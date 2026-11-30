@@ -1,11 +1,12 @@
 import ZesuExec.Fn.MergeInPlace.C9098.LeavesS
 import ZesuExec.Fn.MergeInPlace.C9098.LeavesR
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: the entry and the epilogue; the plan assembled
 
 The cut lemmas are in `Lib.lean`, the searches' leaves in `LeavesS.lean`, the rotation's in
-`LeavesR.lean`; `leaf_80074780_1` (a `binaryLast` value leaf with a contradictory condition) is
+`LeavesR.lean`; `leaf_614_1` (a `binaryLast` value leaf with a contradictory condition) is
 closed by `zesu_auto` in `Vc.lean`.
 -/
 
@@ -14,9 +15,9 @@ namespace ZesuExec.Fn.MergeInPlace.C9098
 set_option maxRecDepth 8000
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
-/-! ## Epilogue (`0x800747fc`) -/
+/-! ## Epilogue (`R9098+0x690`) -/
 
-theorem R9098.leaf_800747fc_0 : LeafGoal R9098.plan R9098.plan.cuts[12]! (R9098.plan.leaves 0x800747fc)[0]! := by
+theorem R9098.leaf_690_0 : LeafGoal R9098.plan R9098.plan.cuts[12]! (R9098.plan.leaves addr% R9098 + 0x690)[0]! := by
   leaf_intro
   rintro m mh ⟨hpre, hpc, hcom, G, hs, hmg⟩ -
   refine ⟨?_, by simp, fun m' hm' he hso => ?_⟩
@@ -27,7 +28,7 @@ theorem R9098.leaf_800747fc_0 : LeafGoal R9098.plan R9098.plan.cuts[12]! (R9098.
     exit_intro
     exact epi_post hpre hcom hs hmg hm' hso he (by decide)
 
-/-! ## Entry (`0x8007416c`): `A` empty, `B` empty, the first round -/
+/-! ## Entry (`R9098+0x0`): `A` empty, `B` empty, the first round -/
 
 /-- The rounds' budget at the entry is far below `bound`. -/
 theorem entry_qf {m : Machine} (h : Pre cfg m) : Qf (bE m) (aS m) (Rb m) ≤ 2 ^ 90 := by
@@ -38,7 +39,7 @@ theorem entry_qf {m : Machine} (h : Pre cfg m) : Qf (bE m) (aS m) (Rb m) ≤ 2 ^
   have := Nat.mul_le_mul (show bE m - aS m - 1 ≤ 2 ^ 25 by omega) hR
   omega
 
-theorem R9098.leaf_8007416c_0 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves 0x8007416c)[0]! := by
+theorem R9098.leaf_0_0 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves addr% R9098)[0]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, SBool.eval, env0_aS, env0_aE,
@@ -54,7 +55,7 @@ theorem R9098.leaf_8007416c_0 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.p
       round_done (round_init hpre) (.inl (w_inj (u64_lt _ _) (u64_lt _ _) hc).symm)⟩
   · simp [bound]
 
-theorem R9098.leaf_8007416c_1 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves 0x8007416c)[1]! := by
+theorem R9098.leaf_0_1 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves addr% R9098)[1]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, forall_eq_or_imp, SBool.eval,
@@ -73,7 +74,7 @@ theorem R9098.leaf_8007416c_1 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.p
       (.inr (by simp only [bE]; omega))⟩
   · simp [bound]
 
-theorem R9098.leaf_8007416c_2 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves 0x8007416c)[2]! := by
+theorem R9098.leaf_0_2 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.leaves addr% R9098)[2]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, forall_eq_or_imp, SBool.eval,

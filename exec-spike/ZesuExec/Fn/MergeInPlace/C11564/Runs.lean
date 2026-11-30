@@ -1,8 +1,9 @@
 import ZesuExec.Fn.MergeInPlace.C11564.Cfg
 import ZesuExec.Fn.MergeInPlace.Spill
+import ZesuExec.Image.Names
 
 /-!
-# `sort.block.mergeInPlace__anon_11564` (`0x80098ddc`, 602 instructions, 8 loops): copy data and runs
+# `sort.block.mergeInPlace__anon_11564` (`R11564+0x0`, 602 instructions, 8 loops): copy data and runs
 
 Elements are 32 bytes whose first 16 are a byte slice (`ptr`, `len`); the order is
 `std.mem.lessThan(u8, …)` on the slices (`key m x` = the bytes the slice points to). A 0x110-byte
@@ -17,30 +18,30 @@ of `binaryFirst` and `binaryLast`).
 namespace ZesuExec.Fn.MergeInPlace.C11564
 open ZesuExec ZesuExec.Sym
 
-def entry : Nat := 0x80098ddc
-def cOut : Nat := 0x80098e60
-def cFv : Nat := 0x80098e78
-def cF : Nat := 0x80098ea8
+def entry : Nat := addr% R11564
+def cOut : Nat := addr% R11564 + 0x84
+def cFv : Nat := addr% R11564 + 0x9c
+def cF : Nat := addr% R11564 + 0xcc
 /-- `binaryFirst`: the length comparison after an equal common prefix, and the loop latch -/
-def cFn : Nat := 0x80098e8c
-def cFj : Nat := 0x80098ea4
-def cFp : Nat := 0x80098ec0
-def cFc : Nat := 0x80098ee0
-def cR0 : Nat := 0x80098f2c
-def cR1 : Nat := 0x80098f78
-def cS0 : Nat := 0x80099188
-def cS1 : Nat := 0x800991d8
-def cT0 : Nat := 0x800993e8
-def cT1 : Nat := 0x8009941c
-def cJ : Nat := 0x80099634
-def cLv : Nat := 0x80099668
-def cL : Nat := 0x8009968c
+def cFn : Nat := addr% R11564 + 0xb0
+def cFj : Nat := addr% R11564 + 0xc8
+def cFp : Nat := addr% R11564 + 0xe4
+def cFc : Nat := addr% R11564 + 0x104
+def cR0 : Nat := addr% R11564 + 0x150
+def cR1 : Nat := addr% R11564 + 0x19c
+def cS0 : Nat := addr% R11564 + 0x3ac
+def cS1 : Nat := addr% R11564 + 0x3fc
+def cT0 : Nat := addr% R11564 + 0x60c
+def cT1 : Nat := addr% R11564 + 0x640
+def cJ : Nat := addr% R11564 + 0x858
+def cLv : Nat := addr% R11564 + 0x88c
+def cL : Nat := addr% R11564 + 0x8b0
 /-- `binaryLast`: the length comparison and the loop latch -/
-def cLn : Nat := 0x800996f8
-def cLj : Nat := 0x80099688
-def cLp : Nat := 0x800996a4
-def cLc : Nat := 0x800996c4
-def cEp : Nat := 0x80099708
+def cLn : Nat := addr% R11564 + 0x91c
+def cLj : Nat := addr% R11564 + 0x8ac
+def cLp : Nat := addr% R11564 + 0x8c8
+def cLc : Nat := addr% R11564 + 0x8e8
+def cEp : Nat := addr% R11564 + 0x92c
 def cutPcs : List Nat :=
   [entry, cOut, cFv, cF, cFn, cFj, cFp, cFc, cR0, cR1, cS0, cS1, cT0, cT1, cJ, cLv, cL, cLn, cLj,
     cLp, cLc, cEp]

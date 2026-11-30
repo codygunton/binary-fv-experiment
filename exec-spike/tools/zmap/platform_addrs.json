@@ -1,0 +1,24 @@
+{
+ "comment": "Platform literals (programme plan rule 19, S31 step 4, S30.5 step 2). `constants`: the literal of the constant ZesuExec.Platform.<name>; allowed only in ZesuExec/Platform.lean, written `plat% <name>` elsewhere. `ranges`: a literal in [lo, hi) is written `plat% <base> + 0x<off>`. `not_addresses`: literals of the address pattern that are no address, allowed in the listed files. `files` limits an entry to those package-relative files. Read by tools/zmap/names.py (Platform): zmap names check, zmap relocate. Values are the model's at S31; S30.5 audits them against the pinned ZisK and the ELF.",
+ "constants": [
+  {"addr": "0x80000000", "name": "romAddr",
+   "reason": "ROM_ADDR. Elsewhere 0x80000000 is the entry of TX, so the name applies only where the literal means the ROM base: the layout, the Sail PMA table, and the toy images of the framework tests",
+   "files": ["ZesuExec/Machine.lean", "ZesuExec/Sail/Rel.lean", "ZesuExec/Test/Vc.lean", "ZesuExec/Test/VcAlt.lean", "ZesuExec/Test/Auto.lean"]},
+  {"addr": "0xa0000000", "name": "ramAddr", "reason": "RAM_ADDR"},
+  {"addr": "0xa0000f00", "name": "extraParamsAddr", "reason": "EXTRA_PARAMS_ADDR, the memcpy staging word (model value; S30.5)"},
+  {"addr": "0xa0008000", "name": "csrAddr", "reason": "CSR_ADDR (model value; S30.5)"},
+  {"addr": "0xa0010000", "name": "outputAddr", "reason": "OUTPUT_ADDR (model value; S30.5)"}
+ ],
+ "ranges": [
+  {"lo": "0xa0000000", "hi": "0xa0400000", "base": "ramAddr",
+   "reason": "RAM below the stack top (the ELF's _init_stack_top is 0xa0400000): stack frames and buffers chosen by witnesses, snapshots and examples; no ELF symbol names them"},
+  {"lo": "0x80000000", "hi": "0x80001000", "base": "romAddr",
+   "reason": "the synthetic toy images these framework tests place at the ROM base (toyImage, tailImage in Test/Vc.lean, used by Test/Auto.lean; toyImage in Test/VcAlt.lean)",
+   "files": ["ZesuExec/Test/Vc.lean", "ZesuExec/Test/VcAlt.lean", "ZesuExec/Test/Auto.lean"]}
+ ],
+ "not_addresses": [
+  {"addr": "0x80552073", "reason": "instruction word csrs 0x805, a0 at the sha256 call sites (the ELF)", "files": ["ZesuExec/Fn/Sha256/Pad.lean"]},
+  {"addr": "0x80572073", "reason": "instruction word csrs 0x805, a4 at the sha256 call sites (the ELF)", "files": ["ZesuExec/Fn/Sha256/Pad.lean"]},
+  {"addr": "0x80deb1fe", "reason": "SHA-256 round constant K[13] (FIPS 180-4)", "files": ["ZesuExec/Service/Sha256f.lean"]}
+ ]
+}

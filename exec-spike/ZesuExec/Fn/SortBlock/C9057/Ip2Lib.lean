@@ -9,7 +9,7 @@ import ZesuExec.Fn.SortBlock.Ip1Model
 * `ip_strict`: with distinct keys, range 0 of the level (`[0, L)`) strictly increasing (as
   `C10553/Ip1Lib.lean`);
 * the comparator on the frame copy at 12760 (`a0`) and an item (`a1`): `callV_pre`, `callV_post`;
-* the run from `0x8006de98` (`SEi`): its three stores copy region 1 (the item) to frame 12760
+* the run from `B9057+0x2640` (`SEi`): its three stores copy region 1 (the item) to frame 12760
   (`eiStep`), giving `Common`, the slots below 12760, the items and the copy (`eiCopy`).
 -/
 
@@ -127,7 +127,7 @@ theorem bI1_fc {mh : Machine} (hs : SlotsAre mh (frame cfg m) (I1.slots m g D s 
 
 end
 
-/-- At `0x8006df18` the comparison `lt(value, items[a + skip - 1])` returned true (distinct keys). -/
+/-- At `B9057+0x26c0` the comparison `lt(value, items[a + skip - 1])` returned true (distinct keys). -/
 theorem fr_res {pc : Nat} {m mh : Machine} (hA : (i2F pc .fr).A m mh) : mh.reg 10 = 1 := by
   obtain ⟨g, D, s, a, b, hpre, -, -, hlv, hL, -, hP, -⟩ := i2F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF⟩ := hL
@@ -136,7 +136,7 @@ theorem fr_res {pc : Nat} {m mh : Machine} (hA : (i2F pc .fr).A m mh) : mh.reg 1
   obtain ⟨G1, hi, -, -, h10⟩ := hP
   rw [h10, ip_strict hpre hlv hi (by omega) (by omega)]; rfl
 
-/-- At `0x8006dfd0` the comparison `lt(value, items[a + b/2])` returned true (distinct keys). -/
+/-- At `B9057+0x2778` the comparison `lt(value, items[a + b/2])` returned true (distinct keys). -/
 theorem br_res {pc : Nat} {m mh : Machine} (hA : (i2F pc .br).A m mh) : mh.reg 10 = 1 := by
   obtain ⟨g, D, s, a, b, hpre, -, -, hlv, hL, -, hP, -⟩ := i2F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF, hb1, hbk⟩ := hL
@@ -272,7 +272,7 @@ theorem regs_saved {m' m'' : Machine} (hcs : ∀ i ∈ calleeSaved, m''.reg i = 
     simp only [List.mem_cons, List.not_mem_nil, or_false] at this
     rcases this with h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> exact hcs _ (by decide)
 
-/-! ## The frame copy of `items[a - 1]` (`0x8006de98`, `SEi`) -/
+/-! ## The frame copy of `items[a - 1]` (`B9057+0x2640`, `SEi`) -/
 
 /-- The run's three stores (newest first). -/
 def cpF : List Write :=

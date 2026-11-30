@@ -1,12 +1,13 @@
 import ZesuExec.Fn.TX.Finish
+import ZesuExec.Image.Names
 
 /-!
-# TX: room for the next key (`0x800001f8`, leaf 1)
+# TX: room for the next key (`TX+0x1f8`, leaf 1)
 
 `ensureTotalCapacity(K, ao, n + 1)` (F1) returned 0: the keys list `K` holds the keys so far
 (F1's `f1_spec_keep` on the no-growth branch, its grown buffer otherwise) and has room for one
 more. The leaf stores the new length `n + 1` into `K` and loads the key's slot and words for the
-key store `0x80000230`.
+key store `TX+0x230`.
 -/
 
 namespace ZesuExec.Fn.TX
@@ -197,8 +198,8 @@ theorem after1f8 {σ : Sig} {m : Machine} (h : ARet f1C Site1f4 σ m)
       exact hR'
     · show k.keys.length + 1 ≤ (w (F1.grown (k.keys.length + 1))).toNat; rw [hGn]; exact hGle
 
-theorem TX.leaf_800001f8_1 :
-    LeafGoal TX.plan TX.plan.cuts[8]! ((TX.plan.leaves 0x800001f8)[1]!) := by
+theorem TX.leaf_1f8_1 :
+    LeafGoal TX.plan TX.plan.cuts[8]! ((TX.plan.leaves addr% TX + 0x1f8)[1]!) := by
   show LeafGoal TX.plan cut1f8 (run1f8_leaves[1]!)
   have hcs : (run1f8_leaves[1]!).conds = [SBool.eq (Sym.bin BinOp.srl
       (Sym.bin BinOp.sll (Sym.var 10) (Sym.lit 48)) (Sym.lit 48)) (Sym.lit 0)] := by decide
@@ -215,9 +216,9 @@ theorem TX.leaf_800001f8_1 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run1f8_leaves[1]!).exit = .at 0x80000230 := by decide
+  have hx : (run1f8_leaves[1]!).exit = .at addr% TX + 0x230 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80000230 at hex
+  change m'.pc.toNat = addr% TX + 0x230 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨hwf, hm, -⟩ := body_cut hcm

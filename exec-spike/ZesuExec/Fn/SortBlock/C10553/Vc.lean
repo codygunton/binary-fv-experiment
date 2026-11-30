@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C10553.Forms
 import ZesuExec.Fn.BaLessThan.Proof
 import ZesuExec.Vc.Assemble
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553` in the obligation framework
@@ -10,18 +11,18 @@ Plan `B10553` over `σ = ` the entry machine. Cut points (new ones are appended 
 
 | index | pc | form | state |
 |---:|---|---|---|
-| 0 | `0x80076ed0` | `fE` | `S0 cfg` |
-| 1 | `0x80076f50` | `f50` (after `lt(x1, x0)`, three elements) | `Rotate.SO` |
-| 2 | `0x80076f5c` | `f5c` (`swap(0, 1)`, byte `k`) | `SW cfg 10 0` |
-| 3 | `0x80076f88` | `f88` (after `lt(x2, x1)`) | `Rotate.SO` |
-| 4 | `0x80076f98` | `f98` (`swap(1, 2)`) | `SW cfg 19 104` |
-| 5 | `0x80076fc0` | `fc0` (after the second `lt(x1, x0)`) | `Rotate.SO` |
-| 6 | `0x80076fcc` | `fcc` (`swap(0, 1)`) | `SW cfg 9 0` |
-| 7 | `0x8007cc00` | `fcc00` (after `lt(x1, x0)`, two elements) | `Rotate.SO` |
-| 8 | `0x8007cc08` | `fcc08` (`swap(0, 1)`) | `SW cfg 9 0` |
-| 9 | `0x8007cc20` | `epiF` (the epilogue join) | `SE cfg` |
+| 0 | `B10553+0x0` | `fE` | `S0 cfg` |
+| 1 | `B10553+0x80` | `f50` (after `lt(x1, x0)`, three elements) | `Rotate.SO` |
+| 2 | `B10553+0x8c` | `f5c` (`swap(0, 1)`, byte `k`) | `SW cfg 10 0` |
+| 3 | `B10553+0xb8` | `f88` (after `lt(x2, x1)`) | `Rotate.SO` |
+| 4 | `B10553+0xc8` | `f98` (`swap(1, 2)`) | `SW cfg 19 104` |
+| 5 | `B10553+0xf0` | `fc0` (after the second `lt(x1, x0)`) | `Rotate.SO` |
+| 6 | `B10553+0xfc` | `fcc` (`swap(0, 1)`) | `SW cfg 9 0` |
+| 7 | `B10553+0x5d30` | `fcc00` (after `lt(x1, x0)`, two elements) | `Rotate.SO` |
+| 8 | `B10553+0x5d38` | `fcc08` (`swap(0, 1)`) | `SW cfg 9 0` |
+| 9 | `B10553+0x5d50` | `epiF` (the epilogue join) | `SE cfg` |
 
-The comparator calls return to `0x80076f50`, `0x80076f88`, `0x80076fc0`, `0x8007cc00`; their
+The comparator calls return to `B10553+0x80`, `B10553+0xb8`, `B10553+0xf0`, `B10553+0x5d30`; their
 contract is `BaLessThan.l5392_spec` with `Preserved` (`ltC`).
 
 Budgets: `bound = 2^64` at the entry (the sort's instruction count for any length below
@@ -55,15 +56,15 @@ def ltC : Callee Machine zesuImage where
 /-! ## The short input's cuts (the plan is in `C10553/Plan.lean`) -/
 
 def cE : Cut Machine := ⟨entry, S0 cfg, fE.A, fun m _ => env0 cfg m, fun _ _ => bound⟩
-def c50 : Cut Machine := ⟨0x80076f50, Rotate.SO, f50.A, fun _ mh => Rotate.envO mh, fun _ _ => 2730⟩
-def c5c : Cut Machine := ⟨0x80076f5c, SW cfg 10 0, f5c.A, fun _ mh => envW cfg 10 0 mh, bW 10 0 2095⟩
-def c88 : Cut Machine := ⟨0x80076f88, Rotate.SO, f88.A, fun _ mh => Rotate.envO mh, fun _ _ => 1690⟩
+def c50 : Cut Machine := ⟨addr% B10553 + 0x80, Rotate.SO, f50.A, fun _ mh => Rotate.envO mh, fun _ _ => 2730⟩
+def c5c : Cut Machine := ⟨addr% B10553 + 0x8c, SW cfg 10 0, f5c.A, fun _ mh => envW cfg 10 0 mh, bW 10 0 2095⟩
+def c88 : Cut Machine := ⟨addr% B10553 + 0xb8, Rotate.SO, f88.A, fun _ mh => Rotate.envO mh, fun _ _ => 1690⟩
 def c98 : Cut Machine :=
-  ⟨0x80076f98, SW cfg 19 104, f98.A, fun _ mh => envW cfg 19 104 mh, bW 19 208 1054⟩
-def cc0 : Cut Machine := ⟨0x80076fc0, Rotate.SO, fc0.A, fun _ mh => Rotate.envO mh, fun _ _ => 650⟩
-def ccc : Cut Machine := ⟨0x80076fcc, SW cfg 9 0, fcc.A, fun _ mh => envW cfg 9 0 mh, bW 9 0 21⟩
-def cc00 : Cut Machine := ⟨0x8007cc00, Rotate.SO, fcc00.A, fun _ mh => Rotate.envO mh, fun _ _ => 650⟩
-def cc08 : Cut Machine := ⟨0x8007cc08, SW cfg 9 0, fcc08.A, fun _ mh => envW cfg 9 0 mh, bW 9 0 20⟩
+  ⟨addr% B10553 + 0xc8, SW cfg 19 104, f98.A, fun _ mh => envW cfg 19 104 mh, bW 19 208 1054⟩
+def cc0 : Cut Machine := ⟨addr% B10553 + 0xf0, Rotate.SO, fc0.A, fun _ mh => Rotate.envO mh, fun _ _ => 650⟩
+def ccc : Cut Machine := ⟨addr% B10553 + 0xfc, SW cfg 9 0, fcc.A, fun _ mh => envW cfg 9 0 mh, bW 9 0 21⟩
+def cc00 : Cut Machine := ⟨addr% B10553 + 0x5d30, Rotate.SO, fcc00.A, fun _ mh => Rotate.envO mh, fun _ _ => 650⟩
+def cc08 : Cut Machine := ⟨addr% B10553 + 0x5d38, SW cfg 9 0, fcc08.A, fun _ mh => envW cfg 9 0 mh, bW 9 0 20⟩
 def cEp : Cut Machine := ⟨epi, SE cfg, epiF.A, fun m mh => envE cfg m mh, fun _ _ => 20⟩
 
 end ZesuExec.Fn.SortBlock.C10553

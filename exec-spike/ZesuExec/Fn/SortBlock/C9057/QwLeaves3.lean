@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C9057.QwLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way branch's `mergeInto` comparator calls (programme plan S28)
 
-`0x8006d5d4` (`m1i`), `0x8006d990` (`m2i`), `0x8006dc2c` (`m3i`): `lt(B[bi+t], A[ai])` into the
+`B9057+0x1d7c` (`m1i`), `B9057+0x2138` (`m2i`), `B9057+0x23d4` (`m3i`): `lt(B[bi+t], A[ai])` into the
 comparator's return (`m1r`, `m2r`, `m3r`, state `SEl`); stages 1, 2 compare items, stage 3 cache
 elements (`callE_pre`).
 -/
@@ -16,7 +17,7 @@ open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk)
 
 set_option maxRecDepth 8000
 
-theorem B9057.leaf_8006d5d4_0 : LeafGoal B9057.plan B9057.plan.cuts[198]! (B9057.plan.leaves 0x8006d5d4)[0]! := by
+theorem B9057.leaf_1d7c_0 : LeafGoal B9057.plan B9057.plan.cuts[198]! (B9057.plan.leaves addr% B9057 + 0x1d7c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, hM, ha, hb⟩, hr⟩ :=
@@ -36,7 +37,7 @@ theorem B9057.leaf_8006d5d4_0 : LeafGoal B9057.plan B9057.plan.cuts[198]! (B9057
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
   have hk := qRegsRun hm' (by rfl) hr
-  have g1 : m'.reg 1 = w 0x8006d5e4 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1d8c := Rotate.reg_at hm' 1
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 1 + bi + t)) := (Rotate.reg_at hm' 10).trans r20
   have g11 : m'.reg 11 = ptr m + w (cfg.E * (qv m D g j 0 + ai)) := (Rotate.reg_at hm' 11).trans r21
   have e1 : qv m D g j 1 + bi + t < len m := by omega
@@ -64,7 +65,7 @@ theorem B9057.leaf_8006d5d4_0 : LeafGoal B9057.plan B9057.plan.cuts[198]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d990_0 : LeafGoal B9057.plan B9057.plan.cuts[210]! (B9057.plan.leaves 0x8006d990)[0]! := by
+theorem B9057.leaf_2138_0 : LeafGoal B9057.plan B9057.plan.cuts[210]! (B9057.plan.leaves addr% B9057 + 0x2138)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, hM, ha, hb⟩, hr⟩ :=
@@ -84,7 +85,7 @@ theorem B9057.leaf_8006d990_0 : LeafGoal B9057.plan B9057.plan.cuts[210]! (B9057
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
   have hk := qRegsRun hm' (by rfl) hr
-  have g1 : m'.reg 1 = w 0x8006d9a0 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x2148 := Rotate.reg_at hm' 1
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 3 + bi + t)) := (Rotate.reg_at hm' 10).trans r21
   have g11 : m'.reg 11 = ptr m + w (cfg.E * (qv m D g j 2 + ai)) := (Rotate.reg_at hm' 11).trans r22
   have e1 : qv m D g j 3 + bi + t < len m := by omega
@@ -112,7 +113,7 @@ theorem B9057.leaf_8006d990_0 : LeafGoal B9057.plan B9057.plan.cuts[210]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006dc2c_0 : LeafGoal B9057.plan B9057.plan.cuts[218]! (B9057.plan.leaves 0x8006dc2c)[0]! := by
+theorem B9057.leaf_23d4_0 : LeafGoal B9057.plan B9057.plan.cuts[218]! (B9057.plan.leaves addr% B9057 + 0x23d4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, Gm, ⟨hinv, hs, hC, h1s, h2s⟩, hM, ha, hb⟩, hr⟩ :=
@@ -133,7 +134,7 @@ theorem B9057.leaf_8006dc2c_0 : LeafGoal B9057.plan B9057.plan.cuts[218]! (B9057
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gm := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
   have hk := qRegsRun hm' (by rfl) hr
-  have g1 : m'.reg 1 = w 0x8006dc3c := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x23e4 := Rotate.reg_at hm' 1
   have g10 : m'.reg 10 = cpk m (qv m D g j 2 - qv m D g j 0 + (bi + t)) := (Rotate.reg_at hm' 10).trans r20
   have g11 : m'.reg 11 = cpk m ai := (Rotate.reg_at hm' 11).trans r21
   have e1 : qv m D g j 2 - qv m D g j 0 + (bi + t) < 512 := by omega

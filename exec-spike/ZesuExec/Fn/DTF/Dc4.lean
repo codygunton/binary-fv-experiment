@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.Success
 import ZesuExec.Fn.DTF.HashOrigin
+import ZesuExec.Image.Names
 
 /-!
-# DTF: the success write's slices (`0x80002dc4 → 0x800011f8`, programme plan S7 stage B)
+# DTF: the success write's slices (`DTF+0x28b8 → DTF+0xcec`, programme plan S7 stage B)
 
-The leaf from `0x80002dc4` stores the four slices of `TxAt` from the frame words and registers
-of the cut's buffer rows (`cutBufs 0x80002dc4`): `data` (`S-0x288`/`S-0x280`), the access list
+The leaf from `DTF+0x28b8` stores the four slices of `TxAt` from the frame words and registers
+of the cut's buffer rows (`cutBufs DTF+0x28b8`): `data` (`S-0x288`/`S-0x280`), the access list
 (`S-0x2d8`/`S-0x2e0`), the blob hashes (`S-0x2b0`/`s9`), the authorization tuples
 (`S-0x2a8`/`S-0x2f8`). On an arm without a buffer the row's location holds its empty-slice
 value (`cutFields`). The rows' bytes lie in DTF's result blocks `Xo`, which the leaf does not
@@ -115,12 +116,12 @@ theorem slice_auths {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
   have := List.length_pos_iff.mpr hne
   exact ram_of_in hlive (by omega) (hin hne)
 
-/-! ## The slices at `0x80002dc4` -/
+/-! ## The slices at `DTF+0x28b8` -/
 
 section
 variable {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
   (hlive : Live σ m L (Xo ++ Xl)) (hk : XoKept Xo m m')
-  (hB : BufsOk σ m Xo (cutBufs 0x80002dc4)) (hF : FieldsOk σ m (cutFields 0x80002dc4))
+  (hB : BufsOk σ m Xo (cutBufs addr% DTF + 0x28b8)) (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8))
   (hck : ChecksL (armChecks σ.t) σ.payload)
 include hlive hk hB hF hck
 
@@ -133,8 +134,8 @@ theorem dc4_item {k : Nat} (hkl : k < (armChecks σ.t).length) :
   exact ⟨c, hs, hr, hfit, _, List.getElem?_eq_getElem hkl, hch _ (List.getElem?_eq_getElem hkl)⟩
 
 theorem dc4_data {k : Nat} {arms : List Nat}
-    (hb : (⟨.slot 0xe8, .slot 0xf0, arms, .data k⟩ : BufRow) ∈ cutBufs 0x80002dc4)
-    (hf : (⟨.slot 0xf0, arms, .len k⟩ : Field) ∈ cutFields 0x80002dc4) (ha : ArmOk σ arms)
+    (hb : (⟨.slot 0xe8, .slot 0xf0, arms, .data k⟩ : BufRow) ∈ cutBufs addr% DTF + 0x28b8)
+    (hf : (⟨.slot 0xf0, arms, .len k⟩ : Field) ∈ cutFields addr% DTF + 0x28b8) (ha : ArmOk σ arms)
     (hkl : k < (armChecks σ.t).length) {a : Word}
     (h0 : m'.load a 8 = some ((Loc.slot 0xe8).word σ m))
     (h8 : m'.load (a + 8) 8 = some ((Loc.slot 0xf0).word σ m)) :
@@ -145,7 +146,7 @@ theorem dc4_data {k : Nat} {arms : List Nat}
   exact slice_data hlive hk (hB _ hb ha) (hF _ hf ha) hs hfit hd h0 h8
 
 theorem dc4_al {k : Nat} {arms : List Nat}
-    (hb : (⟨.slot 0x98, .slot 0x90, arms, .al k⟩ : BufRow) ∈ cutBufs 0x80002dc4)
+    (hb : (⟨.slot 0x98, .slot 0x90, arms, .al k⟩ : BufRow) ∈ cutBufs addr% DTF + 0x28b8)
     (ha : ArmOk σ arms) (hkl : k < (armChecks σ.t).length)
     (hal : (armChecks σ.t)[k]? = some .al) {a : Word}
     (h0 : m'.load a 8 = some ((Loc.slot 0x98).word σ m))
@@ -217,23 +218,23 @@ theorem slice_nil {m : Machine} {a x : Word} (h0 : m.load a 8 = some x)
   ⟨x, h0, h8, fun h => absurd rfl h⟩
 
 /-- An item value the row states as a constant. -/
-theorem dc4_cst {σ : Sig} {m : Machine} (hF : FieldsOk σ m (cutFields 0x80002dc4))
+theorem dc4_cst {σ : Sig} {m : Machine} (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8))
     (hck : ChecksL (armChecks σ.t) σ.payload) {loc : Loc} {arms : List Nat} {v : Nat}
-    (hf : (⟨loc, arms, .cst v⟩ : Field) ∈ cutFields 0x80002dc4) (ha : ArmOk σ arms)
+    (hf : (⟨loc, arms, .cst v⟩ : Field) ∈ cutFields addr% DTF + 0x28b8) (ha : ArmOk σ arms)
     (hk : (FieldVal.cst v).k < (armChecks σ.t).length) : loc.word σ m = w v :=
   row_val (f := ⟨loc, arms, .cst v⟩) hF hck hf ha hk
 
 /-! ## The leaf -/
 
-/-- The source's facts at `0x80002dc4`: the row values, the checks, the buffer rows. -/
+/-- The source's facts at `DTF+0x28b8`: the row values, the checks, the buffer rows. -/
 theorem dc4_src {σ : Sig} {m : Machine} (hA : (mkCut (table[152]!)).A σ m) :
-    FieldsOk σ m (cutFields 0x80002dc4) ∧ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧
-      ChecksOk σ (fieldCount σ.t) ∧ BufsOk σ m Xo (cutBufs 0x80002dc4) := by
+    FieldsOk σ m (cutFields addr% DTF + 0x28b8) ∧ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧
+      ChecksOk σ (fieldCount σ.t) ∧ BufsOk σ m Xo (cutBufs addr% DTF + 0x28b8) := by
   have hne : (table[152]!).pc ≠ entry := by decide
   simp only [mkCut, if_neg hne, ACut, show (table[152]!).site = none by decide, reduceCtorEq,
     false_and, exists_false, or_false] at hA
   obtain ⟨-, -, -, -, -, -, ⟨L, Xo, Xl, hlive, hx, hb⟩, -, -, hfs⟩ := hA
-  rw [show (table[152]!).pc = 0x80002dc4 by decide] at hx hb hfs
+  rw [show (table[152]!).pc = addr% DTF + 0x28b8 by decide] at hx hb hfs
   simp only [Extra, Nat.reduceEqDiff, if_false, or_true, if_true] at hx
   exact ⟨hfs, L, Xo, Xl, hlive, hx, hb⟩
 
@@ -246,15 +247,15 @@ theorem res_pair {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
   ⟨res_word C h0, by rw [res_add8]; exact res_word C h8⟩
 
 set_option hygiene false in
-/-- A constant row entry of `0x80002dc4` (`hF`, `hck`, `ht` in scope). -/
+/-- A constant row entry of `DTF+0x28b8` (`hF`, `hck`, `ht` in scope). -/
 local macro "cst " loc:term:max arms:term:max v:term:max : term =>
   `(dc4_cst (loc := $loc) (arms := $arms) (v := $v) hF hck (by decide) (by simp [ArmOk, ht])
     (by rw [ht]; decide))
 
 /-- The success write's scalar fields, by arm. -/
 theorem dc4_scal {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (h4 : σ.t ≤ 4) : TxScal m' σ.res (txOf σ.t σ.payload) := by
   obtain ht | ht | ht | ht | ht : σ.t = 0 ∨ σ.t = 1 ∨ σ.t = 2 ∨ σ.t = 3 ∨ σ.t = 4 := by omega
   · rw [show txOf σ.t σ.payload = legacyOf σ.payload by rw [ht]; rfl]
@@ -270,9 +271,9 @@ theorem dc4_scal {σ : Sig} {m m' : Machine}
 
 /-- The success write's four slices, by arm. -/
 theorem dc4_bufs {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
     (hlive : Live σ m L (Xo ++ Xl)) (hk : XoKept Xo m m')
-    (hB : BufsOk σ m Xo (cutBufs 0x80002dc4)) (hF : FieldsOk σ m (cutFields 0x80002dc4))
+    (hB : BufsOk σ m Xo (cutBufs addr% DTF + 0x28b8)) (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8))
     (hck : ChecksL (armChecks σ.t) σ.payload) (h4 : σ.t ≤ 4) :
     TxBufs m' σ.res (txOf σ.t σ.payload) := by
   obtain ⟨d0, d8⟩ := res_pair C (off := 0xc0) (loc := .slot 0xe8) (loc' := .slot 0xf0) (by decide)
@@ -324,11 +325,11 @@ theorem dc4_bufs {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
       slice_nil b0 (b8.trans (congrArg some (cst (.reg 25) [0, 1, 2, 4] 0))),
       dc4_auths hlive hk hB hF hck ht t0 t8⟩
 
-/-- The success write (`0x80002dc4`, leaf 0): the result is `txOf` of the payload, error 0. -/
-theorem DTF.leaf_80002dc4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[152]! ((DTF.plan.leaves 0x80002dc4)[0]!) := by
-  refine leaf_at_x (table[152]!) (table[58]!) ((leavesAt 0x80002dc4)[0]!) (by decide)
-    DTF.cut_80002dc4 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- The success write (`DTF+0x28b8`, leaf 0): the result is `txOf` of the payload, error 0. -/
+theorem DTF.leaf_28b8_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[152]! ((DTF.plan.leaves addr% DTF + 0x28b8)[0]!) := by
+  refine leaf_at_x (table[152]!) (table[58]!) ((leavesAt addr% DTF + 0x28b8)[0]!) (by decide)
+    DTF.cut_28b8 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨hF, L, Xo, Xl, hlive, hchk, hB⟩ := dc4_src hA
   have hpre := C.F.common.2.1
@@ -336,20 +337,20 @@ theorem DTF.leaf_80002dc4_0 :
   obtain ⟨hlive', hkeep⟩ := heap_leaf C hlive
   have hk : XoKept Xo m m' := fun b hb a ha => hkeep b (List.mem_append_left _ hb) a ha
   have hsh : SrcHeap (table[152]!) σ m Xo := ⟨⟨L, Xl, hlive⟩, srcBufs_plain (by decide) C.wf C.hm
-    C.hS (by rw [show (table[152]!).pc = 0x80002dc4 by decide]; exact hB)⟩
+    C.hS (by rw [show (table[152]!).pc = addr% DTF + 0x28b8 by decide]; exact hB)⟩
   -- the error halfword
   have herr : m'.load (σ.res + w errOff) 2 = some 0 := by
-    have hR : ((leavesAt 0x80002dc4)[0]!).S.regions[1]? = some resR := by rw [C.hS']; rfl
+    have hR : ((leavesAt addr% DTF + 0x28b8)[0]!).S.regions[1]? = some resR := by rw [C.hS']; rfl
     have hl := load_cst C.wf' C.hm' hR (off := errOff) (n := 2)
       (by simp only [envOf, entryEnv, Env.size, regionsOf]; simp [errOff, resultBytes])
-    rw [env_base1, show readConst ((leavesAt 0x80002dc4)[0]!).S 1 errOff 2 = .bytes (.lit 0) 0 2
+    rw [env_base1, show readConst ((leavesAt addr% DTF + 0x28b8)[0]!).S 1 errOff 2 = .bytes (.lit 0) 0 2
       by decide] at hl
     rw [hl]
     simp only [Sym.eval]
     decide
   have h4 : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1
   refine ⟨⟨L, Xo, Xl, hlive', ?_, .inl hsh⟩, ?_, ?_⟩
-  · rw [show (table[58]!).pc = 0x800011f8 by decide]
+  · rw [show (table[58]!).pc = addr% DTF + 0xcec by decide]
     simp only [Extra, Nat.reduceEqDiff, if_false, if_true]
     exact .inr ⟨txOf σ.t σ.payload, decode_dc4 hpre hF hchk, herr,
       txAt_of (dc4_scal C hF hck h4) (dc4_bufs C hlive hk hB hF hck h4)⟩
@@ -359,7 +360,7 @@ theorem DTF.leaf_80002dc4_0 :
       show budgetAt (table[152]!).pc = (79, .none) from rfl,
       show (table[58]!).rest.find? (·.len) = none by decide,
       show (table[152]!).rest.find? (·.len) = none by decide,
-      show ((leavesAt 0x80002dc4)[0]!).S.steps - (table[152]!).shape.S.steps = 64 by decide]
+      show ((leavesAt addr% DTF + 0x28b8)[0]!).S.steps - (table[152]!).shape.S.steps = 64 by decide]
     simp only [innerOf]
     omega
 

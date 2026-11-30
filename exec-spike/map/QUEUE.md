@@ -49,7 +49,7 @@ None.
 | 33 | f_80066ea8 | main.updRefEnc | 65 | 3 | 0 | True |
 | 34 | f_80066fac | main.updMakeExtension | 204 | 19 | 8 | True |
 | 35 | f_80067714 | nibbles.hpDecode | 44 | 2 | 1 | True |
-| 36 | f_80076d2c | array_list.Aligned([]const | 105 | 9 | 0 | True |
+| 36 | f_80076d2c | array_list.Aligned([]const u8,null).ensureTotalCapacityPrecise | 105 | 9 | 0 | True |
 | 37 | f_800caa08 | tx.AccessList.deinit | 189 | 8 | 1 | True |
 | 38 | f_800cee20 | array_list.Aligned(bal.BaiU256,null).append | 155 | 10 | 0 | True |
 | 39 | f_800deeec | hash_map.HashMapUnmanaged(u256,array_list.Aligned(bal.SlotBaiValue,null),main.SlotContext,80).grow | 232 | 7 | 2 | True |
@@ -57,15 +57,15 @@ None.
 | 41 | f_8004fb74 | mem.swap__anon_7854 | 126 | 1 | 0 | True |
 | 42 | f_8004fd6c | sort.block.block__anon_8211 | 10750 | 608 | 327 | True |
 | 43 | f_8005a564 | sort.block.block__anon_8316 | 10298 | 607 | 327 | True |
-| 44 | f_800d5b24 | hash_map.HashMapUnmanaged([32]u8,[]const | 101 | 7 | 1 | True |
-| 45 | f_800dfe5c | hash_map.HashMapUnmanaged([32]u8,[]const | 198 | 7 | 2 | True |
+| 44 | f_800d5b24 | hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).getOrPutAssumeCapacityAdapted__anon_18378 | 101 | 7 | 1 | True |
+| 45 | f_800dfe5c | hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).grow | 198 | 7 | 2 | True |
 | 46 | f_80069a50 | main.updResolveRefExIndexed | 101 | 8 | 1 | True |
 | 47 | f_80074d5c | array_list.Aligned(types.AccessedEntry,null).append | 129 | 10 | 0 | True |
 | 48 | f_80074f60 | array_list.Aligned(types.StorageChange,null).toOwnedSlice | 121 | 10 | 0 | True |
 | 49 | f_8010f90c | _RNvNtNtCs81YyRlSEfKv_17compiler_builtins3int19specialized_div_rem12u128_div_rem | 266 | 19 | 1 | True |
 | 50 | f_8003c730 | ssz_output.htProgressiveByteList | 106 | 8 | 0 | True |
 | 51 | f_8004298c | Io.Writer.fixedDrain | 104 | 7 | 2 | True |
-| 52 | f_800d6348 | hash_map.HashMap([32]u8,[]const | 32 | 2 | 0 | True |
+| 52 | f_800d6348 | hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).deinit | 32 | 2 | 0 | True |
 | 53 | f_800421b0 | alt_fl_alloc.resize | 185 | 6 | 0 | True |
 | 54 | f_80042918 | Io.Writer.unimplementedSendFile | 11 | 1 | 0 | True |
 | 55 | f_80042944 | Io.Writer.failingRebase | 9 | 1 | 0 | True |

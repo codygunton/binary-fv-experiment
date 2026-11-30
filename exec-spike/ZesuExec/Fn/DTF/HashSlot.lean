@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.HashF1
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop after `ensureTotalCapacity` (programme plan S7 step 4)
 
-At `0x8000211c` F1 has returned: the header has room for one more element (kept, or a grown
+At `DTF+0x1c10` F1 has returned: the header has room for one more element (kept, or a grown
 buffer that replaced the old one in DTF's blocks), or F1 failed with `OutOfMemory` (`a0 = 2`).
-Leaf 1 (no error) loads the slot `p + 32 n` and goes to the store cut `0x80002138`.
+Leaf 1 (no error) loads the slot `p + 32 n` and goes to the store cut `DTF+0x1c2c`.
 -/
 
 namespace ZesuExec.Fn.DTF
@@ -63,7 +64,7 @@ theorem hdr_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
 
 /-! ## The return from `ensureTotalCapacity` -/
 
-/-- At `0x8000211c`: F1 failed with `OutOfMemory`, or the loop state with room for the item and
+/-- At `DTF+0x1c10`: F1 failed with `OutOfMemory`, or the loop state with room for the item and
 its live list (the buffer kept, or grown into a new block of `Xl`). -/
 theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
     m.reg 10 = 2 ∨ ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[109]!) σ m Xo ∧
@@ -86,8 +87,8 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
     obtain ⟨L', Xo', Xl', hl', hsb, hX⟩ := srcBufs_ret hs (by decide) hSF hsite hpost hlive hix hb
     obtain rfl : Xo' = Xo := hX (.inl (by rw [hkind]; decide))
     exact ⟨⟨L', Xl', hl'⟩, hsb⟩
-  rw [show (table[109]!).pc = 0x8000211c by decide] at hsx
-  simp only [SiteX, show (0x8000211c : Nat) ≠ 0x800020c0 by decide, if_false, if_true] at hsx
+  rw [show (table[109]!).pc = addr% DTF + 0x1c10 by decide] at hsx
+  simp only [SiteX, show (addr% DTF + 0x1c10 : Nat) ≠ addr% DTF + 0x1bb4 by decide, if_false, if_true] at hsx
   obtain ⟨⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok, hcp⟩, a12⟩ :=
     hsx
   have hpre1 := hsite.2.2.2.2.2.1.1
@@ -162,11 +163,11 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
         hlen (by rw [← hxe]; exact hbp), hok, hcp'⟩
     · exact .inl h2
 
-/-- No error from F1 (`0x8000211c`, leaf 1): the slot `p + 32 n`, then the store cut. -/
-theorem DTF.leaf_8000211c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[109]! ((DTF.plan.leaves 0x8000211c)[1]!) := by
-  refine leaf_at_x (table[109]!) (table[110]!) ((leavesAt 0x8000211c)[1]!) (by decide)
-    DTF.cut_8000211c (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- No error from F1 (`DTF+0x1c10`, leaf 1): the slot `p + 32 n`, then the store cut. -/
+theorem DTF.leaf_1c10_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[109]! ((DTF.plan.leaves addr% DTF + 0x1c10)[1]!) := by
+  refine leaf_at_x (table[109]!) (table[110]!) ((leavesAt addr% DTF + 0x1c10)[1]!) (by decide)
+    DTF.cut_1c10 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hcond := hc _ (show SBool.eq (.bin .srl (.bin .sll (.var 10) (.lit 48)) (.lit 48)) (.lit 0)
     ∈ _ by decide)
@@ -194,7 +195,7 @@ theorem DTF.leaf_8000211c_1 :
   have hn32 : n < 2 ^ 32 := by have := len_lt32 hpre; omega
   have e10 : m'.reg 10 = p0 + w (32 * n) := by
     rw [show (10 : Fin 32) = Fin.ofNat 32 10 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x8000211c)[1]!).S.reg 10 =
+      show ((leavesAt addr% DTF + 0x1c10)[1]!).S.reg 10 =
         .bin .add (.init 0 600 8) (.bin .sll (.init 0 608 8) (.lit 5)) by decide]
     simp only [Sym.eval_bin, BinOp.eval]
     rw [frame_init l0, frame_init (o := 608) l8]
@@ -206,7 +207,7 @@ theorem DTF.leaf_8000211c_1 :
     omega
   have e25 : m'.reg 25 = w n := by
     rw [show (25 : Fin 32) = Fin.ofNat 32 25 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x8000211c)[1]!).S.reg 25 = .init 0 608 8 by decide,
+      show ((leavesAt addr% DTF + 0x1c10)[1]!).S.reg 25 = .init 0 608 8 by decide,
       frame_init (o := 608) l8]
   have e23 := ctx_reg C (i := 23) (i' := 23) (by decide) (by decide) (by decide)
   have e22 := ctx_reg C (i := 22) (i' := 22) (by decide) (by decide) (by decide)
@@ -218,7 +219,7 @@ theorem DTF.leaf_8000211c_1 :
     e22.trans r22, e25, e20.trans r20, hdr', hok, hcp'⟩
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨L, Xo, Xl, hlive', ?_, .inl hsh⟩
-    rw [show (table[110]!).pc = 0x80002138 by decide]
+    rw [show (table[110]!).pc = addr% DTF + 0x1c2c by decide]
     simp only [Extra]
     refine ⟨⟨hs1, hs2, hs3⟩, hitem, p0, by rw [ctx_load C (by decide) (by decide)]; exact l0, ?_⟩
     rw [e10, e25]
@@ -232,7 +233,7 @@ theorem DTF.leaf_8000211c_1 :
     show budgetAt (table[109]!).pc = (2571, .list (.reg 22)) from rfl,
     show (table[110]!).rest.find? (·.len) = some ⟨.slot 0x158, true, 11⟩ by decide,
     show (table[109]!).rest.find? (·.len) = some ⟨.slot 0x158, true, 11⟩ by decide,
-    show ((leavesAt 0x8000211c)[1]!).S.steps - (table[109]!).shape.S.steps = 7 by decide]
+    show ((leavesAt addr% DTF + 0x1c10)[1]!).S.steps - (table[109]!).shape.S.steps = 7 by decide]
   simp only [innerOf, Loc.word]
   rw [ctx_slot C (o := 0x158) (by decide) (by decide), e22]
   omega

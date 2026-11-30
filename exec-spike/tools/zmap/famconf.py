@@ -8,7 +8,9 @@ instead of by hand:
 
     python3 -m zmap.famconf --spec ZesuExec/Fn/<Family>/C<n>/famconf.json [--check]
 
-The spec names the copy (`fn`), its Lean namespace, frame size and cut points, and per cut the
+The spec names the copy by its ELF symbol (`key`) and each cut point as `[key, "0x<off>"]`, the
+offset from that symbol (plan S31 step 6; `load_spec` resolves both through `map/map.json`), its
+Lean namespace, frame size and cut points, and per cut the
 entries written by hand (`hand_regs`, `hand_slots`: what the table does not supply, each with its
 reason) and the table entries Lean rejected (`drop`, with the reason). For each cut the module
 emits `gR_<cut>` (register equations) and `gS_<cut>` (frame slots) as `List (Nat × Word)` into
@@ -26,7 +28,7 @@ import os
 import re
 import sys
 
-from . import varloc
+from . import names, varloc
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -145,7 +147,7 @@ def build(spec, t):
     defs, report = [], {'fn': spec['fn'], 'cuts': {}, 'generated': 0, 'kept': 0, 'dropped': 0,
                         'hand': 0, 'phase': 0, 'unmapped': 0}
     for name, c in spec['cuts'].items():
-        pc = int(c['pc'], 16)
+        pc = c['pc']
         regs, slots, unmapped, used = proposals(t, pc, fs, vocab, c.get('phase'))
         unused = set(c.get('phase', {})) - used
         if unused:
@@ -194,9 +196,16 @@ def build(spec, t):
     return hdr + '\n\n'.join(defs) + f'\n\nend {spec["namespace"]}\n', report
 
 
-def load_spec(path):
+def load_spec(path, m=None):
+    """The spec with `fn` (the map id) and each cut's `pc` (an address) resolved from `key` and
+    the `[key, "0x<off>"]` pairs through the map `m` (default `map/map.json`)."""
     with open(path) as fh:
         spec = json.load(fh)
+    by_key = {f['key']: f for f in (m or names.load_map(PACKAGE))['functions']}
+    spec['fn'] = by_key[spec['key']]['id']
+    for c in spec['cuts'].values():
+        key, off = c['pc']
+        c['pc'] = by_key[key]['entry'] + int(off, 16)
     spec['_path'] = os.path.relpath(os.path.abspath(path), PACKAGE)
     return spec
 

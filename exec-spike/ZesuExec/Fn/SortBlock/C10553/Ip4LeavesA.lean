@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4Lib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase, insertion sort leaves (S28)
 
-`sort.insertion(items[bs..F])`: the outer head `0x8007c5d0` → the inner head `0x8007c5f0`
-(`insIn_start`); the inner head → the comparator → `0x8007c610`; its outcomes (next outer
-element `insAt_next`, the byte swap `0x8007c62c`), the swap's bytes (`stepWd2`) and its end
+`sort.insertion(items[bs..F])`: the outer head `B10553+0x5700` → the inner head `B10553+0x5720`
+(`insIn_start`); the inner head → the comparator → `B10553+0x5740`; its outcomes (next outer
+element `insAt_next`, the byte swap `B10553+0x575c`), the swap's bytes (`stepWd2`) and its end
 (`insIn_swap`).
 -/
 
@@ -16,7 +17,7 @@ open ZesuExec.Fn.Rotate (SliceIs RegsAre)
 
 set_option maxRecDepth 8000
 
-theorem B10553.leaf_8007c5d0_0 : LeafGoal B10553.plan B10553.plan.cuts[253]! (B10553.plan.leaves 0x8007c5d0)[0]! := by
+theorem B10553.leaf_5700_0 : LeafGoal B10553.plan B10553.plan.cuts[253]! (B10553.plan.leaves addr% B10553 + 0x5700)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -89,7 +90,7 @@ theorem ip_pred (p : Word) {x : Nat} (hx : 1 ≤ x) :
     show w 104 + BitVec.ofNat 64 18446744073709551512 = 0 by decide]
   simp
 
-theorem B10553.leaf_8007c5f0_0 : LeafGoal B10553.plan B10553.plan.cuts[254]! (B10553.plan.leaves 0x8007c5f0)[0]! := by
+theorem B10553.leaf_5720_0 : LeafGoal B10553.plan B10553.plan.cuts[254]! (B10553.plan.leaves addr% B10553 + 0x5720)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -117,7 +118,7 @@ theorem B10553.leaf_8007c5f0_0 : LeafGoal B10553.plan B10553.plan.cuts[254]! (B1
       ptr m + w (cfg.E * (iBs m D g s + b)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, s368, v 26 (by decide), v 27 (by decide), r26, r27,
       ptr_mul, ip, add_w_add, cfgE, Nat.mul_add]
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007c610 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x5740 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (iBs m D g s + b)) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]; exact e10
   have g11 : m'.reg 11 = ptr m + w (cfg.E * (iBs m D g s + b - 1)) := by
@@ -205,7 +206,7 @@ theorem w_pred {b : Nat} (hb : 1 ≤ b) : w b + BitVec.ofNat 64 1844674407370955
   rw [← w_add, BitVec.add_assoc, show w 1 + BitVec.ofNat 64 18446744073709551615 = 0 by decide]
   simp
 
-theorem B10553.leaf_8007c610_0 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves 0x8007c610)[0]! := by
+theorem B10553.leaf_5740_0 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves addr% B10553 + 0x5740)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -249,7 +250,7 @@ theorem B10553.leaf_8007c610_0 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B1
     rw [hBR'.1, hBR'.2, hBR.1, hBR.2]
     omega
 
-theorem B10553.leaf_8007c610_1 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves 0x8007c610)[1]! := by
+theorem B10553.leaf_5740_1 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves addr% B10553 + 0x5740)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -311,7 +312,7 @@ theorem B10553.leaf_8007c610_1 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B1
       rg_of g21 (by omega), rg_of r19 (by omega), rg_of r21 (by omega), rg_of r26 (by omega)]
     omega
 
-theorem B10553.leaf_8007c610_2 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves 0x8007c610)[2]! := by
+theorem B10553.leaf_5740_2 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B10553.plan.leaves addr% B10553 + 0x5740)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -383,7 +384,7 @@ theorem B10553.leaf_8007c610_2 : LeafGoal B10553.plan B10553.plan.cuts[255]! (B1
       rg_of q19 (by omega), rg_of q21 (by omega), rg_of r26 (by omega)]
     omega
 
-/-! ## The byte swap `0x8007c62c` -/
+/-! ## The byte swap `B10553+0x575c` -/
 
 /-- The swap loop's registers after a run: `sp`, `s0` from the frame region. -/
 theorem wd_sp {m mh m' : Machine} {lS : SState} (hc : Common cfg m mh)
@@ -397,7 +398,7 @@ theorem wd_sp {m mh m' : Machine} {lS : SState} (hc : Common cfg m mh)
     rw [show mh.reg 8 = m.reg 2 from hc.2.2.1]; unfold frame
     exact ofInt_cancel _ 54800
 
-theorem B10553.leaf_8007c62c_0 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves 0x8007c62c)[0]! := by
+theorem B10553.leaf_575c_0 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves addr% B10553 + 0x575c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA

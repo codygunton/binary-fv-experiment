@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C10553.NetForms
 import ZesuExec.Fn.SortBlock.C10553.LvRuns
 import ZesuExec.Fn.SortBlock.Level
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the merge levels in the assertion form (programme plan S28)
@@ -101,7 +102,7 @@ def bLv (m mh : Machine) : Nat := 2 ^ 56 * (32 - Nat.log2 (mh.reg 15).toNat)
 /-- The level's end: one level less, `2^20` for the end itself. -/
 def bLe (m mh : Machine) : Nat := 2 ^ 56 * (31 - Nat.log2 (mh.reg 15).toNat) + 2 ^ 20
 
-def cnLv : Cut Machine := ⟨0x800790d4, SF cfg, (lvF 0x800790d4 false).A, fun m mh => envF cfg m mh, bLv⟩
-def cnLe : Cut Machine := ⟨0x800790a0, SF cfg, (lvF 0x800790a0 true).A, fun m mh => envF cfg m mh, bLe⟩
+def cnLv : Cut Machine := ⟨addr% B10553 + 0x2204, SF cfg, (lvF addr% B10553 + 0x2204 false).A, fun m mh => envF cfg m mh, bLv⟩
+def cnLe : Cut Machine := ⟨addr% B10553 + 0x21d0, SF cfg, (lvF addr% B10553 + 0x21d0 true).A, fun m mh => envF cfg m mh, bLe⟩
 
 end ZesuExec.Fn.SortBlock.C10553

@@ -1,12 +1,13 @@
 import ZesuExec.Fn.Sha256.Body
+import ZesuExec.Image.Names
 
 /-!
-# `zkvm_sha256`: the whole blocks (`0x800ea1ec` → `0x800ea280`)
+# `zkvm_sha256`: the whole blocks (`zkvm_sha256+0x6c` → `zkvm_sha256+0x100`)
 
-Two loops, chosen by `a0 & 7`. Unaligned (`UAt`, at the CSR `0x813` site `0x800ea210`): each
+Two loops, chosen by `a0 & 7`. Unaligned (`UAt`, at the CSR `0x813` site `zkvm_sha256+0x90`): each
 block is copied to `sp + 0x28` and compressed from there. Aligned (`AAt`, at the CSR `0x805` site
-`0x800ea260`): each block is compressed in place. Both leave `TAt` at the CSR `0x816` site
-`0x800ea280`: the state is `foldBlocks msg ⌊n / 64⌋`, `a3 = 64 ⌊n / 64⌋`, `a4 = n mod 64`.
+`zkvm_sha256+0xe0`): each block is compressed in place. Both leave `TAt` at the CSR `0x816` site
+`zkvm_sha256+0x100`: the state is `foldBlocks msg ⌊n / 64⌋`, `a3 = 64 ⌊n / 64⌋`, `a4 = n mod 64`.
 -/
 
 namespace ZesuExec.Fn.Sha256
@@ -18,9 +19,9 @@ structure Body (m0 m : Machine) : Prop where
   a0 : m.reg 10 = m0.reg 10
   a1 : m.reg 11 = m0.reg 11
 
-/-- At `0x800ea210` before block `i` of the unaligned loop. -/
+/-- At `zkvm_sha256+0x90` before block `i` of the unaligned loop. -/
 structure UAt (m0 m : Machine) (i : Nat) : Prop where
-  pc : m.pc.toNat = 0x800ea210
+  pc : m.pc.toNat = addr% zkvm_sha256 + 0x90
   body : Body m0 m
   st : FrameAt m 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) i))
   a3 : m.reg 13 = m0.reg 10 + BitVec.ofNat 64 (64 * i)
@@ -30,9 +31,9 @@ structure UAt (m0 m : Machine) (i : Nat) : Prop where
   a7 : m.reg 17 = spM m0 + 0x68
   lt : 64 * (i + 1) ≤ (m0.reg 11).toNat
 
-/-- At `0x800ea280` after the whole blocks. -/
+/-- At `zkvm_sha256+0x100` after the whole blocks. -/
 structure TAt (m0 m : Machine) : Prop where
-  pc : m.pc.toNat = 0x800ea280
+  pc : m.pc.toNat = addr% zkvm_sha256 + 0x100
   body : Body m0 m
   st : FrameAt m 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) ((m0.reg 11).toNat / 64)))
   a3 : m.reg 13 = BitVec.ofNat 64 (64 * ((m0.reg 11).toNat / 64))
@@ -40,8 +41,8 @@ structure TAt (m0 m : Machine) : Prop where
   a5 : m.reg 15 = spM m0 + 0x28
   a6 : m.reg 16 = 65
 
-sym_run runU2 := run zesuImage [0x800ea220] 10 0x800ea218 SM
-sym_run runU3 := run zesuImage [0x800ea210, 0x800ea280] 20 0x800ea224 SM
+sym_run runU2 := run zesuImage [addr% zkvm_sha256 + 0xa0] 10 addr% zkvm_sha256 + 0x98 SM
+sym_run runU3 := run zesuImage [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xa4 SM
 
 theorem u2_facts : keepsM (runU2_leaves[0]!).S = true ∧ (runU2_leaves[0]!).S.regions.length = 1 ∧
     (∀ t < 32, (runU2_leaves[0]!).S.mem.find? (·.covers 0 (8 + t)) = none) ∧
@@ -62,7 +63,7 @@ theorem blk_get {msg : List Byte} {i t : Nat} (h : 64 * (i + 1) ≤ msg.length) 
 
 /-- The unaligned loop's CSR `0x813` step: block `i` copied to `sp + 0x28`. -/
 theorem u_copy {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
-    ∃ m1, next zesuImage m = some (m1, 2) ∧ m1.pc.toNat = 0x800ea218 ∧ Mid m0 m1 ∧
+    ∃ m1, next zesuImage m = some (m1, 2) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x98 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧
       FrameAt m1 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) i)) ∧
       FrameAt m1 0x28 (((msgOf m0).drop (64 * i)).take 64) := by
@@ -167,7 +168,7 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
     (by rw [hreg1]; exact h.a6)
   have hib := hpar (off := 0x70) (r := 15) (v := spM m0 + 0x28) hf70 (by decide)
     (by rw [hreg1]; exact h.a5)
-  have hpc2 : m2.pc.toNat = 0x800ea220 := hex2
+  have hpc2 : m2.pc.toNat = addr% zkvm_sha256 + 0xa0 := hex2
   -- `csrs 0x805, a7`
   have hS28 : (spM m0 + 0x28).toNat = (spM m0).toNat + 0x28 := frame_addr hn (j := 0x28) (by decide)
   obtain ⟨m3, hn3, hpc3, hmid3, hreg3, hst3, -⟩ := compress_step (w0 := 2153291891) (P := 0x68)
@@ -185,7 +186,7 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
       have := readBytes_frame hblk2
       rwa [blk_len (by omega), hmid2.sp, ← hS28] at this)
   rw [← Sha256.foldBlocks_succ] at hst3
-  have hpc3' : m3.pc.toNat = 0x800ea224 := by rw [hpc3, BitVec.toNat_add, hpc2]; rfl
+  have hpc3' : m3.pc.toNat = addr% zkvm_sha256 + 0xa4 := by rw [hpc3, BitVec.toNat_add, hpc2]; rfl
   have hR3 : ∀ r : Fin 32, r.val ≠ 2 → m3.reg r = m.reg r := fun r hr2 => by
     rw [hreg3, hreg2 r hr2, hreg1]
   have hsp3 : m3.reg 2 = spM m0 := hmid3.sp
@@ -203,7 +204,7 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
   rw [show runU3_leaves = [runU3_leaves[0]!, runU3_leaves[1]!] from rfl] at hl
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl
-  · -- back to `0x800ea210`
+  · -- back to `zkvm_sha256+0x90`
     have hcond := hc (.geu (.var 11) (.bin .add (.var 14) (.lit 128))) (by decide)
     simp only [SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, envM_vars,
       Bool.not_eq_true', BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hcond
@@ -231,7 +232,7 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
     · rw [hk 16 rfl (by decide), hR3 16 (by decide), h.a6]
     · rw [hk 17 rfl (by decide), hR3 17 (by decide), h.a7]
     · omega
-  · -- out to `0x800ea280`
+  · -- out to `zkvm_sha256+0x100`
     have hcond := hc (.ltu (.var 11) (.bin .add (.var 14) (.lit 128))) (by decide)
     simp only [SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, envM_vars,
       BitVec.ult, decide_eq_true_eq] at hcond
@@ -263,10 +264,10 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
       rw [hsp3]; rfl
     · rw [reg_of_match hm4]; rfl
 
-/-- At `0x800ea260` before block `i` of the aligned loop: the parameter block at `sp + 0x28`
+/-- At `zkvm_sha256+0xe0` before block `i` of the aligned loop: the parameter block at `sp + 0x28`
 points at the state and at the block in place. -/
 structure AAt (m0 m : Machine) (i : Nat) : Prop where
-  pc : m.pc.toNat = 0x800ea260
+  pc : m.pc.toNat = addr% zkvm_sha256 + 0xe0
   body : Body m0 m
   st : FrameAt m 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) i))
   a3 : m.reg 13 = m0.reg 10 + BitVec.ofNat 64 (64 * i)
@@ -278,7 +279,7 @@ structure AAt (m0 m : Machine) (i : Nat) : Prop where
   al : (m0.reg 10).toNat % 8 = 0
   lt : 64 * (i + 1) ≤ (m0.reg 11).toNat
 
-sym_run runA2 := run zesuImage [0x800ea260, 0x800ea280] 20 0x800ea264 SM
+sym_run runA2 := run zesuImage [addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xe4 SM
 
 theorem a2_facts : keepsM (runA2_leaves[0]!).S = true ∧ (runA2_leaves[0]!).S.regions.length = 1 ∧
     (∀ t < 32, (runA2_leaves[0]!).S.mem.find? (·.covers 0 (8 + t)) = none) ∧
@@ -327,7 +328,7 @@ theorem a_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : AAt m0 m i) :
       · simp only [present]; rw [input_blk hn hi h.body.mid hlt]; rfl)
     (by rw [hA]; exact input_blk hn hi h.body.mid hlt)
   rw [← Sha256.foldBlocks_succ] at hst1
-  have hpc1' : m1.pc.toNat = 0x800ea264 := by rw [hpc1, BitVec.toNat_add, h.pc]; rfl
+  have hpc1' : m1.pc.toNat = addr% zkvm_sha256 + 0xe4 := by rw [hpc1, BitVec.toNat_add, h.pc]; rfl
   -- `addi a3, a4, 64; addi a7, a4, 128; mv a4, a3; bgeu a1, a7, …`
   obtain ⟨l, hl, hc, hr⟩ := segM runA2 hpre hmid1 (ro_mid hpre hn hmid1) hpc1'
   obtain ⟨hk0, hlen0, hn0a, hf28, hf30, hk1, hlen1, hmem1⟩ := a2_facts
@@ -449,7 +450,7 @@ theorem a_loop {m0 : Machine} (hpre : Pre m0) :
       exact ⟨8 + k', m'', hr.trans hr', by omega, ht⟩
     · exact ⟨8, m', hr, by omega, ht⟩
 
-sym_run runD := run zesuImage [0x800ea210, 0x800ea260, 0x800ea280] 40 0x800ea1ec SM
+sym_run runD := run zesuImage [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 40 addr% zkvm_sha256 + 0x6c SM
 
 theorem d_facts : runD_leaves = [runD_leaves[0]!, runD_leaves[1]!, runD_leaves[2]!, runD_leaves[3]!] ∧
     keepsM (runD_leaves[0]!).S = true ∧ (runD_leaves[0]!).S.regions.length = 1 ∧
@@ -463,8 +464,8 @@ theorem d_facts : runD_leaves = [runD_leaves[0]!, runD_leaves[1]!, runD_leaves[2
     keepsM (runD_leaves[3]!).S = true ∧ (runD_leaves[3]!).S.regions.length = 1 ∧
     (runD_leaves[3]!).S.mem = [] := by decide
 
-/-- From the end of the prologue to `0x800ea280`, through the loop `a0 & 7` selects. -/
-theorem blocks {m0 m : Machine} (hpre : Pre m0) (hpc : m.pc.toNat = 0x800ea1ec) (hb : Body m0 m)
+/-- From the end of the prologue to `zkvm_sha256+0x100`, through the loop `a0 & 7` selects. -/
+theorem blocks {m0 m : Machine} (hpre : Pre m0) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x6c) (hb : Body m0 m)
     (hst : FrameAt m 8 (Sha256.leBytes Sha256.H0)) :
     ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 22 + 10 * ((m0.reg 11).toNat / 64) ∧ TAt m0 m' := by
   have hn := nums hpre

@@ -2,6 +2,8 @@ import ZesuExec.Vc.Assemble
 import ZesuExec.Sym.Tactic
 import ZesuExec.Vc.Legacy
 import ZesuExec.Axioms
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # Obligation framework tests (programme plan S2 step 6)
@@ -16,10 +18,10 @@ of `L` yields `Toy2.Open` with exactly that field. Last, the legacy table's theo
 namespace ZesuExec.Test.VcTest
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
-/-- `li a0,3; L: addi a0,a0,-1; bnez a0,L; ret` at `0x80000000`. -/
-def toyImage : Image := ⟨[⟨0x80000000, [0x00300513, 0xfff50513, 0xfe051ee3, 0x00008067]⟩], []⟩
+/-- `li a0,3; L: addi a0,a0,-1; bnez a0,L; ret` at `romAddr+0x0`. -/
+def toyImage : Image := ⟨[⟨plat% romAddr, [0x00300513, 0xfff50513, 0xfe051ee3, 0x00008067]⟩], []⟩
 
-def retAddr : Word := 0x80000100
+def retAddr : Word := plat% romAddr + 0x100
 
 /-- Every register a variable. -/
 def S0 : SState where
@@ -35,16 +37,16 @@ def envOf (m : Machine) : Env where
   mem0 := fun _ _ => 0
 
 def c0 : Cut Unit where
-  pc := 0x80000000
+  pc := plat% romAddr
   S := S0
-  A := fun _ m => m.pc.toNat = 0x80000000 ∧ m.reg 1 = retAddr
+  A := fun _ m => m.pc.toNat = plat% romAddr ∧ m.reg 1 = retAddr
   env := fun _ m => envOf m
   budget := fun _ _ => 8
 
 def c1 : Cut Unit where
-  pc := 0x80000004
+  pc := plat% romAddr + 0x4
   S := S0
-  A := fun _ m => m.pc.toNat = 0x80000004 ∧ m.reg 1 = retAddr ∧
+  A := fun _ m => m.pc.toNat = plat% romAddr + 0x4 ∧ m.reg 1 = retAddr ∧
     1 ≤ (m.reg 10).toNat ∧ (m.reg 10).toNat ≤ 3
   env := fun _ m => envOf m
   budget := fun _ m => 2 * (m.reg 10).toNat + 1
@@ -71,14 +73,14 @@ theorem toy_ro (m : Machine) : RodataLoaded toyImage m := by
 
 def cuts : List (Cut Unit) := [c0, c1]
 
-sym_run run0 := run toyImage (cuts.map (·.pc)) 20 0x80000000 S0
-sym_run run1 := run toyImage (cuts.map (·.pc)) 20 0x80000004 S0
+sym_run run0 := run toyImage (cuts.map (·.pc)) 20 plat% romAddr S0
+sym_run run1 := run toyImage (cuts.map (·.pc)) 20 plat% romAddr + 0x4 S0
 
 def toyPlan : Plan Unit toyImage where
   cuts := cuts
   fuel := 20
   leaves := fun pc =>
-    if pc = 0x80000000 then run0_leaves else if pc = 0x80000004 then run1_leaves else []
+    if pc = plat% romAddr then run0_leaves else if pc = plat% romAddr + 0x4 then run1_leaves else []
   callee := fun _ => none
   Post := fun _ m => m.reg 10 = 0
 
@@ -96,18 +98,18 @@ info: ZesuExec.Test.VcTest.Toy: zesu_auto closed 1 of 5 items
 #guard_msgs in
 zesu_auto Toy
 
-theorem Toy.cut_80000000 : CutOK Toy.plan Toy.plan.cuts[0]! := by
+theorem Toy.cut_0 : CutOK Toy.plan Toy.plan.cuts[0]! := by
   show CutOK Toy.plan c0
   intro _ m hA
   exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
 
-theorem Toy.cut_80000004 : CutOK Toy.plan Toy.plan.cuts[1]! := by
+theorem Toy.cut_4 : CutOK Toy.plan Toy.plan.cuts[1]! := by
   show CutOK Toy.plan c1
   intro _ m hA
   exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
 
-theorem Toy.leaf_80000000_0 :
-    LeafGoal Toy.plan Toy.plan.cuts[0]! ((Toy.plan.leaves 0x80000000)[0]!) := by
+theorem Toy.leaf_0_0 :
+    LeafGoal Toy.plan Toy.plan.cuts[0]! ((Toy.plan.leaves plat% romAddr)[0]!) := by
   show LeafGoal Toy.plan c0 (run0_leaves[0]!)
   intro g m hA _
   obtain ⟨_, h1⟩ := hA
@@ -117,15 +119,15 @@ theorem Toy.leaf_80000000_0 :
   refine ⟨c1, by simp [Toy.plan, toyPlan, cuts], he, ⟨he, r1.trans h1, ?_⟩, ?_⟩ <;>
     simp [c1, c0, S0, run0_leaves, r10]
 
-theorem Toy.leaf_80000004_0 :
-    LeafGoal Toy.plan Toy.plan.cuts[1]! ((Toy.plan.leaves 0x80000004)[0]!) := by
+theorem Toy.leaf_4_0 :
+    LeafGoal Toy.plan Toy.plan.cuts[1]! ((Toy.plan.leaves plat% romAddr + 0x4)[0]!) := by
   show LeafGoal Toy.plan c1 (run1_leaves[0]!)
   intro g m hA hc
   obtain ⟨_, h1, hlo, hhi⟩ := hA
   have hne := hc _ (List.mem_singleton_self _)
   simp [SBool.eval, Sym.eval, BinOp.eval, envOf, c1] at hne
   have hs : run1_leaves[0]!.S.steps - c1.S.steps = 2 := rfl
-  have he0 : run1_leaves[0]!.exit = .at 0x80000004 := rfl
+  have he0 : run1_leaves[0]!.exit = .at plat% romAddr + 0x4 := rfl
   rw [hs, he0]
   refine ⟨by simp [run1_leaves], by simp [c1]; omega, fun m' hm' he _ => ?_⟩
   have r1 : (Sym.var 1).eval (c1.env g m) = m'.reg 1 := hm'.regs 1
@@ -146,7 +148,7 @@ zesu_assemble Toy
 #guard_msgs in
 #print axioms Toy.reach
 
-/-! The same plan with the leaf `0x80000004 [1]` left unproved: `Toy2.Open` has that one field. -/
+/-! The same plan with the leaf `romAddr+0x4 [1]` left unproved: `Toy2.Open` has that one field. -/
 
 /--
 info: ZesuExec.Test.VcTest.Toy2: 2 cut points
@@ -156,12 +158,12 @@ info: ZesuExec.Test.VcTest.Toy2: 2 cut points
 #guard_msgs in
 zesu_plan Toy2 := toyPlan
 
-theorem Toy2.cut_80000000 : CutOK Toy2.plan Toy2.plan.cuts[0]! := Toy.cut_80000000
-theorem Toy2.cut_80000004 : CutOK Toy2.plan Toy2.plan.cuts[1]! := Toy.cut_80000004
-theorem Toy2.leaf_80000000_0 :
-    LeafGoal Toy2.plan Toy2.plan.cuts[0]! ((Toy2.plan.leaves 0x80000000)[0]!) := Toy.leaf_80000000_0
-theorem Toy2.leaf_80000004_0 :
-    LeafGoal Toy2.plan Toy2.plan.cuts[1]! ((Toy2.plan.leaves 0x80000004)[0]!) := Toy.leaf_80000004_0
+theorem Toy2.cut_0 : CutOK Toy2.plan Toy2.plan.cuts[0]! := Toy.cut_0
+theorem Toy2.cut_4 : CutOK Toy2.plan Toy2.plan.cuts[1]! := Toy.cut_4
+theorem Toy2.leaf_0_0 :
+    LeafGoal Toy2.plan Toy2.plan.cuts[0]! ((Toy2.plan.leaves plat% romAddr)[0]!) := Toy.leaf_0_0
+theorem Toy2.leaf_4_0 :
+    LeafGoal Toy2.plan Toy2.plan.cuts[1]! ((Toy2.plan.leaves plat% romAddr + 0x4)[0]!) := Toy.leaf_4_0
 
 /--
 info: ZesuExec.Test.VcTest.Toy2: 5 items, 0 auto, 4 manual, 1 open
@@ -173,11 +175,10 @@ zesu_assemble Toy2
 info: structure ZesuExec.Test.VcTest.Toy2.Open : Prop
 number of parameters: 0
 fields:
-  ZesuExec.Test.VcTest.Toy2.Open.leaf_80000004_1 : LeafGoal Toy2.plan Toy2.plan.cuts[1]!
-      (Toy2.plan.leaves 2147483652)[1]!
+  ZesuExec.Test.VcTest.Toy2.Open.leaf_4_1 : LeafGoal Toy2.plan Toy2.plan.cuts[1]! (Toy2.plan.leaves 2147483652)[1]!
 constructor:
   ZesuExec.Test.VcTest.Toy2.Open.mk
-    (leaf_80000004_1 : LeafGoal Toy2.plan Toy2.plan.cuts[1]! (Toy2.plan.leaves 2147483652)[1]!) : Toy2.Open
+    (leaf_4_1 : LeafGoal Toy2.plan Toy2.plan.cuts[1]! (Toy2.plan.leaves 2147483652)[1]!) : Toy2.Open
 -/
 #guard_msgs in
 #print Toy2.Open
@@ -194,10 +195,10 @@ info: ZesuExec.Test.VcTest.Toy3: 2 cut points
 #guard_msgs in
 zesu_plan Toy3 := toyPlan
 
-theorem Toy3.run_80000000 :
-    run toyImage (cuts.map (·.pc)) 20 0x80000000 S0 = some run0_leaves := run0
-theorem Toy3.run_80000004 :
-    run toyImage (cuts.map (·.pc)) 20 0x80000004 S0 = some run1_leaves := run1
+theorem Toy3.run_0 :
+    run toyImage (cuts.map (·.pc)) 20 plat% romAddr S0 = some run0_leaves := run0
+theorem Toy3.run_4 :
+    run toyImage (cuts.map (·.pc)) 20 plat% romAddr + 0x4 S0 = some run1_leaves := run1
 
 /--
 info: ZesuExec.Test.VcTest.Toy3: 5 items, 0 auto, 0 manual, 5 open
@@ -214,22 +215,22 @@ info: ZesuExec.Test.VcTest.Toy4: 2 cut points
 #guard_msgs in
 zesu_plan Toy4 := toyPlan
 
-theorem Toy4.run_80000000 :
-    run toyImage (cuts.map (·.pc)) 20 0x80000004 S0 = some run1_leaves := run1
+theorem Toy4.run_0 :
+    run toyImage (cuts.map (·.pc)) 20 plat% romAddr + 0x4 S0 = some run1_leaves := run1
 
 /--
-error: zesu_assemble: ZesuExec.Test.VcTest.Toy4.run_80000000 does not state the run equation of the cut at 0x80000000 (same function, arguments and leaves)
+error: zesu_assemble: ZesuExec.Test.VcTest.Toy4.run_0 does not state the run equation of the cut at 0x80000000 (same function, arguments and leaves)
 -/
 #guard_msgs in
 zesu_assemble Toy4
 
 /-- `Toy.reach` at the entry cut as a `Spec`. -/
-example : Spec toyImage 0x80000000 8 (fun m => m.reg 1 = retAddr) (fun _ m' => m'.reg 10 = 0) :=
+example : Spec toyImage plat% romAddr 8 (fun m => m.reg 1 = retAddr) (fun _ m' => m'.reg 10 = 0) :=
   fun m hpc h1 => Toy.reach c0 (by simp [Toy.plan, toyPlan, cuts]) () m ⟨hpc, h1⟩
 
 /-- Toy2 has `reach_from` and no `reach`. -/
 example : ∀ c ∈ Toy2.plan.cuts, ∀ g m, c.A g m → Reaches toyImage (c.budget g m) (Toy2.plan.Post g) m :=
-  Toy2.reach_from ⟨Toy.leaf_80000004_1⟩
+  Toy2.reach_from ⟨Toy.leaf_4_1⟩
 
 run_cmd do
   if (← Lean.getEnv).contains `ZesuExec.Test.VcTest.Toy2.reach then throwError "Toy2.reach exists"
@@ -237,25 +238,25 @@ run_cmd do
     for n in [l.spec, l.sail] ++ l.compliance.toList do
       unless (← Lean.getEnv).contains n do throwError "legacy: {n} missing"
 
-/-! A tail call: `j memcpy` at `0x80000000` (`jal x0, 0xe06c0`). The run stops at the `memcpy`
+/-! A tail call: `j memcpy` at `romAddr+0x0` (`jal x0, 0xe06c0`). The run stops at the `memcpy`
 entry; the plan's `tail` names `Callee.memcpy` there, so the leaf goal asks for `MemcpyPre` at
 the jump and `Post` of every `memcpy` result. -/
 
-def tailImage : Image := ⟨[⟨0x80000000, [0x6c0e006f]⟩], []⟩
+def tailImage : Image := ⟨[⟨plat% romAddr, [0x6c0e006f]⟩], []⟩
 
 def ct : Cut Unit where
-  pc := 0x80000000
+  pc := plat% romAddr
   S := S0
-  A := fun _ m => m.pc.toNat = 0x80000000 ∧ MemcpyPre m
+  A := fun _ m => m.pc.toNat = plat% romAddr ∧ MemcpyPre m
   env := fun _ m => envOf m
   budget := fun _ _ => 4
 
-sym_run runT := run tailImage [0x80000000] 20 0x80000000 S0
+sym_run runT := run tailImage [plat% romAddr] 20 plat% romAddr S0
 
 def tailPlan : Plan Unit tailImage where
   cuts := [ct]
   fuel := 20
-  leaves := fun pc => if pc = 0x80000000 then runT_leaves else []
+  leaves := fun pc => if pc = plat% romAddr then runT_leaves else []
   callee := fun _ => none
   Post := fun _ m => m.pc = (m.reg 1 &&& ~~~(1 : Word))
   tail := fun pc => if pc = Layout.memcpyEntry then some (Callee.memcpy Unit tailImage) else none
@@ -267,13 +268,13 @@ info: ZesuExec.Test.VcTest.Tail: 1 cut points
 #guard_msgs in
 zesu_plan Tail := tailPlan
 
-theorem Tail.cut_80000000 : CutOK Tail.plan Tail.plan.cuts[0]! := by
+theorem Tail.cut_0 : CutOK Tail.plan Tail.plan.cuts[0]! := by
   show CutOK Tail.plan ct
   intro _ m hA
   exact ⟨S0_wf m, S0_match m, fun a b h => by simp [Image.rodataByte?, tailImage] at h, hA.1⟩
 
-theorem Tail.leaf_80000000_0 :
-    LeafGoal Tail.plan Tail.plan.cuts[0]! ((Tail.plan.leaves 0x80000000)[0]!) := by
+theorem Tail.leaf_0_0 :
+    LeafGoal Tail.plan Tail.plan.cuts[0]! ((Tail.plan.leaves plat% romAddr)[0]!) := by
   show LeafGoal Tail.plan ct (runT_leaves[0]!)
   intro g m hA _
   obtain ⟨_, hpre⟩ := hA

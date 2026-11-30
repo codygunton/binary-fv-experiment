@@ -1,16 +1,17 @@
 import ZesuExec.Fn.SortBlock.C9057.LvLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the level head's leaves into the cache branches (programme plan S28)
 
-The level head `0x8006d270` (`decimal_step` in `s8`):
+The level head `B9057+0x1a18` (`decimal_step` in `s8`):
 
 * leaf 1: `decimal_step ≤ 127`, `4·decimal_step ≤ len` → the 4-way branch's quad head
-  `0x8006d354` (`j = 0`, `qinv_start`; `decimal_step`, `2·`, `4·decimal_step` into slots 112,
+  `B9057+0x1afc` (`j = 0`, `qinv_start`; `decimal_step`, `2·`, `4·decimal_step` into slots 112,
   296, 288);
 * leaves 2, 3: `decimal_step ≤ 127` with `4·decimal_step > len`, or `128 ≤ decimal_step < 512` →
-  the 2-way branch's pair head `0x8006e570` (`j = 0`, `pinv_start`);
-* leaf 0 (`decimal_step ≥ 512`, the in-place branch `0x8006dd3c`) is the in-place branch's.
+  the 2-way branch's pair head `B9057+0x2d18` (`j = 0`, `pinv_start`);
+* leaf 0 (`decimal_step ≥ 512`, the in-place branch `B9057+0x24e4`) is the in-place branch's.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -49,7 +50,7 @@ theorem lvH_b24 {m mh : Machine} {g D : Nat} (hlv : LvOk m g D) (hl : len m < 2 
     (g24 : mh.reg (Fin.ofNat 32 24) = w (lS m D g)) : (mh.reg 24).toNat = lS m D g := by
   rw [show mh.reg 24 = mh.reg (Fin.ofNat 32 24) from rfl, g24, lvToNat hlv hl]
 
-theorem B9057.leaf_8006d270_1 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves 0x8006d270)[1]! := by
+theorem B9057.leaf_1a18_1 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves addr% B9057 + 0x1a18)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -103,18 +104,18 @@ theorem B9057.leaf_8006d270_1 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057
 
 /-- The 2-way branch's pair head from the level head (`j = 0`). -/
 theorem lvH_pw {m m' : Machine} {g D : Nat}
-    (hpre : Pre cfg m) (hpc : m'.pc.toNat = 0x8006e570) (hcom : Common cfg m m')
+    (hpre : Pre cfg m) (hpc : m'.pc.toNat = addr% B9057 + 0x2d18) (hcom : Common cfg m m')
     (hlv : LvOk m g D) (h512 : lS m D g < 512) (hsl : SlotsAre m' (frame cfg m) (pwS0 m g D))
     (hit : LvItems m m' g D) (r1 : m'.reg (Fin.ofNat 32 1) = 0) (r10 : m'.reg (Fin.ofNat 32 10) = 0)
     (r9 : m'.reg (Fin.ofNat 32 9) = pmk m 24) (r22 : m'.reg (Fin.ofNat 32 22) = w D)
-    (r27 : m'.reg (Fin.ofNat 32 27) = ptr m) : (pwF 0x8006e570 .head).A m m' := by
+    (r27 : m'.reg (Fin.ofNat 32 27) = ptr m) : (pwF addr% B9057 + 0x2d18 .head).A m m' := by
   refine pwF_iff.mpr ⟨g, D, 0, 0, 0, 0, hpre, hpc, hcom, hlv, h512, hsl, ⟨?_, by have := hlv.1; omega⟩, ?_⟩
   · obtain ⟨Gc, hi, hs⟩ := hit
     exact ⟨Gc, pinv_start hi, hs⟩
   · simp only [Pw.regs, RegsAre, C10553.pa_zero, C10553.pn0_zero]
     exact ⟨r1, r9, r10, r22, r27, trivial⟩
 
-theorem B9057.leaf_8006d270_2 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves 0x8006d270)[2]! := by
+theorem B9057.leaf_1a18_2 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves addr% B9057 + 0x1a18)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -146,7 +147,7 @@ theorem B9057.leaf_8006d270_2 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057
     have := lvLog2 hlv hl28
     omega
 
-theorem B9057.leaf_8006d270_3 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves 0x8006d270)[3]! := by
+theorem B9057.leaf_1a18_3 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.plan.leaves addr% B9057 + 0x1a18)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA

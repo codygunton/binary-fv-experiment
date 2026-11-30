@@ -2,6 +2,7 @@ import ZesuExec.Fn.Scratch.AllocRuns
 import ZesuExec.Fn.Scratch.AllocSpec
 import ZesuExec.Fn.Scratch.Vc
 import ZesuExec.Fn.Stage
+import ZesuExec.Image.Names
 
 /-!
 # `scratch_arena.alloc` in the obligation framework: assertions, plan, cut lemmas
@@ -11,7 +12,7 @@ allocator's contract `A`, its live blocks `L`, the entry machine `e`. Cut points
 in `Fn/Scratch/AllocRuns.lean`. Inside the frame every assertion states `FrRegs` (the registers
 the prologue set: `sp`, `s0 = e.sp`, `s1 = len`, `s2 = align`, `s3 = ctx`) and `FrMem` (the saved
 `ra`, `s0`–`s5` and the byte `align & 63 = align` at `e.sp - 59`). The call of the child's `alloc` returns
-to `0x800db87c`; its callee contract is `A.alloc_spec L` with `Preserved` added
+to `SA+0xd8`; its callee contract is `A.alloc_spec L` with `Preserved` added
 (`Reaches.preserve`).
 -/
 
@@ -66,15 +67,15 @@ def Fr64 (e : Machine) (a : Word) : Prop := InRange (e.reg 2 - 64) 64 a
 def Fr80 (e : Machine) (a : Word) : Prop := InRange (e.reg 2 - 80) 80 a
 
 def AE (g : SigA) (m : Machine) : Prop :=
-  m = g.e ∧ m.pc.toNat = 0x800db7a4 ∧ AllocPreS g.A g.L g.e
+  m = g.e ∧ m.pc.toNat = addr% SA ∧ AllocPreS g.A g.L g.e
 
 def AJ (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = 0x800db7e4 ∧ FrRegs g.e m ∧ FrMem g.e m ∧
+  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x40 ∧ FrRegs g.e m ∧ FrMem g.e m ∧
     m.reg 10 = chunks g.e ∧ chunks g.e ≠ 0 ∧ SameOutside (Fr64 g.e) g.e m ∧
     Present m (g.e.reg 2 - 80) 80
 
 def AS (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = 0x800db820 ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
+  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x7c ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
     SameOutside (Fr64 g.e) g.e m ∧ Present m (g.e.reg 2 - 80) 80
 
 /-- The child's answer, as `A.alloc_spec` gives it for `newSize` bytes. -/
@@ -86,13 +87,13 @@ def Out (g : SigA) (m : Machine) : Prop :=
     (∀ a, g.A.Priv (g.L ++ [(m.reg 10, newSize g.e)]) a → g.A.Priv g.L a))
 
 def AR (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = 0x800db87c ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
+  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xd8 ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
     m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
     SameOutside (fun a => g.A.Priv g.L a ∨ Fr80 g.e a) g.e m ∧
     Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded zesuImage m ∧ Out g m
 
 def AN (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = 0x800db880 ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
+  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xdc ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
     m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
     SameOutside (fun a => g.A.Priv g.L a ∨ Fr80 g.e a) g.e m ∧
     Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded zesuImage m ∧ m.reg 10 ≠ 0 ∧ Out g m
@@ -107,11 +108,11 @@ def envA (sh : Machine → Shape) (_ : SigA) (m : Machine) : Env := entryEnv m (
 theorem envA_var (sh : Machine → Shape) (g : SigA) (m : Machine) (i : Fin 32) :
     (envA sh g m).vars i.val = m.reg i := by simp [envA, entryEnv]
 
-def cAE : Cut SigA := ⟨0x800db7a4, SAE, AE, envA shapeAE, fun _ _ => 133⟩
-def cAJ : Cut SigA := ⟨0x800db7e4, SAJ, AJ, envA shapeAJ, fun _ _ => 117⟩
-def cAS : Cut SigA := ⟨0x800db820, SAS, AS, envA shapeIn, fun _ _ => 105⟩
-def cAR : Cut SigA := ⟨0x800db87c, SAS, AR, envA shapeIn, fun _ _ => 32⟩
-def cAN : Cut SigA := ⟨0x800db880, SAN, AN, envA shapeAN, fun _ _ => 31⟩
+def cAE : Cut SigA := ⟨addr% SA, SAE, AE, envA shapeAE, fun _ _ => 133⟩
+def cAJ : Cut SigA := ⟨addr% SA + 0x40, SAJ, AJ, envA shapeAJ, fun _ _ => 117⟩
+def cAS : Cut SigA := ⟨addr% SA + 0x7c, SAS, AS, envA shapeIn, fun _ _ => 105⟩
+def cAR : Cut SigA := ⟨addr% SA + 0xd8, SAS, AR, envA shapeIn, fun _ _ => 32⟩
+def cAN : Cut SigA := ⟨addr% SA + 0xdc, SAN, AN, envA shapeAN, fun _ _ => 31⟩
 
 /-- The child's `alloc` (`A.alloc_spec`), with `Preserved`. -/
 def childAlloc : Callee SigA zesuImage where
@@ -132,10 +133,10 @@ def childAlloc : Callee SigA zesuImage where
 def saPlan : Plan SigA zesuImage where
   cuts := [cAE, cAJ, cAS, cAR, cAN]
   fuel := 64
-  leaves := fun pc => if pc = 0x800db7a4 then saRunE_leaves else if pc = 0x800db7e4 then saRunJ_leaves
-    else if pc = 0x800db820 then saRunS_leaves else if pc = 0x800db87c then saRunR_leaves
-    else if pc = 0x800db880 then saRunN_leaves else []
-  callee := fun r => if r = 0x800db87c then some childAlloc else none
+  leaves := fun pc => if pc = addr% SA then saRunE_leaves else if pc = addr% SA + 0x40 then saRunJ_leaves
+    else if pc = addr% SA + 0x7c then saRunS_leaves else if pc = addr% SA + 0xd8 then saRunR_leaves
+    else if pc = addr% SA + 0xdc then saRunN_leaves else []
+  callee := fun r => if r = addr% SA + 0xd8 then some childAlloc else none
   Post g m' := AllocPostS g.A g.L g.e m'
 
 zesu_plan SA := saPlan
@@ -283,7 +284,7 @@ end
 
 /-! ## Cut lemmas -/
 
-theorem SA.cut_800db7a4 : CutOK SA.plan SA.plan.cuts[0]! :=
+theorem SA.cut_0 : CutOK SA.plan SA.plan.cuts[0]! :=
   cutOK_A (sh := shapeAE) (fun _ => rfl) fun g m h => by
     obtain ⟨rfl, hpc, hpre⟩ := h
     have E := EntryS.of hpre
@@ -325,7 +326,7 @@ theorem in_frame {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : M
     fun j hj => ?_, vt_of E hso hR, by bv_omega⟩
   rw [ctx_mem E hso hR hj]; exact E.ctxP j hj
 
-theorem SA.cut_800db7e4 : CutOK SA.plan SA.plan.cuts[1]! :=
+theorem SA.cut_40 : CutOK SA.plan SA.plan.cuts[1]! :=
   cutOK_A (sh := shapeAJ) (fun _ => rfl) fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, h10, hne, hso, hp⟩ := h
     have E := EntryS.of hpre
@@ -405,14 +406,14 @@ theorem cut_in {P : Plan SigA zesuImage} {pc : Nat} {A : SigA → Machine → Pr
       · exact p1 j hj
     · simpa [Env.base, entryEnv, shapeIn] using hvt
 
-theorem SA.cut_800db820 : CutOK SA.plan SA.plan.cuts[2]! :=
+theorem SA.cut_7c : CutOK SA.plan SA.plan.cuts[2]! :=
   cut_in fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, -, hso, hp⟩ := h
     have E := EntryS.of hpre
     exact ⟨_, E, hfr, hso, fun a h => .inr (fr64_80 E h), hp,
       ro_of E hso (fun a h => fr80_ram E (fr64_80 E h)), hpc⟩
 
-theorem SA.cut_800db87c : CutOK SA.plan SA.plan.cuts[3]! :=
+theorem SA.cut_d8 : CutOK SA.plan SA.plan.cuts[3]! :=
   cut_in fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, -, -, hso, hp, hro, -⟩ := h
     exact ⟨_, EntryS.of hpre, hfr, hso, fun a h => h, hp, hro, hpc⟩
@@ -446,7 +447,7 @@ theorem blk_facts {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Ma
   · exact Alloc.disjoint_of_avoid (by decide) (by decide) fun a ha hb =>
       E.priv a (.inl ha) (hin a hb)
 
-theorem SA.cut_800db880 : CutOK SA.plan SA.plan.cuts[4]! :=
+theorem SA.cut_dc : CutOK SA.plan SA.plan.cuts[4]! :=
   cutOK_A (sh := shapeAN) (fun _ => rfl) fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, -, -, hso, hp, hro, hne, hout⟩ := h
     have E := EntryS.of hpre

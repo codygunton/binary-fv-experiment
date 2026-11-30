@@ -1,5 +1,6 @@
 import ZesuExec.Census.Exec
 import ZesuExec.Image.Gen
+import ZesuExec.Image.Names
 
 /-!
 # Census executor test (programme plan S18)
@@ -31,17 +32,17 @@ def agree (f : Fn) : Nat × Bool :=
 /-- `alt_fl_alloc.alloc`, `alt_fl_alloc.free`, `mem.rotate__anon_8330`,
 `sort.block.mergeInPlace__anon_7964`, `zkvm_sha256`, `ssz_output.sparseRoot`: map cut points. -/
 def fns : List Fn :=
-  [fnOf Gen.alloc [0x80042494, 0x8004267c, 0x80042680, 0x80042690, 0x800426dc, 0x80042704,
-      0x8004273c, 0x8004275c],
-   fnOf Gen.free [0x80041f38, 0x80042130, 0x80042134, 0x80042144, 0x80042160],
-   fnOf Gen.fn_mem_rotate__anon_8330 [0x8006464c, 0x80064688, 0x8006469c, 0x800646f8,
-      0x8006470c, 0x80064758, 0x8006476c, 0x80064798],
-   fnOf Gen.fn_sort_block_mergeInPlace__anon_7964 [0x8004f388, 0x8004f3d0, 0x8004f3dc,
-      0x8004f3f8, 0x8004f3fc, 0x8004f460, 0x8004f4ac, 0x8004f4d0, 0x8004f69c, 0x8004f6c4,
-      0x8004f890, 0x8004f8ac, 0x8004fa78, 0x8004faa0, 0x8004faac, 0x8004fab0, 0x8004fb14,
-      0x8004fb54, 0x8004fb70],
-   fnOf Gen.fn_zkvm_sha256 [0x800ea180, 0x800ea20c, 0x800ea254, 0x800ea274, 0x800ea394],
-   fnOf Gen.fn_ssz_output_sparseRoot [0x80042c0c, 0x80042c70, 0x80042c94, 0x80042d54]]
+  [fnOf Gen.alloc [addr% AllocF, addr% AllocF + 0x1e8, addr% AllocF + 0x1ec, addr% AllocF + 0x1fc, addr% AllocF + 0x248, addr% AllocF + 0x270,
+      addr% AllocF + 0x2a8, addr% AllocF + 0x2c8],
+   fnOf Gen.free [addr% FreeF, addr% FreeF + 0x1f8, addr% FreeF + 0x1fc, addr% FreeF + 0x20c, addr% FreeF + 0x228],
+   fnOf Gen.fn_mem_rotate__anon_8330 [addr% R8330, addr% R8330 + 0x3c, addr% R8330 + 0x50, addr% R8330 + 0xac,
+      addr% R8330 + 0xc0, addr% R8330 + 0x10c, addr% R8330 + 0x120, addr% R8330 + 0x14c],
+   fnOf Gen.fn_sort_block_mergeInPlace__anon_7964 [addr% R7964, addr% R7964 + 0x48, addr% R7964 + 0x54,
+      addr% R7964 + 0x70, addr% R7964 + 0x74, addr% R7964 + 0xd8, addr% R7964 + 0x124, addr% R7964 + 0x148, addr% R7964 + 0x314, addr% R7964 + 0x33c,
+      addr% R7964 + 0x508, addr% R7964 + 0x524, addr% R7964 + 0x6f0, addr% R7964 + 0x718, addr% R7964 + 0x724, addr% R7964 + 0x728, addr% R7964 + 0x78c,
+      addr% R7964 + 0x7cc, addr% R7964 + 0x7e8],
+   fnOf Gen.fn_zkvm_sha256 [addr% zkvm_sha256, addr% zkvm_sha256 + 0x8c, addr% zkvm_sha256 + 0xd4, addr% zkvm_sha256 + 0xf4, addr% zkvm_sha256 + 0x214],
+   fnOf Gen.fn_ssz_output_sparseRoot [addr% sparseRoot, addr% sparseRoot + 0x64, addr% sparseRoot + 0x88, addr% sparseRoot + 0x148]]
 
 -- exact cut points per function, and agreement with `run` on all of them
 #guard fns.map agree == [(3, true), (4, true), (5, true), (10, true), (3, true), (0, true)]

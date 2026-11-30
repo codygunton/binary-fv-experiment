@@ -1,14 +1,15 @@
 import ZesuExec.Fn.Common
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Form
+import ZesuExec.Image.Names
 
 /-!
 # The free-list invariant of `alt_fl_alloc` (programme plan S13)
 
 Transcribed from `src/zkvm/alt_fl_alloc.zig` and `FREELIST_ALLOC.md` beside it. The allocator's
 memory (`Arena`) is fixed by the linker script: the 22 free-list heads `free_lists`
-(`0xa0534008`, 176 bytes), the bump pointers `ZKVM_HEAP_POS` (`0xa0d34520`) and `ZKVM_HEAP_TOP`
-(`0xa0d34528`), and the heap `[__zesu_heap_bottom, __zesu_heap_top) = [0xa0d34530, 0xbfff0000)`.
+(`alt_fl_alloc.free_lists+0x0`, 176 bytes), the bump pointers `ZKVM_HEAP_POS` (`ZKVM_HEAP_POS+0x0`) and `ZKVM_HEAP_TOP`
+(`ZKVM_HEAP_TOP+0x0`), and the heap `[__zesu_heap_bottom, __zesu_heap_top) = [__zesu_heap_bottom+0x0, 0xbfff0000)`.
 
 `Heap L m`: some abstract state `St` (the bump pointer and, per size class `k < 22`, the list
 of free blocks) is what `m` stores (`Decode`: each head cell starts a null-terminated chain
@@ -42,10 +43,10 @@ def CalleeFrameFree (Priv : Word → Prop) (m : Machine) : Prop :=
 
 namespace Alloc
 
-def flBase : Nat := 0xa0534008
-def posAddr : Nat := 0xa0d34520
-def topAddr : Nat := 0xa0d34528
-def heapLo : Nat := 0xa0d34530
+def flBase : Nat := sym% alt_fl_alloc.free_lists
+def posAddr : Nat := sym% ZKVM_HEAP_POS
+def topAddr : Nat := sym% ZKVM_HEAP_TOP
+def heapLo : Nat := sym% __zesu_heap_bottom
 def heapTop : Nat := 0xbfff0000
 
 /-- `sizeClassOfBytes` of `alt_fl_alloc.zig`, line for line: `ceilLog2(size) - 3` clamped at 0,

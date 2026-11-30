@@ -1,15 +1,16 @@
 import ZesuExec.Fn.SszRoot.Spec
 import ZesuExec.Sym.Tactic
+import ZesuExec.Image.Names
 
 /-!
 # `sparseRoot` in the recursive obligation framework: plan
 
 Plan `plan hsha` (a `PlanR`, `σ` = the entry machine): cuts at the entry (`cE`), after the left
-recursive call (`c70`, `0x80042c70`), after the right recursive call (`c94`), after `zkvm_sha256`
+recursive call (`c70`, `sparseRoot+0x64`), after the right recursive call (`c94`), after `zkvm_sha256`
 (`c54`, also reached by the depth-0 paths, so its state reads the 32 result bytes through a
-region at `s2`: the frame or the zero chunk in rodata), and 26 cuts at `0x80042cc4` (`ccK k`,
+region at `s2`: the frame or the zero chunk in rodata), and 26 cuts at `sparseRoot+0xb8` (`ccK k`,
 `k < 26`), one per value `k` of `s4 = depth - 1`: the run from there loads `ZERO_HASHES[k]` at the
-literal address `0x80113728 + 32 k` (the executor reads rodata only at literal addresses).
+literal address `__anon_6497+0x0 + 32 k` (the executor reads rodata only at literal addresses).
 
 Each cut's state is an entry state over the machine at the cut (`entryState`/`entryEnv`): its
 registers are variables except the pointers into its regions (and `s4 = k` at `ccK k`).
@@ -18,10 +19,10 @@ registers are variables except the pointers into its regions (and `s4 = k` at `c
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym
 
-def pc70 : Nat := 0x80042c70
-def pc94 : Nat := 0x80042c94
-def pc54 : Nat := 0x80042d54
-def pcC4 : Nat := 0x80042cc4
+def pc70 : Nat := addr% sparseRoot + 0x64
+def pc94 : Nat := addr% sparseRoot + 0x88
+def pc54 : Nat := addr% sparseRoot + 0x148
+def pcC4 : Nat := addr% sparseRoot + 0xb8
 
 /-- The cut pcs of the plan, in the order of its cuts (26 cuts at `pcC4`). -/
 def pcs : List Nat := [sparseEntry, pc70, pc94, pc54] ++ List.replicate 26 pcC4

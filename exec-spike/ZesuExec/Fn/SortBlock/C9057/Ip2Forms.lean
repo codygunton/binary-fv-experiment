@@ -1,23 +1,24 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Forms
 import ZesuExec.Fn.SortBlock.C9057.IpLib
 import ZesuExec.Fn.SortBlock.C9057.PwForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's buffer search (S28, P1)
 
-The search in range 0 = `[0, L)` after the frame copy of `items[last]` (`0x8006de98`, phase `.fc`
+The search in range 0 = `[0, L)` after the frame copy of `items[last]` (`B9057+0x2640`, phase `.fc`
 of `Ip1Forms.lean`), as `C10553/Ip1Forms.lean` (phases `fl` … `fe`) with this copy's registers
 (`s1` = skip or `sz`, `s4` = `L - skip` or `sz / 2`, `s5` = `last = a - 1`, `s6` = `count = a`,
 `s8` = `index = a` or `items.ptr`, `s9` = `L`, `s11` = `index + skip` or `index`; `s2 = s`,
 `s3 = find`, `s7 = numerator_step`, `s10 = 1` throughout) and the frame copy of `items[a - 1]` at
 frame offset 12760 (`VCp`):
 
-* `fl` at `0x8006deec` (`findLastForward`'s linear step: `lt(value, items[a + skip - 1])`);
-* `fr` at `0x8006df18` (its return: the comparison, true with distinct keys);
-* `bl` at `0x8006dfa0` (`binaryLast` over `[a, a + skip)`, `sz = b`);
-* `br` at `0x8006dfd0` (its return: `lt(value, items[a + b / 2])`, true);
-* `fd` at `0x8006e008` (the search done: `count = find`, `last = find - 1`);
-* `fe` at `0x8006e014` (`s8 = decimal_step`; started in `SX [] [] [] [376]`, slot 376 zero).
+* `fl` at `B9057+0x2694` (`findLastForward`'s linear step: `lt(value, items[a + skip - 1])`);
+* `fr` at `B9057+0x26c0` (its return: the comparison, true with distinct keys);
+* `bl` at `B9057+0x2748` (`binaryLast` over `[a, a + skip)`, `sz = b`);
+* `br` at `B9057+0x2778` (its return: `lt(value, items[a + b / 2])`, true);
+* `fd` at `B9057+0x27b0` (the search done: `count = find`, `last = find - 1`);
+* `fe` at `B9057+0x27bc` (`s8 = decimal_step`; started in `SX [] [] [] [376]`, slot 376 zero).
 
 Every phase keeps the frame slots of `.fc`. A form `i2F pc ph` has the five variables of `i1F`
 (`g`, `D`, `s`, `a`, `b`).
@@ -118,13 +119,13 @@ theorem i2F_iff {pc : Nat} {ph : I2} {m mh : Machine} :
 def i2C (pc : Nat) (ph : I2) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (i2F pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def c2deec : Cut Machine := i2C 0x8006deec .fl (bSr (some 9) 3400)
-def c2df18 : Cut Machine := i2C 0x8006df18 .fr (bSr (some 9) 2900)
-def c2dfa0 : Cut Machine := i2C 0x8006dfa0 .bl (bSr (some 9) 1600)
-def c2dfd0 : Cut Machine := i2C 0x8006dfd0 .br (bSr (some 9) 1100)
-def c2e008 : Cut Machine := i2C 0x8006e008 .fd (bSr none 200)
+def c2deec : Cut Machine := i2C addr% B9057 + 0x2694 .fl (bSr (some 9) 3400)
+def c2df18 : Cut Machine := i2C addr% B9057 + 0x26c0 .fr (bSr (some 9) 2900)
+def c2dfa0 : Cut Machine := i2C addr% B9057 + 0x2748 .bl (bSr (some 9) 1600)
+def c2dfd0 : Cut Machine := i2C addr% B9057 + 0x2778 .br (bSr (some 9) 1100)
+def c2e008 : Cut Machine := i2C addr% B9057 + 0x27b0 .fd (bSr none 200)
 def c2e014 : Cut Machine :=
-  ⟨0x8006e014, SX [] [] [] [376], (i2F 0x8006e014 .fe).A, fun m mh => envF cfg m mh, bSr none 100⟩
+  ⟨addr% B9057 + 0x27bc, SX [] [] [] [376], (i2F addr% B9057 + 0x27bc .fe).A, fun m mh => envF cfg m mh, bSr none 100⟩
 
 /-- A search cut in `SF`: the facts its cut lemma needs. -/
 theorem i2_cut {pc : Nat} {ph : I2} {m mh : Machine} (hA : (i2F pc ph).A m mh) :
@@ -133,7 +134,7 @@ theorem i2_cut {pc : Nat} {ph : I2} {m mh : Machine} (hA : (i2F pc ph).A m mh) :
   obtain ⟨_, _, _, _, _, hp, hpc, hc, -⟩ := i2F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-/-- `0x8006e014` in `SX [] [] [] [376]`: slot 376 (`pull_index`) is zero. -/
+/-- `B9057+0x27bc` in `SX [] [] [] [376]`: slot 376 (`pull_index`) is zero. -/
 theorem i2z_cut {pc : Nat} {m mh : Machine} (hA : (i2F pc .fe).A m mh) :
     Env.WF (envF cfg m mh) (SX [] [] [] [376]) ∧ Match (envF cfg m mh) (SX [] [] [] [376]) mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by

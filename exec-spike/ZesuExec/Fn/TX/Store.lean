@@ -1,7 +1,7 @@
 import ZesuExec.Fn.TX.Ret
 
 /-!
-# TX: cut lemmas of the two store sites `0x80000230` and `0x80000460` (programme plan S6 step 6)
+# TX: cut lemmas of the two store sites `TX+0x230` and `TX+0x460` (programme plan S6 step 6)
 
 Their states have a sixth region, the slot at `a0` (`slotR`), inside a block of TX's live list,
 so its bytes are the allocator's (`Priv g.L`) and apart from every base region.
@@ -190,7 +190,7 @@ theorem slot_ok {σ : Sig} {m : Machine} (hc : Common σ m) {n : Nat}
       rw [envS_byte0 (r := 3) (by decide)]
       exact this
 
-theorem TX.cut_80000230 : CutOK TX.plan TX.plan.cuts[9]! := by
+theorem TX.cut_230 : CutOK TX.plan TX.plan.cuts[9]! := by
   show CutOK TX.plan cut230
   rintro σ m ⟨hpc, o, k, L, key, kh', hIE, -, -, -, -, -, hKL, hcap, h10, -⟩
   have hc := hIE.1
@@ -202,7 +202,7 @@ theorem TX.cut_80000230 : CutOK TX.plan TX.plan.cuts[9]! := by
   obtain ⟨h1, h2, h3⟩ := slot_ok hc hpriv hram hpres
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_80000460 : CutOK TX.plan TX.plan.cuts[15]! := by
+theorem TX.cut_460 : CutOK TX.plan TX.plan.cuts[15]! := by
   show CutOK TX.plan cut460
   rintro σ m ⟨hpc, o, k, L, kp', hc, -, -, -, hEL, hcap, hlive, -, -, -, -, -, -, -, -, h10, -⟩
   have hk0 : 0 < o.ec.toNat := by omega

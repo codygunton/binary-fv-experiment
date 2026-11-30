@@ -1,5 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.C9098.Vc
 import ZesuExec.Fn.Rotate.Cuts
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: leaf tactics, helpers and the cut lemmas
@@ -269,7 +270,7 @@ theorem ret_F {m m' m'' : Machine} {G : Nat → Nat → Byte} {as ae curr size :
     (hcp : CopyAt m' (f m) 0x58 G as)
     (hr : RegsAre m' (eqO m as ae ++ [(22, w curr), (25, w size), (26, w (size / 2))]))
     (h10 : m'.reg 10 = ptr m + w (24 * (curr + size / 2))) (h11 : m'.reg 11 = frame cfg m + w 0x58)
-    (h1 : m'.reg 1 = w 0x80074258)
+    (h1 : m'.reg 1 = w addr% R9098 + 0xec)
     (hpost : AeLessThan.Post m' m'' ∧ Fn.Preserved m' m'') :
     aFr m m'' ∧ m''.reg 21 = w as ∧ m''.reg 26 = w (size / 2) := by
   obtain ⟨hc'', hout⟩ := common_call hpre hc' (by simp [cfg]) hpost
@@ -296,7 +297,7 @@ theorem ret_L {m m' m'' : Machine} {G : Nat → Nat → Byte} {as ae curr size :
     (hcp : CopyAt m' (f m) 0x70 G as)
     (hr : RegsAre m' (eqL m ae ++ [(21, w curr), (23, w size), (9, w (size / 2))]))
     (h10 : m'.reg 10 = frame cfg m + w 0x70) (h11 : m'.reg 11 = ptr m + w (24 * (curr + size / 2)))
-    (h1 : m'.reg 1 = w 0x800747d8)
+    (h1 : m'.reg 1 = w addr% R9098 + 0x66c)
     (hpost : AeLessThan.Post m' m'' ∧ Fn.Preserved m' m'') :
     aLr m m'' ∧ AsL m'' as ∧ m''.reg 9 = w (size / 2) ∧ sl m'' 0x50 = sl m' 0x50 ∧
       sl m'' 0x28 = sl m' 0x28 ∧ ix m'' 22 = ix m' 22 := by
@@ -354,48 +355,48 @@ theorem first_zero {key : List Byte → List Byte} {G : Nat → Nat → Byte} {v
 
 /-! ## Cut points -/
 
-theorem R9098.cut_8007416c : CutOK R9098.plan R9098.plan.cuts[0]! := by
+theorem R9098.cut_0 : CutOK R9098.plan R9098.plan.cuts[0]! := by
   cut_intro; rintro m mh ⟨rfl, hpc, hpre⟩
   exact ⟨(cut0_facts hpre).1, (cut0_facts hpre).2, hpre.1, hpc⟩
 
-theorem R9098.cut_80074228 : CutOK R9098.plan R9098.plan.cuts[2]! := by
+theorem R9098.cut_bc : CutOK R9098.plan R9098.plan.cuts[2]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R9098.cut_800747a8 : CutOK R9098.plan R9098.plan.cuts[10]! := by
+theorem R9098.cut_63c : CutOK R9098.plan R9098.plan.cuts[10]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
 
-theorem R9098.cut_80074258 : CutOK R9098.plan R9098.plan.cuts[3]! := by
+theorem R9098.cut_ec : CutOK R9098.plan R9098.plan.cuts[3]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_800745cc : CutOK R9098.plan R9098.plan.cuts[6]! := by
+theorem R9098.cut_460 : CutOK R9098.plan R9098.plan.cuts[6]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_80074758 : CutOK R9098.plan R9098.plan.cuts[8]! := by
+theorem R9098.cut_5ec : CutOK R9098.plan R9098.plan.cuts[8]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_800747d8 : CutOK R9098.plan R9098.plan.cuts[11]! := by
+theorem R9098.cut_66c : CutOK R9098.plan R9098.plan.cuts[11]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem R9098.cut_80074200 : CutOK R9098.plan R9098.plan.cuts[1]! := by
+theorem R9098.cut_94 : CutOK R9098.plan R9098.plan.cuts[1]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨-, -, h3, -⟩, has, hae, -, hr⟩
   have h := cutP_facts hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 11) (v := ptr m + w (24 * as)) (by simp [eqO]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_80074780 : CutOK R9098.plan R9098.plan.cuts[9]! := by
+theorem R9098.cut_614 : CutOK R9098.plan R9098.plan.cuts[9]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨⟨-, has, -⟩, hlt, -⟩, hae, -, hr⟩
   have h := cutP_facts hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 12) (v := ptr m + w (24 * as)) (by simp [eqL]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_800742d0 : CutOK R9098.plan R9098.plan.cuts[4]! := by
+theorem R9098.cut_164 : CutOK R9098.plan R9098.plan.cuts[4]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨⟨-, -, h3, -⟩, -⟩, hi, -, hr⟩
   have h := cutR_facts hpre hcom hs (e₁ := as + i) (e₂ := ae - 1 - i) (by omega) (by omega) (by omega)
     (hr.get (r := 13) (v := ptr m + w (24 * (as + i) + 11)) (by simp))
     (hr.get (r := 14) (v := ptr m + w (24 * (ae - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_80074480 : CutOK R9098.plan R9098.plan.cuts[5]! := by
+theorem R9098.cut_314 : CutOK R9098.plan R9098.plan.cuts[5]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR_facts hpre hcom hs (e₁ := ae + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -403,7 +404,7 @@ theorem R9098.cut_80074480 : CutOK R9098.plan R9098.plan.cuts[5]! := by
     (hr.get (r := 11) (v := ptr m + w (24 * (mid - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_8007460c : CutOK R9098.plan R9098.plan.cuts[7]! := by
+theorem R9098.cut_4a0 : CutOK R9098.plan R9098.plan.cuts[7]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR_facts hpre hcom hs (e₁ := as + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -411,7 +412,7 @@ theorem R9098.cut_8007460c : CutOK R9098.plan R9098.plan.cuts[7]! := by
     (hr.get (r := 11) (v := ptr m + w (24 * (mid - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_800747fc : CutOK R9098.plan R9098.plan.cuts[12]! := by
+theorem R9098.cut_690 : CutOK R9098.plan R9098.plan.cuts[12]! := by
   cut_intro; rintro m mh ⟨hpre, hpc, hcom, -⟩
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 

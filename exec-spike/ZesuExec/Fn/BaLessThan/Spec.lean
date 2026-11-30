@@ -1,8 +1,9 @@
 import ZesuExec.Fn.Common
 import ZesuExec.Fn.MergeInPlace.Model
+import ZesuExec.Image.Names
 
 /-!
-# `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan` (`0x8007cdbc`, 247 instructions): contract
+# `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan` (`L5392+0x0`, 247 instructions): contract
 
 The comparator `sort.block.block__anon_10553` sorts `bal.EncodeEntry` values (104 bytes) with.
 Source (`transition.zig`, `BaTracker.computeHash`): `lessThan(_, a, b) = std.mem.lessThan(u8,
@@ -27,7 +28,7 @@ open ZesuExec ZesuExec.Fn.MergeInPlace
 /-- `n` as a word. -/
 abbrev w (n : Nat) : Word := BitVec.ofNat 64 n
 
-def entry : Nat := 0x8007cdbc
+def entry : Nat := addr% L5392
 /-- 68 instructions on the longest path (all 20 bytes equal); the frame is 208 bytes. -/
 def bound : Nat := 400
 def fs : Nat := 208

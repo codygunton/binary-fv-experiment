@@ -1,20 +1,21 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip2Forms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's pull-out head (S28, P2)
 
-After the buffer search (`Ip2Forms.lean`, `0x8006e014`), as `C10553/Ip1Forms.lean` (phases `sd`,
+After the buffer search (`Ip2Forms.lean`, `B9057+0x27bc`), as `C10553/Ip1Forms.lean` (phases `sd`,
 `sd2`, `pn`, `ph`) with this copy's frame: `buffer1 = [0, bs)` (slots 64, 72), `pull[0] =
 {find - 1, 0, find, 0, decimal_step(2g)}` and `pull[1]` zero (frame 12680 … 12760), `buffer2 =
 [b2s, b2e)` (`b2s = b2e = 0` when `s ≤ 512`, else `[bs, find)`):
 
-* `sd` at `0x8006edd0` (`a1 = b2s`, `a2 = b2e`);
-* `se` at `0x8006ede8` (the same; `s11`, `s8` reloaded);
-* `pn` at `0x8006ee0c` (after `pull[p]`: the flag `1 - p` in slot 80);
-* `ph` at `0x8006ee2c` (`pull[p]` at `a2`, `a1 = 1 - p`; started in `SPl`).
+* `sd` at `B9057+0x3578` (`a1 = b2s`, `a2 = b2e`);
+* `se` at `B9057+0x3590` (the same; `s11`, `s8` reloaded);
+* `pn` at `B9057+0x35b4` (after `pull[p]`: the flag `1 - p` in slot 80);
+* `ph` at `B9057+0x35d4` (`pull[p]` at `a2`, `a1 = 1 - p`; started in `SPl`).
 
-`0x8006edbc` (the largest-buffer and B-side arms' join into `buffer2`) is reached only through the
-duplicate-key cuts `0x8006e2e0`/`0x8006e300` (`0x8006e33c`, `0x8006e3ec`): its assertion is
+`B9057+0x3564` (the largest-buffer and B-side arms' join into `buffer2`) is reached only through the
+duplicate-key cuts `B9057+0x2a88`/`B9057+0x2aa8` (`B9057+0x2ae4`, `B9057+0x2b94`): its assertion is
 `False` (`ipX`). A form `i3F pc ph` has the variables `g`, `D`, `s`, `a = p`.
 -/
 
@@ -101,7 +102,7 @@ theorem i3F_iff {pc : Nat} {ph : P2} {m mh : Machine} :
 def bPh (K : Nat) (m mh : Machine) : Nat := bI1 m mh + K
 /-- The pull heads: `bI1 + 2^lo + 2^hi·a1` (`a1` the flag `1 - p`) `+ K`. -/
 def bPf (lo hi K : Nat) (m mh : Machine) : Nat := bI1 m mh + 2 ^ lo + 2 ^ hi * rN1 mh 11 + K
-/-- `0x8006ee0c`: the flag in slot 80. -/
+/-- `B9057+0x35b4`: the flag in slot 80. -/
 def bPn (K : Nat) (m mh : Machine) : Nat :=
   bI1 m mh + 2 ^ 44 + 2 ^ 46 * MergeInPlace.u64 mh (frame cfg m) 80 + K
 
@@ -111,10 +112,10 @@ def envPl (m mh : Machine) : Env := entryEnv mh [(mh.reg 12, 40), (frame cfg m, 
 def i3C (pc : Nat) (ph : P2) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (i3F pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def c3edd0 : Cut Machine := i3C 0x8006edd0 .sd (bPh (2 ^ 51 + 200))
-def c3ede8 : Cut Machine := i3C 0x8006ede8 .se (bPh (2 ^ 51 + 100))
-def c3ee0c : Cut Machine := i3C 0x8006ee0c .pn (bPn 50)
-def c3ee2c : Cut Machine := ⟨0x8006ee2c, SPl, (i3F 0x8006ee2c .ph).A, envPl, bPf 45 50 100⟩
+def c3edd0 : Cut Machine := i3C addr% B9057 + 0x3578 .sd (bPh (2 ^ 51 + 200))
+def c3ede8 : Cut Machine := i3C addr% B9057 + 0x3590 .se (bPh (2 ^ 51 + 100))
+def c3ee0c : Cut Machine := i3C addr% B9057 + 0x35b4 .pn (bPn 50)
+def c3ee2c : Cut Machine := ⟨addr% B9057 + 0x35d4, SPl, (i3F addr% B9057 + 0x35d4 .ph).A, envPl, bPf 45 50 100⟩
 
 /-- A pull-head cut in `SF`: the facts its cut lemma needs. -/
 theorem i3_cut {pc : Nat} {ph : P2} {m mh : Machine} (hA : (i3F pc ph).A m mh) :
@@ -123,7 +124,7 @@ theorem i3_cut {pc : Nat} {ph : P2} {m mh : Machine} (hA : (i3F pc ph).A m mh) :
   obtain ⟨_, _, _, _, hp, hpc, hc, -⟩ := i3F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-/-- `0x8006ee2c` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
+/-- `B9057+0x35d4` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
 theorem i3p_cut {pc : Nat} {m mh : Machine} (hA : (i3F pc .ph).A m mh) :
     Env.WF (envPl m mh) SPl ∧ Match (envPl m mh) SPl mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by

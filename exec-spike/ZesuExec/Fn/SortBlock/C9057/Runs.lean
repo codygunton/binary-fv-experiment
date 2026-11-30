@@ -1,8 +1,9 @@
 import ZesuExec.Fn.SortBlock.NetCuts
 import ZesuExec.Fn.AeLessThan.Spec
+import ZesuExec.Image.Names
 
 /-!
-# `sort.block.block__anon_9057` (`0x8006b858`, 8,773 instructions, 386 cut points): copy data and runs
+# `sort.block.block__anon_9057` (`B9057+0x0`, 8,773 instructions, 386 cut points): copy data and runs
 
 The second compiled copy of `std.sort.block.block`, called by `main.buildAccessedEntries`
 (inlined in `main.executeBlockStateless`): `SortEntry` elements (24 bytes, `idx: u32` at offset 0,
@@ -18,17 +19,17 @@ callee frame below it is `mergeInPlace__anon_9098`'s `0xf0` bytes with its compa
 `0x3328 … 0x32c8` of the final frame.
 
 `cutPcs` is the map's 386 cut points (`map/map.json`). The short-input arms (`items.len < 4`):
-the entry; after the three comparator calls of the insertion sort of three (`0x8006b8d8`,
-`0x8006b904`, `0x8006b930`) and the two `mem.swap` calls between them (`0x8006b8f0`,
-`0x8006b920`); the two-element arm's call (`0x800740c8`); the final `swap(0, 1)` of both arms is
-a tail call of `mem.swap` (`0x8007411c`); the epilogue join `0x80074124`.
+the entry; after the three comparator calls of the insertion sort of three (`B9057+0x80`,
+`B9057+0xac`, `B9057+0xd8`) and the two `mem.swap` calls between them (`B9057+0x98`,
+`B9057+0xc8`); the two-element arm's call (`B9057+0x8870`); the final `swap(0, 1)` of both arms is
+a tail call of `mem.swap` (`B9057+0x88c4`); the epilogue join `B9057+0x88cc`.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym
 
 def cfg : Cfg where
-  entry := 0x8006b858
+  entry := addr% B9057
   E := 24
   fs := 0x3330
   stack := 0x3330 + 448
@@ -43,73 +44,73 @@ def cfg : Cfg where
   (`map/reviews.json` `obligations`, `f_800308b0`). -/
   keysDistinct := true
 
-def entry : Nat := 0x8006b858
+def entry : Nat := addr% B9057
 
 /-- The map's cut points of `__anon_9057`. -/
 def cutPcs : List Nat := [
-  0x8006b858, 0x8006b8d8, 0x8006b8f0, 0x8006b904, 0x8006b920, 0x8006b930, 0x8006ba54, 0x8006ba5c,
-  0x8006ba64, 0x8006baa4, 0x8006bb20, 0x8006bb38, 0x8006bb58, 0x8006bb70, 0x8006bba0, 0x8006bbb8,
-  0x8006bbdc, 0x8006bbf4, 0x8006bc14, 0x8006bc38, 0x8006bc74, 0x8006bc8c, 0x8006bcd0, 0x8006bd00,
-  0x8006bd5c, 0x8006bd74, 0x8006bd98, 0x8006bdec, 0x8006be04, 0x8006be20, 0x8006be44, 0x8006be6c,
-  0x8006bea8, 0x8006bf00, 0x8006bf18, 0x8006bf34, 0x8006bf4c, 0x8006bf68, 0x8006bf8c, 0x8006bfa8,
-  0x8006bfe0, 0x8006c01c, 0x8006c048, 0x8006c060, 0x8006c0a8, 0x8006c0c0, 0x8006c104, 0x8006c11c,
-  0x8006c148, 0x8006c168, 0x8006c184, 0x8006c1b0, 0x8006c1cc, 0x8006c1e8, 0x8006c220, 0x8006c244,
-  0x8006c2a0, 0x8006c2b8, 0x8006c2d0, 0x8006c2f4, 0x8006c330, 0x8006c360, 0x8006c384, 0x8006c39c,
-  0x8006c3bc, 0x8006c3d4, 0x8006c3f0, 0x8006c408, 0x8006c41c, 0x8006c450, 0x8006c480, 0x8006c4b4,
-  0x8006c4cc, 0x8006c4e4, 0x8006c520, 0x8006c538, 0x8006c55c, 0x8006c574, 0x8006c588, 0x8006c5a0,
-  0x8006c5b4, 0x8006c5fc, 0x8006c614, 0x8006c62c, 0x8006c64c, 0x8006c668, 0x8006c68c, 0x8006c6b0,
-  0x8006c6d8, 0x8006c700, 0x8006c70c, 0x8006c71c, 0x8006c738, 0x8006c750, 0x8006c768, 0x8006c778,
-  0x8006c790, 0x8006c7c4, 0x8006c7dc, 0x8006c7f0, 0x8006c82c, 0x8006c844, 0x8006c864, 0x8006c888,
-  0x8006c8b8, 0x8006c8d0, 0x8006c900, 0x8006c930, 0x8006c948, 0x8006c96c, 0x8006c988, 0x8006c9a0,
-  0x8006c9c4, 0x8006c9e0, 0x8006c9f8, 0x8006ca20, 0x8006ca4c, 0x8006ca68, 0x8006ca88, 0x8006ca94,
-  0x8006caa4, 0x8006cab8, 0x8006cad0, 0x8006cae8, 0x8006caf8, 0x8006cb10, 0x8006cb28, 0x8006cb40,
-  0x8006cb5c, 0x8006cb88, 0x8006cbb8, 0x8006cbd4, 0x8006cbec, 0x8006cc10, 0x8006cc2c, 0x8006cc44,
-  0x8006cc70, 0x8006cc94, 0x8006ccb0, 0x8006ccc0, 0x8006cce4, 0x8006cd14, 0x8006cd48, 0x8006cd60,
-  0x8006cd7c, 0x8006cd94, 0x8006cda8, 0x8006cdf4, 0x8006ce0c, 0x8006ce20, 0x8006ce44, 0x8006ce74,
-  0x8006ce8c, 0x8006ceb0, 0x8006cee0, 0x8006cef8, 0x8006cf1c, 0x8006cf38, 0x8006cf50, 0x8006cf80,
-  0x8006cf9c, 0x8006cfb4, 0x8006cfd0, 0x8006cfe4, 0x8006d008, 0x8006d024, 0x8006d03c, 0x8006d05c,
-  0x8006d084, 0x8006d0a0, 0x8006d0b8, 0x8006d0bc, 0x8006d0cc, 0x8006d0fc, 0x8006d118, 0x8006d130,
-  0x8006d144, 0x8006d154, 0x8006d218, 0x8006d224, 0x8006d270, 0x8006d2f0, 0x8006d310, 0x8006d354,
-  0x8006d460, 0x8006d4c8, 0x8006d4f0, 0x8006d52c, 0x8006d584, 0x8006d5d4, 0x8006d5e4, 0x8006d66c,
-  0x8006d6a8, 0x8006d6f0, 0x8006d728, 0x8006d758, 0x8006d7cc, 0x8006d824, 0x8006d844, 0x8006d888,
-  0x8006d948, 0x8006d990, 0x8006d9a0, 0x8006da6c, 0x8006da8c, 0x8006dad4, 0x8006db48, 0x8006db7c,
-  0x8006dbe8, 0x8006dc2c, 0x8006dc3c, 0x8006dcc4, 0x8006dd08, 0x8006dd3c, 0x8006dd50, 0x8006ddb0,
-  0x8006de10, 0x8006de1c, 0x8006de50, 0x8006de98, 0x8006deec, 0x8006df18, 0x8006df3c, 0x8006df6c,
-  0x8006dfa0, 0x8006dfd0, 0x8006e008, 0x8006e014, 0x8006e140, 0x8006e15c, 0x8006e178, 0x8006e1cc,
-  0x8006e1fc, 0x8006e21c, 0x8006e24c, 0x8006e27c, 0x8006e2ac, 0x8006e2e0, 0x8006e300, 0x8006e428,
-  0x8006e4c0, 0x8006e510, 0x8006e51c, 0x8006e570, 0x8006e61c, 0x8006e694, 0x8006e854, 0x8006ea00,
-  0x8006eb6c, 0x8006eba8, 0x8006ebc8, 0x8006ec18, 0x8006ec2c, 0x8006ecf4, 0x8006edbc, 0x8006edd0,
-  0x8006ede8, 0x8006ee0c, 0x8006ee2c, 0x8006ee84, 0x8006eef8, 0x8006ef48, 0x8006ef6c, 0x8006ef7c,
-  0x8006efac, 0x8006efd4, 0x8006f004, 0x8006f128, 0x8006f498, 0x8006f524, 0x8006f670, 0x8006f6d8,
-  0x8006f874, 0x8006f92c, 0x8006f974, 0x8006f994, 0x8006f9b0, 0x8006f9e0, 0x8006fa04, 0x8006fa34,
-  0x8006fa5c, 0x8006fb08, 0x8006fc74, 0x8006fd7c, 0x8006fedc, 0x8006ff5c, 0x800701c4, 0x80070208,
-  0x80070214, 0x80070258, 0x8007030c, 0x80070340, 0x80070390, 0x80070420, 0x800705e0, 0x8007078c,
-  0x800708f8, 0x80070970, 0x80070b0c, 0x80070b38, 0x80070b98, 0x80070ce8, 0x80070d90, 0x80070dc8,
-  0x80070e50, 0x80070ebc, 0x80070f10, 0x80070f18, 0x80070f48, 0x80070f68, 0x80070f84, 0x80070fe4,
-  0x800712e0, 0x80071328, 0x8007133c, 0x800713b4, 0x800713dc, 0x80071444, 0x80071484, 0x800714c8,
-  0x800714d4, 0x8007151c, 0x80071594, 0x80071704, 0x80071748, 0x800718f0, 0x80071a74, 0x80071c48,
-  0x80071e2c, 0x80071e84, 0x80071ea0, 0x80072264, 0x8007242c, 0x80072620, 0x80072780, 0x800727d0,
-  0x80072930, 0x800729d8, 0x80072be8, 0x80072c24, 0x80072c6c, 0x80072c80, 0x80072d14, 0x80072d84,
-  0x80072dc8, 0x80072ddc, 0x80072df4, 0x80072e1c, 0x80072e3c, 0x80072ebc, 0x8007305c, 0x80073064,
-  0x80073074, 0x8007317c, 0x80073188, 0x800731a8, 0x800731e4, 0x80073238, 0x800732a8, 0x800732c8,
-  0x800732ec, 0x8007331c, 0x80073350, 0x80073380, 0x800733a8, 0x80073444, 0x80073590, 0x80073638,
-  0x80073784, 0x800737e8, 0x80073950, 0x800739a0, 0x80073a00, 0x80073a30, 0x80073a44, 0x80073a74,
-  0x80073a98, 0x80073ac8, 0x80073bb8, 0x80073d04, 0x80073d88, 0x80073ed4, 0x80073f38, 0x800740ac,
-  0x800740c8, 0x80074124]
+  addr% B9057, addr% B9057 + 0x80, addr% B9057 + 0x98, addr% B9057 + 0xac, addr% B9057 + 0xc8, addr% B9057 + 0xd8, addr% B9057 + 0x1fc, addr% B9057 + 0x204,
+  addr% B9057 + 0x20c, addr% B9057 + 0x24c, addr% B9057 + 0x2c8, addr% B9057 + 0x2e0, addr% B9057 + 0x300, addr% B9057 + 0x318, addr% B9057 + 0x348, addr% B9057 + 0x360,
+  addr% B9057 + 0x384, addr% B9057 + 0x39c, addr% B9057 + 0x3bc, addr% B9057 + 0x3e0, addr% B9057 + 0x41c, addr% B9057 + 0x434, addr% B9057 + 0x478, addr% B9057 + 0x4a8,
+  addr% B9057 + 0x504, addr% B9057 + 0x51c, addr% B9057 + 0x540, addr% B9057 + 0x594, addr% B9057 + 0x5ac, addr% B9057 + 0x5c8, addr% B9057 + 0x5ec, addr% B9057 + 0x614,
+  addr% B9057 + 0x650, addr% B9057 + 0x6a8, addr% B9057 + 0x6c0, addr% B9057 + 0x6dc, addr% B9057 + 0x6f4, addr% B9057 + 0x710, addr% B9057 + 0x734, addr% B9057 + 0x750,
+  addr% B9057 + 0x788, addr% B9057 + 0x7c4, addr% B9057 + 0x7f0, addr% B9057 + 0x808, addr% B9057 + 0x850, addr% B9057 + 0x868, addr% B9057 + 0x8ac, addr% B9057 + 0x8c4,
+  addr% B9057 + 0x8f0, addr% B9057 + 0x910, addr% B9057 + 0x92c, addr% B9057 + 0x958, addr% B9057 + 0x974, addr% B9057 + 0x990, addr% B9057 + 0x9c8, addr% B9057 + 0x9ec,
+  addr% B9057 + 0xa48, addr% B9057 + 0xa60, addr% B9057 + 0xa78, addr% B9057 + 0xa9c, addr% B9057 + 0xad8, addr% B9057 + 0xb08, addr% B9057 + 0xb2c, addr% B9057 + 0xb44,
+  addr% B9057 + 0xb64, addr% B9057 + 0xb7c, addr% B9057 + 0xb98, addr% B9057 + 0xbb0, addr% B9057 + 0xbc4, addr% B9057 + 0xbf8, addr% B9057 + 0xc28, addr% B9057 + 0xc5c,
+  addr% B9057 + 0xc74, addr% B9057 + 0xc8c, addr% B9057 + 0xcc8, addr% B9057 + 0xce0, addr% B9057 + 0xd04, addr% B9057 + 0xd1c, addr% B9057 + 0xd30, addr% B9057 + 0xd48,
+  addr% B9057 + 0xd5c, addr% B9057 + 0xda4, addr% B9057 + 0xdbc, addr% B9057 + 0xdd4, addr% B9057 + 0xdf4, addr% B9057 + 0xe10, addr% B9057 + 0xe34, addr% B9057 + 0xe58,
+  addr% B9057 + 0xe80, addr% B9057 + 0xea8, addr% B9057 + 0xeb4, addr% B9057 + 0xec4, addr% B9057 + 0xee0, addr% B9057 + 0xef8, addr% B9057 + 0xf10, addr% B9057 + 0xf20,
+  addr% B9057 + 0xf38, addr% B9057 + 0xf6c, addr% B9057 + 0xf84, addr% B9057 + 0xf98, addr% B9057 + 0xfd4, addr% B9057 + 0xfec, addr% B9057 + 0x100c, addr% B9057 + 0x1030,
+  addr% B9057 + 0x1060, addr% B9057 + 0x1078, addr% B9057 + 0x10a8, addr% B9057 + 0x10d8, addr% B9057 + 0x10f0, addr% B9057 + 0x1114, addr% B9057 + 0x1130, addr% B9057 + 0x1148,
+  addr% B9057 + 0x116c, addr% B9057 + 0x1188, addr% B9057 + 0x11a0, addr% B9057 + 0x11c8, addr% B9057 + 0x11f4, addr% B9057 + 0x1210, addr% B9057 + 0x1230, addr% B9057 + 0x123c,
+  addr% B9057 + 0x124c, addr% B9057 + 0x1260, addr% B9057 + 0x1278, addr% B9057 + 0x1290, addr% B9057 + 0x12a0, addr% B9057 + 0x12b8, addr% B9057 + 0x12d0, addr% B9057 + 0x12e8,
+  addr% B9057 + 0x1304, addr% B9057 + 0x1330, addr% B9057 + 0x1360, addr% B9057 + 0x137c, addr% B9057 + 0x1394, addr% B9057 + 0x13b8, addr% B9057 + 0x13d4, addr% B9057 + 0x13ec,
+  addr% B9057 + 0x1418, addr% B9057 + 0x143c, addr% B9057 + 0x1458, addr% B9057 + 0x1468, addr% B9057 + 0x148c, addr% B9057 + 0x14bc, addr% B9057 + 0x14f0, addr% B9057 + 0x1508,
+  addr% B9057 + 0x1524, addr% B9057 + 0x153c, addr% B9057 + 0x1550, addr% B9057 + 0x159c, addr% B9057 + 0x15b4, addr% B9057 + 0x15c8, addr% B9057 + 0x15ec, addr% B9057 + 0x161c,
+  addr% B9057 + 0x1634, addr% B9057 + 0x1658, addr% B9057 + 0x1688, addr% B9057 + 0x16a0, addr% B9057 + 0x16c4, addr% B9057 + 0x16e0, addr% B9057 + 0x16f8, addr% B9057 + 0x1728,
+  addr% B9057 + 0x1744, addr% B9057 + 0x175c, addr% B9057 + 0x1778, addr% B9057 + 0x178c, addr% B9057 + 0x17b0, addr% B9057 + 0x17cc, addr% B9057 + 0x17e4, addr% B9057 + 0x1804,
+  addr% B9057 + 0x182c, addr% B9057 + 0x1848, addr% B9057 + 0x1860, addr% B9057 + 0x1864, addr% B9057 + 0x1874, addr% B9057 + 0x18a4, addr% B9057 + 0x18c0, addr% B9057 + 0x18d8,
+  addr% B9057 + 0x18ec, addr% B9057 + 0x18fc, addr% B9057 + 0x19c0, addr% B9057 + 0x19cc, addr% B9057 + 0x1a18, addr% B9057 + 0x1a98, addr% B9057 + 0x1ab8, addr% B9057 + 0x1afc,
+  addr% B9057 + 0x1c08, addr% B9057 + 0x1c70, addr% B9057 + 0x1c98, addr% B9057 + 0x1cd4, addr% B9057 + 0x1d2c, addr% B9057 + 0x1d7c, addr% B9057 + 0x1d8c, addr% B9057 + 0x1e14,
+  addr% B9057 + 0x1e50, addr% B9057 + 0x1e98, addr% B9057 + 0x1ed0, addr% B9057 + 0x1f00, addr% B9057 + 0x1f74, addr% B9057 + 0x1fcc, addr% B9057 + 0x1fec, addr% B9057 + 0x2030,
+  addr% B9057 + 0x20f0, addr% B9057 + 0x2138, addr% B9057 + 0x2148, addr% B9057 + 0x2214, addr% B9057 + 0x2234, addr% B9057 + 0x227c, addr% B9057 + 0x22f0, addr% B9057 + 0x2324,
+  addr% B9057 + 0x2390, addr% B9057 + 0x23d4, addr% B9057 + 0x23e4, addr% B9057 + 0x246c, addr% B9057 + 0x24b0, addr% B9057 + 0x24e4, addr% B9057 + 0x24f8, addr% B9057 + 0x2558,
+  addr% B9057 + 0x25b8, addr% B9057 + 0x25c4, addr% B9057 + 0x25f8, addr% B9057 + 0x2640, addr% B9057 + 0x2694, addr% B9057 + 0x26c0, addr% B9057 + 0x26e4, addr% B9057 + 0x2714,
+  addr% B9057 + 0x2748, addr% B9057 + 0x2778, addr% B9057 + 0x27b0, addr% B9057 + 0x27bc, addr% B9057 + 0x28e8, addr% B9057 + 0x2904, addr% B9057 + 0x2920, addr% B9057 + 0x2974,
+  addr% B9057 + 0x29a4, addr% B9057 + 0x29c4, addr% B9057 + 0x29f4, addr% B9057 + 0x2a24, addr% B9057 + 0x2a54, addr% B9057 + 0x2a88, addr% B9057 + 0x2aa8, addr% B9057 + 0x2bd0,
+  addr% B9057 + 0x2c68, addr% B9057 + 0x2cb8, addr% B9057 + 0x2cc4, addr% B9057 + 0x2d18, addr% B9057 + 0x2dc4, addr% B9057 + 0x2e3c, addr% B9057 + 0x2ffc, addr% B9057 + 0x31a8,
+  addr% B9057 + 0x3314, addr% B9057 + 0x3350, addr% B9057 + 0x3370, addr% B9057 + 0x33c0, addr% B9057 + 0x33d4, addr% B9057 + 0x349c, addr% B9057 + 0x3564, addr% B9057 + 0x3578,
+  addr% B9057 + 0x3590, addr% B9057 + 0x35b4, addr% B9057 + 0x35d4, addr% B9057 + 0x362c, addr% B9057 + 0x36a0, addr% B9057 + 0x36f0, addr% B9057 + 0x3714, addr% B9057 + 0x3724,
+  addr% B9057 + 0x3754, addr% B9057 + 0x377c, addr% B9057 + 0x37ac, addr% B9057 + 0x38d0, addr% B9057 + 0x3c40, addr% B9057 + 0x3ccc, addr% B9057 + 0x3e18, addr% B9057 + 0x3e80,
+  addr% B9057 + 0x401c, addr% B9057 + 0x40d4, addr% B9057 + 0x411c, addr% B9057 + 0x413c, addr% B9057 + 0x4158, addr% B9057 + 0x4188, addr% B9057 + 0x41ac, addr% B9057 + 0x41dc,
+  addr% B9057 + 0x4204, addr% B9057 + 0x42b0, addr% B9057 + 0x441c, addr% B9057 + 0x4524, addr% B9057 + 0x4684, addr% B9057 + 0x4704, addr% B9057 + 0x496c, addr% B9057 + 0x49b0,
+  addr% B9057 + 0x49bc, addr% B9057 + 0x4a00, addr% B9057 + 0x4ab4, addr% B9057 + 0x4ae8, addr% B9057 + 0x4b38, addr% B9057 + 0x4bc8, addr% B9057 + 0x4d88, addr% B9057 + 0x4f34,
+  addr% B9057 + 0x50a0, addr% B9057 + 0x5118, addr% B9057 + 0x52b4, addr% B9057 + 0x52e0, addr% B9057 + 0x5340, addr% B9057 + 0x5490, addr% B9057 + 0x5538, addr% B9057 + 0x5570,
+  addr% B9057 + 0x55f8, addr% B9057 + 0x5664, addr% B9057 + 0x56b8, addr% B9057 + 0x56c0, addr% B9057 + 0x56f0, addr% B9057 + 0x5710, addr% B9057 + 0x572c, addr% B9057 + 0x578c,
+  addr% B9057 + 0x5a88, addr% B9057 + 0x5ad0, addr% B9057 + 0x5ae4, addr% B9057 + 0x5b5c, addr% B9057 + 0x5b84, addr% B9057 + 0x5bec, addr% B9057 + 0x5c2c, addr% B9057 + 0x5c70,
+  addr% B9057 + 0x5c7c, addr% B9057 + 0x5cc4, addr% B9057 + 0x5d3c, addr% B9057 + 0x5eac, addr% B9057 + 0x5ef0, addr% B9057 + 0x6098, addr% B9057 + 0x621c, addr% B9057 + 0x63f0,
+  addr% B9057 + 0x65d4, addr% B9057 + 0x662c, addr% B9057 + 0x6648, addr% B9057 + 0x6a0c, addr% B9057 + 0x6bd4, addr% B9057 + 0x6dc8, addr% B9057 + 0x6f28, addr% B9057 + 0x6f78,
+  addr% B9057 + 0x70d8, addr% B9057 + 0x7180, addr% B9057 + 0x7390, addr% B9057 + 0x73cc, addr% B9057 + 0x7414, addr% B9057 + 0x7428, addr% B9057 + 0x74bc, addr% B9057 + 0x752c,
+  addr% B9057 + 0x7570, addr% B9057 + 0x7584, addr% B9057 + 0x759c, addr% B9057 + 0x75c4, addr% B9057 + 0x75e4, addr% B9057 + 0x7664, addr% B9057 + 0x7804, addr% B9057 + 0x780c,
+  addr% B9057 + 0x781c, addr% B9057 + 0x7924, addr% B9057 + 0x7930, addr% B9057 + 0x7950, addr% B9057 + 0x798c, addr% B9057 + 0x79e0, addr% B9057 + 0x7a50, addr% B9057 + 0x7a70,
+  addr% B9057 + 0x7a94, addr% B9057 + 0x7ac4, addr% B9057 + 0x7af8, addr% B9057 + 0x7b28, addr% B9057 + 0x7b50, addr% B9057 + 0x7bec, addr% B9057 + 0x7d38, addr% B9057 + 0x7de0,
+  addr% B9057 + 0x7f2c, addr% B9057 + 0x7f90, addr% B9057 + 0x80f8, addr% B9057 + 0x8148, addr% B9057 + 0x81a8, addr% B9057 + 0x81d8, addr% B9057 + 0x81ec, addr% B9057 + 0x821c,
+  addr% B9057 + 0x8240, addr% B9057 + 0x8270, addr% B9057 + 0x8360, addr% B9057 + 0x84ac, addr% B9057 + 0x8530, addr% B9057 + 0x867c, addr% B9057 + 0x86e0, addr% B9057 + 0x8854,
+  addr% B9057 + 0x8870, addr% B9057 + 0x88cc]
 
 /-! ## Short input (`items.len < 4`) -/
 
 sym_run runE := run zesuImage cutPcs 400 entry (S0 cfg)
-sym_run runD8 := run zesuImage cutPcs 400 0x8006b8d8 Rotate.SO
-sym_run runF0 := run zesuImage cutPcs 400 0x8006b8f0 Rotate.SO
-sym_run run904 := run zesuImage cutPcs 400 0x8006b904 Rotate.SO
-sym_run run920 := run zesuImage cutPcs 400 0x8006b920 Rotate.SO
+sym_run runD8 := run zesuImage cutPcs 400 addr% B9057 + 0x80 Rotate.SO
+sym_run runF0 := run zesuImage cutPcs 400 addr% B9057 + 0x98 Rotate.SO
+sym_run run904 := run zesuImage cutPcs 400 addr% B9057 + 0xac Rotate.SO
+sym_run run920 := run zesuImage cutPcs 400 addr% B9057 + 0xc8 Rotate.SO
 /-- `cutPcs` and `mem.swap`'s entry: the final `swap(0, 1)` of the short arms jumps there after
 the epilogue (a tail call, `Plan.tail`). -/
-def tailStops : List Nat := cutPcs ++ [0x80074838]
+def tailStops : List Nat := cutPcs ++ [addr% Swap9080]
 
-sym_run run930 := run zesuImage tailStops 400 0x8006b930 (SE cfg)
-sym_run run40c8 := run zesuImage tailStops 400 0x800740c8 (SE cfg)
-sym_run runEp := run zesuImage cutPcs 400 0x80074124 (SE cfg)
+sym_run run930 := run zesuImage tailStops 400 addr% B9057 + 0xd8 (SE cfg)
+sym_run run40c8 := run zesuImage tailStops 400 addr% B9057 + 0x8870 (SE cfg)
+sym_run runEp := run zesuImage cutPcs 400 addr% B9057 + 0x88cc (SE cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

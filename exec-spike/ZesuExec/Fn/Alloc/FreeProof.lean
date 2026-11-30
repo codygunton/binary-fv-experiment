@@ -1,6 +1,7 @@
 import ZesuExec.Fn.Alloc.FreeLeaves
 import ZesuExec.Vc.LeafCheck
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
 
 /-!
 # `FreeF.freef_spec`: `alt_fl_alloc.free` meets its contract over the free-list invariant
@@ -16,20 +17,20 @@ moves the run to `zesuImage`. `FreeF.freef_sail`: the same at the Sail level.
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.SailLink
 
-theorem FreeF.leaf_80042134_0 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves 0x80042134)[0]! := by
+theorem FreeF.leaf_1fc_0 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[0]! := by
   leaf_intro
   exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide)
 
-theorem FreeF.leaf_80042134_3 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves 0x80042134)[3]! := by
+theorem FreeF.leaf_1fc_3 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[3]! := by
   leaf_intro
   exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide)
 
-theorem FreeF.leaf_80042170_0 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[3]! (FreeF.plan.leaves 0x80042170)[0]! := by
+theorem FreeF.leaf_238_0 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[3]! (FreeF.plan.leaves addr% FreeF + 0x238)[0]! := by
   leaf_intro
   exact leafFPush (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide)

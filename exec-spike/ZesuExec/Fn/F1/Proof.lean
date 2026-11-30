@@ -1,7 +1,7 @@
 import ZesuExec.Fn.F1.Vc
 
 /-!
-# F1 proof: `f1_spec : Spec zesuImage 0x800cb40c 197 (Pre Alloc.contract L items) (Post …)`
+# F1 proof: `f1_spec : Spec zesuImage F1+0x0 197 (Pre Alloc.contract L items) (Post …)`
 
 From `F1.reach` (`Fn/F1/Vc.lean`) at the entry cut, whose assertion is `Pre` of the entry
 machine and whose budget is `bound`; generic in the allocator contract (`f1_spec_keep`, which TX

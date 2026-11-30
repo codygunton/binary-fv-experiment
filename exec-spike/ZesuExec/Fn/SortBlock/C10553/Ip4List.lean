@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4Forms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase, its cuts for the plan (S28)
 
 `ip4_cuts` (42 cuts, address order) with their runs' leaves; the callees' return addresses
-(`ip4LtRets`: comparator `0x8007cdbc`; `ip4CpyRets`: `memcpy` `0x800e06c0`). Plan indices 253–294.
+(`ip4LtRets`: comparator `L5392+0x0`; `ip4CpyRets`: `memcpy` `memcpy+0x0`). Plan indices 253–294.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -14,9 +15,9 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
 /-- The comparator's return addresses (left and right case). -/
 def ip4LtRets : List Nat :=
-  [0x8007c610, 0x8007c790, 0x8007c7e8, 0x8007c82c, 0x8007ca18, 0x8007ca4c, 0x8007ca90]
+  [addr% B10553 + 0x5740, addr% B10553 + 0x58c0, addr% B10553 + 0x5918, addr% B10553 + 0x595c, addr% B10553 + 0x5b48, addr% B10553 + 0x5b7c, addr% B10553 + 0x5bc0]
 /-- The `memcpy` return addresses (the value `items[buffer.start]` copied to the frame). -/
-def ip4CpyRets : List Nat := [0x8007c728, 0x8007c9c4]
+def ip4CpyRets : List Nat := [addr% B10553 + 0x5858, addr% B10553 + 0x5af4]
 
 /-! ## The cuts -/
 
@@ -31,14 +32,14 @@ def ip4_cuts : List (Cut Machine × List Leaf) := [
   (ci4c884, runI4c884_leaves), (ci4c8b0, runI4c8b0_leaves), (ci4c8d0, runI4c8d0_leaves),
   (ci4c8e4, runI4c8e4_leaves), (ci4c910, runI4c910_leaves), (ci4c920, runI4c920_leaves),
   (ci4c934, runI4c934_leaves),
-  (ci4X 0x8007c97c, runI4c97c_leaves), (ci4X 0x8007c9a8, runI4c9a8_leaves),
-  (ci4X 0x8007c9c4, runI4c9c4_leaves), (ci4X 0x8007c9f0, runI4c9f0_leaves),
-  (ci4X 0x8007ca18, runI4ca18_leaves), (ci4X 0x8007ca2c, runI4ca2c_leaves),
-  (ci4X 0x8007ca4c, runI4ca4c_leaves), (ci4X 0x8007ca70, runI4ca70_leaves),
-  (ci4X 0x8007ca90, runI4ca90_leaves), (ci4X 0x8007cae0, runI4cae0_leaves),
-  (ci4XI 0x8007caf4 5 6, runI4caf4_leaves), (ci4X 0x8007cb20, runI4cb20_leaves),
-  (ci4X 0x8007cb38, runI4cb38_leaves), (ci4XI 0x8007cb4c 17 5, runI4cb4c_leaves),
-  (ci4X 0x8007cb78, runI4cb78_leaves), (ci4X 0x8007cb88, runI4cb88_leaves),
-  (ci4XI 0x8007cb9c 16 17, runI4cb9c_leaves)]
+  (ci4X addr% B10553 + 0x5aac, runI4c97c_leaves), (ci4X addr% B10553 + 0x5ad8, runI4c9a8_leaves),
+  (ci4X addr% B10553 + 0x5af4, runI4c9c4_leaves), (ci4X addr% B10553 + 0x5b20, runI4c9f0_leaves),
+  (ci4X addr% B10553 + 0x5b48, runI4ca18_leaves), (ci4X addr% B10553 + 0x5b5c, runI4ca2c_leaves),
+  (ci4X addr% B10553 + 0x5b7c, runI4ca4c_leaves), (ci4X addr% B10553 + 0x5ba0, runI4ca70_leaves),
+  (ci4X addr% B10553 + 0x5bc0, runI4ca90_leaves), (ci4X addr% B10553 + 0x5c10, runI4cae0_leaves),
+  (ci4XI addr% B10553 + 0x5c24 5 6, runI4caf4_leaves), (ci4X addr% B10553 + 0x5c50, runI4cb20_leaves),
+  (ci4X addr% B10553 + 0x5c68, runI4cb38_leaves), (ci4XI addr% B10553 + 0x5c7c 17 5, runI4cb4c_leaves),
+  (ci4X addr% B10553 + 0x5ca8, runI4cb78_leaves), (ci4X addr% B10553 + 0x5cb8, runI4cb88_leaves),
+  (ci4XI addr% B10553 + 0x5ccc 16 17, runI4cb9c_leaves)]
 
 end ZesuExec.Fn.SortBlock.C10553

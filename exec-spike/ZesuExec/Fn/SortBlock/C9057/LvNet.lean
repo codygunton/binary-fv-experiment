@@ -1,13 +1,14 @@
 import ZesuExec.Fn.SortBlock.C9057.NetLoop
 import ZesuExec.Fn.SortBlock.C9057.LvHead
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the networks' end → the first level head (programme plan S28)
 
-Leaf 1 of the network loop's range end `0x8006ba64` (`decimal ≥ len`, `len ≥ 8`; the form
-`nf8006ba64` of `C9057/NetVc.lean`): the run sets up the merge levels' frame slots (`0x8006d164`
-…) and reaches the level head `0x8006d270` with group size 1: the networks' invariant after `D`
-ranges is the levels' invariant at group size 1 (`minv_of_loop`; 10553's `leaf_80077158_1`).
+Leaf 1 of the network loop's range end `B9057+0x20c` (`decimal ≥ len`, `len ≥ 8`; the form
+`nf8006ba64` of `C9057/NetVc.lean`): the run sets up the merge levels' frame slots (`B9057+0x190c`
+…) and reaches the level head `B9057+0x1a18` with group size 1: the networks' invariant after `D`
+ranges is the levels' invariant at group size 1 (`minv_of_loop`; 10553's `leaf_288_1`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -18,7 +19,7 @@ open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 set_option maxRecDepth 4000
 
-theorem B9057.leaf_8006ba64_1 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves 0x8006ba64)[1]! := by
+theorem B9057.leaf_20c_1 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves addr% B9057 + 0x20c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA

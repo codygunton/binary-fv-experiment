@@ -1,13 +1,14 @@
 import ZesuExec.Fn.SortBlock.C9057.LvLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the merge levels' ends (programme plan S28)
 
-* `0x8006d218` (after the 4-way branch) → `0x8006d224`: `s1 = items.ptr - 24` from slot 256.
-* `0x8006d224` (`iterator.nextLevel()`): `decimal_step`, `numerator_step` of group size `2g`
+* `B9057+0x19c0` (after the 4-way branch) → `B9057+0x19cc`: `s1 = items.ptr - 24` from slot 256.
+* `B9057+0x19cc` (`iterator.nextLevel()`): `decimal_step`, `numerator_step` of group size `2g`
   (`decAt_grp`), to the next level head while `decimal_step < len`, else (`2g = D`) to the
   epilogue with the items sorted (`minv_done`).
-* `0x8006ecf4` (the 4-way branch's first `nextLevel` half) → `0x8006d218`: `decimal_step` into
+* `B9057+0x349c` (the 4-way branch's first `nextLevel` half) → `B9057+0x19c0`: `decimal_step` into
   slot 112, `s11 = items.ptr` from slot 248.
 * The cut lemmas of the four level cuts (`lvF_iff`, `cutF_facts`).
 -/
@@ -22,33 +23,33 @@ set_option maxRecDepth 4000
 
 /-! ## Cut lemmas -/
 
-theorem B9057.cut_8006d218 : CutOK B9057.plan B9057.plan.cuts[186]! := by
+theorem B9057.cut_19c0 : CutOK B9057.plan B9057.plan.cuts[186]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006d224 : CutOK B9057.plan B9057.plan.cuts[187]! := by
+theorem B9057.cut_19cc : CutOK B9057.plan B9057.plan.cuts[187]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006d270 : CutOK B9057.plan B9057.plan.cuts[188]! := by
+theorem B9057.cut_1a18 : CutOK B9057.plan B9057.plan.cuts[188]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006ecf4 : CutOK B9057.plan B9057.plan.cuts[189]! := by
+theorem B9057.cut_349c : CutOK B9057.plan B9057.plan.cuts[189]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-/-! ## `0x8006d218` → `0x8006d224` -/
+/-! ## `B9057+0x19c0` → `B9057+0x19cc` -/
 
-theorem B9057.leaf_8006d218_0 : LeafGoal B9057.plan B9057.plan.cuts[186]! (B9057.plan.leaves 0x8006d218)[0]! := by
+theorem B9057.leaf_19c0_0 : LeafGoal B9057.plan B9057.plan.cuts[186]! (B9057.plan.leaves addr% B9057 + 0x19c0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -75,7 +76,7 @@ theorem B9057.leaf_8006d218_0 : LeafGoal B9057.plan B9057.plan.cuts[186]! (B9057
     rw [lvSlS hsl' (by simp [Lv.slots, lvBase]) hlv hl28, lvSlS hsl (by simp [Lv.slots, lvBase]) hlv hl28]
     omega
 
-/-! ## The level's end `0x8006d224` -/
+/-! ## The level's end `B9057+0x19cc` -/
 
 section
 variable {m mh : Machine} {g D : Nat}
@@ -105,7 +106,7 @@ theorem lvE_R2 (hlv : LvOk m g D) (hl : len m < 2 ^ 28)
 
 end
 
-theorem B9057.leaf_8006d224_0 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057.plan.leaves 0x8006d224)[0]! := by
+theorem B9057.leaf_19cc_0 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057.plan.leaves addr% B9057 + 0x19cc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -159,7 +160,7 @@ theorem B9057.leaf_8006d224_0 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057
     have := lvLog2 hlv hl28
     omega
 
-theorem B9057.leaf_8006d224_1 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057.plan.leaves 0x8006d224)[1]! := by
+theorem B9057.leaf_19cc_1 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057.plan.leaves addr% B9057 + 0x19cc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -196,9 +197,9 @@ theorem B9057.leaf_8006d224_1 : LeafGoal B9057.plan B9057.plan.cuts[187]! (B9057
   · exact epiF_iff.mpr ⟨hpre, he, hst.1, lvSorts hR (lvItems_keep hst.2 hit)⟩
   · unfold bLe; omega
 
-/-! ## `0x8006ecf4` → `0x8006d218` -/
+/-! ## `B9057+0x349c` → `B9057+0x19c0` -/
 
-theorem B9057.leaf_8006ecf4_0 : LeafGoal B9057.plan B9057.plan.cuts[189]! (B9057.plan.leaves 0x8006ecf4)[0]! := by
+theorem B9057.leaf_349c_0 : LeafGoal B9057.plan B9057.plan.cuts[189]! (B9057.plan.leaves addr% B9057 + 0x349c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA

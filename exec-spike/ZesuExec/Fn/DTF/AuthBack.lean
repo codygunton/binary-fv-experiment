@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.AuthStep
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the second half of the `txAuthList` loop (programme plan S7 step 4)
 
-After a tuple's last field (`AuthEnd`, `0x80002868`/`0x80002820`): `n + 1` at `S-0x2f8`,
+After a tuple's last field (`AuthEnd`, `DTF+0x235c`/`DTF+0x2314`): `n + 1` at `S-0x2f8`,
 `16 n`/`128 n` at `S-0x330`/`S-0x338` (`AuthApp`), then the store into the slot `bp + 0x90 n`
-(`0x80002420`, `0x80002434`) when `n < cap`; else the growth (`AuthGrow`: remap, which is F0 and
+(`DTF+0x1f14`, `DTF+0x1f28`) when `n < cap`; else the growth (`AuthGrow`: remap, which is F0 and
 returns null; `alloc(newCap n · 0x90, log2 alignment 4)`; `memcpy`; `free(bp, n · 0x90, 4)`;
 `AuthNew`, `AuthNewF`; the store with the new block). Here: the tools those leaves share.
 -/
@@ -322,7 +323,7 @@ theorem f2_blk {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
 theorem end_2868 {σ : Sig} {m : Machine} (hA : (mkCut (table[137]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 6 false true := by
   obtain ⟨L, Xo, Xl, hlive, hx⟩ := extra_of_A (d := table[137]!) (by decide) (by decide) hA
-  rw [show (table[137]!).pc = 0x80002868 by decide] at hx
+  rw [show (table[137]!).pc = addr% DTF + 0x235c by decide] at hx
   exact ⟨L, Xo, Xl, hlive, by simpa [Extra, AuthExtra] using hx⟩
 
 /-- `end_2868` with the source's rows over the same blocks. -/
@@ -331,7 +332,7 @@ theorem end_2868h {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[137]!) 
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[137]!) σ m Xo ∧
       AuthEnd σ m Xl 6 false true := by
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[137]!).pc = 0x80002868 by decide] at hx
+  rw [show (table[137]!).pc = addr% DTF + 0x235c by decide] at hx
   exact ⟨L, Xo, Xl, hlive, hsh, by simpa [Extra, AuthExtra] using hx⟩
 
 /-- At a return site `table[i]!` of a `decodeItem` call (outcome at `fr + ko`): the call
@@ -406,7 +407,7 @@ theorem decode_ne_nil {b : List Byte} {l : Bool} {h p : Nat} (hd : F2.decode b =
   | nil => simp [F2.decode] at hd
   | cons => simp
 
-/-- At `s`'s return site (`0x80002820`): the tuple state without the field cursor with its live
+/-- At `s`'s return site (`DTF+0x2314`): the tuple state without the field cursor with its live
 list and the site's rows over its blocks, and the outcome on the slice from field 5. -/
 theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[136]!) σ m Xo ∧ ∃ c hh p n j ht pt q before,
@@ -416,7 +417,7 @@ theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
   obtain ⟨mc, L, Xo, Xl, hsx, hlive, hsh, hX, harm, hpre, hk, -, -, hout⟩ :=
     f2_ret (i := 136) (ko := 0x2e0)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA
-  rw [show (table[136]!).pc = 0x80002820 by decide] at hsx
+  rw [show (table[136]!).pc = addr% DTF + 0x2314 by decide] at hsx
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_false] at hsx
   obtain ⟨c, hh, p, n, j, ht, pt, q, he, hcur⟩ := hsx
   obtain ⟨a11, a12⟩ := hcur rfl
@@ -429,7 +430,7 @@ theorem end_2820 {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
     simp only [endSlots, List.mem_cons, List.not_mem_nil, or_false] at ho; omega)) hX he,
     hres⟩
 
-/-- At `0x80002820` without the field cursor. -/
+/-- At `DTF+0x2314` without the field cursor. -/
 theorem end_2820a {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ AuthEnd σ m Xl 5 false false := by
   obtain ⟨L, Xo, Xl, hlive, -, c, hh, p, n, j, ht, pt, q, -, he, -⟩ := end_2820 hA
@@ -468,7 +469,7 @@ theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) 
     tupOk_succ hok hs5 (by rw [tupPay_drop hle]; exact hd') (by simp [tupLen]; omega), hv⟩,
     h', p0, hP, hp0, hK, h1, hkn, hW, by rw [tupPay_drop hle]; exact hd'⟩
 
-/-- At `0x80002820` with `s` checked (empty `s`'s leaves): `s`'s payload length `p0`. -/
+/-- At `DTF+0x2314` with `s` checked (empty `s`'s leaves): `s`'s payload length `p0`. -/
 theorem end_2820s {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) (h4 : σ.t = 4)
     (hpre : Pre σ.A σ.g σ.m) (hav : Avail σ m)
     (herr : (Sym.init 0 768 2).eval (envOf (table[136]!).shape σ m) = 0)

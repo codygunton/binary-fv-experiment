@@ -5,7 +5,9 @@
 # when
 #   - a staged Lean file under exec-spike/ (outside the generated Sail model
 #     exec-spike/sail-riscv-lean/) fails tools/forbidden.sh;
-#   - a staged file under exec-spike/map/ or exec-spike/ZesuExec/ contains a conflict marker.
+#   - a staged file under exec-spike/map/ or exec-spike/ZesuExec/ contains a conflict marker;
+#   - a staged hand-written Lean file under exec-spike/ZesuExec/ contains an address literal that
+#     `zmap names check` rejects (plan S31 step 7, rule 19).
 # Bypassing it with `--no-verify` is forbidden (plan rule 18).
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -47,10 +49,16 @@ if [ ${#marked[@]} -gt 0 ]; then
   fi
 fi
 
-# ---- HOOK POINT (plan S31): `zmap names check` ----------------------------------------------
-# S31 adds here: reject a staged hand-written Lean file (in "${lean[@]}", staged copy under
-# $tmp/) that contains an address literal `zmap names check` rejects; set fail=1 on rejection.
-# ----------------------------------------------------------------------------------------------
+# S31 step 7: address literals in staged hand-written Lean files (`zmap names check` classifies
+# the staged copies by their package-relative paths under $tmp/exec-spike).
+if [ ${#lean[@]} -gt 0 ]; then
+  out=$(cd "$here/.." && python3 -m zmap names check --root "$tmp/exec-spike" "${lean[@]/#/$tmp/}")
+  if [ $? -ne 0 ]; then
+    echo "pre-commit: address literals in staged hand-written Lean files (plan rule 19):" >&2
+    printf '%s\n' "${out//$tmp\//}" >&2
+    fail=1
+  fi
+fi
 
 [ $fail -eq 0 ] || echo "pre-commit: commit rejected; fix the staged files (never --no-verify)." >&2
 exit $fail

@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesB
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: a redistribution step's search (S28)
 
-`0x8007c708`: `items[buffer.start]` copied to the frame value (`memcpy`, `cpy_val`) → `0x8007c728`:
+`B10553+0x5838`: `items[buffer.start]` copied to the frame value (`memcpy`, `cpy_val`) → `B10553+0x5858`:
 `findFirstForward`'s skip (`skip = max((E - be) / unique, 1)`, at most `2·unique` rounds,
 `skip_rounds`) or, `[be, E)` empty, the rotation.
 -/
@@ -45,9 +46,9 @@ theorem w_skip {q : Nat} (hq : q < 2 ^ 63) :
   · rfl
   · rw [if_neg (by simp; omega), show max q 1 = q by omega]; simp
 
-/-! ## `0x8007c708`: `items[buffer.start]` to the frame -/
+/-! ## `B10553+0x5838`: `items[buffer.start]` to the frame -/
 
-theorem B10553.leaf_8007c708_0 : LeafGoal B10553.plan B10553.plan.cuts[261]! (B10553.plan.leaves 0x8007c708)[0]! := by
+theorem B10553.leaf_5838_0 : LeafGoal B10553.plan B10553.plan.cuts[261]! (B10553.plan.leaves addr% B10553 + 0x5838)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -73,7 +74,7 @@ theorem B10553.leaf_8007c708_0 : LeafGoal B10553.plan B10553.plan.cuts[261]! (B1
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hs' : ItIs m m' Gi := hsI.keep hst.2
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007c728 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x5858 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have e11 : (Sym.bin .add (.var 9) (.bin .mul (.var 23) (.var 27))).eval (envF cfg m mh) = ip m a := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), v 23 (by decide), v 27 (by decide),
       r9, r23, r27, ptr_mul, ip]; simp
@@ -96,7 +97,7 @@ theorem B10553.leaf_8007c708_0 : LeafGoal B10553.plan B10553.plan.cuts[261]! (B1
   all_goals rename_i m'' hpost
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hV'', hsk, hrk⟩ := cpy_val hpre hst.1 hpost hs' (by omega) g10 g11 g12
-  all_goals have hpc'' : m''.pc.toNat = 0x8007c728 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x5858 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hS'' : SlotsAre m'' (frame cfg m) (Ip4.slots m g D s a b .rv) := hsk (by simp [Ip4.slots, ip4Base, ip4Pull, lvSlots]) hsl'
   all_goals have hBR'' := bBR_of hS'' hpre hlv hip
   · exact hpc''
@@ -115,9 +116,9 @@ theorem B10553.leaf_8007c708_0 : LeafGoal B10553.plan B10553.plan.cuts[261]! (B1
       rg_of ((hrk _).trans g22) (by omega)]
     omega
 
-/-! ## `0x8007c728`: the skip, or `[be, E)` empty -/
+/-! ## `B10553+0x5858`: the skip, or `[be, E)` empty -/
 
-theorem B10553.leaf_8007c728_0 : LeafGoal B10553.plan B10553.plan.cuts[262]! (B10553.plan.leaves 0x8007c728)[0]! := by
+theorem B10553.leaf_5858_0 : LeafGoal B10553.plan B10553.plan.cuts[262]! (B10553.plan.leaves addr% B10553 + 0x5858)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -169,7 +170,7 @@ theorem B10553.leaf_8007c728_0 : LeafGoal B10553.plan B10553.plan.cuts[262]! (B1
     have : 2 * b / 2 / 2 + (iE m D g - (a + b)) / 2 + (iE m D g - a) / 2 ≤ b := by omega
     omega
 
-theorem B10553.leaf_8007c728_1 : LeafGoal B10553.plan B10553.plan.cuts[262]! (B10553.plan.leaves 0x8007c728)[1]! := by
+theorem B10553.leaf_5858_1 : LeafGoal B10553.plan B10553.plan.cuts[262]! (B10553.plan.leaves addr% B10553 + 0x5858)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA

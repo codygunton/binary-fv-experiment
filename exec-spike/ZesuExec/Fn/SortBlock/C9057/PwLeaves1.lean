@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.LvHead
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves2
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 2-way cache branch's pair ends (programme plan S28)
 
-* `0x8006e510` (after the `memcpy` of the cache's rest) → `0x8006e51c`: `ra = B.end` from slot 384;
-* `0x8006e51c` (the pair merged): the next pair's head `0x8006e570` (`B.end < len`: `pair_next`,
-  `numerator` after the pair `pwN2`), or the level's end `0x8006d224` (`pair_last`, `pinv_end`).
+* `B9057+0x2cb8` (after the `memcpy` of the cache's rest) → `B9057+0x2cc4`: `ra = B.end` from slot 384;
+* `B9057+0x2cc4` (the pair merged): the next pair's head `B9057+0x2d18` (`B.end < len`: `pair_next`,
+  `numerator` after the pair `pwN2`), or the level's end `B9057+0x19cc` (`pair_last`, `pinv_end`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -56,9 +57,9 @@ theorem pwSlS {L : List (Nat × Word)} (hs : SlotsAre mh (frame cfg m) (pwS0 m g
 
 end
 
-/-! ## `0x8006e510` → `0x8006e51c` -/
+/-! ## `B9057+0x2cb8` → `B9057+0x2cc4` -/
 
-theorem B9057.leaf_8006e510_0 : LeafGoal B9057.plan B9057.plan.cuts[223]! (B9057.plan.leaves 0x8006e510)[0]! := by
+theorem B9057.leaf_2cb8_0 : LeafGoal B9057.plan B9057.plan.cuts[223]! (B9057.plan.leaves addr% B9057 + 0x2cb8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hit, hj⟩, hr⟩ := pwF_iff.mp hA
@@ -94,9 +95,9 @@ theorem B9057.leaf_8006e510_0 : LeafGoal B9057.plan B9057.plan.cuts[223]! (B9057
       show slS m m' = lS m D g from pwSlS (L := [(368, _), (376, _)]) hsl' hlv hl28]
     omega
 
-/-! ## `0x8006e51c`: the pair merged -/
+/-! ## `B9057+0x2cc4`: the pair merged -/
 
-theorem B9057.leaf_8006e51c_0 : LeafGoal B9057.plan B9057.plan.cuts[224]! (B9057.plan.leaves 0x8006e51c)[0]! := by
+theorem B9057.leaf_2cc4_0 : LeafGoal B9057.plan B9057.plan.cuts[224]! (B9057.plan.leaves addr% B9057 + 0x2cc4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hit, hj⟩, hr⟩ := pwF_iff.mp hA
@@ -136,7 +137,7 @@ theorem B9057.leaf_8006e51c_0 : LeafGoal B9057.plan B9057.plan.cuts[224]! (B9057
       show slS m m' = lS m D g from pwSlS (L := [(368, _), (376, _)]) (by simpa [Pw.slots] using hsl') hlv hl28]
     omega
 
-theorem B9057.leaf_8006e51c_1 : LeafGoal B9057.plan B9057.plan.cuts[224]! (B9057.plan.leaves 0x8006e51c)[1]! := by
+theorem B9057.leaf_2cc4_1 : LeafGoal B9057.plan B9057.plan.cuts[224]! (B9057.plan.leaves addr% B9057 + 0x2cc4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs⟩, hj⟩, hr⟩ := pwF_iff.mp hA

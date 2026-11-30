@@ -1,4 +1,5 @@
 import ZesuExec.Fn.F6.Regions
+import ZesuExec.Image.Names
 
 /-!
 # F6 symbolic runs: from the entry, from every call-return point, from the three loop heads
@@ -9,15 +10,15 @@ open ZesuExec ZesuExec.Sym
 
 sym_run runE := run zesuImage cuts 400 entry S0
 sym_run run0 := run zesuImage cuts 400 ret0 (SC xN)
-sym_run runS0 := run zesuImage cuts 400 0x800d5d38 (SC xN)
-sym_run runS1 := run zesuImage cuts 400 0x800d5dc0 (SC xN)
-sym_run runS2 := run zesuImage cuts 400 0x800d5dec (SC xN)
-sym_run runS3 := run zesuImage cuts 400 0x800d5e18 (SC xN)
-sym_run runS4 := run zesuImage cuts 400 0x800d5e44 (SC xN)
-sym_run runS5 := run zesuImage cuts 400 0x800d5e70 (SC xN)
-sym_run runS6 := run zesuImage cuts 400 0x800d5e9c (SC xN)
-sym_run runS7 := run zesuImage cuts 400 0x800d5ec8 (SC xN)
-sym_run runS8 := run zesuImage cuts 400 0x800d5ef4 (SC xN)
+sym_run runS0 := run zesuImage cuts 400 addr% F6 + 0x80 (SC xN)
+sym_run runS1 := run zesuImage cuts 400 addr% F6 + 0x108 (SC xN)
+sym_run runS2 := run zesuImage cuts 400 addr% F6 + 0x134 (SC xN)
+sym_run runS3 := run zesuImage cuts 400 addr% F6 + 0x160 (SC xN)
+sym_run runS4 := run zesuImage cuts 400 addr% F6 + 0x18c (SC xN)
+sym_run runS5 := run zesuImage cuts 400 addr% F6 + 0x1b8 (SC xN)
+sym_run runS6 := run zesuImage cuts 400 addr% F6 + 0x1e4 (SC xN)
+sym_run runS7 := run zesuImage cuts 400 addr% F6 + 0x210 (SC xN)
+sym_run runS8 := run zesuImage cuts 400 addr% F6 + 0x23c (SC xN)
 sym_run run9 := run zesuImage cuts 400 ret9 (SC xN)
 sym_run run10 := run zesuImage cuts 400 ret10 (SC xN)
 sym_run run11 := run zesuImage cuts 400 ret11 (SC xN)

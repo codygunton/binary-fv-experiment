@@ -422,7 +422,7 @@
  {
   "type": "function",
   "fn": "f_80076d2c",
-  "name": "array_list.Aligned([]const",
+  "name": "array_list.Aligned([]const u8,null).ensureTotalCapacityPrecise",
   "n_instr": 105,
   "order": 125,
   "cuts_needing_assertions": 9,
@@ -518,7 +518,7 @@
  {
   "type": "function",
   "fn": "f_800d5b24",
-  "name": "hash_map.HashMapUnmanaged([32]u8,[]const",
+  "name": "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).getOrPutAssumeCapacityAdapted__anon_18378",
   "n_instr": 101,
   "order": 161,
   "cuts_needing_assertions": 7,
@@ -530,7 +530,7 @@
  {
   "type": "function",
   "fn": "f_800dfe5c",
-  "name": "hash_map.HashMapUnmanaged([32]u8,[]const",
+  "name": "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).grow",
   "n_instr": 198,
   "order": 162,
   "cuts_needing_assertions": 7,
@@ -614,7 +614,7 @@
  {
   "type": "function",
   "fn": "f_800d6348",
-  "name": "hash_map.HashMap([32]u8,[]const",
+  "name": "hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).deinit",
   "n_instr": 32,
   "order": 190,
   "cuts_needing_assertions": 2,

@@ -10,6 +10,7 @@ import ZesuExec.Fn.SortBlock.C10553.Ip1Lib
 import ZesuExec.Fn.SortBlock.C10553.Ip3Cuts
 import ZesuExec.Fn.Rotate.C10572.Proof
 import ZesuExec.Fn.Memmove.Proof
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the plan `B10553` (programme plan S28)
@@ -19,7 +20,7 @@ The cuts in order (indices are stable: new cuts go at the end): the short input'
 load, the five network entries, the range's end, then each network's cuts by address; the merge
 levels' head and end; the 2-way cache branch; the 4-way cache branch; the in-place branch's
 phases (P4 first: `Ip4List.lean`; then P1+P2: `Ip1Lib.lean`; then P3: `Ip3FormsB.lean`, whose
-second cut at `0x8007b450` is alt `1`).
+second cut at `B10553+0x4580` is alt `1`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -30,9 +31,9 @@ def cutTable : List (Cut Machine × List Leaf) := [
   (cE, runE_leaves), (c50, run50_leaves), (c5c, run5c_leaves), (c88, run88_leaves),
   (c98, run98_leaves), (cc0, runc0_leaves), (ccc, runcc_leaves), (cc00, runcc00_leaves),
   (cc08, runcc08_leaves), (cEp, runEp_leaves),
-  (cnL, runL_leaves), (cnT, runT_leaves), (cnA 0x800771f8 4, runA4_leaves),
-  (cnA 0x8007735c 5, runA5_leaves), (cnA 0x80077294 6, runA6_leaves),
-  (cnA 0x80077304 7, runA7_leaves), (cnA 0x8007723c 8, runA8_leaves), (cnB, runB_leaves),
+  (cnL, runL_leaves), (cnT, runT_leaves), (cnA addr% B10553 + 0x328 4, runA4_leaves),
+  (cnA addr% B10553 + 0x48c 5, runA5_leaves), (cnA addr% B10553 + 0x3c4 6, runA6_leaves),
+  (cnA addr% B10553 + 0x434 7, runA7_leaves), (cnA addr% B10553 + 0x36c 8, runA8_leaves), (cnB, runB_leaves),
   -- network of 4
   (cn8007720c, run8007720c_leaves), (cn80077218, run80077218_leaves), (cn80077e1c, run80077e1c_leaves), (cn80077e3c, run80077e3c_leaves), (cn80077e6c, run80077e6c_leaves), (cn80077f48, run80077f48_leaves), (cn80077f50, run80077f50_leaves), (cn80077f7c, run80077f7c_leaves), (cn80077fa4, run80077fa4_leaves), (cn80077fd0, run80077fd0_leaves), (cn80078004, run80078004_leaves), (cn800781ac, run800781ac_leaves),
   -- network of 5 (indices 30–58)
@@ -138,32 +139,32 @@ def cutTable : List (Cut Machine × List Leaf) := [
   ip4_cuts ++
   -- P1+P2: block size, buffer search, pull-out (indices 295–364)
   ip1_cuts ++
-  -- P3: the pair loop (indices 365–471; index 399 is `0x8007b450` alt 1)
+  -- P3: the pair loop (indices 365–471; index 399 is `B10553+0x4580` alt 1)
   ip3_cuts
 
 /-- The comparator's return addresses. -/
 def ltRets : List Nat :=
-  [0x80076f50, 0x80076f88, 0x80076fc0, 0x8007cc00,
-   0x8007720c, 0x80077e1c, 0x80077e6c, 0x80077f48, 0x80077f7c, 0x80077fd0, 0x800781ac,
-   0x800772ac, 0x80077370, 0x80077874, 0x800778cc, 0x800778f8, 0x80077914, 0x80077938,
-   0x8007797c, 0x800779d4, 0x800779fc, 0x80077a34, 0x80077a90, 0x80077eac, 0x80077f08,
-   0x80077f24, 0x8007803c, 0x80078088, 0x800780a4, 0x800780c4, 0x80078104, 0x80078154,
-   0x80078188, 0x800786d8, 0x800786f4, 0x80078714, 0x80078754, 0x800787b0, 0x800787d0,
-   0x800787e8, 0x80078824, 0x80078854, 0x80078870, 0x800788c0, 0x800788e8, 0x80078928,
-   0x80078978, 0x80078990, 0x800789fc, 0x80078e50, 0x80078e68, 0x80078ebc, 0x80078ed8,
-   0x80078f0c, 0x80078f6c, 0x80078f84, 0x80078ff0, 0x8007731c, 0x80077250,
-   0x80077ac8, 0x80077b58, 0x80077bbc, 0x80077bd8, 0x80077c14, 0x80077c60, 0x80077ca4,
-   0x80077d24, 0x80077d4c, 0x80077d74, 0x80077da0, 0x80077df0, 0x80078a40, 0x80078a5c,
-   0x80078aac, 0x80078b14, 0x80078b54, 0x80078b78, 0x80078ba4, 0x80078be8, 0x80078c10,
-   0x80078c4c, 0x80078cac, 0x80078cc4, 0x80078d20, 0x80078d38, 0x80078d98, 0x80078db0,
-   0x80078e14,
-   0x800773e8, 0x80077454, 0x800774e4, 0x80077560, 0x800775c4, 0x80077600, 0x8007764c, 0x800776a4,
-   0x80077708, 0x80077798, 0x80077824, 0x800781f8, 0x8007825c, 0x80078288, 0x800782ac, 0x800782f4,
-   0x8007830c, 0x8007836c, 0x800783bc, 0x800783ec, 0x80078444, 0x8007846c, 0x80078494, 0x800784d4,
-   0x80078540, 0x80078558, 0x800785a4, 0x800785bc, 0x80078608, 0x80078620, 0x8007868c,
-   0x8007a30c, 0x8007a328, 0x8007a3e0,
-   0x8007922c, 0x800792cc, 0x80079388, 0x80079420, 0x80079450, 0x80079544, 0x800795d0, 0x800796dc,
-   0x80079868, 0x800798dc, 0x800799a8] ++ ip4LtRets
+  [addr% B10553 + 0x80, addr% B10553 + 0xb8, addr% B10553 + 0xf0, addr% B10553 + 0x5d30,
+   addr% B10553 + 0x33c, addr% B10553 + 0xf4c, addr% B10553 + 0xf9c, addr% B10553 + 0x1078, addr% B10553 + 0x10ac, addr% B10553 + 0x1100, addr% B10553 + 0x12dc,
+   addr% B10553 + 0x3dc, addr% B10553 + 0x4a0, addr% B10553 + 0x9a4, addr% B10553 + 0x9fc, addr% B10553 + 0xa28, addr% B10553 + 0xa44, addr% B10553 + 0xa68,
+   addr% B10553 + 0xaac, addr% B10553 + 0xb04, addr% B10553 + 0xb2c, addr% B10553 + 0xb64, addr% B10553 + 0xbc0, addr% B10553 + 0xfdc, addr% B10553 + 0x1038,
+   addr% B10553 + 0x1054, addr% B10553 + 0x116c, addr% B10553 + 0x11b8, addr% B10553 + 0x11d4, addr% B10553 + 0x11f4, addr% B10553 + 0x1234, addr% B10553 + 0x1284,
+   addr% B10553 + 0x12b8, addr% B10553 + 0x1808, addr% B10553 + 0x1824, addr% B10553 + 0x1844, addr% B10553 + 0x1884, addr% B10553 + 0x18e0, addr% B10553 + 0x1900,
+   addr% B10553 + 0x1918, addr% B10553 + 0x1954, addr% B10553 + 0x1984, addr% B10553 + 0x19a0, addr% B10553 + 0x19f0, addr% B10553 + 0x1a18, addr% B10553 + 0x1a58,
+   addr% B10553 + 0x1aa8, addr% B10553 + 0x1ac0, addr% B10553 + 0x1b2c, addr% B10553 + 0x1f80, addr% B10553 + 0x1f98, addr% B10553 + 0x1fec, addr% B10553 + 0x2008,
+   addr% B10553 + 0x203c, addr% B10553 + 0x209c, addr% B10553 + 0x20b4, addr% B10553 + 0x2120, addr% B10553 + 0x44c, addr% B10553 + 0x380,
+   addr% B10553 + 0xbf8, addr% B10553 + 0xc88, addr% B10553 + 0xcec, addr% B10553 + 0xd08, addr% B10553 + 0xd44, addr% B10553 + 0xd90, addr% B10553 + 0xdd4,
+   addr% B10553 + 0xe54, addr% B10553 + 0xe7c, addr% B10553 + 0xea4, addr% B10553 + 0xed0, addr% B10553 + 0xf20, addr% B10553 + 0x1b70, addr% B10553 + 0x1b8c,
+   addr% B10553 + 0x1bdc, addr% B10553 + 0x1c44, addr% B10553 + 0x1c84, addr% B10553 + 0x1ca8, addr% B10553 + 0x1cd4, addr% B10553 + 0x1d18, addr% B10553 + 0x1d40,
+   addr% B10553 + 0x1d7c, addr% B10553 + 0x1ddc, addr% B10553 + 0x1df4, addr% B10553 + 0x1e50, addr% B10553 + 0x1e68, addr% B10553 + 0x1ec8, addr% B10553 + 0x1ee0,
+   addr% B10553 + 0x1f44,
+   addr% B10553 + 0x518, addr% B10553 + 0x584, addr% B10553 + 0x614, addr% B10553 + 0x690, addr% B10553 + 0x6f4, addr% B10553 + 0x730, addr% B10553 + 0x77c, addr% B10553 + 0x7d4,
+   addr% B10553 + 0x838, addr% B10553 + 0x8c8, addr% B10553 + 0x954, addr% B10553 + 0x1328, addr% B10553 + 0x138c, addr% B10553 + 0x13b8, addr% B10553 + 0x13dc, addr% B10553 + 0x1424,
+   addr% B10553 + 0x143c, addr% B10553 + 0x149c, addr% B10553 + 0x14ec, addr% B10553 + 0x151c, addr% B10553 + 0x1574, addr% B10553 + 0x159c, addr% B10553 + 0x15c4, addr% B10553 + 0x1604,
+   addr% B10553 + 0x1670, addr% B10553 + 0x1688, addr% B10553 + 0x16d4, addr% B10553 + 0x16ec, addr% B10553 + 0x1738, addr% B10553 + 0x1750, addr% B10553 + 0x17bc,
+   addr% B10553 + 0x343c, addr% B10553 + 0x3458, addr% B10553 + 0x3510,
+   addr% B10553 + 0x235c, addr% B10553 + 0x23fc, addr% B10553 + 0x24b8, addr% B10553 + 0x2550, addr% B10553 + 0x2580, addr% B10553 + 0x2674, addr% B10553 + 0x2700, addr% B10553 + 0x280c,
+   addr% B10553 + 0x2998, addr% B10553 + 0x2a0c, addr% B10553 + 0x2ad8] ++ ip4LtRets
 
 /-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
 def rotC : Callee Machine zesuImage where
@@ -173,7 +174,7 @@ def rotC : Callee Machine zesuImage where
   Post _ _ m m' := Rotate.Post Rotate.C10572.cfg m m' ∧ Fn.Preserved m m'
   spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (Rotate.C10572.r10572_spec m hpc hpre)
 
-/-- `memmove` (the `memcpy` service entered at `0x800e06d0`, `Memmove.memmove_spec`). -/
+/-- `memmove` (the `memcpy` service entered at `memmove+0x0`, `Memmove.memmove_spec`). -/
 def memmoveC : Callee Machine zesuImage where
   entry := Memmove.entry
   bound := Memmove.bound
@@ -182,20 +183,20 @@ def memmoveC : Callee Machine zesuImage where
   spec _ _ := Memmove.memmove_spec
 
 /-- The `memcpy` calls' return addresses (2-way and 4-way cache branches). -/
-def cpyRets : List Nat := [0x8007a35c, 0x8007a420, 0x8007a518,
-  0x80079278, 0x80079298, 0x800793a8, 0x800793cc, 0x80079484, 0x800794b8, 0x800794f0, 0x80079598,
-  0x800796fc, 0x80079724, 0x800797ac, 0x800797d0, 0x800797fc, 0x800798a0, 0x800799c8, 0x800799ec,
-  0x80079a50, 0x80079a6c, 0x80079a98] ++ ip4CpyRets
+def cpyRets : List Nat := [addr% B10553 + 0x348c, addr% B10553 + 0x3550, addr% B10553 + 0x3648,
+  addr% B10553 + 0x23a8, addr% B10553 + 0x23c8, addr% B10553 + 0x24d8, addr% B10553 + 0x24fc, addr% B10553 + 0x25b4, addr% B10553 + 0x25e8, addr% B10553 + 0x2620, addr% B10553 + 0x26c8,
+  addr% B10553 + 0x282c, addr% B10553 + 0x2854, addr% B10553 + 0x28dc, addr% B10553 + 0x2900, addr% B10553 + 0x292c, addr% B10553 + 0x29d0, addr% B10553 + 0x2af8, addr% B10553 + 0x2b1c,
+  addr% B10553 + 0x2b80, addr% B10553 + 0x2b9c, addr% B10553 + 0x2bc8] ++ ip4CpyRets
 
 /-- P3's comparator returns (the pair loop's tests, `binaryFirst`/`binaryLast`, the merges). -/
 def ip3LtRets : List Nat :=
-  [0x8007af6c, 0x8007af88, 0x8007b168, 0x8007b1fc, 0x8007b33c, 0x8007b3c0, 0x8007b554,
-   0x8007b644, 0x8007b6f0, 0x8007b88c, 0x8007bc84, 0x8007c164, 0x8007c380]
+  [addr% B10553 + 0x409c, addr% B10553 + 0x40b8, addr% B10553 + 0x4298, addr% B10553 + 0x432c, addr% B10553 + 0x446c, addr% B10553 + 0x44f0, addr% B10553 + 0x4684,
+   addr% B10553 + 0x4774, addr% B10553 + 0x4820, addr% B10553 + 0x49bc, addr% B10553 + 0x4db4, addr% B10553 + 0x5294, addr% B10553 + 0x54b0]
 
 /-- P3's `memcpy` returns (the cache and buffer copies). -/
 def ip3CpyRets : List Nat :=
-  [0x8007b048, 0x8007b134, 0x8007b1cc, 0x8007b380, 0x8007b594, 0x8007b6bc, 0x8007b85c,
-   0x8007b958, 0x8007b9b8, 0x8007c1a4, 0x8007c280]
+  [addr% B10553 + 0x4178, addr% B10553 + 0x4264, addr% B10553 + 0x42fc, addr% B10553 + 0x44b0, addr% B10553 + 0x46c4, addr% B10553 + 0x47ec, addr% B10553 + 0x498c,
+   addr% B10553 + 0x4a88, addr% B10553 + 0x4ae8, addr% B10553 + 0x52d4, addr% B10553 + 0x53b0]
 
 def vcPlan : Plan Machine zesuImage where
   cuts := cutTable.map (·.1)
@@ -204,12 +205,12 @@ def vcPlan : Plan Machine zesuImage where
   leavesAlt := fun pc k =>
     ((cutTable.find? fun p => p.1.pc == pc && p.1.alt.idx == k).map (·.2)).getD []
   callee := fun r => if r ∈ ltRets then some ltC else if r ∈ cpyRets then some (Callee.memcpy _ _)
-    else if r = 0x8007a3fc then some memmoveC else if r = 0x8007a280 then some rotC
+    else if r = addr% B10553 + 0x352c then some memmoveC else if r = addr% B10553 + 0x33b0 then some rotC
     else if r ∈ ip1LtRets ++ ip3LtRets then some ltC
     else if r ∈ ip1CpyRets ++ ip3CpyRets then some (Callee.memcpy _ _)
     else if r ∈ ip1SetRets then some memsetC
-    else if r = 0x8007b570 ∨ r = 0x8007c180 then some memmoveC
-    else if r = 0x8007adac ∨ r = 0x8007b19c then some rotC else none
+    else if r = addr% B10553 + 0x46a0 ∨ r = addr% B10553 + 0x52b0 then some memmoveC
+    else if r = addr% B10553 + 0x3edc ∨ r = addr% B10553 + 0x42cc then some rotC else none
   Post := Post cfg
 
 zesu_plan B10553 := vcPlan

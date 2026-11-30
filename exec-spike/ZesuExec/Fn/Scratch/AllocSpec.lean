@@ -1,11 +1,12 @@
 import ZesuExec.Fn.Scratch.Spec
 import ZesuExec.Fn.Alloc.Contract
+import ZesuExec.Image.Names
 
 /-!
 # Contract of `scratch_arena.alloc` (programme plan S13)
 
 Draft, unreviewed (contract rule). Transcribed from `src/stateless/executor/scratch_arena.zig`
-and the code at `0x800db7a4`: `alloc(ctx = a0, len = a1, log2 alignment = a2, ret_addr = a3)` on a
+and the code at `SA+0x0`: `alloc(ctx = a0, len = a1, log2 alignment = a2, ret_addr = a3)` on a
 `ScratchArena` at `ctx` (`child = {ptr, vtable}` at 0 and 8, `chunks` at 16, `last_chunk_size`
 at 24; a chunk header holds `next` at 0, `cap` at 8, `used` at 16, from the chunk's start).
 
@@ -13,7 +14,7 @@ Fast path: when there is a newest chunk and `alignUp(chunk + used) + len ≤ chu
 words, unsigned), the answer is `alignUp(chunk + used)` and `used` becomes its end minus `chunk`.
 Otherwise a new chunk of `newSize` bytes (`max(len + 2^align + 23, 4096)` when
 `last_chunk_size = 0`, else `max(len + 2^align + 23, 2 · last_chunk_size)`) is requested from the
-child allocator, `alt_fl_alloc` (`child.vtable` is `0x801136d8`, its vtable in rodata), with
+child allocator, `alt_fl_alloc` (`child.vtable` is `alt_fl_alloc.vtable+0x0`, its vtable in rodata), with
 alignment 8 and the caller's `ret_addr`. Null from the child gives null. A block `b` becomes the
 newest chunk (`next` = the old `chunks`, `cap = newSize`, `chunks = b`,
 `last_chunk_size = newSize`) and the answer is `alignUp(b + 24)` with `used` at its end.
@@ -32,7 +33,7 @@ namespace ZesuExec.Fn.Scratch
 open ZesuExec
 
 /-- `alt_fl_alloc`'s vtable (rodata). -/
-def allocVt : Nat := 0x801136d8
+def allocVt : Nat := sym% alt_fl_alloc.vtable
 
 /-- `ctx.last_chunk_size`. -/
 def lastSize (m : Machine) : Word := word m (m.reg 10 + 24)

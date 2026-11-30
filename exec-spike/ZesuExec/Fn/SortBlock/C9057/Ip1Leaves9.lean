@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into the in-place pair loop (S28, P2 → P3; plan 302)
 
-`0x8006ee0c` with `pull[1]` done (the flag in slot 80 clear) → the pair loop's head `0x80070258`
+`B9057+0x35b4` with `pull[1]` done (the flag in slot 80 clear) → the pair loop's head `B9057+0x4a00`
 with `j = 0` (`IpP3Forms.lean`): the run hoists `block_size` and the buffers' addresses into the
 frame; the items are the level's start items (`IpPair` with `j = 0`).
 -/
@@ -147,7 +148,7 @@ theorem q_slots (hm : Match (envF cfg m mh) ss m') (hr : ss.regions.length = 1) 
 end
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006ee0c_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.plan.leaves 0x8006ee0c)[1]! := by
+theorem B9057.leaf_35b4_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.plan.leaves addr% B9057 + 0x35b4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA
@@ -192,7 +193,7 @@ theorem B9057.leaf_8006ee0c_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057
     simp only [BitVec.toNat_zero, Nat.sub_zero]
     omega
 
-/-! ## The pair loop's head (`0x80070258`): infeasible leaves -/
+/-! ## The pair loop's head (`B9057+0x4a00`): infeasible leaves -/
 
 /-- `pull[0].to = 0 < from = F - 1`: the arms with `to ≥ from` are infeasible (arithmetic). -/
 theorem q_head_tofrom {pc : Nat} {m mh : Machine} (hA : (ih9F pc .head).A m mh)
@@ -230,34 +231,34 @@ theorem q_head_Aempty {pc : Nat} {m mh : Machine} (hA : (ih9F pc .head).A m mh)
   · exact key _ (by decide) _ h
   · exact key _ (by decide) _ h
 
-theorem B9057.leaf_80070258_1 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[1]! := by
+theorem B9057.leaf_4a00_1 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[1]! := by
   -- infeasible (arithmetic): `pull[0].to ≥ pull[0].from`
   leaf_intro
   intro m mh hA hc
   exact (q_head_tofrom hA (hc _ (List.mem_cons_of_mem _ List.mem_cons_self))).elim
 
-theorem B9057.leaf_80070258_2 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[2]! := by
+theorem B9057.leaf_4a00_2 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[2]! := by
   -- infeasible (arithmetic): `pull[0].to ≥ pull[0].from`
   leaf_intro
   intro m mh hA hc
   exact (q_head_tofrom hA (hc _ (List.mem_cons_of_mem _ List.mem_cons_self))).elim
 
-theorem B9057.leaf_80070258_3 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[3]! := by
+theorem B9057.leaf_4a00_3 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[3]! := by
   -- infeasible (arithmetic): `pull[0].to ≥ pull[0].from`
   leaf_intro
   intro m mh hA hc
   exact (q_head_tofrom hA (hc _ (List.mem_cons_of_mem _ List.mem_cons_self))).elim
 
-theorem B9057.leaf_80070258_4 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves 0x80070258)[4]! := by
+theorem B9057.leaf_4a00_4 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.plan.leaves addr% B9057 + 0x4a00)[4]! := by
   -- infeasible (arithmetic): `A.start + pull[0].count = A.end`, but `F < decimal_step`
   leaf_intro
   intro m mh hA hc
   exact (q_head_Aempty hA (hc _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))).elim
 
-/-! ## A pair done (`0x80070214`) → the next pair's head (`0x80070258`) -/
+/-! ## A pair done (`B9057+0x49bc`) → the next pair's head (`B9057+0x4a00`) -/
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_80070214_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.plan.leaves 0x80070214)[0]! := by
+theorem B9057.leaf_49bc_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.plan.leaves addr% B9057 + 0x49bc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, s, hpre, hpc, hcom, hlv, hip, hsl, hit, hr⟩ := ih9F_iff.mp hA

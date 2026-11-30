@@ -1,13 +1,14 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip3Forms
 import ZesuExec.Fn.SortBlock.C10553.Ip1Runs
 import ZesuExec.Fn.SortBlock.Ip1Model
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's buffer search and pull-out (S28, P1/P2)
 
 The in-place level of group size `g` (`L = decimal_step = lS m D g ≥ 512`, `block.zig` 329–535),
-with distinct keys (`InPlace.lean`), from the level head's leaf 0 (`0x80079b2c`) to the pair
-loop's head (`0x8007adfc`, `Ip3Forms.lean`):
+with distinct keys (`InPlace.lean`), from the level head's leaf 0 (`B10553+0x2c5c`) to the pair
+loop's head (`B10553+0x3f2c`, `Ip3Forms.lean`):
 
 1. `math.sqrt(L)` (two loops, `sq0`, `sq1`): `s` with `IsSqrt L s`, `bs = L / s + 1`,
    `F = find` (`ipFind`), `memset(pull, 0, 80)` (`ms`);
@@ -24,7 +25,7 @@ loop's head (`0x8007adfc`, `Ip3Forms.lean`):
 
 Unreachable cuts (assertion `False`): the search's `binaryLast` over `[index, end)`, every B-side
 search and buffer bookkeeping arm, the pull-out's `binaryFirst` over `[start, index)` and first
-reversal, and the whole right pull (`0x8007a97c` … `0x8007ac18`).
+reversal, and the whole right pull (`B10553+0x3aac` … `B10553+0x3d48`).
 
 A form `i1F pc ph` has six variables: `x 0 = g`, `x 1 = D`, `x 2 = s`, `x 3 = a` (`j`/`k` of the
 square root loops, `count`, or `p`), `x 4 = b` (the root `R`, `sz`, or the swap `i`), `x 5 = kb`
@@ -271,7 +272,7 @@ def bPl (inner : Machine → Nat) (m mh : Machine) : Nat :=
 /-- Inner budgets of a count: before the reversals; the second reversal (`2^10` per pair left of
 both reversals, `8` per byte left of the pair `t0 - t2`); the third. -/
 def inPre (K : Nat) (_ : Machine) : Nat := 2 ^ 27 + K
-/-- A count done (`0x8007a6cc`). -/
+/-- A count done (`B10553+0x37fc`). -/
 def inDone (_ : Machine) : Nat := 50
 def inR2h (K : Nat) (mh : Machine) : Nat := 2 ^ 10 * (rN1 mh 19 / 2 + 2) + 2 ^ 10 * (rN1 mh 19 / 2) + K
 def inR2 (K : Nat) (mh : Machine) : Nat :=
@@ -301,118 +302,118 @@ def i1X (pc : Nat) (st : SState) : Cut Machine :=
   ⟨pc, st, fun _ _ => False, fun m mh => envF cfg m mh, fun _ _ => 0⟩
 
 -- P1: `math.sqrt`, `memset`, the search
-def c1b2c : Cut Machine := i1C 0x80079b2c (SF cfg) .sq0 (bSq0 100)
-def c1b40 : Cut Machine := i1C 0x80079b40 (SF cfg) .sq1 (bSq1 100)
-def c1bb8 : Cut Machine := i1C 0x80079bb8 (SF cfg) .ms (bMs 200)
+def c1b2c : Cut Machine := i1C addr% B10553 + 0x2c5c (SF cfg) .sq0 (bSq0 100)
+def c1b40 : Cut Machine := i1C addr% B10553 + 0x2c70 (SF cfg) .sq1 (bSq1 100)
+def c1bb8 : Cut Machine := i1C addr% B10553 + 0x2ce8 (SF cfg) .ms (bMs 200)
 /-- unreachable (distinct keys): the next range's search (the first range supplies the buffer). -/
-def c1c48 : Cut Machine := i1X 0x80079c48 (SF cfg)
+def c1c48 : Cut Machine := i1X addr% B10553 + 0x2d78 (SF cfg)
 /-- unreachable (distinct keys): the iterator's next range. -/
-def c1c54 : Cut Machine := i1X 0x80079c54 (SF cfg)
-def c1c70 : Cut Machine := i1C 0x80079c70 (SF cfg) .it (bMs 100)
-def c1cd8 : Cut Machine := i1C 0x80079cd8 (SF cfg) .fc (bSr none (2 ^ 15))
-def c1cf0 : Cut Machine := i1C 0x80079cf0 (SF cfg) .fm (bSr none (2 ^ 15 - 100))
-def c1d10 : Cut Machine := i1C 0x80079d10 (SF cfg) .fl (bSr (some 21) 3400)
-def c1d34 : Cut Machine := i1C 0x80079d34 (SF cfg) .fr (bSr (some 21) 2900)
+def c1c54 : Cut Machine := i1X addr% B10553 + 0x2d84 (SF cfg)
+def c1c70 : Cut Machine := i1C addr% B10553 + 0x2da0 (SF cfg) .it (bMs 100)
+def c1cd8 : Cut Machine := i1C addr% B10553 + 0x2e08 (SF cfg) .fc (bSr none (2 ^ 15))
+def c1cf0 : Cut Machine := i1C addr% B10553 + 0x2e20 (SF cfg) .fm (bSr none (2 ^ 15 - 100))
+def c1d10 : Cut Machine := i1C addr% B10553 + 0x2e40 (SF cfg) .fl (bSr (some 21) 3400)
+def c1d34 : Cut Machine := i1C addr% B10553 + 0x2e64 (SF cfg) .fr (bSr (some 21) 2900)
 /-- unreachable (distinct keys): `binaryLast` over `[index, end)` (the first comparison is true). -/
-def c1d4c : Cut Machine := i1X 0x80079d4c (SF cfg)
+def c1d4c : Cut Machine := i1X addr% B10553 + 0x2e7c (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
-def c1d6c : Cut Machine := i1X 0x80079d6c (SF cfg)
-def c1d94 : Cut Machine := i1C 0x80079d94 (SF cfg) .bl (bSr (some 21) 1600)
-def c1db4 : Cut Machine := i1C 0x80079db4 (SF cfg) .br (bSr (some 21) 1100)
-def c1dec : Cut Machine := i1C 0x80079dec (SF cfg) .fd (bSr none 200)
-def c1e30 : Cut Machine := i1C 0x80079e30 SFt .fe (bSr none 100)
+def c1d6c : Cut Machine := i1X addr% B10553 + 0x2e9c (SF cfg)
+def c1d94 : Cut Machine := i1C addr% B10553 + 0x2ec4 (SF cfg) .bl (bSr (some 21) 1600)
+def c1db4 : Cut Machine := i1C addr% B10553 + 0x2ee4 (SF cfg) .br (bSr (some 21) 1100)
+def c1dec : Cut Machine := i1C addr% B10553 + 0x2f1c (SF cfg) .fd (bSr none 200)
+def c1e30 : Cut Machine := i1C addr% B10553 + 0x2f60 SFt .fe (bSr none 100)
 /-- unreachable (distinct keys): the B-side search (the A side found `find` values). -/
-def c1f2c : Cut Machine := i1X 0x80079f2c (SF cfg)
+def c1f2c : Cut Machine := i1X addr% B10553 + 0x305c (SF cfg)
 /-- unreachable (distinct keys): the B-side search's head. -/
-def c1f48 : Cut Machine := i1X 0x80079f48 (SF cfg)
+def c1f48 : Cut Machine := i1X addr% B10553 + 0x3078 (SF cfg)
 /-- unreachable (distinct keys): the B-side `findFirstBackward`'s copy. -/
-def c1f88 : Cut Machine := i1X 0x80079f88 (SF cfg)
+def c1f88 : Cut Machine := i1X addr% B10553 + 0x30b8 (SF cfg)
 /-- unreachable (distinct keys): its return. -/
-def c1fa0 : Cut Machine := i1X 0x80079fa0 (SF cfg)
+def c1fa0 : Cut Machine := i1X addr% B10553 + 0x30d0 (SF cfg)
 /-- unreachable (distinct keys): its linear scan. -/
-def c1fc0 : Cut Machine := i1X 0x80079fc0 (SF cfg)
+def c1fc0 : Cut Machine := i1X addr% B10553 + 0x30f0 (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
-def c1fe8 : Cut Machine := i1X 0x80079fe8 (SF cfg)
+def c1fe8 : Cut Machine := i1X addr% B10553 + 0x3118 (SF cfg)
 /-- unreachable (distinct keys): its `binaryFirst` (first arm). -/
-def c1ffc : Cut Machine := i1X 0x80079ffc (SF cfg)
+def c1ffc : Cut Machine := i1X addr% B10553 + 0x312c (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
-def c201c : Cut Machine := i1X 0x8007a01c (SF cfg)
+def c201c : Cut Machine := i1X addr% B10553 + 0x314c (SF cfg)
 /-- unreachable (distinct keys): its `binaryFirst` (second arm). -/
-def c2040 : Cut Machine := i1X 0x8007a040 (SF cfg)
+def c2040 : Cut Machine := i1X addr% B10553 + 0x3170 (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
-def c2060 : Cut Machine := i1X 0x8007a060 (SF cfg)
+def c2060 : Cut Machine := i1X addr% B10553 + 0x3190 (SF cfg)
 /-- unreachable (distinct keys): the B-side search's end. -/
-def c2120 : Cut Machine := i1X 0x8007a120 (SF cfg)
+def c2120 : Cut Machine := i1X addr% B10553 + 0x3250 (SF cfg)
 /-- unreachable (distinct keys): the B-side buffer bookkeeping. -/
-def c215c : Cut Machine := i1X 0x8007a15c SFp
+def c215c : Cut Machine := i1X addr% B10553 + 0x328c SFp
 /-- unreachable (distinct keys): the largest-buffer arm. -/
-def c2250 : Cut Machine := i1X 0x8007a250 (SF cfg)
-def c25f4 : Cut Machine := i1C 0x8007a5f4 (SF cfg) .sd (bPh (2 ^ 51 + 200))
-def c2600 : Cut Machine := i1C 0x8007a600 (SF cfg) .sd2 (bPh (2 ^ 51 + 100))
+def c2250 : Cut Machine := i1X addr% B10553 + 0x3380 (SF cfg)
+def c25f4 : Cut Machine := i1C addr% B10553 + 0x3724 (SF cfg) .sd (bPh (2 ^ 51 + 200))
+def c2600 : Cut Machine := i1C addr% B10553 + 0x3730 (SF cfg) .sd2 (bPh (2 ^ 51 + 100))
 /-- unreachable (distinct keys): buffer2 pulled from a B range. -/
-def c4be4 : Cut Machine := i1X 0x8007cbe4 (SF cfg)
+def c4be4 : Cut Machine := i1X addr% B10553 + 0x5d14 (SF cfg)
 
 -- P2: the pull-out loops
-def c2624 : Cut Machine := i1C 0x8007a624 SFk .pp (bPh (2 ^ 47 + 100))
-/-- `0x8007a658`: after `pull[0]` (`a1 = 1`) or `pull[1]` (`a1 = 0`). -/
-def c2658 : Cut Machine := i1C 0x8007a658 (SF cfg) .pn (bPf 44 46 50)
-def c2668 : Cut Machine := ⟨0x8007a668, SPl, (i1F 0x8007a668 .ph).A, envPl, bPf 45 50 100⟩
-def c26cc : Cut Machine := i1C 0x8007a6cc (SF cfg) .pd (bPl inDone)
-def c26e8 : Cut Machine := i1C 0x8007a6e8 (SF cfg) .pe (bPl (inPre 2000))
-def c2700 : Cut Machine := i1C 0x8007a700 (SF cfg) .pv (bPl (inPre 1900))
-def c2734 : Cut Machine := i1C 0x8007a734 (SF cfg) .pl (bPl (inPre 1800))
-def c2750 : Cut Machine := i1C 0x8007a750 (SF cfg) .pr (bPl (inPre 1300))
+def c2624 : Cut Machine := i1C addr% B10553 + 0x3754 SFk .pp (bPh (2 ^ 47 + 100))
+/-- `B10553+0x3788`: after `pull[0]` (`a1 = 1`) or `pull[1]` (`a1 = 0`). -/
+def c2658 : Cut Machine := i1C addr% B10553 + 0x3788 (SF cfg) .pn (bPf 44 46 50)
+def c2668 : Cut Machine := ⟨addr% B10553 + 0x3798, SPl, (i1F addr% B10553 + 0x3798 .ph).A, envPl, bPf 45 50 100⟩
+def c26cc : Cut Machine := i1C addr% B10553 + 0x37fc (SF cfg) .pd (bPl inDone)
+def c26e8 : Cut Machine := i1C addr% B10553 + 0x3818 (SF cfg) .pe (bPl (inPre 2000))
+def c2700 : Cut Machine := i1C addr% B10553 + 0x3830 (SF cfg) .pv (bPl (inPre 1900))
+def c2734 : Cut Machine := i1C addr% B10553 + 0x3864 (SF cfg) .pl (bPl (inPre 1800))
+def c2750 : Cut Machine := i1C addr% B10553 + 0x3880 (SF cfg) .pr (bPl (inPre 1300))
 /-- unreachable (distinct keys): `binaryFirst` over `[start, index)` (the comparison is true). -/
-def c2764 : Cut Machine := i1X 0x8007a764 (SF cfg)
+def c2764 : Cut Machine := i1X addr% B10553 + 0x3894 (SF cfg)
 /-- unreachable (distinct keys): its comparison's return. -/
-def c2784 : Cut Machine := i1X 0x8007a784 (SF cfg)
-def c27ac : Cut Machine := i1C 0x8007a7ac (SF cfg) .pb (bPl (inPre 1200))
-def c27cc : Cut Machine := i1C 0x8007a7cc (SF cfg) .pq (bPl (inPre 700))
+def c2784 : Cut Machine := i1X addr% B10553 + 0x38b4 (SF cfg)
+def c27ac : Cut Machine := i1C addr% B10553 + 0x38dc (SF cfg) .pb (bPl (inPre 1200))
+def c27cc : Cut Machine := i1C addr% B10553 + 0x38fc (SF cfg) .pq (bPl (inPre 700))
 /-- unreachable (distinct keys): the rotation's first reversal (the amount is zero). -/
-def c2828 : Cut Machine := i1X 0x8007a828 (SF cfg)
+def c2828 : Cut Machine := i1X addr% B10553 + 0x3958 (SF cfg)
 /-- unreachable (distinct keys): its byte loop. -/
-def c283c : Cut Machine := i1X 0x8007a83c (SBK cfg 7 none 6 none)
-def c2868 : Cut Machine := i1C 0x8007a868 (SF cfg) .r2h (bPl (inR2h 1100))
-def c2894 : Cut Machine := i1C 0x8007a894 (SF cfg) .r2o (bPl (inR2 900))
-def c28a8 : Cut Machine := i1W 0x8007a8a8 7 6 .r2b (bPl (inR2b 10))
-def c28d4 : Cut Machine := i1C 0x8007a8d4 (SF cfg) .r3s (bPl (inR3s 1000))
-def c28e8 : Cut Machine := i1C 0x8007a8e8 (SF cfg) .r3o (bPl (inR3 900))
-def c28fc : Cut Machine := i1W 0x8007a8fc 17 16 .r3b (bPl (inR3b 10))
+def c283c : Cut Machine := i1X addr% B10553 + 0x396c (SBK cfg 7 none 6 none)
+def c2868 : Cut Machine := i1C addr% B10553 + 0x3998 (SF cfg) .r2h (bPl (inR2h 1100))
+def c2894 : Cut Machine := i1C addr% B10553 + 0x39c4 (SF cfg) .r2o (bPl (inR2 900))
+def c28a8 : Cut Machine := i1W addr% B10553 + 0x39d8 7 6 .r2b (bPl (inR2b 10))
+def c28d4 : Cut Machine := i1C addr% B10553 + 0x3a04 (SF cfg) .r3s (bPl (inR3s 1000))
+def c28e8 : Cut Machine := i1C addr% B10553 + 0x3a18 (SF cfg) .r3o (bPl (inR3 900))
+def c28fc : Cut Machine := i1W addr% B10553 + 0x3a2c 17 16 .r3b (bPl (inR3b 10))
 /-- unreachable (distinct keys): the right pull (`pull[1]` is empty, `pull[0]` pulls left). -/
-def c297c : Cut Machine := i1X 0x8007a97c (SF cfg)
+def c297c : Cut Machine := i1X addr% B10553 + 0x3aac (SF cfg)
 /-- unreachable (distinct keys): right pull, `findLastForward`'s copy. -/
-def c29a4 : Cut Machine := i1X 0x8007a9a4 (SF cfg)
+def c29a4 : Cut Machine := i1X addr% B10553 + 0x3ad4 (SF cfg)
 /-- unreachable (distinct keys): right pull, its return. -/
-def c29c8 : Cut Machine := i1X 0x8007a9c8 (SF cfg)
+def c29c8 : Cut Machine := i1X addr% B10553 + 0x3af8 (SF cfg)
 /-- unreachable (distinct keys): right pull, the linear scan. -/
-def c2a00 : Cut Machine := i1X 0x8007aa00 (SF cfg)
+def c2a00 : Cut Machine := i1X addr% B10553 + 0x3b30 (SF cfg)
 /-- unreachable (distinct keys): right pull, its comparison's return. -/
-def c2a24 : Cut Machine := i1X 0x8007aa24 (SF cfg)
+def c2a24 : Cut Machine := i1X addr% B10553 + 0x3b54 (SF cfg)
 /-- unreachable (distinct keys): right pull, `binaryLast` (first arm). -/
-def c2a5c : Cut Machine := i1X 0x8007aa5c (SF cfg)
+def c2a5c : Cut Machine := i1X addr% B10553 + 0x3b8c (SF cfg)
 /-- unreachable (distinct keys): right pull, its comparison's return. -/
-def c2a7c : Cut Machine := i1X 0x8007aa7c (SF cfg)
+def c2a7c : Cut Machine := i1X addr% B10553 + 0x3bac (SF cfg)
 /-- unreachable (distinct keys): right pull, `binaryLast` (second arm). -/
-def c2aa4 : Cut Machine := i1X 0x8007aaa4 (SF cfg)
+def c2aa4 : Cut Machine := i1X addr% B10553 + 0x3bd4 (SF cfg)
 /-- unreachable (distinct keys): right pull, its comparison's return. -/
-def c2ac4 : Cut Machine := i1X 0x8007aac4 (SF cfg)
+def c2ac4 : Cut Machine := i1X addr% B10553 + 0x3bf4 (SF cfg)
 /-- unreachable (distinct keys): right pull, the rotation. -/
-def c2ae4 : Cut Machine := i1X 0x8007aae4 (SF cfg)
+def c2ae4 : Cut Machine := i1X addr% B10553 + 0x3c14 (SF cfg)
 /-- unreachable (distinct keys): right pull, first reversal. -/
-def c2b24 : Cut Machine := i1X 0x8007ab24 (SF cfg)
+def c2b24 : Cut Machine := i1X addr% B10553 + 0x3c54 (SF cfg)
 /-- unreachable (distinct keys): right pull, first reversal's byte loop. -/
-def c2b38 : Cut Machine := i1X 0x8007ab38 (SBK cfg 6 none 5 none)
+def c2b38 : Cut Machine := i1X addr% B10553 + 0x3c68 (SBK cfg 6 none 5 none)
 /-- unreachable (distinct keys): right pull, second reversal. -/
-def c2b64 : Cut Machine := i1X 0x8007ab64 (SF cfg)
+def c2b64 : Cut Machine := i1X addr% B10553 + 0x3c94 (SF cfg)
 /-- unreachable (distinct keys): right pull, second reversal's pairs. -/
-def c2ba4 : Cut Machine := i1X 0x8007aba4 (SF cfg)
+def c2ba4 : Cut Machine := i1X addr% B10553 + 0x3cd4 (SF cfg)
 /-- unreachable (distinct keys): right pull, second reversal's byte loop. -/
-def c2bb8 : Cut Machine := i1X 0x8007abb8 (SBK cfg 28 none 7 none)
+def c2bb8 : Cut Machine := i1X addr% B10553 + 0x3ce8 (SBK cfg 28 none 7 none)
 /-- unreachable (distinct keys): right pull, third reversal. -/
-def c2be4 : Cut Machine := i1X 0x8007abe4 (SF cfg)
+def c2be4 : Cut Machine := i1X addr% B10553 + 0x3d14 (SF cfg)
 /-- unreachable (distinct keys): right pull, third reversal's pairs. -/
-def c2c04 : Cut Machine := i1X 0x8007ac04 (SF cfg)
+def c2c04 : Cut Machine := i1X addr% B10553 + 0x3d34 (SF cfg)
 /-- unreachable (distinct keys): right pull, third reversal's byte loop. -/
-def c2c18 : Cut Machine := i1X 0x8007ac18 (SBK cfg 5 none 17 none)
+def c2c18 : Cut Machine := i1X addr% B10553 + 0x3d48 (SBK cfg 5 none 17 none)
 
 end ZesuExec.Fn.SortBlock.C10553

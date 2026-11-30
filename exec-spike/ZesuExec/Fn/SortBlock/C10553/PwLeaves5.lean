@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves4
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's merge loop (programme plan S28)
@@ -7,12 +8,12 @@ import ZesuExec.Fn.SortBlock.C10553.PwLeaves4
 `MS ai bi` (`ai` elements of `A` and `bi` of `B` merged, the step `Fn/MergeInPlace` `inv_first`
 for a `B` element, `inv_last` with no run of `A` for an `A` element):
 
-* `0x8007a35c` → `0x8007a394` (`MS 0 0`, `inv_init`); its two exits to `0x8007a4e0` need an empty
+* `B10553+0x348c` → `B10553+0x34c4` (`MS 0 0`, `inv_init`); its two exits to `B10553+0x3610` need an empty
   run and are infeasible;
-* `0x8007a394` → `0x8007a3cc` (the run of `B` elements starts, `t = 0`);
-* `0x8007a3fc` (after the `memmove` of a `B` element) → `0x8007a3cc` (`t + 1`) or → `0x8007a4e0`
+* `B10553+0x34c4` → `B10553+0x34fc` (the run of `B` elements starts, `t = 0`);
+* `B10553+0x352c` (after the `memmove` of a `B` element) → `B10553+0x34fc` (`t + 1`) or → `B10553+0x3610`
   (`B` used up);
-* `0x8007a420` (after the `memcpy` of a cache element) → `0x8007a394` or → `0x8007a4e0` (`A` used
+* `B10553+0x3550` (after the `memcpy` of a cache element) → `B10553+0x34c4` or → `B10553+0x3610` (`A` used
   up).
 -/
 
@@ -144,9 +145,9 @@ theorem pairA_le {m : Machine} {g D j : Nat} (hlv : LvOk m g D) (h512 : lS m D g
   have := (pair_succ (m := m) (g := g) (j := j) hlv.1).1
   split at this <;> omega
 
-/-! ## `0x8007a35c`: the merge's start -/
+/-! ## `B10553+0x348c`: the merge's start -/
 
-theorem B10553.leaf_8007a35c_0 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves 0x8007a35c)[0]! := by
+theorem B10553.leaf_348c_0 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves addr% B10553 + 0x348c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨-, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -161,7 +162,7 @@ theorem B10553.leaf_8007a35c_0 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B1
   have := congrArg BitVec.toNat (of_decide_eq_true hc0)
   rw [w_toNat (by omega), w_toNat (by omega)] at this; omega
 
-theorem B10553.leaf_8007a35c_1 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves 0x8007a35c)[1]! := by
+theorem B10553.leaf_348c_1 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves addr% B10553 + 0x348c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨-, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -176,7 +177,7 @@ theorem B10553.leaf_8007a35c_1 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B1
   have := congrArg BitVec.toNat (of_decide_eq_true hc0)
   rw [w_toNat (by omega), w_toNat (by omega)] at this; omega
 
-theorem B10553.leaf_8007a35c_2 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves 0x8007a35c)[2]! := by
+theorem B10553.leaf_348c_2 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B10553.plan.leaves addr% B10553 + 0x348c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hit, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -233,7 +234,7 @@ theorem B10553.leaf_8007a35c_2 : LeafGoal B10553.plan B10553.plan.cuts[207]! (B1
   · have hb1 := bM_none (ri := 24) (K := 5100) hsl'' (by simp [Pw.slots]) hlv hl26 g22 hel g24 (by omega)
     rw [hb0, hb1]; omega
 
-/-! ## `0x8007a394` → `0x8007a3cc`: the run of `B` elements starts -/
+/-! ## `B10553+0x34c4` → `B10553+0x34fc`: the run of `B` elements starts -/
 
 theorem neg_add_w {e x : Nat} (he : e < 2 ^ 64) : neg e + w x = w x - w e := by
   apply BitVec.eq_of_toNat_eq
@@ -242,7 +243,7 @@ theorem neg_add_w {e x : Nat} (he : e < 2 ^ 64) : neg e + w x = w x - w e := by
 theorem ptr_mul (p : Word) (x : Nat) : p + w x * w 104 = p + w (104 * x) := by
   rw [w_mul, Nat.mul_comm]
 
-theorem B10553.leaf_8007a394_0 : LeafGoal B10553.plan B10553.plan.cuts[209]! (B10553.plan.leaves 0x8007a394)[0]! := by
+theorem B10553.leaf_34c4_0 : LeafGoal B10553.plan B10553.plan.cuts[209]! (B10553.plan.leaves addr% B10553 + 0x34c4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hai, hbi⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -347,9 +348,9 @@ theorem end_iff {b e t : Nat} (hbe : b ≤ e) (he : e < 2 ^ 64) (ht : t + 1 < 2 
     simp only [w, BitVec.toNat_sub, BitVec.toNat_ofNat]
     rw [show (0 : Word).toNat = 0 from rfl]; omega
 
-/-! ## `0x8007a3fc`: after the `memmove` of a `B` element -/
+/-! ## `B10553+0x352c`: after the `memmove` of a `B` element -/
 
-theorem B10553.leaf_8007a3fc_0 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B10553.plan.leaves 0x8007a3fc)[0]! := by
+theorem B10553.leaf_352c_0 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B10553.plan.leaves addr% B10553 + 0x352c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hai⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -413,7 +414,7 @@ theorem B10553.leaf_8007a3fc_0 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B1
       (by omega) g10 (by omega)
     rw [hb0, hb1]; omega
 
-theorem B10553.leaf_8007a3fc_1 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B10553.plan.leaves 0x8007a3fc)[1]! := by
+theorem B10553.leaf_352c_1 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B10553.plan.leaves addr% B10553 + 0x352c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hai⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -475,9 +476,9 @@ theorem B10553.leaf_8007a3fc_1 : LeafGoal B10553.plan B10553.plan.cuts[212]! (B1
   · have hb1 := bM_none (ri := 24) (K := 4000) hsl'' (by simp [Pw.slots]) hlv hl26 g22 hel g24 (by omega)
     rw [hb0, hb1]; omega
 
-/-! ## `0x8007a420`: after the `memcpy` of a cache element -/
+/-! ## `B10553+0x3550`: after the `memcpy` of a cache element -/
 
-theorem B10553.leaf_8007a420_0 : LeafGoal B10553.plan B10553.plan.cuts[213]! (B10553.plan.leaves 0x8007a420)[0]! := by
+theorem B10553.leaf_3550_0 : LeafGoal B10553.plan B10553.plan.cuts[213]! (B10553.plan.leaves addr% B10553 + 0x3550)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hbt⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -546,7 +547,7 @@ theorem B10553.leaf_8007a420_0 : LeafGoal B10553.plan B10553.plan.cuts[213]! (B1
   · have hb1 := bM_none (ri := 24) (K := 5100) hsl'' (by simp [Pw.slots]) hlv hl26 g22 hel g24 (by omega)
     rw [hb0, hb1]; omega
 
-theorem B10553.leaf_8007a420_1 : LeafGoal B10553.plan B10553.plan.cuts[213]! (B10553.plan.leaves 0x8007a420)[1]! := by
+theorem B10553.leaf_3550_1 : LeafGoal B10553.plan B10553.plan.cuts[213]! (B10553.plan.leaves addr% B10553 + 0x3550)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hbt⟩, hb, hr⟩ := pwF_iff.mp hA

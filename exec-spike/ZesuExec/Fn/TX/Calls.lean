@@ -1,9 +1,10 @@
 import ZesuExec.Fn.TX.Keys
+import ZesuExec.Image.Names
 
 /-!
 # TX: leaves that only set up a `decodeItem` call (programme plan S6 step 6)
 
-`0x800000c4` (the entry item) and `0x8000018c` (a key item) write no memory and change only
+`TX+0xc4` (the entry item) and `TX+0x18c` (a key item) write no memory and change only
 argument registers: the loop assertion carries over to the call site (`os_congr`, `ie_congr`),
 `f2_pre` gives `decodeItem`'s precondition, and the return cut's assertion is the site and `Post`.
 -/
@@ -53,16 +54,16 @@ theorem regs_keep {σ : Sig} {m m' : Machine} {S S' : SState} (hm : Match (envB 
 theorem nil_obligs {l : Leaf} {env : Env} (h : l.obligs = []) : ∀ o ∈ l.obligs, o.holds env := by
   rw [h]; intro o ho; cases ho
 
-theorem TX.leaf_800000c4_0 :
-    LeafGoal TX.plan TX.plan.cuts[2]! ((TX.plan.leaves 0x800000c4)[0]!) := by
+theorem TX.leaf_c4_0 :
+    LeafGoal TX.plan TX.plan.cuts[2]! ((TX.plan.leaves addr% TX + 0xc4)[0]!) := by
   show LeafGoal TX.plan cut0c4 (run0c4_leaves[0]!)
   rintro σ m ⟨hpc, o, L, hs⟩ -
   have hsteps : (run0c4_leaves[0]!).S.steps - cut0c4.S.steps = 5 := by decide
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run0c4_leaves[0]!).exit = .call 0x800d6960 0x800000d8 := by decide
+  have hx : (run0c4_leaves[0]!).exit = .call addr% F2 addr% TX + 0xd8 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6960 at hex
+  change m'.pc.toNat = addr% F2 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   have hc := hs.1
@@ -73,7 +74,7 @@ theorem TX.leaf_800000c4_0 :
   have hs' := os_congr hs hmem hr
   have reg : ∀ (i : Fin 32) (s : Sym), (run0c4_leaves[0]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run0c4_leaves[0]!).S.reg 1 = .lit 0x800000d8)
+  have r1 := reg 1 _ (by decide : (run0c4_leaves[0]!).S.reg 1 = .lit addr% TX + 0xd8)
   have r10 := reg 10 _ (by decide : (run0c4_leaves[0]!).S.reg 10 = .ptr 0 0x98)
   have r11 := reg 11 _ (by decide : (run0c4_leaves[0]!).S.reg 11 = .var 20)
   have r12 := reg 12 _ (by decide : (run0c4_leaves[0]!).S.reg 12 = .var 21)
@@ -126,16 +127,16 @@ theorem ie_congr {σ : Sig} {m m' : Machine} {o : Obs} {k : Kobs} {L : List (Wor
     | (rw [hr 23 (by decide)]; exact h23) | (rw [hr 24 (by decide)]; exact h24)
     | (rw [hr 26 (by decide)]; exact h26) | (rw [hr 27 (by decide)]; exact h27)
 
-theorem TX.leaf_8000018c_0 :
-    LeafGoal TX.plan TX.plan.cuts[6]! ((TX.plan.leaves 0x8000018c)[0]!) := by
+theorem TX.leaf_18c_0 :
+    LeafGoal TX.plan TX.plan.cuts[6]! ((TX.plan.leaves addr% TX + 0x18c)[0]!) := by
   show LeafGoal TX.plan cut18c (run18c_leaves[0]!)
   rintro σ m ⟨hpc, o, k, L, hie, hko, hK, hj⟩ -
   have hsteps : (run18c_leaves[0]!).S.steps - cut18c.S.steps = 5 := by decide
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run18c_leaves[0]!).exit = .call 0x800d6960 0x800001a0 := by decide
+  have hx : (run18c_leaves[0]!).exit = .call addr% F2 addr% TX + 0x1a0 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6960 at hex
+  change m'.pc.toNat = addr% F2 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   have hc := hie.1
@@ -146,7 +147,7 @@ theorem TX.leaf_8000018c_0 :
   obtain ⟨hie', hko', hK'⟩ := ie_congr ⟨hie, hko, hK⟩ hmem hr
   have reg : ∀ (i : Fin 32) (s : Sym), (run18c_leaves[0]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run18c_leaves[0]!).S.reg 1 = .lit 0x800001a0)
+  have r1 := reg 1 _ (by decide : (run18c_leaves[0]!).S.reg 1 = .lit addr% TX + 0x1a0)
   have r10 := reg 10 _ (by decide : (run18c_leaves[0]!).S.reg 10 = .ptr 0 0x140)
   have r11 := reg 11 _ (by decide : (run18c_leaves[0]!).S.reg 11 = .var 23)
   have r12 := reg 12 _ (by decide : (run18c_leaves[0]!).S.reg 12 = .var 22)

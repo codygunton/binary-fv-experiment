@@ -1,7 +1,8 @@
 import ZesuExec.Fn.TX.Room
+import ZesuExec.Image.Names
 
 /-!
-# TX: the success exit (`0x800004a0`, leaf 0)
+# TX: the success exit (`TX+0x4a0`, leaf 0)
 
 `toOwnedSlice` of the entries list (F5) returned the slice `{p', n}` at `S-0x88` with error code 0;
 the leaf copies it to `res` and returns. The outer payload is walked, so the decision accepts the
@@ -27,8 +28,8 @@ theorem accepted_of {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o) (h
   rw [show (entriesWalk (itemPayload σ.input o.h o.p).length (itemPayload σ.input o.h o.p)).2 =
     some o.done from h2]
 
-theorem TX.leaf_800004a0_0 :
-    LeafGoal TX.plan TX.plan.cuts[16]! ((TX.plan.leaves 0x800004a0)[0]!) := by
+theorem TX.leaf_4a0_0 :
+    LeafGoal TX.plan TX.plan.cuts[16]! ((TX.plan.leaves addr% TX + 0x4a0)[0]!) := by
   show LeafGoal TX.plan cut4a0 (run4a0_leaves[0]!)
   have hcs : (run4a0_leaves[0]!).conds = [SBool.eq (Sym.init 0 456 2) (Sym.lit 0)] := by decide
   have hobl : (run4a0_leaves[0]!).obligs = [.aligned retTarget 4] := by decide

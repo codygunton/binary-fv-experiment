@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.IpLeafLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's pull-out leaves (S28, P2)
@@ -38,7 +39,7 @@ private theorem it_keep {Gt : (Nat → Nat → Byte) → Nat → Nat → Byte} {
 
 end
 
-theorem B10553.leaf_8007a5f4_0 : LeafGoal B10553.plan B10553.plan.cuts[324]! (B10553.plan.leaves 0x8007a5f4)[0]! := by
+theorem B10553.leaf_3724_0 : LeafGoal B10553.plan B10553.plan.cuts[324]! (B10553.plan.leaves addr% B10553 + 0x3724)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -108,7 +109,7 @@ private theorem w_sub104 {x b : Nat} (h : b ≤ x) (hx : 104 * x < 2 ^ 64) :
   rw [hn, BitVec.mul_neg, w_mul, ← BitVec.sub_eq_add_neg, w_sub (by omega) (by omega)]
   congr 1; rw [Nat.mul_sub]; omega
 
-theorem B10553.leaf_8007a600_0 : LeafGoal B10553.plan B10553.plan.cuts[325]! (B10553.plan.leaves 0x8007a600)[0]! := by
+theorem B10553.leaf_3730_0 : LeafGoal B10553.plan B10553.plan.cuts[325]! (B10553.plan.leaves addr% B10553 + 0x3730)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -162,7 +163,7 @@ theorem B10553.leaf_8007a600_0 : LeafGoal B10553.plan B10553.plan.cuts[325]! (B1
     simp only [Nat.sub_zero, w, BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a624_0 : LeafGoal B10553.plan B10553.plan.cuts[326]! (B10553.plan.leaves 0x8007a624)[0]! := by
+theorem B10553.leaf_3754_0 : LeafGoal B10553.plan B10553.plan.cuts[326]! (B10553.plan.leaves addr% B10553 + 0x3754)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -229,7 +230,7 @@ theorem B10553.leaf_8007a624_0 : LeafGoal B10553.plan B10553.plan.cuts[326]! (B1
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a658_1 : LeafGoal B10553.plan B10553.plan.cuts[327]! (B10553.plan.leaves 0x8007a658)[1]! := by
+theorem B10553.leaf_3788_1 : LeafGoal B10553.plan B10553.plan.cuts[327]! (B10553.plan.leaves addr% B10553 + 0x3788)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -279,7 +280,7 @@ theorem B10553.leaf_8007a658_1 : LeafGoal B10553.plan B10553.plan.cuts[327]! (B1
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a6cc_0 : LeafGoal B10553.plan B10553.plan.cuts[329]! (B10553.plan.leaves 0x8007a6cc)[0]! := by
+theorem B10553.leaf_37fc_0 : LeafGoal B10553.plan B10553.plan.cuts[329]! (B10553.plan.leaves addr% B10553 + 0x37fc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -339,7 +340,7 @@ theorem B10553.leaf_8007a6cc_0 : LeafGoal B10553.plan B10553.plan.cuts[329]! (B1
     rw [hB, hB', u408, r19, w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a6cc_1 : LeafGoal B10553.plan B10553.plan.cuts[329]! (B10553.plan.leaves 0x8007a6cc)[1]! := by
+theorem B10553.leaf_37fc_1 : LeafGoal B10553.plan B10553.plan.cuts[329]! (B10553.plan.leaves addr% B10553 + 0x37fc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -415,7 +416,7 @@ private theorem a700_ne {F a : Nat} (ha : a < F) (hF : F < 2 ^ 64) :
   omega
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a700_0 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves 0x8007a700)[0]! := by
+theorem B10553.leaf_3830_0 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves addr% B10553 + 0x3830)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -430,7 +431,7 @@ theorem B10553.leaf_8007a700_0 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B1
   exact absurd c1 (a700_ne haF (by omega))
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a700_1 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves 0x8007a700)[1]! := by
+theorem B10553.leaf_3830_1 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves addr% B10553 + 0x3830)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -444,7 +445,7 @@ theorem B10553.leaf_8007a700_1 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B1
     v 23 (by decide), v 24 (by decide), hr.2.2.1, hr.2.2.2.1] at c1
   exact absurd c1 (a700_ne haF (by omega))
 
-theorem B10553.leaf_8007a700_2 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves 0x8007a700)[2]! := by
+theorem B10553.leaf_3830_2 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B10553.plan.leaves addr% B10553 + 0x3830)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -504,7 +505,7 @@ theorem B10553.leaf_8007a700_2 : LeafGoal B10553.plan B10553.plan.cuts[331]! (B1
     rw [hB, hB', u408, u408', hkr 19 (by simp), r19, w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a734_0 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B10553.plan.leaves 0x8007a734)[0]! := by
+theorem B10553.leaf_3864_0 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B10553.plan.leaves addr% B10553 + 0x3864)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -555,7 +556,7 @@ theorem B10553.leaf_8007a734_0 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B1
     rw [hB, hB', u408, u408', hkr 19 (by simp), r19, w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a750_0 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves 0x8007a750)[0]! := by
+theorem B10553.leaf_3880_0 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves addr% B10553 + 0x3880)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -618,7 +619,7 @@ private theorem pr_true {m mh : Machine} {g D s a b kb : Nat} (hpre : Pre cfg m)
   rw [show Fin.ofNat 32 10 = (10 : Fin 32) from rfl, h10, this]; rfl
 
 -- infeasible (distinct keys)
-theorem B10553.leaf_8007a750_1 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves 0x8007a750)[1]! := by
+theorem B10553.leaf_3880_1 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves addr% B10553 + 0x3880)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -629,7 +630,7 @@ theorem B10553.leaf_8007a750_1 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B1
   exact absurd c1 (by decide)
 
 -- infeasible (distinct keys)
-theorem B10553.leaf_8007a750_2 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves 0x8007a750)[2]! := by
+theorem B10553.leaf_3880_2 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B10553.plan.leaves addr% B10553 + 0x3880)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -640,7 +641,7 @@ theorem B10553.leaf_8007a750_2 : LeafGoal B10553.plan B10553.plan.cuts[333]! (B1
   exact absurd c1 (by decide)
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a7cc_0 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves 0x8007a7cc)[0]! := by
+theorem B10553.leaf_38fc_0 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves addr% B10553 + 0x38fc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -651,7 +652,7 @@ theorem B10553.leaf_8007a7cc_0 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B1
   exact absurd c1 (by decide)
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a7cc_2 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves 0x8007a7cc)[2]! := by
+theorem B10553.leaf_38fc_2 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves addr% B10553 + 0x38fc)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -673,7 +674,7 @@ theorem B10553.leaf_8007a7cc_2 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B1
     show iF m D g s - 1 - (iF m D g s - a - 1) - a = 0 by omega] at c2
   exact absurd c2 (by decide)
 
-theorem B10553.leaf_8007a7cc_1 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves 0x8007a7cc)[1]! := by
+theorem B10553.leaf_38fc_1 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B10553.plan.leaves addr% B10553 + 0x38fc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -740,7 +741,7 @@ theorem B10553.leaf_8007a7cc_1 : LeafGoal B10553.plan B10553.plan.cuts[337]! (B1
     have := iF_lt15 hlv hL5 hsq hl26
     omega
 
-theorem B10553.leaf_8007a868_0 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B10553.plan.leaves 0x8007a868)[0]! := by
+theorem B10553.leaf_3998_0 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B10553.plan.leaves addr% B10553 + 0x3998)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -798,7 +799,7 @@ theorem B10553.leaf_8007a868_0 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B1
     have := iF_lt15 hlv hL5 hsq hl26
     omega
 
-theorem B10553.leaf_8007a868_1 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B10553.plan.leaves 0x8007a868)[1]! := by
+theorem B10553.leaf_3998_1 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B10553.plan.leaves addr% B10553 + 0x3998)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -869,7 +870,7 @@ theorem B10553.leaf_8007a868_1 : LeafGoal B10553.plan B10553.plan.cuts[340]! (B1
     simp only [BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a894_0 : LeafGoal B10553.plan B10553.plan.cuts[341]! (B10553.plan.leaves 0x8007a894)[0]! := by
+theorem B10553.leaf_39c4_0 : LeafGoal B10553.plan B10553.plan.cuts[341]! (B10553.plan.leaves addr% B10553 + 0x39c4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -938,7 +939,7 @@ theorem B10553.leaf_8007a894_0 : LeafGoal B10553.plan B10553.plan.cuts[341]! (B1
     rw [h104, w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a8d4_0 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B10553.plan.leaves 0x8007a8d4)[0]! := by
+theorem B10553.leaf_3a04_0 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B10553.plan.leaves addr% B10553 + 0x3a04)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -989,7 +990,7 @@ theorem B10553.leaf_8007a8d4_0 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B1
     rw [hB, hB', u408, u408', hkr 19 (by simp), r19, w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a8d4_1 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B10553.plan.leaves 0x8007a8d4)[1]! := by
+theorem B10553.leaf_3a04_1 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B10553.plan.leaves addr% B10553 + 0x3a04)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1051,7 +1052,7 @@ theorem B10553.leaf_8007a8d4_1 : LeafGoal B10553.plan B10553.plan.cuts[343]! (B1
     simp only [BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a8e8_0 : LeafGoal B10553.plan B10553.plan.cuts[344]! (B10553.plan.leaves 0x8007a8e8)[0]! := by
+theorem B10553.leaf_3a18_0 : LeafGoal B10553.plan B10553.plan.cuts[344]! (B10553.plan.leaves addr% B10553 + 0x3a18)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1117,7 +1118,7 @@ theorem B10553.leaf_8007a8e8_0 : LeafGoal B10553.plan B10553.plan.cuts[344]! (B1
     rw [h104, w_toNat (by omega)]
     omega
 
-/-! ## The reversals' byte loops (`0x8007a8a8`, `0x8007a8fc`) -/
+/-! ## The reversals' byte loops (`B10553+0x39d8`, `B10553+0x3a2c`) -/
 
 private theorem p2b_xchB_comm {a b : Nat} (k : Nat) (G : Nat → Nat → Byte) (h : a ≠ b) :
     xchB a b k G = xchB b a k G := by
@@ -1147,7 +1148,7 @@ private theorem p2b_ip_pred (m : Machine) (k : Nat) : ip m (k + 1) + w (2 ^ 64 -
   rw [← p2b_ip_succ, BitVec.add_assoc, show w 104 + w (2 ^ 64 - 104) = 0#64 by decide, BitVec.add_zero]
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8a8_0 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves 0x8007a8a8)[0]! := by
+theorem B10553.leaf_39d8_0 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves addr% B10553 + 0x39d8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1229,7 +1230,7 @@ theorem B10553.leaf_8007a8a8_0 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B1
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8a8_1 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves 0x8007a8a8)[1]! := by
+theorem B10553.leaf_39d8_1 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves addr% B10553 + 0x39d8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1321,7 +1322,7 @@ theorem B10553.leaf_8007a8a8_1 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B1
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8a8_2 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves 0x8007a8a8)[2]! := by
+theorem B10553.leaf_39d8_2 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B10553.plan.leaves addr% B10553 + 0x39d8)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1403,7 +1404,7 @@ theorem B10553.leaf_8007a8a8_2 : LeafGoal B10553.plan B10553.plan.cuts[342]! (B1
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8fc_0 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves 0x8007a8fc)[0]! := by
+theorem B10553.leaf_3a2c_0 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves addr% B10553 + 0x3a2c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1484,7 +1485,7 @@ theorem B10553.leaf_8007a8fc_0 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B1
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8fc_1 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves 0x8007a8fc)[1]! := by
+theorem B10553.leaf_3a2c_1 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves addr% B10553 + 0x3a2c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1575,7 +1576,7 @@ theorem B10553.leaf_8007a8fc_1 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B1
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a8fc_2 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves 0x8007a8fc)[2]! := by
+theorem B10553.leaf_3a2c_2 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B10553.plan.leaves addr% B10553 + 0x3a2c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1658,7 +1659,7 @@ theorem B10553.leaf_8007a8fc_2 : LeafGoal B10553.plan B10553.plan.cuts[345]! (B1
       w_toNat (show 104 - kb < 2 ^ 64 by omega)]
     omega
 
-/-! ## After both pulls (`0x8007a658` → the pair loop's head `0x8007adfc`, `j = 0`) -/
+/-! ## After both pulls (`B10553+0x3788` → the pair loop's head `B10553+0x3f2c`, `j = 0`) -/
 
 private theorem p2b_wdiv {x u : Nat} (hx : x < 2 ^ 64) (hu : u < 2 ^ 64) : w x / w u = w (x / u) := by
   apply BitVec.eq_of_toNat_eq
@@ -1686,7 +1687,7 @@ private theorem p2b_xor_pos {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) (hab
   · simpa using h
 
 set_option maxHeartbeats 400000 in
-theorem B10553.leaf_8007a658_0 : LeafGoal B10553.plan B10553.plan.cuts[327]! (B10553.plan.leaves 0x8007a658)[0]! := by
+theorem B10553.leaf_3788_0 : LeafGoal B10553.plan B10553.plan.cuts[327]! (B10553.plan.leaves addr% B10553 + 0x3788)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -1953,7 +1954,7 @@ private theorem pm_ip {m : Machine} {x : Nat} (hx : 1 ≤ x) : pm m + w x * w 10
   rw [ptr_mul, BitVec.add_assoc, show 104 * x = 104 + 104 * (x - 1) by omega, ← w_add, ← BitVec.add_assoc (w _),
     show w (2 ^ 64 - 104) + w 104 = 0 by decide]; simp
 
-theorem B10553.leaf_8007a668_0 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves 0x8007a668)[0]! := by
+theorem B10553.leaf_3798_0 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves addr% B10553 + 0x3798)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2010,7 +2011,7 @@ theorem B10553.leaf_8007a668_0 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B1
     omega
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a668_1 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves 0x8007a668)[1]! := by
+theorem B10553.leaf_3798_1 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves addr% B10553 + 0x3798)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2033,7 +2034,7 @@ theorem B10553.leaf_8007a668_1 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B1
     exact absurd c2 (by decide)
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a668_2 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves 0x8007a668)[2]! := by
+theorem B10553.leaf_3798_2 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves addr% B10553 + 0x3798)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2056,7 +2057,7 @@ theorem B10553.leaf_8007a668_2 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B1
     exact absurd c2 (by decide)
 
 -- infeasible (arithmetic)
-theorem B10553.leaf_8007a668_3 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves 0x8007a668)[3]! := by
+theorem B10553.leaf_3798_3 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves addr% B10553 + 0x3798)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2079,7 +2080,7 @@ theorem B10553.leaf_8007a668_3 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B1
       pl_init hsl h12 (off := 8) (v := w 0) (by simp [I1.slots, ipPull])] at c1 c2
     exact absurd c1 (by decide)
 
-theorem B10553.leaf_8007a668_4 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves 0x8007a668)[4]! := by
+theorem B10553.leaf_3798_4 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B10553.plan.leaves addr% B10553 + 0x3798)[4]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2159,7 +2160,7 @@ theorem B10553.leaf_8007a668_4 : LeafGoal B10553.plan B10553.plan.cuts[328]! (B1
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B10553.leaf_8007a6e8_0 : LeafGoal B10553.plan B10553.plan.cuts[330]! (B10553.plan.leaves 0x8007a6e8)[0]! := by
+theorem B10553.leaf_3818_0 : LeafGoal B10553.plan B10553.plan.cuts[330]! (B10553.plan.leaves addr% B10553 + 0x3818)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2184,7 +2185,7 @@ theorem B10553.leaf_8007a6e8_0 : LeafGoal B10553.plan B10553.plan.cuts[330]! (B1
   simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 20 (by decide), v 25 (by decide), v 27 (by decide),
     r20, r25, r27] at g11
   rw [pm_ip (by omega), show iF m D g s - a - 1 = iF m D g s - a - 1 from rfl] at g11
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a700 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x3830 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = frame cfg m + w 53960 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.ptr 0 53960).eval _ = _
@@ -2207,7 +2208,7 @@ theorem B10553.leaf_8007a6e8_0 : LeafGoal B10553.plan B10553.plan.cuts[330]! (B1
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hV'', -, hsk, hrk⟩ := cpy_fr (off := 53960) (e := iF m D g s - a - 1) (by decide) hpre hst.1 hpost hs'
                 (by omega) g10 g11 g12
-  all_goals have hpc'' : m''.pc.toNat = 0x8007a700 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x3830 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hS'' : SlotsAre m'' (frame cfg m) (I1.slots m g D s .pv) := hsk (by simp [I1.slots, i1L, i1P, i1D, i1B, lvSlots, ipPull]) hsl'
   · exact hpc''
   · refine i1F_iff.mpr ⟨g, D, s, a, b, kb, hpre, hpc'', hcom'', hlv, ⟨hL5, hsq, ha1, haF⟩, hS'',
@@ -2227,7 +2228,7 @@ theorem B10553.leaf_8007a6e8_0 : LeafGoal B10553.plan B10553.plan.cuts[330]! (B1
       w_toNat (by omega), w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a734_1 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B10553.plan.leaves 0x8007a734)[1]! := by
+theorem B10553.leaf_3864_1 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B10553.plan.leaves addr% B10553 + 0x3864)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2254,7 +2255,7 @@ theorem B10553.leaf_8007a734_1 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B1
   simp only [ExitOk] at he
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a750 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x3880 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 := ZesuExec.Fn.Rotate.reg_at hm' 10
   have g22 := ZesuExec.Fn.Rotate.reg_at hm' 22
   rsym g10; rsym g22
@@ -2305,7 +2306,7 @@ theorem B10553.leaf_8007a734_1 : LeafGoal B10553.plan B10553.plan.cuts[332]! (B1
       MergeInPlace.u64_frame (SlotsAre.get hsl h408), p19, r19, w_toNat (by omega), w_toNat (by omega)]
     omega
 
-theorem B10553.leaf_8007a7ac_0 : LeafGoal B10553.plan B10553.plan.cuts[336]! (B10553.plan.leaves 0x8007a7ac)[0]! := by
+theorem B10553.leaf_38dc_0 : LeafGoal B10553.plan B10553.plan.cuts[336]! (B10553.plan.leaves addr% B10553 + 0x38dc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, kb, hpre, hpc, hcom, hlv, hL, hsl, hP, hb, hr⟩ := i1F_iff.mp hA
@@ -2327,7 +2328,7 @@ theorem B10553.leaf_8007a7ac_0 : LeafGoal B10553.plan B10553.plan.cuts[336]! (B1
   simp only [ExitOk] at he
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a7cc := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x38fc := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 := ZesuExec.Fn.Rotate.reg_at hm' 10
   have g22 := ZesuExec.Fn.Rotate.reg_at hm' 22
   rsym g10; rsym g22

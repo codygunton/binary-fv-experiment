@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Alloc.AllocVc
+import ZesuExec.Image.Names
 
 /-! # `alloc`: the 26 entry leaves (size-class search), by `leafE` -/
 
@@ -37,185 +38,185 @@ macro "cls_sem" : tactic => `(tactic| (
         simp only [BitVec.reduceAdd, BitVec.toNat_ofNat, Nat.reduceMod] at hc
         sc_tac))))
 
-theorem AllocF.leaf_80042494_0 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[0]! := by
+theorem AllocF.leaf_0_0 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[0]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_1 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[1]! := by
+theorem AllocF.leaf_0_1 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[1]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_2 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[2]! := by
+theorem AllocF.leaf_0_2 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[2]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_3 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[3]! := by
+theorem AllocF.leaf_0_3 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[3]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_4 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[4]! := by
+theorem AllocF.leaf_0_4 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[4]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_5 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[5]! := by
+theorem AllocF.leaf_0_5 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[5]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_6 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[6]! := by
+theorem AllocF.leaf_0_6 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[6]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_7 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[7]! := by
+theorem AllocF.leaf_0_7 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[7]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_8 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[8]! := by
+theorem AllocF.leaf_0_8 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[8]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_9 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[9]! := by
+theorem AllocF.leaf_0_9 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[9]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_10 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[10]! := by
+theorem AllocF.leaf_0_10 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[10]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_11 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[11]! := by
+theorem AllocF.leaf_0_11 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[11]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_12 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[12]! := by
+theorem AllocF.leaf_0_12 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[12]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_13 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[13]! := by
+theorem AllocF.leaf_0_13 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[13]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_14 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[14]! := by
+theorem AllocF.leaf_0_14 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[14]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_15 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[15]! := by
+theorem AllocF.leaf_0_15 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[15]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_16 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[16]! := by
+theorem AllocF.leaf_0_16 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[16]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_17 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[17]! := by
+theorem AllocF.leaf_0_17 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[17]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_18 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[18]! := by
+theorem AllocF.leaf_0_18 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[18]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_19 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[19]! := by
+theorem AllocF.leaf_0_19 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[19]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_20 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[20]! := by
+theorem AllocF.leaf_0_20 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[20]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_21 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[21]! := by
+theorem AllocF.leaf_0_21 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[21]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_22 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[22]! := by
+theorem AllocF.leaf_0_22 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[22]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_23 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[23]! := by
+theorem AllocF.leaf_0_23 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[23]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_24 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[24]! := by
+theorem AllocF.leaf_0_24 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[24]! := by
   leaf_intro
-  refine leafE (pcJ := 0x8004267c) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1e8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 
-theorem AllocF.leaf_80042494_25 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves 0x80042494)[25]! := by
+theorem AllocF.leaf_0_25 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[0]! (AllocF.plan.leaves addr% AllocF)[25]! := by
   leaf_intro
-  refine leafE (pcJ := 0x80042680) (by decide) (by decide) (by decide) (by decide) (by decide)
+  refine leafE (pcJ := addr% AllocF + 0x1ec) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) ?_
   cls_sem
 

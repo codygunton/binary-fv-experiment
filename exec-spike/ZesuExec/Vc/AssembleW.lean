@@ -8,14 +8,15 @@ import ZesuExec.Vc.Tactics
 `zesu_planw`, `zesu_autow` and `zesu_assemblew` are `zesu_plan`, `zesu_auto` and `zesu_assemble`
 for a `PlanW` (runs by `runWith`). The items and their statements:
 
-* `F.cut_<pc> : CutOK F.plan.toPlan F.plan.cuts[i]!`;
-* `F.leaf_<pc>_<j>` for a leaf without summarised calls:
+* `F.cut_<off> : CutOK F.plan.toPlan F.plan.cuts[i]!`;
+* `F.leaf_<off>_<j>` for a leaf without summarised calls:
   `LeafGoal F.plan.toPlan F.plan.cuts[i]! ((F.plan.wleaves <pc>)[j]!).leaf`, for a leaf with calls:
   `LeafGoalC F.plan F.plan.cuts[i]! (F.plan.wleaves <pc>)[j]!`;
-* `F.call_<pc>_<k> : CallGoal F.plan F.plan.cuts[i]! (F.plan.callsAt <pc>)[k]!`.
+* `F.call_<off>_<k> : CallGoal F.plan F.plan.cuts[i]! (F.plan.callsAt <pc>)[k]!`.
 
+`<off>` is the cut's offset from the plan's entry in hex (`Vc/Assemble`, `planEntry`).
 `F.reach_from` / `F.reach` come from `vc_soundW`; the run equations are checked by `Eq.refl`, or
-by the theorem `F.run_<pc>` when it exists (`runProof?`), and `hpos` and the call-free test of
+by the theorem `F.run_<off>` when it exists (`runProof?`), and `hpos` and the call-free test of
 each leaf by kernel `decide`. `zesu_autow` tries `cut_auto`, `leaf_diag` (`leaf_auto` in one
 pass) on leaves without calls and `leafc_auto` on the others. `unsafe` only evaluates the plan to
 list its items. A `PlanW` has no alt cuts (`Cut.alt`; `vc_soundW` gives every cut at a pc the
@@ -26,7 +27,7 @@ namespace ZesuExec.Vc
 open Lean Elab Command Meta
 open ZesuExec.Sym
 
-def callItem (fn : Name) (pc k : Nat) : Name := fn ++ Name.mkSimple s!"call_{hexNat pc}_{k}"
+def callItem (fn : Name) (off k : Nat) : Name := fn ++ Name.mkSimple s!"call_{hexNat off}_{k}"
 
 def planTxt (fn : Name) : String := rootTxt (fn ++ `plan)
 
@@ -65,6 +66,10 @@ unsafe def evalCutsW (fn : Name) : TermElabM (Array CutW × Array CutInfo) := do
       throwError "zesu: {fn}.plan is a PlanW, which has no alt cuts; the cut at 0x{hexNat pc} \
         has alt {alt} (alt cuts need a Plan)"
     if infos.any (·.pc == pc) then throwError "zesu: two cut points at 0x{hexNat pc}"
+    if let some (e, _, _) := cs.head? then
+      if pc < e then
+        throwError "zesu: the cut at 0x{hexNat pc} lies before the entry cut 0x{hexNat e} \
+          (item names are offsets from the first cut)"
     let ls ← evalExpr (List LeafW) leafTy (← elabClosed s!"{p}.wleaves {pc}" leafTy)
     let calls ← evalExpr (List CallRec) callTy (← elabClosed s!"{p}.callsAt {pc}" callTy)
     ws := ws.push { pc, plain := ls.toArray.map (·.calls.isEmpty), calls := calls.length }
@@ -107,13 +112,14 @@ unsafe def elabZesuAutoW : CommandElab := fun stx => do
   let mut nTried := 0
   for h : i in [0:ws.size] do
     let c := ws[i]
-    let cn := cutItem fn c.pc
+    let off := c.pc - ws[0]!.pc
+    let cn := cutItem fn off
     unless (← getEnv).contains cn do
       nTried := nTried + 1
       tryItem fn cn (cutGoalTxtW fn i) (← `(tactic| cut_auto))
       if (← getEnv).contains cn then nAuto := nAuto + 1
     for h : j in [0:c.plain.size] do
-      let ln := leafItem fn c.pc j
+      let ln := leafItem fn off j
       if !(← getEnv).contains ln then
         nTried := nTried + 1
         if c.plain[j] then
@@ -143,13 +149,14 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
   let mut items : Array (Name × Name × String) := #[]
   for h : i in [0:ws.size] do
     let c := ws[i]
-    let cn := cutItem fn c.pc
+    let off := c.pc - ws[0]!.pc
+    let cn := cutItem fn off
     items := items.push (cn, Name.mkSimple cn.getString!, cutGoalTxtW fn i)
     for h : j in [0:c.plain.size] do
-      let ln := leafItem fn c.pc j
+      let ln := leafItem fn off j
       items := items.push (ln, Name.mkSimple ln.getString!, leafGoalTxtW fn i c.pc j c.plain[j])
     for k in [0:c.calls] do
-      let kn := callItem fn c.pc k
+      let kn := callItem fn off k
       items := items.push (kn, Name.mkSimple kn.getString!, callGoalTxt fn i c.pc k)
   let mut manual := #[]
   let mut opens := #[]
@@ -191,7 +198,7 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
     let leafListTy := mkApp (mkConst ``List [0]) (mkConst ``LeafW)
     let hruns ← allOfIdx cutTy (← predOf hrunsTy) cutsE n fun i => do
       let ls ← elabClosed s!"{planTxt fn}.wleaves {ws[i]!.pc}"
-      match ← runProof? fn ws[i]!.pc 0 ((← predOf hrunsTy).beta #[← cutE i]) ls with
+      match ← runProof? fn ws[i]!.pc (ws[i]!.pc - ws[0]!.pc) 0 ((← predOf hrunsTy).beta #[← cutE i]) ls with
       | some p => pure p
       | none =>
         pure (mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
@@ -204,14 +211,14 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
         if opens.contains name then mkApp (mkConst (openName ++ Name.mkSimple name.getString!)) o
         else mkConst name
       let hcut ← allOfIdx cutTy (← predOf hcutTy) cutsE n fun i =>
-        pure (proofOf (cutItem fn ws[i]!.pc))
+        pure (proofOf (cutItem fn (ws[i]!.pc - ws[0]!.pc)))
       let hcall ← allOfIdx cutTy (← predOf hcallTy) cutsE n fun i => do
         let c := ws[i]!
         let ci ← cutE i
         let Q ← withLocalDeclD `x (mkConst ``CallRec) fun x => do
           mkLambdaFVars #[x] (mkAppN (mkConst ``CallGoal) #[σ, img, P, ci, x])
         let cs ← elabClosed s!"{planTxt fn}.callsAt {c.pc}"
-        allOfIdx (mkConst ``CallRec) Q cs c.calls fun k => pure (proofOf (callItem fn c.pc k))
+        allOfIdx (mkConst ``CallRec) Q cs c.calls fun k => pure (proofOf (callItem fn (c.pc - ws[0]!.pc) k))
       let hleaf ← allOfIdx cutTy (← predOf hleafTy) cutsE n fun i => do
         let c := ws[i]!
         let ci ← cutE i
@@ -219,7 +226,7 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
           mkLambdaFVars #[l] (mkAppN (mkConst ``LeafGoalW) #[σ, img, P, ci, l])
         let ls ← elabClosed s!"{planTxt fn}.wleaves {c.pc}"
         allOfIdx (mkConst ``LeafW) Q ls c.plain.size fun j => do
-          let pf := proofOf (leafItem fn c.pc j)
+          let pf := proofOf (leafItem fn (c.pc - ws[0]!.pc) j)
           let lj := s!"(({planTxt fn}.wleaves {c.pc})[{j}]!)"
           if c.plain[j]! then
             mkAppM ``LeafGoalW.of_plain #[← decideTxt s!"{lj}.calls = []", pf]

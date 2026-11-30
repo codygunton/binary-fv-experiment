@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.NetLemmas
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: network-of-5 cut lemmas and leaves (programme plan S28)
@@ -17,132 +18,132 @@ open ZesuExec.Fn.Rotate (SliceIs RegsAre)
 -- `exit_intro` walks the plan's cut list
 set_option maxRecDepth 8000
 
-theorem B9057.cut_8006bc00 : CutOK B9057.plan B9057.plan.cuts[11]! := by
+theorem B9057.cut_3a8 : CutOK B9057.plan B9057.plan.cuts[11]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006bc14 : CutOK B9057.plan B9057.plan.cuts[30]! := by
+theorem B9057.cut_3bc : CutOK B9057.plan B9057.plan.cuts[30]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006bc38 : CutOK B9057.plan B9057.plan.cuts[31]! := by
+theorem B9057.cut_3e0 : CutOK B9057.plan B9057.plan.cuts[31]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c520 : CutOK B9057.plan B9057.plan.cuts[32]! := by
+theorem B9057.cut_cc8 : CutOK B9057.plan B9057.plan.cuts[32]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c538 : CutOK B9057.plan B9057.plan.cuts[33]! := by
+theorem B9057.cut_ce0 : CutOK B9057.plan B9057.plan.cuts[33]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c5fc : CutOK B9057.plan B9057.plan.cuts[34]! := by
+theorem B9057.cut_da4 : CutOK B9057.plan B9057.plan.cuts[34]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c614 : CutOK B9057.plan B9057.plan.cuts[35]! := by
+theorem B9057.cut_dbc : CutOK B9057.plan B9057.plan.cuts[35]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c62c : CutOK B9057.plan B9057.plan.cuts[36]! := by
+theorem B9057.cut_dd4 : CutOK B9057.plan B9057.plan.cuts[36]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c64c : CutOK B9057.plan B9057.plan.cuts[37]! := by
+theorem B9057.cut_df4 : CutOK B9057.plan B9057.plan.cuts[37]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c668 : CutOK B9057.plan B9057.plan.cuts[38]! := by
+theorem B9057.cut_e10 : CutOK B9057.plan B9057.plan.cuts[38]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006c68c : CutOK B9057.plan B9057.plan.cuts[39]! := by
+theorem B9057.cut_e34 : CutOK B9057.plan B9057.plan.cuts[39]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006cfd0 : CutOK B9057.plan B9057.plan.cuts[40]! := by
+theorem B9057.cut_1778 : CutOK B9057.plan B9057.plan.cuts[40]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006cfe4 : CutOK B9057.plan B9057.plan.cuts[41]! := by
+theorem B9057.cut_178c : CutOK B9057.plan B9057.plan.cuts[41]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d008 : CutOK B9057.plan B9057.plan.cuts[42]! := by
+theorem B9057.cut_17b0 : CutOK B9057.plan B9057.plan.cuts[42]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d024 : CutOK B9057.plan B9057.plan.cuts[43]! := by
+theorem B9057.cut_17cc : CutOK B9057.plan B9057.plan.cuts[43]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d03c : CutOK B9057.plan B9057.plan.cuts[44]! := by
+theorem B9057.cut_17e4 : CutOK B9057.plan B9057.plan.cuts[44]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d05c : CutOK B9057.plan B9057.plan.cuts[45]! := by
+theorem B9057.cut_1804 : CutOK B9057.plan B9057.plan.cuts[45]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d084 : CutOK B9057.plan B9057.plan.cuts[46]! := by
+theorem B9057.cut_182c : CutOK B9057.plan B9057.plan.cuts[46]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d0a0 : CutOK B9057.plan B9057.plan.cuts[47]! := by
+theorem B9057.cut_1848 : CutOK B9057.plan B9057.plan.cuts[47]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d0b8 : CutOK B9057.plan B9057.plan.cuts[48]! := by
+theorem B9057.cut_1860 : CutOK B9057.plan B9057.plan.cuts[48]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d0bc : CutOK B9057.plan B9057.plan.cuts[49]! := by
+theorem B9057.cut_1864 : CutOK B9057.plan B9057.plan.cuts[49]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d0cc : CutOK B9057.plan B9057.plan.cuts[50]! := by
+theorem B9057.cut_1874 : CutOK B9057.plan B9057.plan.cuts[50]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d0fc : CutOK B9057.plan B9057.plan.cuts[51]! := by
+theorem B9057.cut_18a4 : CutOK B9057.plan B9057.plan.cuts[51]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d118 : CutOK B9057.plan B9057.plan.cuts[52]! := by
+theorem B9057.cut_18c0 : CutOK B9057.plan B9057.plan.cuts[52]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d130 : CutOK B9057.plan B9057.plan.cuts[53]! := by
+theorem B9057.cut_18d8 : CutOK B9057.plan B9057.plan.cuts[53]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.leaf_8006bc00_0 : LeafGoal B9057.plan B9057.plan.cuts[11]! (B9057.plan.leaves 0x8006bc00)[0]! := by
+theorem B9057.leaf_3a8_0 : LeafGoal B9057.plan B9057.plan.cuts[11]! (B9057.plan.leaves addr% B9057 + 0x3a8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -165,7 +166,7 @@ theorem B9057.leaf_8006bc00_0 : LeafGoal B9057.plan B9057.plan.cuts[11]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006bc14 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x3bc := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -181,7 +182,7 @@ theorem B9057.leaf_8006bc00_0 : LeafGoal B9057.plan B9057.plan.cuts[11]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 5967) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006bc14_0 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.plan.leaves 0x8006bc14)[0]! := by
+theorem B9057.leaf_3bc_0 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.plan.leaves addr% B9057 + 0x3bc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -207,7 +208,7 @@ theorem B9057.leaf_8006bc14_0 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c520 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xcc8 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -223,7 +224,7 @@ theorem B9057.leaf_8006bc14_0 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 5448) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006bc14_1 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.plan.leaves 0x8006bc14)[1]! := by
+theorem B9057.leaf_3bc_1 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.plan.leaves addr% B9057 + 0x3bc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -249,7 +250,7 @@ theorem B9057.leaf_8006bc14_1 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006bc38 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x3e0 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -265,7 +266,7 @@ theorem B9057.leaf_8006bc14_1 : LeafGoal B9057.plan B9057.plan.cuts[30]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 5868) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006bc38_0 : LeafGoal B9057.plan B9057.plan.cuts[31]! (B9057.plan.leaves 0x8006bc38)[0]! := by
+theorem B9057.leaf_3e0_0 : LeafGoal B9057.plan B9057.plan.cuts[31]! (B9057.plan.leaves addr% B9057 + 0x3e0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -288,7 +289,7 @@ theorem B9057.leaf_8006bc38_0 : LeafGoal B9057.plan B9057.plan.cuts[31]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c520 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xcc8 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -304,7 +305,7 @@ theorem B9057.leaf_8006bc38_0 : LeafGoal B9057.plan B9057.plan.cuts[31]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 5448) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c520_0 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.plan.leaves 0x8006c520)[0]! := by
+theorem B9057.leaf_cc8_0 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.plan.leaves addr% B9057 + 0xcc8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -330,7 +331,7 @@ theorem B9057.leaf_8006c520_0 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c5fc := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xda4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -346,7 +347,7 @@ theorem B9057.leaf_8006c520_0 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4933) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c520_1 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.plan.leaves 0x8006c520)[1]! := by
+theorem B9057.leaf_cc8_1 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.plan.leaves addr% B9057 + 0xcc8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -372,7 +373,7 @@ theorem B9057.leaf_8006c520_1 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c538 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xce0 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -388,7 +389,7 @@ theorem B9057.leaf_8006c520_1 : LeafGoal B9057.plan B9057.plan.cuts[32]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 5352) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006c538_0 : LeafGoal B9057.plan B9057.plan.cuts[33]! (B9057.plan.leaves 0x8006c538)[0]! := by
+theorem B9057.leaf_ce0_0 : LeafGoal B9057.plan B9057.plan.cuts[33]! (B9057.plan.leaves addr% B9057 + 0xce0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -411,7 +412,7 @@ theorem B9057.leaf_8006c538_0 : LeafGoal B9057.plan B9057.plan.cuts[33]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c5fc := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xda4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -427,7 +428,7 @@ theorem B9057.leaf_8006c538_0 : LeafGoal B9057.plan B9057.plan.cuts[33]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4933) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c5fc_0 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.plan.leaves 0x8006c5fc)[0]! := by
+theorem B9057.leaf_da4_0 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.plan.leaves addr% B9057 + 0xda4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -453,7 +454,7 @@ theorem B9057.leaf_8006c5fc_0 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c64c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xdf4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -469,7 +470,7 @@ theorem B9057.leaf_8006c5fc_0 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4423) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c5fc_1 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.plan.leaves 0x8006c5fc)[1]! := by
+theorem B9057.leaf_da4_1 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.plan.leaves addr% B9057 + 0xda4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -495,7 +496,7 @@ theorem B9057.leaf_8006c5fc_1 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c614 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xdbc := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -511,7 +512,7 @@ theorem B9057.leaf_8006c5fc_1 : LeafGoal B9057.plan B9057.plan.cuts[34]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4837) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006c614_0 : LeafGoal B9057.plan B9057.plan.cuts[35]! (B9057.plan.leaves 0x8006c614)[0]! := by
+theorem B9057.leaf_dbc_0 : LeafGoal B9057.plan B9057.plan.cuts[35]! (B9057.plan.leaves addr% B9057 + 0xdbc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -534,7 +535,7 @@ theorem B9057.leaf_8006c614_0 : LeafGoal B9057.plan B9057.plan.cuts[35]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c62c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xdd4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -550,7 +551,7 @@ theorem B9057.leaf_8006c614_0 : LeafGoal B9057.plan B9057.plan.cuts[35]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4423) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c62c_0 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves 0x8006c62c)[0]! := by
+theorem B9057.leaf_dd4_0 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves addr% B9057 + 0xdd4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -586,7 +587,7 @@ theorem B9057.leaf_8006c62c_0 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3902) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006c62c_1 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves 0x8006c62c)[1]! := by
+theorem B9057.leaf_dd4_1 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves addr% B9057 + 0xdd4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -618,7 +619,7 @@ theorem B9057.leaf_8006c62c_1 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c668 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xe10 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -634,7 +635,7 @@ theorem B9057.leaf_8006c62c_1 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4008) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c62c_2 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves 0x8006c62c)[2]! := by
+theorem B9057.leaf_dd4_2 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.plan.leaves addr% B9057 + 0xdd4)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -660,7 +661,7 @@ theorem B9057.leaf_8006c62c_2 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c68c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xe34 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -676,7 +677,7 @@ theorem B9057.leaf_8006c62c_2 : LeafGoal B9057.plan B9057.plan.cuts[36]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3912) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006c64c_0 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves 0x8006c64c)[0]! := by
+theorem B9057.leaf_df4_0 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves addr% B9057 + 0xdf4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -702,7 +703,7 @@ theorem B9057.leaf_8006c64c_0 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c68c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xe34 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -718,7 +719,7 @@ theorem B9057.leaf_8006c64c_0 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3912) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006c64c_1 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves 0x8006c64c)[1]! := by
+theorem B9057.leaf_df4_1 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves addr% B9057 + 0xdf4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -754,7 +755,7 @@ theorem B9057.leaf_8006c64c_1 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3902) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006c64c_2 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves 0x8006c64c)[2]! := by
+theorem B9057.leaf_df4_2 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.plan.leaves addr% B9057 + 0xdf4)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -786,7 +787,7 @@ theorem B9057.leaf_8006c64c_2 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c668 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xe10 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -802,7 +803,7 @@ theorem B9057.leaf_8006c64c_2 : LeafGoal B9057.plan B9057.plan.cuts[37]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 4008) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006c668_0 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.plan.leaves 0x8006c668)[0]! := by
+theorem B9057.leaf_e10_0 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.plan.leaves addr% B9057 + 0xe10)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -829,7 +830,7 @@ theorem B9057.leaf_8006c668_0 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006c68c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0xe34 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -845,7 +846,7 @@ theorem B9057.leaf_8006c668_0 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3912) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006c668_1 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.plan.leaves 0x8006c668)[1]! := by
+theorem B9057.leaf_e10_1 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.plan.leaves addr% B9057 + 0xe10)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -877,7 +878,7 @@ theorem B9057.leaf_8006c668_1 : LeafGoal B9057.plan B9057.plan.cuts[38]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3902) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006c68c_0 : LeafGoal B9057.plan B9057.plan.cuts[39]! (B9057.plan.leaves 0x8006c68c)[0]! := by
+theorem B9057.leaf_e34_0 : LeafGoal B9057.plan B9057.plan.cuts[39]! (B9057.plan.leaves addr% B9057 + 0xe34)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -905,7 +906,7 @@ theorem B9057.leaf_8006c68c_0 : LeafGoal B9057.plan B9057.plan.cuts[39]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3902) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006cfd0_0 : LeafGoal B9057.plan B9057.plan.cuts[40]! (B9057.plan.leaves 0x8006cfd0)[0]! := by
+theorem B9057.leaf_1778_0 : LeafGoal B9057.plan B9057.plan.cuts[40]! (B9057.plan.leaves addr% B9057 + 0x1778)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -928,7 +929,7 @@ theorem B9057.leaf_8006cfd0_0 : LeafGoal B9057.plan B9057.plan.cuts[40]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006cfe4 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x178c := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -944,7 +945,7 @@ theorem B9057.leaf_8006cfd0_0 : LeafGoal B9057.plan B9057.plan.cuts[40]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3489) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006cfe4_0 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.plan.leaves 0x8006cfe4)[0]! := by
+theorem B9057.leaf_178c_0 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.plan.leaves addr% B9057 + 0x178c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -970,7 +971,7 @@ theorem B9057.leaf_8006cfe4_0 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d024 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x17cc := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -986,7 +987,7 @@ theorem B9057.leaf_8006cfe4_0 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2975) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006cfe4_1 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.plan.leaves 0x8006cfe4)[1]! := by
+theorem B9057.leaf_178c_1 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.plan.leaves addr% B9057 + 0x178c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1012,7 +1013,7 @@ theorem B9057.leaf_8006cfe4_1 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d008 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x17b0 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1028,7 +1029,7 @@ theorem B9057.leaf_8006cfe4_1 : LeafGoal B9057.plan B9057.plan.cuts[41]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 3390) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d008_0 : LeafGoal B9057.plan B9057.plan.cuts[42]! (B9057.plan.leaves 0x8006d008)[0]! := by
+theorem B9057.leaf_17b0_0 : LeafGoal B9057.plan B9057.plan.cuts[42]! (B9057.plan.leaves addr% B9057 + 0x17b0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1051,7 +1052,7 @@ theorem B9057.leaf_8006d008_0 : LeafGoal B9057.plan B9057.plan.cuts[42]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d024 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x17cc := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1067,7 +1068,7 @@ theorem B9057.leaf_8006d008_0 : LeafGoal B9057.plan B9057.plan.cuts[42]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2975) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d024_0 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.plan.leaves 0x8006d024)[0]! := by
+theorem B9057.leaf_17cc_0 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.plan.leaves addr% B9057 + 0x17cc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1093,7 +1094,7 @@ theorem B9057.leaf_8006d024_0 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d084 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x182c := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1109,7 +1110,7 @@ theorem B9057.leaf_8006d024_0 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2463) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d024_1 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.plan.leaves 0x8006d024)[1]! := by
+theorem B9057.leaf_17cc_1 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.plan.leaves addr% B9057 + 0x17cc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1135,7 +1136,7 @@ theorem B9057.leaf_8006d024_1 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d03c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x17e4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1151,7 +1152,7 @@ theorem B9057.leaf_8006d024_1 : LeafGoal B9057.plan B9057.plan.cuts[43]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2879) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d03c_0 : LeafGoal B9057.plan B9057.plan.cuts[44]! (B9057.plan.leaves 0x8006d03c)[0]! := by
+theorem B9057.leaf_17e4_0 : LeafGoal B9057.plan B9057.plan.cuts[44]! (B9057.plan.leaves addr% B9057 + 0x17e4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1174,7 +1175,7 @@ theorem B9057.leaf_8006d03c_0 : LeafGoal B9057.plan B9057.plan.cuts[44]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d05c := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1804 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1190,7 +1191,7 @@ theorem B9057.leaf_8006d03c_0 : LeafGoal B9057.plan B9057.plan.cuts[44]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2463) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d05c_0 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves 0x8006d05c)[0]! := by
+theorem B9057.leaf_1804_0 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves addr% B9057 + 0x1804)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1226,7 +1227,7 @@ theorem B9057.leaf_8006d05c_0 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1943) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d05c_1 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves 0x8006d05c)[1]! := by
+theorem B9057.leaf_1804_1 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves addr% B9057 + 0x1804)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1258,7 +1259,7 @@ theorem B9057.leaf_8006d05c_1 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0a0 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1848 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1274,7 +1275,7 @@ theorem B9057.leaf_8006d05c_1 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2048) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d05c_2 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves 0x8006d05c)[2]! := by
+theorem B9057.leaf_1804_2 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.plan.leaves addr% B9057 + 0x1804)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1300,7 +1301,7 @@ theorem B9057.leaf_8006d05c_2 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0b8 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1860 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1316,7 +1317,7 @@ theorem B9057.leaf_8006d05c_2 : LeafGoal B9057.plan B9057.plan.cuts[45]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1952) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d084_0 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves 0x8006d084)[0]! := by
+theorem B9057.leaf_182c_0 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves addr% B9057 + 0x182c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1342,7 +1343,7 @@ theorem B9057.leaf_8006d084_0 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0b8 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1860 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1358,7 +1359,7 @@ theorem B9057.leaf_8006d084_0 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1952) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d084_1 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves 0x8006d084)[1]! := by
+theorem B9057.leaf_182c_1 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves addr% B9057 + 0x182c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1394,7 +1395,7 @@ theorem B9057.leaf_8006d084_1 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1943) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d084_2 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves 0x8006d084)[2]! := by
+theorem B9057.leaf_182c_2 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.plan.leaves addr% B9057 + 0x182c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1426,7 +1427,7 @@ theorem B9057.leaf_8006d084_2 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0a0 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1848 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1442,7 +1443,7 @@ theorem B9057.leaf_8006d084_2 : LeafGoal B9057.plan B9057.plan.cuts[46]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 2048) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d0a0_0 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.plan.leaves 0x8006d0a0)[0]! := by
+theorem B9057.leaf_1848_0 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.plan.leaves addr% B9057 + 0x1848)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1474,7 +1475,7 @@ theorem B9057.leaf_8006d0a0_0 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1943) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d0a0_1 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.plan.leaves 0x8006d0a0)[1]! := by
+theorem B9057.leaf_1848_1 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.plan.leaves addr% B9057 + 0x1848)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1501,7 +1502,7 @@ theorem B9057.leaf_8006d0a0_1 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0b8 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1860 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1517,7 +1518,7 @@ theorem B9057.leaf_8006d0a0_1 : LeafGoal B9057.plan B9057.plan.cuts[47]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1952) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d0b8_0 : LeafGoal B9057.plan B9057.plan.cuts[48]! (B9057.plan.leaves 0x8006d0b8)[0]! := by
+theorem B9057.leaf_1860_0 : LeafGoal B9057.plan B9057.plan.cuts[48]! (B9057.plan.leaves addr% B9057 + 0x1860)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1545,7 +1546,7 @@ theorem B9057.leaf_8006d0b8_0 : LeafGoal B9057.plan B9057.plan.cuts[48]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1943) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d0bc_0 : LeafGoal B9057.plan B9057.plan.cuts[49]! (B9057.plan.leaves 0x8006d0bc)[0]! := by
+theorem B9057.leaf_1864_0 : LeafGoal B9057.plan B9057.plan.cuts[49]! (B9057.plan.leaves addr% B9057 + 0x1864)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1568,7 +1569,7 @@ theorem B9057.leaf_8006d0bc_0 : LeafGoal B9057.plan B9057.plan.cuts[49]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0cc := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x1874 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1584,7 +1585,7 @@ theorem B9057.leaf_8006d0bc_0 : LeafGoal B9057.plan B9057.plan.cuts[49]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1531) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d0cc_0 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves 0x8006d0cc)[0]! := by
+theorem B9057.leaf_1874_0 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves addr% B9057 + 0x1874)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1615,7 +1616,7 @@ theorem B9057.leaf_8006d0cc_0 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d130 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18d8 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1631,7 +1632,7 @@ theorem B9057.leaf_8006d0cc_0 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 600) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d0cc_1 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves 0x8006d0cc)[1]! := by
+theorem B9057.leaf_1874_1 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves addr% B9057 + 0x1874)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1663,7 +1664,7 @@ theorem B9057.leaf_8006d0cc_1 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d118 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18c0 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1679,7 +1680,7 @@ theorem B9057.leaf_8006d0cc_1 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1110) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d0cc_2 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves 0x8006d0cc)[2]! := by
+theorem B9057.leaf_1874_2 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.plan.leaves addr% B9057 + 0x1874)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1705,7 +1706,7 @@ theorem B9057.leaf_8006d0cc_2 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) redOf_ok hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0fc := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18a4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1721,7 +1722,7 @@ theorem B9057.leaf_8006d0cc_2 : LeafGoal B9057.plan B9057.plan.cuts[50]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1014) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d0fc_0 : LeafGoal B9057.plan B9057.plan.cuts[51]! (B9057.plan.leaves 0x8006d0fc)[0]! := by
+theorem B9057.leaf_18a4_0 : LeafGoal B9057.plan B9057.plan.cuts[51]! (B9057.plan.leaves addr% B9057 + 0x18a4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1744,7 +1745,7 @@ theorem B9057.leaf_8006d0fc_0 : LeafGoal B9057.plan B9057.plan.cuts[51]! (B9057.
     (by simp [envF, entryEnv, Env.base]) sub_id (redSw_ok hj hcd hxy) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d130 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18d8 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1760,7 +1761,7 @@ theorem B9057.leaf_8006d0fc_0 : LeafGoal B9057.plan B9057.plan.cuts[51]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 600) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d118_0 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.plan.leaves 0x8006d118)[0]! := by
+theorem B9057.leaf_18c0_0 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.plan.leaves addr% B9057 + 0x18c0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1787,7 +1788,7 @@ theorem B9057.leaf_8006d118_0 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_swap hj hcd) (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d0fc := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18a4 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1803,7 +1804,7 @@ theorem B9057.leaf_8006d118_0 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 1014) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-theorem B9057.leaf_8006d118_1 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.plan.leaves 0x8006d118)[1]! := by
+theorem B9057.leaf_18c0_1 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.plan.leaves addr% B9057 + 0x18c0)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1830,7 +1831,7 @@ theorem B9057.leaf_8006d118_1 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.
     (by simp [envF, entryEnv, Env.base]) (sub_keep hj hcd) (redPair_ok hordP) hlo (len_lt hpre) (by decide)
   obtain ⟨h10, h11, h1, hR'⟩ := hR
   simp only [NT.eval] at h10 h11 h1
-  replace h1 : m'.reg 1 = w 0x8006d130 := h1
+  replace h1 : m'.reg 1 = w addr% B9057 + 0x18d8 := h1
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
   exit_intro
@@ -1846,7 +1847,7 @@ theorem B9057.leaf_8006d118_1 : LeafGoal B9057.plan B9057.plan.cuts[52]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 600) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-theorem B9057.leaf_8006d130_0 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves 0x8006d130)[0]! := by
+theorem B9057.leaf_18d8_0 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves addr% B9057 + 0x18d8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1883,7 +1884,7 @@ theorem B9057.leaf_8006d130_0 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 589) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d130_1 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves 0x8006d130)[1]! := by
+theorem B9057.leaf_18d8_1 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves addr% B9057 + 0x18d8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -1920,7 +1921,7 @@ theorem B9057.leaf_8006d130_1 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 64) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-theorem B9057.leaf_8006d130_2 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves 0x8006d130)[2]! := by
+theorem B9057.leaf_18d8_2 : LeafGoal B9057.plan B9057.plan.cuts[53]! (B9057.plan.leaves addr% B9057 + 0x18d8)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA

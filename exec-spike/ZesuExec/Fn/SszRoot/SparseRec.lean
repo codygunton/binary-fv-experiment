@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SszRoot.SparseVc
+import ZesuExec.Image.Names
 
 /-!
 # `sparseRoot`: the recursive calls, assembly, `sparseRoot_spec`
@@ -117,7 +118,7 @@ theorem shE : ∀ l ∈ runE_leaves, EShape l := by decide
 theorem fE0 : runE_leaves[0].conds = [.eq (.bin .and (.var 13) (.lit 255)) (.lit 0),
       .eq (.var 12) (.lit 0)] ∧
     runE_leaves[0].obligs = [] ∧ runE_leaves[0].exit = .at pc54 ∧ runE_leaves[0].S.steps = 18 ∧
-    runE_leaves[0].S.reg 18 = .lit 0x801154c0 := by decide
+    runE_leaves[0].S.reg 18 = .lit sym% __anon_1319 := by decide
 
 theorem fE1 : runE_leaves[1].conds = [.eq (.bin .and (.var 13) (.lit 255)) (.lit 0),
       .ne (.var 12) (.lit 0)] ∧
@@ -188,13 +189,13 @@ theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan hsha) cE l := by
     left
     refine ExitGoal.at_cut rfl ⟨c54, by show c54 ∈ cuts; simp [cuts], he, ⟨(entry_keep hpre hcut.1 hm' hso hsh).1, he, ?_, ?_⟩,
       by simp [cE, SE, entryState, hst, hd0, sparseCost, c54]⟩
-    · have r18 : m'.reg 18 = BitVec.ofNat 64 0x801154c0 := by rw [reg_eq_of hm' 18 s18]; rfl
+    · have r18 : m'.reg 18 = BitVec.ofNat 64 sym% __anon_1319 := by rw [reg_eq_of hm' 18 s18]; rfl
       have hro := ro_of F (entry_keep hpre hcut.1 hm' hso hsh).1.2.2.1
       rw [r18, show ch m = [] by simp [ch, hn0, chunksOf], hd0]
       intro i hi
       simp only [sparseRoot, List.headD, zeroChunk, List.length_replicate] at hi ⊢
-      have ha : (BitVec.ofNat 64 0x801154c0 : Word) + BitVec.ofNat 64 i =
-          BitVec.ofNat 64 (0x801154c0 + i) := by
+      have ha : (BitVec.ofNat 64 sym% __anon_1319 : Word) + BitVec.ofNat 64 i =
+          BitVec.ofNat 64 (sym% __anon_1319 + 0x0 + i) := by
         apply BitVec.eq_of_toNat_eq; simp
       rw [ha, hro _ _ (zeroChunk_ro i hi), List.getElem_replicate]; rfl
     · right; right; rw [reg_eq_of hm' 18 s18]; rfl

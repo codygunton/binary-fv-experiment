@@ -1,14 +1,15 @@
 import ZesuExec.Fn.AeLessThan.Spec
 import ZesuExec.Fn.MergeInPlace.Cuts
+import ZesuExec.Image.Names
 
 /-!
 # `buildAccessedEntries…lt`: cut points, states and runs
 
-As in `BaLessThan/Runs.lean` (the same code at `0x8007cdbc`, every pc `0x843c` higher there):
+As in `BaLessThan/Runs.lean` (the same code at `L5392+0x0`, every pc `0x843c` higher there):
 a run from the entry alone does not end, since after each byte comparison `sltu a1, x, y` the
 executor does not know that `a1 ∈ {0, 1}`. One cut at the start of each byte comparison
 `k = 2 … 19` (`pcB k`; bytes 0 and 1 are compared on the entry's run) and one at the epilogue
-join `0x80074d20` (`epi`), where `a0` holds the result. Every run has at most four leaves:
+join `Ae+0x3a0` (`epi`), where `a0` holds the result. Every run has at most four leaves:
 equal (to the next byte), below (to the epilogue), above (through `li a0, 0` to the epilogue),
 and the infeasible `sltu ∉ {0, 1}`.
 
@@ -45,12 +46,12 @@ def envE (m mh : Machine) : Env :=
 
 /-- Start of the comparison of byte `k` (`2 ≤ k ≤ 19`). -/
 def pcB : Nat → Nat
-  | 2 => 0x80074ad8 | 3 => 0x80074af8 | 4 => 0x80074b14 | 5 => 0x80074b30 | 6 => 0x80074b4c
-  | 7 => 0x80074b68 | 8 => 0x80074b84 | 9 => 0x80074ba0 | 10 => 0x80074bbc | 11 => 0x80074bd8
-  | 12 => 0x80074bf4 | 13 => 0x80074c10 | 14 => 0x80074c34 | 15 => 0x80074c60
-  | 16 => 0x80074c8c | 17 => 0x80074cb8 | 18 => 0x80074ce4 | _ => 0x80074d10
+  | 2 => addr% Ae + 0x158 | 3 => addr% Ae + 0x178 | 4 => addr% Ae + 0x194 | 5 => addr% Ae + 0x1b0 | 6 => addr% Ae + 0x1cc
+  | 7 => addr% Ae + 0x1e8 | 8 => addr% Ae + 0x204 | 9 => addr% Ae + 0x220 | 10 => addr% Ae + 0x23c | 11 => addr% Ae + 0x258
+  | 12 => addr% Ae + 0x274 | 13 => addr% Ae + 0x290 | 14 => addr% Ae + 0x2b4 | 15 => addr% Ae + 0x2e0
+  | 16 => addr% Ae + 0x30c | 17 => addr% Ae + 0x338 | 18 => addr% Ae + 0x364 | _ => addr% Ae + 0x390
 
-def epi : Nat := 0x80074d20
+def epi : Nat := addr% Ae + 0x3a0
 
 def cutPcs : List Nat := entry :: (List.range' 2 18).map pcB ++ [epi]
 

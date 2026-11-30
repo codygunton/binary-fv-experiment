@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.AuthLib
+import ZesuExec.Image.Names
 
 /-!
 # DTF: into the `txAuthList` loop and the tuple's `decodeItem` (programme plan S7 step 4)
 
-`0x80001ccc` leaf 3: item 9 is a nonempty list; the list cursor, count `0` and the empty buffer
-`{16, 0}` (`AuthLoop` at `0x800024d0`). `0x800024d0` leaf 0: `decodeItem` on the list cursor.
-`0x800024ec` leaf 0: the tuple is a list; `decodeItem` on its first field (`AuthTup`).
+`DTF+0x17c0` leaf 3: item 9 is a nonempty list; the list cursor, count `0` and the empty buffer
+`{16, 0}` (`AuthLoop` at `DTF+0x1fc4`). `DTF+0x1fc4` leaf 0: `decodeItem` on the list cursor.
+`DTF+0x1fe0` leaf 0: the tuple is a list; `decodeItem` on its first field (`AuthTup`).
 -/
 
 namespace ZesuExec.Fn.DTF
@@ -30,11 +31,11 @@ theorem list_out_at {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d
   refine ⟨c, h, p, hs, hd, hpw, fun hp0 => ?_⟩
   rw [hptr, if_neg fun h128 => hp0 ((decode_hdr hd).2 h128)]
 
-/-- Into the loop (`0x80001ccc`, leaf 3): a nonempty list, no tuples, the buffer `{16, 0}`. -/
-theorem DTF.leaf_80001ccc_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves 0x80001ccc)[3]!) := by
-  refine leaf_at_x (table[93]!) (table[125]!) ((leavesAt 0x80001ccc)[3]!) (by decide)
-    DTF.cut_80001ccc (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- Into the loop (`DTF+0x17c0`, leaf 3): a nonempty list, no tuples, the buffer `{16, 0}`. -/
+theorem DTF.leaf_17c0_3 :
+    LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves addr% DTF + 0x17c0)[3]!) := by
+  refine leaf_at_x (table[93]!) (table[125]!) ((leavesAt addr% DTF + 0x17c0)[3]!) (by decide)
+    DTF.cut_17c0 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
@@ -75,7 +76,7 @@ theorem DTF.leaf_80001ccc_3 :
     ⟨c, h, p, 0, 0, ⟨⟨hs, hd⟩, rfl, Nat.le_refl _, l70, l68, l30, authsOk_zero _⟩, l78, hbuf⟩
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩
-    rw [show (table[125]!).pc = 0x800024d0 by decide]; simpa [Extra, AuthExtra] using hloop
+    rw [show (table[125]!).pc = addr% DTF + 0x1fc4 by decide]; simpa [Extra, AuthExtra] using hloop
   · rw [show budgetAt (table[125]!).pc = (7043, .list (.slot 0x68)) from rfl]; trivial
   -- the budget: `rest` moved past the list, the bytes left are the list payload
   obtain ⟨c10, hs10, hw10⟩ := restFrom_sound C (rs' := (table[125]!).rest) (by decide)
@@ -91,7 +92,7 @@ theorem DTF.leaf_80001ccc_3 :
     show budgetAt (table[93]!).pc = (7065, .none) from rfl,
     show (table[125]!).rest.find? (·.len) = some ⟨.slot 0x158, true, 10⟩ by decide,
     show (table[93]!).rest.find? (·.len) = some ⟨.reg 22, true, 9⟩ by decide,
-    show ((leavesAt 0x80001ccc)[3]!).S.steps - (table[93]!).shape.S.steps = 22 by decide]
+    show ((leavesAt addr% DTF + 0x17c0)[3]!).S.steps - (table[93]!).shape.S.steps = 22 by decide]
   simp only [innerOf, Loc.word, TX.wordAt, l68] at hw10 hw9 ⊢
   rw [hw10, hw9, hic]
   simp only [if_true, w, BitVec.toNat_sub, BitVec.toNat_ofNat, Option.getD_some]

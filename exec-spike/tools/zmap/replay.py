@@ -19,7 +19,8 @@ item's ledger records costed from the session logs (`cost.attribute`), the dispa
 `zmap replay table` prints step 5's table (per kind and residual class: items, hits, hit rate,
 mean attempts, tier-1 $ per item, tier-2 $ per item from the ledger). Tier-2 cost per item: the
 ledger's closed, costed items of that kind whose text names a status item of that class
-(`leaf_<pc>_<j>`, `cut_<pc>`); with fewer than 3 such items, the kind's figure; for kinds the
+(`leaf_<off>_<j>`, `cut_<off>`; ledger text with pre-S31 names `leaf_<pc>_<j>` resolves through
+`map/renames.json`); with fewer than 3 such items, the kind's figure; for kinds the
 ledger does not record per item (non-vacuity, configuration), all costed leaf and cut-lemma items.
 
 `zmap replay routing` writes `map/routing.json` (step 6): per kind and class the starting tier and
@@ -193,20 +194,21 @@ def _read_jsonl_or_json(path):
         return []
 
 
-ITEM_RE = re.compile(r'\b(leaf|cut)_([0-9a-f]{8})(?:_(\d+))?\b')
+ITEM_RE = re.compile(r'\b(leaf|cut)_([0-9a-f]+)(?:_(\d+))?\b')
 
 
 def tier2_costs(package, all_items):
     """{(kind, class): (n, $/item)} and {kind: (n, $/item)} from closed, costed ledger items
     (excluding replay items); `('proof', None)` pools leaves and cut lemmas."""
-    from . import cost, ledger
+    from . import cost, ledger, names
     mp = os.path.join(package, 'map')
+    renames = names.load_renames(package)
     agents = cost.Agents(cost.read_rows(cost.load_sessions(os.path.join(mp, 'sessions.json'))))
     items, _ = cost.attribute(ledger.read(os.path.join(mp, 'ledger.jsonl')),
                               cost.read_backfill(os.path.join(mp, 'backfill.jsonl')), agents)
     cls_of = {}
     for x in all_items:
-        m = re.search(r'\.(leaf|cut)_([0-9a-f]{8})(?:_(\d+))?$', x['name'])
+        m = re.search(r'\.(leaf|cut)_([0-9a-f]+)(?:_(\d+))?$', x['name'])
         if m:
             cls_of[(x['fn'], m.group(1), m.group(2), m.group(3))] = x['cls']
     by_cls, by_kind = collections.defaultdict(list), collections.defaultdict(list)
@@ -216,7 +218,7 @@ def tier2_costs(package, all_items):
             continue
         by_kind[i['kind']].append(usd)
         by_kind['proof'].append(usd)
-        ms = ITEM_RE.findall(i.get('item') or '')
+        ms = ITEM_RE.findall(names.resolve(i.get('item') or '', renames))
         if len(ms) == 1:
             k = cls_of.get((i.get('fn'), ms[0][0], ms[0][1], ms[0][2] or None))
             if k is not None:

@@ -1,5 +1,7 @@
 import BinaryFv.RiscV.Logic.Framing
 import ZesuExec.Image
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # Relating the concrete machine to the specialised Sail model
@@ -55,9 +57,9 @@ input, program ROM, RAM. -/
 def zesuPmaRegions : List PMA_Region :=
   [ { base := 0x40000000#64, size := 0x40000000#64, attributes := zesuPma false false true false,
       include_in_device_tree := true },
-    { base := 0x80000000#64, size := 0x8000000#64, attributes := zesuPma false true true false,
+    { base := (BitVec.ofNat 64 (plat% romAddr)), size := 0x8000000#64, attributes := zesuPma false true true false,
       include_in_device_tree := true },
-    { base := 0xa0000000#64, size := 0x20000000#64, attributes := zesuPma true false true true,
+    { base := (BitVec.ofNat 64 (plat% ramAddr)), size := 0x20000000#64, attributes := zesuPma true false true true,
       include_in_device_tree := true } ]
 
 /-- The profile invariants and the registers read by the retiring path of every proved form. -/

@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves2
 import ZesuExec.Fn.SortBlock.C9057.LvElemCuts
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `mergeExternal`'s outer head (programme plan S28)
 
-`0x8006ebc8` (`oh`) → `0x8006ec18` (`ih`, `t = 0`): the destination `&items[a+ai+bi]`, the cache
+`B9057+0x3370` (`oh`) → `B9057+0x33c0` (`ih`, `t = 0`): the destination `&items[a+ai+bi]`, the cache
 element `&cache[ai]`, `B`'s element `&items[b+bi]`, `B`'s count left `b + bi - e`.
 -/
 
@@ -31,7 +32,7 @@ theorem w24_add {env : Env} {b : Sym} {r n : Nat} {vb : Word} (hb : b.eval env =
       vb + w (24 * n) := by
   simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, hb, hr]; rw [w24 n hn]
 
-theorem B9057.leaf_8006ebc8_0 : LeafGoal B9057.plan B9057.plan.cuts[232]! (B9057.plan.leaves 0x8006ebc8)[0]! := by
+theorem B9057.leaf_3370_0 : LeafGoal B9057.plan B9057.plan.cuts[232]! (B9057.plan.leaves addr% B9057 + 0x3370)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hms, hj, hai, hbi⟩, hr⟩ := pwF_iff.mp hA
@@ -91,7 +92,7 @@ theorem B9057.leaf_8006ebc8_0 : LeafGoal B9057.plan B9057.plan.cuts[232]! (B9057
     simp
     omega
 
-/-! ## `0x8006eb6c` (`lt(B.first, A.last)` false) → the pair already in order -/
+/-! ## `B9057+0x3314` (`lt(B.first, A.last)` false) → the pair already in order -/
 
 /-- The pair sorted as it is (10553's `pair_sorted_keep`). -/
 theorem pwSortedKeep {m : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hR : len m % D < D)
@@ -116,7 +117,7 @@ theorem pwSortedKeep {m : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hR
   rw [e] at hA ⊢
   exact pair_keep hA hB (pair_keep_all hA hB h)
 
-theorem B9057.leaf_8006eb6c_0 : LeafGoal B9057.plan B9057.plan.cuts[230]! (B9057.plan.leaves 0x8006eb6c)[0]! := by
+theorem B9057.leaf_3314_0 : LeafGoal B9057.plan B9057.plan.cuts[230]! (B9057.plan.leaves addr% B9057 + 0x3314)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs, hlt1, h10⟩, hj⟩, hr⟩ :=

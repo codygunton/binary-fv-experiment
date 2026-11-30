@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.NetForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: a reflective checker for the network cuts' registers and slots
@@ -227,11 +228,11 @@ theorem NT.lin_eval {m : Machine} {k D n j j' : Nat} {sub : Nat → Nat} {red : 
     have hS := four_le_sS hl
     simp only [NT.lin, Lin.eval, Lin.evalTs, NT.eval, At.val, tblA]
     split
-    · rw [show 0x801103f0 + 8 * (sS m D + 0 - 4) = 0x801103D0 + 8 * sS m D by omega]
+    · rw [show sym% B9057.jt0 + 0x0 + 8 * (sS m D + 0 - 4) = sym% sort.block.block__anon_8316.jt0 + 0x8 + 8 * sS m D by omega]
       simp only [BitVec.ofNat_add, BitVec.ofNat_mul]
       have h8 : w (M64 - 8) = -8 := by decide
       rw [h8]; grind
-    · rw [show 0x801103f0 + 8 * (sS m D + 1 - 4) = 0x801103D8 + 8 * sS m D by omega]
+    · rw [show sym% B9057.jt0 + 0x0 + 8 * (sS m D + 1 - 4) = sym% sort.block.block__anon_8316.jt0 + 0x10 + 8 * sS m D by omega]
       simp only [BitVec.ofNat_add, BitVec.ofNat_mul]
       grind
 

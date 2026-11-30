@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SortBlock.C10553.QwLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's entry and quad head (programme plan S28)
 
-* The level head `0x800790d4` → the quad loop's head `0x8007913c` (`decimal_step ≤ 127`,
+* The level head `B10553+0x2204` → the quad loop's head `B10553+0x226c` (`decimal_step ≤ 127`,
   `4·decimal_step ≤ len`; `j = 0`, `qinv_start`).
-* The quad head → the first comparison `lt(items[c-1], items[a])` (`0x8007922c`): the run computes
+* The quad head → the first comparison `lt(items[c-1], items[a])` (`B10553+0x235c`): the run computes
   the quad's starts `b … e` and carries (`quad_words`) and stores them in the frame.
 -/
 
@@ -24,7 +25,7 @@ theorem shl2 (x : Nat) : (w x <<< ((BitVec.ofNat 64 2).toNat % 64)) = w (4 * x) 
 
 /-! ## The level head → the quad head -/
 
-theorem B10553.leaf_800790d4_1 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves 0x800790d4)[1]! := by
+theorem B10553.leaf_2204_1 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves addr% B10553 + 0x2204)[1]! := by
   leaf_intro
   intro m mh hA hc
   have hbl := bLv_ge hA
@@ -95,7 +96,7 @@ theorem B10553.leaf_800790d4_1 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B1
 
 /-! ## The quad head → `lt(items[c-1], items[a])` -/
 
-theorem B10553.leaf_8007913c_0 : LeafGoal B10553.plan B10553.plan.cuts[216]! (B10553.plan.leaves 0x8007913c)[0]! := by
+theorem B10553.leaf_226c_0 : LeafGoal B10553.plan B10553.plan.cuts[216]! (B10553.plan.leaves addr% B10553 + 0x226c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -137,7 +138,7 @@ theorem B10553.leaf_8007913c_0 : LeafGoal B10553.plan B10553.plan.cuts[216]! (B1
     · exact frameU64_val hm' (by decide) (sv := .bin .xor sqC1 (.lit 1)) rfl (by decide) x1
     · exact frameU64_val hm' (by decide) (sv := .bin .mul sqC (.var 27)) rfl (by decide) (by
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, wc, v 27 (by decide), r27, w_mul, Nat.mul_comm])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007922c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x235c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have e20 : (Sym.bin .add (.var 25) (.bin .mul sqC (.var 27))).eval (envF cfg m mh) =
       ptr m + w (cfg.E * (qv m D g j 2 - 1)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, wc, v 25 (by decide), v 27 (by decide), r25, r27, pm,

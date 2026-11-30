@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SszRoot.Spec
 import ZesuExec.Sym.Tactic
+import ZesuExec.Image.Names
 
 /-!
 # `progressiveRootAt` in the recursive obligation framework: runs
 
-Cuts at the entry (`cE`), after the `sparseRoot` call (`cS`, `0x80042b84`), after the recursive
-call (`cR`, `0x80042ba0`) and after `zkvm_sha256` (`cH`, `0x80042bb4`). The entry state has the
+Cuts at the entry (`cE`), after the `sparseRoot` call (`cS`, `progressiveRootAt+0x58`), after the recursive
+call (`cR`, `progressiveRootAt+0x74`) and after `zkvm_sha256` (`cH`, `progressiveRootAt+0x88`). The entry state has the
 frame (`0xa0` bytes below `sp`) and the result as regions; `cS` and `cR` touch no memory; `cH`
 reads the frame (at `sp`) and writes the result (at `s1`).
 -/
@@ -13,9 +14,9 @@ reads the frame (at `sp`) and writes the result (at `s1`).
 namespace ZesuExec.Fn.SszRoot.Prog
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym
 
-def pcS : Nat := 0x80042b84
-def pcR : Nat := 0x80042ba0
-def pcH : Nat := 0x80042bb4
+def pcS : Nat := addr% progressiveRootAt + 0x58
+def pcR : Nat := addr% progressiveRootAt + 0x74
+def pcH : Nat := addr% progressiveRootAt + 0x88
 
 def pcs : List Nat := [progEntry, pcS, pcR, pcH]
 def fuel : Nat := 60

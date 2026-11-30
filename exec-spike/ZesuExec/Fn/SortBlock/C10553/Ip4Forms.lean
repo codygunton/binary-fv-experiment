@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.C10553.Ip4Runs
 import ZesuExec.Fn.SortBlock.IpRedist
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase in the assertion form (S28)
@@ -8,16 +9,16 @@ import ZesuExec.Fn.SortBlock.IpRedist
 After the pair loop of the in-place level (group size `g`, `L = decimal_step = lS ≥ 512`,
 `IsSqrt L s`, `bs = ipBuf L s`, `F = ipFind L s`, `E = lv (2g) 1` the first pair's end):
 
-1. `sort.insertion(items[bs..F])` (`0x8007c5d0` … `0x8007c62c`; skipped when `F - bs < 2`):
+1. `sort.insertion(items[bs..F])` (`B10553+0x5700` … `B10553+0x575c`; skipped when `F - bs < 2`):
    outer head `ih` (`i`), inner head `ij` (`i`, `j`), after `lt(items[bs+j], items[bs+j-1])` `ir`,
    the byte swap of elements `bs+j-1`, `bs+j` `isw` (byte `k`);
-2. the `pull` loop (`0x8007c654` … `0x8007c934`): `rd0` (before it), `pl` (head, `p` the index),
+2. the `pull` loop (`B10553+0x5784` … `B10553+0x5a64`): `rd0` (before it), `pl` (head, `p` the index),
    `pd` (`pull[p]` done); `pull[0] = {F-1, 0, F, 0, E}` redistributes `[0, F)` into `[F, E)`:
    loop head `rl` (`bS` buffer start, `cnt` its length), `rv` (`items[bS]` copied to the frame value
    at `s0 - 0x210`), `findFirstForward`'s skip loop `fs`/`fr` (`p`, `skip`), its two `binaryFirst`s
    `bn`/`bnr` (`curr`, `size`), the rotation `ro`, its three reversals (`r1o`/`r1i`, `r2s`/`r2o`/
    `r2i`, `r3s`/`r3o`/`r3i`; swap `t`, byte `k`) and `rn` (the step done); `pull[1]` is empty.
-3. The right case (`0x8007c97c` … `0x8007cb9c`) is unreachable: its cuts' assertion is `False`.
+3. The right case (`B10553+0x5aac` … `B10553+0x5ccc`) is unreachable: its cuts' assertion is `False`.
 
 A cut's form `ip4F pc ph` has eight logical variables `x 0 = g`, `x 1 = D`, `x 2 = s`, and
 `a b c d k` (`x 3` … `x 7`) by phase (see `Ip4.regs`). The items: `IpEnd` (the pair loop's end,
@@ -324,34 +325,34 @@ def ip4CI (pc lo hi : Nat) (ph : Ip4) : Cut Machine :=
 def ip4CX (pc : Nat) (S : SState) (env : Machine → Machine → Env) : Cut Machine :=
   ⟨pc, S, fun _ _ => False, env, bB⟩
 
-/-- `0x8007c5d0`, boundary with the pair loop (outer head, `i ≥ 1`). -/
-def ci4c5d0 : Cut Machine := ip4C 0x8007c5d0 .ih
-def ci4c5f0 : Cut Machine := ip4C 0x8007c5f0 .ij
-def ci4c610 : Cut Machine := ip4C 0x8007c610 .ir
+/-- `B10553+0x5700`, boundary with the pair loop (outer head, `i ≥ 1`). -/
+def ci4c5d0 : Cut Machine := ip4C addr% B10553 + 0x5700 .ih
+def ci4c5f0 : Cut Machine := ip4C addr% B10553 + 0x5720 .ij
+def ci4c610 : Cut Machine := ip4C addr% B10553 + 0x5740 .ir
 def ci4c62c : Cut Machine :=
-  ⟨0x8007c62c, SWd cfg 11 0 1, (ip4F 0x8007c62c .isw).A, fun m mh => envWd cfg 11 0 1 m mh, bI4 .isw⟩
-/-- `0x8007c654`, boundary with the pair loop (`buffer2` shorter than 2: no insertion sort). -/
-def ci4c654 : Cut Machine := ip4C 0x8007c654 .rd0
-def ci4c66c : Cut Machine := ip4C 0x8007c66c .pd
-def ci4c68c : Cut Machine := ⟨0x8007c68c, SPull, (ip4F 0x8007c68c .pl).A, envPull, bI4 .pl⟩
-def ci4c6d8 : Cut Machine := ip4C 0x8007c6d8 .rn
-def ci4c708 : Cut Machine := ip4C 0x8007c708 .rl
-def ci4c728 : Cut Machine := ip4C 0x8007c728 .rv
-def ci4c76c : Cut Machine := ip4C 0x8007c76c .fs
-def ci4c790 : Cut Machine := ip4C 0x8007c790 .fr
-def ci4c7c8 : Cut Machine := ip4C 0x8007c7c8 .bn
-def ci4c7e8 : Cut Machine := ip4C 0x8007c7e8 .bnr
-def ci4c80c : Cut Machine := ip4C 0x8007c80c .bn
-def ci4c82c : Cut Machine := ip4C 0x8007c82c .bnr
-def ci4c84c : Cut Machine := ip4C 0x8007c84c .ro
-def ci4c870 : Cut Machine := ip4C 0x8007c870 .r1o
-def ci4c884 : Cut Machine := ip4CI 0x8007c884 16 17 .r1i
-def ci4c8b0 : Cut Machine := ip4C 0x8007c8b0 .r2s
-def ci4c8d0 : Cut Machine := ip4C 0x8007c8d0 .r2o
-def ci4c8e4 : Cut Machine := ip4CI 0x8007c8e4 17 5 .r2i
-def ci4c910 : Cut Machine := ip4C 0x8007c910 .r3s
-def ci4c920 : Cut Machine := ip4C 0x8007c920 .r3o
-def ci4c934 : Cut Machine := ip4CI 0x8007c934 15 16 .r3i
+  ⟨addr% B10553 + 0x575c, SWd cfg 11 0 1, (ip4F addr% B10553 + 0x575c .isw).A, fun m mh => envWd cfg 11 0 1 m mh, bI4 .isw⟩
+/-- `B10553+0x5784`, boundary with the pair loop (`buffer2` shorter than 2: no insertion sort). -/
+def ci4c654 : Cut Machine := ip4C addr% B10553 + 0x5784 .rd0
+def ci4c66c : Cut Machine := ip4C addr% B10553 + 0x579c .pd
+def ci4c68c : Cut Machine := ⟨addr% B10553 + 0x57bc, SPull, (ip4F addr% B10553 + 0x57bc .pl).A, envPull, bI4 .pl⟩
+def ci4c6d8 : Cut Machine := ip4C addr% B10553 + 0x5808 .rn
+def ci4c708 : Cut Machine := ip4C addr% B10553 + 0x5838 .rl
+def ci4c728 : Cut Machine := ip4C addr% B10553 + 0x5858 .rv
+def ci4c76c : Cut Machine := ip4C addr% B10553 + 0x589c .fs
+def ci4c790 : Cut Machine := ip4C addr% B10553 + 0x58c0 .fr
+def ci4c7c8 : Cut Machine := ip4C addr% B10553 + 0x58f8 .bn
+def ci4c7e8 : Cut Machine := ip4C addr% B10553 + 0x5918 .bnr
+def ci4c80c : Cut Machine := ip4C addr% B10553 + 0x593c .bn
+def ci4c82c : Cut Machine := ip4C addr% B10553 + 0x595c .bnr
+def ci4c84c : Cut Machine := ip4C addr% B10553 + 0x597c .ro
+def ci4c870 : Cut Machine := ip4C addr% B10553 + 0x59a0 .r1o
+def ci4c884 : Cut Machine := ip4CI addr% B10553 + 0x59b4 16 17 .r1i
+def ci4c8b0 : Cut Machine := ip4C addr% B10553 + 0x59e0 .r2s
+def ci4c8d0 : Cut Machine := ip4C addr% B10553 + 0x5a00 .r2o
+def ci4c8e4 : Cut Machine := ip4CI addr% B10553 + 0x5a14 17 5 .r2i
+def ci4c910 : Cut Machine := ip4C addr% B10553 + 0x5a40 .r3s
+def ci4c920 : Cut Machine := ip4C addr% B10553 + 0x5a50 .r3o
+def ci4c934 : Cut Machine := ip4CI addr% B10553 + 0x5a64 15 16 .r3i
 
 /-- unreachable (distinct keys): the right case of the redistribution (`pull[p].from <
 pull[p].to`); with distinct keys `pull[0]` is pulled to the left and `pull[1]` is empty. -/

@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.Runs
 import ZesuExec.Vc.Form
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: cut assertions in the assertion form (programme plan S24, S28)
@@ -44,7 +45,7 @@ def G1 (m : Machine) : Nat → Nat → Byte :=
 /-- After `if lt(x2, x1) swap(1, 2)`. -/
 def G2 (m : Machine) : Nat → Nat → Byte := if lt (G1 m) 1 then rev 1 2 (G1 m) else G1 m
 
-def epi : Nat := 0x8007cc20
+def epi : Nat := addr% B10553 + 0x5d50
 
 /-! ## Propositions -/
 
@@ -133,20 +134,20 @@ theorem epiF_iff : epiF.A m mh ↔ EpiA m mh :=
 /-! ## This copy's forms -/
 
 def f50 : Form Machine :=
-  retF 0x80076f50 3 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
+  retF addr% B10553 + 0x80 3 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
 def f5c : Form Machine :=
-  swapF 0x80076f5c 3 0 10 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
+  swapF addr% B10553 + 0x8c 3 0 10 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
 def f88 : Form Machine :=
-  retF 0x80076f88 3 1 G1 fun m => [(9, ptr m), (18, ptr m + w 104), (19, ptr m + w 208)]
+  retF addr% B10553 + 0xb8 3 1 G1 fun m => [(9, ptr m), (18, ptr m + w 104), (19, ptr m + w 208)]
 def f98 : Form Machine :=
-  swapF 0x80076f98 3 1 19 104 G1 fun m => [(9, ptr m), (18, ptr m + w 104), (10, ptr m + w 312)]
+  swapF addr% B10553 + 0xc8 3 1 19 104 G1 fun m => [(9, ptr m), (18, ptr m + w 104), (10, ptr m + w 312)]
 def fc0 : Form Machine :=
-  retF 0x80076fc0 3 0 G2 fun m => [(9, ptr m), (18, ptr m + w 104)]
+  retF addr% B10553 + 0xf0 3 0 G2 fun m => [(9, ptr m), (18, ptr m + w 104)]
 def fcc : Form Machine :=
-  swapF 0x80076fcc 3 0 9 0 G2 fun m => [(18, ptr m + w 104)]
+  swapF addr% B10553 + 0xfc 3 0 9 0 G2 fun m => [(18, ptr m + w 104)]
 def fcc00 : Form Machine :=
-  retF 0x8007cc00 2 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
+  retF addr% B10553 + 0x5d30 2 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 104)]
 def fcc08 : Form Machine :=
-  swapF 0x8007cc08 2 0 9 0 (G0 cfg) fun m => [(18, ptr m + w 104)]
+  swapF addr% B10553 + 0x5d38 2 0 9 0 (G0 cfg) fun m => [(18, ptr m + w 104)]
 
 end ZesuExec.Fn.SortBlock.C10553

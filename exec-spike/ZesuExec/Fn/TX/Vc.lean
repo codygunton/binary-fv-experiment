@@ -1,5 +1,6 @@
 import ZesuExec.Fn.TX.Cuts
 import ZesuExec.Fn.F1.Vc
+import ZesuExec.Image.Names
 
 /-!
 # TX: the cut lemmas and leaves `zesu_auto` left open, by hand (programme plan S6 step 6)
@@ -114,7 +115,7 @@ theorem pre_match {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : Match (envB σ σ.m) 
     simp only at h; subst h
     simp [Sym.eval, Env.base, entryEnv, shapeOf, Sig.sl, Sig.S, w, frameBytes, BitVec.sub_add_cancel]
 
-theorem TX.cut_80000000 : CutOK TX.plan TX.plan.cuts[0]! := by
+theorem TX.cut_0 : CutOK TX.plan TX.plan.cuts[0]! := by
   show CutOK TX.plan cutEntry
   rintro σ m ⟨rfl, hpc, hpre⟩
   exact ⟨pre_wf hpre _ ovEntry _, pre_match hpre, hpre.1, hpc⟩
@@ -426,22 +427,22 @@ theorem common_f2 {σ : Sig} {mc m : Machine} (hc : Common σ mc) {k : Nat}
   unfold stackBytes at h704 ⊢
   omega
 
-theorem TX.leaf_80000000_0 :
-    LeafGoal TX.plan TX.plan.cuts[0]! ((TX.plan.leaves 0x80000000)[0]!) := by
+theorem TX.leaf_0_0 :
+    LeafGoal TX.plan TX.plan.cuts[0]! ((TX.plan.leaves addr% TX)[0]!) := by
   show LeafGoal TX.plan cutEntry (runEntry_leaves[0]!)
   rintro σ m ⟨rfl, hpc, hpre⟩ -
   refine ⟨by simp [runEntry_leaves], by simp [runEntry_leaves, cutEntry, mkCut, SEntry, entryState, bEntry], ?_⟩
   intro m' hm' hex hfr
-  have hx : runEntry_leaves[0]!.exit = .call 0x800d6960 0x80000068 := by decide
+  have hx : runEntry_leaves[0]!.exit = .call addr% F2 addr% TX + 0x68 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6960 at hex
+  change m'.pc.toNat = addr% F2 at hex
   change Match (envB σ σ.m) _ m' at hm'
   change SameOutside (InWritable (envB σ σ.m) SEntry) σ.m m' at hfr
   have hwf := pre_wf hpre σ.m ovEntry [vtableKnown]
   obtain ⟨hro, hp⟩ := after_leaf hpre.1 hwf hm' (by decide) hfr
   have reg : ∀ (i : Fin 32) (s : Sym), runEntry_leaves[0]!.S.reg i.val = s →
       m'.reg i = s.eval (envB σ σ.m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : runEntry_leaves[0]!.S.reg 1 = .lit 0x80000068)
+  have r1 := reg 1 _ (by decide : runEntry_leaves[0]!.S.reg 1 = .lit addr% TX + 0x68)
   have r2 := reg 2 _ (by decide : runEntry_leaves[0]!.S.reg 2 = .ptr 0 0)
   have r8 := reg 8 _ (by decide : runEntry_leaves[0]!.S.reg 8 = .ptr 0 576)
   have r9 := reg 9 _ (by decide : runEntry_leaves[0]!.S.reg 9 = .ptr 1 0)
@@ -540,7 +541,7 @@ theorem ret_pc {mc m : Machine} {ret : Nat} (hret : Returns mc m) (hra : mc.reg 
 theorem Args.arg {m : Machine} {ret : Nat} {as : List Word} (h : Args m ret as) (t : Nat)
     (ht : t < as.length) : m.reg (Fin.ofNat 32 (10 + t)) = as.getD t 0 := h.2 t ht
 
-theorem TX.cut_80000068 : CutOK TX.plan TX.plan.cuts[1]! := by
+theorem TX.cut_68 : CutOK TX.plan TX.plan.cuts[1]! := by
   show CutOK TX.plan cut068
   rintro σ m ⟨mc, _, hs, hpost, hp⟩
   have hout : mc.reg 10 = σ.sl 0x1e8 := hs.2.2.2.2.2.2.2.arg 0 (by simp)
@@ -604,7 +605,7 @@ theorem payload_known {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hk 
   rw [BitVec.ofInt_ofNat, BitVec.add_zero, BitVec.add_comm, if_pos (Nat.le_refl _),
     BitVec.sub_add_cancel]; rfl
 
-/-- `CutOK`'s conclusion at a cut with the payload fact at `S - k` (`0x8000010c`, `0x800001a0`). -/
+/-- `CutOK`'s conclusion at a cut with the payload fact at `S - k` (`TX+0x10c`, `TX+0x1a0`). -/
 theorem payload_ok {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hk : 8 ≤ k)
     (hk' : k ≤ frameBytes) :
     Env.WF (envP k σ m) (entryState ovBody baseRegions [vtableKnown, payloadKnown k]) ∧
@@ -636,38 +637,38 @@ theorem body_cut {σ : Sig} {m : Machine} (hc : Common σ m) :
     intro k hk t ht; simp only [List.mem_singleton] at hk; subst hk
     exact common_known_vtable hc t ht)
 
-theorem TX.cut_800000d8 : CutOK TX.plan TX.plan.cuts[3]! := by
+theorem TX.cut_d8 : CutOK TX.plan TX.plan.cuts[3]! := by
   show CutOK TX.plan cut0d8
   rintro σ m ⟨mc, _, ⟨o, L, hs, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1 ha (by decide) (by decide) (by decide) hpost
   exact ⟨(body_cut hc).1, (body_cut hc).2.1, (body_cut hc).2.2, hpc⟩
 
-theorem TX.cut_8000010c : CutOK TX.plan TX.plan.cuts[4]! := by
+theorem TX.cut_10c : CutOK TX.plan TX.plan.cuts[4]! := by
   show CutOK TX.plan cut10c
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1.1 ha (by decide) (by decide) (by decide) hpost
   obtain ⟨h1, h2, h3⟩ := payload_ok hc (k := 0x180) (by decide) (by decide)
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_8000015c : CutOK TX.plan TX.plan.cuts[5]! := by
+theorem TX.cut_15c : CutOK TX.plan TX.plan.cuts[5]! := by
   show CutOK TX.plan cut15c
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1.1 ha (by decide) (by decide) (by decide) hpost
   exact ⟨(body_cut hc).1, (body_cut hc).2.1, (body_cut hc).2.2, hpc⟩
 
-theorem TX.cut_800001a0 : CutOK TX.plan TX.plan.cuts[7]! := by
+theorem TX.cut_1a0 : CutOK TX.plan TX.plan.cuts[7]! := by
   show CutOK TX.plan cut1a0
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, -, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1 ha (by decide) (by decide) (by decide) hpost
   obtain ⟨h1, h2, h3⟩ := payload_ok hc (k := 0x100) (by decide) (by decide)
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_800000c4 : CutOK TX.plan TX.plan.cuts[2]! := by
+theorem TX.cut_c4 : CutOK TX.plan TX.plan.cuts[2]! := by
   show CutOK TX.plan cut0c4
   rintro σ m ⟨hpc, o, L, hs⟩
   exact ⟨(body_cut hs.1).1, (body_cut hs.1).2.1, (body_cut hs.1).2.2, hpc⟩
 
-theorem TX.cut_8000018c : CutOK TX.plan TX.plan.cuts[6]! := by
+theorem TX.cut_18c : CutOK TX.plan TX.plan.cuts[6]! := by
   show CutOK TX.plan cut18c
   rintro σ m ⟨hpc, o, k, L, hs, -⟩
   exact ⟨(body_cut hs.1).1, (body_cut hs.1).2.1, (body_cut hs.1).2.2, hpc⟩
@@ -847,12 +848,12 @@ theorem error_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
   exact exit_post hc he hwf hSreg hm' hS'reg hfr hsave hsp hpc (by rw [hmem]; decide) hall hr0 hr8
     (by rcases hcls with rfl | rfl <;> exact himg)
 
-/-- The writes of the success exit `0x800004a0`: `res = {ptr, len, 0}` from `toOwnedSlice`'s
+/-- The writes of the success exit `TX+0x4a0`: `res = {ptr, len, 0}` from `toOwnedSlice`'s
 result at `S-0x88`. -/
 def okWrites : List Write :=
   [⟨1, 16, 2, .lit 0⟩, ⟨1, 8, 8, .init 0 448 8⟩, ⟨1, 0, 8, .init 0 440 8⟩]
 
-/-- The success exit (`0x800004a0`, epilogue, `ret`) from a `Common` machine whose live list is
+/-- The success exit (`TX+0x4a0`, epilogue, `ret`) from a `Common` machine whose live list is
 the caller's and the returned blocks: `Post` with `OutcomeImage .ok`. -/
 theorem ok_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
     {L : List (Word × Nat)} {es : List EntryValue} {is : List EntryImage} {p : Word}

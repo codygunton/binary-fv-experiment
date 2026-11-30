@@ -1,4 +1,6 @@
 import ZesuExec.Fn.Sha256.Svc
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `zkvm_sha256`: facts shared by the loop and the tail
@@ -20,8 +22,8 @@ structure InNums (m0 : Machine) : Prop where
   inR : readable (m0.reg 10).toNat (m0.reg 11).toNat = true
   df : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ (spM m0).toNat ∨
     (spM m0).toNat + 0xe0 ≤ (m0.reg 10).toNat
-  db : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ 0xa05340b8 ∨ 0xa05340c8 ≤ (m0.reg 10).toNat
-  ds : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ 0xa0000f00 ∨ 0xa0000f08 ≤ (m0.reg 10).toNat
+  db : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ sym% ZISK_BUMP_HEAP_POS ∨ sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP ≤ (m0.reg 10).toNat
+  ds : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ plat% extraParamsAddr ∨ plat% ramAddr + 0xf08 ≤ (m0.reg 10).toNat
 
 theorem inNums {m0 : Machine} (h : Pre m0) (h0 : (m0.reg 11).toNat ≠ 0) : InNums m0 := by
   obtain ⟨-, -, -, hin, -, -, -, -, hdis⟩ := h
@@ -99,11 +101,11 @@ theorem mid_frame {m0 m m' : Machine} (hn : Nums m0) (hmid : Mid m0 m)
     exact hmid.savedMem p hp i hi
   · intro i hi
     have hi16 : i < 16 := by simpa [bumpBytes] using hi
-    have hx : (bumpW + BitVec.ofNat 64 i).toNat = 0xa05340b8 + i := by
+    have hx : (bumpW + BitVec.ofNat 64 i).toNat = sym% ZISK_BUMP_HEAP_POS + 0x0 + i := by
       rw [BitVec.toNat_add]; simp [bumpW, bump]; omega
     rw [hout _ (by rw [hx]; omega)]; exact hmid.bump i hi
   · intro j hj
-    have hx : (stageW + BitVec.ofNat 64 j).toNat = 0xa0000f00 + j := by
+    have hx : (stageW + BitVec.ofNat 64 j).toNat = plat% extraParamsAddr + 0x0 + j := by
       rw [BitVec.toNat_add]; simp [stageW, Layout.extraParams]; omega
     rw [hout _ (by rw [hx]; omega)]; exact hmid.stage j hj
 

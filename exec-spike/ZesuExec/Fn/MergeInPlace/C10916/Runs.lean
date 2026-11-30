@@ -1,15 +1,16 @@
 import ZesuExec.Fn.MergeInPlace.C10916.Cfg
 import ZesuExec.Fn.MergeInPlace.Spill
+import ZesuExec.Image.Names
 
 /-!
-# `sort.block.mergeInPlace__anon_10916` (`0x8008a26c`, 598 instructions, 8 loops): cut points and runs
+# `sort.block.mergeInPlace__anon_10916` (`R10916+0x0`, 598 instructions, 8 loops): cut points and runs
 
 Elements are `u256`, compared inline as four `u64` limbs from the top (no comparison loop). The
 frame (0x110 bytes) and the inlined rotation (three reversals of 32-byte swaps that spill to the
 frame) are laid out as in `__anon_11564`; the searches keep `A[0]`'s limbs in `t3`, `a1`, `a2`,
 `a3`.
 
-Cut points: the map's loop heads and joins (`0x8008a2dc` is left out: its two instructions run in
+Cut points: the map's loop heads and joins (`R10916+0x70` is left out: its two instructions run in
 the leaves of `binaryLast`'s latch), plus the loads whose address has two index terms (each
 search's probe `items + 32·curr + 32·half`, the state `SP` at `t1`) or a computed base (`A[0]`,
 `SP` at `a3`).
@@ -18,30 +19,30 @@ search's probe `items + 32·curr + 32·half`, the state `SP` at `t1`) or a compu
 namespace ZesuExec.Fn.MergeInPlace.C10916
 open ZesuExec ZesuExec.Sym
 
-def entry : Nat := 0x8008a26c
+def entry : Nat := addr% R10916
 /-- outer loop head -/
-def cOut : Nat := 0x8008a2e8
+def cOut : Nat := addr% R10916 + 0x7c
 /-- `binaryFirst`: `A[0]`'s load, the loop head, the probe's load, the latch -/
-def cFv : Nat := 0x8008a300
-def cF : Nat := 0x8008a338
-def cFp : Nat := 0x8008a34c
-def cFj : Nat := 0x8008a31c
+def cFv : Nat := addr% R10916 + 0x94
+def cF : Nat := addr% R10916 + 0xcc
+def cFp : Nat := addr% R10916 + 0xe0
+def cFj : Nat := addr% R10916 + 0xb0
 /-- the rotation: first reversal (`A`), second (`B[..mid]`), third (all) -/
-def cR0 : Nat := 0x8008a3a8
-def cR1 : Nat := 0x8008a3f4
-def cS0 : Nat := 0x8008a604
-def cS1 : Nat := 0x8008a654
-def cT0 : Nat := 0x8008a864
-def cT1 : Nat := 0x8008a898
+def cR0 : Nat := addr% R10916 + 0x13c
+def cR1 : Nat := addr% R10916 + 0x188
+def cS0 : Nat := addr% R10916 + 0x398
+def cS1 : Nat := addr% R10916 + 0x3e8
+def cT0 : Nat := addr% R10916 + 0x5f8
+def cT1 : Nat := addr% R10916 + 0x62c
 /-- after the rotation -/
-def cJ : Nat := 0x8008aab0
+def cJ : Nat := addr% R10916 + 0x844
 /-- `binaryLast`: `A[0]`'s load, the loop head, the probe's load, the latch -/
-def cLv : Nat := 0x8008aae0
-def cL : Nat := 0x8008ab18
-def cLp : Nat := 0x8008ab2c
-def cLj : Nat := 0x8008aafc
+def cLv : Nat := addr% R10916 + 0x874
+def cL : Nat := addr% R10916 + 0x8ac
+def cLp : Nat := addr% R10916 + 0x8c0
+def cLj : Nat := addr% R10916 + 0x890
 /-- the epilogue -/
-def cEp : Nat := 0x8008ab88
+def cEp : Nat := addr% R10916 + 0x91c
 
 def cutPcs : List Nat :=
   [entry, cOut, cFv, cF, cFp, cFj, cR0, cR1, cS0, cS1, cT0, cT1, cJ, cLv, cL, cLp, cLj, cEp]

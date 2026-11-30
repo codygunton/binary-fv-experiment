@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC3
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the redistribution's rotation, its first reversal (S28)
 
 `mem.rotate(items[bS..idx], cnt)` inlined as three reversals; this file: the rotation's start
-`0x8007c84c` and the first reversal `[bS, bS + cnt)` (`0x8007c870` outer, `0x8007c884` its byte
+`B10553+0x597c` and the first reversal `[bS, bS + cnt)` (`B10553+0x59a0` outer, `B10553+0x59b4` its byte
 loop, `stepRev`).
 -/
 
@@ -113,9 +114,9 @@ theorem bRt_of {m mh : Machine} {g D s a b c : Nat} {ph : Ip4} (hpre : Pre cfg m
   rw [hBR.1, sl_of hsl (hs (408, w (2 * b)) (by simp)) (by omega),
     sl_of hsl (hs (400, w (iE m D g)) (by simp)) (by omega), rg_of r24 (by omega)]
 
-/-! ## `0x8007c84c`: the rotation's start -/
+/-! ## `B10553+0x597c`: the rotation's start -/
 
-theorem B10553.leaf_8007c84c_0 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B10553.plan.leaves 0x8007c84c)[0]! := by
+theorem B10553.leaf_597c_0 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B10553.plan.leaves addr% B10553 + 0x597c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ro_facts hA
@@ -169,7 +170,7 @@ theorem B10553.leaf_8007c84c_0 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B1
       rg_of r24 (by omega), sl_of hsl (by simp [Ip4.slots]) (by omega : 2 * b < 2 ^ 64)]
     omega
 
-theorem B10553.leaf_8007c84c_1 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B10553.plan.leaves 0x8007c84c)[1]! := by
+theorem B10553.leaf_597c_1 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B10553.plan.leaves addr% B10553 + 0x597c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ro_facts hA
@@ -239,7 +240,7 @@ theorem B10553.leaf_8007c84c_1 : LeafGoal B10553.plan B10553.plan.cuts[269]! (B1
 
 /-! ## The first reversal -/
 
-theorem B10553.leaf_8007c870_0 : LeafGoal B10553.plan B10553.plan.cuts[270]! (B10553.plan.leaves 0x8007c870)[0]! := by
+theorem B10553.leaf_59a0_0 : LeafGoal B10553.plan B10553.plan.cuts[270]! (B10553.plan.leaves addr% B10553 + 0x59a0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ro_facts hA

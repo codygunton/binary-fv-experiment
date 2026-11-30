@@ -153,7 +153,7 @@ unsafe def elabCensusDiag : CommandElab := fun stx => do
       k := k + 1
       if k - 1 < fromK || skipK.contains (k - 1) then continue
       let t0 ← IO.monoMsNow
-      let ln := leafItem fn pc j
+      let ln := leafItem fn (pc - cuts.headD pc) j
       -- a heartbeat or recursion limit or the wall limit inside `leaf_diag` is an exception
       -- `tryItem` does not catch (`CommandElabM`'s `catch` does): record it as the leaf's
       -- residual and restore the state

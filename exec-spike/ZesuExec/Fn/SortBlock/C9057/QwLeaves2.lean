@@ -1,7 +1,8 @@
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves1
+import ZesuExec.Image.Names
 
 /-!
-# `sort.block.block__anon_9057`: the leaves of the quad ends `0x8006d310` and `0x8006dd08`
+# `sort.block.block__anon_9057`: the leaves of the quad ends `B9057+0x1ab8` and `B9057+0x24b0`
 
 Each: leaf 0 to the next quad's head (`e < len`), leaves 1, 2 to the 4-way exit (`e ≥ len`;
 `2·numerator_step ≥ D` or `< D`). `C9057/QwLeaves1.lean` has the lemmas.
@@ -24,9 +25,9 @@ theorem qwE_slS {m mh : Machine} {g D j : Nat} {L : List (Nat × Word)} (hlv : L
 theorem qwE_e {m mh : Machine} {r e : Nat} (h : mh.reg (Fin.ofNat 32 r) = w e) (he : e < 2 ^ 64) :
     iR r m mh = e := pwR h he
 
-/-! ## `0x8006d310` (`qd`) -/
+/-! ## `B9057+0x1ab8` (`qd`) -/
 
-theorem B9057.leaf_8006d310_0 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves 0x8006d310)[0]! := by
+theorem B9057.leaf_1ab8_0 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves addr% B9057 + 0x1ab8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -63,7 +64,7 @@ theorem B9057.leaf_8006d310_0 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057
     simp only [prZ]
     omega
 
-theorem B9057.leaf_8006d310_1 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves 0x8006d310)[1]! := by
+theorem B9057.leaf_1ab8_1 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves addr% B9057 + 0x1ab8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -102,7 +103,7 @@ theorem B9057.leaf_8006d310_1 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057
     simp only [prZ]
     omega
 
-theorem B9057.leaf_8006d310_2 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves 0x8006d310)[2]! := by
+theorem B9057.leaf_1ab8_2 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057.plan.leaves addr% B9057 + 0x1ab8)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -141,7 +142,7 @@ theorem B9057.leaf_8006d310_2 : LeafGoal B9057.plan B9057.plan.cuts[191]! (B9057
     simp only [prZ]
     omega
 
-/-! ## `0x8006dd08` (`qdm`: `e` in slot 312, `len` in `s2`) -/
+/-! ## `B9057+0x24b0` (`qdm`: `e` in slot 312, `len` in `s2`) -/
 
 theorem qwM_e {m mh : Machine} {g D j : Nat}
     (hsl : SlotsAre mh (frame cfg m) (Qw.slots m g D j .qd ++ [(312, w (qv m D g j 4))]))
@@ -152,7 +153,7 @@ theorem qwM_e {m mh : Machine} {g D j : Nat}
   rw [MergeInPlace.u64_frame (SlotsAre.get hsl (off := 312) (v := w (qv m D g j 4)) (by simp))]
   simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem B9057.leaf_8006dd08_0 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves 0x8006dd08)[0]! := by
+theorem B9057.leaf_24b0_0 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves addr% B9057 + 0x24b0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -186,7 +187,7 @@ theorem B9057.leaf_8006dd08_0 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057
     simp only [prZ]
     omega
 
-theorem B9057.leaf_8006dd08_1 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves 0x8006dd08)[1]! := by
+theorem B9057.leaf_24b0_1 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves addr% B9057 + 0x24b0)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -224,7 +225,7 @@ theorem B9057.leaf_8006dd08_1 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057
     simp only [prZ]
     omega
 
-theorem B9057.leaf_8006dd08_2 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves 0x8006dd08)[2]! := by
+theorem B9057.leaf_24b0_2 : LeafGoal B9057.plan B9057.plan.cuts[221]! (B9057.plan.leaves addr% B9057 + 0x24b0)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA

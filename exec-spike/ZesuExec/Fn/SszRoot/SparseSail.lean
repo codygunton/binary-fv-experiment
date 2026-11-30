@@ -1,5 +1,7 @@
 import ZesuExec.Fn.SszRoot.SparseProof
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-! # `sparseRoot` at the Sail level, and a machine satisfying its precondition -/
 
@@ -12,20 +14,20 @@ theorem sparseRoot_sail {m : Machine} {s : BinaryFv.RiscV.State}
       (fun s' => ∃ m', Rel zesuImage m' s' ∧ SparsePost m m') s :=
   sail_reaches h (sparse_reaches shaSpec m hpc hpre)
 
-/-- The witness's own bytes: the stack `sparseStack 2` below `sp = 0xa0010000`, the result at
-`0xa0020000`, three chunks at `0xa0030000`, `zkvm_sha256`'s bump words and the staging word. -/
+/-- The witness's own bytes: the stack `sparseStack 2` below `sp = outputAddr+0x0`, the result at
+`ramAddr+0x20000`, three chunks at `ramAddr+0x30000`, `zkvm_sha256`'s bump words and the staging word. -/
 def nvByte (a : Nat) : Option Nat :=
-  if 0xa000fbc0 ≤ a ∧ a < 0xa0010000 then some 0
-  else if 0xa0020000 ≤ a ∧ a < 0xa0020020 then some 0
-  else if 0xa0030000 ≤ a ∧ a < 0xa0030060 then some (a % 251)
+  if plat% ramAddr + 0xfbc0 ≤ a ∧ a < plat% outputAddr then some 0
+  else if plat% ramAddr + 0x20000 ≤ a ∧ a < plat% ramAddr + 0x20020 then some 0
+  else if plat% ramAddr + 0x30000 ≤ a ∧ a < plat% ramAddr + 0x30060 then some (a % 251)
   else if Sha256.bump ≤ a ∧ a < Sha256.bump + 16 then some 0
   else if Layout.extraParams ≤ a ∧ a < Layout.extraParams + 8 then some 0
   else none
 
-/-- `sparseRoot(0xa0020000, 0xa0030000, 3, 2)` with rodata loaded. -/
+/-- `sparseRoot(ramAddr+0x20000, ramAddr+0x30000, 3, 2)` with rodata loaded. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 2 then 0xa0010000 else if i.val = 1 then 0x80000000
-    else if i.val = 10 then 0xa0020000 else if i.val = 11 then 0xa0030000
+  regs := fun i => if i.val = 2 then plat% outputAddr else if i.val = 1 then addr% TX
+    else if i.val = 10 then plat% ramAddr + 0x20000 else if i.val = 11 then plat% ramAddr + 0x30000
     else if i.val = 12 then 3 else if i.val = 13 then 2 else 0
   pc := BitVec.ofNat 64 sparseEntry
   mem := fun a => match nvByte a.toNat with
@@ -37,7 +39,7 @@ def nvMachine : Machine where
 theorem nv_ro : RodataLoaded zesuImage nvMachine := by
   intro a b h
   have ha := rodata_lo a b h
-  have hlo : Layout.ramLo = 0xa0000000 := rfl
+  have hlo : Layout.ramLo = plat% ramAddr := rfl
   have hn : nvByte a = none := by
     unfold nvByte Sha256.bump Layout.extraParams
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),

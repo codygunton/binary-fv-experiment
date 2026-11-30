@@ -1,10 +1,11 @@
 import ZesuExec.Fn.TX.Outer
+import ZesuExec.Image.Names
 
 /-!
 # TX: error exits inside one entry (programme plan S6 step 6)
 
-An entry is a list `{eh, el}` at the cursor; a rejection of its address (`0x8000010c`) or of its
-keys list (`0x8000015c`) makes `entryWalk` of its payload `none`, hence the walk of the window
+An entry is a list `{eh, el}` at the cursor; a rejection of its address (`TX+0x10c`) or of its
+keys list (`TX+0x15c`) makes `entryWalk` of its payload `none`, hence the walk of the window
 (`entries_none_entry`) and `outer_err`.
 -/
 
@@ -47,7 +48,7 @@ theorem ent_eq (σ : Sig) (o : Obs) (k : Kobs) (hk : k.eh + k.el ≤ o.p - o.i) 
   simp only [ent, itemPayload, win_eq, List.drop_take, List.take_take, List.drop_drop]
   rw [Nat.min_eq_left (by omega), Nat.add_comm (o.h + o.i)]
 
-/-! ## `0x8000010c`: after the address's `decodeItem` -/
+/-! ## `TX+0x10c`: after the address's `decodeItem` -/
 
 theorem ret10c {σ : Sig} {m : Machine} (h : ARet f2C (unit Site108) σ m) :
     Common σ m ∧ ∃ o k L, EntryState σ m o k L ∧ ∃ before : List Byte,
@@ -71,22 +72,22 @@ theorem ret10c {σ : Sig} {m : Machine} (h : ARet f2C (unit Site108) σ m) :
   exact ⟨hcm, o, k, L, ⟨outer_keep hs hcm hout (by decide) (by decide) hpost hp,
     hd, hle, (hpost.1.2 26 (by decide)).trans r26⟩, before, hb⟩
 
-/-- The `CutOK` facts of `0x8000010c`'s state under `envP`. -/
+/-- The `CutOK` facts of `TX+0x10c`'s state under `envP`. -/
 theorem envP_ok {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hk : 8 ≤ k)
     (hk' : k ≤ frameBytes) :
     BaseEnv σ m (envP k σ m) ∧
       Env.WF (envP k σ m) (entryState ovBody baseRegions [vtableKnown, payloadKnown k]) :=
   ⟨BaseEnv.ofP k σ m, (payload_ok hc hk hk').1⟩
 
-/-- An address rejection at `0x8000010c`. -/
+/-- An address rejection at `TX+0x10c`. -/
 theorem addr_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word × Nat)}
     (hcm : Common σ m) (hs : EntryState σ m o k L)
     (hrej : ∀ ah, F2.decode (ent σ o k) ≠ .success false ah 20) : ErrOk σ m :=
   outer_err hcm hs.1.2.1 hs.1.2.2.2.2.2 (entries_none_entry (win_ne hs.1.2.1 hs.1.2.2.1.2.2.1 hcm.2.1)
     hs.2.1 (entry_none_addr hrej))
 
-theorem TX.leaf_8000010c_0 :
-    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves 0x8000010c)[0]!) := by
+theorem TX.leaf_10c_0 :
+    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves addr% TX + 0x10c)[0]!) := by
   show LeafGoal TX.plan cut10c (run10c_leaves[0]!)
   have hcs : (run10c_leaves[0]!).conds = [SBool.ne (Sym.init 0 224 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envP_ok (A10c_common hA) (by decide) (by decide))
@@ -102,8 +103,8 @@ theorem TX.leaf_8000010c_0 :
   have hdec := dec_err (by simpa [Sym.eval] using h1)
   exact addr_err hcm hs fun ah h => by rw [hdec] at h; cases h
 
-theorem TX.leaf_8000010c_1 :
-    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves 0x8000010c)[1]!) := by
+theorem TX.leaf_10c_1 :
+    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves addr% TX + 0x10c)[1]!) := by
   show LeafGoal TX.plan cut10c (run10c_leaves[1]!)
   have hcs : (run10c_leaves[1]!).conds = [SBool.eq (Sym.init 0 224 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 208 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
@@ -129,8 +130,8 @@ theorem TX.leaf_8000010c_1 :
   · simp at h2
   · exact addr_err hcm hs fun ah h => by rw [hd] at h; cases h
 
-theorem TX.leaf_8000010c_2 :
-    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves 0x8000010c)[2]!) := by
+theorem TX.leaf_10c_2 :
+    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves addr% TX + 0x10c)[2]!) := by
   show LeafGoal TX.plan cut10c (run10c_leaves[2]!)
   have hcs : (run10c_leaves[2]!).conds = [SBool.eq (Sym.init 0 224 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 208 1) (Sym.lit 1)) (Sym.lit 0),

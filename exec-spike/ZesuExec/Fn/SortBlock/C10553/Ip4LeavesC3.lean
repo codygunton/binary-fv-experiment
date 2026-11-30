@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the binary searches of `findFirstForward` (S28)
 
-Two copies of `binaryFirst` (`0x8007c7c8`/`0x8007c7e8` on `[c + skip, E)`, `0x8007c80c`/
-`0x8007c82c` on `[c, c + skip)`): `lt(items[curr + size/2], value)`, then branch-free
+Two copies of `binaryFirst` (`B10553+0x58f8`/`B10553+0x5918` on `[c + skip, E)`, `B10553+0x593c`/
+`B10553+0x595c` on `[c, c + skip)`): `lt(items[curr + size/2], value)`, then branch-free
 `curr += lt ? size - size/2 : 0`, `size = size/2` (`res_mask`); `size = 0` → the rotation.
 -/
 
@@ -70,7 +71,7 @@ theorem bnr_facts {m mh : Machine} {pc : Nat} (hA : (ip4F pc .bnr).A m mh) :
     hcd, h10, hb, hr, regsAre_get hr (by simp [Ip4.regs])⟩
 
 /-- `lt(items[curr + size/2], value)`. -/
-theorem B10553.leaf_8007c7c8_0 : LeafGoal B10553.plan B10553.plan.cuts[265]! (B10553.plan.leaves 0x8007c7c8)[0]! := by
+theorem B10553.leaf_58f8_0 : LeafGoal B10553.plan B10553.plan.cuts[265]! (B10553.plan.leaves addr% B10553 + 0x58f8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hpc, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,
@@ -91,7 +92,7 @@ theorem B10553.leaf_8007c7c8_0 : LeafGoal B10553.plan B10553.plan.cuts[265]! (B1
   have hs' : ItIs m m' Gi := hsI.keep hst.2
   have hV' := val_keepF hm' (by decide) (by rfl) hcom hpre hV
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007c7e8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x5918 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ip m (c + d / 2) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.bin .add (.var 9) (.bin .mul (.var 24) (.var 27)))
@@ -142,7 +143,7 @@ theorem B10553.leaf_8007c7c8_0 : LeafGoal B10553.plan B10553.plan.cuts[265]! (B1
       rg_of p22 (by omega), rg_of p25 (by omega), rg_of r22 (by omega), rg_of r25 (by omega)]
     omega
 
-theorem B10553.leaf_8007c80c_0 : LeafGoal B10553.plan B10553.plan.cuts[267]! (B10553.plan.leaves 0x8007c80c)[0]! := by
+theorem B10553.leaf_593c_0 : LeafGoal B10553.plan B10553.plan.cuts[267]! (B10553.plan.leaves addr% B10553 + 0x593c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hpc, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,
@@ -163,7 +164,7 @@ theorem B10553.leaf_8007c80c_0 : LeafGoal B10553.plan B10553.plan.cuts[267]! (B1
   have hs' : ItIs m m' Gi := hsI.keep hst.2
   have hV' := val_keepF hm' (by decide) (by rfl) hcom hpre hV
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007c82c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x595c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ip m (c + d / 2) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.bin .add (.var 9) (.bin .mul (.var 24) (.var 27)))
@@ -288,7 +289,7 @@ theorem bnr_run {m mh m' : Machine} {lS : SState} {g D s a b c d k : Nat} {Gi : 
     exact binC_word Gi (a := a) (c := c) (d := d) (by omega)
   · rw [ZesuExec.Fn.Rotate.reg_at hm' 25, h25, Sym.eval_var, v 20 (by decide), r20]
 
-theorem B10553.leaf_8007c7e8_0 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B10553.plan.leaves 0x8007c7e8)[0]! := by
+theorem B10553.leaf_5918_0 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B10553.plan.leaves addr% B10553 + 0x5918)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,
@@ -328,7 +329,7 @@ theorem B10553.leaf_8007c7e8_0 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B1
     have := log2_half (show 2 ≤ d by omega)
     omega
 
-theorem B10553.leaf_8007c7e8_1 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B10553.plan.leaves 0x8007c7e8)[1]! := by
+theorem B10553.leaf_5918_1 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B10553.plan.leaves addr% B10553 + 0x5918)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,
@@ -368,7 +369,7 @@ theorem B10553.leaf_8007c7e8_1 : LeafGoal B10553.plan B10553.plan.cuts[266]! (B1
     have := log2_lt26 (show d < 2 ^ 26 by omega)
     omega
 
-theorem B10553.leaf_8007c82c_0 : LeafGoal B10553.plan B10553.plan.cuts[268]! (B10553.plan.leaves 0x8007c82c)[0]! := by
+theorem B10553.leaf_595c_0 : LeafGoal B10553.plan B10553.plan.cuts[268]! (B10553.plan.leaves addr% B10553 + 0x595c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,
@@ -408,7 +409,7 @@ theorem B10553.leaf_8007c82c_0 : LeafGoal B10553.plan B10553.plan.cuts[268]! (B1
     have := log2_half (show 2 ≤ d by omega)
     omega
 
-theorem B10553.leaf_8007c82c_1 : LeafGoal B10553.plan B10553.plan.cuts[268]! (B10553.plan.leaves 0x8007c82c)[1]! := by
+theorem B10553.leaf_595c_1 : LeafGoal B10553.plan B10553.plan.cuts[268]! (B10553.plan.leaves addr% B10553 + 0x595c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, Gs, Gi, hpre, hcom, hlv, hip, hsl, ⟨hrd, hat, hF⟩, hsI, hb0, hV, hbl, hnb,

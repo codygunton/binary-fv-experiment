@@ -1901,3 +1901,39 @@ Spend baseline for rule 21: $2,499.01 by `zmap cost agents` (sum of session doll
 Layout constants (memcpy staging 0xa0400f00, output 0xa0410000, SYS_ADDR 0xa0400000) follow the ELF's ZisK pin fbbc69bc, not /home/cody/zisk eed62f4d9; ziskemu rebuilt at the pin. Scheduled after S31 (rule 20). Evidence: REVIEW/memcpy-staging.md, LOG.md S30.2.
 
 Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agents` (baseline $2,499.01). Rule 23 in force: decisions in DECISIONS.md.
+
+## S31 relocatable proof text (2026-11-30, S31Names, S31Finish; branch `s31`)
+
+- Prep (`17406848`, S31Names): `addr%`/`sym%`/`plat%` (`Vc/Addr.lean`), `Image/Names.lean`,
+  `Platform.lean`, `platform_addrs.json`, `zmap relocate`, `zmap names check` in the hook and
+  `zmap check`, item names by offset (`cut_<off>`, `leaf_<off>_<j>`, `run_<off>`).
+- Rewrite: the coordinator ran `zmap relocate --write` (326 files, counts equal to the dry run;
+  `map/relocate.md`). Code literals: `addr%` plan namespace 9,396, registered namespace 74,
+  `sym%` 169, `plat%` 542; comments 1,301 / 5 / 39 / 128; unchanged 14 allowed and 26 in
+  `#guard_msgs` output; item names cut 1,706, leaf 2,529, run 1,276, call 1.
+- Hand fixes (edit tool; 3 declarations failed after the script, contingency threshold 200):
+  `Fn/F2/Vc.lean` `pre_rodata` (the one unclassified literal, `a < 0x80200000`, now
+  `a < Layout.rodataHi` from `zesu_rodata_range`); `Test/Vc.lean` and `Test/Auto.lean`
+  `#print …Open` expected output (the shorter field name fits on one line).
+- Build: every module rebuilds (`Machine.lean` imports `Names`). Waves of ready modules, each one
+  `flock fullbuild.lock systemd-run … MemoryMax=64G lake build +M…` with an estimated ≤ 52 GiB
+  (scheduler `/home/cody/.cache/zesu-tmp/s31/finish/sched.py`): 100 waves, 5,618 s, no OOM. Peak
+  per module: `MergeInPlace/C9098/Leaves.lean` 45.6 GiB, `Memset/Table.lean` 41.4,
+  `AeLessThan/Proof.lean` 26.4, `MergeInPlace/C11564/Leaves.lean` 24.4, `C10916/Leaves.lean`
+  23.9, `BaLessThan/Proof.lean` 21.4. Then the locked full `lake build`: 742 jobs OK.
+- Pre-existing, not S31: `Test/Difftest.lean` (`zesu-difftest`, not in the default target) fails
+  with `Unknown identifier Gen.DTF`; the image now splits segments into `Gen.<F>_p<k>`.
+- Gate: `lake exe zesu-status` against the recording before: 32 plans, all 133 statement hashes
+  equal, 3,906 items equal in number, order, pc and state, names equal through
+  `map/renames.json`; `#print axioms` of the 133 theorems byte-identical; `zmap names check` over
+  `git ls-files 'ZesuExec/*.lean'` (586 files): 0; `git grep` for `leaf_80…`/`cut_80…`: empty.
+- Tools: `varloc.hand_facts` reads `def x : Nat := addr% NS + 0x<off>` (it found no pc after the
+  rewrite: 3 `test_varloc` failures, `validation.json` without hand facts); `replay.tier2_costs` matches
+  offset names and resolves ledger text through `renames.json`; tests `test_famconf`,
+  `test_merge.AltCuts` expect offset names; viewer queue rows show the item and `NS+0x<off>`.
+  `ZesuExec.lean` imports `Test/AddrGen`.
+- Step 6: `Fn/MergeInPlace/C10916/famconf.json` names the copy by `key` and each cut as
+  `[key, "0x<off>"]`; `famconf.load_spec` resolves them through `map/map.json` (`Gen.lean`
+  unchanged, `--check` passes). Reported, not converted: see GO.md § S31.
+- Checks: `make -C tools/zmap map test` 137 OK; `tools/verify.sh`: forbidden constructs, layering,
+  image check, map freshness, `zmap check` all PASS.

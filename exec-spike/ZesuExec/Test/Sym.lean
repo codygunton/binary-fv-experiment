@@ -1,4 +1,6 @@
 import ZesuExec.Sym.Exec
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # Executor tests (plan S4 step 4)
@@ -14,8 +16,8 @@ load past the end return `none`.
 namespace ZesuExec.Test.SymTest
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
 
-def ramBase : Nat := 0xa0000000
-def pc0 : Nat := 0x800d6960
+def ramBase : Nat := plat% ramAddr
+def pc0 : Nat := addr% F2
 
 /-- Concrete register values: `x5` points 8 bytes into the region, the rest are literals. -/
 def regVal (i : Nat) : Nat :=
@@ -80,18 +82,18 @@ theorem all_forms_agree : forms.all agrees = true := by decide +kernel
 
 /-- The `csrrs` word of `memcpy` does not decode: `run` stops with an infeasibility leaf. -/
 theorem csrrs_unreachable :
-    run ⟨[⟨0x800e06c4, [0x8135a073]⟩], []⟩ [] 4 0x800e06c4 S0 =
-      some [⟨S0, .at 0x800e06c4, [], [.unreachable 0x800e06c4]⟩] := by decide +kernel
+    run ⟨[⟨addr% memcpy + 0x4, [0x8135a073]⟩], []⟩ [] 4 addr% memcpy + 0x4 S0 =
+      some [⟨S0, .at addr% memcpy + 0x4, [], [.unreachable addr% memcpy + 0x4]⟩] := by decide +kernel
 
-/-- An `unimp` (`csrrw zero, cycle, zero`, word `0xc0001073` at `0x800ea5d4` in the ELF) behind
+/-- An `unimp` (`csrrw zero, cycle, zero`, word `0xc0001073` at `core.panicking.panic_nounwind_fmt+0x0` in the ELF) behind
 `beq x5, zero, +8` (`x5` a pointer, so the branch forks; its target is a cut): the taken path
 ends at the cut with no obligation, the fall-through path at the `unimp` with `unreachable`,
 under the negated condition. -/
 theorem unimp_unreachable :
-    (run ⟨[⟨0x800ea5d0, [0x00028463, 0xc0001073, 0x00000013]⟩], []⟩ [0x800ea5d8] 8 0x800ea5d0
+    (run ⟨[⟨addr% core.panicking.assert_failed + 0x1c, [0x00028463, 0xc0001073, 0x00000013]⟩], []⟩ [addr% core.panicking.panic_bounds_check] 8 addr% core.panicking.assert_failed + 0x1c
         S0).map (·.map fun l => (l.exit, l.conds, l.obligs)) =
-      some [(.at 0x800ea5d8, [.eq (.ptr 0 8) (.lit 0)], []),
-        (.at 0x800ea5d4, [.ne (.ptr 0 8) (.lit 0)], [.unreachable 0x800ea5d4])] := by
+      some [(.at addr% core.panicking.panic_bounds_check, [.eq (.ptr 0 8) (.lit 0)], []),
+        (.at addr% core.panicking.panic_nounwind_fmt, [.ne (.ptr 0 8) (.lit 0)], [.unreachable addr% core.panicking.panic_nounwind_fmt])] := by
   decide +kernel
 
 /-- The obligation of such a leaf is never met. -/

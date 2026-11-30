@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Memset.Spec
+import ZesuExec.Image.Names
 
 /-! # `memset`: the code facts its proof reads from `zesuImage` (kernel evaluation) -/
 
@@ -18,16 +19,16 @@ theorem table_words : ∀ b : Fin 256,
     Svc.byteImm? (addiWord b.val) = some (BitVec.ofNat 8 b.val) := by
   decide +kernel
 
-theorem fetch_bne : fetchI zesuImage 0x800e06f0 = some (.bne 11 0 16) := by decide +kernel
-theorem fetch_zero_csr : fetchI zesuImage 0x800e06f4 = none := by decide +kernel
-theorem svc_zero_w0 : Svc.fetch zesuImage 0x800e06f4 = some 0x81652073 := by decide +kernel
-theorem svc_zero_w1 : Svc.fetch zesuImage 0x800e06f8 = some 0x00060013 := by decide +kernel
-theorem fetch_zero_ret : fetchI zesuImage 0x800e06fc = some (.jalr 0 1 0) := by decide +kernel
-theorem fetch_andi : fetchI zesuImage 0x800e0700 = some (.andi 11 11 0xff) := by decide +kernel
-theorem fetch_slli : fetchI zesuImage 0x800e0704 = some (.slli 11 11 4) := by decide +kernel
-theorem fetch_auipc : fetchI zesuImage 0x800e0708 = some (.auipc 5 0) := by decide +kernel
-theorem fetch_addi : fetchI zesuImage 0x800e070c = some (.addi 5 5 0x18) := by decide +kernel
-theorem fetch_add : fetchI zesuImage 0x800e0710 = some (.add 5 5 11) := by decide +kernel
-theorem fetch_jr : fetchI zesuImage 0x800e0714 = some (.jalr 0 5 0) := by decide +kernel
+theorem fetch_bne : fetchI zesuImage addr% memset = some (.bne 11 0 16) := by decide +kernel
+theorem fetch_zero_csr : fetchI zesuImage addr% memset + 0x4 = none := by decide +kernel
+theorem svc_zero_w0 : Svc.fetch zesuImage addr% memset + 0x4 = some 0x81652073 := by decide +kernel
+theorem svc_zero_w1 : Svc.fetch zesuImage addr% memset + 0x8 = some 0x00060013 := by decide +kernel
+theorem fetch_zero_ret : fetchI zesuImage addr% memset + 0xc = some (.jalr 0 1 0) := by decide +kernel
+theorem fetch_andi : fetchI zesuImage addr% memset + 0x10 = some (.andi 11 11 0xff) := by decide +kernel
+theorem fetch_slli : fetchI zesuImage addr% memset + 0x14 = some (.slli 11 11 4) := by decide +kernel
+theorem fetch_auipc : fetchI zesuImage addr% memset + 0x18 = some (.auipc 5 0) := by decide +kernel
+theorem fetch_addi : fetchI zesuImage addr% memset + 0x1c = some (.addi 5 5 0x18) := by decide +kernel
+theorem fetch_add : fetchI zesuImage addr% memset + 0x20 = some (.add 5 5 11) := by decide +kernel
+theorem fetch_jr : fetchI zesuImage addr% memset + 0x24 = some (.jalr 0 5 0) := by decide +kernel
 
 end ZesuExec.Fn.Memset

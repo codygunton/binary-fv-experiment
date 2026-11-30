@@ -101,11 +101,6 @@ def _leaf_join(fn, cut_pc, leaf, entries):
             'target_kind': kind}
 
 
-def alt_sfx(c):
-    """`_a<k>` for a status cut with alt `k > 0` (as in its Lean item names), else empty."""
-    return f'_a{c["alt"]}' if c.get('alt') else ''
-
-
 def cut_points(vc_cuts):
     """The plan's cut points by pc, in first-seen order: `{pc, alts, closed}`. A pc may carry
     several plan cuts (alt cuts: status key `alt`, absent for alt 0); it is closed only when every
@@ -120,8 +115,12 @@ def cut_points(vc_cuts):
     return list(out.values())
 
 
-def merge(static, status, reviews, items, status_source=''):
-    """`items`: costed ledger items (`cost.attribute`); `fn` may be a status alias."""
+def merge(static, status, reviews, items, status_source='', registered=None):
+    """`items`: costed ledger items (`cost.attribute`); `fn` may be a status alias. `registered`:
+    the namespaces of functions without a plan (`names.load_registered`); each function gets
+    `key` (its ELF symbol) and `ns` (`names.ns_of`: its plan namespace, else the registered one)."""
+    from .names import ns_of
+    registered = registered or {}
     fns = static['functions']
     by_id = {f['id']: f for f in fns}
     by_entry = {f['entry']: f for f in fns}
@@ -158,6 +157,8 @@ def merge(static, status, reviews, items, status_source=''):
         f['stem'] = stem(f['name'])
         f['classes'] = classes(f, stem_counts)
         f['status_id'] = (st.get('fn') or st.get('id')) if st else None
+        f['key'] = f.get('key') or f['name']
+        f['ns'] = ns_of(f, registered)
         f['legacy'] = bool(st and st.get('legacy'))
         f['theorems'] = {k: bool(th.get(k)) for k in ('reach', 'spec', 'sail', 'compliance')}
         f['theorem_names'] = (st or {}).get('names')
@@ -319,7 +320,7 @@ def merge(static, status, reviews, items, status_source=''):
 def register(sub, package, load, dump):
     """`zmap merge`: map.json, then metrics.json and one line of history.jsonl."""
     import sys
-    from . import cost, ledger, metrics
+    from . import cost, ledger, metrics, names
     mp = os.path.join(package, 'map')
     mg = sub.add_parser('merge', help='merge static map, status, reviews, costed ledger; metrics')
     mg.add_argument('--static', required=True)
@@ -342,7 +343,8 @@ def register(sub, package, load, dump):
         rows = ledger.read(args.ledger)
         agents = cost.Agents(cost.read_rows(cost.load_sessions(args.sessions)))
         items, per_agent = cost.attribute(rows, cost.read_backfill(args.backfill), agents)
-        out = merge(static, status, reviews, items, status_source=status.get('source', args.status))
+        out = merge(static, status, reviews, items, status_source=status.get('source', args.status),
+                    registered=names.load_registered())
         build = load(args.build) if os.path.exists(args.build) else None
         met = metrics.compute(out, items, per_agent, build, package_dir=package)
         dump(out, args.out)

@@ -3731,3 +3731,7 @@
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S32Upgrade", "ts": "2026-11-30T05:35:52Z", "outcome": "closed", "note": "S32 steps 1-4: control reproduces ELF; S, L built; zmap upgrade classify; class tables in /home/cody/.cache/zesu-tmp/upgrade"}
 {"schema": 2, "rec": "start", "id": 902, "ts": "2026-11-30T05:45:17Z", "fn": null, "item": "S30.5 prep", "kind": "infra", "agent": "S305Prep", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 902, "agent": "S305Prep", "ts": "2026-11-30T06:04:42Z", "outcome": "closed", "note": "S30.5 prep: platform-audit.md, pinned ziskemu built, svc_test runs recorded, zmap platform guard (non-strict), PLAN-ZesuExec.md"}
+{"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:48Z", "fn": null, "item": "S31", "kind": "infra", "agent": "S31Names", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 901, "agent": "S31Names", "ts": "2026-11-30T05:56:12Z", "outcome": "open", "note": "S31 steps 1-4, 7, 8 prepared; rewrite (step 5) pending coordinator run"}
+{"schema": 2, "rec": "start", "id": 902, "ts": "2026-11-30T05:57:27Z", "fn": null, "item": "S31 finish", "kind": "infra", "agent": "S31Finish", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 902, "agent": "S31Finish", "ts": "2026-11-30T07:44:16Z", "outcome": "closed", "note": "S31 gate passed: build 742 jobs, 133 hashes and axioms identical, names check 0; one commit on s31"}

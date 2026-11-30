@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves5
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop's next count (S28, P2; plan 304)
 
-`0x8006ee84` → `0x8006eef8` (count `a` done, `a + 1 < find`: count `a + 1`), split so that each
+`B9057+0x362c` → `B9057+0x36a0` (count `a` done, `a + 1 < find`: count `a + 1`), split so that each
 declaration is checked on its own: the run's slots (`ee84_slots`) and registers (`ee84_regs`),
 generic in the leaf's final state, then the leaf.
 -/
@@ -16,7 +17,7 @@ open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000
 
-/-- The stores of a run from `0x8006ee84` (newest first): `-count` less one, `pull[0].from`. -/
+/-- The stores of a run from `B9057+0x362c` (newest first): `-count` less one, `pull[0].from`. -/
 def pdW : List Write :=
   [⟨0, 208, 8, .bin .add (.init 0 208 8) (.lit 18446744073709551615)⟩,
     ⟨0, 12680, 8, .bin .add (.init 0 200 8) (.init 0 216 8)⟩]
@@ -109,7 +110,7 @@ theorem ee84_regs (hm : Match (envF cfg m mh) ss m')
 end
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006ee84_1 : LeafGoal B9057.plan B9057.plan.cuts[304]! (B9057.plan.leaves 0x8006ee84)[1]! := by
+theorem B9057.leaf_362c_1 : LeafGoal B9057.plan B9057.plan.cuts[304]! (B9057.plan.leaves addr% B9057 + 0x362c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i4F_iff.mp hA

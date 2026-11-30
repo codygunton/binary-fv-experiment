@@ -4,6 +4,8 @@ import BinaryFv.RiscV.Step.Call
 import BinaryFv.RiscV.Instruction.Execute.Arithmetic
 import BinaryFv.RiscV.Instruction.Execute.Memory
 import BinaryFv.RiscV.Instruction.Execute.StoreByte
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # Shared infrastructure for the per-form simulation theorems
@@ -180,21 +182,21 @@ macro "rs_tac" : tactic => `(tactic| (
 section pma
 variable (a : BitVec 64) (n : Nat)
 
-theorem matching_input (h : 0x40000000 ≤ a.toNat ∧ a.toNat + n ≤ 0x80000000) :
+theorem matching_input (h : 0x40000000 ≤ a.toNat ∧ a.toNat + n ≤ addr% TX) :
     matching_pma_region zesuPmaRegions (.Physaddr a) n = some zesuPmaRegions[0] := by
   have ha := a.isLt
   simp only [matching_pma_region, matching_pma_region_bits_range, zesuPmaRegions,
     List.getElem_cons_zero, List.getElem_cons_succ]
   rw [if_pos (by rs_tac)]
 
-theorem matching_rom (hn : 0 < n) (h : 0x80000000 ≤ a.toNat ∧ a.toNat + n ≤ 0x88000000) :
+theorem matching_rom (hn : 0 < n) (h : addr% TX ≤ a.toNat ∧ a.toNat + n ≤ 0x88000000) :
     matching_pma_region zesuPmaRegions (.Physaddr a) n = some zesuPmaRegions[1] := by
   have ha := a.isLt
   simp only [matching_pma_region, matching_pma_region_bits_range, zesuPmaRegions,
     List.getElem_cons_zero, List.getElem_cons_succ]
   rw [if_neg (by rs_tac), if_pos (by rs_tac)]
 
-theorem matching_ram (h : 0xa0000000 ≤ a.toNat ∧ a.toNat + n ≤ 0xc0000000) :
+theorem matching_ram (h : plat% ramAddr ≤ a.toNat ∧ a.toNat + n ≤ 0xc0000000) :
     matching_pma_region zesuPmaRegions (.Physaddr a) n = some zesuPmaRegions[2] := by
   have ha := a.isLt
   simp only [matching_pma_region, matching_pma_region_bits_range, zesuPmaRegions,

@@ -120,7 +120,7 @@ class AltCuts(unittest.TestCase):
         q = [it for it in workqueue.build_queue(m) if it.get('fn') == 'f_80000000']
         self.assertEqual([(it['type'], it['cut'], it.get('alt'), it['i']) for it in q],
                          [('leaf', 0x800000c4, 1, 0)])
-        self.assertIn('cut 0x800000c4_a1 #0', workqueue.describe(q[0]))
+        self.assertIn('leaf TX.leaf_c4_a1_0 at 0x800000c4 (TX+0xc4)', workqueue.describe(q[0]))
 
     def test_all_alts_closed(self):
         m = run(self.status('manual'))
@@ -134,10 +134,10 @@ class AltCuts(unittest.TestCase):
         st['functions'][-1]['fn'] = 'ZesuExec.Fn.T.T'
         its = [it for it in pack.items({'functions': st['functions'][-1:]}, with_open=True)
                if it.get('open')]
-        self.assertEqual([it['name'] for it in its], ['ZesuExec.Fn.T.T.leaf_800000c4_a1_0'])
+        self.assertEqual([it['name'] for it in its], ['ZesuExec.Fn.T.T.leaf_c4_a1_0'])
         self.assertEqual(pack.open_statement(its[0]),
-                         'theorem T.leaf_800000c4_a1_0 : LeafGoal T.plan T.plan.cuts[2]! '
-                         '(T.plan.leavesAlt 0x800000c4 1)[0]! := by')
+                         'theorem T.leaf_c4_a1_0 : LeafGoal T.plan T.plan.cuts[2]! '
+                         '(T.plan.leavesAlt (addr% T + 0xc4) 1)[0]! := by')
 
 
 if __name__ == '__main__':

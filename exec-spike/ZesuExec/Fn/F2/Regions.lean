@@ -1,4 +1,5 @@
 import ZesuExec.Fn.F2.Spec
+import ZesuExec.Image.Names
 
 /-!
 # F2 regions and cut states
@@ -6,8 +7,8 @@ import ZesuExec.Fn.F2.Spec
 Region 0: the 16-byte frame below the entry `sp`. Region 1: the input (`a2` bytes, size left to
 `inBounds` obligations). Region 2: the 40-byte outcome struct.
 
-Entry: `sp = ptr 0 16`, `a1 = ptr 1 0`, `a0 = ptr 2 0`. Loop heads (`0x800d6a24`,
-`0x800d6ac4`): `sp = ptr 0 0`, `s0 = ptr 0 16`, `a0 = ptr 2 0`, the cursor
+Entry: `sp = ptr 0 16`, `a1 = ptr 1 0`, `a0 = ptr 2 0`. Loop heads (`F2+0xc4`,
+`F2+0x164`): `sp = ptr 0 0`, `s0 = ptr 0 16`, `a0 = ptr 2 0`, the cursor
 `a5 = ptr 1 1 + var 32` (`var 32` = length bytes read so far); the frame holds the saved `ra`
 (`var 1`) and `s0` (`var 33`) as `known` facts. All other registers are their own variables.
 -/
@@ -32,8 +33,8 @@ def ov (i : Nat) : Option Sym :=
 
 def S0 : SState := entryState ov regionsR []
 
-def loopHead1 : Nat := 0x800d6a24
-def loopHead2 : Nat := 0x800d6ac4
+def loopHead1 : Nat := addr% F2 + 0xc4
+def loopHead2 : Nat := addr% F2 + 0x164
 
 def ovL (i : Nat) : Option Sym :=
   if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 16)

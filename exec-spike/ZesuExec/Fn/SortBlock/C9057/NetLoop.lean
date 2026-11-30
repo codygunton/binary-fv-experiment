@@ -2,20 +2,21 @@ import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.NetLemmas
 import ZesuExec.Fn.SortBlock.C9057.Pow2
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the network loop's own cuts and leaves (programme plan S28)
 
 As `C10553/LoopLeaves.lean` for this copy: the entry's `len ≥ 4` leaf to the loop head
-`0x8006baa4` (`entry_iter`, `C9057/Pow2.lean`), the loop head to the jump-table load `0x8006bae8`
+`B9057+0x24c` (`entry_iter`, `C9057/Pow2.lean`), the loop head to the jump-table load `B9057+0x290`
 (the other branch, to the range's end, is infeasible: `S + carry ≤ 8`), the jump-table leaf to the
-five network entries, the range's end `0x8006ba64` to the loop head and to the epilogue
+five network entries, the range's end `B9057+0x20c` to the loop head and to the epilogue
 (`len < 8`), and the tail the five networks share: the last pair's second comparison
-(`0x8006d144` → `0x8006d154`), its outcome (`0x8006d154` → the range's end or the swap), the swap
-call (`0x8006ba54` → `0x8006ba5c` → `0x8006ba64`). The shared cuts' forms have the range length
+(`B9057+0x18ec` → `B9057+0x18fc`), its outcome (`B9057+0x18fc` → the range's end or the swap), the swap
+call (`B9057+0x1fc` → `B9057+0x204` → `B9057+0x20c`). The shared cuts' forms have the range length
 existential; their leaves are proved for every `n` (`last_facts`; registers that are copies of
-registers by `chkRen`). Open here: the range's end to the merge levels (`0x8006d270`, leaf 1 of
-`0x8006ba64`, the levels' proof).
+registers by `chkRen`). Open here: the range's end to the merge levels (`B9057+0x1a18`, leaf 1 of
+`B9057+0x20c`, the levels' proof).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -86,14 +87,14 @@ theorem stepF_keep {lS : SState} (hc : Common cfg m mh) (hm : Match (envF cfg m 
     simp [hb']
   · exact hso a hw'
 
-theorem tbl_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (0x801103f0 + 8 * t + j)).isSome := by
+theorem tbl_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).isSome := by
   decide
 
 /-- The network entries by `S + carry - 4`. -/
-def armPc (t : Nat) : Nat := [0x8006bb0c, 0x8006bc00, 0x8006bb88, 0x8006bbc4, 0x8006bb44][t]!
+def armPc (t : Nat) : Nat := [addr% B9057 + 0x2b4, addr% B9057 + 0x3a8, addr% B9057 + 0x330, addr% B9057 + 0x36c, addr% B9057 + 0x2ec][t]!
 
 theorem tbl_words : ∀ t < 5, Machine.ofBytesLE (byteList
-    (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (0x801103f0 + 8 * t + j)).getD 0)) 0 8) =
+    (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) =
       w (armPc t) := by
   decide
 
@@ -105,7 +106,7 @@ theorem byteList_congr' {f g : Nat → Byte} : ∀ {k n : Nat},
     rw [h k (Nat.le_refl _) (by omega), byteList_congr' fun j h1 h2 => h j (by omega) (by omega)]
 
 theorem tbl_word (hro : RodataLoaded zesuImage mh) {t : Nat} (ht : t < 5)
-    (h10 : mh.reg 10 = w (0x801103f0 + 8 * t)) :
+    (h10 : mh.reg 10 = w (sym% B9057.jt0 + 0x0 + 8 * t)) :
     (Sym.init 1 0 8).eval (envT cfg m mh) = w (armPc t) := by
   rw [← tbl_words t ht]
   simp only [Sym.eval]
@@ -113,19 +114,19 @@ theorem tbl_word (hro : RodataLoaded zesuImage mh) {t : Nat} (ht : t < 5)
   refine byteList_congr' fun j _ hj => ?_
   show (mh.mem ((envT cfg m mh).base 1 + BitVec.ofNat 64 j)).getD 0 = _
   rw [show (envT cfg m mh).base 1 = mh.reg 10 by simp [envT, entryEnv, Env.base], h10,
-    show w (0x801103f0 + 8 * t) + BitVec.ofNat 64 j = BitVec.ofNat 64 (0x801103f0 + 8 * t + j) by
-      simp only [w]; rw [BitVec.ofNat_add (0x801103f0 + 8 * t) j]]
+    show w (sym% B9057.jt0 + 0x0 + 8 * t) + BitVec.ofNat 64 j = BitVec.ofNat 64 (sym% B9057.jt0 + 0x0 + 8 * t + j) by
+      simp only [w]; rw [BitVec.ofNat_add (sym% B9057.jt0 + 0x0 + 8 * t) j]]
   obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (tbl_rodata t ht j (by omega))
   rw [hro _ _ hb, hb]
   rfl
 
 theorem cutT_facts (h : Pre cfg m) (hc : Common cfg m mh) {t : Nat} (ht : t < 5)
-    (h10 : mh.reg 10 = w (0x801103f0 + 8 * t)) :
+    (h10 : mh.reg 10 = w (sym% B9057.jt0 + 0x0 + 8 * t)) :
     Env.WF (envT cfg m mh) (ST cfg) ∧ Match (envT cfg m mh) (ST cfg) mh := by
   have hfs := cfg.fs_le
   obtain ⟨hro, h2, h8, -, hpres, -⟩ := hc
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
-  have hw : (mh.reg 10).toNat = 0x801103f0 + 8 * t := by
+  have hw : (mh.reg 10).toNat = sym% B9057.jt0 + 0x0 + 8 * t := by
     rw [h10]; simp only [w, BitVec.toNat_ofNat]; omega
   refine ⟨entry_wf (m := mh) [((frame cfg m, cfg.fs), frameR cfg), ((mh.reg 10, 8), wordR)] ?_ ?_, ?_⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -167,8 +168,8 @@ theorem cutT_facts (h : Pre cfg m) (hc : Common cfg m mh) {t : Nat} (ht : t < 5)
         rw [frame_eq_low h hj']; exact hpres _ (by omega)
       · have hj' : j < 8 := by simpa [entryEnv, Env.size] using hj
         simp only [entryEnv, Env.base, List.getD_cons_succ, List.getD_cons_zero]
-        rw [h10, show w (0x801103f0 + 8 * t) + BitVec.ofNat 64 j = BitVec.ofNat 64 (0x801103f0 + 8 * t + j) by
-          simp only [w]; rw [BitVec.ofNat_add (0x801103f0 + 8 * t) j]]
+        rw [h10, show w (sym% B9057.jt0 + 0x0 + 8 * t) + BitVec.ofNat 64 j = BitVec.ofNat 64 (sym% B9057.jt0 + 0x0 + 8 * t + j) by
+          simp only [w]; rw [BitVec.ofNat_add (sym% B9057.jt0 + 0x0 + 8 * t) j]]
         obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (tbl_rodata t ht j hj')
         rw [hro _ _ hb]; rfl
 
@@ -273,7 +274,7 @@ def entryEx : List Write :=
 
 /-- Entry → loop head: the iterator of `Iterator.init(len, 4)` (`entry_iter`), the loop's frame
 slots, the invariant after no range (`loopInv_zero`). -/
-theorem B9057.leaf_8006b858_0 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves 0x8006b858)[0]! := by
+theorem B9057.leaf_0_0 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves addr% B9057)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨rfl, hpc, hpre⟩ := fE_iff.mp hA
@@ -329,14 +330,14 @@ theorem B9057.leaf_8006b858_0 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
 
 /-! ## The loop head -/
 
-theorem B9057.cut_8006baa4 : CutOK B9057.plan B9057.plan.cuts[8]! := by
+theorem B9057.cut_24c : CutOK B9057.plan B9057.plan.cuts[8]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
 /-- Loop head → jump-table load: `numerator + R`, its test (slot `384`) and carry, the table
 word's address. -/
-theorem B9057.leaf_8006baa4_1 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.plan.leaves 0x8006baa4)[1]! := by
+theorem B9057.leaf_24c_1 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.plan.leaves addr% B9057 + 0x24c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -362,7 +363,7 @@ theorem B9057.leaf_8006baa4_1 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.p
     rw [hb0, hb1]; omega
 
 /-- Loop head → the range's end is infeasible: `4 < S + carry - 4` fails as `S + carry ≤ 8`. -/
-theorem B9057.leaf_8006baa4_0 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.plan.leaves 0x8006baa4)[0]! := by
+theorem B9057.leaf_24c_0 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.plan.leaves addr% B9057 + 0x24c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -402,7 +403,7 @@ theorem B9057.leaf_8006baa4_0 : LeafGoal B9057.plan B9057.plan.cuts[8]! (B9057.p
 theorem tbl_reg {m mh : Machine} {k D : Nat} {rs : List (Nat × NT)} (hlo : LoopOk m k D)
     (hr : RegsAre mh (rs.map fun p => (p.1, p.2.eval m k D 0 0))) (hm : (10, NT.tbl) ∈ rs) :
     sS m D + (if nc m D k then 0 else 1) - 4 < 5 ∧
-      mh.reg 10 = w (0x801103f0 + 8 * (sS m D + (if nc m D k then 0 else 1) - 4)) := by
+      mh.reg 10 = w (sym% B9057.jt0 + 0x0 + 8 * (sS m D + (if nc m D k then 0 else 1) - 4)) := by
   have hcl := carry_le (k := k) hlo
   have hS := S_bounds hlo
   refine ⟨by omega, ?_⟩
@@ -410,7 +411,7 @@ theorem tbl_reg {m mh : Machine} {k D : Nat} {rs : List (Nat × NT)} (hlo : Loop
   simp only [NT.eval, tblA] at this
   rw [← this]; rfl
 
-theorem B9057.cut_8006bae8 : CutOK B9057.plan B9057.plan.cuts[9]! := by
+theorem B9057.cut_290 : CutOK B9057.plan B9057.plan.cuts[9]! := by
   cut_intro
   intro m mh hA
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -419,7 +420,7 @@ theorem B9057.cut_8006bae8 : CutOK B9057.plan B9057.plan.cuts[9]! := by
   exact ⟨(cutT_facts hpre hcom ht h10).1, (cutT_facts hpre hcom ht h10).2, hcom.1, hpc⟩
 
 /-- The jump-table leaf: the word is the entry of the network of `S + carry` (`armPc`). -/
-theorem B9057.leaf_8006bae8_0 : LeafGoal B9057.plan B9057.plan.cuts[9]! (B9057.plan.leaves 0x8006bae8)[0]! := by
+theorem B9057.leaf_290_0 : LeafGoal B9057.plan B9057.plan.cuts[9]! (B9057.plan.leaves addr% B9057 + 0x290)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -467,31 +468,31 @@ theorem B9057.leaf_8006bae8_0 : LeafGoal B9057.plan B9057.plan.cuts[9]! (B9057.p
       ⟨netItems_init hI, Nat.zero_le _⟩ trivial (regsAre_nj (by decide) hR)
   have hbud : bN 18 524160 m m' ≤ bN 18 524224 m mh - 9 := by rw [hb0, hb1]; omega
   rcases (show t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 by omega) with rfl | rfl | rfl | rfl | rfl
-  · refine ExitGoal.jump_of_at (pc := 0x8006bb0c) (by rfl) ?_
+  · refine ExitGoal.jump_of_at (pc := addr% B9057 + 0x2b4) (by rfl) ?_
     exit_intro
     all_goals dsimp only
     · exact hpcm
     · exact key 4 (by decide) (by rw [show 4 = sS m D + c by omega]; exact hn')
     · exact hbud
-  · refine ExitGoal.jump_of_at (pc := 0x8006bc00) (by rfl) ?_
+  · refine ExitGoal.jump_of_at (pc := addr% B9057 + 0x3a8) (by rfl) ?_
     exit_intro
     all_goals dsimp only
     · exact hpcm
     · exact key 5 (by decide) (by rw [show 5 = sS m D + c by omega]; exact hn')
     · exact hbud
-  · refine ExitGoal.jump_of_at (pc := 0x8006bb88) (by rfl) ?_
+  · refine ExitGoal.jump_of_at (pc := addr% B9057 + 0x330) (by rfl) ?_
     exit_intro
     all_goals dsimp only
     · exact hpcm
     · exact key 6 (by decide) (by rw [show 6 = sS m D + c by omega]; exact hn')
     · exact hbud
-  · refine ExitGoal.jump_of_at (pc := 0x8006bbc4) (by rfl) ?_
+  · refine ExitGoal.jump_of_at (pc := addr% B9057 + 0x36c) (by rfl) ?_
     exit_intro
     all_goals dsimp only
     · exact hpcm
     · exact key 7 (by decide) (by rw [show 7 = sS m D + c by omega]; exact hn')
     · exact hbud
-  · refine ExitGoal.jump_of_at (pc := 0x8006bb44) (by rfl) ?_
+  · refine ExitGoal.jump_of_at (pc := addr% B9057 + 0x2ec) (by rfl) ?_
     exit_intro
     all_goals dsimp only
     · exact hpcm
@@ -500,14 +501,14 @@ theorem B9057.leaf_8006bae8_0 : LeafGoal B9057.plan B9057.plan.cuts[9]! (B9057.p
 
 /-! ## The range's end -/
 
-theorem B9057.cut_8006ba64 : CutOK B9057.plan B9057.plan.cuts[15]! := by
+theorem B9057.cut_20c : CutOK B9057.plan B9057.plan.cuts[15]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
 /-- Range's end → loop head (`decimal < len`): the iterator one range further (`decAt_succ`,
 `numAt_succ`). -/
-theorem B9057.leaf_8006ba64_0 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves 0x8006ba64)[0]! := by
+theorem B9057.leaf_20c_0 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves addr% B9057 + 0x20c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -602,7 +603,7 @@ theorem B9057.leaf_8006ba64_0 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.
     omega
 
 /-- Range's end → epilogue (`len < 8`: one range, `D = 1`): the items are sorted. -/
-theorem B9057.leaf_8006ba64_2 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves 0x8006ba64)[2]! := by
+theorem B9057.leaf_20c_2 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.leaves addr% B9057 + 0x20c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, x2, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -629,28 +630,28 @@ theorem B9057.leaf_8006ba64_2 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.
 
 /-! ## The shared tail -/
 
-theorem B9057.cut_8006ba54 : CutOK B9057.plan B9057.plan.cuts[16]! := by
+theorem B9057.cut_1fc : CutOK B9057.plan B9057.plan.cuts[16]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006ba5c : CutOK B9057.plan B9057.plan.cuts[17]! := by
+theorem B9057.cut_204 : CutOK B9057.plan B9057.plan.cuts[17]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d144 : CutOK B9057.plan B9057.plan.cuts[18]! := by
+theorem B9057.cut_18ec : CutOK B9057.plan B9057.plan.cuts[18]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-theorem B9057.cut_8006d154 : CutOK B9057.plan B9057.plan.cuts[19]! := by
+theorem B9057.cut_18fc : CutOK B9057.plan B9057.plan.cuts[19]! := by
   cut_intro
   intro m mh hA
   exact cutF_of_net hA
 
-/-- `0x8006ba54` → `0x8006ba5c`: the pair's elements into `a0`, `a1`. -/
-theorem B9057.leaf_8006ba54_0 : LeafGoal B9057.plan B9057.plan.cuts[16]! (B9057.plan.leaves 0x8006ba54)[0]! := by
+/-- `B9057+0x1fc` → `B9057+0x204`: the pair's elements into `a0`, `a1`. -/
+theorem B9057.leaf_1fc_0 : LeafGoal B9057.plan B9057.plan.cuts[16]! (B9057.plan.leaves addr% B9057 + 0x1fc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, n, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -673,8 +674,8 @@ theorem B9057.leaf_8006ba54_0 : LeafGoal B9057.plan B9057.plan.cuts[16]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 156) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-/-- `0x8006ba5c` → `mem.swap` of the last pair → the range's end: the network done. -/
-theorem B9057.leaf_8006ba5c_0 : LeafGoal B9057.plan B9057.plan.cuts[17]! (B9057.plan.leaves 0x8006ba5c)[0]! := by
+/-- `B9057+0x204` → `mem.swap` of the last pair → the range's end: the network done. -/
+theorem B9057.leaf_204_0 : LeafGoal B9057.plan B9057.plan.cuts[17]! (B9057.plan.leaves addr% B9057 + 0x204)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, n, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -695,7 +696,7 @@ theorem B9057.leaf_8006ba5c_0 : LeafGoal B9057.plan B9057.plan.cuts[17]! (B9057.
   simp only [NT.eval] at h10 h11
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
-  have h1 : m'.reg (Fin.ofNat 32 1) = w 0x8006ba64 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x20c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   replace h1 : m'.reg 1 = _ := h1
   have hsl' := slots_keep hpre (fun j _ => hkeep _) hsl (by decide)
   have hi' := netItems_keep_mem hst.2 hi
@@ -715,8 +716,8 @@ theorem B9057.leaf_8006ba5c_0 : LeafGoal B9057.plan B9057.plan.cuts[17]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 64) (regsAre_call hq.2.2.2.1 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [swapC, MemSwap.C9080.bound]; omega
 
-/-- `0x8006d144` → the last pair's second comparison `lt(items[x], items[y])` → `0x8006d154`. -/
-theorem B9057.leaf_8006d144_0 : LeafGoal B9057.plan B9057.plan.cuts[18]! (B9057.plan.leaves 0x8006d144)[0]! := by
+/-- `B9057+0x18ec` → the last pair's second comparison `lt(items[x], items[y])` → `B9057+0x18fc`. -/
+theorem B9057.leaf_18ec_0 : LeafGoal B9057.plan B9057.plan.cuts[18]! (B9057.plan.leaves addr% B9057 + 0x18ec)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, n, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -737,7 +738,7 @@ theorem B9057.leaf_8006d144_0 : LeafGoal B9057.plan B9057.plan.cuts[18]! (B9057.
   simp only [NT.eval] at h10 h11
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
-  have h1 : m'.reg (Fin.ofNat 32 1) = w 0x8006d154 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x18fc := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   replace h1 : m'.reg 1 = _ := h1
   have hsl' := slots_keep hpre (fun j _ => hkeep _) hsl (by decide)
   have hi' := netItems_keep_mem hst.2 hi
@@ -755,8 +756,8 @@ theorem B9057.leaf_8006d144_0 : LeafGoal B9057.plan B9057.plan.cuts[18]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 177) (regsAre_call hq.2.2.2.2 (by decide) hR') (by decide) hpre hlo
     rw [hb0, hb1]; simp only [ltC, AeLessThan.bound]; omega
 
-/-- `0x8006d154`, `lt(items[x], items[y])` true: the pair stays; the network is done. -/
-theorem B9057.leaf_8006d154_0 : LeafGoal B9057.plan B9057.plan.cuts[19]! (B9057.plan.leaves 0x8006d154)[0]! := by
+/-- `B9057+0x18fc`, `lt(items[x], items[y])` true: the pair stays; the network is done. -/
+theorem B9057.leaf_18fc_0 : LeafGoal B9057.plan B9057.plan.cuts[19]! (B9057.plan.leaves addr% B9057 + 0x18fc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, n, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -788,8 +789,8 @@ theorem B9057.leaf_8006d154_0 : LeafGoal B9057.plan B9057.plan.cuts[19]! (B9057.
   · have hb1 := bN_dc (rd := 18) (L := 64) hR (by decide) hpre hlo
     rw [hb0, hb1]; omega
 
-/-- `0x8006d154`, `lt(items[x], items[y])` false: the pair is exchanged (`0x8006ba54`). -/
-theorem B9057.leaf_8006d154_1 : LeafGoal B9057.plan B9057.plan.cuts[19]! (B9057.plan.leaves 0x8006d154)[1]! := by
+/-- `B9057+0x18fc`, `lt(items[x], items[y])` false: the pair is exchanged (`B9057+0x1fc`). -/
+theorem B9057.leaf_18fc_1 : LeafGoal B9057.plan B9057.plan.cuts[19]! (B9057.plan.leaves addr% B9057 + 0x18fc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, n, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA

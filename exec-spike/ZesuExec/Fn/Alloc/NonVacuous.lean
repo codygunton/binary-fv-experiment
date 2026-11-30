@@ -2,6 +2,7 @@ import ZesuExec.Fn.Alloc.AllocProof
 import ZesuExec.Fn.Alloc.FreeProof
 import ZesuExec.Fn.Alloc.SnapsAlloc
 import ZesuExec.Fn.Alloc.SnapsFree
+import ZesuExec.Image.Names
 
 /-!
 # Non-vacuity of the allocator contracts (programme plan S13)
@@ -31,7 +32,7 @@ def heapByte (pos n : Nat) : Byte :=
   else 0
 
 def sp0 : Word := 0xbfff1000
-def ra0 : Word := 0x80000000
+def ra0 : Word := addr% TX
 
 /-- A call of the function at `pc` from `ra0` with `sp0`: `a1`, `a2`, `a3` as given, other
 registers zero. -/
@@ -144,7 +145,7 @@ theorem AllocF.pre_nonvacuous : ∃ m : Machine, m.pc.toNat = allocEntry ∧ All
   ⟨initM, rfl, pre_initM⟩
 
 /-- The live block of `freeM`: 24 bytes at the first 32-aligned heap address. -/
-def p0 : Word := 0xa0d34540
+def p0 : Word := sym% __zesu_heap_bottom + 0x10
 
 /-- `free(ptr = p0, len = 24, log2 alignment = 3)` from `ra0` with `sp0`, `HEAP_POS` just above
 `p0`'s 32-byte block, every free list empty. -/
@@ -168,7 +169,7 @@ theorem FreeF.pre_nonvacuous :
     fun a ha hb => by
       unfold InRange at ha hb
       rw [show (freeM.reg 2 - 16).toNat = 0xbfff0ff0 from rfl] at ha
-      rw [show (freeM.reg 11).toNat = 0xa0d34540 from rfl, show (freeM.reg 12).toNat = 24 from rfl] at hb
+      rw [show (freeM.reg 11).toNat = sym% __zesu_heap_bottom + 0x10 from rfl, show (freeM.reg 12).toNat = 24 from rfl] at hb
       omega⟩
 
 /-- Contract rule (b): `alloc`'s `Pre` and `Post` hold on the Unicorn snapshots

@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Callees
 import ZesuExec.Vc.Form
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: cut assertions of the short input (programme plan S28)
@@ -44,7 +45,7 @@ def G1 (m : Machine) : Nat → Nat → Byte :=
 /-- After `if lt(x2, x1) swap(1, 2)`. -/
 def G2 (m : Machine) : Nat → Nat → Byte := if lt (G1 m) 1 then rev 1 2 (G1 m) else G1 m
 
-def epi : Nat := 0x80074124
+def epi : Nat := addr% B9057 + 0x88cc
 
 /-! ## Propositions -/
 
@@ -126,16 +127,16 @@ theorem epiF_iff : epiF.A m mh ↔ EpiA m mh :=
 /-! ## This copy's forms (`s1` = `x9` the items, `s2` = `x18` element 1, `s3` = `x19` element 2) -/
 
 def fD8 : Form Machine :=
-  retF 0x8006b8d8 3 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 24)]
+  retF addr% B9057 + 0x80 3 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 24)]
 def fF0 : Form Machine :=
-  itF 0x8006b8f0 3 G1 fun m => [(9, ptr m), (18, ptr m + w 24)]
+  itF addr% B9057 + 0x98 3 G1 fun m => [(9, ptr m), (18, ptr m + w 24)]
 def f904 : Form Machine :=
-  retF 0x8006b904 3 1 G1 fun m => [(9, ptr m), (18, ptr m + w 24), (19, ptr m + w 48)]
+  retF addr% B9057 + 0xac 3 1 G1 fun m => [(9, ptr m), (18, ptr m + w 24), (19, ptr m + w 48)]
 def f920 : Form Machine :=
-  itF 0x8006b920 3 G2 fun m => [(9, ptr m), (18, ptr m + w 24)]
+  itF addr% B9057 + 0xc8 3 G2 fun m => [(9, ptr m), (18, ptr m + w 24)]
 def f930 : Form Machine :=
-  retF 0x8006b930 3 0 G2 fun m => [(9, ptr m), (18, ptr m + w 24)]
+  retF addr% B9057 + 0xd8 3 0 G2 fun m => [(9, ptr m), (18, ptr m + w 24)]
 def f40c8 : Form Machine :=
-  retF 0x800740c8 2 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 24)]
+  retF addr% B9057 + 0x8870 2 0 (G0 cfg) fun m => [(9, ptr m), (18, ptr m + w 24)]
 
 end ZesuExec.Fn.SortBlock.C9057

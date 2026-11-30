@@ -1,5 +1,6 @@
 import ZesuExec.Fn.Alloc.AllocVc
 import ZesuExec.Fn.Alloc.Lemmas
+import ZesuExec.Image.Names
 
 /-! # `alloc`: the leaves from the two joins of the size-class search -/
 
@@ -11,8 +12,8 @@ theorem toNat_ofNat_small {k : Nat} (h : k < 2 ^ 64) : (BitVec.ofNat 64 k).toNat
 
 theorem shl3_add {kv : Nat} (hk : kv < 22) :
     BinOp.eval .add (BinOp.eval .sll (BitVec.ofNat 64 kv) (BitVec.ofNat 64 3))
-      (BitVec.ofNat 64 0xa0534000) = BitVec.ofNat 64 (0xa0534000 + 8 * kv) := by
-  show (BitVec.ofNat 64 kv <<< (3 % 64)) + BitVec.ofNat 64 0xa0534000 = _
+      (BitVec.ofNat 64 sym% alt_fl_alloc.state) = BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * kv) := by
+  show (BitVec.ofNat 64 kv <<< (3 % 64)) + BitVec.ofNat 64 sym% alt_fl_alloc.state = _
   apply BitVec.eq_of_toNat_eq
   have e1 : (BitVec.ofNat 64 kv <<< (3 % 64)).toNat = kv * 8 := by
     rw [BitVec.toNat_shiftLeft, toNat_ofNat_small (by omega), Nat.shiftLeft_eq,
@@ -21,15 +22,15 @@ theorem shl3_add {kv : Nat} (hk : kv < 22) :
     Nat.mod_eq_of_lt (by omega)]
   omega
 
-theorem AllocF.leaf_8004267c_0 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[1]! (AllocF.plan.leaves 0x8004267c)[0]! := by
+theorem AllocF.leaf_1e8_0 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[1]! (AllocF.plan.leaves addr% AllocF + 0x1e8)[0]! := by
   leaf_intro
   intro g m hA _
   obtain ⟨⟨hpre, -, hK⟩, hmem, h11, h12, h10, h14, hal⟩ := hA
   refine ⟨by simp, Nat.le_of_ble_eq_true rfl, fun m' hm' he hso => ?_⟩
   have hmm := mem_of_noRegions rfl hso
   have hK' := keep_of hm' (by decide) (envOf_var (fun _ => []) g m) hK
-  have hpc : m'.pc.toNat = 0x80042680 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x1ec := he
   refine ExitGoal.at_cut rfl ⟨cJ2, by simp [AllocF.plan, allocPlan], hpc, ⟨⟨hpre, hpc, hK'⟩, hmm.trans hmem,
     ?_, ?_, ?_, fun h4 => ?_⟩, Nat.le_of_ble_eq_true rfl⟩
   · exact (reg_var hm' 11 rfl).trans h11
@@ -40,12 +41,12 @@ theorem AllocF.leaf_8004267c_0 :
     have h4' : g.m.reg 12 = 4#64 := BitVec.eq_of_toNat_eq (by simp [alOf] at h4; simp [h4])
     rw [h4', Nat.max_eq_right h1]; rfl
 
-/-- A leaf from the second join to the head cell (`0x800426a0`) with class `a3 = kv`. -/
-theorem leafJ2P {l : Leaf} (hex : l.exit = .at 0x800426a0) (hst : l.S.steps ≤ 9)
+/-- A leaf from the second join to the head cell (`AllocF+0x20c`) with class `a3 = kv`. -/
+theorem leafJ2P {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x20c) (hst : l.S.steps ≤ 9)
     (hob : l.obligs = []) (hkeep : ∀ i ∈ 12 :: keepRegs, l.S.reg i = .var i) {i : Nat}
     (hi : i = 10 ∨ i = 13)
     (h13 : l.S.reg 13 = .var i)
-    (h11 : l.S.reg 11 = .bin .add (.bin .sll (.var i) (.lit 3)) (.lit 0xa0534000))
+    (h11 : l.S.reg 11 = .bin .add (.bin .sll (.var i) (.lit 3)) (.lit sym% alt_fl_alloc.state))
     (hsem : ∀ g m, AJ2 g m → (∀ b ∈ l.conds, b.eval (envOf (fun _ => []) g m) = true) →
       ∃ kv, m.reg ⟨i, by omega⟩ = BitVec.ofNat 64 kv ∧ ClassOk g kv) :
     LeafGoal allocPlan cJ2 l := by
@@ -57,7 +58,7 @@ theorem leafJ2P {l : Leaf} (hex : l.exit = .at 0x800426a0) (hst : l.S.steps ≤ 
   have hK' := keep_of hm' (fun j hj => hkeep j (List.mem_cons_of_mem _ hj))
     (envOf_var (fun _ => []) g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x800426a0 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x20c := he
   have hvi : Sym.eval (cJ2.env g m) (.var i) = BitVec.ofNat 64 kv := by
     rw [← hkv]; rcases hi with rfl | rfl <;> rfl
   have r13 : m'.reg 13 = BitVec.ofNat 64 kv := by rw [Match.reg_of hm' 13 _ h13, hvi]
@@ -69,10 +70,10 @@ theorem leafJ2P {l : Leaf} (hex : l.exit = .at 0x800426a0) (hst : l.S.steps ≤ 
       Sym.eval_lit]
     exact shl3_add hok.2.2
 
-/-- A leaf from the second join to the oversized path (`0x800426e0`). -/
-theorem leafJ2O {l : Leaf} (hex : l.exit = .at 0x800426e0) (hst : l.S.steps ≤ 16)
+/-- A leaf from the second join to the oversized path (`AllocF+0x24c`). -/
+theorem leafJ2O {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x24c) (hst : l.S.steps ≤ 16)
     (hob : l.obligs = []) (hkeep : ∀ i ∈ 11 :: 12 :: keepRegs, l.S.reg i = .var i)
-    (h13 : l.S.reg 13 = .lit 0xa0d346dc)
+    (h13 : l.S.reg 13 = .lit sym% __zesu_heap_bottom + 0x1ac)
     (hsem : ∀ g m, AJ2 g m → (∀ b ∈ l.conds, b.eval (envOf (fun _ => []) g m) = true) →
       scOf g = 22) :
     LeafGoal allocPlan cJ2 l := by
@@ -84,7 +85,7 @@ theorem leafJ2O {l : Leaf} (hex : l.exit = .at 0x800426e0) (hst : l.S.steps ≤ 
   have hK' := keep_of hm' (fun j hj => hkeep j (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hj)))
     (envOf_var (fun _ => []) g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x800426e0 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x24c := he
   refine ExitGoal.at_cut rfl ⟨cO, by simp [allocPlan], hpc, ⟨⟨hpre, hpc, hK'⟩, hmm.trans hmem,
     ?_, ?_, by rw [Match.reg_of hm' 13 _ h13]; rfl, h22⟩, by show 15 ≤ 31 - (l.S.steps - 0); omega⟩
   · exact (reg_var hm' 11 (hkeep 11 (List.mem_cons_self ..))).trans h11
@@ -102,8 +103,8 @@ macro "j2_sem" : tactic => `(tactic| (
   unfold alOf at h13
   unfold scOf at *))
 
-theorem AllocF.leaf_80042680_0 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves 0x80042680)[0]! := by
+theorem AllocF.leaf_1ec_0 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves addr% AllocF + 0x1ec)[0]! := by
   leaf_intro
   refine leafJ2P (i := 10) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) ?_
@@ -113,15 +114,15 @@ theorem AllocF.leaf_80042680_0 :
   · unfold alOf; (try simp only [scOf, alOf] at *); omega
   · rw [Nat.mod_eq_of_lt (by omega)] at hc; (try simp only [scOf, alOf] at *); omega
 
-theorem AllocF.leaf_80042680_1 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves 0x80042680)[1]! := by
+theorem AllocF.leaf_1ec_1 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves addr% AllocF + 0x1ec)[1]! := by
   leaf_intro
   refine leafJ2O (by decide) (by decide) (by decide) (by decide) (by decide) ?_
   j2_sem
   rw [Nat.mod_eq_of_lt (by omega)] at hc; (try simp only [scOf, alOf] at *); omega
 
-theorem AllocF.leaf_80042680_2 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves 0x80042680)[2]! := by
+theorem AllocF.leaf_1ec_2 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves addr% AllocF + 0x1ec)[2]! := by
   leaf_intro
   refine leafJ2O (by decide) (by decide) (by decide) (by decide) (by decide) ?_
   j2_sem
@@ -129,8 +130,8 @@ theorem AllocF.leaf_80042680_2 :
   rw [h13 h4, toNat_ofNat_small (by omega)] at hc
   (try simp only [scOf, alOf] at *); omega
 
-theorem AllocF.leaf_80042680_3 :
-    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves 0x80042680)[3]! := by
+theorem AllocF.leaf_1ec_3 :
+    LeafGoal AllocF.plan AllocF.plan.cuts[2]! (AllocF.plan.leaves addr% AllocF + 0x1ec)[3]! := by
   leaf_intro
   refine leafJ2P (i := 13) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) ?_

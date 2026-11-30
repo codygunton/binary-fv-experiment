@@ -1,6 +1,6 @@
 import ZesuExec.Fn.Alloc.AllocPost
 
-/-! # `alloc`: the pop path (`0x800426a8` to the return): the head leaves its list -/
+/-! # `alloc`: the pop path (`AllocF+0x214` to the return): the head leaves its list -/
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
@@ -16,7 +16,7 @@ theorem leafPop {l : Leaf}
     (hkeep : ∀ i ∈ popKeep, l.S.reg i = .var i) (h2 : l.S.reg 2 = .ptr 2 16)
     (h10 : l.S.reg 10 = .ptr 1 0) : LeafGoal allocPlan cP1 l := by
   intro g m hA _
-  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_800426a8 g m hA
+  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_214 g m hA
   have hwf : Env.WF (cP1.env g m) cP1.S := hwf
   have hm : Match (cP1.env g m) cP1.S m := hm
   obtain ⟨⟨hpre, -, hK⟩, hmm, hok, h11m, hv, hne⟩ := hA

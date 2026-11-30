@@ -1,3 +1,5 @@
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 /-!
 # Concrete RV64 machine for the Zesu spike
 
@@ -13,16 +15,16 @@ abbrev Byte := BitVec 8
 
 -- ZisK memory map (half-open intervals).
 namespace Layout
-def textLo : Nat := 0x80000000
-def textHi : Nat := 0x8010fd78
-def rodataLo : Nat := 0x8010fd80
-def rodataHi : Nat := 0x80118678
+def textLo : Nat := plat% romAddr
+def textHi : Nat := sym% «.text» + 0x10fd78
+def rodataLo : Nat := sym% «.rodata»
+def rodataHi : Nat := sym% __fini_array_end
 def inputLo : Nat := 0x40000000
-def inputHi : Nat := 0x80000000
-def ramLo : Nat := 0xa0000000
+def inputHi : Nat := plat% romAddr
+def ramLo : Nat := plat% ramAddr
 def ramHi : Nat := 0xc0000000
-def memcpyEntry : Nat := 0x800e06c0
-def extraParams : Nat := 0xa0000f00
+def memcpyEntry : Nat := addr% memcpy
+def extraParams : Nat := plat% extraParamsAddr
 end Layout
 
 structure Machine where

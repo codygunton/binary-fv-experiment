@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves1
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves5
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `A` in the cache → the merge (programme plan S28)
 
-`0x8006eba8` (`cp`, after the `memcpy` of `A` into the cache): leaves 0, 1 (`A` or `B` empty)
+`B9057+0x3350` (`cp`, after the `memcpy` of `A` into the cache): leaves 0, 1 (`A` or `B` empty)
 are infeasible (both runs have at least 4 elements); leaf 2 starts `mergeExternal` at
-`0x8006ebc8` with nothing merged (`MS 0 0`: `inv_init`).
+`B9057+0x3370` with nothing merged (`MS 0 0`: `inv_init`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -31,7 +32,7 @@ theorem pwCp_regs {m mh : Machine} {g D j ai bi t : Nat} (hr : RegsAre mh (Pw.re
     mh.reg (Fin.ofNat 32 25) = w (pb m D g j - pa m D g j) := by
   simp only [Pw.regs, RegsAre] at hr; exact ⟨hr.1, hr.2.1, hr.2.2.1⟩
 
-theorem B9057.leaf_8006eba8_0 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves 0x8006eba8)[0]! := by
+theorem B9057.leaf_3350_0 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves addr% B9057 + 0x3350)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨-, hj⟩, hr⟩ := pwF_iff.mp hA
@@ -45,7 +46,7 @@ theorem B9057.leaf_8006eba8_0 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057
   have := congrArg BitVec.toNat (of_decide_eq_true hc0)
   rw [C10553.w_toNat (by omega), C10553.w_toNat (by omega)] at this; omega
 
-theorem B9057.leaf_8006eba8_1 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves 0x8006eba8)[1]! := by
+theorem B9057.leaf_3350_1 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves addr% B9057 + 0x3350)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨-, hj⟩, hr⟩ := pwF_iff.mp hA
@@ -59,7 +60,7 @@ theorem B9057.leaf_8006eba8_1 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057
   have := congrArg BitVec.toNat (of_decide_eq_true hc1)
   rw [C10553.w_toNat (by omega), C10553.w_toNat (by omega)] at this; omega
 
-theorem B9057.leaf_8006eba8_2 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves 0x8006eba8)[2]! := by
+theorem B9057.leaf_3350_2 : LeafGoal B9057.plan B9057.plan.cuts[231]! (B9057.plan.leaves addr% B9057 + 0x3350)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨hit, hj⟩, hr⟩ := pwF_iff.mp hA

@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Rotate.C8330.Vc
+import ZesuExec.Image.Names
 
 /-!
 # `mem.rotate__anon_8330`: cut lemmas and leaves
@@ -17,43 +18,43 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.Rotate
 
 /-! ## Cut points -/
 
-theorem R8330.cut_8006464c : CutOK R8330.plan R8330.plan.cuts[0]! := by
+theorem R8330.cut_0 : CutOK R8330.plan R8330.plan.cuts[0]! := by
   cut_intro; intro m mh hA; obtain ⟨rfl, hpc, hpre⟩ := fE_iff.mp hA
   exact ⟨(cut0_facts hpre).1, (cut0_facts hpre).2, hpre.1, hpc⟩
 
-theorem R8330.cut_80064688 : CutOK R8330.plan R8330.plan.cuts[1]! := by
+theorem R8330.cut_3c : CutOK R8330.plan R8330.plan.cuts[1]! := by
   cut_intro; intro m mh hA; obtain ⟨-, hpc, hcom, -⟩ := outer_iff.mp hA
   exact ⟨cutO_facts.1, cutO_facts.2, hcom.1, hpc⟩
-theorem R8330.cut_800646f8 : CutOK R8330.plan R8330.plan.cuts[3]! := by
+theorem R8330.cut_ac : CutOK R8330.plan R8330.plan.cuts[3]! := by
   cut_intro; intro m mh hA; obtain ⟨-, hpc, hcom, -⟩ := outer_iff.mp hA
   exact ⟨cutO_facts.1, cutO_facts.2, hcom.1, hpc⟩
-theorem R8330.cut_80064758 : CutOK R8330.plan R8330.plan.cuts[5]! := by
+theorem R8330.cut_10c : CutOK R8330.plan R8330.plan.cuts[5]! := by
   cut_intro; intro m mh hA; obtain ⟨-, hpc, hcom, -⟩ := outer_iff.mp hA
   exact ⟨cutO_facts.1, cutO_facts.2, hcom.1, hpc⟩
 
-theorem R8330.cut_8006469c : CutOK R8330.plan R8330.plan.cuts[2]! := by
+theorem R8330.cut_50 : CutOK R8330.plan R8330.plan.cuts[2]! := by
   cut_intro; intro m mh hA
   obtain ⟨hpre, hpc, hcom, i, k, hi2, hk, hs, hlo, hhi, -⟩ := inner_iff.mp hA
   have h := cutI_facts hpre (by decide) (by decide) hi2 hk hs hlo hhi
   exact ⟨h.1, h.2, hcom.1, hpc⟩
-theorem R8330.cut_8006470c : CutOK R8330.plan R8330.plan.cuts[4]! := by
+theorem R8330.cut_c0 : CutOK R8330.plan R8330.plan.cuts[4]! := by
   cut_intro; intro m mh hA
   obtain ⟨hpre, hpc, hcom, i, k, hi2, hk, hs, hlo, hhi, -⟩ := inner_iff.mp hA
   have h := cutI_facts hpre (by decide) (by decide) hi2 hk hs hlo hhi
   exact ⟨h.1, h.2, hcom.1, hpc⟩
-theorem R8330.cut_8006476c : CutOK R8330.plan R8330.plan.cuts[6]! := by
+theorem R8330.cut_120 : CutOK R8330.plan R8330.plan.cuts[6]! := by
   cut_intro; intro m mh hA
   obtain ⟨hpre, hpc, hcom, i, k, hi2, hk, hs, hlo, hhi, -⟩ := inner_iff.mp hA
   have h := cutI_facts hpre (by decide) (by decide) hi2 hk hs hlo hhi
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R8330.cut_80064798 : CutOK R8330.plan R8330.plan.cuts[7]! := by
+theorem R8330.cut_14c : CutOK R8330.plan R8330.plan.cuts[7]! := by
   cut_intro; intro m mh hA; obtain ⟨hpre, hpc, hcom, -⟩ := epi_iff.mp hA
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
-/-! ## Entry (`0x8006464c`): to the epilogue, the third, second, first reversal -/
+/-! ## Entry (`R8330+0x0`): to the epilogue, the third, second, first reversal -/
 
-theorem R8330.leaf_8006464c_0 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves 0x8006464c)[0]! := by
+theorem R8330.leaf_0_0 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves addr% R8330)[0]! := by
   eprep via fE_iff
   refine ⟨by simp, by simp [bound], fun m' hm' he hso => ?_⟩
   estep
@@ -65,7 +66,7 @@ theorem R8330.leaf_8006464c_0 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.p
     exact hst.2
   · simp [bound]
 
-theorem R8330.leaf_8006464c_1 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves 0x8006464c)[1]! := by
+theorem R8330.leaf_0_1 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves addr% R8330)[1]! := by
   eprep via fE_iff
   refine ⟨by simp, by simp [bound], fun m' hm' he hso => ?_⟩
   estep
@@ -79,7 +80,7 @@ theorem R8330.leaf_8006464c_1 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.p
     exact hst.2
   · bud
 
-theorem R8330.leaf_8006464c_2 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves 0x8006464c)[2]! := by
+theorem R8330.leaf_0_2 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves addr% R8330)[2]! := by
   eprep via fE_iff
   refine ⟨by simp, by simp [bound], fun m' hm' he hso => ?_⟩
   estep
@@ -93,7 +94,7 @@ theorem R8330.leaf_8006464c_2 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.p
     exact hst.2
   · bud
 
-theorem R8330.leaf_8006464c_3 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves 0x8006464c)[3]! := by
+theorem R8330.leaf_0_3 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.leaves addr% R8330)[3]! := by
   eprep via fE_iff
   refine ⟨by simp, by simp [bound], fun m' hm' he hso => ?_⟩
   estep
@@ -107,7 +108,7 @@ theorem R8330.leaf_8006464c_3 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.p
 
 /-! ## Inner loops: the next element pair -/
 
-theorem R8330.leaf_8006469c_1 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves 0x8006469c)[1]! := by
+theorem R8330.leaf_50_1 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[1]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -120,7 +121,7 @@ theorem R8330.leaf_8006469c_1 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.p
       by regs_tac⟩
   · bud
 
-theorem R8330.leaf_8006470c_1 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves 0x8006470c)[1]! := by
+theorem R8330.leaf_c0_1 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[1]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -133,7 +134,7 @@ theorem R8330.leaf_8006470c_1 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.p
       by regs_tac⟩
   · bud
 
-theorem R8330.leaf_8006476c_1 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves 0x8006476c)[1]! := by
+theorem R8330.leaf_120_1 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves addr% R8330 + 0x120)[1]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -148,7 +149,7 @@ theorem R8330.leaf_8006476c_1 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.p
 
 /-! ## Inner loops: a reversal ends -/
 
-theorem R8330.leaf_8006469c_2 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves 0x8006469c)[2]! := by
+theorem R8330.leaf_50_2 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[2]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -163,7 +164,7 @@ theorem R8330.leaf_8006469c_2 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.p
     exact hend
   · bud
 
-theorem R8330.leaf_8006469c_3 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves 0x8006469c)[3]! := by
+theorem R8330.leaf_50_3 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[3]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -180,7 +181,7 @@ theorem R8330.leaf_8006469c_3 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.p
     exact hend
   · bud
 
-theorem R8330.leaf_8006469c_4 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves 0x8006469c)[4]! := by
+theorem R8330.leaf_50_4 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[4]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -195,7 +196,7 @@ theorem R8330.leaf_8006469c_4 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.p
     exact hend
   · bud
 
-theorem R8330.leaf_8006470c_2 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves 0x8006470c)[2]! := by
+theorem R8330.leaf_c0_2 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[2]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -210,7 +211,7 @@ theorem R8330.leaf_8006470c_2 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.p
     exact hend
   · bud
 
-theorem R8330.leaf_8006470c_3 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves 0x8006470c)[3]! := by
+theorem R8330.leaf_c0_3 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[3]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep
@@ -225,7 +226,7 @@ theorem R8330.leaf_8006470c_3 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.p
     exact hend
   · bud
 
-theorem R8330.leaf_8006476c_2 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves 0x8006476c)[2]! := by
+theorem R8330.leaf_120_2 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves addr% R8330 + 0x120)[2]! := by
   iprep via inner_iff
   refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
   istep

@@ -1,5 +1,6 @@
 import ZesuExec.Service.Sha256f
 import ZesuExec.Image.Gen
+import ZesuExec.Image.Names
 
 /-!
 # SSZ Merkle roots of `ssz_output.zig`: Lean model (meaning level `model`)
@@ -15,7 +16,7 @@ From `src/stateless/stateless/ssz_output.zig` lines 41-166 of the zesu source:
   `depth + 2`.
 
 Chunks are `List Byte` (32 bytes each in the machine), `sha2 a b = Sha256.hash (a ++ b)`.
-`zeroTable_eq` proves the 26 rodata segments `0x80113728 + 32 i` of the image are `zeroHash i`.
+`zeroTable_eq` proves the 26 rodata segments `__anon_6497+0x0 + 32 i` of the image are `zeroHash i`.
 -/
 
 namespace ZesuExec.Fn.SszRoot
@@ -56,10 +57,10 @@ decreasing_by
 
 /-! ## The rodata table `ZERO_HASHES` -/
 
-/-- Byte `j` of entry `i` of `ZERO_HASHES` in the image (`0x80113728 + 32 i + j`). -/
+/-- Byte `j` of entry `i` of `ZERO_HASHES` in the image (`__anon_6497+0x0 + 32 i + j`). -/
 def tableEntry (i : Nat) : List Byte :=
   (List.range 32).map fun j =>
-    BitVec.ofNat 8 ((zesuImage.rodataByte? (0x80113728 + 32 * i + j)).getD 0)
+    BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% __anon_6497 + 0x0 + 32 * i + j)).getD 0)
 
 theorem tableEntry_zero : tableEntry 0 = zeroChunk := by decide +kernel
 
@@ -67,7 +68,7 @@ theorem tableEntry_succ : ∀ i < 25, tableEntry (i + 1) = sha2 (tableEntry i) (
   decide +kernel
 
 theorem tableEntry_present : ∀ i < 26, ∀ j < 32,
-    (zesuImage.rodataByte? (0x80113728 + 32 * i + j)).isSome := by
+    (zesuImage.rodataByte? (sym% __anon_6497 + 0x0 + 32 * i + j)).isSome := by
   decide +kernel
 
 theorem zeroHash_eq_table : ∀ i, i < 26 → zeroHash i = tableEntry i

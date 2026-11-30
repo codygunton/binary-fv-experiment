@@ -39,6 +39,8 @@ from elftools.elf.elffile import ELFFile  # noqa: E402
 from dwarf import code_dwarf, file_name  # noqa: E402  (vendor/dwarf.py)
 from inventory import die_attribute, die_ranges  # noqa: E402  (vendor/inventory.py)
 
+from . import names  # noqa: E402
+
 SCHEMA = 'zmap.varloc.v1'
 ABI = ('zero', 'ra', 'sp', 'gp', 'tp', 't0', 't1', 't2', 's0', 's1', 'a0', 'a1', 'a2', 'a3', 'a4',
        'a5', 'a6', 'a7', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 't3', 't4',
@@ -588,8 +590,14 @@ def hand_facts(package, rel):
             return fh.read()
     text = ''.join(read(p) + '\n\n' for p in sorted(glob.glob(os.path.join(d, '*.lean'))))
     spec = read(os.path.join(os.path.dirname(d), 'Spec.lean'))
-    pcs = {mt.group(1): _num(mt.group(2))
-           for mt in re.finditer(r'def (\w+) : Nat := (0x[0-9a-fA-F]+|\d+)\b', text)}
+    entries = {}
+    if 'addr% ' in text:  # `addr% NS (+ 0x<off>)`: the names table's namespaces (plan S31)
+        r = names.Resolver(names.load_map(package))
+        entries = {r.ns(f): f['entry'] for _, _, f in r.fns if r.ns(f)}
+    pcs = {mt.group(1): _num(mt.group(4)) if mt.group(4) else
+           entries[mt.group(2)] + (_num(mt.group(3)) if mt.group(3) else 0)
+           for mt in re.finditer(r'def (\w+) : Nat := (?:addr% ([\w.]+)(?: \+ (0x[0-9a-fA-F]+))?'
+                                 r'|(0x[0-9a-fA-F]+|\d+))\b', text)}
     fs = _num(re.search(r'\bfs := (0x[0-9a-fA-F]+|\d+)', text).group(1))
     saved_m = re.search(r'\bsaved := ', text)
     saved = _pairs(_balanced(text, saved_m.end()), {})

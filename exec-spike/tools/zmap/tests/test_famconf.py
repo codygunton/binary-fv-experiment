@@ -58,18 +58,19 @@ class TestFamconf(unittest.TestCase):
 
 class TestOpenItems(unittest.TestCase):
     def test_open_statement_and_materialize(self):
-        it = {'kind': 'leaf', 'plan': 'ZesuExec.Fn.X.C1.R1', 'pc': 0x80001000, 'cut_index': 3,
-              'leaf': 2, 'file': 'ZesuExec/Fn/MergeInPlace/C10916/Leaves.lean', 'open': True}
+        it = {'kind': 'leaf', 'plan': 'ZesuExec.Fn.X.C1.R1', 'pc': 0x80001000, 'off': 0x1000,
+              'cut_index': 3, 'leaf': 2, 'file': 'ZesuExec/Fn/MergeInPlace/C10916/Leaves.lean',
+              'open': True}
         self.assertEqual(pack.open_statement(it),
-                         'theorem R1.leaf_80001000_2 : LeafGoal R1.plan R1.plan.cuts[3]! '
-                         '(R1.plan.leaves 0x80001000)[2]! := by')
+                         'theorem R1.leaf_1000_2 : LeafGoal R1.plan R1.plan.cuts[3]! '
+                         '(R1.plan.leaves (addr% R1 + 0x1000))[2]! := by')
         pack.materialize(it)
         lines = pack.read_lines(it['file'])
-        self.assertTrue(lines[it['lines'][0] - 1].startswith('theorem R1.leaf_80001000_2'))
+        self.assertTrue(lines[it['lines'][0] - 1].startswith('theorem R1.leaf_1000_2'))
         pack.VIRTUAL.clear()
 
     def test_replay_items_exclude_open(self):
-        st = {'functions': [{'id': 'f_1', 'fn': 'ZesuExec.Fn.X.C1.R1', 'cuts': [
+        st = {'functions': [{'id': 'f_1', 'fn': 'ZesuExec.Fn.X.C1.R1', 'entry': 1, 'cuts': [
             {'pc': 1, 'cut_lemma': 'open', 'residual': '1 goal; head @CutOK', 'leaves': []}]}]}
         self.assertEqual(pack.items(st), [])
         self.assertEqual(len(pack.items(st, with_open=True)), 1)

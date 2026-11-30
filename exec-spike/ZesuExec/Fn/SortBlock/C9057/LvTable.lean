@@ -10,9 +10,9 @@ leaves, appended to the plan after the network loop's (`C9057/Plan.lean`), 49 cu
 
 | indices | cuts |
 |---|---|
-| 186–189 | the level's ends `0x8006d218` (`endB`), `0x8006d224` (`endA`), the level head `0x8006d270`, the 4-way exit `0x8006ecf4` (`C9057/LvForms.lean`) |
-| 190–221 | the 4-way cache branch `0x8006d2f0` … `0x8006dd08` by address (`C9057/QwForms.lean`) |
-| 222–234 | the 2-way cache branch `0x8006e4c0` … `0x8006ec2c` by address (`C9057/PwForms.lean`) |
+| 186–189 | the level's ends `B9057+0x19c0` (`endB`), `B9057+0x19cc` (`endA`), the level head `B9057+0x1a18`, the 4-way exit `B9057+0x349c` (`C9057/LvForms.lean`) |
+| 190–221 | the 4-way cache branch `B9057+0x1a98` … `B9057+0x24b0` by address (`C9057/QwForms.lean`) |
+| 222–234 | the 2-way cache branch `B9057+0x2c68` … `B9057+0x33d4` by address (`C9057/PwForms.lean`) |
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057

@@ -1,13 +1,14 @@
 import ZesuExec.Fn.DTF.Hand
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Bridge
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop (arm 3, programme plan S7 step 4)
 
-The loop over top-level item 10's payload (`0x800020ac..0x80002168`): `decodeItem` on the cursor
+The loop over top-level item 10's payload (`DTF+0x1ba0..DTF+0x1c5c`): `decodeItem` on the cursor
 `s7`/`s6`, a 32-byte string, `ensureTotalCapacity(S-0x118, ao, n + 1)` (F1), the store into the
-slot `p + 32 n` (`0x80002138`), and `toOwnedSlice` (F4) once the payload is used up. Its state is
+slot `p + 32 n` (`DTF+0x1c2c`), and `toOwnedSlice` (F4) once the payload is used up. Its state is
 `HashLoop`/`HashItem` (`Cuts.lean`); the leaves are `leaf_at_x`/`leaf_call_x` instances whose
 hypotheses carry that state from the source's assertion to the target's.
 -/
@@ -397,7 +398,7 @@ def siteAt (i : Nat) : Site := (table[i]!).site.getD default
 /-- The source's `HashLoop` from its assertion (a plain cut whose `Extra` it is), with the live
 list and the source's buffer rows over its blocks. -/
 theorem hashLoop_of {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
-    (hpc : d.pc = 0x800020ac) (hs : d.site = none) (hA : (mkCut d).A σ m) :
+    (hpc : d.pc = addr% DTF + 0x1ba0) (hs : d.site = none) (hA : (mkCut d).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap d σ m Xo ∧ HashLoop σ m Xl := by
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := heapS_of C (by rw [hpc]; decide) hs hA
   exact ⟨L, Xo, Xl, hlive, hsh, by simpa [Extra, hpc] using hx⟩
@@ -408,11 +409,11 @@ theorem arm3 {σ : Sig} {arms : List Nat} (h : ArmOk σ arms) (ha : arms = [3]) 
   · rw [ha] at h; cases h
   · rw [ha] at h; simpa using h
 
-/-- `decodeItem` on the list cursor (`0x800020ac`, leaf 0). -/
-theorem DTF.leaf_800020ac_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[107]! ((DTF.plan.leaves 0x800020ac)[0]!) := by
-  refine leaf_call_x (table[107]!) (table[108]!) (siteAt 108) ((leavesAt 0x800020ac)[0]!)
-    F2.entry (by decide) DTF.cut_800020ac (by decide) (by decide) (by decide) rfl rfl
+/-- `decodeItem` on the list cursor (`DTF+0x1ba0`, leaf 0). -/
+theorem DTF.leaf_1ba0_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[107]! ((DTF.plan.leaves addr% DTF + 0x1ba0)[0]!) := by
+  refine leaf_call_x (table[107]!) (table[108]!) (siteAt 108) ((leavesAt addr% DTF + 0x1ba0)[0]!)
+    F2.entry (by decide) DTF.cut_1ba0 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
@@ -438,7 +439,7 @@ theorem DTF.leaf_800020ac_0 :
   have hf2 : F2.Pre m' := f2_pre_cur CF.common hsp hout (by decide) (by decide)
     (e11.trans r23) (e12.trans r22) (by omega) CF.aligned
   have hsx : SiteX (table[108]!).pc σ m' Xl := by
-    rw [show (table[108]!).pc = 0x800020c0 by decide]
+    rw [show (table[108]!).pc = addr% DTF + 0x1bb4 by decide]
     simp only [SiteX, if_true]
     exact ⟨hloop, e11.trans e23.symm, e12.trans e22.symm⟩
   have hidxT : IdxT (table[107]!) σ m (siteAt 108).kind (table[108]!).pc ([], [], ⟨[], []⟩) m' := by
@@ -457,7 +458,7 @@ theorem DTF.leaf_800020ac_0 :
   unfold budgetOf
   rw [show budgetAt (table[108]!).pc = (2791, .list (.reg 22)) from rfl,
     show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl,
-    show ((leavesAt 0x800020ac)[0]!).S.steps - (table[107]!).shape.S.steps = 5 by decide]
+    show ((leavesAt addr% DTF + 0x1ba0)[0]!).S.steps - (table[107]!).shape.S.steps = 5 by decide]
   simp only [innerOf, Loc.word]
   rw [show (Fin.ofNat 32 22 : Fin 32) = 22 from rfl, e22', show (22 : Fin 32) = Fin.ofNat 32 22
     from rfl, e22]
@@ -472,7 +473,7 @@ theorem ctx_word {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
   simp only [Loc.word] at e
   rw [e, h]
 
-/-- The list item's `decodeItem` at `0x80002064` (outcome at `S-0xb8`) succeeded on a list. -/
+/-- The list item's `decodeItem` at `DTF+0x1b58` (outcome at `S-0xb8`) succeeded on a list. -/
 theorem list_out {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
     (herr : (Sym.init 0 728 2).eval (envOf (table[106]!).shape σ m) = 0)
     (hlist : (Sym.bin .and (.init 0 712 1) (.lit 1)).eval (envOf (table[106]!).shape σ m) ≠ 0) :
@@ -490,11 +491,11 @@ theorem list_out {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
   refine ⟨c, h, p, ⟨hs, hd⟩, hpw, fun hp0 => ?_⟩
   rw [hptr, if_neg fun h128 => hp0 ((decode_hdr hd).2 h128)]
 
-/-- Into the loop (`0x80002064`, leaf 3): a nonempty list payload, the header `{1, 0, 0}`. -/
-theorem DTF.leaf_80002064_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves 0x80002064)[3]!) := by
-  refine leaf_at_x (table[106]!) (table[107]!) ((leavesAt 0x80002064)[3]!) (by decide)
-    DTF.cut_80002064 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- Into the loop (`DTF+0x1b58`, leaf 3): a nonempty list payload, the header `{1, 0, 0}`. -/
+theorem DTF.leaf_1b58_3 :
+    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[3]!) := by
+  refine leaf_at_x (table[106]!) (table[107]!) ((leavesAt addr% DTF + 0x1b58)[3]!) (by decide)
+    DTF.cut_1b58 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hpre := C.F.common.2.1
   have h3 : σ.t = 3 := arm3 C.F.arms (by decide)
@@ -510,7 +511,7 @@ theorem DTF.leaf_80002064_3 :
   -- the registers and the header at the target
   have r23 : m'.reg 23 = σ.inp + w (c + h + 0) := by
     rw [show (23 : Fin 32) = Fin.ofNat 32 23 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x80002064)[3]!).S.reg 23 = .bin .add (.ptr 3 0) (.var 151) by decide]
+      show ((leavesAt addr% DTF + 0x1b58)[3]!).S.reg 23 = .bin .add (.ptr 3 0) (.var 151) by decide]
     simp only [Sym.eval, BinOp.eval, envOf, show ¬ (151 < 32) by decide,
       show ¬ (151 < 64) by decide, if_false, env_base3, Int.cast_ofNat_Int]
     rw [show 8 * (151 - 64) = 696 from rfl, hptr']
@@ -518,10 +519,10 @@ theorem DTF.leaf_80002064_3 :
     bv_omega
   have r22 : m'.reg 22 = w (p - 0) := by
     rw [show (22 : Fin 32) = Fin.ofNat 32 22 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x80002064)[3]!).S.reg 22 = .init 0 704 8 by decide, hpw, Nat.sub_zero]
+      show ((leavesAt addr% DTF + 0x1b58)[3]!).S.reg 22 = .init 0 704 8 by decide, hpw, Nat.sub_zero]
   have r25 : m'.reg 25 = w 0 := by
     rw [show (25 : Fin 32) = Fin.ofNat 32 25 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x80002064)[3]!).S.reg 25 = .lit 0 by decide]
+      show ((leavesAt addr% DTF + 0x1b58)[3]!).S.reg 25 = .lit 0 by decide]
     rfl
   obtain ⟨L, Xo, Xl, hlive, hsh⟩ := src_heap C (by decide) (by decide) hA
   have hdr : ListHdr σ m' Xl 0x258 0 0 [] :=
@@ -533,7 +534,7 @@ theorem DTF.leaf_80002064_3 :
     ⟨c, h, p, 0, 0, hl, rfl, Nat.le_refl _, r23, r22, r25, hdr, hashesOk_zero _⟩
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩
-    rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
+    rw [show (table[107]!).pc = addr% DTF + 0x1ba0 by decide]; simpa [Extra] using hloop
   · rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl]; trivial
   -- the budget: `rest` moved past the list, the bytes left are the list payload
   have hR' := restFrom_sound C (rs' := (table[107]!).rest) (by decide)
@@ -553,7 +554,7 @@ theorem DTF.leaf_80002064_3 :
     show budgetAt (table[106]!).pc = (2889, .none) from rfl,
     show (table[107]!).rest.find? (·.len) = some ⟨.slot 0x158, true, 11⟩ by decide,
     show (table[106]!).rest.find? (·.len) = some ⟨.reg 25, true, 10⟩ by decide,
-    show ((leavesAt 0x80002064)[3]!).S.steps - (table[106]!).shape.S.steps = 18 by decide]
+    show ((leavesAt addr% DTF + 0x1b58)[3]!).S.steps - (table[106]!).shape.S.steps = 18 by decide]
   simp only [innerOf, Loc.word] at hw11 hw10 ⊢
   rw [hw11, hw10, show (Fin.ofNat 32 22 : Fin 32) = 22 from rfl, r22, hic]
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -718,9 +719,9 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
   · exact hnot a (.inr (.inr (by simpa only [InRange, esp] using h))) hP'
   · exact hP a (.inr (.inr (.inr (.inr (by simpa only [InRange, hscr'] using h))))) hP'
 
-/-- The empty list at `0x80002064` (leaf 2's conditions): item 10 a list of payload length 0. -/
+/-- The empty list at `DTF+0x1b58` (leaf 2's conditions): item 10 a list of payload length 0. -/
 theorem empty_list {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
-    (hc : ∀ b ∈ ((leavesAt 0x80002064)[2]!).conds,
+    (hc : ∀ b ∈ ((leavesAt addr% DTF + 0x1b58)[2]!).conds,
       b.eval (envOf (table[106]!).shape σ m) = true) : ∃ c h, HashList σ c h 0 := by
   have herr := hc _ (show SBool.eq (.init 0 728 2) (.lit 0) ∈ _ by decide)
   have hlist := hc _ (show SBool.ne (.bin .and (.init 0 712 1) (.lit 1)) (.lit 0) ∈ _ by decide)
@@ -736,11 +737,11 @@ theorem empty_list {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
   subst hpz
   exact ⟨c, h, hl⟩
 
-/-- The empty list (`0x80002064`, leaf 2): `toOwnedSlice` on the header `{1, 0, 0}`. -/
-theorem DTF.leaf_80002064_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves 0x80002064)[2]!) := by
+/-- The empty list (`DTF+0x1b58`, leaf 2): `toOwnedSlice` on the header `{1, 0, 0}`. -/
+theorem DTF.leaf_1b58_2 :
+    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[2]!) := by
   refine leaf_call_xf (fun f => f.v != .hwalk 10) (table[106]!) (table[111]!) (siteAt 111)
-    ((leavesAt 0x80002064)[2]!) F4.entry (by decide) DTF.cut_80002064 (by decide) (by decide)
+    ((leavesAt addr% DTF + 0x1b58)[2]!) F4.entry (by decide) DTF.cut_1b58 (by decide) (by decide)
     (by decide) rfl rfl (by decide) ?_ ?_
   · -- the empty list's walk
     intro σ m m' hA hc C
@@ -767,7 +768,7 @@ theorem DTF.leaf_80002064_2 :
     refine ⟨?_, L0, Xo0, Xl0, hlive0', ?_, ?_, .inl hsh⟩
     · rw [show (siteAt 111).kind = .f4 by decide]; exact hpre4
     · rw [show (siteAt 111).kind = .f4 by decide]; exact ⟨rfl, hbuf⟩
-    · rw [show (table[111]!).pc = 0x80002180 by decide]
+    · rw [show (table[111]!).pc = addr% DTF + 0x1c74 by decide]
       simp only [SiteX, Nat.reduceEqDiff, if_false, if_true]
       exact ⟨c, h, 0, 0, hl, rfl, hashesOk_zero _, hdr⟩
   refine ⟨_, hidxT, fun hidx m'' hpost => ?_⟩
@@ -780,7 +781,7 @@ theorem DTF.leaf_80002064_2 :
   unfold budgetOf
   rw [show budgetAt (table[111]!).pc = (2352, .none) from rfl,
     show budgetAt (table[106]!).pc = (2889, .none) from rfl,
-    show ((leavesAt 0x80002064)[2]!).S.steps - (table[106]!).shape.S.steps = 22 by decide]
+    show ((leavesAt addr% DTF + 0x1b58)[2]!).S.steps - (table[106]!).shape.S.steps = 22 by decide]
   simp only [innerOf]
   omega
 

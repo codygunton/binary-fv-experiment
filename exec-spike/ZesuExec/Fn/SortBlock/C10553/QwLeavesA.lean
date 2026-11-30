@@ -1,14 +1,15 @@
 import ZesuExec.Fn.SortBlock.C10553.QwModel
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's stage 1 copies (programme plan S28)
 
-* `0x80079278` → `memcpy(cache[0..], B1)`: stage 1 done reversed (`merge_rot`).
-* `0x80079298`, `0x800794b8` → `lt(items[e-1], items[c])` (`0x80079544`).
-* `0x800792cc`: false → `lt(items[d], items[d-1])` (`0x80079420`); true → `mergeInto` (`0x8007933c`).
-* `0x80079420`: true → `memcpy(cache[0..], A1)` (`0x80079484`); false → `lt(items[c], items[c-1])`.
-* `0x80079450` leaf 3: true → `memcpy(cache[0..], A1)`.
-* `0x80079484` → `memcpy(cache[b-a..], B1)`: stage 1 done in order (`merge_keep`).
+* `B10553+0x23a8` → `memcpy(cache[0..], B1)`: stage 1 done reversed (`merge_rot`).
+* `B10553+0x23c8`, `B10553+0x25e8` → `lt(items[e-1], items[c])` (`B10553+0x2674`).
+* `B10553+0x23fc`: false → `lt(items[d], items[d-1])` (`B10553+0x2550`); true → `mergeInto` (`B10553+0x246c`).
+* `B10553+0x2550`: true → `memcpy(cache[0..], A1)` (`B10553+0x25b4`); false → `lt(items[c], items[c-1])`.
+* `B10553+0x2580` leaf 3: true → `memcpy(cache[0..], A1)`.
+* `B10553+0x25b4` → `memcpy(cache[b-a..], B1)`: stage 1 done in order (`merge_keep`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -24,7 +25,7 @@ theorem qwA_regs_eq {m' m'' : Machine} (hk : ∀ r, m''.reg r = m'.reg r) :
   | [], _ => trivial
   | (_, _) :: _, ⟨h1, h2⟩ => ⟨(hk _).trans h1, qwA_regs_eq hk h2⟩
 
-theorem B10553.leaf_80079278_0 : LeafGoal B10553.plan B10553.plan.cuts[218]! (B10553.plan.leaves 0x80079278)[0]! := by
+theorem B10553.leaf_23a8_0 : LeafGoal B10553.plan B10553.plan.cuts[218]! (B10553.plan.leaves addr% B10553 + 0x23a8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, hlt, hrows⟩, hb, hr⟩ :=
@@ -49,7 +50,7 @@ theorem B10553.leaf_80079278_0 : LeafGoal B10553.plan B10553.plan.cuts[218]! (B1
   simp only [pwBase, RegsAre] at hb'
   obtain ⟨r9, r18, r27, -⟩ := hb'
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079298 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x23c8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m 0 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.ptr 0 424).eval _ = _
@@ -72,7 +73,7 @@ theorem B10553.leaf_80079278_0 : LeafGoal B10553.plan B10553.plan.cuts[218]! (B1
   all_goals rename_i m'' hpost
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hC'', hsk, hrk⟩ := cpyIC hpre hst.1 hpost hs' hC' g10 g11 g12 (by omega) (by omega)
-  all_goals have hpc'' : m''.pc.toNat = 0x80079298 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x23c8 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hsl3 := hsk (by simp [Qw.slots, qBase, qGeo, lvSlots]) hsl'
   · exact hpc''
   · have hk'' := regsAre_append.mp (qwA_regs_eq hrk hk)
@@ -102,7 +103,7 @@ theorem B10553.leaf_80079278_0 : LeafGoal B10553.plan B10553.plan.cuts[218]! (B1
 
 /-! ## Stage 1 done → `lt(items[e-1], items[c])` -/
 
-theorem B10553.leaf_80079298_0 : LeafGoal B10553.plan B10553.plan.cuts[219]! (B10553.plan.leaves 0x80079298)[0]! := by
+theorem B10553.leaf_23c8_0 : LeafGoal B10553.plan B10553.plan.cuts[219]! (B10553.plan.leaves addr% B10553 + 0x23c8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s⟩, hb, hr⟩ :=
@@ -127,7 +128,7 @@ theorem B10553.leaf_80079298_0 : LeafGoal B10553.plan B10553.plan.cuts[219]! (B1
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s408 : (Sym.init 0 408 8).eval (envF cfg m mh) = w (qv m D g j 4) := slot_init hsl (by simp [Qw.slots, qGeo])
   have s392 : (Sym.init 0 392 8).eval (envF cfg m mh) = w (104 * qv m D g j 2) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079544 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2674 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have eE : (Sym.bin .add (.var 25) (.bin .mul (.init 0 408 8) (.var 27))).eval (envF cfg m mh) =
       ptr m + w (cfg.E * (qv m D g j 4 - 1)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 25 (by decide), v 27 (by decide), r25, r27, s408, pm]
@@ -165,7 +166,7 @@ theorem B10553.leaf_80079298_0 : LeafGoal B10553.plan B10553.plan.cuts[219]! (B1
       (slotsW_call hpre hst.1 hpost hsl' rfl) (by simp [Qw.slots, qBase]) (by simp [Qw.slots, qGeo]) hlv hl26 hel
     rw [hb0, hb1]; simp only [ltC, BaLessThan.bound, prZ]; omega
 
-theorem B10553.leaf_800794b8_0 : LeafGoal B10553.plan B10553.plan.cuts[229]! (B10553.plan.leaves 0x800794b8)[0]! := by
+theorem B10553.leaf_25e8_0 : LeafGoal B10553.plan B10553.plan.cuts[229]! (B10553.plan.leaves addr% B10553 + 0x25e8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s⟩, hb, hr⟩ :=
@@ -189,7 +190,7 @@ theorem B10553.leaf_800794b8_0 : LeafGoal B10553.plan B10553.plan.cuts[229]! (B1
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s392 : (Sym.init 0 392 8).eval (envF cfg m mh) = w (104 * qv m D g j 2) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079544 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2674 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have eE : (Sym.bin .add (.var 25) (.bin .mul (.var 24) (.var 27))).eval (envF cfg m mh) =
       ptr m + w (cfg.E * (qv m D g j 4 - 1)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 25 (by decide), v 24 (by decide), v 27 (by decide),
@@ -230,7 +231,7 @@ theorem B10553.leaf_800794b8_0 : LeafGoal B10553.plan B10553.plan.cuts[229]! (B1
 
 /-! ## `lt(B1.first, A1.last)` false → `lt(A2.first … )` -/
 
-theorem B10553.leaf_800792cc_0 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B10553.plan.leaves 0x800792cc)[0]! := by
+theorem B10553.leaf_23fc_0 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B10553.plan.leaves addr% B10553 + 0x23fc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hlt1, h10⟩, hb, hr⟩ :=
@@ -254,7 +255,7 @@ theorem B10553.leaf_800792cc_0 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B1
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hk := regs_run_keep hm' (by rfl) (regsAre_append.mpr ⟨hb, hr⟩)
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079420 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2550 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * qv m D g j 3) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.var 9) (.bin .mul (.var 19) (.var 27))).eval _ = _
@@ -284,7 +285,7 @@ theorem B10553.leaf_800792cc_0 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B1
       (slotsW_call hpre hst.1 hpost hsl' rfl) (by simp [Qw.slots, qBase]) (by simp [Qw.slots, qGeo]) hlv hl26 hel
     rw [hb0, hb1]; simp only [ltC, BaLessThan.bound, prZ]; omega
 
-theorem B10553.leaf_80079420_1 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B10553.plan.leaves 0x80079420)[1]! := by
+theorem B10553.leaf_2550_1 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B10553.plan.leaves addr% B10553 + 0x2550)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hlt1, hlt2, h10⟩, hb, hr⟩ :=
@@ -309,7 +310,7 @@ theorem B10553.leaf_80079420_1 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B1
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s408 : (Sym.init 0 408 8).eval (envF cfg m mh) = w (qv m D g j 4) := slot_init hsl (by simp [Qw.slots, qGeo])
   have s392 : (Sym.init 0 392 8).eval (envF cfg m mh) = w (104 * qv m D g j 2) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079450 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2580 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * qv m D g j 2) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.var 9) (.init 0 392 8)).eval _ = _
@@ -346,7 +347,7 @@ theorem B10553.leaf_80079420_1 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B1
 
 /-! ## `lt(B1.first, A1.last)` true → `mergeInto` -/
 
-theorem B10553.leaf_800792cc_1 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B10553.plan.leaves 0x800792cc)[1]! := by
+theorem B10553.leaf_23fc_1 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B10553.plan.leaves addr% B10553 + 0x23fc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hlt1, h10⟩, hb, hr⟩ :=
@@ -411,9 +412,9 @@ theorem B10553.leaf_800792cc_1 : LeafGoal B10553.plan B10553.plan.cuts[220]! (B1
       hsl'' (by simp [Qw.slots, qBase]) (by simp [Qw.slots, qGeo]) hlv hl26 hel
     rw [hb0, hb1]; simp only [prR, prZ, g12, w_toNat (x := 0) (by decide)]; omega
 
-/-! ## `memcpy(cache[0..], A1)` (`0x80079420` true, `0x80079450` true) -/
+/-! ## `memcpy(cache[0..], A1)` (`B10553+0x2550` true, `B10553+0x2580` true) -/
 
-theorem B10553.leaf_80079420_0 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B10553.plan.leaves 0x80079420)[0]! := by
+theorem B10553.leaf_2550_0 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B10553.plan.leaves addr% B10553 + 0x2550)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hlt1, hlt2, h10⟩, hb, hr⟩ :=
@@ -439,7 +440,7 @@ theorem B10553.leaf_80079420_0 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B1
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s408 : (Sym.init 0 408 8).eval (envF cfg m mh) = w (qv m D g j 4) := slot_init hsl (by simp [Qw.slots, qGeo])
   have s400 : (Sym.init 0 400 8).eval (envF cfg m mh) = ip m (qv m D g j 0) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079484 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x25b4 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have eBA : (Sym.bin .mul (.bin .sub (.var 26) (.var 22)) (.var 27)).eval (envF cfg m mh) =
       w (104 * (qv m D g j 1 - qv m D g j 0)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 22 (by decide), v 26 (by decide), v 27 (by decide),
@@ -470,7 +471,7 @@ theorem B10553.leaf_80079420_0 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B1
   all_goals rename_i m'' hpost
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hC'', hsk, hrk⟩ := cpyIC hpre hst.1 hpost hs' hC g10 g11 g12 (by omega) (by omega)
-  all_goals have hpc'' : m''.pc.toNat = 0x80079484 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x25b4 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hsl3 := hsk (by simp [Qw.slots, qBase, qGeo, lvSlots]) hsl'
   · exact hpc''
   · have hk'' := regsAre_append.mp (qwA_regs_eq hrk hR)
@@ -481,7 +482,7 @@ theorem B10553.leaf_80079420_0 : LeafGoal B10553.plan B10553.plan.cuts[226]! (B1
       hsl3 (by simp [Qw.slots, qBase]) (by simp [Qw.slots, qGeo]) hlv hl26 hel
     rw [hb0, hb1]; simp only [Callee.memcpy, prZ]; omega
 
-theorem B10553.leaf_80079450_3 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves 0x80079450)[3]! := by
+theorem B10553.leaf_2580_3 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves addr% B10553 + 0x2580)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hlt1, hlt2, hlt3, h10⟩, hb, hr⟩ :=
@@ -506,7 +507,7 @@ theorem B10553.leaf_80079450_3 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s400 : (Sym.init 0 400 8).eval (envF cfg m mh) = ip m (qv m D g j 0) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x80079484 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x25b4 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have eBA : (Sym.bin .mul (.bin .sub (.var 26) (.var 22)) (.var 27)).eval (envF cfg m mh) =
       w (104 * (qv m D g j 1 - qv m D g j 0)) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 22 (by decide), v 26 (by decide), v 27 (by decide),
@@ -537,7 +538,7 @@ theorem B10553.leaf_80079450_3 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
   all_goals rename_i m'' hpost
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hC'', hsk, hrk⟩ := cpyIC hpre hst.1 hpost hs' hC g10 g11 g12 (by omega) (by omega)
-  all_goals have hpc'' : m''.pc.toNat = 0x80079484 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x25b4 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hsl3 := hsk (by simp [Qw.slots, qBase, qGeo, lvSlots]) hsl'
   · exact hpc''
   · have hk'' := regsAre_append.mp (qwA_regs_eq hrk hR)
@@ -550,7 +551,7 @@ theorem B10553.leaf_80079450_3 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
 
 /-! ## `memcpy(cache[b-a..], B1)`: stage 1 done in order -/
 
-theorem B10553.leaf_80079484_0 : LeafGoal B10553.plan B10553.plan.cuts[228]! (B10553.plan.leaves 0x80079484)[0]! := by
+theorem B10553.leaf_25b4_0 : LeafGoal B10553.plan B10553.plan.cuts[228]! (B10553.plan.leaves addr% B10553 + 0x25b4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, hlt1, hlt2, hrows⟩,
@@ -575,7 +576,7 @@ theorem B10553.leaf_80079484_0 : LeafGoal B10553.plan B10553.plan.cuts[228]! (B1
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have s312 : (Sym.init 0 312 8).eval (envF cfg m mh) = w (qv m D g j 2) := slot_init hsl (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x800794b8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x25e8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m (qv m D g j 1 - qv m D g j 0) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.ptr 0 424) (.var 20)).eval _ = _
@@ -605,7 +606,7 @@ theorem B10553.leaf_80079484_0 : LeafGoal B10553.plan B10553.plan.cuts[228]! (B1
   all_goals rename_i m'' hpost
   all_goals change ziskMemcpy m' = some m'' at hpost
   all_goals obtain ⟨hcom'', hI'', hC'', hsk, hrk⟩ := cpyIC hpre hst.1 hpost hs' hC' g10 g11 g12 (by omega) (by omega)
-  all_goals have hpc'' : m''.pc.toNat = 0x800794b8 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
+  all_goals have hpc'' : m''.pc.toNat = addr% B10553 + 0x25e8 := by rw [memcpy_eq hpost]; dsimp only; rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl, g1]; decide
   all_goals have hsl3 := hsk (by simp [Qw.slots, qBase, qGeo, lvSlots]) hsl'
   · exact hpc''
   · have hk'' := regsAre_append.mp (qwA_regs_eq hrk hR)

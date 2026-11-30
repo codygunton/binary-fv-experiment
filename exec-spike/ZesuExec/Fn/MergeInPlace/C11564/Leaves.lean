@@ -1,5 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.C11564.Vc
 import ZesuExec.Fn.Rotate.Cuts
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_11564`: cut lemmas and leaves
@@ -238,66 +239,66 @@ macro "slotF" v:term : tactic => `(tactic| exact slot_at hm' (r := 0) (v := $v) 
 
 /-! ## Cut points -/
 
-theorem R11564.cut_80098ddc : CutOK R11564.plan R11564.plan.cuts[0]! := by
+theorem R11564.cut_0 : CutOK R11564.plan R11564.plan.cuts[0]! := by
   cut_intro; rintro m mh ⟨rfl, hpc, hpre⟩
   exact ⟨(cut0_facts hpre).1, (cut0_facts hpre).2, hpre.1, hpc⟩
 
-theorem R11564.cut_80098ea8 : CutOK R11564.plan R11564.plan.cuts[3]! := by
+theorem R11564.cut_cc : CutOK R11564.plan R11564.plan.cuts[3]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R11564.cut_80098e8c : CutOK R11564.plan R11564.plan.cuts[4]! := by
+theorem R11564.cut_b0 : CutOK R11564.plan R11564.plan.cuts[4]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R11564.cut_80098ea4 : CutOK R11564.plan R11564.plan.cuts[5]! := by
+theorem R11564.cut_c8 : CutOK R11564.plan R11564.plan.cuts[5]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R11564.cut_8009968c : CutOK R11564.plan R11564.plan.cuts[16]! := by
+theorem R11564.cut_8b0 : CutOK R11564.plan R11564.plan.cuts[16]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R11564.cut_800996f8 : CutOK R11564.plan R11564.plan.cuts[17]! := by
+theorem R11564.cut_91c : CutOK R11564.plan R11564.plan.cuts[17]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R11564.cut_80099688 : CutOK R11564.plan R11564.plan.cuts[18]! := by
+theorem R11564.cut_8ac : CutOK R11564.plan R11564.plan.cuts[18]! := by
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80098e60 : CutOK R11564.plan R11564.plan.cuts[1]! := by
+theorem R11564.cut_84 : CutOK R11564.plan R11564.plan.cuts[1]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R11564.cut_80098f2c : CutOK R11564.plan R11564.plan.cuts[8]! := by
+theorem R11564.cut_150 : CutOK R11564.plan R11564.plan.cuts[8]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R11564.cut_80099188 : CutOK R11564.plan R11564.plan.cuts[10]! := by
+theorem R11564.cut_3ac : CutOK R11564.plan R11564.plan.cuts[10]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R11564.cut_800993e8 : CutOK R11564.plan R11564.plan.cuts[12]! := by
+theorem R11564.cut_60c : CutOK R11564.plan R11564.plan.cuts[12]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R11564.cut_80099634 : CutOK R11564.plan R11564.plan.cuts[14]! := by
+theorem R11564.cut_858 : CutOK R11564.plan R11564.plan.cuts[14]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem R11564.cut_80098e78 : CutOK R11564.plan R11564.plan.cuts[2]! := by
+theorem R11564.cut_9c : CutOK R11564.plan R11564.plan.cuts[2]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨-, -, h3, -⟩, has, hae, -, hr⟩
   have h := cutP_facts (extra := []) hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 11) (v := ptr m + w (32 * as)) (by simp [eqO])) (by simp)
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80099668 : CutOK R11564.plan R11564.plan.cuts[15]! := by
+theorem R11564.cut_88c : CutOK R11564.plan R11564.plan.cuts[15]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨⟨-, has, -⟩, hlt, -⟩, hae, -, hr⟩
   have h := cutP_facts (extra := []) hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 11) (v := ptr m + w (32 * as)) (by simp)) (by simp)
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80098ec0 : CutOK R11564.plan R11564.plan.cuts[6]! := by
+theorem R11564.cut_e4 : CutOK R11564.plan R11564.plan.cuts[6]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, curr, size, hs, ⟨-, -, hf⟩, hsz, -, hr⟩
   have h := cutP_facts (extra := []) hpre hcom hs
     (show curr + size / 2 < bE m by have := hf.2.1; omega)
     (hr.get (r := 10) (v := ptr m + w (32 * (curr + size / 2))) (by simp [eqF, eqO])) (by simp)
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_800996a4 : CutOK R11564.plan R11564.plan.cuts[19]! := by
+theorem R11564.cut_8c8 : CutOK R11564.plan R11564.plan.cuts[19]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, curr, size, hs, ⟨-, hlt, hl⟩, hsz, -, hr⟩
   have h := cutP_facts (extra := []) hpre hcom hs
     (show curr + size / 2 < bE m by have := hl.2.1; omega)
     (hr.get (r := 10) (v := ptr m + w (32 * (curr + size / 2))) (by simp [eqL])) (by simp)
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80098ee0 : CutOK R11564.plan R11564.plan.cuts[7]! := by
+theorem R11564.cut_104 : CutOK R11564.plan R11564.plan.cuts[7]! := by
   cut_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, curr, size, k, hs, ⟨hRd, has, hf⟩, hsz, -, hk, hne, -, hr⟩
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -309,7 +310,7 @@ theorem R11564.cut_80098ee0 : CutOK R11564.plan R11564.plan.cuts[7]! := by
     (hr.get (r := 13) (v := slicePtr (el G as) + w k) (by simp [eqF, eqO]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_800996c4 : CutOK R11564.plan R11564.plan.cuts[20]! := by
+theorem R11564.cut_8e8 : CutOK R11564.plan R11564.plan.cuts[20]! := by
   cut_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, curr, size, k, hs, ⟨hJ, hlt, hl⟩, hsz, -, hk, hne, -, hr⟩
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -321,14 +322,14 @@ theorem R11564.cut_800996c4 : CutOK R11564.plan R11564.plan.cuts[20]! := by
     (hr.get (r := 11) (v := slicePtr (el G (curr + size / 2)) + w k) (by simp [eqL]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80098f78 : CutOK R11564.plan R11564.plan.cuts[9]! := by
+theorem R11564.cut_19c : CutOK R11564.plan R11564.plan.cuts[9]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨⟨-, -, h3, -⟩, -⟩, hi, -, hr⟩
   have h := cutR3_facts hpre hcom hs (e₁ := as + i) (e₂ := ae - 1 - i) (by omega) (by omega) (by omega)
     (hr.get (r := 28) (v := ptr m + w (32 * (as + i) + 15)) (by simp))
     (hr.get (r := 29) (v := ptr m + w (32 * (ae - 1 - i) + 16)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_800991d8 : CutOK R11564.plan R11564.plan.cuts[11]! := by
+theorem R11564.cut_3fc : CutOK R11564.plan R11564.plan.cuts[11]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR3_facts hpre hcom hs (e₁ := ae + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -336,7 +337,7 @@ theorem R11564.cut_800991d8 : CutOK R11564.plan R11564.plan.cuts[11]! := by
     (hr.get (r := 30) (v := ptr m + w (32 * (mid - 1 - i) + 16)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_8009941c : CutOK R11564.plan R11564.plan.cuts[13]! := by
+theorem R11564.cut_640 : CutOK R11564.plan R11564.plan.cuts[13]! := by
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR3_facts hpre hcom hs (e₁ := as + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -344,13 +345,13 @@ theorem R11564.cut_8009941c : CutOK R11564.plan R11564.plan.cuts[13]! := by
     (hr.get (r := 7) (v := ptr m + w (32 * (mid - 1 - i) + 16)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R11564.cut_80099708 : CutOK R11564.plan R11564.plan.cuts[21]! := by
+theorem R11564.cut_92c : CutOK R11564.plan R11564.plan.cuts[21]! := by
   cut_intro; rintro m mh ⟨hpre, hpc, hcom, -⟩
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
 /-! ## Outer loop head -/
 
-theorem R11564.leaf_80098e60_0 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R11564.plan.leaves 0x80098e60)[0]! := by
+theorem R11564.leaf_84_0 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R11564.plan.leaves addr% R11564 + 0x84)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -371,7 +372,7 @@ theorem R11564.leaf_80098e60_0 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R115
       ⟨hRd, has, first_empty (by omega)⟩, ⟨h58, trivial⟩, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098e60_1 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R11564.plan.leaves 0x80098e60)[1]! := by
+theorem R11564.leaf_84_1 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R11564.plan.leaves addr% R11564 + 0x84)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -395,7 +396,7 @@ theorem R11564.leaf_80098e60_1 : LeafGoal R11564.plan R11564.plan.cuts[1]! (R115
 
 /-! ## `binaryFirst`: the value, the head, the latch, the length comparison -/
 
-theorem R11564.leaf_80098e78_0 : LeafGoal R11564.plan R11564.plan.cuts[2]! (R11564.plan.leaves 0x80098e78)[0]! := by
+theorem R11564.leaf_9c_0 : LeafGoal R11564.plan R11564.plan.cuts[2]! (R11564.plan.leaves addr% R11564 + 0x9c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hae, hsl, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -416,7 +417,7 @@ theorem R11564.leaf_80098e78_0 : LeafGoal R11564.plan R11564.plan.cuts[2]! (R115
       ⟨hRd, has, first_init (by omega)⟩, by omega, hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ea8_0 : LeafGoal R11564.plan R11564.plan.cuts[3]! (R11564.plan.leaves 0x80098ea8)[0]! := by
+theorem R11564.leaf_cc_0 : LeafGoal R11564.plan R11564.plan.cuts[3]! (R11564.plan.leaves addr% R11564 + 0xcc)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hFS
@@ -434,7 +435,7 @@ theorem R11564.leaf_80098ea8_0 : LeafGoal R11564.plan R11564.plan.cuts[3]! (R115
       hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ea4_0 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R11564.plan.leaves 0x80098ea4)[0]! := by
+theorem R11564.leaf_c8_0 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R11564.plan.leaves addr% R11564 + 0xc8)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hRd, has, hf⟩, hsz, hsl, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -453,7 +454,7 @@ theorem R11564.leaf_80098ea4_0 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R115
       hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ea4_1 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R11564.plan.leaves 0x80098ea4)[1]! := by
+theorem R11564.leaf_c8_1 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R11564.plan.leaves addr% R11564 + 0xc8)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hRd, has, hf⟩, hsz, hsl, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -471,7 +472,7 @@ theorem R11564.leaf_80098ea4_1 : LeafGoal R11564.plan R11564.plan.cuts[5]! (R115
       ⟨hRd, has, hf⟩, by omega, hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098e8c_0 : LeafGoal R11564.plan R11564.plan.cuts[4]! (R11564.plan.leaves 0x80098e8c)[0]! := by
+theorem R11564.leaf_b0_0 : LeafGoal R11564.plan R11564.plan.cuts[4]! (R11564.plan.leaves addr% R11564 + 0xb0)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hRd, has, hf⟩, hsz, hsl, hp, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -503,7 +504,7 @@ theorem R11564.leaf_80098e8c_0 : LeafGoal R11564.plan R11564.plan.cuts[4]! (R115
 
 /-! ## `binaryFirst`: the probe -/
 
-theorem R11564.leaf_80098ec0_0 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves 0x80098ec0)[0]! := by
+theorem R11564.leaf_e4_0 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves addr% R11564 + 0xe4)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -523,7 +524,7 @@ theorem R11564.leaf_80098ec0_0 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R115
       hsl.same hst.2, fun j _ => by rw [BitVec.eq_of_toNat_eq hc], by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ec0_1 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves 0x80098ec0)[1]! := by
+theorem R11564.leaf_e4_1 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves addr% R11564 + 0xe4)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -544,7 +545,7 @@ theorem R11564.leaf_80098ec0_1 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R115
       hsl.same hst.2, fun j hj => absurd hj (by omega), by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ec0_2 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves 0x80098ec0)[2]! := by
+theorem R11564.leaf_e4_2 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves addr% R11564 + 0xe4)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -566,7 +567,7 @@ theorem R11564.leaf_80098ec0_2 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R115
       by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ec0_3 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves 0x80098ec0)[3]! := by
+theorem R11564.leaf_e4_3 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves addr% R11564 + 0xe4)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -587,7 +588,7 @@ theorem R11564.leaf_80098ec0_3 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R115
       hsl.same hst.2, fun j hj => absurd hj (by omega), by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ec0_4 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves 0x80098ec0)[4]! := by
+theorem R11564.leaf_e4_4 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R11564.plan.leaves addr% R11564 + 0xe4)[4]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -611,7 +612,7 @@ theorem R11564.leaf_80098ec0_4 : LeafGoal R11564.plan R11564.plan.cuts[6]! (R115
 
 /-! ## `binaryFirst`: the byte comparison (probe's string at `a1`, value's at `a3`) -/
 
-theorem R11564.leaf_80098ee0_0 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[0]! := by
+theorem R11564.leaf_104_0 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -638,7 +639,7 @@ theorem R11564.leaf_80098ee0_0 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
       ⟨hRd, has, hf'⟩, hsz, hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ee0_1 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[1]! := by
+theorem R11564.leaf_104_1 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -665,7 +666,7 @@ theorem R11564.leaf_80098ee0_1 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
       items_keep hs hst.2, ⟨hRd, has, hf'⟩, hsz, hsl.same hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ee0_2 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[2]! := by
+theorem R11564.leaf_104_2 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -677,7 +678,7 @@ theorem R11564.leaf_80098ee0_2 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
   by_cases h : (strByte m (slicePtr (el G (curr + size / 2))) k).toNat <
     (strByte m (slicePtr (el G as)) k).toNat <;> simp [h] at hc
 
-theorem R11564.leaf_80098ee0_3 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[3]! := by
+theorem R11564.leaf_104_3 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -689,7 +690,7 @@ theorem R11564.leaf_80098ee0_3 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
   by_cases h : (strByte m (slicePtr (el G (curr + size / 2))) k).toNat <
     (strByte m (slicePtr (el G as)) k).toNat <;> simp [h] at hc
 
-theorem R11564.leaf_80098ee0_4 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[4]! := by
+theorem R11564.leaf_104_4 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[4]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -715,7 +716,7 @@ theorem R11564.leaf_80098ee0_4 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
       hsz, hsl.same hst.2, by omega, hne, hp', by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098ee0_5 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves 0x80098ee0)[5]! := by
+theorem R11564.leaf_104_5 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R11564.plan.leaves addr% R11564 + 0x104)[5]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hFS, hsz, hsl, hk, hne, hp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -744,7 +745,7 @@ theorem R11564.leaf_80098ee0_5 : LeafGoal R11564.plan R11564.plan.cuts[7]! (R115
 
 /-! ## `binaryLast`: the value, the head, the latch, the length comparison -/
 
-theorem R11564.leaf_80099668_0 : LeafGoal R11564.plan R11564.plan.cuts[15]! (R11564.plan.leaves 0x80099668)[0]! := by
+theorem R11564.leaf_88c_0 : LeafGoal R11564.plan R11564.plan.cuts[15]! (R11564.plan.leaves addr% R11564 + 0x88c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hJ, hlt, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -767,7 +768,7 @@ theorem R11564.leaf_80099668_0 : LeafGoal R11564.plan R11564.plan.cuts[15]! (R11
       ⟨hJ, hlt, last_init (by omega)⟩, by omega, hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_8009968c_0 : LeafGoal R11564.plan R11564.plan.cuts[16]! (R11564.plan.leaves 0x8009968c)[0]! := by
+theorem R11564.leaf_8b0_0 : LeafGoal R11564.plan R11564.plan.cuts[16]! (R11564.plan.leaves addr% R11564 + 0x8b0)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -789,7 +790,7 @@ theorem R11564.leaf_8009968c_0 : LeafGoal R11564.plan R11564.plan.cuts[16]! (R11
       hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80099688_2 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves 0x80099688)[2]! := by
+theorem R11564.leaf_8ac_2 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves addr% R11564 + 0x8ac)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hJ, hlt, hl⟩, hsz, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -809,7 +810,7 @@ theorem R11564.leaf_80099688_2 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11
       ⟨hJ, hlt, hl⟩, by omega, hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80099688_0 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves 0x80099688)[0]! := by
+theorem R11564.leaf_8ac_0 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves addr% R11564 + 0x8ac)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hJ, hlt, hl⟩, hsz, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -828,7 +829,7 @@ theorem R11564.leaf_80099688_0 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11
     exact ⟨hpre, he, hst.1, G, items_keep hs hst.2, round_done hR' (.inl (by omega))⟩
   · bud
 
-theorem R11564.leaf_80099688_1 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves 0x80099688)[1]! := by
+theorem R11564.leaf_8ac_1 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11564.plan.leaves addr% R11564 + 0x8ac)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hJ, hlt, hl⟩, hsz, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -851,7 +852,7 @@ theorem R11564.leaf_80099688_1 : LeafGoal R11564.plan R11564.plan.cuts[18]! (R11
   · simp only [Rb, ROT, LST, N] at hq
     bud
 
-theorem R11564.leaf_800996f8_0 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11564.plan.leaves 0x800996f8)[0]! := by
+theorem R11564.leaf_91c_0 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11564.plan.leaves addr% R11564 + 0x91c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hJ, hlt, hl⟩, hsz, hA, hp, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -877,7 +878,7 @@ theorem R11564.leaf_800996f8_0 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11
       items_keep hs hst.2, ⟨hJ, hlt, hl'⟩, hsz, hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996f8_1 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11564.plan.leaves 0x800996f8)[1]! := by
+theorem R11564.leaf_91c_1 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11564.plan.leaves addr% R11564 + 0x91c)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, ⟨hJ, hlt, hl⟩, hsz, hA, hp, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -905,7 +906,7 @@ theorem R11564.leaf_800996f8_1 : LeafGoal R11564.plan R11564.plan.cuts[17]! (R11
 
 /-! ## `binaryLast`: the probe -/
 
-theorem R11564.leaf_800996a4_0 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves 0x800996a4)[0]! := by
+theorem R11564.leaf_8c8_0 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves addr% R11564 + 0x8c8)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -928,7 +929,7 @@ theorem R11564.leaf_800996a4_0 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11
       hA.same hcom hst.1 hst.2, fun j _ => by rw [BitVec.eq_of_toNat_eq hc], by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996a4_1 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves 0x800996a4)[1]! := by
+theorem R11564.leaf_8c8_1 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves addr% R11564 + 0x8c8)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -952,7 +953,7 @@ theorem R11564.leaf_800996a4_1 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11
       hA.same hcom hst.1 hst.2, fun j hj => absurd hj (by omega), by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996a4_2 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves 0x800996a4)[2]! := by
+theorem R11564.leaf_8c8_2 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves addr% R11564 + 0x8c8)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -977,7 +978,7 @@ theorem R11564.leaf_800996a4_2 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11
       fun j hj => absurd hj (by omega), by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996a4_3 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves 0x800996a4)[3]! := by
+theorem R11564.leaf_8c8_3 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves addr% R11564 + 0x8c8)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1001,7 +1002,7 @@ theorem R11564.leaf_800996a4_3 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11
       hA.same hcom hst.1 hst.2, fun j hj => absurd hj (by omega), by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996a4_4 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves 0x800996a4)[4]! := by
+theorem R11564.leaf_8c8_4 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11564.plan.leaves addr% R11564 + 0x8c8)[4]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1028,7 +1029,7 @@ theorem R11564.leaf_800996a4_4 : LeafGoal R11564.plan R11564.plan.cuts[19]! (R11
 
 /-! ## `binaryLast`: the byte comparison (value's string at `a3`, probe's at `a1`) -/
 
-theorem R11564.leaf_800996c4_0 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[0]! := by
+theorem R11564.leaf_8e8_0 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1058,7 +1059,7 @@ theorem R11564.leaf_800996c4_0 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
       items_keep hs hst.2, ⟨hJ, hlt, hl'⟩, hsz, hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996c4_1 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[1]! := by
+theorem R11564.leaf_8e8_1 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1089,7 +1090,7 @@ theorem R11564.leaf_800996c4_1 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
       ⟨hJ, hlt, hl'⟩, hsz, hA.same hcom hst.1 hst.2, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996c4_2 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[2]! := by
+theorem R11564.leaf_8e8_2 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1102,7 +1103,7 @@ theorem R11564.leaf_800996c4_2 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
   by_cases h : (strByte m (slicePtr (el G as)) k).toNat <
     (strByte m (slicePtr (el G (curr + size / 2))) k).toNat <;> simp [h] at hc
 
-theorem R11564.leaf_800996c4_3 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[3]! := by
+theorem R11564.leaf_8e8_3 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1115,7 +1116,7 @@ theorem R11564.leaf_800996c4_3 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
   by_cases h : (strByte m (slicePtr (el G as)) k).toNat <
     (strByte m (slicePtr (el G (curr + size / 2))) k).toNat <;> simp [h] at hc
 
-theorem R11564.leaf_800996c4_4 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[4]! := by
+theorem R11564.leaf_8e8_4 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[4]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1144,7 +1145,7 @@ theorem R11564.leaf_800996c4_4 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
       hsz, hA.same hcom hst.1 hst.2, by omega, hne, hp', by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800996c4_5 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves 0x800996c4)[5]! := by
+theorem R11564.leaf_8e8_5 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11564.plan.leaves addr% R11564 + 0x8e8)[5]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, k, hs, hLS, hsz, hA, hk, hne, hp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -1176,7 +1177,7 @@ theorem R11564.leaf_800996c4_5 : LeafGoal R11564.plan R11564.plan.cuts[20]! (R11
 
 /-! ## The rotation: the first reversal -/
 
-theorem R11564.leaf_80098f2c_0 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R11564.plan.leaves 0x80098f2c)[0]! := by
+theorem R11564.leaf_150_0 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R11564.plan.leaves addr% R11564 + 0x150)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1202,7 +1203,7 @@ theorem R11564.leaf_80098f2c_0 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R115
     rw [Rotate.rev_short _ (by omega)]; exact hst.2.1
   · bud
 
-theorem R11564.leaf_80098f2c_1 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R11564.plan.leaves 0x80098f2c)[1]! := by
+theorem R11564.leaf_150_1 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R11564.plan.leaves addr% R11564 + 0x150)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1235,7 +1236,7 @@ theorem R11564.leaf_80098f2c_1 : LeafGoal R11564.plan R11564.plan.cuts[8]! (R115
     rw [Rotate.revAt_zero]; exact hst.2.1
   · bud
 
-theorem R11564.leaf_80098f78_0 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R11564.plan.leaves 0x80098f78)[0]! := by
+theorem R11564.leaf_19c_0 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R11564.plan.leaves addr% R11564 + 0x19c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1266,7 +1267,7 @@ theorem R11564.leaf_80098f78_0 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R115
       ⟨t58, t48, t50, t30, t38, t40, t60, trivial⟩, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_80098f78_1 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R11564.plan.leaves 0x80098f78)[1]! := by
+theorem R11564.leaf_19c_1 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R11564.plan.leaves addr% R11564 + 0x19c)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1299,7 +1300,7 @@ theorem R11564.leaf_80098f78_1 : LeafGoal R11564.plan R11564.plan.cuts[9]! (R115
 
 /-! ## The rotation: the second reversal -/
 
-theorem R11564.leaf_80099188_0 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11564.plan.leaves 0x80099188)[0]! := by
+theorem R11564.leaf_3ac_0 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11564.plan.leaves addr% R11564 + 0x3ac)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1332,7 +1333,7 @@ theorem R11564.leaf_80099188_0 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11
     rw [Rotate.rev_short (rev as (ae - as) G) (by omega)]; exact hst.2.1
   · bud
 
-theorem R11564.leaf_80099188_1 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11564.plan.leaves 0x80099188)[1]! := by
+theorem R11564.leaf_3ac_1 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11564.plan.leaves addr% R11564 + 0x3ac)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1373,7 +1374,7 @@ theorem R11564.leaf_80099188_1 : LeafGoal R11564.plan R11564.plan.cuts[10]! (R11
     rw [Rotate.revAt_zero]; exact hst.2.1
   · bud
 
-theorem R11564.leaf_800991d8_0 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11564.plan.leaves 0x800991d8)[0]! := by
+theorem R11564.leaf_3fc_0 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11564.plan.leaves addr% R11564 + 0x3fc)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1403,7 +1404,7 @@ theorem R11564.leaf_800991d8_0 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11
       ⟨t58, t48, t50, t30, t40, t28, t38, t60, trivial⟩, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_800991d8_1 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11564.plan.leaves 0x800991d8)[1]! := by
+theorem R11564.leaf_3fc_1 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11564.plan.leaves addr% R11564 + 0x3fc)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1435,7 +1436,7 @@ theorem R11564.leaf_800991d8_1 : LeafGoal R11564.plan R11564.plan.cuts[11]! (R11
 
 /-! ## The rotation: the third reversal -/
 
-theorem R11564.leaf_800993e8_0 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11564.plan.leaves 0x800993e8)[0]! := by
+theorem R11564.leaf_60c_0 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11564.plan.leaves addr% R11564 + 0x60c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1460,7 +1461,7 @@ theorem R11564.leaf_800993e8_0 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11
     exact items_keep hs hst.2
   · bud
 
-theorem R11564.leaf_800993e8_1 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11564.plan.leaves 0x800993e8)[1]! := by
+theorem R11564.leaf_60c_1 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11564.plan.leaves addr% R11564 + 0x60c)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1496,7 +1497,7 @@ theorem R11564.leaf_800993e8_1 : LeafGoal R11564.plan R11564.plan.cuts[12]! (R11
     rw [Rotate.revAt_zero]; exact hst.2.1
   · bud
 
-theorem R11564.leaf_8009941c_0 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11564.plan.leaves 0x8009941c)[0]! := by
+theorem R11564.leaf_640_0 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11564.plan.leaves addr% R11564 + 0x640)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1524,7 +1525,7 @@ theorem R11564.leaf_8009941c_0 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11
       ⟨t48, t50, t30, t28, t38, t58, trivial⟩, by regs_tac⟩
   · bud
 
-theorem R11564.leaf_8009941c_1 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11564.plan.leaves 0x8009941c)[1]! := by
+theorem R11564.leaf_640_1 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11564.plan.leaves addr% R11564 + 0x640)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -1555,7 +1556,7 @@ theorem R11564.leaf_8009941c_1 : LeafGoal R11564.plan R11564.plan.cuts[13]! (R11
 
 /-! ## After the rotation -/
 
-theorem R11564.leaf_80099634_0 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves 0x80099634)[0]! := by
+theorem R11564.leaf_858_0 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves addr% R11564 + 0x858)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1577,7 +1578,7 @@ theorem R11564.leaf_80099634_0 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11
       round_done (join_of_mid hM).1 (.inr (by omega))⟩
   · bud
 
-theorem R11564.leaf_80099634_1 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves 0x80099634)[1]! := by
+theorem R11564.leaf_858_1 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves addr% R11564 + 0x858)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1593,7 +1594,7 @@ theorem R11564.leaf_80099634_1 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11
   rw [show w mid - w ae + w as = w (mid - ae + as) by wgoal, ult_w (by omega) (by omega)] at hc
   simp at hc; omega
 
-theorem R11564.leaf_80099634_3 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves 0x80099634)[3]! := by
+theorem R11564.leaf_858_3 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11564.plan.leaves addr% R11564 + 0x858)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl⟩ hc
   have hr : RegsAre mh [] := trivial
@@ -1629,9 +1630,9 @@ theorem R11564.leaf_80099634_3 : LeafGoal R11564.plan R11564.plan.cuts[14]! (R11
       by regs_tac⟩
   · bud
 
-/-! ## Epilogue (`0x80099708`) -/
+/-! ## Epilogue (`R11564+0x92c`) -/
 
-theorem R11564.leaf_80099708_0 : LeafGoal R11564.plan R11564.plan.cuts[21]! (R11564.plan.leaves 0x80099708)[0]! := by
+theorem R11564.leaf_92c_0 : LeafGoal R11564.plan R11564.plan.cuts[21]! (R11564.plan.leaves addr% R11564 + 0x92c)[0]! := by
   leaf_intro
   rintro m mh ⟨hpre, hpc, hcom, G, hs, hmg⟩ -
   refine ⟨?_, by simp, fun m' hm' he hso => ?_⟩
@@ -1642,7 +1643,7 @@ theorem R11564.leaf_80099708_0 : LeafGoal R11564.plan R11564.plan.cuts[21]! (R11
     exit_intro
     exact epi_post hpre hcom hs hmg hm' hso he (by decide)
 
-/-! ## Entry (`0x80098ddc`): `A` empty, `B` empty, the first round -/
+/-! ## Entry (`R11564+0x0`): `A` empty, `B` empty, the first round -/
 
 theorem w_inj {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) (h : w a = w b) : a = b := by
   have := congrArg BitVec.toNat h
@@ -1661,7 +1662,7 @@ theorem entry_bound {m : Machine} (h : Pre cfg m) : Qf (bE m) (aS m) (Rb m) + Rb
     unfold Qf; exact Nat.mul_le_mul (by omega) hR
   unfold bound; omega
 
-theorem R11564.leaf_80098ddc_0 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves 0x80098ddc)[0]! := by
+theorem R11564.leaf_0_0 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves addr% R11564)[0]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, SBool.eval, env0_aS, env0_aE,
@@ -1677,7 +1678,7 @@ theorem R11564.leaf_80098ddc_0 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R115
       round_done (round_init hpre) (.inl (w_inj (u64_lt _ _) (u64_lt _ _) hc).symm)⟩
   · simp [bound]
 
-theorem R11564.leaf_80098ddc_1 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves 0x80098ddc)[1]! := by
+theorem R11564.leaf_0_1 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves addr% R11564)[1]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, forall_eq_or_imp, SBool.eval,
@@ -1696,7 +1697,7 @@ theorem R11564.leaf_80098ddc_1 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R115
       (.inr (by simp only [bE]; omega))⟩
   · simp [bound]
 
-theorem R11564.leaf_80098ddc_2 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves 0x80098ddc)[2]! := by
+theorem R11564.leaf_0_2 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan.leaves addr% R11564)[2]! := by
   leaf_intro
   rintro m mh ⟨rfl, hpc, hpre⟩ hc
   simp only [List.mem_cons, List.mem_nil_iff, or_false, forall_eq, forall_eq_or_imp, SBool.eval,

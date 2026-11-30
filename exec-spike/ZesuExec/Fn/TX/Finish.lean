@@ -1,11 +1,12 @@
 import ZesuExec.Fn.TX.Grow
+import ZesuExec.Image.Names
 
 /-!
 # TX: the entry store and the success exit (programme plan S6 step 6, third hand)
 
-`0x80000460` stores the finished entry `{kp', |keys|, address, padding}` into slot `|done|` of
+`TX+0x460` stores the finished entry `{kp', |keys|, address, padding}` into slot `|done|` of
 the entries buffer and advances the outer walk past the entry: back to the loop head
-`0x800000c4`, or to `toOwnedSlice` of the entries list when the payload is walked.
+`TX+0xc4`, or to `toOwnedSlice` of the entries list when the payload is walked.
 -/
 
 namespace ZesuExec.Fn.TX
@@ -120,7 +121,7 @@ theorem envS_var (n : Nat) (σ : Sig) (m : Machine) (i : Fin 32) :
     (Sym.var i.val).eval (envS n σ m) = m.reg i := by
   simp [Sym.eval, envS, entryEnv]
 
-/-- The state after the entry store `0x80000460`, on both of its leaves: the entry is the last
+/-- The state after the entry store `TX+0x460`, on both of its leaves: the entry is the last
 of the entries list and the outer cursor is past it. -/
 theorem after460 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AEntryStore σ m)
     (hm' : Match (envS entrySize σ m) S' m') (hS' : S'.regions = baseRegions ++ [slotR 40])
@@ -354,8 +355,8 @@ theorem after460 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AEntryStore σ 
     simp only [w, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; omega
   · rw [e21, r21, hEO.2.2]; simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem TX.leaf_80000460_0 :
-    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves 0x80000460)[0]!) := by
+theorem TX.leaf_460_0 :
+    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves addr% TX + 0x460)[0]!) := by
   show LeafGoal TX.plan cut460 (run460_leaves[0]!)
   have hcs : (run460_leaves[0]!).conds =
       [SBool.ne (Sym.bin .sub (Sym.var 21) (Sym.var 26)) (Sym.lit 0)] := by decide
@@ -363,9 +364,9 @@ theorem TX.leaf_80000460_0 :
   intro σ m hA hc
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run460_leaves[0]!).exit = .at 0x800000c4 := by decide
+  have hx : (run460_leaves[0]!).exit = .at addr% TX + 0xc4 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800000c4 at hex
+  change m'.pc.toNat = addr% TX + 0xc4 at hex
   change Match (envS entrySize σ m) _ m' at hm'
   change SameOutside (InWritable (envS entrySize σ m) S460) m m' at hfr
   have h1 : SBool.eval (envS entrySize σ m)
@@ -389,8 +390,8 @@ theorem TX.leaf_80000460_0 :
   show bOuter m' ≤ bTail m 311 - _
   rw [hsteps]; unfold bOuter bTail outerLeft afterEntry; rw [hb21]; omega
 
-theorem TX.leaf_80000460_1 :
-    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves 0x80000460)[1]!) := by
+theorem TX.leaf_460_1 :
+    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves addr% TX + 0x460)[1]!) := by
   show LeafGoal TX.plan cut460 (run460_leaves[1]!)
   have hcs : (run460_leaves[1]!).conds =
       [SBool.eq (Sym.bin .sub (Sym.var 21) (Sym.var 26)) (Sym.lit 0)] := by decide
@@ -398,9 +399,9 @@ theorem TX.leaf_80000460_1 :
   intro σ m hA hc
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run460_leaves[1]!).exit = .call 0x800d6554 0x800004a0 := by decide
+  have hx : (run460_leaves[1]!).exit = .call addr% F5 addr% TX + 0x4a0 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6554 at hex
+  change m'.pc.toNat = addr% F5 at hex
   change Match (envS entrySize σ m) _ m' at hm'
   change SameOutside (InWritable (envS entrySize σ m) S460) m m' at hfr
   have h1 : SBool.eval (envS entrySize σ m)
@@ -420,7 +421,7 @@ theorem TX.leaf_80000460_1 :
     have := congrArg BitVec.toNat h0
     simp [w] at this
     omega
-  have r1 := reg 1 _ (by decide : (run460_leaves[1]!).S.reg 1 = .lit 0x800004a0)
+  have r1 := reg 1 _ (by decide : (run460_leaves[1]!).S.reg 1 = .lit addr% TX + 0x4a0)
   have r10 := reg 10 _ (by decide : (run460_leaves[1]!).S.reg 10 = .ptr 0 440)
   have r11 := reg 11 _ (by decide : (run460_leaves[1]!).S.reg 11 = .ptr 0 128)
   have r12 := reg 12 _ (by decide : (run460_leaves[1]!).S.reg 12 = .ptr 3 0)

@@ -2,6 +2,7 @@ import ZesuExec.Fn.Alloc.FreeRuns
 import ZesuExec.Fn.Alloc.AllocCuts
 import ZesuExec.Vc.Form
 import ZesuExec.Vc.Facts
+import ZesuExec.Image.Names
 
 /-!
 # `alt_fl_alloc.free` in the obligation framework
@@ -9,7 +10,7 @@ import ZesuExec.Vc.Facts
 Plan `FreeF` over `allocImage`, `σ = Sig` as for `alloc`. `free` saves `ra` and `s0` in its
 frame at entry, so every later assertion states the frame (`Saved`); the entry leaves end at the
 two joins of the size-class search with `a2 = sizeClassOfBytes len`; the push cut
-(`0x80042170`) has `a0 = free_lists + 8 * class - 8` with the class exactly `sizeClassOfBytes len`
+(`FreeF+0x238`) has `a0 = free_lists + 8 * class - 8` with the class exactly `sizeClassOfBytes len`
 (`FreePre` rules out a block of at most 8 bytes freed at alignment 16).
 
 The cut assertions are `Vc.Form`s (programme plan S25): `fFE`, `fJ1F`, `fJ2F`, `fFF` with the
@@ -18,7 +19,7 @@ kept registers and the join's registers (a), `Saved` (b), the class facts (c) an
 leaves use. At the second join the conditional `alg = 4 → a3 = max class 1` is a variable
 `x 0` in `a3` with the linear fact `alg = 4 → x 0 = max class 1`.
 
-Budgets: entry (25) → `0x80042130` (1) → `0x80042134` (9) → `0x80042170` (7) = 42.
+Budgets: entry (25) → `FreeF+0x1f8` (1) → `FreeF+0x1fc` (9) → `FreeF+0x238` (7) = 42.
 -/
 
 namespace ZesuExec.Fn.Alloc
@@ -49,15 +50,15 @@ def FBase (g : Sig) (pc : Nat) (m : Machine) : Prop :=
 def AFE (g : Sig) (m : Machine) : Prop := m = g.m ∧ m.pc.toNat = freeEntry ∧ FreePre g.L g.m
 
 def AFJ1 (g : Sig) (m : Machine) : Prop :=
-  FBase g 0x80042130 m ∧ m.reg 12 = BitVec.ofNat 64 (fsc g) ∧ m.reg 10 = g.m.reg 13 ∧
+  FBase g addr% FreeF + 0x1f8 m ∧ m.reg 12 = BitVec.ofNat 64 (fsc g) ∧ m.reg 10 = g.m.reg 13 ∧
   m.reg 14 = g.m.reg 13 - 3 ∧ (falg g = 4 → fsc g ≤ 1)
 
 def AFJ2 (g : Sig) (m : Machine) : Prop :=
-  FBase g 0x80042134 m ∧ m.reg 12 = BitVec.ofNat 64 (fsc g) ∧ m.reg 10 = g.m.reg 13 ∧
+  FBase g addr% FreeF + 0x1fc m ∧ m.reg 12 = BitVec.ofNat 64 (fsc g) ∧ m.reg 10 = g.m.reg 13 ∧
   (falg g = 4 → m.reg 13 = BitVec.ofNat 64 (max (fsc g) 1))
 
 def AFF (g : Sig) (m : Machine) : Prop :=
-  FBase g 0x80042170 m ∧ fsc g < 22 ∧ m.reg 10 = BitVec.ofNat 64 (0xa0534000 + 8 * fsc g)
+  FBase g addr% FreeF + 0x238 m ∧ fsc g < 22 ∧ m.reg 10 = BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * fsc g)
 
 def shapeFE (m : Machine) : Shape := [((m.reg 2 - 16, 16), frameR)]
 def shapeFJ (m : Machine) : Shape := [((m.reg 2, 16), frameR)]
@@ -88,18 +89,18 @@ def freePreF : Fact Sig := ⟨.atom, "FreePre", fun g _ _ => FreePre g.L g.m, no
 def savedF : Fact Sig := ⟨.mem, "Saved", fun g _ m => Saved g m, none⟩
 
 def fFE : Form Sig where
-  pc := 0x80041f38
+  pc := addr% FreeF
   facts := [⟨.mem, "entry", fun g _ m => m = g.m, none⟩, freePreF]
 
 def fJ1F : Form Sig where
-  pc := 0x80042130
+  pc := addr% FreeF + 0x1f8
   regs := fun g _ => keepEqs g ++
     [(12, BitVec.ofNat 64 (fsc g)), (10, g.m.reg 13), (14, g.m.reg 13 - 3)]
   facts := [freePreF, savedF,
     Fact.dec .lin "alg = 4 → class ≤ 1" fun g _ _ => falg g = 4 → fsc g ≤ 1]
 
 def fJ2F : Form Sig where
-  pc := 0x80042134
+  pc := addr% FreeF + 0x1fc
   nv := 1
   regs := fun g x => keepEqs g ++
     [(12, BitVec.ofNat 64 (fsc g)), (10, g.m.reg 13), (13, BitVec.ofNat 64 (x 0))]
@@ -107,8 +108,8 @@ def fJ2F : Form Sig where
     Fact.dec .lin "alg = 4 → a3 = max class 1" fun g x _ => falg g = 4 → x 0 = max (fsc g) 1]
 
 def fFF : Form Sig where
-  pc := 0x80042170
-  regs := fun g _ => keepEqs g ++ [(10, BitVec.ofNat 64 (0xa0534000 + 8 * fsc g))]
+  pc := addr% FreeF + 0x238
+  regs := fun g _ => keepEqs g ++ [(10, BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * fsc g))]
   facts := [freePreF, savedF, Fact.dec .lin "class < 22" fun g _ _ => fsc g < 22]
 
 theorem regs_append {m : Machine} :
@@ -173,17 +174,17 @@ theorem fFF_iff : fFF.A g m ↔ AFF g m := by
     ((m.reg 13).toNat ≤ 3 ∨ 8 < (m.reg 12).toNat) :=
   ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
 
-def fE : Cut Sig := ⟨0x80041f38, SFE, fFE.A, envOf shapeFE, fun _ _ => 42⟩
-def fJ1 : Cut Sig := ⟨0x80042130, SFJ, fJ1F.A, envOf shapeFJ, fun _ _ => 17⟩
-def fJ2 : Cut Sig := ⟨0x80042134, SFJ, fJ2F.A, envOf shapeFJ, fun _ _ => 16⟩
-def fF : Cut Sig := ⟨0x80042170, SFF, fFF.A, envOf shapeFF, fun _ _ => 7⟩
+def fE : Cut Sig := ⟨addr% FreeF, SFE, fFE.A, envOf shapeFE, fun _ _ => 42⟩
+def fJ1 : Cut Sig := ⟨addr% FreeF + 0x1f8, SFJ, fJ1F.A, envOf shapeFJ, fun _ _ => 17⟩
+def fJ2 : Cut Sig := ⟨addr% FreeF + 0x1fc, SFJ, fJ2F.A, envOf shapeFJ, fun _ _ => 16⟩
+def fF : Cut Sig := ⟨addr% FreeF + 0x238, SFF, fFF.A, envOf shapeFF, fun _ _ => 7⟩
 
 def freePlan : Plan Sig allocImage where
   cuts := [fE, fJ1, fJ2, fF]
   fuel := 64
   leaves := fun pc =>
-    if pc = 0x80041f38 then fRunE_leaves else if pc = 0x80042130 then fRunJ1_leaves
-    else if pc = 0x80042134 then fRunJ2_leaves else if pc = 0x80042170 then fRunF_leaves else []
+    if pc = addr% FreeF then fRunE_leaves else if pc = addr% FreeF + 0x1f8 then fRunJ1_leaves
+    else if pc = addr% FreeF + 0x1fc then fRunJ2_leaves else if pc = addr% FreeF + 0x238 then fRunF_leaves else []
   callee := fun _ => none
   Post := fun g m' => FreePost g.L g.m m'
 
@@ -209,7 +210,7 @@ theorem cutOK_entryF {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
   rw [hrs m] at hwf
   exact ⟨hwf, hmt, rodata_allocImage m, hpc⟩
 
-theorem FreeF.cut_80041f38 : CutOK FreeF.plan FreeF.plan.cuts[0]! :=
+theorem FreeF.cut_0 : CutOK FreeF.plan FreeF.plan.cuts[0]! :=
   cutOK_entryF (sh := shapeFE) (fun _ => rfl) fun g m hA => by
     obtain ⟨rfl, hpc, hpre⟩ := fFE_iff.mp hA
     have hstk := hpre.2.2.2.2.2.2.1
@@ -254,9 +255,9 @@ theorem cutFJ {pc : Nat} {A : Sig → Machine → Prop} {bud : Sig → Machine �
       simp only [Env.base, entryEnv, shapeFJ, List.map_cons, List.map_nil, List.getD_cons_zero, h2]
       exact saved_present hstk hs j hj16
 
-theorem FreeF.cut_80042130 : CutOK FreeF.plan FreeF.plan.cuts[1]! :=
+theorem FreeF.cut_1f8 : CutOK FreeF.plan FreeF.plan.cuts[1]! :=
   cutFJ fun _ _ h => (fJ1F_iff.mp h).1
-theorem FreeF.cut_80042134 : CutOK FreeF.plan FreeF.plan.cuts[2]! :=
+theorem FreeF.cut_1fc : CutOK FreeF.plan FreeF.plan.cuts[2]! :=
   cutFJ fun _ _ h => (fJ2F_iff.mp h).1
 
 /-- A byte of a live block's first word: in the block, or in its reserved tail (private). -/
@@ -288,7 +289,7 @@ theorem live_word {L : List (Word × Nat)} {st : St} (hg : Good L st) {p : Word}
         · have := this i i' hi hi' hlt'; rw [hq, hp] at this; simp only [NDisj] at this; omega
         · have := this i' i hi' hi hlt'; rw [hq, hp] at this; simp only [NDisj] at this; omega
 
-theorem FreeF.cut_80042170 : CutOK FreeF.plan FreeF.plan.cuts[3]! :=
+theorem FreeF.cut_238 : CutOK FreeF.plan FreeF.plan.cuts[3]! :=
   cutOK_entryF (sh := shapeFF) (fun _ => rfl) fun g m hA => by
     obtain ⟨⟨hpre, hpc, ⟨-, h2, h11⟩, hs⟩, hk, h10⟩ := fFF_iff.mp hA
     have hstk := hpre.2.2.2.2.2.2.1
