@@ -20,6 +20,8 @@ for the `post_snapshot` theorems (programme plan, contract rule (b)).
         --snaps test/snapshots/DTF --out ZesuExec/Fn/DTF/Snaps.lean
     snap_post.py --kind block --fn B10553 --ns ZesuExec.Fn.SortBlock.C10553 --elem 104 \
         --snaps test/snapshots/B10553 --out ZesuExec/Fn/SortBlock/C10553/Snaps.lean
+    snap_post.py --kind win --fn TX --ns ZesuExec.Fn.TX \
+        --snaps test/snapshots/TX --out ZesuExec/Fn/TX/Snaps.lean
 
 Rotate (default): per snapshot the argument registers, `sp` and `ra` at entry, the exit `pc` and
 registers, the slice bytes (`a1 * elem` bytes at `a0`) at entry and at exit, and the address of
@@ -54,10 +56,106 @@ Block (`sort.block.block(items)`, `--elem` bytes per element): the registers and
 elements at `a0` at entry and at exit, each as the little-endian number of its bytes (in chunks
 of 256 elements, one definition each, to keep literals shallow), and the changed bytes as runs
 `(base, length)`; checked by `SortBlock.SnapOk`.
+
+Win (F0-F6, TX: `--fn` names the windows in `WINDOWS`): `ZesuExec.Fn.Emu.ESnap` values
+(`Fn/EmuSnap.lean`, as `tools/snap_emu.py` writes them): the registers, `pc` and windows
+`(base, length, bytes at entry, bytes at exit)`, the bytes as little-endian numbers. The windows
+are the ranges the function's `Post` reads (`WINDOWS[fn]`: the argument structures, the input,
+the buffers the result or the list header points to at entry or at exit, the `memcpy` scratch
+word) and every run of changed bytes, merged where they meet; so `Emu.keepsB s W` says every
+changed byte lies in `W`. Checked by the `snapOk` of `ZesuExec.Fn.<F>.Snap`.
 """
 import argparse
 import json
 from pathlib import Path
+
+# `ZesuExec.Layout.extraParams` (`zmap platform --emit` writes `map/platform.json`).
+with open(Path(__file__).resolve().parent.parent / 'map' / 'platform.json') as _f:
+    EXTRA_PARAMS = json.load(_f)['extraParamsAddr']
+
+
+def _u64(mem, x):
+    return int.from_bytes(bytes(mem[x + j] for j in range(8)), 'little')
+
+
+def _list_windows(eb, hdr, ao, res):
+    """`std.ArrayListUnmanaged` functions: the header at `hdr`, its items at entry, the allocator
+    object at `ao`, the 24-byte result `res` (when given) and the slice it points to at exit, the
+    buffer the header points to at exit, the scratch word."""
+    def f(r, m0, m1):
+        p, n = _u64(m0, hdr(r)), _u64(m0, hdr(r) + 8)
+        out = [(hdr(r), 24), (p, n * eb), (ao(r), 16), (EXTRA_PARAMS, 8)]
+        if res is not None:
+            out += [(res(r), 24), (_u64(m1, res(r)), _u64(m1, res(r) + 8) * eb)]
+        return out + [(_u64(m1, hdr(r)), _u64(m1, hdr(r) + 8) * eb)]
+    return f
+
+
+def _tx_windows(r, m0, m1):
+    rest = r[11]
+    out = [(r[9], 24), (r[10], 16), (rest, 16), (_u64(m0, rest), _u64(m0, rest + 8)),
+           (EXTRA_PARAMS, 8)]
+    p, n = _u64(m1, r[9]), _u64(m1, r[9] + 8)
+    if _u64(m1, r[9] + 16) & 0xffff == 0:
+        out.append((p, 40 * n))
+        out += [(_u64(m1, p + 40 * e), 32 * _u64(m1, p + 40 * e + 8)) for e in range(n)]
+    return out
+
+
+# Per function: the windows `(base, length)` from the entry registers `r` (`r[i - 1]` is `x<i>`)
+# and the entry and exit memories.
+WINDOWS = {
+    'F0': lambda r, m0, m1: [],
+    'F1': _list_windows(32, lambda r: r[9], lambda r: r[10], None),
+    'F2': lambda r, m0, m1: [(r[9], 40), (r[10], r[11])],
+    'F3': lambda r, m0, m1: [(r[9], 16), (r[10], 16), (_u64(m0, r[10]), _u64(m0, r[10] + 8))],
+    'F4': _list_windows(32, lambda r: r[10], lambda r: r[11], lambda r: r[9]),
+    'F5': _list_windows(40, lambda r: r[10], lambda r: r[11], lambda r: r[9]),
+    'F6': lambda r, m0, m1: [(r[9], 80), (r[10], r[11]), (EXTRA_PARAMS, 8)],
+    'TX': _tx_windows,
+}
+
+
+def le_num(b: bytes) -> str:
+    """`b` as a little-endian number, written in hex (big-endian digits)."""
+    return '0x' + (b[::-1].hex() or '0')
+
+
+def win(a):
+    """`--kind win`: see the module docstring."""
+    rows = []
+    for f in sorted(a.snaps.glob('*.json')):
+        s = json.loads(f.read_text())
+        assert s['fn'] == a.fn and s['stop'] == 'returned', f
+        ent, ext = s['entry'], s['exit']
+        mem0 = byte_map(ent['mem'])
+        chg = byte_map(ext['changed'])
+        mem1 = {**mem0, **chg}
+        # a range the run did not touch is not in the snapshot (an unchanged buffer); a check
+        # that reads it finds no window and fails
+        spans = [(b, n) for b, n in WINDOWS[a.fn](ent['regs'], mem0, mem1)
+                 if n > 0 and all(x in mem0 for x in range(b, b + n))]
+        spans += [(c['base'], len(c['hex']) // 2) for c in ext['changed']]
+        merged = []
+        for b, n in sorted(spans):
+            if merged and b <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b + n)
+            else:
+                merged.append([b, b + n])
+        wins = []
+        for lo, hi in merged:
+            b0 = bytes(mem0[x] for x in range(lo, hi))
+            b1 = bytes(mem1[x] for x in range(lo, hi))
+            wins.append(f'({lo:#x}, {hi - lo}, {le_num(b0)}, {le_num(b1)})')
+        rows.append(f"  -- {s['input']}\n  .ofLE {ent['regs']} {ext['regs']} {ext['pc']:#x}\n"
+                    f"    [{', '.join(wins)}]")
+    a.out.write_text(
+        f'-- Generated by tools/snap_post.py --kind win from {a.snaps}. Do not edit.\n'
+        'import ZesuExec.Fn.EmuSnap\n\n'
+        f'namespace {a.ns}\n\n'
+        f'/-- The Unicorn snapshots (`{a.snaps}`), as `Emu.ESnap` values. -/\n'
+        'def snaps : List ZesuExec.Fn.Emu.ESnap := [\n' + ',\n'.join(rows) + ']\n\n'
+        f'end {a.ns}\n')
 
 
 def byte_map(rows):
@@ -152,7 +250,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fn', required=True)
     ap.add_argument('--ns', required=True)
-    ap.add_argument('--kind', choices=['rotate', 'merge', 'keyed', 'lessthan', 'swap', 'dtf', 'block'],
+    ap.add_argument('--kind', choices=['rotate', 'merge', 'keyed', 'lessthan', 'swap', 'dtf', 'block',
+                                       'win'],
                     default='rotate')
     ap.add_argument('--elem', type=int,
                     help='element size (rotate, swap, block; merge: default 32, keyed: 32)')
@@ -161,6 +260,8 @@ def main():
     ap.add_argument('--snaps', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args()
+    if a.kind == 'win':
+        return win(a)
     if a.kind == 'block':
         if a.elem is None:
             ap.error('--elem is required for --kind block')

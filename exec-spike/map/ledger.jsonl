@@ -3739,3 +3739,15 @@
 {"schema": 2, "rec": "stop", "id": 903, "agent": "S305Fix", "ts": "2026-11-30T08:30:11Z", "outcome": "open", "note": "S30.5b handoff: Platform/services/tools/snapshots/svc_test done; full build + witness repairs + docs + gate pending (uncommitted in wt-s305b)"}
 {"schema": 2, "rec": "start", "id": 904, "ts": "2026-11-30T10:19:19Z", "fn": null, "item": "S30.5 finish", "kind": "infra", "agent": "S305Fin", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 904, "agent": "S305Fin", "ts": "2026-11-30T12:32:07Z", "outcome": "closed", "note": "S30.5 gate passed: F4 witness, Status hash fix, 3 wave builds, hashes/axioms compared, difftest 233/233, svc_test 12/12 on pin, map test 155 OK, verify PASS"}
+{"schema": 2, "rec": "start", "id": 905, "ts": "2026-11-30T12:38:55Z", "fn": null, "item": "S30.3 tooling: open nonvacuity items in zmap pack", "kind": "infra", "agent": "S303Backfill", "tier": 2}
+{"schema": 2, "rec": "start", "id": 906, "ts": "2026-11-30T12:41:15Z", "fn": "f_8004218c", "item": "S30.3 nonvacuity F0.pre_nonvacuous", "kind": "contract", "agent": "S303Backfill.S303NvF0", "tier": 1}
+{"schema": 2, "rec": "start", "id": 907, "ts": "2026-11-30T12:41:15Z", "fn": "f_800d6960", "item": "S30.3 nonvacuity F2.pre_nonvacuous", "kind": "contract", "agent": "S303Backfill.S303NvF2", "tier": 1}
+{"schema": 2, "rec": "start", "id": 908, "ts": "2026-11-30T12:41:15Z", "fn": "f_800d6274", "item": "S30.3 nonvacuity F3.pre_nonvacuous", "kind": "contract", "agent": "S303Backfill.S303NvF3", "tier": 1}
+{"schema": 2, "rec": "start", "id": 909, "ts": "2026-11-30T12:41:15Z", "fn": "f_800d5cb8", "item": "S30.3 nonvacuity F6.pre_nonvacuous", "kind": "contract", "agent": "S303Backfill.S303NvF6", "tier": 1}
+{"schema": 2, "rec": "stop", "id": 906, "agent": "S303Backfill.S303NvF0", "ts": "2026-11-30T12:43:55Z", "outcome": "closed", "note": "tier-1 HIT 1 (prove_item ok; audit clean)"}
+{"schema": 2, "rec": "stop", "id": 907, "agent": "S303Backfill.S303NvF2", "ts": "2026-11-30T12:43:55Z", "outcome": "closed", "note": "tier-1 HIT 2 (audit clean)"}
+{"schema": 2, "rec": "stop", "id": 908, "agent": "S303Backfill.S303NvF3", "ts": "2026-11-30T12:43:55Z", "outcome": "closed", "note": "tier-1 HIT 3 (audit clean)"}
+{"schema": 2, "rec": "stop", "id": 909, "agent": "S303Backfill.S303NvF6", "ts": "2026-11-30T12:43:55Z", "outcome": "closed", "note": "tier-1 HIT 2 (audit clean)"}
+{"schema": 2, "rec": "stop", "id": 905, "agent": "S303Backfill", "ts": "2026-11-30T12:44:46Z", "outcome": "closed", "note": "zmap pack: open nonvacuity items (pre_file, open_statement, materialize); probe line shift fix"}
+{"schema": 2, "rec": "start", "id": 910, "ts": "2026-11-30T12:44:49Z", "fn": null, "item": "S30.3 snapshot tests: TX F0 F1 F2 F3 F4 F5 F6 (profiles, retake, Snap checks, post_snapshot)", "kind": "contract", "agent": "S303Backfill", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 910, "agent": "S303Backfill", "ts": "2026-11-30T13:21:30Z", "outcome": "closed", "note": "8 snapshot tests (F0-F6, TX; win kind, WinSnap), 4 tier-1 nonvacuity installed, waivers empty; wave build 604/604, full build 759 jobs, map test 156 OK, verify PASS, zmap check pass, difftest 120/120"}

@@ -1081,3 +1081,18 @@ Fixed before the proof (plan S19, "the final theorem's statement, fixed early");
   re-rendered Lean data changed for DTF, B10553, B9057 and the emulator sets
   (`Memmove`/`Sha256` `SnapData`, `SszRoot` `ProgSnapData`/`SparseSnapData`); every
   `post_snapshot` rebuilt.
+
+## S30.3: backfill (S303Backfill; 2026-11-30)
+
+No statement changes. New theorems (contract rules (a) and (b)), each with a `#guard_msgs`
+`#print axioms` entry in `ZesuExec/Axioms.lean`:
+
+- **Non-vacuity** (`theorem pre_nonvacuous : ∃ m, Pre m`, the existing witness of each `Spec.lean`):
+  `F0.pre_nonvacuous`, `F2.pre_nonvacuous`, `F3.pre_nonvacuous`, `F6.pre_nonvacuous` (they replace
+  the anonymous `example`s of the same statement, D303.2).
+- **Snapshot tests** (`post_snapshot : snaps.all snapOk = true`, `decide +kernel`, on
+  `test/snapshots/<F>` rendered by `tools/snap_post.py --kind win`): `F0`, `F1`, `F2`, `F3`, `F4`,
+  `F5` (`ToOwned.snapOk` with each copy's element size and empty pointer), `F6`, `TX`. Each
+  `snapOk` evaluates `Pre`'s numeric clauses and `Post`'s clauses; `Heap`, `L` membership and
+  presence are not tested (D303.5). `F6.headerFitsB_iff`, `TX.headerFitsB_iff` tie the tests to
+  `headerFits` / `HeaderFits`.

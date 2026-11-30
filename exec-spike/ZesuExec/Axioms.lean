@@ -56,6 +56,13 @@ import ZesuExec.Fn.MergeInPlace.C9098.Proof
 import ZesuExec.Fn.MergeInPlace.C9098.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.NonVac
+import ZesuExec.Fn.F0.Snap
+import ZesuExec.Fn.F1.Snap
+import ZesuExec.Fn.F2.Snap
+import ZesuExec.Fn.F3.Snap
+import ZesuExec.Fn.F5.Snap
+import ZesuExec.Fn.F6.Snap
+import ZesuExec.Fn.TX.Snap
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -846,3 +853,59 @@ info: 'ZesuExec.Fn.SortBlock.C9057.post_snapshot' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.SortBlock.C9057.post_snapshot
+
+/--
+info: 'ZesuExec.Fn.F0.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F0.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.F2.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F2.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.F3.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F3.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.F6.pre_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F6.pre_nonvacuous
+
+/-- info: 'ZesuExec.Fn.TX.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.TX.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F0.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F0.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F1.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F1.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F2.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F2.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F3.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F3.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F4.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F4.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F5.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F5.post_snapshot
+
+/-- info: 'ZesuExec.Fn.F6.post_snapshot' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F6.post_snapshot

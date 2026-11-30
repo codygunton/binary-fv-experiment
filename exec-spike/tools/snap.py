@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Entry/return snapshots of F1, F2, TX, DTF, the allocator, the scratch arena and the S16 functions
+"""Entry/return snapshots of F0-F6, TX, DTF, the allocator, the scratch arena and the S16 functions
 under Unicorn, for `zesu-difftest` and the `post_snapshot` theorems.
 
     snap.py --runner <zesislar>/tools/oblig/exec/run.py
-            --fn F1|F2|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330|R10572|R12629
-                 |M7964|M11564|M10916|M9098|L5392|A4980|S9080|B10553|B9057 [--elf ELF]
-                 [--inputs FILE ...]
+            --fn F0|F1|F2|F3|F4|F5|F6|TX|DTF|Alloc|Free|ScratchFree|ScratchRemap|ScratchAlloc|R8330
+                 |R10572|R12629|M7964|M11564|M10916|M9098|L5392|A4980|S9080|B10553|B9057
+                 [--elf ELF] [--inputs FILE ...]
                  [--input ID ...] --out DIR
             [--cuts [--map MAP] [--max-visits 50]]
 
 Imports zesislar's Unicorn runner `run.py` as a module and runs its profile (`keysEnsureCapacity`
-for F1, `decodeItem` for F2, `txAccessList` for TX; DTF uses `dtf_profile` below, the runner has
-none; `alt_fl_alloc.alloc` and `free` use `alloc_profile`, `scratch_arena.free` and `remap`
+for F1, `decodeItem` for F2, `keysToOwnedSlice` for F4, `entriesToOwnedSlice` for F5,
+`decodeParentHeader` for F6, `txAccessList` for TX; the runner has none for these: DTF uses
+`dtf_profile` below, F0 (`alt_fl_alloc.remap`) `remap_profile`, F3 (`rlp_decode.nextUint64`)
+`next_uint64_profile`, `alt_fl_alloc.alloc` and `free` `alloc_profile`, `scratch_arena.free` and `remap`
 `scratch_profile`, `scratch_arena.alloc` `scratch_alloc_profile`, the `mem.rotate` copies `R<n>`
 `rotate_profile`, the `sort.block.mergeInPlace` copies `M<n>` `merge_profile`, the
 `computeHash…lessThan` comparator `L5392` and the `buildAccessedEntries…lt` comparator `A4980`
 `lessthan_profile`, the `mem.swap__anon_9080` copy `S9080` `swap_profile`, the `sort.block.block`
 copies `B10553` and `B9057` `block_profile`) on each input of the given input sets
 (runner schema `oblig-exec-inputs/1`; default: `inputs/<profile>.json` beside `run.py`, for DTF
-`tools/snap_inputs/decodeTxFields.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
+`tools/snap_inputs/decodeTxFields.json`, for F0 and F3 `tools/snap_inputs/remap.json` and
+`next_uint64.json`, for Alloc and Free `tools/snap_inputs/alloc.json` and
 `free.json`, for ScratchFree, ScratchRemap and ScratchAlloc `scratch_free.json`,
 `scratch_remap.json` and `scratch_alloc.json`, for the rotate copies `tools/snap_inputs/rotate.json`,
 for the merge copies `tools/snap_inputs/merge.json` (`merge_slices.json`, `merge_u256.json`,
@@ -73,7 +76,9 @@ import unicorn
 
 PKG = Path(__file__).resolve().parent.parent
 
-FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DTF': 'decodeTxFields',
+FNS = {'F0': 'remap', 'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'F3': 'nextUint64',
+       'F4': 'keysToOwnedSlice', 'F5': 'entriesToOwnedSlice', 'F6': 'decodeParentHeader',
+       'TX': 'txAccessList', 'DTF': 'decodeTxFields',
        'Alloc': 'alloc', 'Free': 'free', 'ScratchFree': 'scratch_arena.free',
        'ScratchRemap': 'scratch_arena.remap', 'ScratchAlloc': 'scratch_arena.alloc',
        'R8330': 'rotate', 'R10572': 'rotate', 'R12629': 'rotate', 'M7964': 'mergeInPlace',
@@ -81,7 +86,8 @@ FNS = {'F1': 'keysEnsureCapacity', 'F2': 'decodeItem', 'TX': 'txAccessList', 'DT
        'L5392': 'lessThan', 'A4980': 'lessThan', 'S9080': 'swap', 'B10553': 'block',
        'B9057': 'block'}
 # Own inputs (the runner has no profile for these functions).
-OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'Alloc': 'alloc.json', 'Free': 'free.json',
+OWN_INPUTS = {'DTF': 'decodeTxFields.json', 'F0': 'remap.json', 'F3': 'next_uint64.json',
+              'Alloc': 'alloc.json', 'Free': 'free.json',
               'ScratchFree': 'scratch_free.json', 'ScratchRemap': 'scratch_remap.json',
               'ScratchAlloc': 'scratch_alloc.json',
               'R8330': 'rotate.json', 'R10572': 'rotate.json',
@@ -188,6 +194,55 @@ def dtf_profile(r):
                     'r': le(0x60, 32), 's': le(0x80, 32)}
 
     return DecodeTxFields()
+
+
+def remap_profile(r):
+    """`alt_fl_alloc.remap(ctx, old_buf, buf_align, new_len, ret_addr)` (zesu
+    `src/zkvm/alt_fl_alloc.zig:132`, always null): a0 = `alt_fl_alloc.state`, a1/a2 = `old_buf`
+    (`DATA_PTR + ptr`, `len`; not read), a3 = log2 alignment, a4 = `new_len`, a5 = 0 (row fields
+    `ptr`, default 0, `len`, `align`, `new_len`)."""
+
+    class Remap(r.Profile):
+        name, symbol = 'remap', 'alt_fl_alloc.remap'
+
+        def setup(self, m, row):
+            return [m.elf.sym('alt_fl_alloc.state'), r.DATA_PTR + row.get('ptr', 0), row['len'],
+                    row['align'], row['new_len'], 0]
+
+        def outcome(self, m, row):
+            ptr = m.reg(r.A[0])
+            return {'kind': 'null' if ptr == 0 else 'ptr', 'ptr': ptr}
+
+    return Remap()
+
+
+def next_uint64_profile(r):
+    """`rlp_decode.nextUint64(rest: *[]const u8) error{InvalidBlock}!u64` (zesu
+    `src/stateless/rlp_decode.zig:629`): a0 = result (16 bytes: the `u64` at 0, the `u16` error
+    code at 8, 3 = `error.InvalidBlock`), a1 = `rest`, the slice `{DATA_PTR, len}` at `CELLS`
+    (row field `hex`: the bytes at `DATA_PTR`)."""
+    import struct
+
+    class NextUint64(r.Profile):
+        name, symbol = 'nextUint64', 'rlp_decode.nextUint64'
+
+        def setup(self, m, row):
+            data = bytes.fromhex(row['hex'])
+            m.own('input', r.DATA_PTR, len(data), False, data)
+            m.own('rest', r.CELLS, 16, True, struct.pack('<QQ', r.DATA_PTR, len(data)))
+            m.own('result', r.RESULT_PTR, 16, True, b'\xaa' * 16)
+            return [r.RESULT_PTR, r.CELLS]
+
+        def outcome(self, m, row):
+            err = struct.unpack('<H', m.read(r.RESULT_PTR + 8, 2))[0]
+            out = {'err': err, 'consumed': m.u64(r.CELLS) - r.DATA_PTR}
+            if err == 0:
+                out.update(kind='Success', value=m.u64(r.RESULT_PTR))
+            else:
+                out['kind'] = 'Error' if err == 3 else f'Other(err={err})'
+            return out
+
+    return NextUint64()
 
 
 def own_heap(m, row):
@@ -562,6 +617,10 @@ def block_profile(r, fn: str):
 
 
 def profile_for(r, fn: str):
+    if fn == 'F0':
+        return remap_profile(r)
+    if fn == 'F3':
+        return next_uint64_profile(r)
     if fn == 'DTF':
         return dtf_profile(r)
     if fn in ('Alloc', 'Free'):

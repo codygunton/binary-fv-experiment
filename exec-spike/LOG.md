@@ -1992,3 +1992,36 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regeneration) all PASS. Regenerated map outputs committed as in S31.
 - Cost (`zmap cost agents`): S305Prep $7.84, S305Fix $14.80 (ledger 903), S305Fin $7.23 at the gate
   (ledger 904).
+
+## S30.3 Backfill (S303Backfill; 2026-11-30, branch `s303`)
+
+- Non-vacuity (tier 1). `zmap pack` learned open non-vacuity items (D303.1): a function with an
+  end theorem and no `pre_nonvacuous` gets `theorem pre_nonvacuous : ∃ m, Pre m` before `end <ns>`
+  of the module declaring `Pre`. Packs `/home/cody/.cache/zesu-tmp/s303/packs/F{0,2,3,6}.md`, four
+  `sonic` provers (prompt `replay.prompt`, `INTEGRITY` verbatim, ≤ 5 attempts): F0 HIT 1, F2 HIT 2,
+  F3 HIT 3, F6 HIT 2 (`s303/logs/attempts.jsonl`); `zmap replay audit` (with the four packs,
+  `--notes`): all clean. The proofs replace the anonymous `example`s of `Fn/F{0,2,3,6}/Spec.lean`
+  (D303.2). F4 and F5 already had `pre_nonvacuous`; their waivers were stale (D303.3).
+- Snapshots. `tools/snap.py` gained F0 (`remap_profile`, `tools/snap_inputs/remap.json`), F3
+  (`next_uint64_profile`, `next_uint64.json`) and F4, F5, F6 (the runner's profiles). All 26
+  Unicorn sets taken with `/home/cody/.cache/zesu-tmp/s303/retake_unicorn.sh` (S30.5's recipe plus
+  the new sets; F1 and F6 with `--input` lists that leave out the rows outside `Pre`, D303.6): the
+  271 earlier files differ from HEAD in `snap_py_blob` only, the 18 Lean data files re-rendered
+  from them are byte-identical (D303.8). New sets: F0 5, F3 13, F4 6, F5 6, F6 30 rows; F1 18 (one
+  row removed), F2 26, TX 16.
+- Checks. `tools/snap_post.py --kind win` renders the eight sets as `Emu.ESnap` windows
+  (`Fn/<F>/Snaps.lean`); `Fn/WinSnap.lean` holds the numeric `Pre` helpers; `Fn/<F>/Snap.lean`
+  holds `snapOk` (testable `Pre` clauses and `Post`, D303.4, D303.5) and `post_snapshot` (`decide
+  +kernel`): F0, F1, F2, F3, F4, F5 (`ToOwned.snapOk`), F6, TX. 12 `#guard_msgs` axiom entries.
+- `zmap check`'s regeneration passes `--elf` (D303.7): F2's set needs the extracted runner of
+  zesislar `1ddfae683`, whose default ELF path does not exist.
+- `map/waivers.json`: `waivers` is empty.
+- Build: `F0.Spec` and `F2.Spec` sit below DTF and TX, so the wave scheduler
+  (`s303/sched.py`): 94 waves, 604 of 604 modules, 1,252 s, no failure; then the locked full
+  `lake build`: 759 jobs OK.
+- Gate S30.3: `make -C tools/zmap map test` 156 OK; `tools/verify.sh`: forbidden constructs,
+  layering, image check, map freshness, `zmap check` all PASS; `zmap check`: pass, with no waiver
+  entry (30 closed functions, every one with `nonvacuity` and `snapshot` in `map/map.json`, 30
+  snapshot regenerations equal). `zesu-difftest` on the eight sets: 120 of 120 agree
+  (`s303/difftest.out`).
+- Cost (`zmap cost agents`): S303Backfill $15.42, the four provers $0.01 each (ledger 905–910).

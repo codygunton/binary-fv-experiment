@@ -235,3 +235,110 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   in both.
 - **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
 
+## D303.1–D303.8. S30.3 backfill (S303Backfill; 2026-11-30, branch `s303`)
+
+Numbered by stage so that stages running beside each other do not collide.
+
+### D303.1. Tier-1 provers for non-vacuity items that have no theorem yet
+
+- **Question:** `zmap pack` and `tools/prove_item.py` know open leaves and cut lemmas only; a
+  missing `pre_nonvacuous` had no item to pack.
+- **Options:** (a) open non-vacuity items in `tools/zmap/pack.py`: a function with an end theorem
+  and no `pre_nonvacuous` gets the item `<ns>.pre_nonvacuous`, statement
+  `theorem pre_nonvacuous : ∃ m, Pre m` (contract rule (a), the registration convention of
+  `Vc/Status.lean`), materialised before `end <ns>` of the module declaring `<ns>.Pre`; (b) write
+  the statement on disk with a placeholder proof (forbidden); (c) prove them at tier 2.
+- **Choice:** (a). All four tier-1 provers hit (F0 1, F2 2, F3 3, F6 2 attempts); `zmap replay
+  audit` found all four clean. Also fixed: constants of the item's own module were shown at line
+  numbers shifted by the inserted probe (`probe_goal`).
+- **Rule:** model routing (rule 14: non-vacuity is tier 1); otherwise fewer trusted lines.
+- **Evidence:** `tools/zmap/pack.py` (`pre_file`, `items`, `open_statement`, `materialize`),
+  `tools/zmap/tests/test_famconf.py` `test_open_nonvacuity`; attempts
+  `/home/cody/.cache/zesu-tmp/s303/logs/attempts.jsonl`; ledger 906–909.
+- **Undo:** revert the `pack.py` hunks and the test.
+
+### D303.2. The `example : ∃ m, Pre m` blocks replaced by the tier-1 theorems
+
+- **Question:** `Fn/F0`, `F2`, `F3`, `F6` `Spec.lean` each ended with an anonymous
+  `example : ∃ m, Pre m` (so `zesu-status` saw no `pre_nonvacuous`). Keep them beside the new
+  theorems, or replace them?
+- **Options:** (a) replace each `example` by `theorem pre_nonvacuous` with the tier-1 proof and
+  delete the helpers only the example used (`F2`/`F3`/`F6` `witness_present`, `F3`
+  `witness_inp`/`witness_len`); (b) keep the examples and add the theorems in new modules (no
+  rebuild of the 150-odd modules that import `F0.Spec`/`F2.Spec`, DTF and TX among them, but two
+  proofs of each statement).
+- **Choice:** (a). The cost was one wave rebuild (21 minutes).
+- **Rule:** fewer trusted lines.
+- **Evidence:** `git diff` of the four `Spec.lean`; no other module used the deleted helpers.
+- **Undo:** revert the four `Spec.lean`.
+
+### D303.3. The waiver list was larger than the plan's Status table
+
+- **Question:** `map/waivers.json` waived `nonvacuity` for six functions; the plan names four.
+- **Choice:** read the code: `F4.pre_nonvacuous` (`Fn/F4/Proof.lean:331`) and
+  `F5.pre_nonvacuous` (`Fn/F5/Proof.lean:339`) exist and `map/map.json` records them; the two
+  waivers were stale. All eight entries are deleted.
+- **Rule:** a fact marked unverified: read the data and proceed on it.
+- **Undo:** restore the `waivers` object.
+
+### D303.4. One window format for the eight new snapshot checks
+
+- **Question:** each earlier Unicorn check has its own `Snap` structure and renderer kind.
+- **Options:** (a) eight new structures and kinds; (b) reuse `Emu.ESnap` (`Fn/EmuSnap.lean`):
+  `snap_post.py --kind win` writes windows `(base, bytes at entry, bytes at exit)` over the
+  ranges `Post` reads plus every changed run (so `keepsB` is the frame condition), with the
+  numeric helpers in the new `Fn/WinSnap.lean`.
+- **Choice:** (b). `TX.okB` reuses `DTF.alB` for the entry images.
+- **Rule:** no second convention; fewer trusted lines.
+- **Undo:** delete `Fn/WinSnap.lean`, `Fn/<F>/Snap.lean`, `Fn/<F>/Snaps.lean` and the `win` kind.
+
+### D303.5. What the snapshot checks leave out
+
+- **Question:** F1, F4, F5 and TX's `Post` include `A.Heap` and `Priv L`, and their `Pre` the live
+  list `L`; a snapshot holds neither.
+- **Choice:** as `DTF.dtfOk` (S20): `Heap` and `(p, c * eb) ∈ L` are not tested (the
+  allocator's own snapshots test `Heap`), and `Alloc.arenaB` stands for `Priv L` in the frame
+  condition. Presence (`Present`, `StackOk`'s bytes) is not tested: a snapshot lists only the
+  pages the run touches. Every other clause of `Pre` and `Post` is evaluated.
+- **Rule:** precedent; the smaller scope.
+- **Undo:** none needed; a stronger check can replace a `snapOk`.
+
+### D303.6. Inputs outside `Pre` are not in the snapshot sets
+
+- **Question:** two input sets contain rows that violate `Pre`: F1 `x_len1_cap1_overflow`
+  (`req = 2^59`; `F1.Pre` has `req.toNat < 2^32`, `Fn/F1/Spec.lean` `Pre`) and the six
+  `outer_wraps` rows of the runner's `decodeParentHeader.json` (`A1`…`A3c`: outer length
+  `2^64 - 1`, so `headerFits` fails, `F6.Pre`'s last clause).
+- **Options:** (a) drop them from the snapshot sets (`--input` lists in the re-take command); (b)
+  test `Pre → Post` instead of `Pre ∧ Post`.
+- **Choice:** (a). A run outside `Pre` says nothing about the contract; the checks keep the form
+  of every other `post_snapshot` (`Pre`'s testable part must hold).
+- **Rule:** the smaller scope.
+- **Evidence:** `/home/cody/.cache/zesu-tmp/s303/retake_unicorn.sh`; the F1 check fails on the
+  overflow row only (probe `/home/cody/.cache/zesu-tmp/s303/scratch/f1dbg2.lean`).
+- **Undo:** remove the `--input` lists, re-take F1 and F6.
+
+### D303.7. `zmap check` regenerates on the plan's ELF
+
+- **Question:** the F2 set was taken with the runner of zesislar `1ddfae683` (the only one with a
+  `decodeItem` profile, S30.2), extracted to `/home/cody/.cache/zesu-tmp/s302/runner-1ddfae683`;
+  its default ELF path does not exist there, so the regeneration failed.
+- **Options:** (a) `snapcheck` passes `--elf` = `zmap platform`'s ELF (the one every snapshot's
+  `elf_sha256` names); (b) a symlink in the extracted runner tree; (c) record the ELF path in
+  every snapshot header (re-take all again).
+- **Choice:** (a).
+- **Rule:** fewer trusted lines.
+- **Evidence:** `tools/zmap/snapcheck.py` `plan`; `tests/test_snapcheck.py`.
+- **Undo:** drop `'--elf', ELF` from the command.
+
+### D303.8. Every Unicorn set re-taken after the `snap.py` change
+
+- **Question:** adding the F0, F3 profiles (own inputs `tools/snap_inputs/remap.json`,
+  `next_uint64.json`) and F4, F5, F6 (runner profiles) changes `snap.py`'s blob, which S30.2's
+  check compares.
+- **Choice:** re-take all 21 stored sets (S30.5's recipe, `s303/retake_unicorn.sh`): the 271
+  files differ from HEAD in `snap_py_blob` only; the 18 Lean data files re-rendered from them are
+  byte-identical; the emulator sets are untouched.
+- **Rule:** S30.2's drift rule.
+- **Undo:** revert `snap.py` and the snapshot files together.
+

@@ -75,6 +75,18 @@ class TestOpenItems(unittest.TestCase):
         self.assertEqual(pack.items(st), [])
         self.assertEqual(len(pack.items(st, with_open=True)), 1)
 
+    def test_open_nonvacuity(self):
+        st = {'functions': [{'id': 'f_8004218c', 'fn': 'F0', 'entry': 1, 'cuts': [],
+                             'nonvacuity': None, 'names': {'spec': 'ZesuExec.Fn.F0.f0_spec'}}]}
+        self.assertEqual(pack.items(st), [])
+        it = pack.resolve(pack.items(st, with_open=True), 'F0', 'pre_nonvacuous')
+        self.assertEqual((it['kind'], it['name'], it['file']),
+                         ('nonvacuity', 'ZesuExec.Fn.F0.pre_nonvacuous', 'ZesuExec/Fn/F0/Spec.lean'))
+        lines = pack.read_lines(it['file'])
+        self.assertEqual(lines[it['lines'][0] - 1], 'theorem pre_nonvacuous : ∃ m, Pre m := by')
+        self.assertEqual(lines[it['lines'][1] - 1:it['lines'][1] + 2], ['  skip', '', 'end ZesuExec.Fn.F0'])
+        pack.VIRTUAL.clear()
+
 
 if __name__ == '__main__':
     unittest.main()

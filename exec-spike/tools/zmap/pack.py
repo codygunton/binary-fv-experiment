@@ -152,11 +152,26 @@ def _open_file(f):
     return rel if os.path.exists(os.path.join(PACKAGE, rel)) else None
 
 
+def pre_file(ns):
+    """Module under `ns`'s directory that declares `<ns>.Pre`, else None."""
+    d = ns.replace('.', '/')
+    for rel in sorted(_module_files().values()):
+        if os.path.dirname(rel) != d:
+            continue
+        try:
+            find_decl(rel, ns + '.Pre')
+            return rel
+        except KeyError:
+            pass
+    return None
+
+
 def items(status, fn_stems=None, with_open=False):
     """Every replayable item: dicts with fn (id), fn_name (short), kind, cls, name, file,
     lines (1-based inclusive), stem. With `with_open` (a dispatch, not a replay), also the open
-    leaves and cut lemmas (no theorem yet): `open` set, `lines` None until `resolve`
-    materializes their statement."""
+    leaves and cut lemmas (no theorem yet) and the open non-vacuity theorem of a function with an
+    end theorem but no `pre_nonvacuous` (contract rule (a), `∃ m, Pre m`, in the module that
+    declares `Pre`): `open` set, `lines` None until `resolve` materializes their statement."""
     out = []
     fn_stems = fn_stems or {}
     for f in status['functions']:
@@ -204,6 +219,13 @@ def items(status, fn_stems=None, with_open=False):
                 continue
             out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'nonvacuity',
                         'cls': 'nonvacuity', 'name': nv, 'file': rel, 'lines': [lo, hi]})
+        elif with_open and (f.get('names') or {}).get('spec'):
+            ns = f['names']['spec'].rsplit('.', 1)[0]
+            rel = pre_file(ns)
+            if rel:
+                out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'nonvacuity',
+                            'cls': 'nonvacuity', 'open': True, 'name': ns + '.pre_nonvacuous',
+                            'ns': ns, 'file': rel, 'lines': None})
         if f['id'] in CONFIG_FNS:
             d = CONFIG_FNS[f['id']]
             ns = 'ZesuExec.Fn.' + d.split('ZesuExec/Fn/')[1].replace('/', '.')
@@ -248,7 +270,9 @@ def resolve(all_items, fn, item):
 def open_statement(it):
     """The statement of an open leaf or cut lemma, relative to the plan's namespace; the leaf
     list is addressed `addr% NS + 0x<off>` (plan rule 19; the module imports
-    `ZesuExec.Image.Names`)."""
+    `ZesuExec.Image.Names`). A non-vacuity item: contract rule (a) for a unary `Pre`."""
+    if it['kind'] == 'nonvacuity':
+        return 'theorem pre_nonvacuous : ∃ m, Pre m := by'
     r = it['plan'].split('.')[-1]
     alt = it.get('alt', 0)
     if it['kind'] == 'cut_lemma':
@@ -262,17 +286,21 @@ def open_statement(it):
 
 def materialize(it):
     """Insert an open item's statement (body a placeholder that `scratch_source` replaces) into
-    its module before the module's first item of the plan, and set `lines`. Everything above
-    that point (imports, the plan's helpers and tactics) is the item's context; no other item
-    is. The file on disk is not changed."""
+    its module before the module's first item of the plan (a non-vacuity item: before the
+    module's `end <ns>`), and set `lines`. Everything above that point (imports, the plan's
+    helpers and tactics) is the item's context; no other item is. The file on disk is not
+    changed."""
     if not it['file']:
         raise KeyError(f'{it["name"]}: no module for the function\'s items')
     lines = read_lines(it['file'])
-    r = it['plan'].split('.')[-1]
-    first = re.compile(r'^(private\s+)?theorem\s+' + re.escape(r) + r'\.(cut|leaf)_[0-9a-f]')
-    k = next((i for i, ln in enumerate(lines) if first.match(ln)), None)
-    if k is None:
-        k = max(i for i, ln in enumerate(lines) if re.match(r'^end\s', ln))
+    if it['kind'] == 'nonvacuity':
+        k = max(i for i, ln in enumerate(lines) if ln.strip() == f'end {it["ns"]}')
+    else:
+        r = it['plan'].split('.')[-1]
+        first = re.compile(r'^(private\s+)?theorem\s+' + re.escape(r) + r'\.(cut|leaf)_[0-9a-f]')
+        k = next((i for i, ln in enumerate(lines) if first.match(ln)), None)
+        if k is None:
+            k = max(i for i, ln in enumerate(lines) if re.match(r'^end\s', ln))
     VIRTUAL[it['file']] = lines[:k] + [open_statement(it), '  skip', ''] + lines[k:]
     it['lines'] = [k + 1, k + 2]
 
@@ -428,9 +456,13 @@ def probe_goal(it):
         d = m.get('data', '')
         if m.get('severity') == 'information':
             if d.startswith('ZPACK'):
+                # constants of the scratch module itself (`_`) are numbered in the scratch file,
+                # which has the probe inserted after the imports
+                shift = len(PROBE.split('\n'))
                 for ln in d.splitlines():
                     tag, c, mod, a, b = ln.split(' ')
-                    consts.append((c, mod, int(a), int(b), 1 if tag == 'ZPACK' else 2))
+                    a, b = (int(a) - shift, int(b) - shift) if mod == '_' else (int(a), int(b))
+                    consts.append((c, mod, a, b, 1 if tag == 'ZPACK' else 2))
             else:
                 goal.append(d)
         elif m.get('severity') == 'error':

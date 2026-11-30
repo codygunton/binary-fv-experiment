@@ -36,21 +36,10 @@ theorem witness_rodata : RodataLoaded zesuImage witness := by
     have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
   simp [witness, Nat.mod_eq_of_lt ha, h]
 
-example : ∃ m, Pre m := by
-  refine ⟨witness, witness_rodata, ⟨by decide, by decide, by decide, ?_⟩,
-    by unfold RetAligned; decide⟩
-  intro j hj
-  have hr : witness.reg 2 = plat% ramAddr + 0x1000 := rfl
-  have ha : ((plat% ramAddr + 0x1000 : Word) - BitVec.ofNat 64 16 + BitVec.ofNat 64 j).toNat =
-      plat% ramAddr + 0xff0 + j := by
-    simp [BitVec.toNat_add]; omega
-  have hro : zesuImage.rodataByte? (plat% ramAddr + 0xff0 + j) = none := by
-    cases hq : zesuImage.rodataByte? (plat% ramAddr + 0xff0 + j) with
-    | none => rfl
-    | some b => have := zesu_rodata_range hq; unfold Layout.rodataHi at this; omega
-  rw [hr]
-  simp only [witness]
-  rw [ha, hro]
-  simp; omega
+/-- Contract rule (a): `witness` satisfies `Pre`. -/
+theorem pre_nonvacuous : ∃ m, Pre m := by
+  refine ⟨witness, ?_⟩
+  unfold Pre
+  exact ⟨witness_rodata, by unfold StackOk; decide +kernel, by unfold RetAligned; decide +kernel⟩
 
 end ZesuExec.Fn.F0

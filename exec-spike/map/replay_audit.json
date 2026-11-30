@@ -1,7 +1,7 @@
 {
  "schema": "zmap.replay_audit.v1",
- "generated": "2026-11-29T09:40:53Z",
- "agents_audited": 79,
+ "generated": "2026-11-30T12:43:51Z",
+ "agents_audited": 83,
  "flagged_agents": 22,
  "flagged_items": 137,
  "flagged_closed_items": 111,
@@ -6740,6 +6740,86 @@
      "id": 848,
      "item": "S28 sitting 10 tier-1 cut lemmas batch 7",
      "outcome": "open"
+    }
+   ]
+  },
+  {
+   "agent": "S303Backfill.S303NvF0",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S303Backfill/S303Backfill.S303NvF0.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s303/packs/F0.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F2.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F3.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F6.md"
+   ],
+   "tool_calls": 4,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 906,
+     "item": "S30.3 nonvacuity F0.pre_nonvacuous",
+     "outcome": null
+    }
+   ]
+  },
+  {
+   "agent": "S303Backfill.S303NvF2",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S303Backfill/S303Backfill.S303NvF2.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s303/packs/F0.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F2.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F3.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F6.md"
+   ],
+   "tool_calls": 4,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 907,
+     "item": "S30.3 nonvacuity F2.pre_nonvacuous",
+     "outcome": null
+    }
+   ]
+  },
+  {
+   "agent": "S303Backfill.S303NvF3",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S303Backfill/S303Backfill.S303NvF3.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s303/packs/F0.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F2.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F3.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F6.md"
+   ],
+   "tool_calls": 8,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 908,
+     "item": "S30.3 nonvacuity F3.pre_nonvacuous",
+     "outcome": null
+    }
+   ]
+  },
+  {
+   "agent": "S303Backfill.S303NvF6",
+   "log": "/home/cody/.omp/agent/sessions/-zesislar/2026-11-27T16-42-04-954Z_01a21de2-af1a-7496-885a-a94baaf5e39b/S303Backfill/S303Backfill.S303NvF6.jsonl",
+   "packs": [
+    "/home/cody/.cache/zesu-tmp/s303/packs/F0.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F2.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F3.md",
+    "/home/cody/.cache/zesu-tmp/s303/packs/F6.md"
+   ],
+   "tool_calls": 6,
+   "violations": [],
+   "flagged": false,
+   "items": [
+    {
+     "id": 909,
+     "item": "S30.3 nonvacuity F6.pre_nonvacuous",
+     "outcome": null
     }
    ]
   }

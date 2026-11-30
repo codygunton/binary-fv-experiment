@@ -53,8 +53,8 @@ class SnapCheck(unittest.TestCase):
             self.assertIn('no snapshot set', fails[1])
             (l1, s1, c1, r1, _), (l3, s3, c3, r3, _) = jobs
             self.assertTrue(s1.endswith(os.path.join('M1', 'small.json')))
-            self.assertEqual(c1[2:], ['--runner', '/r/run.py', '--fn', 'M1', '--inputs',
-                                      os.path.join(pkg, 'tools/snap_inputs/merge.json'),
+            self.assertEqual(c1[2:], ['--runner', '/r/run.py', '--elf', snapcheck.ELF, '--fn', 'M1',
+                                      '--inputs', os.path.join(pkg, 'tools/snap_inputs/merge.json'),
                                       '--input', 'small'])
             self.assertEqual(r1, os.path.join('M1', 'small.json'))
             self.assertTrue(s3.endswith(os.path.join('fn-memset', '0.json')))
