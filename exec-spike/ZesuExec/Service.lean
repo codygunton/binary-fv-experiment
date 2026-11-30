@@ -20,7 +20,8 @@ it transcribes; the platform addresses are `ZesuExec/Platform.lean`'s:
 `tools/svc_test.py` runs each against `ziskemu` built from that commit unpatched (S30.5).
 `next` takes one transition: the function-level
 `memcpy` service at its entry (cost 3), else an ordinary instruction (cost 1), else a service step
-(`svc`) at a word the decoder does not know.
+(`svc`) at a word the decoder does not know, else a compressed instruction (`stepC`, cost 1;
+programme plan S34 step 1).
 -/
 
 namespace ZesuExec
@@ -36,6 +37,8 @@ def next (img : Image) (m : Machine) : Option (Machine × Nat) :=
   else
     match step img m with
     | some m' => some (m', 1)
-    | none => (svc img m).map fun e => (e.apply m, e.cost)
+    | none => match svc img m with
+      | some e => some (e.apply m, e.cost)
+      | none => (stepC img m).map (·, 1)
 
 end ZesuExec

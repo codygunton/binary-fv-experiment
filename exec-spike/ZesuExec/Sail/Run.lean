@@ -1,4 +1,5 @@
 import ZesuExec.Sail.Step
+import ZesuExec.Sail.Forms.Compressed
 import ZesuExec.Logic
 import ZesuExec.Fn.Preserve
 
@@ -10,8 +11,8 @@ instructions, where each step is a retiring `try_step`, except at the `memcpy` e
 assumed ZisK service (`ziskMemcpy`) acts on a related machine state (cost 3), and at a ZisK
 service step of the registry (`svc`, `ZesuExec/Service.lean`), which acts the same way with the
 step's cost. `sail_reaches` follows by induction on `RunsIn`, with `sail_step_sim` for ordinary
-steps; for a service it builds the Sail state (`sailMemcpy m s`, `sailSvc e s`) that holds the
-service's effect.
+steps and `sail_stepC_sim` for compressed ones; for a service it builds the Sail state
+(`sailMemcpy m s`, `sailSvc e s`) that holds the service's effect.
 -/
 
 namespace ZesuExec.SailLink
@@ -248,11 +249,18 @@ theorem sail_runsIn {img : Image} {k : Nat} {m m₂ : Machine} (hr : RunsIn img 
         rw [Nat.add_comm]
         exact .step 0 hrun (ih hq s' hrel)
       · rename_i hs
-        simp only [Option.map_eq_some_iff, Prod.mk.injEq] at hn
-        obtain ⟨e, he, rfl, rfl⟩ := hn
-        have hrel := sailSvc_rel h (Fn.svc_framed he)
-        rw [Nat.add_comm]
-        exact .svc h hs he hrel (ih hq _ hrel)
+        split at hn
+        · rename_i e he
+          simp only [Option.some.injEq, Prod.mk.injEq] at hn
+          obtain ⟨rfl, rfl⟩ := hn
+          have hrel := sailSvc_rel h (Fn.svc_framed he)
+          rw [Nat.add_comm]
+          exact .svc h hs he hrel (ih hq _ hrel)
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at hn
+          obtain ⟨m', hsc, rfl, rfl⟩ := hn
+          obtain ⟨s', hrun, hrel⟩ := sail_stepC_sim h hsc 0
+          rw [Nat.add_comm]
+          exact .step 0 hrun (ih hq s' hrel)
 
 theorem sail_reaches {img : Image} {b : Nat} {Q : Machine → Prop} {m : Machine} {s : State}
     (h : Rel img m s) (hr : Reaches img b Q m) :

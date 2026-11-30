@@ -1165,3 +1165,23 @@ New draft contract, no end theorem yet. `ZesuExec/Fn/Interp/Spec.lean`: `Pre σ`
   `BAD` theorem is `closed-on-assumptions` against them (rule 11).
 - Caller obligations recorded on `f_8001e8fc` in `reviews.json`.
 - No existing statement changed.
+
+## S34 (compressed forms, `zisk_host.zkvm_abort`)
+
+- **Sail model:** regenerated with `Zca` (`nix/proof.nix`); it decoded every compressed parcel as
+  illegal, unlike the ELF and the pinned ZisK (`riscv2zisk_context.rs:319-386`, `decode_16`).
+- **`Configured.misa` adds `_get_Misa_C v = 1#1`** (the `F_RVC` fetch and arm gate on
+  `currentlyEnabled Ext_Zca`). A precondition added to every Sail-level end theorem through `Rel`;
+  `configuredB` checks it.
+- **Machine model:** `decodeC` (nine forms), `Machine.execC`, `stepC` (after the service steps in
+  `next`); `ziskExit` accepts the exit `ecall` at any 2-aligned `pc` (`Svc.fetchAny`). No existing
+  end theorem's statement changes; `next` gains transitions only where it had none.
+- **New soundness theorems:** `SailLink.decC_sound`, `SailLink.sail_stepC_sim`; `sail_runsIn`
+  covers the compressed steps.
+- **Refactor, statements kept:** `sim_of_exec`, `sim_wreg`, `sim_ctl`, `sim_store_of_exec(')`,
+  `sim_ld`, `sim_sd` are now specialisations of `sim_of_run`, `sim_wreg_at`, `sim_ctl_at`,
+  `sim_store_at(')`, `sim_ld_at`, `sim_sd_at` (execute state `T s q`, any `q`).
+- **New contract `Fn/Abort` (draft, unreviewed):** `Pre` = `StackOk m 16`; `Post` = at the exit
+  `ecall` (`zisk_host.zkvm_abort+0xe`), `next = none`, `a7 = 93`, `a0 = 1`, memory changed only
+  in `[sp-16, sp)`, `ziskExit` = the 256 output bytes. `abort_spec`, `abort_sail`,
+  `pre_nonvacuous`, `post_snapshot` (emulator set `fn-zkvm_abort`).

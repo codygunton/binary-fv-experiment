@@ -35,7 +35,9 @@ def main():
     for a, n in big:
         fails.append(f'rodata range {a}:{n} exceeds {MAX_RODATA} bytes; emit it in segments')
     with open(os.path.join(P, 'ZesuExec', 'Image', 'Expected.lean')) as f:
-        count = len(re.findall(r'\(0x[0-9a-f]*, 0x[0-9a-f]*, "', f.read()))
+        # entries of the `table_<n>` parts only (`ctable` holds the compressed words)
+        parts = re.findall(r'^def table_\d+ .*?(?=^def |\Z)', f.read(), re.S | re.M)
+        count = sum(len(re.findall(r'\(0x[0-9a-f]*, 0x[0-9a-f]*, "', p)) for p in parts)
     with open(os.path.join(P, 'ZesuExec', 'Test', 'Decode.lean')) as f:
         m = re.search(r'decode_table_size : Expected\.table\.length = (\d+)', f.read())
     if not m or int(m.group(1)) != count:

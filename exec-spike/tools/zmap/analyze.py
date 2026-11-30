@@ -666,11 +666,15 @@ def analyze_function(binary, cfg, noreturn, join_cuts=False):
         for x, s in enumerate(sorted(row)):
             xy[s] = (x, y)
 
-    # Forms and blockers.
+    # Forms and blockers. Compressed instructions block the symbolic executor (`Sym.fetchI` reads
+    # 4-aligned words); the machine model runs the nine forms of `decodeC` (`stepC`, S34), which
+    # a hand proof uses (`Fn/Abort`). A 4-byte instruction at `pc ≡ 2 mod 4` is fetched by neither
+    # (`step` and `Sym.fetchI` read 4-aligned words), except the exit `ecall` (`ziskExit`).
     forms = Counter(i.mn for i in insns)
     unsupported = Counter()
     compressed = 0
     ecalls = []
+    misaligned = []
     for i in insns:
         if i.size == 2:
             compressed += 1
@@ -680,11 +684,15 @@ def analyze_function(binary, cfg, noreturn, join_cuts=False):
             unsupported[f'{i.mn}:{csr_number(i)}'] += 1
         elif i.mn not in FORMS and i.mn not in TRAPS:
             unsupported[i.mn] += 1
+        if i.size == 4 and i.pc % 4 == 2 and i.mn != 'ecall':
+            misaligned.append(i.pc)
     blockers = []
     if unsupported:
         blockers.append({'kind': 'unsupported-form', 'detail': dict(sorted(unsupported.items()))})
     if compressed:
         blockers.append({'kind': 'compressed', 'detail': compressed})
+    if misaligned:
+        blockers.append({'kind': 'misaligned-32', 'detail': misaligned})
     ic = [c['site'] for c in calls if c['kind'] == 'indirect' and c['resolution'] == 'unknown']
     if ic:
         blockers.append({'kind': 'indirect-call-unresolved', 'detail': ic})

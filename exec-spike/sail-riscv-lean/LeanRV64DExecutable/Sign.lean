@@ -188,11 +188,11 @@ open AtomicSupport
 open Architecture
 open AmocasOddRegisterReservedBehavior
 
-/-- Type quantifiers: k_ex267998_ : Nat, k_ex267998_ ∈ {16, 32, 64, 128} -/
-def float_is_positive (op : (BitVec k_ex267998_)) : Bool :=
+/-- Type quantifiers: k_ex279430_ : Nat, k_ex279430_ ∈ {16, 32, 64, 128} -/
+def float_is_positive (op : (BitVec k_ex279430_)) : Bool :=
   (is_highest_zero op)
 
-/-- Type quantifiers: k_ex268000_ : Nat, k_ex268000_ ∈ {16, 32, 64, 128} -/
-def float_is_negative (op : (BitVec k_ex268000_)) : Bool :=
+/-- Type quantifiers: k_ex279432_ : Nat, k_ex279432_ ∈ {16, 32, 64, 128} -/
+def float_is_negative (op : (BitVec k_ex279432_)) : Bool :=
   (is_highest_one op)
 

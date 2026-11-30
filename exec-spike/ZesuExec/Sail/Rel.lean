@@ -77,8 +77,10 @@ structure Configured (s : State) : Prop where
   /-- I6; `mstatus` is read by every memory access. -/
   mstatus : ∃ v, s.regs.get? Register.mstatus = some v ∧ _get_Mstatus_MPRV v = 0#1
   /-- Read by the `Zca` alignment gates; the `M` bit gates the decoding of `mul`, `mulhu`, the
-  `B` bit that of the Zbb and Zbs forms (`currentlyEnabled Ext_B`, S12b). -/
-  misa : ∃ v, s.regs.get? Register.misa = some v ∧ _get_Misa_M v = 1#1 ∧ _get_Misa_B v = 1#1
+  `B` bit that of the Zbb and Zbs forms (`currentlyEnabled Ext_B`, S12b), the `C` bit the fetch and
+  execution of the compressed forms (`currentlyEnabled Ext_Zca`, S34). -/
+  misa : ∃ v, s.regs.get? Register.misa = some v ∧ _get_Misa_M v = 1#1 ∧ _get_Misa_B v = 1#1 ∧
+    _get_Misa_C v = 1#1
   /-- Read by the decoder (`get_xLPE`) and by pointer masking of data addresses. -/
   mseccfg : ∃ v, s.regs.get? Register.mseccfg = some v ∧
     pmm_mode_backwards (_get_Seccfg_PMM v) = .PMM_Disabled
@@ -110,7 +112,8 @@ def configuredB (s : State) : Bool :=
   (match s.regs.get? Register.elp with | some v => v == 0#1 | none => false) &&
   (match s.regs.get? Register.mstatus with | some v => _get_Mstatus_MPRV v == 0#1 | none => false) &&
   (match s.regs.get? Register.misa with
-    | some v => _get_Misa_M v == 1#1 && _get_Misa_B v == 1#1 | none => false) &&
+    | some v => _get_Misa_M v == 1#1 && _get_Misa_B v == 1#1 && _get_Misa_C v == 1#1
+    | none => false) &&
   (match s.regs.get? Register.mseccfg with
     | some v => decide (pmm_mode_backwards (_get_Seccfg_PMM v) = .PMM_Disabled) | none => false) &&
   (match s.regs.get? pma_regions with | some r => decide (r = zesuPmaRegions) | none => false) &&
@@ -137,6 +140,7 @@ theorem configuredB_sound {s : State} (h : configuredB s = true) : Configured s 
     rcases o with _ | v <;> simp
   · revert h7; generalize s.regs.get? Register.misa = o
     rcases o with _ | v <;> simp
+    exact fun h1 h2 h3 => ⟨h1, h2, h3⟩
   · revert h8; generalize s.regs.get? Register.mseccfg = o
     rcases o with _ | v <;> simp
   · revert h9; generalize s.regs.get? pma_regions = o

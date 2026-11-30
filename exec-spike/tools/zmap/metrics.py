@@ -365,6 +365,45 @@ def ledger_by_fn(m, items):
     return led
 
 
+def ledgered(led, fid, key):
+    """All ledgered `cost[key]` of one function."""
+    return sum((i.get('cost') or {}).get(key) or 0 for i in led.get(fid, ()))
+
+
+def families(m, led):
+    """Generic-copy target functions with ledger items, by stem; each list in order of its
+    first item, so the first copy comes first."""
+    fams = defaultdict(list)
+    for f in m['functions']:
+        if f['set'] == 'target' and 'generic-copy' in f['classes'] and led.get(f['id']):
+            fams[f['stem']].append(f)
+    for fs in fams.values():
+        fs.sort(key=lambda f: min(i.get('ts') or '' for i in led[f['id']]))
+    return fams
+
+
+def sampled_classes(m, led):
+    """Plan S34 step 5: a class is sampled when a function in it is closed, or has at least
+    `SAMPLED_MIN_CLOSED_CUTS` closed cut points and ledgered cost."""
+    return {c for f in m['functions']
+            if f['state'] in CLOSED
+            or (sum(1 for p in f.get('cut_points') or () if p.get('closed')) >= SAMPLED_MIN_CLOSED_CUTS
+                and ledgered(led, f['id'], 'usd') > 0)
+            for c in f['classes']}
+
+
+# Plan S34 step 5. `sort.block.block__anon_10553` closed 465 map cut points, 88 of them reachable
+# only with duplicate keys (GO.md S28 sitting 7, "Condition 4"), so 377 with distinct keys. A
+# function recorded in `map/reviews.json` `distinct_keys` with `distinct: false` is costed per
+# open cut point at that copy's ledgered cost over these 377.
+DUP_KEYS_REF, DUP_KEYS_REF_CUTS = 'f_80076ed0', 377
+# Plan S34 step 5: every copy is costed at its family's first-copy rate, except a family whose
+# measured later-copy ratio is under this, which keeps the reuse discount.
+REUSE_DISCOUNT_BELOW = 0.4
+SAMPLED_MIN_CLOSED_CUTS = 30
+RATE_KEYS = ('usd', 'totalTokens')
+
+
 def fully_ledgered(m, led, excluded=()):
     """Functions whose whole proof is in the ledger (plan S29): proved or conditional, with a
     `contract` item (the proof was ledgered from its contract on), and not listed in
@@ -375,13 +414,21 @@ def fully_ledgered(m, led, excluded=()):
             and any(i.get('kind') == 'contract' for i in led.get(f['id'], ()))]
 
 
-def forecast(m, target, items, excluded=(), census_by_id=None):
-    """Open work x measured dollars and tokens per unit of work (plan S10.4, S18, S29).
+def forecast(m, target, items, excluded=(), census_by_id=None, distinct_keys=None):
+    """Open work x measured dollars and tokens per unit of work (plan S10.4, S18, S29, S34).
 
     Sample: the fully ledgered functions; each gives one rate, all its items' dollars (tokens)
     over its units. Totals sum over size bands (a function is in exactly one) the band's open
     units times the 25th/50th/75th percentile of the band's sample rates; a band without a
     sample takes the pooled sample.
+
+    Copies (plan S34 step 5, `by_copy`), taken out of their bands, one rate for all percentiles:
+    a function with `distinct_keys` (`map/reviews.json`) `distinct: false` costs its open cut
+    points at `DUP_KEYS_REF`'s ledgered cost over `DUP_KEYS_REF_CUTS`; any other generic copy of
+    a stem (`families`) whose first copy is in the sample costs its open units at the first
+    copy's rate, times the mean later-copy ratio (proved later copies, by dollars; by tokens for
+    tokens) when that ratio is under `REUSE_DISCOUNT_BELOW`. `by_copy` lists those with open
+    units.
 
     Two units. Cut points: a function's open cut points are all its cuts when unproved, the cuts
     with an open item when it has a plan. Leaves (the S18 census, `census_by_id`: census.json
@@ -389,9 +436,13 @@ def forecast(m, target, items, excluded=(), census_by_id=None):
     open cut points; a function the census did not finish takes its open cut points times the
     census leaves per cut point over finished target functions (`open_leaves_from_cuts`). The
     headline (`totals_usd`, `totals_tokens`, `by_band`, `by_class`, each function's `forecast`)
-    is in leaves when there is a census, else in cut points; `per_cut` always has cut points."""
+    is in leaves when there is a census, else in cut points; `per_cut` always has cut points.
+    `unsampled_share`: open units in a class `sampled_classes` does not cover."""
     led = ledger_by_fn(m, items)
     band = {f['id']: f['classes'][0] for f in m['functions']}
+    distinct_keys = distinct_keys or {}
+    fams = families(m, led)
+    sampled = sampled_classes(m, led)
     tids = {f['id'] for f in target}
 
     def open_cuts(f):
@@ -426,9 +477,35 @@ def forecast(m, target, items, excluded=(), census_by_id=None):
         units['leaf'] = {'name': 'leaf', 'size': leaves_of, 'open': open_leaves,
                          'per_cut': lpc}
 
+    def copy_rates(unit, sample):
+        """{fn: (rule, unit name, open units, usd rate, tokens rate)} for the copies."""
+        sids = {f['id'] for f in sample}
+        dup = ([ledgered(led, DUP_KEYS_REF, k) / DUP_KEYS_REF_CUTS for k in RATE_KEYS]
+               if led.get(DUP_KEYS_REF) else None)
+        out = {}
+        for f in target:
+            if dup and (distinct_keys.get(f['id']) or {}).get('distinct') is False:
+                out[f['id']] = ('duplicate keys', 'cut', open_cuts(f), *dup)
+                continue
+            fs = fams.get(f['stem']) if 'generic-copy' in f['classes'] else None
+            if not fs or fs[0]['id'] not in sids:
+                continue
+            first = fs[0]
+            base = [ledgered(led, first['id'], k) for k in RATE_KEYS]
+            r = [b / unit['size'](first) for b in base]
+            later = [g for g in fs[1:] if g['state'] in PROVED]
+            ratio = [statistics.mean(ledgered(led, g['id'], k) / b for g in later)
+                     if later and b else 1 for k, b in zip(RATE_KEYS, base)]
+            if later and base[0] and ratio[0] < REUSE_DISCOUNT_BELOW:
+                out[f['id']] = ('reuse discount', unit['name'], unit['open'](f),
+                                *(x * q for x, q in zip(r, ratio)))
+            else:
+                out[f['id']] = ('first copy', unit['name'], unit['open'](f), *r)
+        return out
+
     def project(unit):
         sample = [f for f in fully_ledgered(m, led, excluded) if unit['size'](f)]
-        sampled_classes = {c for f in sample for c in f['classes']}
+        copies = copy_rates(unit, sample)
 
         def rate(f, key):
             return sum((i.get('cost') or {}).get(key) or 0 for i in led[f['id']]) / unit['size'](f)
@@ -453,20 +530,35 @@ def forecast(m, target, items, excluded=(), census_by_id=None):
         tot_tok = {p: 0.0 for p in PCTS}
         by_band, band_rates = [], {}
         for b in sorted({band[f['id']] for f in target}):
-            ou = sum(unit['open'](f) for f in target if band[f['id']] == b)
+            ou = sum(unit['open'](f) for f in target if band[f['id']] == b and f['id'] not in copies)
             r, u, t = row(b, ou, [f for f in sample if band[f['id']] == b])
             band_rates[b] = (u, t)
             by_band.append(r)
             for p in PCTS:
                 tot_usd[p] += ou * (u[p] or 0)
                 tot_tok[p] += ou * (t[p] or 0)
+        by_id = {f['id']: f for f in target}
+        copy_rows = []
+        for fid, (rule, un, ou, cu, ct) in sorted(copies.items()):
+            if ou:
+                copy_rows.append([fid, by_id[fid]['name'], rule, un, round(ou), _r(cu, 3),
+                                  round(ct), round(ou * cu, 2), round(ou * ct)])
+            for p in PCTS:
+                tot_usd[p] += ou * cu
+                tot_tok[p] += ou * ct
         open_total = unsampled = 0
         per_fn = {}
         for f in target:
             ou = unit['open'](f)
             open_total += ou
-            if any(c not in sampled_classes for c in f['classes']):
+            if any(c not in sampled for c in f['classes']):
                 unsampled += ou
+            if f['id'] in copies:
+                _, _, co, cu, ct = copies[f['id']]
+                per_fn[f['id']] = (dict({f'p{p}': round(co * cu, 2) for p in PCTS},
+                                        **{f'tokens_p{p}': round(co * ct) for p in PCTS})
+                                   if co else None)
+                continue
             u, t = band_rates[band[f['id']]]
             per_fn[f['id']] = (dict({f'p{p}': round(ou * u[p], 2) for p in PCTS},
                                     **{f'tokens_p{p}': round(ou * t[p]) for p in PCTS})
@@ -489,6 +581,8 @@ def forecast(m, target, items, excluded=(), census_by_id=None):
             'sample': table(('fn', 'name', 'state', ns, 'items', 'usd', f'usd/{n}',
                              f'tokens/{n}'), rate_rows),
             'by_band': table(('size band',) + cols, by_band),
+            'by_copy': table(('fn', 'name', 'rule', 'unit', 'open', 'usd/unit', 'tokens/unit',
+                              'usd', 'tokens'), copy_rows),
             'by_class': table(('class',) + cols, by_class)}
 
     per_fn_cut, cut = project(cuts_unit)
@@ -694,24 +788,16 @@ def reuse(m, items):
     """Family reuse ratios: per stem with two or more ledgered copies, each later copy's dollars
     and tokens over the first copy's (the copy whose first item is earliest)."""
     led = ledger_by_fn(m, items)
-    fams = defaultdict(list)
-    for f in m['functions']:
-        if f['set'] == 'target' and 'generic-copy' in f['classes'] and led.get(f['id']):
-            fams[f['stem']].append(f)
-
-    def tot(f, k):
-        return sum((i.get('cost') or {}).get(k) or 0 for i in led[f['id']])
     rows = []
-    for s, fs in sorted(fams.items()):
+    for s, fs in sorted(families(m, led).items()):
         if len(fs) < 2:
             continue
-        fs.sort(key=lambda f: min(i.get('ts') or '' for i in led[f['id']]))
         first = fs[0]
-        u0, t0 = tot(first, 'usd'), tot(first, 'totalTokens')
+        u0, t0 = ledgered(led, first['id'], 'usd'), ledgered(led, first['id'], 'totalTokens')
         for f in fs[1:]:
-            rows.append([s, first['id'], f['id'], f['state'], round(u0, 2), round(tot(f, 'usd'), 2),
-                         _r(tot(f, 'usd') / u0, 2) if u0 else None,
-                         _r(tot(f, 'totalTokens') / t0, 2) if t0 else None])
+            u, t = ledgered(led, f['id'], 'usd'), ledgered(led, f['id'], 'totalTokens')
+            rows.append([s, first['id'], f['id'], f['state'], round(u0, 2), round(u, 2),
+                         _r(u / u0, 2) if u0 else None, _r(t / t0, 2) if t0 else None])
     if not rows:
         return {'note': 'no data (no family with two ledgered copies)'}
     return {'ratios': table(('stem', 'first copy', 'copy', 'state', 'first usd', 'copy usd',
@@ -811,12 +897,9 @@ def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=N
     pre = set(waivers.get('pre_revision', []))
     cen = load_census(package_dir) if census_json is False else census_json
     cen_by_id = attach_census(m, cen)
+    reviews = _read_json(os.path.join(package_dir, 'map', 'reviews.json')) or {}
     if reviews_csr is None:
-        rp = os.path.join(package_dir, 'map', 'reviews.json')
-        reviews_csr = {}
-        if os.path.exists(rp):
-            with open(rp) as f:
-                reviews_csr = json.load(f).get('csr', {})
+        reviews_csr = reviews.get('csr', {})
     return {'schema': 'zmap.metrics.v1',
             'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'coverage': coverage(target),
@@ -830,7 +913,7 @@ def compute(m, items, per_agent, build_json=None, package_dir='.', reviews_csr=N
             'census': census(m, target, cen),
             'fragility': fragility(m, package_dir),
             'forecast': forecast(m, target, items, set(waivers.get('not_fully_ledgered', {})),
-                                 cen_by_id),
+                                 cen_by_id, reviews.get('distinct_keys')),
             'tiers': tiers(m, items, tier1_invalid(ledger.read(os.path.join(package_dir, 'map',
                                                                            'ledger.jsonl')))),
             'replay': replay(package_dir, items),

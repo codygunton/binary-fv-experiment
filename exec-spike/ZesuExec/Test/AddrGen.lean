@@ -136,6 +136,8 @@ example : (addr% TX + 0xc4 : Nat) = 0x800000c4 := rfl
 #guard_expr (addr% ziskos.zisklib.lib.secp256k1.field.sqrt_fp_secp256k1 + 0x17f : Nat) =ₛ (0x8010f90b : Nat)
 #guard_expr (addr% ziskos.zisklib.lib.secp256k1.glv.glv_scalar_mul_secp256k1 : Nat) =ₛ (0x80103308 : Nat)
 #guard_expr (addr% ziskos.zisklib.lib.secp256k1.glv.glv_scalar_mul_secp256k1 + 0x773 : Nat) =ₛ (0x80103a7b : Nat)
+#guard_expr (addr% zkvm_abort : Nat) =ₛ (0x800e0680 : Nat)
+#guard_expr (addr% zkvm_abort + 0x11 : Nat) =ₛ (0x800e0691 : Nat)
 #guard_expr (addr% zkvm_bls12_map_fp_to_g1 : Nat) =ₛ (0x800e4d04 : Nat)
 #guard_expr (addr% zkvm_bls12_map_fp_to_g1 + 0x10f3 : Nat) =ₛ (0x800e5df7 : Nat)
 #guard_expr (addr% zkvm_ripemd160 : Nat) =ₛ (0x800e89b0 : Nat)

@@ -64,6 +64,8 @@ import ZesuExec.Fn.F3.Snap
 import ZesuExec.Fn.F5.Snap
 import ZesuExec.Fn.F6.Snap
 import ZesuExec.Fn.TX.Snap
+import ZesuExec.Fn.Abort.Proof
+import ZesuExec.Fn.Abort.Snap
 
 /-! Axiom guards for every end theorem (plan Verification item 4). -/
 
@@ -80,10 +82,46 @@ info: 'ZesuExec.SailLink.sail_step_sim' depends on axioms: [propext, Classical.c
 #print axioms ZesuExec.SailLink.sail_step_sim
 
 /--
+info: 'ZesuExec.SailLink.decC_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.SailLink.decC_sound
+
+/--
+info: 'ZesuExec.SailLink.sail_stepC_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.SailLink.sail_stepC_sim
+
+/--
 info: 'ZesuExec.SailLink.sail_reaches' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms ZesuExec.SailLink.sail_reaches
+
+/--
+info: 'ZesuExec.Fn.Abort.abort_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Abort.abort_spec
+
+/--
+info: 'ZesuExec.Fn.Abort.abort_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Abort.abort_sail
+
+/--
+info: 'ZesuExec.Fn.Abort.pre_nonvacuous' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Abort.pre_nonvacuous
+
+/--
+info: 'ZesuExec.Fn.Abort.post_snapshot' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Abort.post_snapshot
 
 /--
 info: 'ZesuExec.Fn.F0.f0_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

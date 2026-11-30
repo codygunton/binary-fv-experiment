@@ -87,7 +87,8 @@ let
   # specialisation patch; otherwise identical to sailRiscvRegeneratedRaw/sailRiscvRegenerated.
   # S12b: the Sail compiler carries upstream rems-project/sail 895028208155 (in 0.20.2): its
   # 0.20.1 library binds `sail_arith_shiftright` to `BitVec.rotateRight` for Lean; and the model
-  # also compiles the Zba, Zbb, Zbs (`B_insts` minus `Zbc`) and Zbkb modules.
+  # also compiles the Zba, Zbb, Zbs (`B_insts` minus `Zbc`) and Zbkb modules. S34: and `Zca`
+  # (the compressed forms of `zisk_host.zkvm_abort` and `zkvm_log`).
   zesuSailCompiler = pkgs.ocamlPackages.sail.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ../exec-spike/sail/00-sail-lean-asr.patch ];
   });
@@ -102,7 +103,7 @@ let
     cmakeFlags = [
       "-DDOWNLOAD_CLI11=OFF"
       "-DDOWNLOAD_JSONCONS=OFF"
-      "-DSAIL_MODULES=main;I_insts;M_insts;Zba;Zbb;Zbs;Zbkb"
+      "-DSAIL_MODULES=main;I_insts;M_insts;Zba;Zbb;Zbs;Zbkb;Zca"
     ];
   });
 

@@ -39,6 +39,8 @@ for name, kind, base, vals in segs:
     stop = base + 4 * len(vals)
     out = run(objdump, "-d",  # llvm-objdump prints raw instruction bytes by default
               f"--start-address={base:#x}", f"--stop-address={stop:#x}", elf)
+    # objdump prints each instruction's encoding as one hex number: 8 digits for a 4-byte
+    # instruction, 4 for a compressed (2-byte) one; rebuild the byte stream from them
     got = {}
     for line in out.splitlines():
         m = insn_re.match(line)
@@ -46,22 +48,28 @@ for name, kind, base, vals in segs:
             continue
         addr = int(m[1], 16)
         enc = m[2].split()
-        if len(enc) != 1 or len(enc[0]) != 8:
-            print(f"MISMATCH {name} {addr:#x}: non-4-byte encoding {' '.join(enc)}")
+        if len(enc) != 1 or len(enc[0]) not in (4, 8):
+            print(f"MISMATCH {name} {addr:#x}: encoding {' '.join(enc)} neither 2 nor 4 bytes")
             bad += 1
             continue
-        got[addr] = int(enc[0], 16)
+        v = int(enc[0], 16)
+        for j in range(len(enc[0]) // 2):
+            if addr + j in got:
+                print(f"MISMATCH {name} {addr + j:#x}: two instructions hold this byte")
+                bad += 1
+            got[addr + j] = v >> (8 * j) & 0xff
     seg_bad = 0
     for i, w in enumerate(vals):
         a = base + 4 * i
-        g = got.pop(a, None)
+        bs = [got.pop(a + j, None) for j in range(4)]
+        g = None if None in bs else int.from_bytes(bytes(bs), "little")
         if g == w:
             n_words += 1
         else:
             print(f"MISMATCH {name} {a:#x}: Gen {w:#010x} objdump {('missing' if g is None else f'{g:#010x}')}")
             seg_bad += 1
     for a, g in sorted(got.items()):
-        print(f"MISMATCH {name} {a:#x}: objdump {g:#010x} not in Gen")
+        print(f"MISMATCH {name} {a:#x}: objdump byte {g:#04x} not in Gen")
         seg_bad += 1
     bad += seg_bad
     print(f"text {name:8s} {base:#x} {len(vals):4d} words {'ok' if seg_bad == 0 else f'{seg_bad} mismatches'}")

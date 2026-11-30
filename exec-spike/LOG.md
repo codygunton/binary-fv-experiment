@@ -2080,3 +2080,26 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   (Post ⇒ `Core`/`Heaped` at the return; for `GopCS` a two-header `Same` across the rehash using
   `ValsFrom`); store leaves `27e4_0`, `28b4_1` via `trackOk_frame` (values area is not read).
 - Cost (`zmap cost agents`): S34Irreducible $25.45, S34bOuter $1.42, S34bInner $1.45: $28.32.
+
+## S34 step 1: compressed forms and `zkvm_abort` (S34Ecall, S34EcallB; 2026-11-30, branch `s34a`)
+
+- Sail model regenerated with `Zca`; `Configured.misa` requires `misa.C`; machine model `decodeC`,
+  `execC`, `stepC` (in `next` after the services); `ziskExit` fetches at any 2-aligned `pc`.
+- `Sail/Forms/Compressed.lean`: 2-byte fetch, `F_RVC` fetch at 4-aligned and `≡ 2 mod 4` `pc`,
+  the `F_RVC` arm, nine decode and nine redirect lemmas, `decC_sound`, `fetchedC`, seven
+  `simC_*`, `sail_stepC_sim`. `Forms/Common` etc. generalised (`Fetched`, `sim_of_run`, `*_at`).
+  `Sail/Run.sail_runsIn` and `Fn/Preserve.next_preserved` cover `stepC`.
+- `Fn/SvcSteps`: `cStep`, `next_cStep`, `cStop`, `next_cStop`. `Fn/Abort`: `abort_spec`,
+  `abort_sail`, `pre_nonvacuous`, `post_snapshot`; `legacyFns` entry; `Axioms.lean` guards for
+  `decC_sound`, `sail_stepC_sim` and the four `Abort` theorems.
+- `Test/Decode`: table size 23804, `decode_ctable` (8 instructions of `zkvm_abort`).
+  `tools/check_image.sh` reads compressed encodings (0 mismatches, 23804 words).
+- `namespaces.json` registers `zisk_host.zkvm_abort`; `names gen`. `analyze.py`: blocker
+  `misaligned-32` (`zkvm_log` 3 sites); census skips it; `static.json` rebuilt; new test.
+- `svc_test.py` check `fn-zkvm_abort` (noreturn harness): 100/100; `exit` 100/100. Emulator set
+  `fn-zkvm_abort` taken; the other five sets re-taken (only `svc_test_blob` differs).
+- Checks: full wave build 592/592 modules, 0 failed; `lake build` 747 jobs OK; `make -C tools/zmap
+  map test` OK (163 tests); `tools/verify.sh`: forbidden constructs, layering, image check, map
+  freshness, `zmap check` all PASS. `zkvm_abort` is `closed+sail` in the map. The first `make map`
+  exposed the namespace clash of D-S34.1h (fixed, rebuilt, checks re-run).
+- Ledger 908 (S34EcallB); 905 (S34Ecall) was already stopped `open`.

@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesi
     sort.block.block__anon_10553 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan \
     sort.block.block__anon_9057 main.buildAccessedEntries__struct_5732.lt mem.swap__anon_9080 \
     sort.block.mergeInPlace__anon_9098 transition.BaTracker.detectAndRecord__anon_2554 \
-    interpreter.runDispatch__anon_13271 instruction_context.expandMemory \
+    interpreter.runDispatch__anon_13271 instruction_context.expandMemory zkvm_abort \
   --rodata 0x801136d8:32 0x80114fb8:80 0x801152b0:16 0x80110050:40 0x8010fe00:8 0x801153e0:32 \
     0x801154c0:32 0x80110418:40 0x801103f0:40 \
     0x80113d20:32 0x80113d40:32 0x80113d60:32 0x80113d80:32 0x80113da0:32 0x80113dc0:32 \

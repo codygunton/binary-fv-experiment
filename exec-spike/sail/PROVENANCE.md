@@ -7,7 +7,7 @@
 | nixpkgs (`flake.lock`) | `NixOS/nixpkgs` rev `f205b5574fd0cb7da5b702a2da51507b7f4fdd1b` |
 | Sail compiler | `pkgs.ocamlPackages.sail` 0.20.1 (OCaml 5.4.1) with nixpkgs' own patch and `00-sail-lean-asr.patch` (derivation `zesuSailCompiler`) |
 | Build tools | cmake 4.1.2, z3 4.16.0, ninja and pkg-config from the same nixpkgs |
-| Sail modules | `main;I_insts;M_insts;Zba;Zbb;Zbs;Zbkb`, target `generated_lean_executable_rv64d` |
+| Sail modules | `main;I_insts;M_insts;Zba;Zbb;Zbs;Zbkb;Zca`, target `generated_lean_executable_rv64d` |
 | `00-sail-lean-asr.patch` | sha256 `97476ae17ea031760993d709acf8303b987399508ed66b9c664ec4a70cf2eefd` (applied to the Sail compiler source) |
 | `01-profile-config.patch` | sha256 `2b7e4c591701442743dfffe2c13d5e16b0d6d7fcf6533ea5824833ef041fe775` |
 | `02-specialise.patch` | sha256 `d06cf8aedb93636bf1b4a65ce8243e08826dc731d0ac4a1d415ef143e5d9e7dc` |
@@ -43,3 +43,7 @@ target); `Zbkb` adds `pack`, `packh`, `packw`, `zip`, `unzip`, `brev8` (and enab
 `ror`, `andn`, `orn`, `xnor` through `currentlyEnabled(Ext_Zbkb)`). `01-profile-config.patch` is
 unchanged: `extensions.B.supported` is true and `Zba`, `Zbb`, `Zbs` are enabled through `B`
 (`currentlyEnabled(Ext_B) = hartSupports(Ext_B) & misa[B] == 0b1`), `Zbkb.supported` is true.
+
+S34 adds `Zca` (compressed forms of `zisk_host.zkvm_abort` and `zkvm_log`): `fetch` returns
+`F_RVC` and `run_hart_active` decodes it with `ext_decode_compressed` when
+`currentlyEnabled(Ext_Zca)` (`misa[C] == 0b1`, `Configured.misa`).

@@ -65,10 +65,12 @@ def chunked(xs, fmt, n=256):
 
 
 def objdump_mnemonics(elf, lo, hi):
+    """{pc: (encoding, mnemonic)} of the instructions in `[lo, hi)`; a compressed instruction's
+    encoding is its 16-bit parcel."""
     out = {}
     for line in sh("llvm-objdump", "-d", "-M", "no-aliases", f"--start-address={lo:#x}",
                    f"--stop-address={hi:#x}", elf).splitlines():
-        m = re.match(r"\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(\S+)", line)
+        m = re.match(r"\s*([0-9a-f]+):\s+([0-9a-f]{8}|[0-9a-f]{4})\s+(\S+)", line)
         if m:
             out[int(m.group(1), 16)] = (int(m.group(2), 16), m.group(3))
     return out
@@ -92,23 +94,47 @@ def main():
     syms = symbols(a.elf)
     cfg = {f["name"]: f for f in json.load(open(a.cfg))["functions"]}
 
-    segs, expected, cfgdefs = [], [], []
+    segs, expected, cexpected, cfgdefs = [], [], [], []
     for sym in a.functions:
         if sym not in syms:
             sys.exit(f"no symbol {sym}")
         base, size = syms[sym]
-        if base % 4 or size % 4:
-            sys.exit(f"{sym}: not 4-aligned")
+        if base % 4:
+            sys.exit(f"{sym}: entry not 4-aligned")
+        # a function with compressed code may end at 2 mod 4: its last word then also holds the
+        # first parcel of the next function (bytes of the ELF all the same)
+        size = (size + 3) // 4 * 4
         off = base - TEXT_LO
         words = [int.from_bytes(text[off + i:off + i + 4], "little") for i in range(0, size, 4)]
         ident = lean_ident(sym)
         segs.append((sym, ident, base, words))
         mn = objdump_mnemonics(a.elf, base, base + size)
-        for i, w in enumerate(words):
-            pc = base + 4 * i
-            if pc not in mn or mn[pc][0] != w:
-                sys.exit(f"{sym}: objdump disagrees at {pc:#x}")
-            expected.append((pc, w, mn[pc][1]))
+        if all(enc >= 0x10000 or pc % 4 == 0 and enc & 3 == 3 for pc, (enc, _) in mn.items()) and \
+                all(pc % 4 == 0 for pc in mn):
+            for i, w in enumerate(words):
+                pc = base + 4 * i
+                if pc not in mn or mn[pc][0] != w:
+                    sys.exit(f"{sym}: objdump disagrees at {pc:#x}")
+                expected.append((pc, w, mn[pc][1]))
+        else:
+            # compressed code: objdump's parcels must rebuild the words' bytes; each word carries
+            # the mnemonic of the instruction that starts at it ("" when one straddles it), and
+            # `cexpected` lists every instruction with its own encoding
+            stream = bytearray(size)
+            seen = bytearray(size)
+            for pc, (enc, name) in sorted(mn.items()):
+                n = 2 if enc < 0x10000 and enc & 3 != 3 else 4
+                for j in range(n):
+                    if pc - base + j < size:
+                        stream[pc - base + j] = enc >> (8 * j) & 0xff
+                        seen[pc - base + j] = 1
+                cexpected.append((pc, enc, name))
+            if not all(seen) or [int.from_bytes(stream[i:i + 4], "little")
+                                 for i in range(0, size, 4)] != words:
+                sys.exit(f"{sym}: objdump's parcels disagree with the section bytes")
+            for i, w in enumerate(words):
+                pc = base + 4 * i
+                expected.append((pc, w, mn[pc][1] if pc in mn else ""))
         if sym in cfg:
             f = cfg[sym]
             blocks = sorted(b["start"] for b in f["blocks"])
@@ -168,7 +194,12 @@ def main():
             o.write(f"def table_{k} : List (Nat × Nat × String) :=\n    ["
                     + ", ".join(f"({e[0]:#x}, {e[1]:#x}, \"{e[2]}\")" for e in c) + "]\n\n")
         o.write("def table : List (Nat × Nat × String) :=\n  List.flatten ["
-                + ", ".join(f"table_{k}" for k in range(len(ch))) + "]\n\nend ZesuExec.Expected\n")
+                + ", ".join(f"table_{k}" for k in range(len(ch))) + "]\n\n")
+        o.write("/-- The instructions of the functions with compressed code: (address, encoding (a "
+                "16-bit parcel or a 32-bit word), `llvm-objdump -M no-aliases` mnemonic). -/\n"
+                "def ctable : List (Nat × Nat × String) :=\n    ["
+                + ", ".join(f"({e[0]:#x}, {e[1]:#x}, \"{e[2]}\")" for e in cexpected)
+                + "]\n\nend ZesuExec.Expected\n")
 
 
 if __name__ == "__main__":

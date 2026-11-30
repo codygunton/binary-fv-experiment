@@ -127,7 +127,8 @@ theorem Configured.decodeReads {s : State} (hc : Configured s) :
     (∃ v, s.regs.get? Register.mseccfg = some v) ∧
     (∃ v, s.regs.get? Register.misa = some v ∧ _get_Misa_M v = 1#1 ∧ _get_Misa_B v = 1#1) := by
   obtain ⟨v, hv, _⟩ := hc.mseccfg
-  exact ⟨hc.privilege, ⟨v, hv⟩, hc.misa⟩
+  obtain ⟨mi, h1, h2, h3, _⟩ := hc.misa
+  exact ⟨hc.privilege, ⟨v, hv⟩, ⟨mi, h1, h2, h3⟩⟩
 
 section forms
 variable (w : BitVec 32) {s : State} (hc : Configured s)

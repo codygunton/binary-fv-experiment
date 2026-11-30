@@ -624,28 +624,27 @@ theorem execute_STORE_misaligned_run (st : State) (rs2 rs1 : regidx) (imm : BitV
         Nat.mod_mod, low_byte _ _ _ (by omega)]
     · rfl
 
-/-- `sim_store_of_exec` for an `execute` run whose final state is described byte by byte: the
+/-- `sim_store_at` for an `execute` run whose final state is described byte by byte: the
 `n` bytes of `v` at `addr`, every other byte and the registers as before. -/
-theorem sim_store_of_exec' {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
-    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
-    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
+theorem sim_store_at' {img : Image} {m : Machine} {s : State} {q : BitVec 64} {i : Instr}
+    {n' : Nat} (hR : Rel img m s) (hF : Fetched s q i n')
     {addr v : Word} {n : Nat} (hwr : Machine.writable addr.toNat n = true) {st' : State}
-    (hregs : st'.regs = (T s m.pc).regs)
+    (hregs : st'.regs = (T s q).regs)
     (hmem : ∀ x, st'.mem.get? x = if addr.toNat ≤ x ∧ x < addr.toNat + n then
-      some (v.extractLsb' (8 * (x - addr.toNat)) 8) else (T s m.pc).mem.get? x)
-    (hexec : Runs (execute (toSail i)) (T s m.pc) st' (.Retire_Success ())) (n' : Nat) :
+      some (v.extractLsb' (8 * (x - addr.toNat)) 8) else (T s q).mem.get? x)
+    (hexec : Runs (execute (toSail i)) (T s q) st' (.Retire_Success ())) :
     ∃ s', Runs (try_step n' false) s s' false ∧
-      Rel img ({ m with mem := Machine.writeBytes m.mem addr.toNat v n } : Machine).advance s' := by
+      Rel img { m with mem := Machine.writeBytes m.mem addr.toNat v n, pc := q + 4 } s' := by
   simp only [Machine.writable, Machine.inRange, Bool.and_eq_true, decide_eq_true_eq,
     Layout.ramLo, Layout.ramHi] at hwr
   have hout : ∀ x, (x < addr.toNat ∨ addr.toNat + n ≤ x) → st'.mem.get? x = s.mem.get? x :=
     fun x hx => by rw [hmem x, if_neg (by omega)]; rfl
-  refine sim_of_exec hR hw hd hpc hexec ?_ ?_ ?_ ?_ ?_ n'
-  · rw [hregs, T_nextPC]; rfl
+  refine sim_of_run hR hF hexec ?_ ?_ ?_ ?_ ?_
+  · rw [hregs, T_nextPC]
   · intro r _ _; rw [hregs]
-  · intro j hj; rw [hregs]; exact RegsAgree.T (m := m) hR.regs m.pc j hj
+  · intro j hj; rw [hregs]; exact RegsAgree.T (m := m) hR.regs q j hj
   · intro x b hb
-    simp only [Machine.advance] at hb
+    change Machine.writeBytes m.mem addr.toNat v n x = some b at hb
     by_cases hin : addr.toNat ≤ x.toNat ∧ x.toNat < addr.toNat + n
     · have hx : x = BitVec.ofNat 64 (addr.toNat + (x.toNat - addr.toNat)) := by
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
@@ -659,5 +658,18 @@ theorem sim_store_of_exec' {img : Image} {m : Machine} {s : State} {w : Nat} {i 
     simp only [Layout.textLo, Layout.textHi] at h1 h2
     rw [hout _ (by omega)]
     exact hR.code seg hseg k w' hk h1 h2 j hj
+
+/-- `sim_store_at'` for a 4-byte word at `m.pc`. -/
+theorem sim_store_of_exec' {img : Image} {m : Machine} {s : State} {w : Nat} {i : Instr}
+    (hR : Rel img m s) (hw : img.word? m.pc.toNat = some w) (hd : decodeNat w = some i)
+    (hpc : Layout.textLo ≤ m.pc.toNat ∧ m.pc.toNat < Layout.textHi ∧ m.pc.toNat % 4 = 0)
+    {addr v : Word} {n : Nat} (hwr : Machine.writable addr.toNat n = true) {st' : State}
+    (hregs : st'.regs = (T s m.pc).regs)
+    (hmem : ∀ x, st'.mem.get? x = if addr.toNat ≤ x ∧ x < addr.toNat + n then
+      some (v.extractLsb' (8 * (x - addr.toNat)) 8) else (T s m.pc).mem.get? x)
+    (hexec : Runs (execute (toSail i)) (T s m.pc) st' (.Retire_Success ())) (n' : Nat) :
+    ∃ s', Runs (try_step n' false) s s' false ∧
+      Rel img ({ m with mem := Machine.writeBytes m.mem addr.toNat v n } : Machine).advance s' :=
+  sim_store_at' hR (fetched_base hR hw hd hpc n') hwr hregs hmem hexec
 
 end ZesuExec.SailLink

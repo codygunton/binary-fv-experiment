@@ -1839,3 +1839,28 @@ its request budget.
 framing lemmas, leaf engine) that the remaining 142 cut points reuse; the marginal leaf cost was
 not measured. The class stays **unsampled** under S34 step 5's rule (no function closed, fewer
 than 30 cut points closed with ledgered cost). Next: see the hand-off in `LOG.md`.
+
+## S34 step 1 (compressed forms, `zkvm_abort`)
+
+**Tier 2, S34Ecall then S34EcallB, 2026-11-30, branch `s34a`.** The Sail model compiles `Zca`; the
+machine model decodes the nine compressed forms `zkvm_abort` and `zkvm_log` use (`decodeC`,
+`stepC`), each with its Sail simulation: `decC_sound` (decoder) and `sail_stepC_sim` (every
+compressed step is a retiring `try_step`), so `sail_reaches` covers compressed code. The shared
+simulation lemmas were generalised over the execute state (`Fetched`, `sim_of_run`, `*_at`); the 55
+4-byte form proofs are unchanged. `zisk_host.zkvm_abort` is closed by hand (`Fn/Abort`: six `next`
+steps to the exit `ecall`, `abort_sail`, `pre_nonvacuous`, `post_snapshot` on the emulator set
+`fn-zkvm_abort`); `svc_test` `fn-zkvm_abort` 100/100 against the pinned unpatched `ziskemu`,
+`exit` 100/100. The exit `ecall` was already a registered service (S19); its fetch now accepts
+`pc ≡ 2 mod 4`. `Configured` requires `misa.C` (`STATEMENTS.md` § S34).
+
+**Not closed by this step.** `zkvm_log` is not named for proof (rule 22) and has three 4-byte
+instructions at `pc ≡ 2 mod 4`, now a map blocker (`misaligned-32`). The symbolic executor still
+reads only 4-aligned words, so `compressed` stays a blocker for plan proofs and the census.
+
+**Cost.** Ledger items 905 (S34Ecall, open) and 908 (S34EcallB). The `zkvm_abort` contract,
+proof and snapshot were a small share of 908; the rest is the model, the Sail proofs and the
+tooling (D-S34.1g).
+
+**Forecast implication.** The `ecall` class is sampled by a closed function. Compressed code
+outside `zisk_host` is absent from the target set, so the forms cost nothing further unless the
+symbolic executor is taught `stepC` (needed only for a compressed function with loops).

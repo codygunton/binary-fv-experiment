@@ -34,6 +34,24 @@ def Image.word? (img : Image) (pc : Nat) : Option Nat := img.text.findSome? (·.
 
 def Image.rodataByte? (img : Image) (a : Nat) : Option Nat := img.rodata.findSome? (·.byte? a)
 
+/-- Byte `a` of a segment: byte `(a - base) % 4` (little-endian) of the word that holds it. -/
+def Seg.byte? (s : Seg) (a : Nat) : Option Nat :=
+  if s.base ≤ a then s.words[(a - s.base) / 4]?.map (· / 256 ^ ((a - s.base) % 4) % 256) else none
+
+/-- Byte `a` of the image's code, from the first segment that holds it. -/
+def Image.textByte? (img : Image) (a : Nat) : Option Nat := img.text.findSome? (·.byte? a)
+
+/-- The 16-bit parcel at `pc` (little-endian), when the image holds both bytes. -/
+def Image.half? (img : Image) (pc : Nat) : Option Nat :=
+  match img.textByte? pc, img.textByte? (pc + 1) with
+  | some b0, some b1 => some (b0 + 256 * b1)
+  | _, _ => none
+
+/-- The bytes Sail's `fetch` reads for a compressed instruction at a 2-aligned `pc` are present:
+`pc .. pc+3` when `pc` is 4-aligned (one 4-byte read, `Ziccif`), else `pc`, `pc+1`. -/
+def Image.fetchable (img : Image) (pc : Nat) : Bool :=
+  (img.half? pc).isSome && (pc % 4 != 0 || (img.half? (pc + 2)).isSome)
+
 namespace Machine
 
 /-- Sign-extend a `w`-bit immediate to 64 bits. -/
@@ -128,6 +146,26 @@ def exec (m : Machine) : Instr → Option Machine
   | .bclri rd rs1 sh => m.writeReg rd (m.reg rs1 &&& ~~~((1 : Word) <<< sh.toNat))
   | .clz rd rs1 => m.writeReg rd (m.reg rs1).clz
 
+/-- The successor of a 2-byte instruction. -/
+def advance2 (m : Machine) : Machine := { m with pc := m.pc + 2 }
+
+/-- Effect of a compressed instruction, given the base instruction it expands to (`decodeC`): the
+base effect with the successor `pc + 2` and link `pc + 2` (sail-riscv `step.sail`'s `F_RVC` arm
+writes `nextPC = PC + 2` before `execute`; ZisK transpiles with `inst_size = 2`,
+`riscv2zisk_context.rs:319-386`). Only the expansions `decodeC` produces have an effect; any other
+base instruction is `none`. A jump target must be 4-aligned, as in `exec`. -/
+def execC (m : Machine) : Instr → Option Machine
+  | .addi rd rs1 imm => some (m.setReg rd (m.reg rs1 + sx imm)).advance2
+  | .slli rd rs1 sh => some (m.setReg rd (m.reg rs1 <<< sh.toNat)).advance2
+  | .add rd rs1 rs2 => some (m.setReg rd (m.reg rs1 + m.reg rs2)).advance2
+  | .ld rd rs1 imm => (m.load (m.reg rs1 + sx imm) 8).map fun v => (m.setReg rd v).advance2
+  | .sd rs1 rs2 imm => (m.store (m.reg rs1 + sx imm) 8 (m.reg rs2)).map Machine.advance2
+  | .beq rs1 rs2 imm =>
+    if m.reg rs1 == m.reg rs2 then m.jumpTo (m.pc + sx imm) else some m.advance2
+  | .jalr rd rs1 imm =>
+    (m.setReg rd (m.pc + 2)).jumpTo ((m.reg rs1 + sx imm) &&& ~~~(1 : Word))
+  | _ => none
+
 end Machine
 
 /-- Fetch (inside `.text`, 4-aligned), decode, execute. -/
@@ -136,6 +174,21 @@ def step (img : Image) (m : Machine) : Option Machine :=
     match img.word? m.pc.toNat with
     | some w => match decodeNat w with
       | some i => m.exec i
+      | none => none
+    | none => none
+  else none
+
+/-- A compressed instruction (programme plan S34 step 1): fetch the 16-bit parcel at a 2-aligned
+`pc` inside `.text` (Sail's `fetch` with `Zca` enabled; `Image.fetchable`: the bytes the fetch
+reads are present; the first and last word of `.text` excluded, where no compressed code is), expand
+it (`decodeC`) and execute it (`Machine.execC`). Disjoint from `step`, whose words have low bits
+`11` (`decodeC` is `none` there). -/
+def stepC (img : Image) (m : Machine) : Option Machine :=
+  if Layout.textLo + 4 ≤ m.pc.toNat ∧ m.pc.toNat + 4 ≤ Layout.textHi ∧ m.pc.toNat % 2 = 0 ∧
+      img.fetchable m.pc.toNat = true then
+    match img.half? m.pc.toNat with
+    | some h => match decodeC h with
+      | some i => m.execC i
       | none => none
     | none => none
   else none
