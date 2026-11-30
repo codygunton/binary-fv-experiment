@@ -18,7 +18,7 @@ items in RAM, apart from each other and from the frame, their bytes present. The
 segment's `FORMS` spell these states out (`entryState …`); they unfold to `SIx`.
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.Rotate (SliceIs)
 
@@ -153,4 +153,4 @@ theorem ix_facts {r0 r1 : Nat} {s0 s1 : Sym} {x y : Nat} {G : Nat → Nat → By
 
 end
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S4

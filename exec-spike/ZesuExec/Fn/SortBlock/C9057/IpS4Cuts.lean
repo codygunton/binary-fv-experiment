@@ -10,7 +10,7 @@ The reversal and roll loops (`r1`, `r2`, `r3`, `bw`) and `mergeInternal`'s closi
 Imported by `IpCuts.lean` only (`CUT_IMPORTS`; `LvElemCuts` needs the plan).
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (SlotsAre)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
@@ -261,4 +261,4 @@ theorem s4e2_cut {m mh : Machine} (hA : (s4F .e2).A m mh) :
 
 end
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S4

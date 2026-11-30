@@ -13,6 +13,7 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
+open ZesuExec.Fn.SortBlock.C9057.S4
 
 set_option maxRecDepth 8000
 
@@ -47,7 +48,7 @@ theorem w_eq0 {k : Nat} (hk : k < 2 ^ 64) (h : (w k == 0#64) = true) : k = 0 := 
   have := congrArg BitVec.toNat (beq_iff_eq.mp h)
   simp only [w, BitVec.toNat_ofNat] at this; simpa [Nat.mod_eq_of_lt hk] using this
 
-theorem w_ne0 {k : Nat} (h : (w k != 0#64) = true) : k ≠ 0 := by
+theorem w_bne0 {k : Nat} (h : (w k != 0#64) = true) : k ≠ 0 := by
   rintro rfl; simp at h
 
 /-- A run that writes no memory keeps the slot words. -/
@@ -117,7 +118,7 @@ theorem B9057.leaf_6f28_1 : LeafGoal B9057.plan B9057.plan.cuts[357]! (B9057.pla
   simp only [SBool.eval, Sym.eval_bin, Sym.eval_lit, BinOp.eval] at hc0
   rw [show S4.rj.env m mh = envF cfg m mh from rfl, s344, show (1#64) = BitVec.ofNat 64 1 from rfl,
     s4_srl1 (show x 8 - ybs m x < 2 ^ 64 by omega)] at hc0
-  have hq : (x 8 - ybs m x) / 2 ≠ 0 := w_ne0 hc0
+  have hq : (x 8 - ybs m x) / 2 ≠ 0 := w_bne0 hc0
   refine ⟨by simp, by simp only [S4.bud, bRd]; omega, fun m' hm' he hso => ?_⟩
   dsimp only at hm' he hso
   simp only [ExitOk] at he

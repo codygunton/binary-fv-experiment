@@ -37,7 +37,7 @@ more per element from `blockA` while the uneven rotation may come, `2^9` per ele
 after the step and `2^11` per element exchange left; in the merge, `2^11` per element left.
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
@@ -348,4 +348,4 @@ theorem s4_cut {ph : S4} (hS : ph.S = SF cfg) (he : ∀ m mh, ph.env m mh = envF
   rw [hS, he]
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S4

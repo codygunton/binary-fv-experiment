@@ -2,6 +2,11 @@ import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.IpRotCuts
 import ZesuExec.Vc.Tactics
 import ZesuExec.Image.Names
+import ZesuExec.Fn.SortBlock.C9057.IpS1Cuts
+import ZesuExec.Fn.SortBlock.C9057.IpS1TgCuts
+import ZesuExec.Fn.SortBlock.C9057.IpS2Cuts
+import ZesuExec.Fn.SortBlock.C9057.IpS3Cuts
+import ZesuExec.Fn.SortBlock.C9057.IpS4Cuts
 import ZesuExec.Fn.SortBlock.C9057.IpS5Cuts
 
 /-!
@@ -574,6 +579,112 @@ theorem B9057.cut_49bc : CutOK B9057.plan B9057.plan.cuts[315]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
 theorem B9057.cut_4ab4 : CutOK B9057.plan B9057.plan.cuts[316]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
+theorem B9057.cut_4ae8 : CutOK B9057.plan B9057.plan.cuts[319]! := by
+  cut_intro; intro m mh hA; exact i6_cut hA
+theorem B9057.cut_4b38 : CutOK B9057.plan B9057.plan.cuts[320]! := by
+  cut_intro; intro m mh hA; exact s1_cut hA
+theorem B9057.cut_4bc8 : CutOK B9057.plan B9057.plan.cuts[321]! := by
+  cut_intro; intro m mh hA; exact s1rA_cut hA
+theorem B9057.cut_4d88 : CutOK B9057.plan B9057.plan.cuts[322]! := by
+  cut_intro; intro m mh hA; exact s1rB_cut hA
+theorem B9057.cut_4f34 : CutOK B9057.plan B9057.plan.cuts[323]! := by
+  cut_intro; intro m mh hA; exact s1rC_cut hA
+theorem B9057.cut_50a0 : CutOK B9057.plan B9057.plan.cuts[324]! := by
+  cut_intro; intro m mh hA; exact s1_cut hA
+theorem B9057.cut_5118 : CutOK B9057.plan B9057.plan.cuts[325]! := by
+  cut_intro; intro m mh hA; exact s1tg_cut hA
+theorem B9057.cut_52b4 : CutOK B9057.plan B9057.plan.cuts[326]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_52e0 : CutOK B9057.plan B9057.plan.cuts[327]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_5340 : CutOK B9057.plan B9057.plan.cuts[328]! := by
+  cut_intro; intro m mh hA; exact S2.s2b98_cut hA
+theorem B9057.cut_5490 : CutOK B9057.plan B9057.plan.cuts[329]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_5538 : CutOK B9057.plan B9057.plan.cuts[330]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_5570 : CutOK B9057.plan B9057.plan.cuts[331]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_55f8 : CutOK B9057.plan B9057.plan.cuts[332]! := by
+  cut_intro; intro m mh hA; exact S2.s2e50_cut hA
+theorem B9057.cut_5664 : CutOK B9057.plan B9057.plan.cuts[333]! := by
+  cut_intro; intro m mh hA; exact S2.s2ebc_cut hA
+theorem B9057.cut_56b8 : CutOK B9057.plan B9057.plan.cuts[334]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_56c0 : CutOK B9057.plan B9057.plan.cuts[335]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_56f0 : CutOK B9057.plan B9057.plan.cuts[336]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_5710 : CutOK B9057.plan B9057.plan.cuts[337]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_572c : CutOK B9057.plan B9057.plan.cuts[338]! := by
+  cut_intro; intro m mh hA; exact S2.s2_cut hA
+theorem B9057.cut_578c : CutOK B9057.plan B9057.plan.cuts[339]! := by
+  cut_intro; intro m mh hA; exact S2.s2d0_cut hA
+theorem B9057.cut_5a88 : CutOK B9057.plan B9057.plan.cuts[340]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5ad0 : CutOK B9057.plan B9057.plan.cuts[341]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5ae4 : CutOK B9057.plan B9057.plan.cuts[342]! := by
+  cut_intro; intro m mh hA; exact S3.s3ir_cut hA
+theorem B9057.cut_5b5c : CutOK B9057.plan B9057.plan.cuts[343]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5b84 : CutOK B9057.plan B9057.plan.cuts[344]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5c2c : CutOK B9057.plan B9057.plan.cuts[345]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5c70 : CutOK B9057.plan B9057.plan.cuts[346]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5c7c : CutOK B9057.plan B9057.plan.cuts[347]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_5cc4 : CutOK B9057.plan B9057.plan.cuts[348]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_621c : CutOK B9057.plan B9057.plan.cuts[349]! := by
+  cut_intro; intro m mh hA; exact S3.s3b2_cut hA
+theorem B9057.cut_63f0 : CutOK B9057.plan B9057.plan.cuts[350]! := by
+  cut_intro; intro m mh hA; exact S3.s3bb_cut hA
+theorem B9057.cut_65d4 : CutOK B9057.plan B9057.plan.cuts[351]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_662c : CutOK B9057.plan B9057.plan.cuts[352]! := by
+  cut_intro; intro m mh hA; exact S3.s3_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_6648 : CutOK B9057.plan B9057.plan.cuts[353]! := by
+  cut_intro; intro m mh hA; exact S3.s3ir2_cut hA
+theorem B9057.cut_6a0c : CutOK B9057.plan B9057.plan.cuts[354]! := by
+  cut_intro; intro m mh hA; exact S3.s3bs2_cut hA
+theorem B9057.cut_6bd4 : CutOK B9057.plan B9057.plan.cuts[355]! := by
+  cut_intro; intro m mh hA; exact S4.s4r1_cut hA
+theorem B9057.cut_6dc8 : CutOK B9057.plan B9057.plan.cuts[356]! := by
+  cut_intro; intro m mh hA; exact S4.s4r2_cut hA
+theorem B9057.cut_6f28 : CutOK B9057.plan B9057.plan.cuts[357]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_6f78 : CutOK B9057.plan B9057.plan.cuts[358]! := by
+  cut_intro; intro m mh hA; exact S4.s4r3_cut hA
+theorem B9057.cut_70d8 : CutOK B9057.plan B9057.plan.cuts[359]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7180 : CutOK B9057.plan B9057.plan.cuts[360]! := by
+  cut_intro; intro m mh hA; exact S4.s4bw_cut hA
+theorem B9057.cut_7390 : CutOK B9057.plan B9057.plan.cuts[361]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_73cc : CutOK B9057.plan B9057.plan.cuts[362]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7414 : CutOK B9057.plan B9057.plan.cuts[363]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7428 : CutOK B9057.plan B9057.plan.cuts[364]! := by
+  cut_intro; intro m mh hA; exact S4.s4e2_cut hA
+theorem B9057.cut_752c : CutOK B9057.plan B9057.plan.cuts[365]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7570 : CutOK B9057.plan B9057.plan.cuts[366]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7584 : CutOK B9057.plan B9057.plan.cuts[367]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_759c : CutOK B9057.plan B9057.plan.cuts[368]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_75c4 : CutOK B9057.plan B9057.plan.cuts[369]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_75e4 : CutOK B9057.plan B9057.plan.cuts[370]! := by
+  cut_intro; intro m mh hA; exact S4.s4_cut rfl (fun _ _ => rfl) hA
+theorem B9057.cut_7664 : CutOK B9057.plan B9057.plan.cuts[371]! := by
+  cut_intro; intro m mh hA; exact S4.s4i6_cut hA
 theorem B9057.cut_7804 : CutOK B9057.plan B9057.plan.cuts[372]! := by
   cut_intro; intro m mh hA; exact s5_cut hA
 theorem B9057.cut_780c : CutOK B9057.plan B9057.plan.cuts[373]! := by
@@ -614,5 +725,11 @@ theorem B9057.cut_7f2c : CutOK B9057.plan B9057.plan.cuts[390]! := by
   cut_intro; intro m mh hA; exact s5_cut hA
 theorem B9057.cut_7f90 : CutOK B9057.plan B9057.plan.cuts[391]! := by
   cut_intro; intro m mh hA; exact s5w3_cut hA
+theorem B9057.cut_578c_a1 : CutOK B9057.plan B9057.plan.cuts[392]! := by
+  cut_intro; intro m mh hA; exact S2.s2d1_cut hA
+theorem B9057.cut_578c_a2 : CutOK B9057.plan B9057.plan.cuts[393]! := by
+  cut_intro; intro m mh hA; exact S2.s2d2_cut hA
+theorem B9057.cut_578c_a3 : CutOK B9057.plan B9057.plan.cuts[394]! := by
+  cut_intro; intro m mh hA; exact S2.s2d3_cut hA
 
 end ZesuExec.Fn.SortBlock.C9057

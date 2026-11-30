@@ -43,7 +43,7 @@ reads `items[blockA.start]` through `ra` reloaded from slot 384 while the loop's
 alternative cut per `a0 = 0` / `minA = blockA.start` would be needed).
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S2
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
@@ -445,4 +445,4 @@ theorem s2_cut {ph : S2} {m mh : Machine} (hA : (s2F ph).A m mh) :
   obtain ⟨_, hp, hpc, hc, -⟩ := s2F_A hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S2

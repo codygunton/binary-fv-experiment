@@ -10,7 +10,7 @@ import ZesuExec.Fn.SortBlock.C9057.LvElemCuts
 (`indexA < n ≤ A.start`), `s11 = items.ptr`.
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S2
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
@@ -590,4 +590,4 @@ theorem s2d3_cut (hA : (s2F .d3).A m mh) :
     rw [h384 t ht]; rfl
 end
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S2

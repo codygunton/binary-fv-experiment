@@ -12,7 +12,7 @@ As `C10553/Ip3Items.lean`, over the logical variables `x` (`x 0 = g`, `x 1 = D`,
 elements at `cbase` (`CacheIs`).
 -/
 
-namespace ZesuExec.Fn.SortBlock.C9057
+namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
@@ -82,4 +82,4 @@ abbrev yYf (Gr : Nat → Nat → Byte) : List (List Byte) :=
 
 end
 
-end ZesuExec.Fn.SortBlock.C9057
+end ZesuExec.Fn.SortBlock.C9057.S4

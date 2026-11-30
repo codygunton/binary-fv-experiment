@@ -14,6 +14,7 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
 open ZesuExec.Fn.Rotate (SliceIs RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
+open ZesuExec.Fn.SortBlock.C9057.S4
 
 set_option maxRecDepth 8000
 

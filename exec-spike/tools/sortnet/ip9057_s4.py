@@ -10,7 +10,7 @@ Owned by one agent; `python3 tools/sortnet/ip9057.py` regenerates.
 """
 CUTS = [0x8007242c, 0x80072620, 0x80072780, 0x800727d0, 0x80072930, 0x800729d8, 0x80072be8, 0x80072c24, 0x80072c6c, 0x80072c80, 0x80072d84, 0x80072dc8, 0x80072ddc, 0x80072df4, 0x80072e1c, 0x80072e3c, 0x80072ebc]
 
-# phase of `C9057/IpS4Forms.lean` (`S4`) per cut, in `CUTS` order
+# phase of `C9057/IpS4Forms.lean` (namespace `C9057.S4`, phases `S4.S4`) per cut, in `CUTS` order
 PH = ['r1', 'r2', 'rj', 'r3', 'rd', 'bw', 'f0', 'e0', 'e1', 'e2', 'i0', 'i1', 'i2', 'i3', 'i4', 'i5', 'i6']
 
 # `SIx r0 s0 r1 s1` (`IpS4Lib.lean`) spelled out: `Ip1Runs.lean` cannot import this segment's modules
@@ -33,9 +33,9 @@ STATE = {
     'i6': six(11, '(.ptr 0 11)', 12, '(.ptr 1 11)'),
 }
 # cut facts: `s4_cut` for `SF` phases, `IpS4Cuts.lean` for the others
-FACT = {p: 's4%s_cut' % p for p in STATE}
+FACT = {p: 'S4.s4%s_cut' % p for p in STATE}
 
-FORMS = {pc: ('c4 .%s' % p, STATE.get(p, 'SF cfg'), FACT.get(p, 's4_cut rfl (fun _ _ => rfl)'))
+FORMS = {pc: ('S4.c4 .%s' % p, STATE.get(p, 'SF cfg'), FACT.get(p, 'S4.s4_cut rfl (fun _ _ => rfl)'))
          for pc, p in zip(CUTS, PH)}
 IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS4Forms']
 CUT_IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS4Cuts']
