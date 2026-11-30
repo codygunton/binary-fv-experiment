@@ -154,7 +154,7 @@ def S5.P : S5 → Prop :=
     RdS9 m g D s Gs Gi a b ∧ ItIs9 m mh Gi ∧ 0 < b ∧ ValIs9 m mh Gi a ∧ Below9 Gi a (a + b) c ∧
       a + b ≤ c ∧ 1 ≤ d ∧ c + d ≤ E
   let RoF := fun (Gs Gi : Nat → Nat → Byte) =>
-    RdS9 m g D s Gs Gi a b ∧ 0 < b ∧ Below9 Gi a (a + b) c ∧ NotBelow9 m D g Gi a c ∧
+    RdS9 m g D s Gs Gi a b ∧ 0 < b ∧ Below9 Gi a (a + b) c ∧ NotBelow9 m g D Gi a c ∧
       a + b ≤ c ∧ c ≤ E
   fun
   | .ih => 512 < s ∧ ∃ Gc Gi, IpEnd9 m g D s Gc ∧ InsAt cfg.E cfg.key Gc Gi bs n a ∧ ItIs9 m mh Gi ∧
@@ -164,13 +164,13 @@ def S5.P : S5 → Prop :=
   | .ir => 512 < s ∧ ∃ Gc Gi, IpEnd9 m g D s Gc ∧ InsIn cfg.E cfg.key Gc Gi bs n a b ∧
       ItIs9 m mh Gi ∧ 1 ≤ b ∧ mh.reg 10 = AeLessThan.res (ltR Gi (bs + b) (bs + b - 1))
   | .rd0 => ∃ Gs, RdB9 m g D s Gs ∧ ItIs9 m mh Gs
-  | .pl => (a = 0 ∧ ∃ Gs, RdB9 m g D s Gs ∧ ItIs9 m mh Gs) ∨ (a = 1 ∧ ∃ G, Done9 m D g G ∧ ItIs9 m mh G)
-  | .pd => a ≤ 1 ∧ ∃ G, Done9 m D g G ∧ ItIs9 m mh G
+  | .pl => (a = 0 ∧ ∃ Gs, RdB9 m g D s Gs ∧ ItIs9 m mh Gs) ∨ (a = 1 ∧ ∃ G, Done9 m g D G ∧ ItIs9 m mh G)
+  | .pd => a ≤ 1 ∧ ∃ G, Done9 m g D G ∧ ItIs9 m mh G
   | .rl => ∃ Gs Gi, RdS9 m g D s Gs Gi a b ∧ ItIs9 m mh Gi ∧ 0 < b
   | .fs => ∃ Gs Gi, Sr Gs Gi
   | .fr => ∃ Gs Gi, Sr Gs Gi ∧ mh.reg 10 = AeLessThan.res (ltR Gi (c + d - 1) a)
-  | .bn => ∃ Gs Gi, Sr Gs Gi ∧ NotBelow9 m D g Gi a (c + d)
-  | .bnr => ∃ Gs Gi, Sr Gs Gi ∧ NotBelow9 m D g Gi a (c + d) ∧
+  | .bn => ∃ Gs Gi, Sr Gs Gi ∧ NotBelow9 m g D Gi a (c + d)
+  | .bnr => ∃ Gs Gi, Sr Gs Gi ∧ NotBelow9 m g D Gi a (c + d) ∧
       mh.reg 10 = AeLessThan.res (ltR Gi (c + d / 2) a)
   | .ro => ∃ Gs Gi, RoF Gs Gi ∧ ItIs9 m mh Gi
   | .r1o => ∃ Gs Gi, RoF Gs Gi ∧ ItIs9 m mh (revAt a b d 0 Gi) ∧ 2 * d + 2 ≤ b
@@ -257,9 +257,9 @@ def bS5 : S5 → Machine → Machine → Nat
   | .ih, m, mh => bE5 m mh + bRd5 m mh + 2 ^ 28 * (rg9 mh 18 - rg9 mh 20) + 1400
   | .ij, m, mh => bIs5 m mh + 1700
   | .ir, m, mh => bIs5 m mh + 1250
-  | .rd0, m, mh => bE5 m mh + bRd5 m mh + 500
-  | .pl, m, mh => bE5 m mh + rg9 mh 11 * (bRd5 m mh + 300) + 150
-  | .pd, m, mh => bE5 m mh + 300 * sl9 m mh 312 + 100
+  | .rd0, m, mh => bE5 m mh + bRd5 m mh + 700
+  | .pl, m, mh => bE5 m mh + rg9 mh 11 * (bRd5 m mh + 300) + 250
+  | .pd, m, mh => bE5 m mh + 300 * sl9 m mh 312 + 120
   | .rl, m, mh => bE5 m mh + 2 ^ 28 * rg9 mh 19 + 2 ^ 11 * (sl9 m mh 12712 - rg9 mh 23) + 1000
   | .fs, m, mh => bSr5 m mh + 2 ^ 15 + 2 ^ 9 * ((sl9 m mh 12712 - rg9 mh 22) / rg9 mh 9) + 1400
   | .fr, m, mh => bSr5 m mh + 2 ^ 15 + 2 ^ 9 * ((sl9 m mh 12712 - rg9 mh 22) / rg9 mh 9) + 980
