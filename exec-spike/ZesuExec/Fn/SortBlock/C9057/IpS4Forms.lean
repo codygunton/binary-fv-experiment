@@ -127,7 +127,7 @@ def S4.regs : S4 → List (Nat × Word)
       (27, ip m (yla m x + yll m x))]
   | .i5 => [(15, w (yla m x + yll m x)), (23, w (yla m x)), (25, w (x 10)), (26, w (x 10 + x 11))]
   | .i6 => [(1, w (ye m x)), (10, w (yll m x - x 10 - x 12)), (11, ip m (yb2s m x + x 10 + x 12) + w 11),
-      (12, ip m (yla m x + x 10 + x 11 + x 12) + w 11)]
+      (12, ip m (yla m x + x 10 + x 11 + x 12) + w 11), (27, ptr m)]
 
 /-- The phase's frame slots beyond `ip3S`. -/
 def S4.slots (ph : S4) : List (Nat × Word) :=

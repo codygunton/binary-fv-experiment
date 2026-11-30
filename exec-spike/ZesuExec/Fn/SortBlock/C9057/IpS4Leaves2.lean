@@ -291,7 +291,7 @@ theorem B9057.leaf_7664_0 : LeafGoal B9057.plan B9057.plan.cuts[371]! (B9057.pla
   have hyf' : x 11 = ye m x - (yla m x + yll m x) := by rw [hyf, s4_len_rowsAt]
   have hr' := hr
   simp only [S4.regs, RegsAre] at hr'
-  obtain ⟨r1, r10, r11, r12, -⟩ := hr'
+  obtain ⟨r1, r10, r11, r12, r27, -⟩ := hr'
   have hc0 := hc _ List.mem_cons_self
   simp only [SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval] at hc0
   rw [show (S4.i6.env m mh).vars 10 = mh.reg (Fin.ofNat 32 10) from rfl, r10,
@@ -341,7 +341,7 @@ theorem B9057.leaf_7664_0 : LeafGoal B9057.plan B9057.plan.cuts[371]! (B9057.pla
     · simp only [S4.regs, RegsAre, ye, yla, yll, yb2s, yP, u 0 (by decide), u 1 (by decide),
         u 2 (by decide), u 3 (by decide), u 4 (by decide), u 6 (by decide), u 9 (by decide),
         u 10 (by decide), u 11 (by decide), up12_12]
-      exact ⟨g1, g10, g11, g12, trivial⟩
+      exact ⟨g1, g10, g11, g12, (Rotate.reg_at hm' 27).trans ((Rotate.reg_at hm0 27).symm.trans r27), trivial⟩
   · have hv := fun (o v : Nat) (hm : (o, w v) ∈ ip3S m (x 0) (x 1) (x 3) ++ S4.slots m x S4.i6)
       (hv : v < 2 ^ 64) => (s4sN hsl hm hv).trans (s4sN hsl' hm hv).symm
     unfold S4.bud bF9 bI0

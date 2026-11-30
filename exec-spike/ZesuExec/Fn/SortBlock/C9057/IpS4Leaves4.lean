@@ -476,7 +476,8 @@ theorem B9057.leaf_75e4_0 : LeafGoal B9057.plan B9057.plan.cuts[370]! (B9057.pla
     · simp only [S4.regs, RegsAre, ye, yla, yll, yb2s, yP, u 0 (by decide), u 1 (by decide),
         u 2 (by decide), u 3 (by decide), u 4 (by decide), u 6 (by decide), u 9 (by decide),
         u 10 (by decide), u 11 (by decide), set12_12]
-      exact ⟨g1, g10, g11, g12, trivial⟩
+      exact ⟨g1, g10, g11, g12, (Rotate.reg_at hm' 27).trans
+        (lvSlot hsl (off := 248) (v := ptr m) (by simp [ip3S, i1B, Lv.slots, lvBase])), trivial⟩
   · have h208 : sN4 208 m mh = ye m x := s4sN hsl (by simp [S4.slots]) (by omega)
     simp only [S4.bud, bF9, bI0_same hall, sN4_same hall, h208]
     unfold rN4
