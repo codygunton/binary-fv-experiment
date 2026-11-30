@@ -3727,3 +3727,5 @@
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S304Review", "ts": "2026-11-30T05:30:43Z", "outcome": "closed", "note": "S30.4: five review packs in REVIEW/; memcpy staging layout split (fbbc69bc vs eed62f4d9) raised as lead question"}
 {"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:48Z", "fn": null, "item": "S30.2", "kind": "infra", "agent": "S302Snap", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S302Snap", "ts": "2026-11-30T05:32:08Z", "outcome": "closed", "note": "S30.2: cause (63e26e39 scratch repoint not applied to s13/s16 sets), snapshots re-taken with provenance, zmap check regenerates 22"}
+{"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:49Z", "fn": null, "item": "S32 steps 1-4", "kind": "infra", "agent": "S32Upgrade", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 901, "agent": "S32Upgrade", "ts": "2026-11-30T05:35:52Z", "outcome": "closed", "note": "S32 steps 1-4: control reproduces ELF; S, L built; zmap upgrade classify; class tables in /home/cody/.cache/zesu-tmp/upgrade"}
