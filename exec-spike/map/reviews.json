@@ -259,5 +259,67 @@
         "note": "S28: sort.block.block__anon_9057's Pre (per-copy flag keysDistinct): the SortEntry values buildAccessedEntries (inlined in executeBlockStateless, main.zig:418) passes to std.mem.sort (main.zig:308) have pairwise distinct 20-byte addr fields; holds by construction (one entry per key of the hash map access_log.accounts, main.zig:152, plus keys of post_alloc, main.zig:259, skipping keys already in accounts, main.zig:262; AddressContext.eql is byte equality, evm/primitives/main.zig:63), to be proved from the hash maps' key-uniqueness invariant when executeBlockStateless is proved; STATEMENTS.md S28"
       }
     ]
+  },
+  "distinct_keys": {
+    "f_80042f84": {
+      "copy": "sort.block.block__anon_7840",
+      "caller": "f_800308b0",
+      "call_site": ["0x80036008", "0x8003a838"],
+      "source": ["src/stateless/executor/main.zig:237-241", "src/stateless/executor/main.zig:185", "src/stateless/executor/main.zig:187-213", "src/stateless/executor/bal.zig:268-293", "src/stateless/executor/bal.zig:107-112", "src/stateless/executor/block_validation.zig:181", "src/stateless/executor/bal.zig:80"],
+      "element": "types.Hash = [32]u8 (src/stateless/executor/types.zig:10)",
+      "less_than": "std.mem.lessThan(u8, &a, &b) (main.zig:239, bal.zig:290)",
+      "distinct": false,
+      "reason": "S34.5: one copy for two source sites (map call sites: 0x80036008 src main.zig:237 buildAccessedEntries; 0x8003a838 src bal.zig:288 sort__anon_6023 in decodeCompactSlotList, both inlined in executeBlockStateless). main.zig:237 sorts storage_reads, one u256ToHashLocal(slot_key) per key of the slot hash map (main.zig:187-213; u256ToHashLocal main.zig:124-134 is injective): distinct. bal.zig:288 sorts the storageReads list decoded from the block's declared BAL (block_validation.zig:181 bal.decode, bal.zig:80): one entry per RLP item (bal.zig:276-282), no deduplication before the sort, and bytesTo32Padded (bal.zig:107-112) maps 0x01 and 0x0001 to the same key; so the input may hold equal keys. Not distinct at every call site."
+    },
+    "f_8004fd6c": {
+      "copy": "sort.block.block__anon_8211",
+      "caller": "f_800308b0",
+      "call_site": ["0x80035ff8", "0x80037134", "0x8003a46c"],
+      "source": ["src/stateless/executor/main.zig:232-236", "src/stateless/executor/main.zig:187-230", "src/stateless/executor/main.zig:279-289", "src/stateless/executor/bal.zig:203-262", "src/stateless/executor/block_validation.zig:181", "src/stateless/executor/bal.zig:77"],
+      "element": "StorageChange = struct { slot: Hash, post_value: u256 } (src/stateless/executor/types.zig:147, bal.zig:28-31)",
+      "less_than": "std.mem.lessThan(u8, &a.slot, &b.slot) (main.zig:234, main.zig:287, bal.zig:259)",
+      "distinct": false,
+      "reason": "S34.5: one copy for three source sites (0x80035ff8 src main.zig:232; 0x80037134 src main.zig:285; 0x8003a46c src sort__anon_6004 in decodeStorageChangeList, bal.zig:257; all inlined in executeBlockStateless). main.zig:232: one entry per key of the witness slot map (:187-210) plus post-state keys not in it (:217-230, skip :224-225): distinct. main.zig:285: one entry per key of p.storage (:279-284): distinct. bal.zig:257 sorts the storageChanges decoded from the block's declared BAL (block_validation.zig:181, bal.zig:77): one entry per RLP item (bal.zig:211-254), no deduplication (the doc comment bal.zig:201 'one StorageChange per unique slot' is not enforced), and bytesTo32Padded (bal.zig:107-112) maps different encodings to one slot; so equal keys may occur. Not distinct at every call site."
+    },
+    "f_8005a564": {
+      "copy": "sort.block.block__anon_8316",
+      "caller": "f_800308b0",
+      "call_site": ["0x80037f50", "0x800383d0"],
+      "source": ["src/stateless/executor/output.zig:218-222", "src/stateless/executor/output.zig:205-216", "src/stateless/executor/output.zig:152-156", "src/stateless/executor/output.zig:121-150", "src/stateless/mpt/main.zig:756-759"],
+      "element": "mpt.BatchChange = struct { key: [32]u8, value: ?[]const u8 } (src/stateless/mpt/main.zig:756-759)",
+      "less_than": "std.mem.lessThan(u8, &a.key, &b.key) (output.zig:154, output.zig:220)",
+      "distinct": false,
+      "reason": "S34.5: one copy for two source sites (0x80037f50 in computeStorageRootBatch, output.zig:218; 0x800383d0 sort__anon_5833, output.zig:152 in computeStateRootDelta; both inlined in executeBlockStateless). The keys are keccak256 images: of each storage slot key (output.zig:209-211) and of each alloc_map address plus each deleted address (output.zig:125, :148). The preimages are distinct (hash-map keys; extractPostState removes deleted accounts from alloc, transition.zig:1446-1460), but distinct keys would need keccak256 to be collision-free on them, which the source does not establish and no proof can; nothing deduplicates before the sort. Treated as may contain duplicates (plan 'Decisions without the user': a precondition only when every caller's source establishes it)."
+    },
+    "f_8007d198": {
+      "copy": "sort.block.block__anon_10892",
+      "caller": "f_80012b64",
+      "call_site": ["0x8001c12c"],
+      "source": ["src/stateless/executor/transition.zig:438-442", "src/stateless/executor/transition.zig:433-437", "src/stateless/executor/transition.zig:314-320", "src/stateless/executor/transition.zig:443-452"],
+      "element": "u256",
+      "less_than": "x < y (transition.zig:440)",
+      "distinct": false,
+      "reason": "S34.5: map site 0x8001c12c in computeHash follows appendSlice (src array_list.zig appendSlice, block 0x8001c0f8) and is sort__anon_5326 = transition.zig:438, the sort of sr_list (u256 storage-read slots, appended from storage_reads at :437). The source says these lists may hold a slot twice ('Only the two sources can overlap, and that is resolved by an adjacent-dedup after the sort', :314-320; 'the only possible source is a slot reported by both evm_state and selfdestruct_reads', :443-444) and deduplicates after the sort (:445-452). Duplicates are sorted."
+    },
+    "f_8008baec": {
+      "copy": "sort.block.block__anon_11541",
+      "caller": "f_80011fec",
+      "call_site": ["0x80012184"],
+      "source": ["src/stateless/mpt/builder.zig:43-47", "src/stateless/mpt/builder.zig:27-41", "src/stateless/executor/output.zig:178", "src/stateless/executor/output.zig:189", "src/stateless/executor/output.zig:239", "src/stateless/executor/output.zig:243", "src/stateless/executor/output.zig:55", "src/stateless/executor/output.zig:71", "src/stateless/executor/output.zig:85"],
+      "element": "NibbleKV = struct { nibs: []u8, value: []const u8 } (src/stateless/mpt/builder.zig:31-34)",
+      "less_than": "std.mem.lessThan(u8, a.nibs, b.nibs) (builder.zig:45)",
+      "distinct": false,
+      "reason": "S34.5: trieRoot (builder.zig:27) sorts one NibbleKV per input key, the nibble expansion of the caller's key (builder.zig:36-40), with no deduplication. Target callers of trieRoot (map): output.computeStorageRootScratch f_8001224c (keys keccak256 of storage slots, output.zig:239, :243), transition.transitionWithContext f_8001e8fc and main.executeBlockStateless f_800308b0 (computeStateRoot keys keccak256(addr), output.zig:178, :189; tx/receipt roots RLP(index), output.zig:55, :71, :85, distinct). For the keccak-keyed callers distinctness needs keccak256 collision-freeness, which the source does not establish; so not established at every call site."
+    },
+    "f_8009f348": {
+      "copy": "sort.block.block__anon_12614",
+      "caller": "f_8000a48c",
+      "call_site": ["0x8000fe44"],
+      "source": ["src/evm/context/journal.zig:1057-1063", "src/evm/context/journal.zig:1033-1035", "src/evm/context/journal.zig:687", "src/evm/context/journal.zig:706", "src/evm/context/journal.zig:727", "src/evm/context/journal.zig:967", "src/evm/context/journal.zig:330-333"],
+      "element": "PendingBurn = struct { address: Address, amount: U256 } (src/evm/context/journal.zig:330-333)",
+      "less_than": "std.mem.order(u8, &a.address, &b.address) == .lt (journal.zig:1061)",
+      "distinct": true,
+      "reason": "S34.5: site 0x8000fe44 is emitBurnLogs (journal.zig:1057, inlined via postExecution, mainnet_builder.zig:828; block 0x8000fe24 src journal.zig:1058, block 0x8000fe38 src :1059). The only append to pending_burns is in addPendingBurn (journal.zig:1033-1034), which has no caller in the pinned sources (grep of src/: only its definition); every other use clears or shrinks it (:687, :706, :727, :967, :1074). So the list is always empty, emitBurnLogs returns at :1058, and the sort runs only on an empty slice: distinct vacuously. No precondition is needed for this caller."
+    }
   }
 }

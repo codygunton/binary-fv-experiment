@@ -235,3 +235,71 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   in both.
 - **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
 
+
+## D-S34.5a–g. S34 step 5, forecast corrections (S34Forecast, 2026-11-30, branch `s34a`)
+
+Code: `tools/zmap/metrics.py` (`ledgered`, `families`, `sampled_classes`, constants
+`DUP_KEYS_REF`/`DUP_KEYS_REF_CUTS`/`REUSE_DISCOUNT_BELOW`/`SAMPLED_MIN_CLOSED_CUTS`, `forecast`
+`copy_rates` and table `by_copy`, `reuse` on `families`, `compute` passes
+`reviews.json` `distinct_keys`); tests `tools/zmap/tests/test_forecast_s34.py`. Undo for all:
+revert those two files and the `distinct_keys` key of `map/reviews.json`, regenerate the map.
+
+### D-S34.5a. Keccak-keyed sorts count as "may contain duplicates"
+
+- **Question:** `__anon_8316` (`output.zig:152`, `:218`) and `__anon_11541` (`builder.zig:43`,
+  callers with keys `keccak256(addr)`/`keccak256(slot)`, `output.zig:178`, `:239`) sort keccak
+  images of distinct preimages: distinct or not?
+- **Options:** (a) distinct (preimages are hash-map keys); (b) not established.
+- **Choice:** (b), `distinct: false`. **Rule:** "a proof needs a precondition": add it only when
+  every caller's source establishes it; distinct images need keccak collision-freeness, which no
+  source line establishes and no proof can.
+- **Evidence:** `map/reviews.json` `distinct_keys` `f_8005a564`, `f_8008baec`.
+- **Changed:** both copies costed at the duplicate-key rate. **Undo:** set `distinct: true`.
+
+### D-S34.5b. One copy, several source sites: the verdict must hold at every site
+
+- **Question:** `__anon_7840` (`main.zig:237` distinct; `bal.zig:288` decoded BAL, no dedup) and
+  `__anon_8211` (`main.zig:232`, `:285` distinct; `bal.zig:257` decoded BAL, no dedup) are each
+  called from distinct and non-distinct sites (map call sites in `f_800308b0`).
+- **Options:** (a) per site; (b) per copy, false if any site may sort duplicates.
+- **Choice:** (b): the copy's code (and its cost) is shared. **Rule:** precondition rule ("never
+  put into a shared … contract a precondition that one copy's caller fails").
+- **Evidence:** `bal.zig:203-262`, `:268-293`, `block_validation.zig:181`; reviews records
+  `f_80042f84`, `f_8004fd6c`. **Undo:** set `distinct: true` in those records.
+
+### D-S34.5c. `__anon_12614` distinct (vacuously)
+
+- **Question:** `emitBurnLogs` sorts `pending_burns`; can addresses repeat?
+- **Choice:** distinct: the only append (`addPendingBurn`, `journal.zig:1033-1034`) has no caller
+  in the pinned sources; the list is always empty and the sort is not reached (`:1058`).
+  **Rule:** evidence order 2 (pinned source). **Evidence:** record `f_8009f348`. **Undo:** set
+  `distinct: false`.
+
+### D-S34.5d. Where the verdicts live
+
+- **Options:** (a) `obligations` (used for copies whose contract carries the flag); (b) a new
+  top-level `distinct_keys` keyed by copy. **Choice:** (b): none of the six has a contract, and
+  `metrics.py` reads one flag per copy. **Rule:** "anything else": fewer trusted lines.
+
+### D-S34.5e. Measured later-copy ratio: mean over proved later copies
+
+- **Question:** which later copies measure a family's ratio, and how they combine.
+- **Options:** (a) every ledgered later copy (the `reuse` table, including `__anon_9057` in proof
+  at 0.33); (b) proved later copies only; aggregate: mean or max.
+- **Choice:** (b), mean (dollars for the dollar rate, tokens for the token rate); a family under
+  0.4 costs copies at first-copy rate x that mean. **Rule:** the plan's own list of measured
+  ratios (`mem.rotate` 0.10, 0.04; `mergeInPlace` 0.94, 1.57, 1.45, plan "Status at revision 4")
+  leaves out the unfinished 9057; an unfinished copy's partial cost is not a reuse ratio.
+- **Changed:** `copy_rates` `later`. **Undo:** take `later` from `fs[1:]` unfiltered.
+
+### D-S34.5f. Duplicate-key rate is per open cut point in both units
+
+- **Question:** the headline unit is leaves; 377 counts cut points.
+- **Choice:** cost = open cut points x (`__anon_10553` ledgered $ / 377), same value for p25/p50/p75
+  (one measured copy). **Rule:** plan S34 step 5 states the rate per cut point; smaller scope.
+
+### D-S34.5g. "Closed" in the sampled-class rule
+
+- **Choice:** states `closed`, `closed+sail`, `closed+compliance` (`merge.CLOSED`), not
+  `closed-on-assumptions`; otherwise at least 30 map cut points with `closed` and ledgered
+  dollars > 0 for the function. **Rule:** literal plan text; smaller scope. **Undo:** use `PROVED`.
