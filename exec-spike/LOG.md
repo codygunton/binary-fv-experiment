@@ -1832,3 +1832,7 @@ Times local (2026-11-27). GNU time: `/usr/bin/time` is not installed on this hos
 - Tests: `Test/VcAlt.lean` (toy loop with two cuts at `L`, `Alt.reach`, negatives: duplicate
   (pc, alt), alt-0 leaves stated for the alt-1 cut, alt-0 run theorem as `run_<pc>_a1`, alt cut
   in a `PlanW`); zmap `test_merge.AltCuts`. No `ZesuExec/Fn/**` file edited.
+
+## Revision 4 start (2026-11-30)
+
+Spend baseline for rule 21: $2,499.01 by `zmap cost agents` (sum of session dollars) at exec-spike 6c9156d2. Checkpoint when the total passes $5,499.01. S30.1 dispatched (S30Hooks, branch s30-hooks).
