@@ -179,6 +179,7 @@ theorem B9057.leaf_35b4_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.pla
   have g11 : m'.reg (Fin.ofNat 32 11) = w (pn0 m D g 0) := by
     rd hm' 11; simp [pn0, numAt]; rfl
   have g15 : m'.reg (Fin.ofNat 32 15) = w D := by rd hm' 15; exact s120
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
   have g1' : m'.reg 1 = 0#64 := ZesuExec.Fn.Rotate.reg_at hm' 1
   exit_intro
   all_goals dsimp only
@@ -187,7 +188,7 @@ theorem B9057.leaf_35b4_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.pla
       (by rw [IpH9.slots, List.append_nil]; exact hsl'),
       ⟨Gc, Gc, hM, ⟨hM.1, rfl, List.Perm.refl _, fun h => (Nat.lt_irrefl 0 h).elim,
         fun i h1 h2 => (Nat.lt_irrefl 0 (Nat.lt_trans h1 h2)).elim, fun i _ h => hM.2 i h⟩, hS.keep hst.2⟩,
-      g1, g11, g15, trivial⟩
+      g1, g11, g15, g27, trivial⟩
   · unfold bPq bPn bI0
     rw [lvSlS hsl' (by simp [ip3S, i1B]) hlv hl28, hB, u80, g1']
     simp only [BitVec.toNat_zero, Nat.sub_zero]
@@ -265,7 +266,7 @@ theorem B9057.leaf_49bc_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.pla
   have hl28 := lvLen hpre
   obtain ⟨hab, hbe, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
   simp only [IpH9.regs, RegsAre] at hr
-  obtain ⟨r1, -⟩ := hr
+  obtain ⟨r1, r27, -⟩ := hr
   have hD := hlv.1
   have hD26 : D < 2 ^ 26 := by have := hlv.2.1; omega
   have hnn : pnn m D g j < 2 * D := by
@@ -296,13 +297,15 @@ theorem B9057.leaf_49bc_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.pla
       (C10553.pair_succ (m := m) (g := g) (j := j) hD).2.2.2]
     by_cases h : pnn m D g j < D <;> simp only [h, if_true, if_false] <;> congr 1 <;> omega
   have g15 : m'.reg (Fin.ofNat 32 15) = w D := by rd hm' 15; exact s120
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
   have g1' : m'.reg 1 = mh.reg 1 := ZesuExec.Fn.Rotate.reg_at hm' 1
   obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
   exit_intro
   all_goals dsimp only
   · exact he
   · exact ih9F_iff.mpr ⟨g, D, j + 1, s, hpre, he, hst.1, hlv, ⟨hip.1, hip.2.1, hj'⟩,
-      (by rw [IpH9.slots, List.append_nil]; exact hsl'), ⟨G1, Gc, h1, h2, h3.keep hst.2⟩, g1, g11, g15, trivial⟩
+      (by rw [IpH9.slots, List.append_nil]; exact hsl'), ⟨G1, Gc, h1, h2, h3.keep hst.2⟩, g1, g11, g15, g27,
+      trivial⟩
   · unfold bPq bI0
     rw [lvSlS hsl' (by simp [ip3S, i1B]) hlv hl28, hS, g1']
     omega
