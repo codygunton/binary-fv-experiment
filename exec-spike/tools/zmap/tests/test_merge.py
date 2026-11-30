@@ -48,10 +48,12 @@ class Legacy(unittest.TestCase):
         kinds = {t['kind'] for t in m['trust']}
         self.assertEqual(kinds, {'service', 'contract-unreviewed', 'assumed', 'obligation'})
         # S28: computeHash owes sort.block.block__anon_10553's distinct keys, executeBlockStateless
-        # (buildAccessedEntries inlined) __anon_9057's; open while unproved
+        # (buildAccessedEntries inlined) __anon_9057's; S34: detectAndRecord's caller f_8001e8fc
+        # owes its hash-map contracts' preconditions; open while unproved
         ob = [t for t in m['trust'] if t['kind'] == 'obligation']
         self.assertEqual([(t['fn'], t['from'], t['open']) for t in ob],
-                         [('f_80012b64', 'f_80076ed0', True), ('f_800308b0', 'f_8006b858', True)])
+                         [('f_80012b64', 'f_80076ed0', True), ('f_8001e8fc', 'f_800cbb74', True),
+                          ('f_800308b0', 'f_8006b858', True)])
 
     def test_card(self):
         m = run(STATUS)

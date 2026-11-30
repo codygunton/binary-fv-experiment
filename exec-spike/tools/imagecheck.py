@@ -14,8 +14,10 @@ import subprocess
 import sys
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FENCE = ['systemd-run', '--user', '--scope', '--slice=zesuworkloads.slice', '-p', 'MemoryMax=48G',
-         '-q', '--']
+# One module per job; lake still builds that module's stale imports in parallel, so each job runs
+# under the full-build lock at rule 13's 64 GiB (a 48 GiB fence killed C10553/Plan's rebuild).
+FENCE = ['/usr/bin/flock', '/home/cody/.cache/zesu-tmp/fullbuild.lock', 'systemd-run', '--user',
+         '--scope', '--slice=zesuworkloads.slice', '-p', 'MemoryMax=64G', '-q', '--']
 MAX_RODATA = 32
 
 
