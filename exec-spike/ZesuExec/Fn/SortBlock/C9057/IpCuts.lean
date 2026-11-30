@@ -2,6 +2,7 @@ import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.IpRotCuts
 import ZesuExec.Vc.Tactics
 import ZesuExec.Image.Names
+import ZesuExec.Fn.SortBlock.C9057.IpS5Cuts
 
 /-!
 # `sort.block.block__anon_9057`: the in-place branch's unreachable cuts: cut lemmas and leaves (programme plan S28)
@@ -573,5 +574,45 @@ theorem B9057.cut_49bc : CutOK B9057.plan B9057.plan.cuts[315]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
 theorem B9057.cut_4ab4 : CutOK B9057.plan B9057.plan.cuts[316]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
+theorem B9057.cut_7804 : CutOK B9057.plan B9057.plan.cuts[372]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_780c : CutOK B9057.plan B9057.plan.cuts[373]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_781c : CutOK B9057.plan B9057.plan.cuts[374]! := by
+  cut_intro; intro m mh hA; exact s5i_cut hA
+theorem B9057.cut_7924 : CutOK B9057.plan B9057.plan.cuts[375]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7930 : CutOK B9057.plan B9057.plan.cuts[376]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7950 : CutOK B9057.plan B9057.plan.cuts[377]! := by
+  cut_intro; intro m mh hA; exact s5l_cut hA
+theorem B9057.cut_798c : CutOK B9057.plan B9057.plan.cuts[378]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_79e0 : CutOK B9057.plan B9057.plan.cuts[379]! := by
+  cut_intro; intro m mh hA; exact s5r_cut hA
+theorem B9057.cut_7a50 : CutOK B9057.plan B9057.plan.cuts[380]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7a70 : CutOK B9057.plan B9057.plan.cuts[381]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7a94 : CutOK B9057.plan B9057.plan.cuts[382]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7ac4 : CutOK B9057.plan B9057.plan.cuts[383]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7af8 : CutOK B9057.plan B9057.plan.cuts[384]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7b28 : CutOK B9057.plan B9057.plan.cuts[385]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7b50 : CutOK B9057.plan B9057.plan.cuts[386]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7bec : CutOK B9057.plan B9057.plan.cuts[387]! := by
+  cut_intro; intro m mh hA; exact s5w1_cut hA
+theorem B9057.cut_7d38 : CutOK B9057.plan B9057.plan.cuts[388]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7de0 : CutOK B9057.plan B9057.plan.cuts[389]! := by
+  cut_intro; intro m mh hA; exact s5w2_cut hA
+theorem B9057.cut_7f2c : CutOK B9057.plan B9057.plan.cuts[390]! := by
+  cut_intro; intro m mh hA; exact s5_cut hA
+theorem B9057.cut_7f90 : CutOK B9057.plan B9057.plan.cuts[391]! := by
+  cut_intro; intro m mh hA; exact s5w3_cut hA
 
 end ZesuExec.Fn.SortBlock.C9057
