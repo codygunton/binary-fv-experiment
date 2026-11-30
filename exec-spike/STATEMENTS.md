@@ -1081,3 +1081,8 @@ Fixed before the proof (plan S19, "the final theorem's statement, fixed early");
   re-rendered Lean data changed for DTF, B10553, B9057 and the emulator sets
   (`Memmove`/`Sha256` `SnapData`, `SszRoot` `ProgSnapData`/`SparseSnapData`); every
   `post_snapshot` rebuilt.
+
+## S34 step 3: `runDispatch` (draft, unreviewed; S34Interp, branch `s34c`)
+
+New draft contract, no end theorem yet. `ZesuExec/Fn/Interp/Spec.lean`: `Pre σ` (frame, `Interpreter`, context, code, stack buffer of 1024 slots and memory buffer in RAM, present, pairwise disjoint; `ctx.interpreter = self`; union tag bit 0 set; `stack.length ≤ 1024`; memory length a multiple of 32 within capacity; allocator `Heap σ.L`); `Post σ m'`: `Returns`, memory changed only in frame ∪ `Interpreter` ∪ stack buffer ∪ memory buffer ∪ `Priv σ.L`, and `∃ F, Steps (absF entry) F ∧ Sim F (absF m')` with the frame halted or a sub-call pending. `Steps` is over `ZStep` (`Fn/Interp/Model.lean`: EVM-Sail's `ADD`, `PUSH1`, `MLOAD` plus Zesu's allocation-failure halt, D50). Draft gaps: the cold handlers' host footprint (M7) is not in `Writes`; other opcodes have no `ZStep` constructor yet.
+`instruction_context.expandMemory` (compiled ABI: `a0` = `*Interpreter`, `a1` = new size) draft contract, not yet in Lean: `Pre`: `Heap L`, 256 bytes of stack, `memLen < n`, the buffer a live block of `L` or capacity 0; `Post`: `Returns`, writes only `Priv L` ∪ the stack below `sp` ∪ `gas.remaining` ∪ the `memory` fields ∪ the old buffer; `a0 = 1` → gas reduced by `mem_cost(⌈n/32⌉) − mem_cost(len/32)`, length `32⌈n/32⌉`, old bytes kept and the new ones zero, buffer a live block of the new `L'`; `a0 = 0` → cost above gas (gas unchanged) or allocation failure (gas reduced).

@@ -3739,3 +3739,5 @@
 {"schema": 2, "rec": "stop", "id": 903, "agent": "S305Fix", "ts": "2026-11-30T08:30:11Z", "outcome": "open", "note": "S30.5b handoff: Platform/services/tools/snapshots/svc_test done; full build + witness repairs + docs + gate pending (uncommitted in wt-s305b)"}
 {"schema": 2, "rec": "start", "id": 904, "ts": "2026-11-30T10:19:19Z", "fn": null, "item": "S30.5 finish", "kind": "infra", "agent": "S305Fin", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 904, "agent": "S305Fin", "ts": "2026-11-30T12:32:07Z", "outcome": "closed", "note": "S30.5 gate passed: F4 witness, Status hash fix, 3 wave builds, hashes/axioms compared, difftest 233/233, svc_test 12/12 on pin, map test 155 OK, verify PASS"}
+{"schema": 2, "rec": "start", "id": 905, "ts": "2026-11-30T12:41:00Z", "fn": "f_800ab11c", "item": "S34.3 contract draft (runDispatch, expandMemory) and probe setup", "kind": "contract", "agent": "S34Interp", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 905, "agent": "S34Interp", "ts": "2026-11-30T13:38:27Z", "outcome": "open", "note": "S34.3 probe: 2 cut points closed (ADD, PUSH1 joins), 4 cut lemmas; stopped at request budget"}
