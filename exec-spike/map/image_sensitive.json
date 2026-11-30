@@ -1,0 +1,13 @@
+{
+ "comment": "Modules that failed (heartbeat or recursion depth) after an image change though their own source did not change (plan rule 24). tools/imagecheck.py builds each; add any module that later fails after an image change. legacy_rodata: ranges above 32 bytes that predate rule 24 (D55); no entry may be added.",
+ "legacy_rodata": ["0x80114fb8:80", "0x80110050:40", "0x80110418:40", "0x801103f0:40"],
+ "modules": [
+  "ZesuExec.Fn.F1.Spec",
+  "ZesuExec.Fn.F3.Spec",
+  "ZesuExec.Fn.F6.Spec",
+  "ZesuExec.Fn.TX.Spec",
+  "ZesuExec.Fn.Scratch.AllocNonVacuous",
+  "ZesuExec.Fn.SortBlock.C10553.Plan",
+  "ZesuExec.Test.Decode"
+ ]
+}

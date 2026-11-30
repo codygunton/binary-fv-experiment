@@ -549,3 +549,14 @@ Numbered by stage so that stages running beside each other do not collide.
 - **Options:** drop the interpreter from the shared image; split the segment like every other rodata range (32 bytes each).
 - **Choice:** split into 64 segments of 32 bytes in `tools/gen_image.sh`; regenerate. Same bytes (`check_image`: 0 mismatches). Also `decode_table_size` 34256 (both probes left it at 23799). **Rule:** fewer trusted lines, smaller scope.
 - **Undo:** restore `0x80113d20:2048` and regenerate.
+
+## D55. Rule 24's 32-byte limit and the four older rodata ranges (2026-11-30)
+
+- **Question:** `gen_image.py` does not split rodata; four ranges above 32 bytes predate rule 24 (`0x80114fb8:80`, `0x80110050:40`, `0x80110418:40`, `0x801103f0:40`) and never caused a failure.
+- **Options:** split them now (changes segments every existing proof was built against); allow them by name.
+- **Choice:** listed as `legacy_rodata` in `map/image_sensitive.json`; `tools/imagecheck.py` refuses any other range above 32 bytes. **Rule:** fewer trusted lines changed. **Undo:** empty the list and split the ranges.
+
+## D56. `F6/Spec` non-vacuity stops evaluating the image (rule 26)
+
+- **Question:** after the image grew, `F6.pre_nonvacuous` timed out: its `decide +kernel` goals evaluated `witness.mem`, which looked up every address in the whole rodata list.
+- **Choice:** `witnessMem` is a separate irreducible definition; `witnessMem_ram` proves (from `zesu_rodata_range`) that above `Layout.rodataHi` it is `witnessRam`, so the 600 RAM bytes are decided without the image; the proof is split into per-conjunct lemmas. Statement of `pre_nonvacuous` unchanged. **Rule:** rule 26. **Undo:** revert `Fn/F6/Spec.lean`.
