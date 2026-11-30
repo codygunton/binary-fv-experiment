@@ -102,7 +102,7 @@ def S2Tag (F : (Nat → Nat → Byte) → (Nat → Nat → Byte) → Prop) : Pro
 def S2Roll (F : (Nat → Nat → Byte) → (Nat → Nat → Byte) → (Nat → Nat → Byte) → Prop) : Prop :=
   ∃ G1 Gp Ch G, S2Ctx m x G1 Gp ∧ SliceIs cfg.E (len m) (ptr m) mh G ∧ CacheIs m mh Ch ∧
     RollInv cfg.E cfg.key Gp G1 (s2P m x) Ch G (x 4) (x 5) (x 6) (x 9) ∧
-    BlkB (s2P m x) (x 6) (x 7) (x 8) ∧ F Gp Ch G
+    BlkB (s2P m x) (x 6) (x 7) (x 8) ∧ x 8 ≤ (s2P m x).e ∧ F Gp Ch G
 
 /-- Inside a drop: `Gr`, `Chr` the items and cache before it (`DropPre`), `bsp = x 10` the split,
 `mn = x 11` the minimum block's slot (`MinTag` over all remaining blocks), the current items `G`
@@ -119,7 +119,7 @@ end
 /-! ## Phases -/
 
 inductive S2
-  | b0c | b38 | b98 | ce8 | d90 | dc8 | e50 | ebc | f10 | f18 | f48 | f68 | f84
+  | b0c | b38 | b98 | ce8 | d90 | dc8 | e50 | ebc | f10 | f18 | f48 | f68 | f84 | d0 | d1 | d2 | d3
   deriving DecidableEq, Repr
 
 /-- The phase's cut point. -/
@@ -137,6 +137,7 @@ def S2.pc : S2 → Nat
   | .f48 => addr% B9057 + 0x56f0
   | .f68 => addr% B9057 + 0x5710
   | .f84 => addr% B9057 + 0x572c
+  | .d0 | .d1 | .d2 | .d3 => addr% B9057 + 0x578c
 
 section
 variable (m : Machine) (x : Vars)
@@ -169,6 +170,8 @@ def S2.regs : S2 → List (Nat × Word)
   | .f68 => [(21, ip m (x 9)), (22, w (x 10))] ++ s2RollR m x
   | .f84 => [(9, w (x 11)), (18, w (8 * ybs m x)), (19, w (32 * ybs m x)), (21, ip m (x 9)),
       (22, w (x 10)), (23, w (yK m x)), (26, w (ylb1 m x)), (27, ptr m)]
+  | .d0 | .d1 | .d2 | .d3 => [(1, ip m (ybs m x)), (10, w (x 12)), (11, ip m (x 11 + x 12) + w 11),
+      (12, w (yK m x - x 12)), (21, ip m (x 9))]
 
 /-- The pair body's frame slots: the pair loop's (`ip3S`, the iterator's 232/216) and `B.end`
 (184, 208). -/
@@ -198,6 +201,9 @@ def S2.slots : S2 → List (Nat × Word)
       [(296, w (x 9 - 1)), (320, w (ybs m x - yK m x)), (336, w (ybs m x)), (352, w (x 6)), (376, w (x 4))]
   | .ebc | .f10 | .f18 | .f48 | .f68 => s2Loop m x ++ s2Head m x
   | .f84 => s2Loop m x ++ s2Head m x ++ [(336, w (ybs m x + yK m x))]
+  | .d0 | .d1 | .d2 | .d3 => s2Loop m x ++ s2Head m x ++
+      [(288, w (ylb1 m x)), (336, w (ybs m x + yK m x)), (344, w (x 10)), (376, w (ybs m x - x 10)),
+        (384, ip m (ybs m x))]
 
 end
 
@@ -225,6 +231,14 @@ def S2.P (m mh : Machine) (x : Vars) : S2 → Prop
       DropCond cfg.E cfg.key (s2P m x) G (x 4) (x 5) (x 6) (x 9) (x 7) (x 8) ∧
       Split cfg.E cfg.key (s2P m x) G (x 4) (x 5) (x 6) (x 9) (x 10))
   | .f84 => S2Drop m mh x (fun _ Chr Gr Ch G => G = Gr ∧ Ch = Chr)
+  | .d0 => S2Drop m mh x (fun _ Chr Gr Ch G => G = bswapG Gr (ybs m x) (x 11) (x 12) ∧ x 12 < yK m x ∧
+      Ch = Chr ∧ x 12 = 0 ∧ x 11 ≠ ybs m x)
+  | .d1 => S2Drop m mh x (fun _ Chr Gr Ch G => G = bswapG Gr (ybs m x) (x 11) (x 12) ∧ x 12 < yK m x ∧
+      Ch = Chr ∧ 0 < x 12 ∧ x 11 ≠ ybs m x)
+  | .d2 => S2Drop m mh x (fun _ Chr Gr Ch G => G = bswapG Gr (ybs m x) (x 11) (x 12) ∧ x 12 < yK m x ∧
+      Ch = Chr ∧ x 12 = 0 ∧ x 11 = ybs m x)
+  | .d3 => S2Drop m mh x (fun _ Chr Gr Ch G => G = bswapG Gr (ybs m x) (x 11) (x 12) ∧ x 12 < yK m x ∧
+      Ch = Chr ∧ 0 < x 12 ∧ x 11 = ybs m x)
 
 /-! ## The form -/
 
@@ -303,6 +317,12 @@ after the drop, the merge (`2^11` per element of `[la, bsp)`), the block swap, s
 def bD2 (e la bs bsp K : Nat) (u : Bool) : Nat :=
   (psi2 e bsp (bs + K) u (bs - bsp) + 1100) + 2 ^ 11 * (bsp - la) + 3 * 2 ^ 11 * K + 2 ^ 13
 
+/-- The drop's `blockSwap` loop: as `bD2` with `2^11` per element left to swap (`a2 = r`) instead
+of `2^11·K`, less `128`. -/
+def bE2 (e la bs bsp K : Nat) (u : Bool) (r : Nat) : Nat :=
+  (psi2 e bsp (bs + K) u (bs - bsp) + 1100) + 2 ^ 11 * (bsp - la) + 2 * 2 ^ 11 * K + 2 ^ 13 +
+    2 ^ 11 * r + 128
+
 /-- The phase's budget. -/
 def S2.bud (m mh : Machine) : S2 → Nat
   | .b0c => bF2 (sN2 184 m mh) m mh + 2 ^ 16 * (sN2 184 m mh - sN2 328 m mh) + 2 ^ 24 + 2 ^ 19 +
@@ -327,9 +347,11 @@ def S2.bud (m mh : Machine) : S2 → Nat
       (sN2 264 m mh != sN2 272 m mh) (rN2 20 mh) + 356
   | .f68 => bF2 (sN2 184 m mh) m mh + bD2 (sN2 184 m mh) (sN2 328 m mh) (rN2 25 mh) (rN2 22 mh)
       (rN2 23 mh) (sN2 264 m mh != sN2 272 m mh) +
-      2 ^ 9 * ((rN2 24 mh - (rN2 25 mh + rN2 23 mh)) / rN2 23 mh) + 768
+      2 ^ 9 * ((rN2 24 mh - (rN2 25 mh + rN2 23 mh)) / rN2 23 mh) + 2 ^ 13 + 768
   | .f84 => bF2 (sN2 184 m mh) m mh + bD2 (sN2 184 m mh) (sN2 328 m mh) (sN2 336 m mh - rN2 23 mh)
       (rN2 22 mh) (rN2 23 mh) (sN2 264 m mh != sN2 272 m mh) + 256
+  | .d0 | .d1 | .d2 | .d3 => bF2 (sN2 184 m mh) m mh + bE2 (sN2 184 m mh) (sN2 328 m mh)
+      (sN2 336 m mh - sN2 312 m mh) (sN2 344 m mh) (sN2 312 m mh) (sN2 264 m mh != sN2 272 m mh) (rN2 12 mh)
 
 /-! ## Start states -/
 
@@ -349,23 +371,72 @@ def ixHead (mh : Machine) : Word := w (24 * (mh.reg 13).toNat)
 /-- The return's offset `s6 − s5`. -/
 def ixRet (mh : Machine) : Word := mh.reg 22 - mh.reg 21
 
+/-- The drop's `blockSwap(blockA.start, minA, K)` loop (`B9057+0x578c`, element `a0` of the block):
+the elements `blockA.start + a0` (through `ra + 24·a0`), `minA + a0` (`a1 − 11`), `items[indexA]`
+(`s5`, the exit's swap) and `items[blockA.start]` (`ra` reloaded from slot 384 for the exit). One
+state per case: `d0` `a0 = 0` (`ra` the block's element itself, `a0` the literal `0`), `minA ≠
+blockA.start`; `d1` `a0 ≥ 1` (`ra` region 1's base less `24·a0`, slot 384 region 4), `minA ≠
+blockA.start`; `d2`, `d3` the same with `minA = blockA.start` (`a1 − 11` in region 1). -/
+def SD0 : SState :=
+  entryState (fun i => if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 cfg.fs)
+    else if i = 1 then some (.ptr 1 0) else if i = 10 then some (.lit 0) else if i = 11 then some (.ptr 2 11)
+    else if i = 21 then some (.ptr 3 0) else none) [frameR cfg, elemW, elemW, elemW] [⟨0, 384, 8, .ptr 1 0⟩]
+def SD1 : SState :=
+  entryState (fun i => if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 cfg.fs)
+    else if i = 1 then some (.bin .sub (.ptr 1 0) (ix24 10)) else if i = 11 then some (.ptr 2 11)
+    else if i = 21 then some (.ptr 3 0) else none) [frameR cfg, elemW, elemW, elemW, elemW]
+    [⟨0, 384, 8, .ptr 4 0⟩]
+def SD2 : SState :=
+  entryState (fun i => if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 cfg.fs)
+    else if i = 1 then some (.ptr 1 0) else if i = 10 then some (.lit 0) else if i = 11 then some (.ptr 1 11)
+    else if i = 21 then some (.ptr 2 0) else none) [frameR cfg, elemW, elemW] [⟨0, 384, 8, .ptr 1 0⟩]
+def SD3 : SState :=
+  entryState (fun i => if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 cfg.fs)
+    else if i = 1 then some (.bin .sub (.ptr 1 0) (ix24 10)) else if i = 11 then some (.ptr 1 11)
+    else if i = 21 then some (.ptr 2 0) else none) [frameR cfg, elemW, elemW, elemW] [⟨0, 384, 8, .ptr 3 0⟩]
+
+/-- `blockA.start + a0` as `ra + 24·a0`. -/
+def dCur (mh : Machine) : Word := mh.reg 1 + w (24 * (mh.reg 10).toNat)
+
+def envD0 (m mh : Machine) : Env :=
+  entryEnv mh [(frame cfg m, cfg.fs), (mh.reg 1, 24), (mh.reg 11 - w 11, 24), (mh.reg 21, 24)]
+def envD1 (m mh : Machine) : Env :=
+  entryEnv mh [(frame cfg m, cfg.fs), (dCur mh, 24), (mh.reg 11 - w 11, 24), (mh.reg 21, 24), (mh.reg 1, 24)]
+def envD2 (m mh : Machine) : Env :=
+  entryEnv mh [(frame cfg m, cfg.fs), (mh.reg 1, 24), (mh.reg 21, 24)]
+def envD3 (m mh : Machine) : Env :=
+  entryEnv mh [(frame cfg m, cfg.fs), (dCur mh, 24), (mh.reg 21, 24), (mh.reg 1, 24)]
+
 /-- The phase's start state and environment. -/
 def S2.S : S2 → SState
   | .b98 => SSw 21 11 11 11
   | .e50 => SIx (ix24 13)
   | .ebc => SIx (.bin .sub (.var 22) (.var 21))
+  | .d0 => SD0
+  | .d1 => SD1
+  | .d2 => SD2
+  | .d3 => SD3
   | _ => SF cfg
 
 def S2.env (m mh : Machine) : S2 → Env
   | .b98 => envSw 21 11 11 11 m mh
   | .e50 => envIx ixHead m mh
   | .ebc => envIx ixRet m mh
+  | .d0 => envD0 m mh
+  | .d1 => envD1 m mh
+  | .d2 => envD2 m mh
+  | .d3 => envD3 m mh
   | _ => envF cfg m mh
 
 /-! ## The cuts -/
 
 /-- A cut of segment 2. -/
 def cs2 (ph : S2) : Cut Machine := ⟨ph.pc, ph.S, (s2F ph).A, fun m mh => ph.env m mh, fun m mh => ph.bud m mh⟩
+
+/-- `B9057+0x578c`'s alternatives (`alt` 1–3, plan indices 392–394; `d0` is alt 0). -/
+def cs2d1 : Cut Machine := { cs2 .d1 with alt := 1 }
+def cs2d2 : Cut Machine := { cs2 .d2 with alt := 2 }
+def cs2d3 : Cut Machine := { cs2 .d3 with alt := 3 }
 
 /-- A segment-2 cut in `SF`. -/
 theorem s2_cut {ph : S2} {m mh : Machine} (hA : (s2F ph).A m mh) :
