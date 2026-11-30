@@ -1899,3 +1899,5 @@ Spend baseline for rule 21: $2,499.01 by `zmap cost agents` (sum of session doll
 ## User ruling 2026-11-30: ZisK layout follows the pin
 
 Layout constants (memcpy staging 0xa0400f00, output 0xa0410000, SYS_ADDR 0xa0400000) follow the ELF's ZisK pin fbbc69bc, not /home/cody/zisk eed62f4d9; ziskemu rebuilt at the pin. Scheduled after S31 (rule 20). Evidence: REVIEW/memcpy-staging.md, LOG.md S30.2.
+
+Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agents` (baseline $2,499.01). Rule 23 in force: decisions in DECISIONS.md.
