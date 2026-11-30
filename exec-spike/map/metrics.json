@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-30T12:28:39Z",
+ "generated": "2026-11-30T12:33:30Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 880,
@@ -468,7 +468,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "-",
-     24
+     25
     ],
     [
      "f_8000050c",
@@ -477,7 +477,7 @@
      "unreviewed",
      "ZesuExec.Fn.DTF.pre_nonvacuous",
      "ZesuExec.Fn.DTF.post_snapshot",
-     3
+     4
     ],
     [
      "f_80041f38",
@@ -486,7 +486,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     17
+     18
     ],
     [
      "f_8004218c",
@@ -495,7 +495,7 @@
      "unreviewed",
      "-",
      "-",
-     0
+     1
     ],
     [
      "f_80042494",
@@ -504,7 +504,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     17
+     18
     ],
     [
      "f_80042b2c",
@@ -531,7 +531,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     13
+     14
     ],
     [
      "f_8006464c",
@@ -540,7 +540,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     12
+     13
     ],
     [
      "f_8006b858",
@@ -558,7 +558,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C9098.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C9098.post_snapshot",
-     0
+     1
     ],
     [
      "f_80074838",
@@ -567,7 +567,7 @@
      "-",
      "ZesuExec.Fn.MemSwap.C9080.pre_nonvacuous",
      "ZesuExec.Fn.MemSwap.C9080.post_snapshot",
-     0
+     1
     ],
     [
      "f_80074980",
@@ -576,7 +576,7 @@
      "-",
      "ZesuExec.Fn.AeLessThan.pre_nonvacuous",
      "ZesuExec.Fn.AeLessThan.post_snapshot",
-     0
+     1
     ],
     [
      "f_80076ed0",
@@ -585,7 +585,7 @@
      "unreviewed",
      "ZesuExec.Fn.SortBlock.C10553.pre_nonvacuous",
      "ZesuExec.Fn.SortBlock.C10553.post_snapshot",
-     0
+     1
     ],
     [
      "f_8007cc68",
@@ -594,7 +594,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     12
+     13
     ],
     [
      "f_8007cdbc",
@@ -603,7 +603,7 @@
      "unreviewed",
      "ZesuExec.Fn.BaLessThan.pre_nonvacuous",
      "ZesuExec.Fn.BaLessThan.post_snapshot",
-     4
+     5
     ],
     [
      "f_8008a26c",
@@ -612,7 +612,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     9
+     10
     ],
     [
      "f_80098ddc",
@@ -621,7 +621,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     13
+     14
     ],
     [
      "f_800a8f30",
@@ -630,7 +630,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     12
+     13
     ],
     [
      "f_800cb40c",
@@ -639,7 +639,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "-",
-     30
+     31
     ],
     [
      "f_800d5cb8",
@@ -648,7 +648,7 @@
      "unreviewed",
      "-",
      "-",
-     24
+     25
     ],
     [
      "f_800d6274",
@@ -657,7 +657,7 @@
      "unreviewed",
      "-",
      "-",
-     0
+     1
     ],
     [
      "f_800d6554",
@@ -666,7 +666,7 @@
      "unreviewed",
      "ZesuExec.Fn.F5.pre_nonvacuous",
      "-",
-     1
+     2
     ],
     [
      "f_800d677c",
@@ -675,7 +675,7 @@
      "unreviewed",
      "ZesuExec.Fn.F4.pre_nonvacuous",
      "-",
-     1
+     2
     ],
     [
      "f_800d6960",
@@ -684,7 +684,7 @@
      "unreviewed",
      "-",
      "-",
-     23
+     24
     ],
     [
      "f_800db7a4",
@@ -693,7 +693,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     13
+     14
     ],
     [
      "f_800db904",
@@ -702,7 +702,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     17
+     18
     ],
     [
      "f_800db944",
@@ -711,7 +711,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     17
+     18
     ],
     [
      "f_800e06d0",
@@ -720,7 +720,7 @@
      "unreviewed",
      "ZesuExec.Fn.Memmove.pre_nonvacuous",
      "ZesuExec.Fn.Memmove.post_snapshot",
-     0
+     1
     ],
     [
      "f_800e06f0",
@@ -729,7 +729,7 @@
      "unreviewed",
      "ZesuExec.Fn.Memset.pre_nonvacuous",
      "ZesuExec.Fn.Memset.post_snapshot",
-     0
+     1
     ],
     [
      "f_800ea180",
@@ -738,7 +738,7 @@
      "unreviewed",
      "ZesuExec.Fn.Sha256.pre_nonvacuous",
      "ZesuExec.Fn.Sha256.post_snapshot",
-     0
+     1
     ],
     [
      "f_800f5b30",
@@ -747,7 +747,7 @@
      "unreviewed",
      "ZesuExec.Fn.Entry.pre_nonvacuous",
      "-",
-     0
+     1
     ]
    ]
   },
@@ -1259,18 +1259,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1935.93,
-   "totalTokens": 5683478914.15,
-   "requests": 23390.35,
-   "minutes": 9789.53,
-   "builds": 3201.84
+   "usd": 1936.89,
+   "totalTokens": 5687112402.15,
+   "requests": 23407.35,
+   "minutes": 9797.83,
+   "builds": 3202.84
   },
-  "session_usd": 2593.92,
-  "unattributed_usd": 655.29,
+  "session_usd": 2595.23,
+  "unattributed_usd": 655.63,
   "unattributed_share": 0.2526,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.1999,
+  "infrastructure_share": 0.2003,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1346,11 +1346,11 @@
     [
      "infra",
      63,
-     386.95,
-     1187670647.83,
-     4566.11,
-     2208.52,
-     473.5
+     387.91,
+     1191304135.83,
+     4583.11,
+     2216.82,
+     474.5
     ],
     [
      "leaf",
@@ -1840,10 +1840,10 @@
    "rows": [
     [
      "coordinator",
-     174.1,
-     15.37,
+     174.56,
+     15.83,
      158.73,
-     0.9117,
+     0.9093,
      0
     ],
     [
@@ -2703,6 +2703,14 @@
      0
     ],
     [
+     "S305Fin",
+     7.85,
+     7.09,
+     0.76,
+     0.0968,
+     0
+    ],
+    [
      "S305Prep",
      7.84,
      7.5,
@@ -2764,14 +2772,6 @@
      2.78,
      4.26,
      0.6049,
-     0
-    ],
-    [
-     "S305Fin",
-     7.0,
-     6.59,
-     0.41,
-     0.059,
      0
     ],
     [
@@ -8728,8 +8728,8 @@
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.6373,
-  "closed_items": 386,
+  "tier1_closed_share": 0.6357,
+  "closed_items": 387,
   "escalations": 24,
   "tier1_invalid_items": 137,
   "by_tier": {
@@ -8765,12 +8765,12 @@
     [
      2,
      202,
-     140,
+     141,
      75,
-     1433.15,
-     4049510393.0,
-     7.09,
-     20047081,
+     1434.11,
+     4053143881.0,
+     7.1,
+     20065069,
      19,
      777,
      1.17,
