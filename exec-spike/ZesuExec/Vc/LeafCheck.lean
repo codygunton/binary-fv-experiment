@@ -10,14 +10,19 @@ into its parts (the logical variables as local constants, one hypothesis per reg
 equation, slot word and fact); after the leaf's run, the target `Form.A F g m'` gets one
 metavariable per logical variable and one goal per part, closed in this order:
 
-1. facts (memory facts and atoms; then linear facts that unify): by a hypothesis, or by **one**
+1. facts (memory facts and atoms; then linear facts that unify): by a hypothesis, or by a
    `@[zesu_step]` lemma whose conclusion (or a conjunct of it) has the fact's head symbol, or has
    it once its own head is unfolded (a postcondition the exit shows unfolded). The
    lemma's conclusion is unified with the fact (this instantiates the target's variables), its
    propositional premises are matched against the hypotheses (non-arithmetic ones first, in
-   order), and the premises left are closed by `decide`. A step lemma's whole conclusion is
-   kept, so its other conjuncts close later facts as hypotheses. No backtracking beyond trying
-   the tagged lemmas for that head.
+   order). With depth two (the default; programme plan S33), each atom premise left may be
+   closed by **one more** tagged lemma whose head matches (its own premises only by hypotheses,
+   `decide` or deferral). Then the arithmetic premises by hypotheses; the premises left are
+   closed by `decide`, else, when arithmetic (a relation or an equation of numbers), deferred to
+   step 3 as goals of their own. A step lemma's whole conclusion is kept, so its other conjuncts
+   close later facts as hypotheses. The tagged lemmas are tried in declaration order and the
+   first that closes the fact is taken; no backtracking, no other search. `leaf_check 1` is the
+   depth-one check of S25 (with deferral).
 2. a variable still open is solved from a register equation `reg r = w (x j)`:
    `x j := (m'.reg r).toNat`.
 3. the rest (pc, register and slot equations, linear facts, the budget) together: the leaf's
@@ -210,6 +215,15 @@ def isArith (ty : Expr) : MetaM Bool := do
   let ty ← whnfR (← instantiateMVars ty)
   return [``LE.le, ``LT.lt, ``GE.ge, ``GT.gt, ``Ne, ``Not].contains (ty.getAppFn.constName?.getD .anonymous)
 
+/-- A premise the arithmetic stage may prove when no hypothesis closes it: a relation, a negation,
+or an equation of natural numbers or words. -/
+def deferrable (ty : Expr) : MetaM Bool := do
+  if ← isArith ty then return true
+  let ty ← whnfR (← instantiateMVars ty)
+  unless ty.isAppOfArity ``Eq 3 do return false
+  let α ← whnfR ty.appFn!.appFn!.appArg!
+  return α.isConstOf ``Nat || α.isAppOfArity ``BitVec 1
+
 /-- `isDefEq` at transparency `tr` within 20000 heartbeats: an unfolding that runs away (a model
 function unfolded on both sides) counts as a failure, leaving no assignment. -/
 def defEqBounded (tr : TransparencyMode) (a b : Expr) : MetaM Bool := do
@@ -249,13 +263,23 @@ def byDecide (ty : Expr) : MetaM (Option Expr) := do
     return some (mkApp3 (mkConst ``of_decide_eq_true) ty inst (← mkEqRefl (mkConst ``Bool.true)))
   catch _ => return none
 
+/-- What a step lemma gives: the proof of the fact, the conclusions applied (each lemma's whole
+conclusion with its proof, to join the known facts) and the premises deferred to arithmetic. -/
+structure StepRes where
+  proof    : Expr
+  concls   : List (Expr × Expr)
+  deferred : List MVarId
+
 /-- Apply step lemma `n` to close `goal` through a conjunct of its conclusion with head
 `head` (directly or after unfolding the conjunct's head once: a postcondition the exit shows
-unfolded): the proof and the whole conclusion with its proof. -/
-def stepFor (n : Name) (head : Name) (goal : Expr) (known : Array (Expr × Expr)) :
-    MetaM (Option (Expr × Expr × Expr)) := do
+unfolded). With `depth ≥ 2` an atom premise no hypothesis closes may be closed by one more step
+lemma (`depth - 1`). -/
+partial def stepFor (depth : Nat) (n : Name) (head : Name) (goal : Expr)
+    (known : Array (Expr × Expr)) : MetaM (Option StepRes) := do
   let c ← mkConstWithFreshMVarLevels n
-  let (mvs, _, concl) ← forallMetaTelescopeReducing (← inferType c)
+  -- the lemma's own binders only: a conclusion that is a definition of a `∀` (`SliceIs`) stays
+  let ty ← inferType c
+  let (mvs, _, concl) ← forallMetaTelescopeReducing ty (some ty.getForallArity)
   let prf := mkAppN c mvs
   for (cty, cp) in ← conjuncts concl prf do
     let h1 ← headOf cty
@@ -265,41 +289,73 @@ def stepFor (n : Name) (head : Name) (goal : Expr) (known : Array (Expr × Expr)
     unless h1 == some head || h2 == some head do continue
     let s ← saveState
     try
-      unless ← defEqBounded .default cty goal do s.restore; continue
-      -- premises: non-arithmetic ones from hypotheses, in order; then arithmetic ones; then
-      -- `decide`
-      for pass in [0, 1] do
-        for mv in mvs do
-          if ← mv.mvarId!.isAssigned then continue
-          let ty ← instantiateMVars (← inferType mv)
-          unless ← isProp ty do continue
-          if (pass == 0) == (← isArith ty) then continue
-          if let some p ← byHyp ty known then mv.mvarId!.assign p
-      for mv in mvs do
-        if ← mv.mvarId!.isAssigned then continue
+      unless ← defEqBounded .default cty goal do
+        trace[leaf_check] "{n}: no match: {← instantiateMVars cty}"
+        s.restore; continue
+      let mut concls : List (Expr × Expr) := []
+      let mut deferred : List MVarId := []
+      let open? (mv : Expr) : MetaM (Option Expr) := do
+        if ← mv.mvarId!.isAssigned then return none
         let ty ← instantiateMVars (← inferType mv)
-        unless ← isProp ty do continue
+        unless ← isProp ty do return none
+        return some ty
+      -- non-arithmetic premises from hypotheses, in order
+      for mv in mvs do
+        let some ty ← open? mv | continue
+        if ← isArith ty then continue
+        if let some p ← byHyp ty known then mv.mvarId!.assign p
+      -- depth two: an atom premise left by one more step lemma whose head matches
+      if depth ≥ 2 then
+        for mv in mvs do
+          let some ty ← open? mv | continue
+          if ← deferrable ty then continue
+          let some hd ← headOf ty | continue
+          for n' in zesuSteps (← getEnv) do
+            if let some r ← stepFor (depth - 1) n' hd ty known then
+              mv.mvarId!.assign r.proof
+              concls := concls ++ r.concls
+              deferred := deferred ++ r.deferred
+              break
+      -- arithmetic premises from hypotheses; then `decide`; arithmetic ones left are deferred
+      for mv in mvs do
+        let some ty ← open? mv | continue
+        unless ← isArith ty do continue
+        if let some p ← byHyp ty known then mv.mvarId!.assign p
+      for mv in mvs do
+        let some ty ← open? mv | continue
         if let some p ← byDecide ty then mv.mvarId!.assign p
-      let ok ← mvs.allM fun mv => mv.mvarId!.isAssigned
+        else if ← deferrable ty then deferred := deferred ++ [mv.mvarId!]
+      let ok ← mvs.allM fun mv => do
+        return (← mv.mvarId!.isAssigned) || deferred.contains mv.mvarId! ||
+          !(← isProp (← inferType mv))
       if !ok then
         for mv in mvs do
           unless ← mv.mvarId!.isAssigned do
             trace[leaf_check] "{n}: premise open: {← instantiateMVars (← inferType mv)}"
         s.restore; continue
       let p ← instantiateMVars cp
-      if p.hasExprMVar then s.restore; continue
-      return some (p, ← instantiateMVars concl, ← instantiateMVars prf)
-    catch _ => s.restore
+      unless (← getMVars p).all deferred.contains do
+        trace[leaf_check] "{n}: proof not determined: {← instantiateMVars cty}"
+        s.restore; continue
+      -- each conjunct of the conclusion is a known fact from now on
+      let cs ← conjuncts (← instantiateMVars concl) (← instantiateMVars prf)
+      return some { proof := p, concls := cs ++ concls, deferred }
+    catch e =>
+      trace[leaf_check] "{n}: {e.toMessageData}"
+      s.restore
   return none
 
-/-- A fact by a hypothesis, else by one step lemma; the step's conclusion joins `known`. -/
-def closeFact (goal : Expr) (known : IO.Ref (Array (Expr × Expr))) : MetaM (Option Expr) := do
+/-- A fact by a hypothesis, else by a step lemma (chained to `depth`); the conclusions applied
+join `known`, the deferred arithmetic premises join `deferred`. -/
+def closeFact (depth : Nat) (goal : Expr) (known : IO.Ref (Array (Expr × Expr)))
+    (deferred : IO.Ref (Array MVarId)) : MetaM (Option Expr) := do
   if let some p ← byHyp goal (← known.get) then return some p
   let some head ← headOf goal | return none
   for n in zesuSteps (← getEnv) do
-    if let some (p, cty, cp) ← stepFor n head goal (← known.get) then
-      known.modify (·.push (cty, cp))
-      return some p
+    if let some r ← stepFor depth n head goal (← known.get) then
+      known.modify (· ++ r.concls.toArray)
+      deferred.modify (· ++ r.deferred.toArray)
+      return some r.proof
   return none
 
 /-! ## Arithmetic -/
@@ -523,9 +579,10 @@ def arithLike (ty : Expr) : MetaM Bool := do
     ty.isAppOfArity ``Iff 2
 
 /-- The goal `Form.A F g m'`: the variables as metavariables and one goal per part; the facts
-closed first (hypotheses, one step lemma each), the variables still open read off their
-register; the rest returned as one goal (their conjunction). -/
-def targetForm (goal : MVarId) (known : IO.Ref (Array (Expr × Expr))) : MetaM MVarId :=
+closed first (hypotheses, step lemmas chained to `depth`), the variables still open read off
+their register; the rest returned as one goal (their conjunction). -/
+def targetForm (depth : Nat) (goal : MVarId) (known : IO.Ref (Array (Expr × Expr)))
+    (deferred : IO.Ref (Array MVarId)) : MetaM MVarId :=
     goal.withContext do
   let some (σ, F, gg, m) ← formArgs? (← goal.getType) | throwError "leaf_check: target not a form"
   let some nv := (← whnfD (mkApp2 (mkConst ``Form.nv) σ F)).rawNatLit?
@@ -540,7 +597,7 @@ def targetForm (goal : MVarId) (known : IO.Ref (Array (Expr × Expr))) : MetaM M
   -- and equations are left to arithmetic, never unified with a hypothesis)
   let mut fP : Array (Option Expr) := #[]
   for f in fs do
-    fP := fP.push (← if ← arithLike f then pure none else closeFact f known)
+    fP := fP.push (← if ← arithLike f then pure none else closeFact depth f known deferred)
   -- variables still open: from `reg r = w (x j)`
   for a in as do
     if ← a.mvarId!.isAssigned then continue
@@ -619,9 +676,10 @@ def closes (tac : TSyntax `tactic) (g : MVarId) : TacticM Bool := do
   s.restore
   return false
 
-/-- One goal of the exit: a target form, a postcondition or fact (hypothesis or one step lemma),
+/-- One goal of the exit: a target form, a postcondition or fact (hypothesis or step lemmas),
 else arithmetic (pc, budget); a conjunction (a return's `Returns ∧ Post`) part by part. -/
-partial def exitGoal (g : MVarId) (known : IO.Ref (Array (Expr × Expr))) : TacticM Bool := do
+partial def exitGoal (depth : Nat) (g : MVarId) (known : IO.Ref (Array (Expr × Expr)))
+    (deferred : IO.Ref (Array MVarId)) : TacticM Bool := do
   let g ← match ← evalTacticAt (← `(tactic| try dsimp only)) g with
     | [g] => pure g
     | [] => return true
@@ -629,17 +687,18 @@ partial def exitGoal (g : MVarId) (known : IO.Ref (Array (Expr × Expr))) : Tact
   g.withContext do
   let ty ← instantiateMVars (← g.getType)
   if (← formArgs? ty).isSome then
-    let b ← targetForm g known
+    let b ← targetForm depth g known deferred
     return ← arithAll b
-  if let some p ← closeFact ty known then
+  if let some p ← closeFact depth ty known deferred then
     g.assign p
     return true
   if (← whnfR ty).isAppOfArity ``And 2 then
     let gs ← evalTacticAt (← `(tactic| constructor)) g
-    return ← gs.allM (exitGoal · known)
+    return ← gs.allM (exitGoal depth · known deferred)
   arithAll g
 
-@[tactic leafCheckCmd] def evalLeafCheck : Tactic := fun _ => withMainContext do
+/-- `leaf_check` with step lemmas chained to `depth`. -/
+def leafCheck (depth : Nat) : TacticM Unit := withMainContext do
   let t ← whnfR (← instantiateMVars (← getMainTarget))
   if t.isAppOfArity ``LeafGoal 5 then
     evalTactic (← `(tactic| (leaf_intro; intro g m hA hc; try dsimp only at hA hc ⊢)))
@@ -660,8 +719,23 @@ partial def exitGoal (g : MVarId) (known : IO.Ref (Array (Expr × Expr))) : Tact
     gE | throwError "leaf_check: exit"
   let gs ← evalTacticAt (← `(tactic| (match_regs hm'; exit_intro))) gE
   let known ← IO.mkRef #[]
+  let deferred ← IO.mkRef #[]
   for g in gs do
-    unless ← exitGoal g known do throwError "leaf_check: exit goal {← g.getType}"
+    unless ← exitGoal depth g known deferred do throwError "leaf_check: exit goal {← g.getType}"
+  -- the step lemmas' arithmetic premises, each a goal of its own
+  for d in ← deferred.get do
+    if ← d.isAssigned then continue
+    let ty ← instantiateMVars (← d.getType)
+    if ty.hasExprMVar then throwError "leaf_check: a step premise is not determined: {ty}"
+    unless ← arithAll d do throwError "leaf_check: step premise {ty}"
   replaceMainGoal []
+
+@[tactic leafCheckCmd] def evalLeafCheck : Tactic := fun _ => leafCheck 2
+
+/-- `leaf_check n`: step lemmas chained to depth `n` (`leaf_check 1` is the check of S25). -/
+syntax (name := leafCheckDepthCmd) "leaf_check " num : tactic
+
+@[tactic leafCheckDepthCmd] def evalLeafCheckDepth : Tactic := fun stx =>
+  leafCheck stx[1].isNatLit?.get!
 
 end ZesuExec.Vc

@@ -22,6 +22,11 @@ import ZesuExec.Platform
    (`ToyF`): `zesu_auto` closes its three leaves by `leaf_check` (the loop counter a variable
    read off `a0`); with the loop invariant `n ≤ 2` (false at the entry leaf, where `a0 = 3`)
    `leaf_check` fails (`fail_if_success`).
+7. Chained `leaf_check` (programme plan S33 step 1, Verification item 7): a fact `TA a0` at the
+   loop head closes only through two tagged lemmas in sequence (`ta_of`, then `tb_of`, whose
+   premise `a0 ≤ 3` the arithmetic stage proves from the leaf's `a0 = 3`): `leaf_check` closes the
+   entry leaf, `leaf_check 1` does not; on the false leaf `TC a0` (`a0 ≤ 2`) the chained check
+   fails (`fail_if_success`).
 -/
 
 namespace ZesuExec.Test.AutoTest
@@ -267,6 +272,49 @@ zesu_plan ToyFBad := formPlan 2
 example : True := by
   fail_if_success
     have : LeafGoal ToyFBad.plan ToyFBad.plan.cuts[0]! ((ToyFBad.plan.leaves plat% romAddr)[0]!) := by
+      leaf_check
+  trivial
+
+/-! ## Chained `leaf_check` (programme plan S33) -/
+
+def TA (n : Nat) : Prop := n ≤ 3
+def TB (n : Nat) : Prop := n ≤ 3
+def TC (n : Nat) : Prop := n ≤ 2
+def TD (n : Nat) : Prop := n ≤ 2
+
+@[zesu_step] theorem ta_of {n : Nat} (h : TB n) : TA n := h
+@[zesu_step] theorem tb_of {n : Nat} (h : n ≤ 3) : TB n := h
+@[zesu_step] theorem tc_of {n : Nat} (h : TD n) : TC n := h
+@[zesu_step] theorem td_of {n : Nat} (h : n ≤ 2) : TD n := h
+
+/-- The loop head with the atom `P a0`. -/
+def fT1c (P : Nat → Prop) : Form Unit where
+  pc := plat% romAddr + 0x4
+  regs := fun _ _ => [(1, retAddr)]
+  facts := [⟨.atom, "P", fun _ _ m => P (m.reg 10).toNat, none⟩]
+
+def chainPlan (P : Nat → Prop) : Plan Unit toyImage :=
+  { toyPlan with
+    cuts := [{ c0 with A := (fT0).A }, { c1 with A := (fT1c P).A }] }
+
+zesu_plan ToyC := chainPlan TA
+zesu_plan ToyCBad := chainPlan TC
+
+/-- The entry leaf (`a0 = 3`): `TA a0` by `ta_of` and `tb_of`. -/
+example : LeafGoal ToyC.plan ToyC.plan.cuts[0]! ((ToyC.plan.leaves plat% romAddr)[0]!) := by
+  leaf_check
+
+/-- Depth one: no hypothesis is `TB a0`. -/
+example : True := by
+  fail_if_success
+    have : LeafGoal ToyC.plan ToyC.plan.cuts[0]! ((ToyC.plan.leaves plat% romAddr)[0]!) := by
+      leaf_check 1
+  trivial
+
+/-- The false leaf: `TC 3` is `3 ≤ 2`; `tc_of` and `td_of` apply, the premise `a0 ≤ 2` fails. -/
+example : True := by
+  fail_if_success
+    have : LeafGoal ToyCBad.plan ToyCBad.plan.cuts[0]! ((ToyCBad.plan.leaves plat% romAddr)[0]!) := by
       leaf_check
   trivial
 
