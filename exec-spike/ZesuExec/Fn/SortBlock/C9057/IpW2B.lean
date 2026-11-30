@@ -36,8 +36,8 @@ theorem sNeq {m mh m' : Machine} {L : List (Nat × Word)} (h1 : SlotsAre m' (fra
 
 end W2
 
-/-- `B9057+0x5664` → `B9057+0x56b8`, given the drop's condition: the run's common part. -/
 set_option maxHeartbeats 400000 in
+/-- `B9057+0x5664` → `B9057+0x56b8`, given the drop's condition: the run's common part. -/
 theorem W2.ebc_f10 {m mh m' : Machine} {x : Vars} {lS : SState}
     (hpre : Pre cfg m) (hcom : Common cfg m mh) (hlv : LvOk m (x 0) (x 1))
     (hip : IpOk9 m (x 0) (x 1) (x 3) (x 2)) (hsl : SlotsAre mh (frame cfg m) (s2Base m x ++ S2.slots m x .ebc))
