@@ -3,9 +3,9 @@
  "fn": "f_800e06d0",
  "check": "fn-memmove",
  "case": 4,
- "svc_test_blob": "324ec96a2d07e6662be1f773051b61f917d47431",
- "ziskemu": "/home/cody/.cache/zesu-tmp/ziskemu-relaxed12",
- "ziskemu_sha256": "718697215d86bb1895105dfb9a594b79185e9a91eb56e96121a7e5e339e580b9",
+ "svc_test_blob": "1ee72f30f10394cb61f68e27c211065dded73336",
+ "ziskemu": "/home/cody/.cache/zesu-tmp/zisk-pin-target/release/ziskemu",
+ "ziskemu_sha256": "ef6a04b22810a55bf6fe7b55d327e15f5f462af534c42026a8e1db2b0cc7e2b5",
  "elf_sha256": "e44c18d54ae3d77832df92aceb6eb7119de8eb2e8f1f1b4e585a6e33ea04ff95",
  "seed": "14",
  "regs0": [
@@ -81,11 +81,11 @@
    "hex": "987a5ce60bade8bf503fd923b80392c000c4ef056e28616e89c1444b28bfc375f4dc67c792a0bbd44aaf936f7a42e4b0ef7337d8e4548d48f97eb0e3315fd74f"
   },
   {
-   "base": 2684358400,
+   "base": 2688552704,
    "hex": "ba02a2adedefc247"
   },
   {
-   "base": 2688552704,
+   "base": 2684358400,
    "hex": "4fbb10ec45dd2470"
   }
  ],
@@ -95,11 +95,11 @@
    "hex": "987a5ce60bade8bf503fd923b80392c000c4ef056e28616e89c1a0bbd44aaf936f7a42e4b0ef7337d8e4548d48f97eb0ef7337d8e4548d48f97eb0e3315fd74f"
   },
   {
-   "base": 2684358400,
+   "base": 2688552704,
    "hex": "1500000000000000"
   },
   {
-   "base": 2688552704,
+   "base": 2684358400,
    "hex": "4fbb10ec45dd2470"
   }
  ]

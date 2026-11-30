@@ -110,7 +110,7 @@ def nvByte (a : Nat) : Option Nat :=
   else none
 
 def nvMachine (m0 : Machine) : Machine where
-  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then addr% TX
+  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then plat% romAddr
     else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2020 else if i.val = 12 then 1 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a => match zesuImage.rodataByte? a.toNat with
@@ -171,7 +171,7 @@ theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap []
   have wc : wordAt (nvMachine m0) (plat% ramAddr + 0x2000 + 16) = 0 := by unfold wordAt; rw [hc]; rfl
   refine ⟨nvMachine m0, ?_⟩
   simp only [Pre, r2, r10, r11, r12, wp, wn, wc]
-  have r1 : (nvMachine m0).reg 1 = addr% TX := rfl
+  have r1 : (nvMachine m0).reg 1 = plat% romAddr := rfl
   refine ⟨?_, ⟨by rw [r2]; decide, by rw [r2]; decide, by rw [r2]; decide, ?_⟩,
     by unfold RetAligned; rw [r1]; decide,
     by unfold RamRange; decide, by decide,

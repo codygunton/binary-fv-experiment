@@ -1022,3 +1022,62 @@ Fixed before the proof (plan S19, "the final theorem's statement, fixed early");
 - **Not covered:** the return path (`root.main`'s tail and `zkvm_log`, blocked by 13 compressed
   instructions; `__cxa_finalize`; the empty `.fini_array` loop; `_start`'s `marchid` test and the
   exit `ecall`, `ziskExit`).
+
+## S30.5: platform layout follows the pinned ZisK (S305Fix, S305Fin; 2026-11-30)
+
+- **Trusted constants changed** (`ZesuExec/Platform.lean`, now the one home of the 12 platform
+  constants; `Layout.*`/`Zisk.*` are defined from it). Reason for each: the model followed ZisK
+  `eed62f4d9`; the ELF and the pin `fbbc69bc` say otherwise (D1; `REVIEW/platform-audit.md`).
+  | Constant | old | new | pinned source |
+  |---|---|---|---|
+  | `Layout.extraParams` (`extraParamsAddr`) | `0xa0000f00` | `0xa0400f00` | `EXTRA_PARAMS_ADDR`, `mem.rs:161` |
+  | `Zisk.sysAddr` (`sysAddr`) | `0xa0000000` | `0xa0400000` | `SYS_ADDR`, `mem.rs:121` |
+  | `Zisk.csrAddr` (`csrAddr`) | `0xa0008000` | `0xa0408000` | `CSR_ADDR`, `mem.rs:165` |
+  | `Zisk.outputAddr` (`outputAddr`) | `0xa0010000` | `0xa0410000` | `OUTPUT_ADDR`, `mem.rs:125` |
+  `Zisk.marchidAddr = csrAddr + 8·0xf12` moves with `csrAddr` (`0xa000f890` → `0xa040f890`). The
+  other eight constants (`romAddr`, `ramAddr`, `ramHi`, `inputAddr`, `inputHi`, `initStackTop`,
+  `archIdZisk`, `causeExit`) keep their values. Service definitions are re-cited at the pin; none
+  changes behaviour.
+- **End theorems whose statement hash changed** (`zesu-status`, hashing fixed first, D45; old =
+  HEAD `2db7ab71`, new = this commit). No statement text changed: each changed only because a
+  constant above unfolds to the new value. The per-constant comparison of both builds (every
+  package constant these statements reach, own type and value) finds exactly three changed
+  constants, `Layout.extraParams`, `Zisk.csrAddr`, `Zisk.outputAddr`; the `addr% TX` → `plat%
+  romAddr` edit (D43) changed none. Reason for every row: moved platform address (the staging
+  word, through each contract's `scratch` clause or `ziskMemcpyDomain`; for `_start`, `ZiskBoot`'s
+  `a1 = outputAddr` and `marchid` slot).
+  | Function | theorem | changed hashes (old → new) | reached through |
+  |---|---|---|---|
+  | F1 | `F1.f1_spec` | spec `21b33a99…`→`155936b1…`, pre `d83f50b6…`→`a85db1da…`, post `0cae37c6…`→`a7713516…`, cuts `e864561d…`→`36e5f0f8…`, callees `ec30492d…`→`617d0558…` | `F1.Post` |
+  | F4 | `F4.f4_spec` | spec `76050aa6…`→`2ed3b240…`, pre `6709fe0d…`→`602f59c9…`, post `a4ab504d…`→`a406777f…` | `ToOwned.scratch` |
+  | F5 | `F5.f5_spec` | spec `8bd139be…`→`c91108af…`, pre `50090c71…`→`69c56960…`, post `08b34e84…`→`9f24e300…` | `ToOwned.scratch` |
+  | F6 | `F6.f6_spec` | spec `fdfc3b55…`→`979a3302…`, pre `83563256…`→`77b704a5…`, post `d3b1344d…`→`9cbee0ec…`, cuts `603e057b…`→`35643e4a…`, callees `22855f28…`→`3c9f9bed…` | `F6.Pre`, `F6.Post` |
+  | `txAccessList` | `TX.tx_spec` | spec `8dca004b…`→`aa175167…`, pre `4734a33d…`→`1965d0ad…`, post `98ca23f3…`→`2bdb97c7…`, cuts `d97ff41a…`→`57dcb37d…`, callees `efe3abd1…`→`89e8096e…` | `TX.scratch` |
+  | `decodeTxFields` | `DTF.dtf_spec` | spec `f3e40d90…`→`d34a8caf…`, pre `195fb0ae…`→`64d2fc80…`, post `61c25357…`→`227f5e31…`, cuts `8baa8606…`→`7a61ef6e…`, callees `9a434218…`→`942ebd3b…` | `TX.scratch` |
+  | `sort.block.block__anon_10553` | `C10553.b10553_spec` | spec `2a663b3a…`→`df9997e9…`, pre `fad28d0a…`→`df59dfdb…`, post `abddbe3b…`→`8d11026a…`, cuts `7ae143f9…`→`5f7dfcf7…`, callees `bef1c574…`→`a2b3eae2…` | `SortBlock.scratch` |
+  | `sort.block.block__anon_9057` | (plan only, no end theorem) | cuts `98de07d5…`→`b505e236…`, callees `a713d6de…`→`0c42b922…` | `SortBlock.scratch` |
+  | `memmove` | `Memmove.memmove_spec` | spec `b24a13e4…`→`5bae0c17…`, pre `786a1d09…`→`1671735c…`, post `032c6145…`→`8d8f6c40…` | `MemcpyPre` → `ziskMemcpyDomain` |
+  | `zkvm_sha256` | `Sha256.sha256_spec` | spec `71093796…`→`1bf02ba4…`, pre `8d3420f8…`→`a6a97b86…`, post `39625d40…`→`eb82f78e…` | `Sha256.Pre` |
+  | `sparseRoot` | `Sparse.sparseRoot_spec` | spec `5b117524…`→`2a256d8c…` | `SszRoot.PreN` |
+  | `progressiveRootAt` | `Prog.progressiveRootAt_spec` | spec `aabadca0…`→`e2a738a2…` | `SszRoot.PreN` |
+  | `_start` | `Entry.start_spec` | spec `b51a6dd3…`→`929f8fd2…`, pre `84c8409d…`→`df75808c…`, post `1b61acdc…`→`8b935aba…` | `ZiskBoot` (`outputAddr`, `marchidAddr`) |
+  44 of the 133 hashes changed; the other 89 (including every hash of the other 19 plans) are
+  equal. `#print axioms` of the 133 guarded theorems is byte-identical to HEAD's.
+- **Restated (text changed; internal, not end theorems):**
+  - `Fn/Sha256/Body.lean` `InNums.ds` and `Fn/Sha256/Tail.lean` `mid_frame_st` (hypothesis
+    `hout`), `t_copy` (`have hout`): the staging word's upper bound `plat% ramAddr + 0xf08` (the
+    old word's end written relative to RAM) → `plat% extraParamsAddr + 0x8`. Same meaning (the
+    8 bytes of the staging word) at the new address.
+- **Non-vacuity witnesses moved** (the theorems' statements are unchanged; their witnesses must put
+  the staging word where ZisK writes it, D39, D44):
+  - F4/F5 `ToOwned.pre_satisfiable`: the window `Win` is `[ramAddr, +0x1000) ∪ [extraParamsAddr,
+    +8)` (was the first range only, which held the old word); hypothesis `hwin` (window outside
+    `A.Priv []`) now also covers the staging word. New lemma `win_add_scratch`.
+  - `SortBlock` `C10553`/`C9057` `pre_nonvacuous`: `wRam` adds `[extraParamsAddr, +8)`; new lemma
+    `witness_scratch`.
+  - 14 witnesses whose stack/window end `0xa0010000` S31 had named `plat% outputAddr` keep their
+    value, now written `plat% ramAddr + 0x10000` (D39).
+- **Snapshots:** all 21 Unicorn and 5 emulator sets re-taken with the pin's staging word; the
+  re-rendered Lean data changed for DTF, B10553, B9057 and the emulator sets
+  (`Memmove`/`Sha256` `SnapData`, `SszRoot` `ProgSnapData`/`SparseSnapData`); every
+  `post_snapshot` rebuilt.

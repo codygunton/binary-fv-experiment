@@ -24,15 +24,25 @@ open Lean (Json)
 
 def stepCap : Nat := 1000000
 
+/-- The image segment whose base is the snapshot function's entry. A function the image splits
+into parts (`Gen.<name>_p<k>`, at most 1024 instructions each) is named by its first part. Not
+here: the `sort.block.block` copies (`B10553`, `B9057`), whose Unicorn profile replaces `memmove`
+and `memset` by one-instruction stubs (`tools/snap.py` `block_profile`), so Unicorn's instruction
+count (and the temporaries the real `memset` leaves) are not the binary's; their `post_snapshot`
+theorems check them. -/
 def segOf : String → Option Seg
   | "F0" => some Gen.F0 | "F1" => some Gen.F1 | "F2" => some Gen.F2 | "F3" => some Gen.F3
   | "F4" => some Gen.F4 | "F5" => some Gen.F5 | "F6" => some Gen.F6 | "TX" => some Gen.TX
-  | "DTF" => some Gen.DTF | "Alloc" => some Gen.alloc | "Free" => some Gen.free
+  | "DTF" => some Gen.DTF_p0 | "Alloc" => some Gen.alloc | "Free" => some Gen.free
   | "R8330" => some Gen.fn_mem_rotate__anon_8330 | "R10572" => some Gen.fn_mem_rotate__anon_10572
   | "R12629" => some Gen.fn_mem_rotate__anon_12629
   | "M7964" => some Gen.fn_sort_block_mergeInPlace__anon_7964
   | "M11564" => some Gen.fn_sort_block_mergeInPlace__anon_11564
   | "M10916" => some Gen.fn_sort_block_mergeInPlace__anon_10916
+  | "M9098" => some Gen.fn_sort_block_mergeInPlace__anon_9098
+  | "L5392" => some Gen.fn_transition_BaTracker_computeHash__anon_5051__struct_5392_lessThan
+  | "A4980" => some Gen.fn_main_buildAccessedEntries__struct_5732_lt
+  | "S9080" => some Gen.fn_mem_swap__anon_9080
   | "ScratchAlloc" => some Gen.fn_scratch_arena_alloc
   | "ScratchFree" => some Gen.fn_scratch_arena_free
   | "ScratchRemap" => some Gen.fn_scratch_arena_remap

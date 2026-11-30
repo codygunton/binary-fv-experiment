@@ -3,18 +3,19 @@ import ZesuExec.Service.Basic
 /-!
 # CSR `0x816`: ZisK DMA `memset` (`SYSCALL_DMA_MEMSET_ID`, `definitions/src/syscall.rs:27`)
 
-Two transpiler patterns (`core/src/riscv2zisk_context.rs:1920-1992`,
-`transpile_dma_memset_pattern`), each one `dma_xmemset` (`core/src/operations/dma_memset.rs:8-82`,
-`Mem::memset`, `core/src/mem.rs:946-958`: `count = 0` does nothing) whose result `c = dst` goes to
-the `rd` of the first `addi` (here required to be `x0`):
+Two transpiler patterns (pinned ZisK `fbbc69bc`; `ctx.rs` = `transpilers/riscv/src/
+riscv2zisk_context.rs`: dispatch `:1734-1736`, `transpile_dma_memset_pattern` `:2432-2495`), each
+one `dma_xmemset` (`core/src/operations/dma_memset.rs:8-17`, `Mem::memset`,
+`core/src/mem.rs:988-1000`: `count = 0` does nothing) whose result `c = dst` goes to the `rd` of
+the first `addi` (here required to be `x0`):
 
-* register form, `csrs 0x816, rdst; addi x0, rcount, byte` (`:1960-1982`): fill
+* register form, `csrs 0x816, rdst; addi x0, rcount, byte` (`:2470-2495`): fill
   `[rdst, rdst + rcount)` with `byte`; continue 8 bytes later;
-* immediate form, `csrsi 0x816, 2; addi x0, rdst, count; addi _, _, byte` (`:1925-1951`; the
-  `csrsi` reaches it through `csrrsi`, `:1711-1715`): fill `[rdst, rdst + count)`; continue 12
+* immediate form, `csrsi 0x816, 2; addi x0, rdst, count; addi _, _, byte` (`:2432-2459`; the
+  `csrsi` reaches it through `csrrsi`, `:2218-2220`): fill `[rdst, rdst + count)`; continue 12
   bytes later.
 
-ZisK asserts `0 ≤ byte ≤ 0xff` (`:1941`, `:1972`); the count immediate is used as `u64`, so a
+ZisK asserts `0 ≤ byte ≤ 0xff` (`:2449`, `:2485`); the count immediate is used as `u64`, so a
 negative one is outside the domain here.
 -/
 

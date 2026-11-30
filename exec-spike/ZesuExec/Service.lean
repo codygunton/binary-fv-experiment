@@ -7,7 +7,8 @@ import ZesuExec.Service.Arch
 # The ZisK service registry and the machine's `next`
 
 The trusted definitions about ZisK, one file per CSR number under `ZesuExec/Service/`, each citing
-the ZisK source (`/home/cody/zisk`, commit `eed62f4d9`) it transcribes:
+the pinned ZisK source (`/home/cody/zesislar/_build/stock-zisk/sources/zisk`, commit `fbbc69bc`)
+it transcribes; the platform addresses are `ZesuExec/Platform.lean`'s:
 
 | CSR | file | service |
 |---|---|---|
@@ -16,7 +17,8 @@ the ZisK source (`/home/cody/zisk`, commit `eed62f4d9`) it transcribes:
 | `0x805` | `Sha256f.lean` | SHA-256 compression |
 | `0xf12` | `Arch.lean` | `marchid` read; also the exit `ecall` and `ZiskBoot` |
 
-`tools/svc_test.py` runs each against `ziskemu`. `next` takes one transition: the function-level
+`tools/svc_test.py` runs each against `ziskemu` built from that commit unpatched (S30.5).
+`next` takes one transition: the function-level
 `memcpy` service at its entry (cost 3), else an ordinary instruction (cost 1), else a service step
 (`svc`) at a word the decoder does not know.
 -/

@@ -23,7 +23,7 @@ structure InNums (m0 : Machine) : Prop where
   df : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ (spM m0).toNat ∨
     (spM m0).toNat + 0xe0 ≤ (m0.reg 10).toNat
   db : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ sym% ZISK_BUMP_HEAP_POS ∨ sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP ≤ (m0.reg 10).toNat
-  ds : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ plat% extraParamsAddr ∨ plat% ramAddr + 0xf08 ≤ (m0.reg 10).toNat
+  ds : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ plat% extraParamsAddr ∨ plat% extraParamsAddr + 0x8 ≤ (m0.reg 10).toNat
 
 theorem inNums {m0 : Machine} (h : Pre m0) (h0 : (m0.reg 11).toNat ≠ 0) : InNums m0 := by
   obtain ⟨-, -, -, hin, -, -, -, -, hdis⟩ := h

@@ -6,21 +6,23 @@ import ZesuExec.Platform
 # `ToOwned.Pre` is satisfiable
 
 Given the allocator's assumptions `A`, a machine `m0` with the allocator state `A.Heap [] m0` and
-the image's rodata loaded, and a 4 KiB window of RAM at `ramAddr+0x0` (which contains the memcpy
-staging word `Layout.extraParams = extraParamsAddr+0x0`) outside the allocator's memory `A.Priv []`, the
-machine `wit m0` satisfies `Pre eb A [] []` for every element size `eb`: it is `m0` with the window
-overwritten by an empty list `{items.ptr = 1, 0, 0}` at `ramAddr+0x300`, an allocator object
-`{0, vtable}` at `ramAddr+0x400`, a 24-byte result at `ramAddr+0x200`, and the stack below
-`sp = ramAddr+0x100`.
+the image's rodata loaded, and a window of RAM (4 KiB at `ramAddr+0x0` and the 8-byte memcpy
+staging word `Layout.extraParams = extraParamsAddr+0x0`) outside the allocator's memory `A.Priv []`,
+the machine `wit m0` satisfies `Pre eb A [] []` for every element size `eb`: it is `m0` with the
+window overwritten by an empty list `{items.ptr = 1, 0, 0}` at `ramAddr+0x300`, an allocator object
+`{0, vtable}` at `ramAddr+0x400`, a 24-byte result at `ramAddr+0x200`, the stack below
+`sp = ramAddr+0x100`, and a zero staging word.
 -/
 
 namespace ZesuExec.Fn.ToOwned
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
 
-/-- The window `[ramAddr+0x0, ramAddr+0x1000)`. -/
-def Win (a : Word) : Prop := plat% ramAddr ≤ a.toNat ∧ a.toNat < plat% ramAddr + 0x1000
+/-- The window: `[ramAddr+0x0, ramAddr+0x1000)` and the staging word `[extraParamsAddr, +8)`. -/
+def Win (a : Word) : Prop :=
+  plat% ramAddr ≤ a.toNat ∧ a.toNat < plat% ramAddr + 0x1000 ∨
+    plat% extraParamsAddr ≤ a.toNat ∧ a.toNat < plat% extraParamsAddr + 0x8
 
-instance (a : Word) : Decidable (Win a) := inferInstanceAs (Decidable (_ ∧ _))
+instance (a : Word) : Decidable (Win a) := inferInstanceAs (Decidable ((_ ∧ _) ∨ (_ ∧ _)))
 
 /-- The window's bytes: `items.ptr = 1` at `ramAddr+0x300`, the vtable address at `ramAddr+0x408`. -/
 def winByte (a : Nat) : Byte :=
@@ -28,7 +30,7 @@ def winByte (a : Nat) : Byte :=
   else if a = plat% ramAddr + 0x40a then 0x11 else if a = plat% ramAddr + 0x40b then 0x80 else 0
 
 def witRegs (i : Fin 32) : Word :=
-  if i.val = 1 then addr% TX else if i.val = 2 then plat% ramAddr + 0x100 else if i.val = 10 then plat% ramAddr + 0x200
+  if i.val = 1 then plat% romAddr else if i.val = 2 then plat% ramAddr + 0x100 else if i.val = 10 then plat% ramAddr + 0x200
   else if i.val = 11 then plat% ramAddr + 0x300 else if i.val = 12 then plat% ramAddr + 0x400 else 0
 
 /-- The window alone (a closed machine, for evaluating loads). -/
@@ -46,6 +48,11 @@ theorem wit_win (m0 : Machine) {a : Word} (h : Win a) : ((wit m0).mem a).isSome 
 
 theorem win_add {a : Word} {k n t : Nat} (ha : a.toNat = k) (hk : plat% ramAddr ≤ k)
     (hn : k + n ≤ plat% ramAddr + 0x1000) (ht : t < n) : Win (a + BitVec.ofNat 64 t) := by
+  unfold Win; rw [toNat_add_ofNat (by omega), ha]; omega
+
+theorem win_add_scratch {a : Word} {k n t : Nat} (ha : a.toNat = k)
+    (hk : plat% extraParamsAddr ≤ k) (hn : k + n ≤ plat% extraParamsAddr + 0x8) (ht : t < n) :
+    Win (a + BitVec.ofNat 64 t) := by
   unfold Win; rw [toNat_add_ofNat (by omega), ha]; omega
 
 theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
@@ -73,7 +80,13 @@ theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
   have inWin : ∀ (a : Word) (k n : Nat) (x : Word), a.toNat = k → plat% ramAddr ≤ k →
       k + n ≤ plat% ramAddr + 0x1000 → InRange a n x → Win x := by
     intro a k n x ha hk hn hx; unfold InRange at hx; unfold Win; omega
-  refine ⟨?_, ?_, by unfold RetAligned; rw [show (wit m0).reg 1 = addr% TX from rfl]; decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+  have presentS : ∀ (a : Word) (k n : Nat), a.toNat = k → plat% extraParamsAddr ≤ k →
+      k + n ≤ plat% extraParamsAddr + 0x8 → Present (wit m0) a n :=
+    fun a k n ha hk hn t ht => wit_win m0 (win_add_scratch ha hk hn ht)
+  have inWinS : ∀ (a : Word) (k n : Nat) (x : Word), a.toNat = k → plat% extraParamsAddr ≤ k →
+      k + n ≤ plat% extraParamsAddr + 0x8 → InRange a n x → Win x := by
+    intro a k n x ha hk hn hx; unfold InRange at hx; unfold Win; omega
+  refine ⟨?_, ?_, by unfold RetAligned; rw [show (wit m0).reg 1 = plat% romAddr from rfl]; decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a b h
     have ha := zesu_rodata_low h; unfold Layout.ramLo at ha
@@ -97,7 +110,7 @@ theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
   · rw [r12]; decide
   · rw [r12, lctx]; rfl
   · rw [r12]; exact lvt
-  · exact present _ plat% extraParamsAddr 8 rfl (by decide) (by decide)
+  · exact presentS _ plat% extraParamsAddr 8 rfl (by decide) (by decide)
   · exact A.heap_frame [] m0 _ h0 (fun a ha => by
       have : ¬ Win a := fun hw => hwin a hw ha
       simp [wit, this]) (by simp)
@@ -113,6 +126,6 @@ theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
   · exact inWin _ plat% ramAddr + 0x300 24 a rfl (by decide) (by decide) h
   · exact inWin _ plat% ramAddr + 0x400 16 a rfl (by decide) (by decide) h
   · exact inWin _ plat% ramAddr + 0x90 112 a (by decide) (by decide) (by decide) h
-  · exact inWin _ plat% extraParamsAddr 8 a rfl (by decide) (by decide) h
+  · exact inWinS _ plat% extraParamsAddr 8 a rfl (by decide) (by decide) h
 
 end ZesuExec.Fn.ToOwned

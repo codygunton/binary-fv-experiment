@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-30T06:05:59Z",
+ "generated": "2026-11-30T12:28:39Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 880,
@@ -178,8 +178,8 @@
      559,
      0,
      0,
-     4389,
-     4948
+     4352,
+     4911
     ]
    ]
   },
@@ -222,8 +222,8 @@
    ]
   },
   "trusted_lines": {
-   "contracts": 2740,
-   "service_definitions": 503,
+   "contracts": 2765,
+   "service_definitions": 514,
    "sail_patch_hunks": 19,
    "configured": 26
   },
@@ -1259,18 +1259,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1889.72,
-   "totalTokens": 5535195499.15,
-   "requests": 22627.35,
-   "minutes": 9090.73,
-   "builds": 3150.84
+   "usd": 1935.93,
+   "totalTokens": 5683478914.15,
+   "requests": 23390.35,
+   "minutes": 9789.53,
+   "builds": 3201.84
   },
-  "session_usd": 2551.62,
-  "unattributed_usd": 659.19,
-  "unattributed_share": 0.2583,
+  "session_usd": 2593.92,
+  "unattributed_usd": 655.29,
+  "unattributed_share": 0.2526,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.1803,
+  "infrastructure_share": 0.1999,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1345,12 +1345,12 @@
     ],
     [
      "infra",
-     59,
-     340.74,
-     1039387232.83,
-     3803.11,
-     1509.72,
-     422.5
+     63,
+     386.95,
+     1187670647.83,
+     4566.11,
+     2208.52,
+     473.5
     ],
     [
      "leaf",
@@ -1840,10 +1840,10 @@
    "rows": [
     [
      "coordinator",
-     172.23,
-     13.5,
+     174.1,
+     15.37,
      158.73,
-     0.9216,
+     0.9117,
      0
     ],
     [
@@ -2329,9 +2329,9 @@
     [
      "S31Names",
      17.99,
-     0.0,
-     17.99,
-     1.0,
+     17.45,
+     0.54,
+     0.0299,
      0
     ],
     [
@@ -2455,6 +2455,14 @@
      0
     ],
     [
+     "S305Fix",
+     14.8,
+     12.71,
+     2.09,
+     0.1413,
+     0
+    ],
+    [
      "S25LeafCheck",
      14.73,
      14.27,
@@ -2476,6 +2484,14 @@
      13.31,
      0.11,
      0.0083,
+     0
+    ],
+    [
+     "S32Port",
+     13.41,
+     0.0,
+     13.41,
+     1.0,
      0
     ],
     [
@@ -2663,6 +2679,14 @@
      0
     ],
     [
+     "S31Finish",
+     8.09,
+     7.59,
+     0.49,
+     0.0609,
+     0
+    ],
+    [
      "S28SortBlockL.P3A2",
      7.94,
      7.79,
@@ -2740,6 +2764,14 @@
      2.78,
      4.26,
      0.6049,
+     0
+    ],
+    [
+     "S305Fin",
+     7.0,
+     6.59,
+     0.41,
+     0.059,
      0
     ],
     [
@@ -2972,14 +3004,6 @@
      2.88,
      0.16,
      0.0528,
-     0
-    ],
-    [
-     "S31Finish",
-     2.85,
-     0.0,
-     2.85,
-     1.0,
      0
     ],
     [
@@ -7986,16 +8010,16 @@
     ],
     [
      "generic-copy",
-     29,
-     4948,
-     12855,
-     2.598,
+     23,
+     4911,
+     12743,
+     2.595,
      0.036,
      0.229,
-     2.242,
+     2.24,
      0.0,
      0.001,
-     0.018,
+     0.015,
      0.008
     ]
    ]
@@ -8160,174 +8184,13 @@
   }
  },
  "fragility": {
+  "names_check_literals": 0,
   "address_literals": {
    "columns": [
-    "fn",
-    "name",
+    "file",
     "literals"
    ],
-   "rows": [
-    [
-     "f_80000000",
-     "rlp_decode.txAccessList",
-     240
-    ],
-    [
-     "f_8000050c",
-     "rlp_decode.decodeTxFields",
-     2959
-    ],
-    [
-     "f_80041f38",
-     "alt_fl_alloc.free",
-     202
-    ],
-    [
-     "f_8004218c",
-     "alt_fl_alloc.remap",
-     4
-    ],
-    [
-     "f_80042494",
-     "alt_fl_alloc.alloc",
-     202
-    ],
-    [
-     "f_80042b2c",
-     "ssz_output.progressiveRootAt",
-     0
-    ],
-    [
-     "f_80042c0c",
-     "ssz_output.sparseRoot",
-     0
-    ],
-    [
-     "f_8004f388",
-     "sort.block.mergeInPlace__anon_7964",
-     0
-    ],
-    [
-     "f_8006464c",
-     "mem.rotate__anon_8330",
-     3
-    ],
-    [
-     "f_8006b858",
-     "sort.block.block__anon_9057",
-     1
-    ],
-    [
-     "f_8007416c",
-     "sort.block.mergeInPlace__anon_9098",
-     0
-    ],
-    [
-     "f_80074838",
-     "mem.swap__anon_9080",
-     0
-    ],
-    [
-     "f_80074980",
-     "main.buildAccessedEntries__struct_5732.lt",
-     108
-    ],
-    [
-     "f_80076ed0",
-     "sort.block.block__anon_10553",
-     1
-    ],
-    [
-     "f_8007cc68",
-     "mem.rotate__anon_10572",
-     3
-    ],
-    [
-     "f_8007cdbc",
-     "transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan",
-     106
-    ],
-    [
-     "f_8008a26c",
-     "sort.block.mergeInPlace__anon_10916",
-     0
-    ],
-    [
-     "f_80098ddc",
-     "sort.block.mergeInPlace__anon_11564",
-     0
-    ],
-    [
-     "f_800a8f30",
-     "mem.rotate__anon_12629",
-     3
-    ],
-    [
-     "f_800cb40c",
-     "array_list.Aligned([32]u8,null).ensureTotalCapacity",
-     50
-    ],
-    [
-     "f_800d5cb8",
-     "rlp_decode.decodeParentHeader",
-     179
-    ],
-    [
-     "f_800d6274",
-     "rlp_decode.nextUint64",
-     10
-    ],
-    [
-     "f_800d6554",
-     "array_list.Aligned(input.AccessListEntry,null).toOwnedSlice",
-     17
-    ],
-    [
-     "f_800d677c",
-     "array_list.Aligned([32]u8,null).toOwnedSlice",
-     19
-    ],
-    [
-     "f_800d6960",
-     "rlp.decodeItem",
-     26
-    ],
-    [
-     "f_800db7a4",
-     "scratch_arena.alloc",
-     81
-    ],
-    [
-     "f_800db904",
-     "scratch_arena.free",
-     81
-    ],
-    [
-     "f_800db944",
-     "scratch_arena.remap",
-     81
-    ],
-    [
-     "f_800e06d0",
-     "memmove",
-     0
-    ],
-    [
-     "f_800e06f0",
-     "memset",
-     0
-    ],
-    [
-     "f_800ea180",
-     "zkvm_sha256",
-     0
-    ],
-    [
-     "f_800f5b30",
-     "_start",
-     0
-    ]
-   ]
+   "rows": []
   }
  },
  "forecast": {
@@ -8747,16 +8610,16 @@
     ],
     [
      "generic-copy",
-     10860,
+     10748,
      7,
      0.827,
      2303181,
-     6027,
-     8981,
-     12505,
-     16532403370,
-     25012542523,
-     35049880207
+     5965,
+     8888,
+     12376,
+     16361903445,
+     24754586283,
+     34688408146
     ]
    ]
   },
@@ -8865,8 +8728,8 @@
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.639,
-  "closed_items": 385,
+  "tier1_closed_share": 0.6373,
+  "closed_items": 386,
   "escalations": 24,
   "tier1_invalid_items": 137,
   "by_tier": {
@@ -8901,13 +8764,13 @@
     ],
     [
      2,
-     198,
-     139,
+     202,
+     140,
      75,
-     1386.94,
-     3901226978.0,
-     7.0,
-     19703167,
+     1433.15,
+     4049510393.0,
+     7.09,
+     20047081,
      19,
      777,
      1.17,
@@ -9899,7 +9762,7 @@
     ],
     [
      "f_80076d2c",
-     "array_list.Aligned([]const",
+     "array_list.Aligned([]const u8,null).ensureTotalCapacityPrecise",
      61,
      25,
      0.41
@@ -10123,7 +9986,7 @@
     ],
     [
      "f_800aa634",
-     "hash_map.HashMap(struct",
+     "hash_map.HashMap(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).put",
      224,
      168,
      0.75
@@ -10137,7 +10000,7 @@
     ],
     [
      "f_800aac3c",
-     "hash_map.HashMapUnmanaged(struct",
+     "hash_map.HashMapUnmanaged(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).getIndex__anon_12990",
      41,
      7,
      0.171
@@ -10340,14 +10203,14 @@
     ],
     [
      "f_800d5898",
-     "hash_map.HashMap([32]u8,[]const",
+     "hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).put",
      84,
      73,
      0.869
     ],
     [
      "f_800d5b24",
-     "hash_map.HashMapUnmanaged([32]u8,[]const",
+     "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).getOrPutAssumeCapacityAdapted__anon_18378",
      77,
      25,
      0.325
@@ -10368,7 +10231,7 @@
     ],
     [
      "f_800d6348",
-     "hash_map.HashMap([32]u8,[]const",
+     "hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).deinit",
      22,
      4,
      0.182
@@ -10634,7 +10497,7 @@
     ],
     [
      "f_800dd98c",
-     "hash_map.HashMapUnmanaged(struct",
+     "hash_map.HashMapUnmanaged(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).grow",
      101,
      60,
      0.594
@@ -10697,7 +10560,7 @@
     ],
     [
      "f_800dfe5c",
-     "hash_map.HashMapUnmanaged([32]u8,[]const",
+     "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).grow",
      68,
      44,
      0.647

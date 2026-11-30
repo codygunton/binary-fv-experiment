@@ -37,11 +37,11 @@ elsewhere (the two 24-byte items at `ramAddr+0x2000` are zero). -/
 def wByte (n : Nat) : Byte :=
   if n = plat% ramAddr + 0x3008 ∨ n = plat% ramAddr + 0x3010 then 1 else if n = plat% ramAddr + 0x3018 then 2 else 0
 
-/-- `sp = ramAddr+0x1000`, `ra = TX+0x0`, `a0 = ramAddr+0x2000`, `a1 = ramAddr+0x3000`,
+/-- `sp = ramAddr+0x1000`, `ra = romAddr+0x0`, `a0 = ramAddr+0x2000`, `a1 = ramAddr+0x3000`,
 `a2 = ramAddr+0x3010`; the image's rodata and the witness RAM present, nothing else. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then w plat% ramAddr + 0x1000 else if i.val = 1 then w addr% TX
+    if i.val = 2 then w plat% ramAddr + 0x1000 else if i.val = 1 then w plat% romAddr
     else if i.val = 10 then w plat% ramAddr + 0x2000 else if i.val = 11 then w plat% ramAddr + 0x3000
     else if i.val = 12 then w plat% ramAddr + 0x3010 else 0
   pc := w entry
@@ -59,13 +59,13 @@ theorem witness_ram {x : Word} (h : Rotate.witnessRam x.toNat = true) :
     | some b => have := zesu_rodata_range h'; unfold Layout.rodataHi at this; omega
   simp only [witness, hro, h, if_true]
 
-theorem witness_at {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j < plat% outputAddr) :
+theorem witness_at {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j < plat% ramAddr + 0x10000) :
     witness.mem (w base + w j) = some (wByte (base + j)) := by
   have e : (w base + w j).toNat = base + j := by
     rw [toNat_add_ofNat (by simp; omega)]; simp; omega
   rw [witness_ram (by rw [e]; simp [Rotate.witnessRam]; omega), e]
 
-theorem witness_u64 {base : Nat} (off : Nat) (h1 : plat% ramAddr ≤ base) (h2 : base + 16 < plat% outputAddr)
+theorem witness_u64 {base : Nat} (off : Nat) (h1 : plat% ramAddr ≤ base) (h2 : base + 16 < plat% ramAddr + 0x10000)
     (hoff : off + 8 ≤ 16) :
     u64 witness (w base) off = (ofBytesLE (byteList (fun j => wByte (base + j)) off 8)).toNat := by
   unfold u64; congr 2
@@ -92,7 +92,7 @@ theorem sorted_one {G : Nat → Nat → Byte} {lo : Nat} (key : List Byte → Li
 elements; `StackOk` for the copy's 0xf0-byte frame and the comparator's 208 bytes below it). -/
 theorem pre_nonvacuous : ∃ m, Pre cfg m := by
   refine ⟨witness, ?_⟩
-  have r1 : witness.reg 1 = w addr% TX := rfl
+  have r1 : witness.reg 1 = w plat% romAddr := rfl
   have r2 : witness.reg 2 = w plat% ramAddr + 0x1000 := rfl
   have r10 : witness.reg 10 = w plat% ramAddr + 0x2000 := rfl
   have r11 : witness.reg 11 = w plat% ramAddr + 0x3000 := rfl
@@ -101,7 +101,7 @@ theorem pre_nonvacuous : ∃ m, Pre cfg m := by
     unfold frame; rw [r2]; decide
   have hlow : (low cfg witness).toNat = plat% ramAddr + 0xe40 := by
     unfold low; rw [r2]; decide
-  have hsome : ∀ base j, plat% ramAddr ≤ base → base + j < plat% outputAddr →
+  have hsome : ∀ base j, plat% ramAddr ≤ base → base + j < plat% ramAddr + 0x10000 →
       (witness.mem (w base + w j)).isSome := fun base j h1 h2 => by rw [witness_at h1 h2]; rfl
   refine ⟨fun x b h => ?_, ⟨by rw [r2]; decide, by rw [r2]; decide, by rw [r2]; decide,
     fun j hj => ?_⟩, by unfold RetAligned; rw [r1]; decide, by rw [r11]; decide,

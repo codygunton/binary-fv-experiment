@@ -15,10 +15,12 @@ Checks:
 * every stored snapshot set was taken on the pinned layout: an emulator snapshot
   (`zesu-emusnap/1`) names a `ziskemu` whose sha256 `emulators.json` records as built from the pin;
   a Unicorn snapshot (`zesu-snap/1`) staged the `memcpy` count at the pinned `EXTRA_PARAMS_ADDR`.
+* `map/platform.json` (written by `--emit`; `tools/snap.py` and `tools/svc_test.py` read their
+  platform addresses from it) holds exactly the `Platform.lean` constants.
 
 Strictness: a missing `Platform.lean` and snapshot sets not taken on the pinned layout are the
-state S30.5 steps 2 to 5 repair, so outside `--strict` they are warnings. `zmap check` runs with
-`STRICT_IN_CHECK`, false until S30.5b lands. Everything else always fails.
+state S30.5 steps 2 to 5 repaired, so outside `--strict` they are warnings. `zmap check` runs with
+`STRICT_IN_CHECK` (true since S30.5b). Everything else always fails.
 """
 import ast
 import json
@@ -31,7 +33,8 @@ RECIPE = '/home/cody/zesislar/build/stock-zisk/build-recipe.json'
 ELF = '/home/cody/zesislar/build/stock-zisk/zesu-zisk.elf'
 PIN_FILES = ('core/src/mem.rs', 'transpilers/riscv/src/riscv2zisk_context.rs')
 REGISTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'emulators.json')
-STRICT_IN_CHECK = False
+STRICT_IN_CHECK = True
+EMITTED = os.path.join('map', 'platform.json')
 
 # Lean names whose pinned source is an ELF symbol.
 ELF_SYMS = {'initStackTop': '_init_stack_top', 'stackTop': '_init_stack_top'}
@@ -198,9 +201,10 @@ def stale_snapshots(pin, snap_root, registry):
     return out
 
 
-def findings(package, strict=False, pin=None, registry=None):
+def findings(package, strict=False, pin=None, registry=None, check_emitted=True):
     """(failures, warnings, rows) of the platform guard; rows are (Lean name, Lean value, source,
-    pinned value, agree) for each `Platform.lean` constant."""
+    pinned value, agree) for each `Platform.lean` constant. `check_emitted`: compare
+    `map/platform.json`, when the package has one, with the rows."""
     pin = pin or load_pin()
     if registry is None:
         with open(REGISTRY) as f:
@@ -237,6 +241,13 @@ def findings(package, strict=False, pin=None, registry=None):
         for r in REQUIRED:
             if r not in seen:
                 fails.append(f'ZesuExec/Platform.lean defines no constant for {r}')
+    emitted = os.path.join(package, EMITTED)
+    if check_emitted and rows and os.path.exists(emitted):
+        with open(emitted) as f:
+            got = json.load(f)
+        if got != {n: v for n, v, _, _, _ in rows}:
+            fails.append(f'{EMITTED} differs from ZesuExec/Platform.lean: run `zmap platform --emit '
+                         f'{EMITTED}` (tools/snap.py and tools/svc_test.py read it)')
     soft += stale_snapshots(pin, os.path.join(package, 'test', 'snapshots'), registry)
     return fails, warns, rows
 
@@ -256,7 +267,7 @@ def register(sub, package):
 
     def go(a):
         pin = load_pin(a.recipe, a.zisk, a.elf)
-        fails, warns, rows = findings(package, a.strict, pin)
+        fails, warns, rows = findings(package, a.strict, pin, check_emitted=not a.emit)
         for name, val, src, pv, ok in rows:
             print(f'{name:16} {val:#012x}  {"agree " if ok else "DIFFER"}  {src} = {pv:#x}')
         for w in warns:

@@ -117,7 +117,7 @@
       "review": "unreviewed",
       "reviewer": "",
       "source": "S14 zkvm_sha256: Fn/Sha256/Spec.lean drafted from the code; STATEMENTS.md S14",
-      "emulator_test": "svc_test fn-sha256 on ziskemu-relaxed12 (rev8 sites through harness stubs: ZisK eed62f4d9 decodes rev8 as reserved/halt), 100/100 on every Post clause: digest = Lean Sha256.hash = hashlib, a0 = 0, sp/s0-s11, return to ra & ~1, bump words, memory outside Written over 5 windows (1840 bytes, 1560 outside Written); flipped-digest mutant rejected 100/100; map/svc_test_relaxed12.json"
+      "emulator_test": "svc_test fn-sha256 on the pinned ziskemu (ZisK fbbc69bc, unpatched; rev8 runs natively, no harness stubs), 100/100 on every Post clause: digest = Lean Sha256.hash = hashlib, a0 = 0, sp/s0-s11, return to ra & ~1, bump words, memory outside Written over 5 windows; flipped-digest mutant rejected 100/100; map/svc_test.json (S30.5b)"
     },
     "f_80042c0c": {
       "contract": "draft",
@@ -221,29 +221,29 @@
       "defined": true,
       "emulator_tested": true,
       "file": "ZesuExec/Service/Memcpy.lean",
-      "lines": 109,
-      "test": "svc_test 0x813-reg 100/100 (window, staging@0xa0000f00, old@0xa0400f00 untouched, regs) after Layout.extraParams := 0xa0000f00 (STATEMENTS.md 'Correction: memcpy staging address'); fn-memmove 100/100; 0x813-imm 100/100"
+      "lines": 111,
+      "test": "svc_test on the pinned ziskemu (S30.5b): 0x813-reg 100/100 (window, staging@0xa0400f00, old@0xa0000f00 untouched, regs) with Layout.extraParams = EXTRA_PARAMS_ADDR 0xa0400f00 (STATEMENTS.md 'S30.5'); fn-memmove 100/100; 0x813-imm 100/100; map/svc_test.json"
     },
     "0x816": {
       "defined": true,
       "emulator_tested": true,
       "file": "ZesuExec/Service/Memset.lean",
-      "test": "svc_test 0x816-reg 100/100; 0x816-imm: pinned ziskemu panics on load (riscv2zisk_context.rs:695), 100/100 on ziskemu-relaxed12",
-      "lines": 62
+      "test": "svc_test on the pinned ziskemu (S30.5b): 0x816-reg 100/100; 0x816-imm 100/100 (the pin loads the 12-byte form unpatched)",
+      "lines": 63
     },
     "0x805": {
       "defined": true,
       "emulator_tested": true,
       "file": "ZesuExec/Service/Sha256f.lean",
-      "test": "svc_test 0x805 100/100",
+      "test": "svc_test 0x805 100/100 on the pinned ziskemu (S30.5b)",
       "lines": 116
     },
     "0xf12": {
       "defined": true,
       "emulator_tested": true,
       "file": "ZesuExec/Service/Arch.lean",
-      "test": "svc_test 0xf12 100/100 (marchid, after ZiskBoot); exit ecall 100/100",
-      "lines": 52
+      "test": "svc_test 0xf12 100/100 (marchid at CSR_ADDR + 8*0xf12 = 0xa040f890, after ZiskBoot); exit ecall 100/100 (output at 0xa0410000); pinned ziskemu (S30.5b)",
+      "lines": 63
     }
   },
   "obligations": {

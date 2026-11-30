@@ -3735,3 +3735,7 @@
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S31Names", "ts": "2026-11-30T05:56:12Z", "outcome": "open", "note": "S31 steps 1-4, 7, 8 prepared; rewrite (step 5) pending coordinator run"}
 {"schema": 2, "rec": "start", "id": 902, "ts": "2026-11-30T05:57:27Z", "fn": null, "item": "S31 finish", "kind": "infra", "agent": "S31Finish", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 902, "agent": "S31Finish", "ts": "2026-11-30T07:44:16Z", "outcome": "closed", "note": "S31 gate passed: build 742 jobs, 133 hashes and axioms identical, names check 0; one commit on s31"}
+{"schema": 2, "rec": "start", "id": 903, "ts": "2026-11-30T07:49:36Z", "fn": null, "item": "S30.5b platform layout (steps 2,3,5,6,7 + gate)", "kind": "infra", "agent": "S305Fix", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 903, "agent": "S305Fix", "ts": "2026-11-30T08:30:11Z", "outcome": "open", "note": "S30.5b handoff: Platform/services/tools/snapshots/svc_test done; full build + witness repairs + docs + gate pending (uncommitted in wt-s305b)"}
+{"schema": 2, "rec": "start", "id": 904, "ts": "2026-11-30T10:19:19Z", "fn": null, "item": "S30.5 finish", "kind": "infra", "agent": "S305Fin", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 904, "agent": "S305Fin", "ts": "2026-11-30T12:32:07Z", "outcome": "closed", "note": "S30.5 gate passed: F4 witness, Status hash fix, 3 wave builds, hashes/axioms compared, difftest 233/233, svc_test 12/12 on pin, map test 155 OK, verify PASS"}

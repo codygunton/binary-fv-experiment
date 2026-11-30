@@ -76,7 +76,7 @@ mutual
     modify (·.insert c (hash c))  -- a recursive reference sees the name only
     let body ← match env.find? c with
       | some (.thmInfo i) => deepHash env i.type
-      | some (.defnInfo i) => return mixHash (← deepHash env i.type) (← deepHash env i.value)
+      | some (.defnInfo i) => pure (mixHash (← deepHash env i.type) (← deepHash env i.value))
       | some ci => deepHash env ci.type
       | none => pure 0
     let h := mixHash (hash c) body

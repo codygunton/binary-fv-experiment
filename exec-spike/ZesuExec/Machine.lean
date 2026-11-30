@@ -13,16 +13,16 @@ namespace ZesuExec
 abbrev Word := BitVec 64
 abbrev Byte := BitVec 8
 
--- ZisK memory map (half-open intervals).
+-- ZisK memory map (half-open intervals); the platform values are `ZesuExec/Platform.lean`'s.
 namespace Layout
 def textLo : Nat := plat% romAddr
 def textHi : Nat := sym% «.text» + 0x10fd78
 def rodataLo : Nat := sym% «.rodata»
 def rodataHi : Nat := sym% __fini_array_end
-def inputLo : Nat := 0x40000000
-def inputHi : Nat := plat% romAddr
+def inputLo : Nat := plat% inputAddr
+def inputHi : Nat := plat% inputHi
 def ramLo : Nat := plat% ramAddr
-def ramHi : Nat := 0xc0000000
+def ramHi : Nat := plat% ramHi
 def memcpyEntry : Nat := addr% memcpy
 def extraParams : Nat := plat% extraParamsAddr
 end Layout

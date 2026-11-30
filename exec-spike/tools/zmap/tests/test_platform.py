@@ -100,6 +100,14 @@ class Platform(unittest.TestCase):
             self.assertEqual(warns, [])
             self.assertEqual(len(rows), 10)
             self.assertTrue(all(r[4] for r in rows))
+            emitted = os.path.join(pkg, 'map', 'platform.json')
+            put(emitted, {n: v for n, v, _, _, _ in rows})
+            self.assertEqual(platform.findings(pkg, True, pin(), REG)[0], [])
+            put(emitted, {**{n: v for n, v, _, _, _ in rows}, 'outputAddr': 0xa0010000})
+            fails = platform.findings(pkg, True, pin(), REG)[0]
+            self.assertEqual(len(fails), 1, fails)
+            self.assertIn('map/platform.json differs', fails[0])
+            self.assertEqual(platform.findings(pkg, True, pin(), REG, check_emitted=False)[0], [])
 
     def test_differ_unknown_missing(self):
         text = (GOOD.replace('0xa0400f00', '0xa0000f00').replace('def causeExit : Nat := 93\n', '')

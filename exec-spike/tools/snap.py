@@ -28,8 +28,9 @@ for B10553 and B9057 `tools/snap_inputs/block.json`;
 `tools/snap_inputs/` adds F1 paths the runner's set lacks). Unlike `run.py`, the allocator entries are not hooked:
 Unicorn executes the real `alt_fl_alloc.{alloc,remap,free}` reached through the vtable; only the
 `memcpy` stub is replaced, by the runner's ZisK service hook. The hook stages the count at the
-runner's `ZISK_SCRATCH`; `load_runner` repoints it to `EXTRA_PARAMS` (`ZesuExec.Layout.extraParams`,
-see `OPEN/services/extra_params.md`) before any machine is built.
+runner's `ZISK_SCRATCH`; `load_runner` fails unless that is `EXTRA_PARAMS` (`Layout.extraParams`,
+read with the other platform addresses from `map/platform.json`, which `zmap platform --emit`
+writes from `ZesuExec/Platform.lean`).
 
 Writes `DIR/<Fn>/<input id>.json`, schema `zesu-snap/1`:
 
@@ -123,13 +124,16 @@ SWAP = {'S9080': ('mem.swap__anon_9080', 24)}
 # Where the keyed elements' strings live: `strs[k]` at `STRS + 0x40 k + (3 k) % 8`.
 STRS = 0xa0800000
 PAGE = 0x1000
-# Readable regions of `ZesuExec.Layout` (half-open): rodata, input, RAM.
-REGIONS = [(0x8010fd80, 0x80118678), (0x40000000, 0x80000000), (0xa0000000, 0xc0000000)]
-# `ZesuExec.Layout.extraParams` (0xa0000f00): EXTRA_PARAMS_ADDR = SYS_ADDR + 0xf00 of ZisK eed62f4d9
-# (`/home/cody/zisk/core/src/mem.rs:113,147`, SYS_ADDR = RAM_ADDR), where the `memcpy` service
-# (CSR 0x813) stages the count. The runner's constant (0xa0400f00) is the same address under the
-# layout of the ELF's ZisK pin fbbc69bc (SYS_ADDR = RAM_ADDR + STACK_SIZE 0x400000).
-EXTRA_PARAMS = 0xa0000f00
+# `ZesuExec/Platform.lean`'s constants, as `zmap platform --emit` writes them after checking them
+# against the pinned ZisK and the ELF.
+with open(Path(__file__).resolve().parent.parent / 'map' / 'platform.json') as _f:
+    PLATFORM = json.load(_f)
+# Readable regions of `ZesuExec.Layout` (half-open): rodata (an ELF fact), input, RAM.
+REGIONS = [(0x8010fd80, 0x80118678), (PLATFORM['inputAddr'], PLATFORM['inputHi']),
+           (PLATFORM['ramAddr'], PLATFORM['ramHi'])]
+# `ZesuExec.Layout.extraParams`: EXTRA_PARAMS_ADDR, where the `memcpy` service (CSR 0x813) stages
+# the count.
+EXTRA_PARAMS = PLATFORM['extraParamsAddr']
 
 
 def load_runner(path: Path):
@@ -137,8 +141,10 @@ def load_runner(path: Path):
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
-    # Read as a global by `Machine.__init__` (pre-fill), `_inside` and `_memcpy`.
-    mod.ZISK_SCRATCH = EXTRA_PARAMS
+    # The runner's `memcpy` hook stages at its own `ZISK_SCRATCH`; it must be the model's.
+    if mod.ZISK_SCRATCH != EXTRA_PARAMS:
+        sys.exit(f'snap.py: the runner stages memcpy counts at {mod.ZISK_SCRATCH:#x}, '
+                 f'not at Layout.extraParams {EXTRA_PARAMS:#x} (map/platform.json)')
     return mod
 
 

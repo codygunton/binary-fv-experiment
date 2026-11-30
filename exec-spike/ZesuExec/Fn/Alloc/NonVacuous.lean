@@ -32,7 +32,7 @@ def heapByte (pos n : Nat) : Byte :=
   else 0
 
 def sp0 : Word := 0xbfff1000
-def ra0 : Word := addr% TX
+def ra0 : Word := plat% romAddr
 
 /-- A call of the function at `pc` from `ra0` with `sp0`: `a1`, `a2`, `a3` as given, other
 registers zero. -/

@@ -3,14 +3,14 @@ import ZesuExec.Service.Basic
 /-!
 # CSR `0x805`: ZisK SHA-256 compression (`SYSCALL_SHA256F_ID`, `definitions/src/syscall.rs:10`)
 
-`csrs 0x805, rp` becomes the `sha256` precompile (`core/src/riscv2zisk_context.rs:1349-1385`:
-`b = rp`, continue 4 bytes later, nothing stored). `opc_sha256` (`core/src/zisk_ops.rs:1351-1377`)
-reads the parameter block at `rp` (`SyscallSha256Params`, `ziskos/entrypoint/src/syscalls/sha256f.rs`:
-a pointer to the state `[u64; 4]` and a pointer to the block `[u64; 8]`), applies
-`sha2::compress256` to the state viewed as eight `u32` (`core/src/helpers.rs:9-14`, little-endian
-memory) and the 64-byte block, and writes the new state back over the old.
-`precompiled_load_data` requires `rp` 8-aligned (`zisk_ops.rs:1588-1593`); the pointers are
-required 8-aligned here as well.
+`csrs 0x805, rp` becomes the `sha256` precompile (pinned ZisK `fbbc69bc`,
+`transpilers/riscv/src/riscv2zisk_context.rs:1806-1844`: `b = rp`, continue 4 bytes later, nothing
+stored). `opc_sha256` (`core/src/zisk_ops.rs:644-667`) reads the parameter block at `rp`
+(`SyscallSha256Params`, `ziskos/entrypoint/src/syscalls/sha256f.rs`: a pointer to the state
+`[u64; 4]` and a pointer to the block `[u64; 8]`), applies `sha2::compress256` to the state viewed
+as eight `u32` (`core/src/helpers.rs:9-14`, little-endian memory) and the 64-byte block, and
+writes the new state back over the old. The precompile's address check requires `rp` 8-aligned
+(`zisk_ops.rs:983`); the pointers are required 8-aligned here as well.
 
 `sha256Compress` is the compression function of FIPS 180-4 §6.2.2.
 -/

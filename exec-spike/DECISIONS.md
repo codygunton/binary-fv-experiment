@@ -75,3 +75,150 @@ One entry per decision. The user may reverse any of them later.
 - **Options:** weaken the guard to push now; hold the push until S30.5 corrects the values.
 - **Choice:** hold. `exec-spike` stays pushed at `08868a28`; the S31 merge is local until S30.5 lands. **Rule:** rule 2 (verify passes before every push); never keep a known divergence.
 - **Undo:** none needed.
+
+## D35–D45. S30.5 (S305Fix, S305Fin; 2026-11-30, branch `s305b`)
+
+S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken on another branch.
+
+### D35. Where the platform constants live
+
+- **Question:** the prep plan proposed `namespace Layout`/`namespace Zisk` blocks in
+  `Platform.lean`; S31 had already created `ZesuExec.Platform` names read by `plat%`.
+- **Options:** (a) keep S31's `ZesuExec.Platform` names and define `Layout.*` (`Machine.lean`) and
+  `Zisk.*` (`Service/Basic.lean`) from them; (b) the prep plan's blocks, with S31's names as aliases.
+- **Choice:** (a). `Platform.lean` holds all 12 guarded constants (`romAddr`, `ramAddr`, `ramHi`,
+  `inputAddr`, `inputHi`, `initStackTop`, `sysAddr`, `extraParamsAddr`, `csrAddr`, `outputAddr`,
+  `archIdZisk`, `causeExit`), each one line with its pinned `mem.rs`/`ctx.rs` line.
+- **Rule:** one convention (no second naming scheme); fewer trusted lines. Supersedes D16's
+  wording.
+- **Evidence:** `ZesuExec/Platform.lean`; `python3 -m zmap platform --strict`: 12 rows agree.
+- **Undo:** revert `Platform.lean`, `Machine.lean`, `Service/Basic.lean`.
+
+### D36. `stackTop` in `Fn/Entry/Spec.lean` stays `sym% _init_stack_top`
+
+- **Question:** the prep plan said to define `stackTop` as `Layout.initStackTop`.
+- **Options:** (a) keep the ELF symbol form S31 wrote; (b) point it at the platform constant.
+- **Choice:** (a): it is an ELF fact, and the guard already compares `_init_stack_top` with
+  `Platform.initStackTop`. **Rule:** fewer trusted lines.
+- **Evidence:** `Fn/Entry/Spec.lean` (unchanged); `tools/zmap/platform.py` (ELF symbol row).
+- **Undo:** none needed.
+
+### D37. `rev8` stubs removed from `tools/svc_test.py`
+
+- **Question:** the harness linked stub routines for `rev8` because `eed62f4d9`'s decoder lacked it.
+- **Options:** keep the stubs; drop them if the pin runs `rev8` and the checks still agree.
+- **Choice:** drop. **Rule:** fewer trusted lines (the harness then runs the binary's own code).
+- **Evidence:** the pin transpiles `rev8` (`transpilers/riscv/src/riscv2zisk_context.rs:537-538`);
+  `fn-sha256`, `fn-sparseRoot`, `fn-progressiveRootAt` pass 100/100 on the pinned emulator without
+  them (`map/svc_test.json`).
+- **Undo:** revert those lines of `svc_test.py` (then re-take the emulator sets: the blob id moves).
+
+### D38. Freshness check on `map/platform.json`
+
+- **Question:** `snap.py` and `svc_test.py` read the generated `map/platform.json`; nothing checked
+  that it still matches `Platform.lean`.
+- **Options:** trust regeneration by hand; fail `zmap platform` (and so `zmap check`) when the file
+  differs from what `--emit` would write.
+- **Choice:** fail. **Rule:** never keep a known divergence.
+- **Evidence:** `tools/zmap/platform.py` (`findings`), test in `tools/zmap/tests/test_platform.py`.
+- **Undo:** drop the check.
+
+### D39. Witness constant `0xa0010000` written back as `plat% ramAddr + 0x10000`
+
+- **Question:** S31's rewrite named the witness value `0xa0010000` (a stack pointer or window end
+  chosen by the prover) `plat% outputAddr`, because the old `outputAddr` had that value. With
+  `outputAddr` at `0xa0410000` those witnesses silently changed.
+- **Options:** (a) restore the original value under its true meaning; (b) keep the name and rebuild
+  whatever still closes with the larger value.
+- **Choice:** (a), in 14 files: `AeLessThan/Proof`, `BaLessThan/Proof`, `MemSwap/C9080/Proof`,
+  `MergeInPlace/{C7964,C9098,C10916,C11564}/Proof`, `Rotate/Spec`, `Sha256/Sail`,
+  `SszRoot/{ProgProof,SparseSail}`, `SortBlock/{C10553,C9057}/NonVac`, and their doc comments.
+  Witnesses that reach `memcpy` and whose window held the old staging word `0xa0000f00` now also
+  hold the 8 bytes at `extraParamsAddr` (`SortBlock/{C10553,C9057}/NonVac` `witness_scratch`;
+  `F4/Witness` `Win`, D44).
+- **Rule:** rule 19 (a platform name only for the platform value); the model follows the
+  source meaning.
+- **Evidence:** the pre-S31 text (`git show e5eff3ed^:exec-spike/<file>`) has the literal
+  `0xa0010000` at each site; `zesu-status` and `#print axioms` unchanged by the renames (LOG § S30.5).
+- **Undo:** per-file revert.
+
+### D40. `zesu-difftest` accepts M9098, L5392, A4980, S9080; not B10553, B9057
+
+- **Question:** S30.5 step 5 says to re-run `zesu-difftest` on every re-taken set; the tool's
+  `segOf` accepted 15 sets and failed to build (`Gen.DTF`, D22).
+- **Options:** keep 15; add every Unicorn set; add the ones whose Unicorn profile runs the binary's
+  own code.
+- **Choice:** DTF by its first image part (`Gen.DTF_p0`); add M9098, L5392, A4980, S9080 (19 sets,
+  233 snapshots). B10553/B9057 stay out: their Unicorn profile replaces `memmove`/`memset` by
+  one-instruction stubs (`tools/snap.py` `block_profile`), so Unicorn's instruction count (and the
+  temporaries the real `memset` leaves) are not the binary's; their `post_snapshot` theorems check
+  them, as for the five emulator sets the tool cannot read.
+- **Rule:** smaller scope; never claim agreement a tool cannot measure.
+- **Evidence:** partial run `s305b/difftest_B_partial.out`: 30 of 38 finished, 26 agree, 4 B10553
+  snapshots differ only in instruction count (machine 4–28 more).
+- **Undo:** add the two lines to `segOf` (`Test/Difftest.lean`).
+
+### D41. No emulator patch
+
+- **Question:** contingency S30.5 (patch the pinned emulator if it cannot run a service test).
+- **Choice:** not taken: all 12 checks pass on the unpatched pinned `ziskemu` (sha256 `ef6a04b2…`)
+  after the harness fix (D11). **Rule:** evidence order 3.
+- **Evidence:** `map/svc_test.json`; `REVIEW/platform-audit.md` § service tests.
+- **Undo:** none needed.
+
+### D42. Old `eed62f4d9` emulators
+
+- **Question:** step 4 "delete the use of any emulator built from `eed62f4d9`": delete the binaries
+  and registry entries, or only their use.
+- **Choice:** no tool default or check uses them; the binaries stay on disk and in
+  `tools/zmap/emulators.json` so old snapshot headers stay explainable; `map/svc_test_relaxed12.json`
+  stays as history. **Rule:** smaller scope.
+- **Undo:** none needed.
+
+### D43. ROM base written as `plat% romAddr`, not `addr% TX`
+
+- **Question:** S31 wrote the literal `0x80000000` as `addr% TX` (TX's entry happens to be the ROM
+  base) also where it means the ROM base or an arbitrary aligned return address.
+- **Options:** leave it; rename where the meaning is not TX's code.
+- **Choice:** `plat% romAddr` at 46 sites in 24 files (return-address witnesses,
+  `Sail/Forms/Common.lean` `matching_input`/`matching_rom`); `addr% TX` kept in `Fn/TX` where it is
+  TX's code and in generated `Test/AddrGen.lean`. Both forms elaborate to the same numeral, so
+  hashes and axioms must not change: checked, see LOG § S30.5. The witnesses' doc comments say
+  `ra = romAddr+0x0` to match (S305Fin).
+- **Rule:** rule 19 (no misnamed addresses). Coordinator's item after S32Port's report.
+- **Undo:** revert those lines.
+
+### D44. F4/F5 `ToOwned.pre_satisfiable`: the staging word joins the witness window
+
+- **Question:** the witness window `[ramAddr, ramAddr+0x1000)` held the old staging word
+  `0xa0000f00`; the new one, `0xa0400f00`, is outside it, so `Present … scratch 8` failed.
+- **Options:** (a) the window becomes `[ramAddr, +0x1000) ∪ [extraParamsAddr, +8)` (hypothesis
+  `hwin`, "the window is outside `A.Priv []`", then also covers the staging word); (b) move the
+  witness stack and frames next to `0xa0400f00`.
+- **Choice:** (a), as for the two `SortBlock` witnesses (D39). **Rule:** smaller change; the
+  model follows the pin (the staging word is where ZisK writes it).
+- **Evidence:** `Fn/F4/Witness.lean` `Win`, `win_add_scratch`.
+- **Undo:** revert `Fn/F4/Witness.lean`.
+
+### D45. `zesu-status` hashed a definition's body only on its first visit
+
+- **Question:** comparing statement hashes for S30.5, `TX`'s `pre` hash was the same before and
+  after although `TX.Pre` reaches `Layout.extraParams`, which moved. Cause:
+  `ZesuExec/Vc/Status.lean` `constHash`, arm `defnInfo`, wrote `return mixHash …` inside `let body
+  ← match …`; in `do` notation that `return` leaves `constHash`, so the memo kept the placeholder
+  (the name's hash) for every definition. A definition's body counted only at its first visit in
+  one traversal: `spec`, `cuts` and `callees` (fresh traversals) still covered every reachable
+  constant, but `pre` and `post` (computed after `spec` with its memo) saw only names.
+- **Options:** (a) fix it (`return` → `pure`) and compare both builds with the fixed tool; (b) keep
+  the tool and compare only `spec`/`cuts`/`callees`.
+- **Choice:** (a). The fixed tool, run on HEAD's build (`wt-s31`, `lake env lean --run`) and on
+  this branch's, gives the S30.5 comparison in `STATEMENTS.md`; every hash in `map/status.json`
+  changes value once (new hashing), the plans' items do not. S31's gate (D25: "hashes
+  identical") rests on `spec`, `cuts`, `callees`, which the defect did not weaken.
+- **Rule:** never keep a known divergence (a gate check that cannot see a change); fewer trusted
+  lines (one word).
+- **Evidence:** probe `/home/cody/.cache/zesu-tmp/s305b/hprobe.lean`: `constHash TX.Pre` returns
+  `6897821355614147411` (HEAD) / `8992848495156123074` (S30.5) but memoises `2955974037779992280`
+  in both.
+- **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
+

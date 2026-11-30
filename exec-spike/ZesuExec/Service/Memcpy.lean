@@ -3,19 +3,21 @@ import ZesuExec.Service.Basic
 /-!
 # CSR `0x813`: ZisK DMA `memcpy` (`SYSCALL_DMA_MEMCPY_ID`, `definitions/src/syscall.rs:24`)
 
-Two transpiler patterns (`core/src/riscv2zisk_context.rs:1994-2035`,
-`transpile_dma_memcpy_memcmp_pattern`), both `csrs 0x813, rsrc` followed by:
+Two transpiler patterns (pinned ZisK `fbbc69bc`; `ctx.rs` = `transpilers/riscv/src/
+riscv2zisk_context.rs`: dispatch `:1730-1732`, `transpile_dma_memcpy_memcmp_pattern` `:2513-2583`),
+both `csrs 0x813, rsrc` followed by:
 
-* `add x0, rdst, rcount`: the `csrs` becomes `sd rcount, [EXTRA_PARAMS_ADDR]`
-  (`create_set_precompiles_param_op`, `:719-736`) and the `add` becomes `dma_memcpy`
-  (`:105-114`), which reads the count back from `EXTRA_PARAMS_ADDR`
-  (`core/src/operations/dma_memcpy.rs:15-23`) and copies with `Mem::memcpy`
-  (`core/src/mem.rs:888-926`: `dst = src` or `count = 0` does nothing; overlapping ranges copy
+* `add x0, rdst, rcount` (`:2513-2537`): `create_precompiles_triple_param_op` (`:1003-1043`)
+  emits `sd rcount, [EXTRA_PARAMS_ADDR]` and then `dma_memcpy`, which reads the count back from
+  `EXTRA_PARAMS_ADDR` (`core/src/operations/dma_memcpy.rs:15-23`) and copies with `Mem::memcpy`
+  (`core/src/mem.rs:930-968`: `dst = src` or `count = 0` does nothing; overlapping ranges copy
   from a snapshot of the source). The result `c = dst` goes to `rd = x0`.
-* `addi x0, rdst, count`: one `dma_xmemcpy` with the immediate count (`:2010-2026`), no staging.
+* `addi x0, rdst, count` (`:2556-2583`): one `dma_xmemcpy` with the immediate count in
+  `extended_arg`, no staging.
 
-Both continue 8 bytes later. The definition here stages at `Layout.extraParams`, which is ZisK's
-`EXTRA_PARAMS_ADDR = extraParamsAddr+0x0` (`core/src/mem.rs:147`); see `OPEN/services/extra_params.md`.
+Both continue 8 bytes later. The definition here stages at `Layout.extraParams`, ZisK's
+`EXTRA_PARAMS_ADDR = SYS_ADDR + 0x0F00` (`core/src/mem.rs:161`; `plat% extraParamsAddr` in
+`ZesuExec/Platform.lean`).
 
 `ziskMemcpy` is the function-level form at `memcpy`'s entry (`Layout.memcpyEntry`) that every
 existing proof uses; it transcribes `ziskMemcpyMemory` (`ZesuSsz/Contracts/ZiskRuntime.v`) and

@@ -15,7 +15,7 @@ theorem memset_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage 
 
 /-- `memset(ramAddr+0x100000, 0x5a, 16)` with the 16 bytes present. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 1 then addr% TX else if i.val = 10 then plat% ramAddr + 0x100000
+  regs := fun i => if i.val = 1 then plat% romAddr else if i.val = 10 then plat% ramAddr + 0x100000
     else if i.val = 11 then 0x5a else if i.val = 12 then 16 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun x => if plat% ramAddr + 0x100000 ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0x100010 then some 0 else none

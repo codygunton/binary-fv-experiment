@@ -1,0 +1,14 @@
+{
+ "romAddr": 2147483648,
+ "ramAddr": 2684354560,
+ "ramHi": 3221225472,
+ "inputAddr": 1073741824,
+ "inputHi": 2147483648,
+ "initStackTop": 2688548864,
+ "sysAddr": 2688548864,
+ "extraParamsAddr": 2688552704,
+ "csrAddr": 2688581632,
+ "outputAddr": 2688614400,
+ "archIdZisk": 268431086,
+ "causeExit": 93
+}

@@ -27,11 +27,11 @@ theorem l5392_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage m
 
 /-! ## Contract rule (a): a machine satisfying `Pre` -/
 
-/-- `sp = ramAddr+0x1000`, `ra = TX+0x0`, `a0 = ramAddr+0x2000`, `a1 = ramAddr+0x3000`; the image's
-rodata and the RAM `[ramAddr+0x0, outputAddr+0x0)` present (zero), nothing else. -/
+/-- `sp = ramAddr+0x1000`, `ra = romAddr+0x0`, `a0 = ramAddr+0x2000`, `a1 = ramAddr+0x3000`; the image's
+rodata and the RAM `[ramAddr+0x0, ramAddr+0x10000)` present (zero), nothing else. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then w plat% ramAddr + 0x1000 else if i.val = 1 then w addr% TX
+    if i.val = 2 then w plat% ramAddr + 0x1000 else if i.val = 1 then w plat% romAddr
     else if i.val = 10 then w plat% ramAddr + 0x2000 else if i.val = 11 then w plat% ramAddr + 0x3000 else 0
   pc := w entry
   mem := fun x =>
@@ -39,7 +39,7 @@ def witness : Machine where
     | some b => some (BitVec.ofNat 8 b)
     | none => if Rotate.witnessRam x.toNat then some 0 else none
 
-theorem witness_some {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j < plat% outputAddr) :
+theorem witness_some {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j < plat% ramAddr + 0x10000) :
     (witness.mem (w base + w j)).isSome := by
   have e : (w base + w j).toNat = base + j := by
     rw [toNat_add_ofNat (by simp; omega)]; simp; omega
@@ -53,7 +53,7 @@ theorem witness_some {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j
 
 theorem pre_nonvacuous : ∃ m, Pre m := by
   refine ⟨witness, ?_⟩
-  have r1 : witness.reg 1 = w addr% TX := rfl
+  have r1 : witness.reg 1 = w plat% romAddr := rfl
   have r2 : witness.reg 2 = w plat% ramAddr + 0x1000 := rfl
   have r10 : witness.reg 10 = w plat% ramAddr + 0x2000 := rfl
   have r11 : witness.reg 11 = w plat% ramAddr + 0x3000 := rfl
