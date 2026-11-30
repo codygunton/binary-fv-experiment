@@ -166,7 +166,7 @@ def S3.regs (m : Machine) (x : Vars) : S3 → List (Nat × Word) :=
   let la := xla m x; let ll := xll m x; let bs := xbs m x; let K := xK m x
   fun
   | .sc | .sr => [(9, w (x 11)), (18, w (8 * bs)), (19, w (32 * bs)), (20, w (bs + x 12 * K)),
-      (21, w (8 * x 9)), (22, w (x 10)), (23, w K), (24, w (x 6)), (26, w bs), (27, ptr m)]
+      (21, ip m (x 9)), (22, w (x 10)), (23, w K), (24, w (x 6)), (26, w bs), (27, ptr m)]
   | .oh => [(18, w (x 12)), (19, neg (x 10)), (20, ptr m), (24, w (la + ll + x 13)),
       (25, w (la + x 12 + x 13)), (27, w ll)]
   | .ih => [(9, ip m (la + x 12 + x 13 + x 14)), (10, neg (x 14)), (18, w (x 12)), (19, neg (x 10)),
@@ -376,7 +376,7 @@ def pS9 (m mh : Machine) : Nat :=
 
 /-- After the merge: the copy and the final `blockSwap` (`2^12·K`). -/
 def bM (wk K : Nat) (m mh : Machine) : Nat :=
-  bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 12 * sN 312 m mh + 2 ^ 12 + 2 ^ 11 * wk + K
+  bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 12 * sN 312 m mh + 2 ^ 11 * wk + K
 
 def S3.bud (m mh : Machine) : S3 → Nat
   | .sc => bF9 (sN 208 m mh) m mh + pS9 m mh + 2 ^ 11 * (rN 22 mh - sN 328 m mh) + 3 * 2 ^ 11 * rN 23 mh +
@@ -389,8 +389,8 @@ def S3.bud (m mh : Machine) : S3 → Nat
   | .fin => bM 0 300 m mh
   | .cr => bM 0 200 m mh
   | .md => bM 0 100 m mh
-  | .cc => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 1040
-  | .b2 => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 2 ^ 11 * (sN 312 m mh - rN 10 mh) + 1024
+  | .cc => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 1100
+  | .b2 => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * sN 376 m mh + 2 ^ 11 * (sN 312 m mh - rN 10 mh) + 64
   | .bb => bF9 (sN 208 m mh) m mh + pD m mh + 2 ^ 11 * (sN 376 m mh - rN 10 mh) + 1024
   | .ih2 => bM (sN 344 m mh - (sN 328 m mh + rN 18 mh)) 2000 m mh
   | .im => bM (sN 344 m mh + 1 - (sN 328 m mh + rN 10 mh)) 1900 m mh
