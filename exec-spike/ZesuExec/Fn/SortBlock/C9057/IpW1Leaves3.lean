@@ -21,6 +21,17 @@ namespace W1
 /-- `x` with `x 10` set. -/
 def set10 (x : Vars) (c : Nat) : Vars := fun j => if j = 10 then c else x j
 
+/-- The rolling loop's start state over `x`: `lr = lbl = 0`, `blockA.end = blockB.start = A.end`,
+`blockB.end = min(A.end + K, B.end)`, `ix = 0`. -/
+def rollV (m : Machine) (x : Vars) : Vars := fun j =>
+  if j = 4 then 0 else if j = 5 then 0 else if j = 6 then ymA m x else if j = 7 then ymA m x
+  else if j = 8 then min (ymA m x + yK m x) (ye m x) else if j = 9 then 0 else x j
+
+theorem w_dec {n : Nat} (h0 : 0 < n) : w n + BitVec.ofNat 64 18446744073709551615 = w (n - 1) := by
+  obtain ⟨b', rfl⟩ : ∃ b', n = b' + 1 := ⟨n - 1, by omega⟩
+  rw [← C10553.w_add, BitVec.add_assoc, show w 1 + BitVec.ofNat 64 18446744073709551615 = 0 by decide]
+  simp
+
 end W1
 
 set_option maxRecDepth 8000
@@ -220,5 +231,123 @@ theorem B9057.leaf_5490_0 : LeafGoal B9057.plan B9057.plan.cuts[329]! (B9057.pla
       s2rN g1 (by omega), s2rN g11 (by omega), s2rN g19 (by omega), s2rN g20 (by omega),
       s2rN g26 (by omega), hl0, hl1]
     cases (x 7 != x 8) <;> simp only [Bool.false_eq_true, if_false, if_true] <;> omega
+
+/-! ## `B9057+0x5340`: one element of `blockSwap(A.start, buffer2.start, firstA)` -/
+
+set_option maxHeartbeats 400000 in
+theorem B9057.leaf_5340_0 : LeafGoal B9057.plan B9057.plan.cuts[328]! (B9057.plan.leaves addr% B9057 + 0x5340)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨G1, Gp, Gc, hctx, hs, hNeed, hG, hx10, hf5, hbne⟩ := hP
+  obtain ⟨hK, hamA, hmAe, -, hb2, hb2a, hb2K⟩ := s2_pair hctx
+  have hKb := (hb2K hbne).2
+  have hl28 := lvLen hpre
+  obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
+  have hfK : yf m x < yK m x := Nat.mod_lt _ hK
+  have hfA : yf m x ≤ ymA m x - ya m x := Nat.mod_le _ _
+  have hel' : ye m x ≤ len m := hel
+  have hr' := hr
+  simp only [S2.regs, RegsAre] at hr'
+  obtain ⟨r1, r10, r11, r19, r21, -⟩ := hr'
+  have c1 := hc _ List.mem_cons_self
+  simp only [S2.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, swVars, r10] at c1
+  rw [w_dec (by omega), w_bne (by omega) (by decide)] at c1
+  simp at c1
+  have hS := lvSlS hsl (by simp [s2Base, ip3S, i1B]) hlv hl28
+  refine ⟨by simp, by simp only [S2.bud]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only [S2.env] at hm' he hso
+  simp only [ExitOk] at he
+  obtain ⟨hcom', hs', hfk⟩ := swStep hpre hcom hm' hso rfl (by decide) (by decide) rfl rfl
+    (x := ya m x + x 10) (y := yb2s m x + x 10) (by rw [r21]; exact pSubC _ _)
+    (by rw [r11]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
+  have hsl' : SlotsAre m' (frame cfg m) (s2Base m x ++ S2.slots m x .b98) :=
+    slots_frame hfk (by simp [s2Base, S2.slots, s2Pre, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
+  have g1 := (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1
+  have g19 := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19
+  have g10 : m'.reg (Fin.ofNat 32 10) = w (yf m x - (x 10 + 1)) := by
+    rd hm' 10
+    simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, swVars, r10]
+    rw [w_dec (by omega)]; congr 1
+  have g11 : m'.reg (Fin.ofNat 32 11) = ip m (yb2s m x + (x 10 + 1)) + w 11 := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.ptr 1 35).eval _ = _
+    rw [Sym.eval_ptr, swBase1, r11, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
+  have g21 : m'.reg (Fin.ofNat 32 21) = ip m (ya m x + (x 10 + 1)) + w 11 := by
+    rw [ZesuExec.Fn.Rotate.reg_at hm' 21]; show (Sym.ptr 0 35).eval _ = _
+    rw [Sym.eval_ptr, swBase0, r21, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
+  have hG' : swG Gc (ya m x + x 10) (yb2s m x + x 10) =
+      bswapG (tagG Gp (ya m x + yf m x) (yK m x) (yn m x)) (ya m x) (yb2s m x) (x 10 + 1) := by
+    rw [hG]; exact bswapG_succ _ hx10 (.inr (.inl (by omega)))
+  rw [hG'] at hs'
+  have hS' := lvSlS hsl' (by simp [s2Base, ip3S, i1B]) hlv hl28
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · exact s2F_of (ph := .b98) (s2vars (set10 x (x 10 + 1))) (s2vars_tail _) hpre he hcom' hlv hip hsl'
+      ⟨G1, Gp, _, hctx, hs', hNeed, rfl, show x 10 + 1 < yf m x by omega, hf5, hbne⟩
+      ⟨g1, g10, g11, g19, g21, trivial⟩
+  · simp only [S2.bud, bF2, bI0]
+    rw [hS, hS', s2sN hsl (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl' (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl (o := 328) (v := ya m x) (by simp [S2.slots, s2Pre]) (by omega),
+      s2sN hsl' (o := 328) (v := ya m x) (by simp [S2.slots, s2Pre]) (by omega),
+      s2rN r10 (by omega), s2rN g10 (by omega)]
+    omega
+
+/-! ## `B9057+0x5340` → `B9057+0x5490`: the `blockSwap` done, the rolling loop's start (`roll_init`) -/
+
+set_option maxHeartbeats 400000 in
+theorem B9057.leaf_5340_1 : LeafGoal B9057.plan B9057.plan.cuts[328]! (B9057.plan.leaves addr% B9057 + 0x5340)[1]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨G1, Gp, Gc, hctx, hs, hNeed, hG, hx10, hf5, hbne⟩ := hP
+  obtain ⟨hK, hamA, hmAe, -, hb2, hb2a, hb2K⟩ := s2_pair hctx
+  have hKb := (hb2K hbne).2
+  have hl28 := lvLen hpre
+  obtain ⟨-, -, hel, -⟩ := C10553.pair_bounds hlv hip.2.2
+  have hKe := s2K_le hlv hip
+  have hfK : yf m x < yK m x := Nat.mod_lt _ hK
+  have hfA : yf m x ≤ ymA m x - ya m x := Nat.mod_le _ _
+  have hel' : ye m x ≤ len m := hel
+  have hr' := hr
+  simp only [S2.regs, RegsAre] at hr'
+  obtain ⟨r1, r10, r11, r19, r21, -⟩ := hr'
+  have c1 := hc _ List.mem_cons_self
+  simp only [S2.env, SBool.eval, Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, swVars, r10] at c1
+  rw [w_dec (by omega), w_beq (by omega) (by decide)] at c1
+  simp at c1
+  have hS := lvSlS hsl (by simp [s2Base, ip3S, i1B]) hlv hl28
+  refine ⟨by simp, by simp only [S2.bud]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only [S2.env] at hm' he hso
+  simp only [ExitOk] at he
+  obtain ⟨hcom', hs', hfk⟩ := swStep hpre hcom hm' hso rfl (by decide) (by decide) rfl rfl
+    (x := ya m x + x 10) (y := yb2s m x + x 10) (by rw [r21]; exact pSubC _ _)
+    (by rw [r11]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
+  have hsl' : SlotsAre m' (frame cfg m) (s2Base m x ++ S2.slots m x .ce8) :=
+    slots_frame hfk (by simp [s2Base, S2.slots, s2Pre, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
+  have g1 := (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1
+  have g19 := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19
+  have hG' : swG Gc (ya m x + x 10) (yb2s m x + x 10) =
+      bswapG (tagG Gp (ya m x + yf m x) (yK m x) (yn m x)) (ya m x) (yb2s m x) (yf m x) := by
+    rw [hG, show yf m x = x 10 + 1 by omega]; exact bswapG_succ _ hx10 (.inr (.inl (by omega)))
+  rw [hG'] at hs'
+  obtain ⟨Ch, hC⟩ := cacheAny9 hpre hcom'
+  have hRI := roll_init hctx.2.2 (Ch := Ch) (.inr ⟨by omega, rfl⟩)
+  have hS' := lvSlS hsl' (by simp [s2Base, ip3S, i1B]) hlv hl28
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · exact s2F_of (ph := .ce8) (s2vars (rollV m x)) (s2vars_tail _) hpre he hcom' hlv hip hsl'
+      ⟨⟨G1, Gp, Ch, _, hctx, hs', hC, hRI, .inl ⟨rfl, rfl⟩, Nat.min_le_right _ _, trivial⟩,
+        rfl, rfl, rfl, rfl, rfl, rfl⟩
+      ⟨g1, g19, trivial⟩
+  · simp only [S2.bud, bF2, bI0]
+    rw [hS, hS', s2sN hsl (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl' (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl (o := 328) (v := ya m x) (by simp [S2.slots, s2Pre]) (by omega),
+      s2sN hsl' (o := 328) (v := ya m x) (by simp [S2.slots, s2Pre]) (by omega),
+      s2rN r10 (by omega)]
+    omega
 
 end ZesuExec.Fn.SortBlock.C9057
