@@ -180,4 +180,76 @@ theorem B9057.leaf_5b5c_0 : LeafGoal B9057.plan B9057.plan.cuts[343]! (B9057.pla
     simp only [ltC, AeLessThan.bound]
     omega
 
+/-! ## `mergeInternal`: `B9057+0x662c` (`im`) → `lt(items[la + ll + bi], buffer2[ai])` → `B9057+0x6648` -/
+
+set_option maxHeartbeats 400000 in
+theorem B9057.leaf_662c_0 : LeafGoal B9057.plan B9057.plan.cuts[352]! (B9057.plan.leaves addr% B9057 + 0x662c)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
+  have hn := drop_nums hlv hip hP
+  have hl28 := lvLen hpre
+  obtain ⟨he, hK, hb2a, hla, hb12, -, hl1, hl2, hl3, -, hb2⟩ := hn
+  have hr' := hr
+  simp only [S3.regs, RegsAre] at hr'
+  obtain ⟨r10, r19, r22, r23, -⟩ := hr'
+  obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, hcc, hdp, hspl, hmt, hmi, hal, hbt⟩ := hP
+  have hbt' := hbt
+  rw [rows_len] at hbt'
+  have hb2' := hb2 hmi.1
+  have s368 : (Sym.init 0 368 8).eval (envF cfg m mh) = ip m (xb2s m x + x 12) :=
+    lvSlot hsl (by simp [S3.slots])
+  refine ⟨by simp, by dsimp only; simp only [S3.bud, bM, bF9, bI0]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only at hm' he hso
+  change Match (envF cfg m mh) _ m' at hm'
+  simp only [ExitOk] at he
+  have hall := lvStepNil hpre hcom hm' hso rfl (by decide)
+  have hs2 := lvSpS0 hcom hm' rfl rfl
+  have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
+  have hsl' := SlotsAre.same hall hsl
+  have hs' : SliceIs cfg.E (len m) (ptr m) m' G := hs.keep fun _ _ _ _ => hall _
+  have hC' : CacheIs m m' Ch := hcc.keep fun _ _ _ _ => hall _
+  have hk : RegsAre m' (S3.regs m x .ir2) := by
+    simp only [S3.regs, RegsAre]
+    exact ⟨(Rotate.reg_at hm' 18).trans r10, (Rotate.reg_at hm' 19).trans r19,
+      (Rotate.reg_at hm' 22).trans r22, (Rotate.reg_at hm' 23).trans r23, trivial⟩
+  have g1 : m'.reg 1 = w addr% B9057 + 0x6648 := Rotate.reg_at hm' 1
+  have g10 : m'.reg (Fin.ofNat 32 10) = ip m (xla m x + xll m x + x 13) := (Rotate.reg_at hm' 10).trans r22
+  have g11 : m'.reg (Fin.ofNat 32 11) = ip m (xb2s m x + x 12) := (Rotate.reg_at hm' 11).trans s368
+  have E1 : EAt m m' (m'.reg 10) G (xla m x + xll m x + x 13) := .inl ⟨hs', by omega, g10⟩
+  have E0 : EAt m m' (m'.reg 11) G (xb2s m x + x 12) := .inl ⟨hs', by simp only [xb2s] at *; omega, g11⟩
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · refine callE_pre hpre hcom' E1 E0 ?_ (by unfold RetAligned; rw [g1]; decide)
+    intro e
+    exact ip_ne (by omega) (by simp only [xb2s] at *; omega) (by simp only [xb2s] at *; omega)
+      (g10.symm.trans (e.trans g11))
+  all_goals rename_i m'' hpost
+  all_goals obtain ⟨hcom'', h10'', hpc'', hcs, hfk, hik⟩ := callE_post hpre hcom' E1 E0 hpost
+  all_goals have hsl'' := slots_frame hfk rfl hsl'
+  all_goals have hk'' := qRegsSaved hcs rfl hk
+  · rw [hpc'', g1]; decide
+  · exact s3F_of (ph := .ir2) (v16 x) (v16_tail x) hpre (by rw [hpc'', g1]; decide) hcom'' hlv hip hsl''
+      ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs'.keep hik, cache_frame hfk hC', hdp, hspl, hmt, hmi, hal, hbt, h10''⟩ hk''
+  · have e := fun o h => sN_same hsl hsl'' (fun p hp => hp) (o := o) h
+    have eI : bI0 m m'' = bI0 m mh := by
+      have h112 := e 112 (by simp [S3.slots, pS, ip3S, i1B, exists_or, exists_eq', exists_eq])
+      simp only [sN] at h112
+      simp only [bI0, slS, h112]
+    have hk3 := hk''
+    simp only [S3.regs, RegsAre] at hk3
+    obtain ⟨q18, -⟩ := hk3
+    simp only [S3.bud, bM, pD, bF9, eI, rN, q18, r10,
+      e 208 (by simp [S3.slots, pS, exists_or, exists_eq', exists_eq]),
+      e 344 (by simp [S3.slots, iS2, dS, exists_or, exists_eq', exists_eq]),
+      e 328 (by simp [S3.slots, iS2, dS, rS, exists_or, exists_eq', exists_eq]),
+      e 336 (by simp [S3.slots, iS2, dS, rS, exists_or, exists_eq', exists_eq]),
+      e 264 (by simp [S3.slots, iS2, dS, rS, exists_or, exists_eq', exists_eq]),
+      e 272 (by simp [S3.slots, iS2, dS, rS, exists_or, exists_eq', exists_eq]),
+      e 376 (by simp [S3.slots, iS2, dS, exists_or, exists_eq', exists_eq]),
+      e 312 (by simp [S3.slots, pS, ip3S, exists_or, exists_eq', exists_eq])]
+    simp only [ltC, AeLessThan.bound]
+    omega
+
 end ZesuExec.Fn.SortBlock.C9057
