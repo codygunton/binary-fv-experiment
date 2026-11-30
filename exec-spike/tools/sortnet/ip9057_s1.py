@@ -14,6 +14,9 @@ _STG = ('entryState (fun i => if i = 27 then some (.bin .sub (.ptr 0 0) (.bin .s
         '(.bin .sll (.var 12) (.lit 3)))) else if i = 11 then some (.ptr 1 11) else if i = 2 then some (.ptr 2 0) '
         'else if i = 8 then some (.ptr 2 cfg.fs) else none) [elemW, elemW, frameR cfg] []')
 FORMS = {
+    # the end of segment 4's final merge (`C9057/IpW4Forms.lean`, S33 wave 2 W4; imported via `ip9057_s4.py`)
+    0x800701c4: ('W4.c4w .cp', 'SF cfg', 'W4.w4_cut'),
+    0x80070208: ('W4.c4w .dn', 'SF cfg', 'W4.w4_cut'),
     0x80070340: ('c7_70340', 'SF cfg', 'i6_cut'),
     0x80070390: ('c7_70390', 'SF cfg', 's1_cut'),
     0x80070420: ('c7_70420', 'SSw 12 12 10 11', 's1rA_cut'),
