@@ -3723,3 +3723,5 @@
 {"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:20:56Z", "fn": null, "item": "S35.1 MEANING.md", "kind": "review", "agent": "S35Meaning", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 901, "agent": "S35Meaning", "ts": "2026-11-30T05:28:31Z", "outcome": "closed", "note": "S35.1 OPEN/top/MEANING.md: 36 files, levels, 14 models; EVM-Sail has block-level defs, envelope schema mismatch (v0.8.4)"}
 {"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:39Z", "fn": null, "item": "rev4 round 1: merge S30.1, dispatch S31/S30.2/S30.4/S32a/S35a", "kind": "infra", "agent": "coordinator", "tier": 2}
+{"schema": 2, "rec": "start", "id": 901, "ts": "2026-11-30T05:16:42Z", "fn": null, "item": "S30.4", "kind": "review", "agent": "S304Review", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 901, "agent": "S304Review", "ts": "2026-11-30T05:30:43Z", "outcome": "closed", "note": "S30.4: five review packs in REVIEW/; memcpy staging layout split (fbbc69bc vs eed62f4d9) raised as lead question"}
