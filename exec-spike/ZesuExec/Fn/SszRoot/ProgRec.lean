@@ -1,4 +1,6 @@
 import ZesuExec.Fn.SszRoot.ProgLeaf
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `progressiveRootAt`: the leaves after the calls, assembly
@@ -136,10 +138,10 @@ theorem sha_exit {g m' : Machine} (hk : Keep g m') (r1 : m'.reg 1 = BitVec.ofNat
   have hN := need_ge' hn
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
   have hfb := fb_toNat F
-  have hlo' : Layout.ramLo = 0xa0000000 := rfl
+  have hlo' : Layout.ramLo = plat% ramAddr := rfl
   have hhi' : Layout.ramHi = 0xc0000000 := rfl
-  have hbump : Sha256.bump = 0xa05340b8 := rfl
-  have hstage : Layout.extraParams = 0xa0000f00 := rfl
+  have hbump : Sha256.bump = sym% ZISK_BUMP_HEAP_POS := rfl
+  have hstage : Layout.extraParams = plat% extraParamsAddr := rfl
   have dSB := F.dSB; have dSS := F.dSS
   have h28 := fb_add_toNat F (c := 0x28) (by omega)
   have h8 := fb_add_toNat F (c := 8) (by omega)

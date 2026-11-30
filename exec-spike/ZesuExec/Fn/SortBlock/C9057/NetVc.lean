@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.NetForms
 import ZesuExec.Fn.SortBlock.C9057.NetRuns
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: network loop cuts, the loop, its entries and the shared tail (programme plan S28)
@@ -12,64 +13,64 @@ namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
 def nf8006baa4 : Form Machine :=
-  netF 0x8006baa4 0 (.inv false)
+  netF addr% B9057 + 0x24c 0 (.inv false)
     [(10, .nm), (18, .dc), (22, .dD), (24, .dS)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006baa4 : Cut Machine := ⟨0x8006baa4, SF cfg, nf8006baa4.A, fun m mh => envF cfg m mh, bN 18 524288⟩
+def cn8006baa4 : Cut Machine := ⟨addr% B9057 + 0x24c, SF cfg, nf8006baa4.A, fun m mh => envF cfg m mh, bN 18 524288⟩
 def nf8006bae8 : Form Machine :=
-  netF 0x8006bae8 0 (.inv false)
+  netF addr% B9057 + 0x290 0 (.inv false)
     [(10, .tbl), (18, .dc), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bae8 : Cut Machine := ⟨0x8006bae8, ST cfg, nf8006bae8.A, fun m mh => envT cfg m mh, bN 18 524224⟩
+def cn8006bae8 : Cut Machine := ⟨addr% B9057 + 0x290, ST cfg, nf8006bae8.A, fun m mh => envT cfg m mh, bN 18 524224⟩
 def nf8006bb0c : Form Machine :=
-  netF 0x8006bb0c 4 (.net 0)
+  netF addr% B9057 + 0x2b4 4 (.net 0)
     [(18, .dc), (19, .item 0 0), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bb0c : Cut Machine := ⟨0x8006bb0c, SF cfg, nf8006bb0c.A, fun m mh => envF cfg m mh, bN 18 524160⟩
+def cn8006bb0c : Cut Machine := ⟨addr% B9057 + 0x2b4, SF cfg, nf8006bb0c.A, fun m mh => envF cfg m mh, bN 18 524160⟩
 def nf8006bc00 : Form Machine :=
-  netF 0x8006bc00 5 (.net 0)
+  netF addr% B9057 + 0x3a8 5 (.net 0)
     [(18, .dc), (19, .item 0 0), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bc00 : Cut Machine := ⟨0x8006bc00, SF cfg, nf8006bc00.A, fun m mh => envF cfg m mh, bN 18 524160⟩
+def cn8006bc00 : Cut Machine := ⟨addr% B9057 + 0x3a8, SF cfg, nf8006bc00.A, fun m mh => envF cfg m mh, bN 18 524160⟩
 def nf8006bb88 : Form Machine :=
-  netF 0x8006bb88 6 (.net 0)
+  netF addr% B9057 + 0x330 6 (.net 0)
     [(18, .dc), (19, .item 0 0), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bb88 : Cut Machine := ⟨0x8006bb88, SF cfg, nf8006bb88.A, fun m mh => envF cfg m mh, bN 18 524160⟩
+def cn8006bb88 : Cut Machine := ⟨addr% B9057 + 0x330, SF cfg, nf8006bb88.A, fun m mh => envF cfg m mh, bN 18 524160⟩
 def nf8006bbc4 : Form Machine :=
-  netF 0x8006bbc4 7 (.net 0)
+  netF addr% B9057 + 0x36c 7 (.net 0)
     [(18, .dc), (19, .item 0 0), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bbc4 : Cut Machine := ⟨0x8006bbc4, SF cfg, nf8006bbc4.A, fun m mh => envF cfg m mh, bN 18 524160⟩
+def cn8006bbc4 : Cut Machine := ⟨addr% B9057 + 0x36c, SF cfg, nf8006bbc4.A, fun m mh => envF cfg m mh, bN 18 524160⟩
 def nf8006bb44 : Form Machine :=
-  netF 0x8006bb44 8 (.net 0)
+  netF addr% B9057 + 0x2ec 8 (.net 0)
     [(18, .dc), (19, .item 0 0), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0), (384, .flag)]
-def cn8006bb44 : Cut Machine := ⟨0x8006bb44, SF cfg, nf8006bb44.A, fun m mh => envF cfg m mh, bN 18 524160⟩
+def cn8006bb44 : Cut Machine := ⟨addr% B9057 + 0x2ec, SF cfg, nf8006bb44.A, fun m mh => envF cfg m mh, bN 18 524160⟩
 def nf8006ba64 : Form Machine :=
-  netF 0x8006ba64 0 (.inv true)
+  netF addr% B9057 + 0x20c 0 (.inv true)
     [(18, .dc), (19, .flag), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006ba64 : Cut Machine := ⟨0x8006ba64, SF cfg, nf8006ba64.A, fun m mh => envF cfg m mh, bN 18 64⟩
+def cn8006ba64 : Cut Machine := ⟨addr% B9057 + 0x20c, SF cfg, nf8006ba64.A, fun m mh => envF cfg m mh, bN 18 64⟩
 def nf8006ba54 : Form Machine :=
-  netF 0x8006ba54 0 (.presw .last)
+  netF addr% B9057 + 0x1fc 0 (.presw .last)
     [(18, .dc), (19, .flag), (20, .px), (21, .py), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006ba54 : Cut Machine := ⟨0x8006ba54, SF cfg, nf8006ba54.A, fun m mh => envF cfg m mh, bN 18 166⟩
+def cn8006ba54 : Cut Machine := ⟨addr% B9057 + 0x1fc, SF cfg, nf8006ba54.A, fun m mh => envF cfg m mh, bN 18 166⟩
 def nf8006ba5c : Form Machine :=
-  netF 0x8006ba5c 0 (.presw .last)
+  netF addr% B9057 + 0x204 0 (.presw .last)
     [(10, .px), (11, .py), (18, .dc), (19, .flag), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006ba5c : Cut Machine := ⟨0x8006ba5c, SF cfg, nf8006ba5c.A, fun m mh => envF cfg m mh, bN 18 156⟩
+def cn8006ba5c : Cut Machine := ⟨addr% B9057 + 0x204, SF cfg, nf8006ba5c.A, fun m mh => envF cfg m mh, bN 18 156⟩
 def nf8006d144 : Form Machine :=
-  netF 0x8006d144 0 (.pre2 .last)
+  netF addr% B9057 + 0x18ec 0 (.pre2 .last)
     [(18, .dc), (19, .flag), (20, .px), (21, .py), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006d144 : Cut Machine := ⟨0x8006d144, SF cfg, nf8006d144.A, fun m mh => envF cfg m mh, bN 18 589⟩
+def cn8006d144 : Cut Machine := ⟨addr% B9057 + 0x18ec, SF cfg, nf8006d144.A, fun m mh => envF cfg m mh, bN 18 589⟩
 def nf8006d154 : Form Machine :=
-  netF 0x8006d154 0 (.ret2 .last)
+  netF addr% B9057 + 0x18fc 0 (.ret2 .last)
     [(18, .dc), (19, .flag), (20, .px), (21, .py), (25, .carry), (26, .numR)]
     [(104, .ln), (112, .dS), (120, .dD), (128, .dR), (248, .ptrc 0)]
-def cn8006d154 : Cut Machine := ⟨0x8006d154, SF cfg, nf8006d154.A, fun m mh => envF cfg m mh, bN 18 177⟩
+def cn8006d154 : Cut Machine := ⟨addr% B9057 + 0x18fc, SF cfg, nf8006d154.A, fun m mh => envF cfg m mh, bN 18 177⟩
 
 end ZesuExec.Fn.SortBlock.C9057

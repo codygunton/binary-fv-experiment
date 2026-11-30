@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Alloc.Runs
+import ZesuExec.Image.Names
 
 /-!
 # `scratch_arena.free` and `scratch_arena.remap`: symbolic runs
@@ -16,10 +17,10 @@ the chunk's `cap` and `used` words, `a3 = ptr 0 (-8)`; region 1 the 16 bytes bel
 namespace ZesuExec.Fn.Scratch
 open ZesuExec ZesuExec.Sym ZesuExec.Fn.Alloc
 
-def freeEntry : Nat := 0x800db904
-def freeJ : Nat := 0x800db90c
-def remapEntry : Nat := 0x800db944
-def remapJ : Nat := 0x800db94c
+def freeEntry : Nat := addr% FS
+def freeJ : Nat := addr% FS + 0x8
+def remapEntry : Nat := addr% RS
+def remapJ : Nat := addr% RS + 0x8
 
 def capR : Region := ⟨some 16, 1, true⟩
 

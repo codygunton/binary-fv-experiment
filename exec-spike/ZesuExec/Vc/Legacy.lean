@@ -1,4 +1,5 @@
 import Lean
+import ZesuExec.Image.Names
 
 /-!
 # Functions proved in the spike without a plan (programme plan S2 step 5)
@@ -21,36 +22,36 @@ structure LegacyFn where
   compliance : Option Name
 
 def legacyFns : List LegacyFn := [
-  ⟨"F0", 0x8004218c, `ZesuExec.Fn.F0.f0_spec, `ZesuExec.Fn.F0.f0_sail, none⟩,
-  ⟨"F1", 0x800cb40c, `ZesuExec.Fn.F1.f1_spec, `ZesuExec.Fn.F1.f1_sail, none⟩,
-  ⟨"F2", 0x800d6960, `ZesuExec.Fn.F2.f2_spec, `ZesuExec.Fn.F2.f2_sail,
+  ⟨"F0", addr% F0, `ZesuExec.Fn.F0.f0_spec, `ZesuExec.Fn.F0.f0_sail, none⟩,
+  ⟨"F1", addr% F1, `ZesuExec.Fn.F1.f1_spec, `ZesuExec.Fn.F1.f1_sail, none⟩,
+  ⟨"F2", addr% F2, `ZesuExec.Fn.F2.f2_spec, `ZesuExec.Fn.F2.f2_sail,
     some `ZesuExec.Compliance.F2.f2_compliance⟩,
-  ⟨"F3", 0x800d6274, `ZesuExec.Fn.F3.f3_spec, `ZesuExec.Fn.F3.f3_sail,
+  ⟨"F3", addr% F3, `ZesuExec.Fn.F3.f3_spec, `ZesuExec.Fn.F3.f3_sail,
     some `ZesuExec.Compliance.F3.f3_compliance⟩,
-  ⟨"F4", 0x800d677c, `ZesuExec.Fn.F4.f4_spec, `ZesuExec.Fn.F4.f4_sail, none⟩,
-  ⟨"F5", 0x800d6554, `ZesuExec.Fn.F5.f5_spec, `ZesuExec.Fn.F5.f5_sail, none⟩,
-  ⟨"F6", 0x800d5cb8, `ZesuExec.Fn.F6.f6_spec, `ZesuExec.Fn.F6.f6_sail,
+  ⟨"F4", addr% F4, `ZesuExec.Fn.F4.f4_spec, `ZesuExec.Fn.F4.f4_sail, none⟩,
+  ⟨"F5", addr% F5, `ZesuExec.Fn.F5.f5_spec, `ZesuExec.Fn.F5.f5_sail, none⟩,
+  ⟨"F6", addr% F6, `ZesuExec.Fn.F6.f6_spec, `ZesuExec.Fn.F6.f6_sail,
     some `ZesuExec.Compliance.F6.f6_compliance⟩,
-  ⟨"memmove", 0x800e06d0, `ZesuExec.Fn.Memmove.memmove_spec, `ZesuExec.Fn.Memmove.memmove_sail,
+  ⟨"memmove", addr% memmove, `ZesuExec.Fn.Memmove.memmove_spec, `ZesuExec.Fn.Memmove.memmove_sail,
     none⟩,
-  ⟨"memset", 0x800e06f0, `ZesuExec.Fn.Memset.memset_spec, `ZesuExec.Fn.Memset.memset_sail, none⟩,
-  ⟨"zkvm_sha256", 0x800ea180, `ZesuExec.Fn.Sha256.sha256_spec, `ZesuExec.Fn.Sha256.sha256_sail,
+  ⟨"memset", addr% memset, `ZesuExec.Fn.Memset.memset_spec, `ZesuExec.Fn.Memset.memset_sail, none⟩,
+  ⟨"zkvm_sha256", addr% zkvm_sha256, `ZesuExec.Fn.Sha256.sha256_spec, `ZesuExec.Fn.Sha256.sha256_sail,
     none⟩,
-  ⟨"sparseRoot", 0x80042c0c, `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_spec,
+  ⟨"sparseRoot", addr% sparseRoot, `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_spec,
     `ZesuExec.Fn.SszRoot.Sparse.sparseRoot_sail, none⟩,
-  ⟨"progressiveRootAt", 0x80042b2c, `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_spec,
+  ⟨"progressiveRootAt", addr% progressiveRootAt, `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_spec,
     `ZesuExec.Fn.SszRoot.Prog.progressiveRootAt_sail, none⟩,
-  ⟨"sort.block.mergeInPlace__anon_7964", 0x8004f388, `ZesuExec.Fn.MergeInPlace.C7964.m7964_spec,
+  ⟨"sort.block.mergeInPlace__anon_7964", addr% R7964, `ZesuExec.Fn.MergeInPlace.C7964.m7964_spec,
     `ZesuExec.Fn.MergeInPlace.C7964.m7964_sail, none⟩,
-  ⟨"sort.block.mergeInPlace__anon_10916", 0x8008a26c,
+  ⟨"sort.block.mergeInPlace__anon_10916", addr% R10916,
     `ZesuExec.Fn.MergeInPlace.C10916.m10916_spec, `ZesuExec.Fn.MergeInPlace.C10916.m10916_sail,
     none⟩,
-  ⟨"sort.block.mergeInPlace__anon_11564", 0x80098ddc,
+  ⟨"sort.block.mergeInPlace__anon_11564", addr% R11564,
     `ZesuExec.Fn.MergeInPlace.C11564.m11564_spec, `ZesuExec.Fn.MergeInPlace.C11564.m11564_sail,
     none⟩,
-  ⟨"sort.block.mergeInPlace__anon_9098", 0x8007416c,
+  ⟨"sort.block.mergeInPlace__anon_9098", addr% R9098,
     `ZesuExec.Fn.MergeInPlace.C9098.m9098_spec, `ZesuExec.Fn.MergeInPlace.C9098.m9098_sail,
     none⟩,
-  ⟨"_start", 0x800f5b30, `ZesuExec.Fn.Entry.start_spec, `ZesuExec.Fn.Entry.start_sail, none⟩]
+  ⟨"_start", addr% _start, `ZesuExec.Fn.Entry.start_spec, `ZesuExec.Fn.Entry.start_sail, none⟩]
 
 end ZesuExec.Vc

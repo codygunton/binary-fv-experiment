@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C9057.QwElem
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: stage 1's element copies (programme plan S28)
 
-`0x8006d5e4` (`m1r`, state `SEl 20 21 19`): the comparator's answer, the element copy into
+`B9057+0x1d8c` (`m1r`, state `SEl 20 21 19`): the comparator's answer, the element copy into
 `cache[ai+bi+t]` (`elToCache`), the model step (`inv_takeA`, `inv_takeB`); leaves 0 (`A[ai]`
 taken, back to `m1o`) and 2 (`B[bi+t]` taken, back to `m1i`).
 -/
@@ -16,7 +17,7 @@ open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk cpyG)
 
 set_option maxRecDepth 8000
 
-theorem B9057.leaf_8006d5e4_0 : LeafGoal B9057.plan B9057.plan.cuts[199]! (B9057.plan.leaves 0x8006d5e4)[0]! := by
+theorem B9057.leaf_1d8c_0 : LeafGoal B9057.plan B9057.plan.cuts[199]! (B9057.plan.leaves addr% B9057 + 0x1d8c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, hM, ha, hb, h10⟩, hr⟩ :=
@@ -96,7 +97,7 @@ theorem B9057.leaf_8006d5e4_0 : LeafGoal B9057.plan B9057.plan.cuts[199]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d5e4_2 : LeafGoal B9057.plan B9057.plan.cuts[199]! (B9057.plan.leaves 0x8006d5e4)[2]! := by
+theorem B9057.leaf_1d8c_2 : LeafGoal B9057.plan B9057.plan.cuts[199]! (B9057.plan.leaves addr% B9057 + 0x1d8c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, hM, ha, hb, h10⟩, hr⟩ :=

@@ -4,10 +4,10 @@ import ZesuExec.Fn.SortBlock.Pow2
 /-!
 # `sort.block.block__anon_10553`: `Iterator.init(len, 4)` at the entry (programme plan S28)
 
-Leaf 0 of `runE` (`items.len ≥ 4`, exit at the loop head `0x80077198`) holds the iterator in
+Leaf 0 of `runE` (`items.len ≥ 4`, exit at the loop head `B10553+0x2c8`) holds the iterator in
 `s4` (`x20`, the denominator), `a5` (`x15`, the decimal step) and `a4` (`x14`, the numerator
 step), computed from `a1` = `items.len` by the count-leading-zeros sequence at
-`0x80076ff0 … 0x8007711c`. `reg20_eq`, `reg15_eq`, `reg14_eq`: these are `denomS`, `stepS`,
+`B10553+0x120 … B10553+0x24c`. `reg20_eq`, `reg15_eq`, `reg14_eq`: these are `denomS`, `stepS`,
 `numerS` of `.var 11` (`Fn/SortBlock/Pow2`). `entry_iter`: for `4 ≤ items.len < 2^26` the
 denominator `D = 2^(log2 len - 2)` has `4 D ≤ len < 8 D`, and the words are `D`, `len / D`,
 `len % D`.

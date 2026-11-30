@@ -1,6 +1,7 @@
 import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F4.Lemmas
 import ZesuExec.Fn.F4.Witness
+import ZesuExec.Image.Names
 
 /-!
 # F5 proof: `array_list.Aligned(input.AccessListEntry,null).toOwnedSlice` against its contract
@@ -47,7 +48,7 @@ variable {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List By
 the old pointer with length and capacity 0. -/
 theorem stage4 (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' : Word}
     (he : EnvOk m env) (hm : Match env S4 m4) (hwf : Env.WF env S4)
-    (hpc : m4.pc.toNat = 0x800d6744) (hinv : Inv elemBytes A L m m4)
+    (hpc : m4.pc.toNat = addr% F5 + 0x1f0) (hinv : Inv elemBytes A L m m4)
     (hn0 : 0 < (listLen m).toNat)
     (hv310 : env.vars 310 = p') (hp'0 : 0 < p'.toNat)
     (hp'ram : RamRange p' ((listLen m).toNat * elemBytes))
@@ -73,7 +74,7 @@ theorem stage4 (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' 
 /-- After `memcpy`: `free` the old buffer, then `stage4`. -/
 theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' : Word}
     (he : EnvOk m env) (hm : Match env S3 m3) (hwf : Env.WF env S3)
-    (hpc : m3.pc.toNat = 0x800d6714) (hinv : Inv elemBytes A L m m3)
+    (hpc : m3.pc.toNat = addr% F5 + 0x1c0) (hinv : Inv elemBytes A L m m3)
     (hn0 : 0 < (listLen m).toNat)
     (hv310 : env.vars 310 = p') (hp'0 : 0 < p'.toNat)
     (hp'ram : RamRange p' ((listLen m).toNat * elemBytes))
@@ -92,7 +93,7 @@ theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' 
     simp only [beq_iff_eq] at hc; rw [hc] at hc0; simp at hc0
   refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
   obtain ⟨-, hbufL⟩ := E.buf hc0
-  have g1 : mc.reg 1 = BitVec.ofNat 64 0x800d6744 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
+  have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0x1f0 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
   refine Reaches.mono (b := 42 + 19) ?_ (by decide) fun _ h => h
   refine free_step (F := 400) E (by decide) he (by decide) (by decide) hmc hwf (by simpa using hex)
     hfr hp hinv hc0 hheap hpriv (List.mem_append_left _ hbufL) (by decide) ?_ ?_ ?_
@@ -140,7 +141,7 @@ theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' 
 /-- After `alloc`: OutOfMemory, or `memcpy` then `stage3`. -/
 theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
     (he : EnvOk m env) (hm : Match env S2 m2) (hwf : Env.WF env S2)
-    (hpc : m2.pc.toNat = 0x800d66f8) (hinv : Inv elemBytes A L m m2)
+    (hpc : m2.pc.toNat = addr% F5 + 0x1a4) (hinv : Inv elemBytes A L m m2)
     (hn0 : 0 < (listLen m).toNat)
     (hv310 : env.vars 310 = m2.reg 10)
     (hv322 : env.vars 322 = BitVec.ofNat 64 ((listLen m).toNat * elemBytes))
@@ -165,7 +166,7 @@ theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
     sym_simp at hc; simp only [bne_iff_ne, ne_eq, hv310] at hc
     obtain ⟨hne, hheap, hram', hpres', hblk, hpriv⟩ := hout.resolve_left fun h => hc h.1
     refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
-    have g1 : mc.reg 1 = BitVec.ofNat 64 0x800d6714 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
+    have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0x1c0 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
     refine Reaches.mono (b := 3 + 73) ?_ (by decide) fun _ h => h
     refine copy_step E (by decide) he (by decide) (by decide) hwf hmc hex hfr hp hinv hn0 hitemsP
       hheap hram' hpres' hblk hpriv ?_ ?_ ?_ (by unfold RetAligned; rw [g1]; decide) ?_
@@ -182,7 +183,7 @@ theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
 /-- After `remap` (which returned null): `alloc`, then `stage2`. -/
 theorem stage1 (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     (he : EnvOk m env) (hm : Match env S1 m1) (hwf : Env.WF env S1)
-    (hpc : m1.pc.toNat = 0x800d6638) (hinv : Inv elemBytes A L m m1)
+    (hpc : m1.pc.toNat = addr% F5 + 0xe4) (hinv : Inv elemBytes A L m m1)
     (hn0 : 0 < (listLen m).toNat) (hheap : A.Heap L m1) (hscr : ScratchSame m m1)
     (hitems : BytesAt m1 (listPtr m) items) :
     Reaches zesuImage 154 (Post A L items m) m1 := by
@@ -195,7 +196,7 @@ theorem stage1 (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     have h := congrArg BitVec.toNat (beq_iff_eq.mp hc.2)
     rw [ofNat_toNat_lt hb] at h; simp only [elemBytes, BitVec.toNat_ofNat] at h; omega
   · refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
-    have g1 : mc.reg 1 = BitVec.ofNat 64 0x800d66f8 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
+    have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0x1a4 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
     have h22 : mc.reg 22 = BitVec.ofNat 64 ((listLen m).toNat * elemBytes) := by
       rw [Match.reg_eq hmc 22 22 rfl]
       show BinOp.eval .add (BinOp.eval .sll ((Sym.init 2 8 8).eval env) (BitVec.ofNat 64 5))
@@ -221,7 +222,7 @@ theorem stage1 (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
 /-- Length 0, after `free` of the buffer: reset the list, return `{p, 0}`. -/
 theorem stage1f (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     (he : EnvOk m env) (hm : Match env S1f m1) (hwf : Env.WF env S1f)
-    (hpc : m1.pc.toNat = 0x800d65f8) (hinv : Inv elemBytes A L m m1)
+    (hpc : m1.pc.toNat = addr% F5 + 0xa4) (hinv : Inv elemBytes A L m m1)
     (hn : (listLen m).toNat = 0) (hc0 : 0 < (listCap m).toNat)
     (hheap : A.Heap (L.erase (listPtr m, (listCap m).toNat * elemBytes)) m1)
     (hpriv : ∀ a, A.Priv (L.erase (listPtr m, (listCap m).toNat * elemBytes)) a →
@@ -280,7 +281,7 @@ theorem stage0 (E : Entry elemBytes A L items m) (hpc : m.pc.toNat = entry) :
     have hc0 : 0 < (listCap m).toNat := Nat.pos_of_ne_zero fun h => hc.2 (BitVec.eq_of_toNat_eq (by simpa using h))
     obtain ⟨-, hbufL⟩ := E.buf hc0
     refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
-    have g1 : mc.reg 1 = BitVec.ofNat 64 0x800d65f8 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
+    have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0xa4 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
     refine Reaches.mono (b := 42 + 22) ?_ (by decide) fun _ h => h
     refine free_step (F := 200) E (by decide) (envOk0 m) rfl (by decide) hmc E.wf (by simpa using hex)
       hfr hp Inv.refl hc0 E.heap (fun _ h => h) hbufL (by decide) ?_ ?_ ?_
@@ -305,7 +306,7 @@ theorem stage0 (E : Entry elemBytes A L items m) (hpc : m.pc.toNat = entry) :
     sym_simp at hc; simp only [E.len, E.cap, bne_iff_ne, ne_eq] at hc
     have hn0 : 0 < (listLen m).toNat := Nat.pos_of_ne_zero fun h => hc.1 (BitVec.eq_of_toNat_eq (by simpa using h))
     refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
-    have g1 : mc.reg 1 = BitVec.ofNat 64 0x800d6638 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
+    have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0xe4 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
     refine Reaches.mono (b := 9 + 154) ?_ (by decide) fun _ h => h
     refine remap_step E (by decide) hmc (by simpa [F0.entry] using hex) hfr hp (by decide)
       (by unfold RetAligned; rw [g1]; decide)

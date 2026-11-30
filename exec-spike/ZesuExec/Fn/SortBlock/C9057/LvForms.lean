@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.Forms
 import ZesuExec.Fn.SortBlock.C9057.LvRuns
 import ZesuExec.Fn.SortBlock.C10553.LvForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the merge levels in the assertion form (programme plan S28)
@@ -11,12 +12,12 @@ name no copy data). A level cut's form `lvF pc ph` has two logical variables, `x
 `x 1 = D`; its registers and slots (the ones live there, liveness over the whole function) by
 phase `ph`:
 
-* `head` (`0x8006d270`, the level head): `s1 = items.ptr - 24`, `s2 = len`, `s6 = D`,
+* `head` (`B9057+0x1a18`, the level head): `s1 = items.ptr - 24`, `s2 = len`, `s6 = D`,
   `s8 = decimal_step`, `s11 = items.ptr`, `numerator_step` in slot 128; items `MInv g`;
-* `endA` (`0x8006d224`, the level's end after the 2-way branch: `nextLevel`): `s1`, `s2`, `s6`,
+* `endA` (`B9057+0x19cc`, the level's end after the 2-way branch: `nextLevel`): `s1`, `s2`, `s6`,
   `s11`, `decimal_step` in slot 112, `numerator_step` in slot 128; items `MInv (2g)`;
-* `endB` (`0x8006d218`, the level's end after the 4-way branch): `endA` without `s1`;
-* `qx` (`0x8006ecf4`, the 4-way branch's exit after its first `nextLevel`): `a0 = decimal_step`,
+* `endB` (`B9057+0x19c0`, the level's end after the 4-way branch): `endA` without `s1`;
+* `qx` (`B9057+0x349c`, the 4-way branch's exit after its first `nextLevel`): `a0 = decimal_step`,
   `s2`, `s6`, `numerator_step` in slot 128; items `MInv (2g)`.
 
 The slots every phase has: slot 0 (`2^62`), `len` (104), `D` (120), `items.ptr + 23` (136),
@@ -101,9 +102,9 @@ def bLx (_ mh : Machine) : Nat := 2 ^ 56 * (31 - Nat.log2 (mh.reg 10).toNat) + 2
 def lvC (pc : Nat) (ph : Lv) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (lvF pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def cL218 : Cut Machine := lvC 0x8006d218 .endB (bLe 100)
-def cL224 : Cut Machine := lvC 0x8006d224 .endA (bLe 0)
-def cL270 : Cut Machine := lvC 0x8006d270 .head bLv
-def cLecf4 : Cut Machine := lvC 0x8006ecf4 .qx bLx
+def cL218 : Cut Machine := lvC addr% B9057 + 0x19c0 .endB (bLe 100)
+def cL224 : Cut Machine := lvC addr% B9057 + 0x19cc .endA (bLe 0)
+def cL270 : Cut Machine := lvC addr% B9057 + 0x1a18 .head bLv
+def cLecf4 : Cut Machine := lvC addr% B9057 + 0x349c .qx bLx
 
 end ZesuExec.Fn.SortBlock.C9057

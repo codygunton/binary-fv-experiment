@@ -1,4 +1,6 @@
 import ZesuExec.Fn.DTF.Lemmas
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # DTF: cut lemmas of the call return sites (programme plan S7 step 4)
@@ -692,7 +694,7 @@ theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
   obtain ⟨n1, n2, n3, n4, n5⟩ : stackBytes = 1584 ∧ frameBytes = 880 ∧ TX.stackBytes = 704 ∧
-    Layout.ramLo = 0xa0000000 ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    Layout.ramLo = plat% ramAddr ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
   obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
   rw [hkd] at hix0
   obtain ⟨hL0, hbuf0⟩ : x.1 = L0 ∧
@@ -773,7 +775,7 @@ theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
   obtain ⟨n1, n2, n3, n4, n5⟩ : stackBytes = 1584 ∧ frameBytes = 880 ∧ TX.stackBytes = 704 ∧
-    Layout.ramLo = 0xa0000000 ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    Layout.ramLo = plat% ramAddr ∧ Layout.ramHi = 0xc0000000 := ⟨rfl, rfl, rfl, rfl, rfl⟩
   have hpre4 := hsite.2.2.2.2.2.1.1
   rw [hkd] at hpre4
   obtain ⟨L0, Xo0, Xl0, hlive0, hix0, -, -⟩ := hsite.2.2.2.2.2.1.2
@@ -946,7 +948,7 @@ theorem cut_ret (d : CutData) (hpc : d.pc ≠ entry) (hpl : d.plain = false)
     exact Env.WF.of_regions this (regionsOf_base hx σ m)
   exact ⟨hwf, match_plain hc.avail hsh hx hfine, hc.2.2.1, hpcm⟩
 
-/-- The cut lemma of a return site also reached by a jump (`0x80002a6c`): the plain branch as
+/-- The cut lemma of a return site also reached by a jump (`DTF+0x2560`): the plain branch as
 `cut_plain`, the return branch as `cut_ret`. -/
 theorem cut_both (d : CutData) (hpc : d.pc ≠ entry) (hx : d.shape.extra = [])
     (hfine : d.shape.Fine = true) (hck : RetCheck d = true)

@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2
 import ZesuExec.Fn.SortBlock.C9057.IpP2Forms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the search's end and the pull-out head (S28, P1/P2; plan 298–303)
 
-`0x8006e014` into `0x8006edd0` (`pull[0]`, `buffer1`, `buffer2`; `s > 512` or not), then
-`0x8006edd0` → `0x8006ede8` → `0x8006ee2c`, as `C10553/Ip1LeavesA.lean` (`e30_2`, `e30_3`) and
+`B9057+0x27bc` into `B9057+0x3578` (`pull[0]`, `buffer1`, `buffer2`; `s > 512` or not), then
+`B9057+0x3578` → `B9057+0x3590` → `B9057+0x35d4`, as `C10553/Ip1LeavesA.lean` (`e30_2`, `e30_3`) and
 `Ip1LeavesB.lean` with this copy's frame.
 -/
 
@@ -50,9 +51,9 @@ theorem lv2_val {m : Machine} {g D : Nat} (hlv : LvOk m g D) (hl : len m < 2 ^ 2
   rw [hg, show numAt (len m % D) D g + numAt (len m % D) D g = 2 * numAt (len m % D) D g by omega]
   by_cases h : 2 * numAt (len m % D) D g < D <;> simp only [h, if_true, if_false] <;> omega
 
-/-! ## The search's end (`0x8006e014` → `0x8006edd0`) -/
+/-! ## The search's end (`B9057+0x27bc` → `B9057+0x3578`) -/
 
-theorem B9057.leaf_8006e014_2 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[2]! := by
+theorem B9057.leaf_27bc_2 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -118,7 +119,7 @@ theorem B9057.leaf_8006e014_2 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
     rw [hB', hB]
     omega
 
-theorem B9057.leaf_8006e014_3 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves 0x8006e014)[3]! := by
+theorem B9057.leaf_27bc_3 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057.plan.leaves addr% B9057 + 0x27bc)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i2F_iff.mp hA
@@ -180,9 +181,9 @@ theorem B9057.leaf_8006e014_3 : LeafGoal B9057.plan B9057.plan.cuts[298]! (B9057
     rw [hB', hB]
     omega
 
-/-! ## `buffer2` into the frame, the pull loop's head (`0x8006edd0` → `0x8006ede8` → `0x8006ee2c`) -/
+/-! ## `buffer2` into the frame, the pull loop's head (`B9057+0x3578` → `B9057+0x3590` → `B9057+0x35d4`) -/
 
-theorem B9057.leaf_8006edd0_0 : LeafGoal B9057.plan B9057.plan.cuts[300]! (B9057.plan.leaves 0x8006edd0)[0]! := by
+theorem B9057.leaf_3578_0 : LeafGoal B9057.plan B9057.plan.cuts[300]! (B9057.plan.leaves addr% B9057 + 0x3578)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA
@@ -203,7 +204,7 @@ theorem B9057.leaf_8006edd0_0 : LeafGoal B9057.plan B9057.plan.cuts[300]! (B9057
       by rd hm' 27; exact lvSlot hsl (by simp [P2.slots, i3D, i1B, Lv.slots, lvBase]), trivial⟩
   · unfold bPh; rw [bI1_112 hsl' (by simp [P2.slots, i3D, i1B]) hlv hl28, hB]; omega
 
-theorem B9057.leaf_8006ede8_0 : LeafGoal B9057.plan B9057.plan.cuts[301]! (B9057.plan.leaves 0x8006ede8)[0]! := by
+theorem B9057.leaf_3590_0 : LeafGoal B9057.plan B9057.plan.cuts[301]! (B9057.plan.leaves addr% B9057 + 0x3590)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA
@@ -235,9 +236,9 @@ theorem B9057.leaf_8006ede8_0 : LeafGoal B9057.plan B9057.plan.cuts[301]! (B9057
   · have h11 : rN1 m' 11 = 1 := by unfold rN1; rw [g11']; rfl
     unfold bPh bPf; rw [hB', hB, h11]; omega
 
-/-! ## After `pull[0]`: `pull[1]` (`0x8006ee0c` → `0x8006ee2c`) -/
+/-! ## After `pull[0]`: `pull[1]` (`B9057+0x35b4` → `B9057+0x35d4`) -/
 
-theorem B9057.leaf_8006ee0c_0 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.plan.leaves 0x8006ee0c)[0]! := by
+theorem B9057.leaf_35b4_0 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.plan.leaves addr% B9057 + 0x35b4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA
@@ -274,7 +275,7 @@ theorem B9057.leaf_8006ee0c_0 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057
     unfold bPn bPf
     rw [bI1_112 hsl' (by simp [P2.slots, i3P, i3D, i1B]) hlv hl28, hB, h11, u80]; omega
 
-/-! ## The pull loop's head (`0x8006ee2c`, `SPl`): `pull[p]`'s fields -/
+/-! ## The pull loop's head (`B9057+0x35d4`, `SPl`): `pull[p]`'s fields -/
 
 /-- `pull[p]`'s words as the run from `SPl` reads them: `from`, `to`, `count`. -/
 theorem pl_vals {pc : Nat} {m mh : Machine} (hA : (i3F pc .ph).A m mh) :
@@ -299,7 +300,7 @@ theorem pl_vals {pc : Nat} {m mh : Machine} (hA : (i3F pc .ph).A m mh) :
   · exact .inr ⟨fv (by simp [P2.slots, i3P, i3D, ipPull]), fv (by simp [P2.slots, i3P, i3D, ipPull]),
       fv (by simp [P2.slots, i3P, i3D, ipPull])⟩
 
-theorem B9057.leaf_8006ee2c_1 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves 0x8006ee2c)[1]! := by
+theorem B9057.leaf_35d4_1 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves addr% B9057 + 0x35d4)[1]! := by
   -- infeasible (arithmetic): `from < to = 0`
   leaf_intro
   intro m mh hA hc
@@ -308,7 +309,7 @@ theorem B9057.leaf_8006ee2c_1 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057
   simp only [SBool.eval] at c1
   rcases hv with ⟨h0, h8, -⟩ | ⟨h0, h8, -⟩ <;> rw [h0, h8, w_ult (by omega) (by omega)] at c1 <;> simp at c1
 
-theorem B9057.leaf_8006ee2c_2 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves 0x8006ee2c)[2]! := by
+theorem B9057.leaf_35d4_2 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves addr% B9057 + 0x35d4)[2]! := by
   -- infeasible (arithmetic): `from < to = 0`
   leaf_intro
   intro m mh hA hc
@@ -317,7 +318,7 @@ theorem B9057.leaf_8006ee2c_2 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057
   simp only [SBool.eval] at c1
   rcases hv with ⟨h0, h8, -⟩ | ⟨h0, h8, -⟩ <;> rw [h0, h8, w_ult (by omega) (by omega)] at c1 <;> simp at c1
 
-theorem B9057.leaf_8006ee2c_3 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves 0x8006ee2c)[3]! := by
+theorem B9057.leaf_35d4_3 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves addr% B9057 + 0x35d4)[3]! := by
   -- infeasible (arithmetic): `to < from` only for `pull[0]`, whose `count = find ≥ 2`
   leaf_intro
   intro m mh hA hc
@@ -329,7 +330,7 @@ theorem B9057.leaf_8006ee2c_3 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057
   · rw [h16, show (BitVec.ofNat 64 2 : Word) = w 2 from rfl, w_ult (by omega) (by omega)] at c1; simp at c1; omega
   · rw [h0, h8, w_ult (by omega) (by omega)] at c0; simp at c0
 
-/-! ## `pull[1]` is empty (`0x8006ee2c` → `0x8006ee0c`) -/
+/-! ## `pull[1]` is empty (`B9057+0x35d4` → `B9057+0x35b4`) -/
 
 section
 variable {m mh m' : Machine} {ss : SState}
@@ -360,7 +361,7 @@ theorem plSlotsKeep (hm : Match (envPl m mh) ss m') (hr : 1 < ss.regions.length)
 
 end
 
-theorem B9057.leaf_8006ee2c_0 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves 0x8006ee2c)[0]! := by
+theorem B9057.leaf_35d4_0 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves addr% B9057 + 0x35d4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA

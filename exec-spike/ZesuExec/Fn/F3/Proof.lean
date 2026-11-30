@@ -1,9 +1,10 @@
 import ZesuExec.Fn.F3.Lemmas
 import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.RunWith
+import ZesuExec.Image.Names
 
 /-!
-# F3 proof: `f3_spec : Spec zesuImage 0x800d6274 160 Pre Post`
+# F3 proof: `f3_spec : Spec zesuImage F3+0x0 160 Pre Post`
 
 Runs: from the entry through the call of `rlp.decodeItem` to the returns and the loop head
 (`runW`, `runWith` with decodeItem's `Summary`: three error returns, the empty-payload return,
@@ -215,7 +216,7 @@ def calleeVars : List Nat := [21, 22, 23, 24, 25, 26, 27]
 
 /-- The leaf of `runE` at the call. -/
 abbrev CallLeaf (lS : SState) : Prop :=
-  lS.reg 1 = .lit 0x800d62b8 ∧ lS.reg 2 = .ptr 0 0 ∧ lS.reg 8 = .ptr 0 96 ∧
+  lS.reg 1 = .lit addr% F3 + 0x44 ∧ lS.reg 2 = .ptr 0 0 ∧ lS.reg 8 = .ptr 0 96 ∧
   lS.reg 9 = .ptr 2 0 ∧ lS.reg 10 = .ptr 0 8 ∧ lS.reg 11 = .ptr 3 0 ∧ lS.reg 12 = .init 1 8 8 ∧
   lS.reg 18 = .ptr 1 0 ∧ lS.reg 19 = .ptr 3 0 ∧ lS.reg 20 = .init 1 8 8 ∧
   (∀ i ∈ calleeVars, lS.reg i = .var i) ∧
@@ -253,7 +254,7 @@ theorem len_eval {m : Machine} (e : Entry m) :
 /-- Registers at the call. -/
 theorem call_regs {m m1 : Machine} (e : Entry m) {lS : SState} (hm1 : Match (envE m) lS m1)
     (hok : CallLeaf lS) :
-    m1.reg 1 = BitVec.ofNat 64 0x800d62b8 ∧ m1.reg 2 = m.reg 2 - 96 ∧ m1.reg 8 = m.reg 2 ∧
+    m1.reg 1 = BitVec.ofNat 64 addr% F3 + 0x44 ∧ m1.reg 2 = m.reg 2 - 96 ∧ m1.reg 8 = m.reg 2 ∧
     m1.reg 9 = m.reg 10 ∧ m1.reg 10 = m.reg 2 - 96 + BitVec.ofNat 64 8 ∧
     m1.reg 11 = wordAt m (m.reg 11) ∧ m1.reg 12 = wordAt m (m.reg 11 + 8) ∧
     m1.reg 18 = m.reg 11 ∧ m1.reg 19 = wordAt m (m.reg 11) ∧ m1.reg 20 = wordAt m (m.reg 11 + 8) ∧

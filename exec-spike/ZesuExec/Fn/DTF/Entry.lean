@@ -1,12 +1,13 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the entry leaf (programme plan S7 step 4)
 
-The leaf from the entry to the jump-table load `0x80000574`: the prologue saves `ra`, `s0`–`s11`
+The leaf from the entry to the jump-table load `DTF+0x68`: the prologue saves `ra`, `s0`–`s11`
 in the save area, sets up the frame and the `rest` registers, and computes the table word's address
-`0x80110050 + 8 · (tx_type & 0xff)`. `Common` at its end follows from `Pre` and the save-area
+`DTF.jt0+0x0 + 8 · (tx_type & 0xff)`. `Common` at its end follows from `Pre` and the save-area
 writes (`common_entry`), the target's shape from the leaf state (`shapeOk_of_holds`), `rest` is the
 payload after no items, and the table address follows from `tx_type ≤ 4`.
 -/
@@ -41,28 +42,28 @@ theorem entry_var {sh : Shape} {σ : Sig} {m : Machine} (i : Fin 32) :
 set_option maxRecDepth 20000 in
 
 /-- The entry leaf. -/
-theorem DTF.leaf_8000050c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[0]! ((DTF.plan.leaves 0x8000050c)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[0]!)) ((leavesAt 0x8000050c)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[0]!)) := DTF.cut_8000050c
+theorem DTF.leaf_0_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[0]! ((DTF.plan.leaves addr% DTF)[0]!) := by
+  show LeafGoal vcPlan (mkCut (table[0]!)) ((leavesAt addr% DTF)[0]!)
+  have hcut : CutOK vcPlan (mkCut (table[0]!)) := DTF.cut_0
   have hpc : (table[0]!).pc = entry := by decide
   have hx : (table[0]!).shape.extra = [] := by decide
-  have hreg : ((leavesAt 0x8000050c)[0]!).S.regions = baseRegions := by decide
-  have hob : ((leavesAt 0x8000050c)[0]!).obligs = [] := by decide
-  have hexit : ((leavesAt 0x8000050c)[0]!).exit = .at 0x80000574 := by decide
-  have hsave : ∀ k < 13, readConst ((leavesAt 0x8000050c)[0]!).S 0 (880 - 8 * (k + 1)) 8 =
+  have hreg : ((leavesAt addr% DTF)[0]!).S.regions = baseRegions := by decide
+  have hob : ((leavesAt addr% DTF)[0]!).obligs = [] := by decide
+  have hexit : ((leavesAt addr% DTF)[0]!).exit = .at addr% DTF + 0x68 := by decide
+  have hsave : ∀ k < 13, readConst ((leavesAt addr% DTF)[0]!).S 0 (880 - 8 * (k + 1)) 8 =
       .var (savedReg k).val := by decide
-  have hr10 : ((leavesAt 0x8000050c)[0]!).S.reg 10 =
+  have hr10 : ((leavesAt addr% DTF)[0]!).S.reg 10 =
       .bin .add (.bin .sll (.bin .and (.var 12) (.lit 255)) (.lit 3)) (.lit 2148597840) := by
     decide
-  have hr13 : ((leavesAt 0x8000050c)[0]!).S.reg 13 = .bin .add (.ptr 3 0) (.var 45) := by decide
-  have hr14 : ((leavesAt 0x8000050c)[0]!).S.reg 14 = .var 14 := by decide
-  have hr21 : ((leavesAt 0x8000050c)[0]!).S.reg 21 = .var 14 := by decide
-  have hr18 : ((leavesAt 0x8000050c)[0]!).S.reg 18 = .var 12 := by decide
+  have hr13 : ((leavesAt addr% DTF)[0]!).S.reg 13 = .bin .add (.ptr 3 0) (.var 45) := by decide
+  have hr14 : ((leavesAt addr% DTF)[0]!).S.reg 14 = .var 14 := by decide
+  have hr21 : ((leavesAt addr% DTF)[0]!).S.reg 21 = .var 14 := by decide
+  have hr18 : ((leavesAt addr% DTF)[0]!).S.reg 18 = .var 12 := by decide
   have hcf1 : cutFields (table[1]!).pc = [⟨.reg 18, [], .ty⟩] := by decide
-  have hr22 : ((leavesAt 0x8000050c)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 45) := by decide
-  have hsteps : ((leavesAt 0x8000050c)[0]!).S.steps - (table[0]!).shape.S.steps = 26 := by decide
-  have hpc1 : (table[1]!).pc = 0x80000574 := by decide
+  have hr22 : ((leavesAt addr% DTF)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 45) := by decide
+  have hsteps : ((leavesAt addr% DTF)[0]!).S.steps - (table[0]!).shape.S.steps = 26 := by decide
+  have hpc1 : (table[1]!).pc = addr% DTF + 0x68 := by decide
   have hne1 : (table[1]!).pc ≠ entry := by decide
   have hpl1 : (table[1]!).plain = true := by decide
   have harms1 : (table[1]!).arms = [] := by decide
@@ -71,11 +72,11 @@ theorem DTF.leaf_8000050c_0 :
     decide
   have hrest0 : (table[0]!).rest = [⟨.reg 13, false, 0⟩, ⟨.reg 14, true, 0⟩] := by decide
   have hfine1 : (table[1]!).shape.Fine = true := by decide
-  have hsh1 : shapeHolds ((leavesAt 0x8000050c)[0]!).S (table[1]!).shape = true := by decide
-  have hb0 : (budgetAt 0x8000050c).1 = 34359750741 := by decide
-  have hb1 : (budgetAt 0x80000574).1 = 34359750715 := by decide
-  have hi0 : (budgetAt 0x8000050c).2 = .none := rfl
-  have hi1 : (budgetAt 0x80000574).2 = .none := rfl
+  have hsh1 : shapeHolds ((leavesAt addr% DTF)[0]!).S (table[1]!).shape = true := by decide
+  have hb0 : (budgetAt addr% DTF).1 = 34359750741 := by decide
+  have hb1 : (budgetAt addr% DTF + 0x68).1 = 34359750715 := by decide
+  have hi0 : (budgetAt addr% DTF).2 = .none := rfl
+  have hi1 : (budgetAt addr% DTF + 0x68).2 = .none := rfl
   have hmem1 : mkCut (table[1]!) ∈ vcPlan.cuts := List.mem_map_of_mem (by
     rw [getElem!_pos table 1 (by decide)]; exact List.getElem_mem _)
   intro σ m hA _
@@ -85,7 +86,7 @@ theorem DTF.leaf_8000050c_0 :
   obtain ⟨rfl, hpcm, hpre⟩ := hA
   have hS : BaseRegs (table[0]!).shape.S := baseRegs_shape hx
   refine ⟨fun o ho => (by rw [hob] at ho; cases ho), ?_, fun m' hm' hexok hso => ?_⟩
-  · show ((leavesAt 0x8000050c)[0]!).S.steps - (table[0]!).shape.S.steps ≤
+  · show ((leavesAt addr% DTF)[0]!).S.steps - (table[0]!).shape.S.steps ≤
       budgetOf (table[0]!) σ σ.m
     unfold budgetOf
     rw [hsteps, hpc, entry_eq, hb0]
@@ -93,14 +94,14 @@ theorem DTF.leaf_8000050c_0 :
   simp only [mkCut] at hm' hso
   rw [hexit] at hexok ⊢
   simp only [ExitOk] at hexok
-  have hwf' : Env.WF (envOf (table[0]!).shape σ σ.m) ((leavesAt 0x8000050c)[0]!).S :=
+  have hwf' : Env.WF (envOf (table[0]!).shape σ σ.m) ((leavesAt addr% DTF)[0]!).S :=
     wf_of_regions hwf (hreg.trans hS.symm)
-  have hR0 : ((leavesAt 0x8000050c)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
+  have hR0 : ((leavesAt addr% DTF)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hp : Preserved σ.m m' :=
     F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   have hso' : SameOutside (Owned σ) σ.m m' := fun a ha =>
     hso a fun h => ha (inWritable_owned hpre hS h).1
-  have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt 0x8000050c)[0]!).S.reg i.val).eval
+  have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt addr% DTF)[0]!).S.reg i.val).eval
       (envOf (table[0]!).shape σ σ.m) := fun i => (hm'.regs i).symm
   -- the save area
   have hsv : ∀ k < 13, m'.load (σ.S - w (8 * (k + 1))) 8 = some (σ.m.reg (savedReg k)) := by
@@ -131,7 +132,7 @@ theorem DTF.leaf_8000050c_0 :
     rw [hreg' 18, show (18 : Fin 32).val = 18 from rfl, hr18]
     exact entry_var 12
   have ht : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1
-  have e10 : m'.reg 10 = w (0x80110050 + 8 * σ.t) := by
+  have e10 : m'.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * σ.t) := by
     rw [hreg' 10, show (10 : Fin 32).val = 10 from rfl, hr10]
     have e12 : (Sym.var 12).eval (envOf (table[0]!).shape σ σ.m) = σ.m.reg 12 := entry_var 12
     simp only [Sym.eval_bin, Sym.eval_lit, e12]
@@ -162,7 +163,7 @@ theorem DTF.leaf_8000050c_0 :
       intro _ _ _ _ _ _
       exact e18
   · show budgetOf (table[1]!) σ m' ≤ budgetOf (table[0]!) σ σ.m -
-      (((leavesAt 0x8000050c)[0]!).S.steps - (table[0]!).shape.S.steps)
+      (((leavesAt addr% DTF)[0]!).S.steps - (table[0]!).shape.S.steps)
     unfold budgetOf restLen
     rw [hrest1, hrest0, hpc1, hpc, entry_eq, hb0, hb1, hi0, hi1, hsteps]
     simp only [List.find?, Loc.word, innerOf]

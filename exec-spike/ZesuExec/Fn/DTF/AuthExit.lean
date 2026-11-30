@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.AuthBack
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the exits after the tuple's last field (programme plan S7 step 4)
 
-From the s loop's exit (`0x80002868`, leaves 1–4) and the empty s field (`0x80002820`, leaves
-0–3): the store path (`n < cap`, `0x80002420`), the empty buffer (`cap = 0`, `0x800029c4`), the
-remap call of a full buffer (return `0x800029a8`) and the overflow check (vacuous: `mulhu` of the
+From the s loop's exit (`DTF+0x235c`, leaves 1–4) and the empty s field (`DTF+0x2314`, leaves
+0–3): the store path (`n < cap`, `DTF+0x1f14`), the empty buffer (`cap = 0`, `DTF+0x24b8`), the
+remap call of a full buffer (return `DTF+0x249c`) and the overflow check (vacuous: `mulhu` of the
 new capacity and `0x90` is 0). Tools: the address reads (`addrObl`), budgets that keep the list
 term (`listOk`, `call_list_budget`), the growth rule as the code computes it (`capSym`).
 -/
@@ -226,7 +227,7 @@ def sZero (l : Leaf) : Bool :=
   l.S.reg 23 == .lit 0 && l.S.reg 25 == .lit 0 && l.S.reg 22 == .lit 0 &&
     readConst l.S 0 176 8 == .lit 0
 
-/-- An empty `s` (`0x80002820`'s append leaves): its check and value from the leaf's conditions,
+/-- An empty `s` (`DTF+0x2314`'s append leaves): its check and value from the leaf's conditions,
 the tuple's values at the leaf's end. -/
 theorem end_2820c {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[136]!) l σ m m')
     (hA : (mkCut (table[136]!)).A σ m) (h4 : σ.t = 4)
@@ -278,7 +279,7 @@ theorem end_2820c {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[136]!) 
     rw [loc_word_eval C.wf' C.hm' C.hS' (loc := .slot 176) (by decide)]
     simp only [Loc.sym, z176]; rfl
 
-/-- The s loop's exit (`0x80002868`, leaves 1–4): `s`'s whole value, the tuple's values at the
+/-- The s loop's exit (`DTF+0x235c`, leaves 1–4): `s`'s whole value, the tuple's values at the
 leaf's end. -/
 theorem exit_cur {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[137]!) l σ m m')
     (hc : ∀ b ∈ l.conds, b.eval (envOf (table[137]!).shape σ m) = true)
@@ -318,7 +319,7 @@ theorem end_app' {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
   obtain ⟨k70, k68, k30, k48, k58, k60, i50, i60, s78, s40, s38⟩ := hk
   exact end_app C h4 hX he k70 k68 k30 k48 k58 k60 i50 i60 s78 s40 s38
 
-/-- The store path (`n < cap`, target `0x80002420`): room for the tuple. -/
+/-- The store path (`n < cap`, target `DTF+0x1f14`): room for the tuple. -/
 theorem store_extra {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (h4 : σ.t = 4) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {sl : Bool}
     (he : ∃ c hh p n j ht pt q, EndAt σ m Xl 6 sl c hh p n j ht pt q ∧
@@ -326,7 +327,7 @@ theorem store_extra {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ct
     (hk : appChk d l = true)
     (hlt : ((Sym.init 0 0x50 8).eval (envOf d.shape σ m)).ult
       ((Sym.init 0 0x60 8).eval (envOf d.shape σ m)) = true) :
-    Extra 0x80002420 σ m' Xl := by
+    Extra addr% DTF + 0x1f14 σ m' Xl := by
   obtain ⟨n, bp, cap, ha, l58, l60, ⟨hn, hc, hlive⟩, hst, hn32, e50, e60⟩ := end_app' C h4 hX he hk
   rw [e50, e60] at hlt
   simp only [BitVec.ult, w, BitVec.toNat_ofNat, decide_eq_true_eq] at hlt
@@ -381,14 +382,14 @@ theorem grow_of {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
   rw [h0] at l50
   exact ⟨ha, ⟨bp, w n, l58, l60, hb, hst⟩, l60, l08, l10, l18, l50⟩
 
-/-- The empty buffer (`cap = 0`, target `0x800029c4`): grow from no tuples, `a0 = 0`. -/
+/-- The empty buffer (`cap = 0`, target `DTF+0x24b8`): grow from no tuples, `a0 = 0`. -/
 theorem grow0_extra {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (h4 : σ.t = 4) {Xl : List (Word × Nat)} (hX : BlkKept Xl m m') {sl : Bool}
     (he : ∃ c hh p n j ht pt q, EndAt σ m Xl 6 sl c hh p n j ht pt q ∧
       CurV σ m' (tupVal (tupPay σ c hh p j ht pt)))
     (hk : appChk d l = true) (hg : growChk l = true)
     (h10 : l.S.reg 10 = .init 0 0x60 8)
-    (h0 : (Sym.init 0 0x60 8).eval (envOf d.shape σ m) = 0) : Extra 0x800029c4 σ m' Xl := by
+    (h0 : (Sym.init 0 0x60 8).eval (envOf d.shape σ m) = 0) : Extra addr% DTF + 0x24b8 σ m' Xl := by
   obtain ⟨n, bp, cap, ha, l58, l60, hb, hst, hn32, e50, e60⟩ := end_app' C h4 hX he hk
   rw [e60] at h0
   subst h0
@@ -434,7 +435,7 @@ theorem cap_mulhu {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   simp only [Sym.eval_bin, Sym.eval_lit, capSym_eval e50 hn]
   exact mulhu0 (by omega)
 
-/-- The remap call of a full buffer (return `0x800029a8`, F0: always null). -/
+/-- The remap call of a full buffer (return `DTF+0x249c`, F0: always null). -/
 theorem remap_call {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m')
     (CF : CallFacts (siteAt 138) (table[138]!).pc σ m') {L Xo Xl : List (Word × Nat)}
     (hlive : Live σ m' L (Xo ++ Xl)) (hsh : SrcHeap d σ m Xo) {n : Nat} (hg : AuthGrow σ m' Xl n)
@@ -449,7 +450,7 @@ theorem remap_call {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx
           (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) := by
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hsx : SiteX (table[138]!).pc σ m' Xl := by
-    rw [show (table[138]!).pc = 0x800029a8 by decide]
+    rw [show (table[138]!).pc = addr% DTF + 0x249c by decide]
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true]
     exact ⟨n, hg⟩
   have hidxT : IdxT d σ m (siteAt 138).kind (table[138]!).pc ([], [], ⟨[], []⟩) m' := by
@@ -466,11 +467,11 @@ theorem remap_call {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx
 
 /-! ## The eight exits -/
 
-theorem DTF.leaf_80002868_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[1]!) := by
-  refine leaf_at_xo (table[137]!) (table[123]!) ((leavesAt 0x80002868)[1]!) (by decide)
-    DTF.cut_80002868 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002868 (by decide) fun _ _ hA => by
+theorem DTF.leaf_235c_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[1]!) := by
+  refine leaf_at_xo (table[137]!) (table[123]!) ((leavesAt addr% DTF + 0x235c)[1]!) (by decide)
+    DTF.cut_235c (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -480,15 +481,15 @@ theorem DTF.leaf_80002868_1 :
   obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2868h C hA
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[123]!).pc = 0x80002420 by decide]
+  rw [show (table[123]!).pc = addr% DTF + 0x1f14 by decide]
   exact store_extra C h4 (ctx_blk C hlive) (exit_cur C hc (by decide) (by decide) (by decide) he)
     (by decide) hlt
 
-theorem DTF.leaf_80002868_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[2]!) := by
-  refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt 0x80002868)[2]!) (by decide)
-    DTF.cut_80002868 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002868 (by decide) fun _ _ hA => by
+theorem DTF.leaf_235c_2 :
+    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[2]!) := by
+  refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt addr% DTF + 0x235c)[2]!) (by decide)
+    DTF.cut_235c (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -498,15 +499,15 @@ theorem DTF.leaf_80002868_2 :
   obtain ⟨L, Xo, Xl, hlive, hsh, he⟩ := end_2868h C hA
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[139]!).pc = 0x800029c4 by decide]
+  rw [show (table[139]!).pc = addr% DTF + 0x24b8 by decide]
   exact grow0_extra C h4 (ctx_blk C hlive) (exit_cur C hc (by decide) (by decide) (by decide) he)
     (by decide) (by decide) (by decide) h0
 
-theorem DTF.leaf_80002868_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[3]!) := by
-  refine leaf_call_xo (table[137]!) (table[138]!) (siteAt 138) ((leavesAt 0x80002868)[3]!)
-    F0.entry (by decide) DTF.cut_80002868 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002868 (by decide) fun _ _ hA => by
+theorem DTF.leaf_235c_3 :
+    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[3]!) := by
+  refine leaf_call_xo (table[137]!) (table[138]!) (siteAt 138) ((leavesAt addr% DTF + 0x235c)[3]!)
+    F0.entry (by decide) DTF.cut_235c (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
@@ -519,11 +520,11 @@ theorem DTF.leaf_80002868_3 :
   exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
     (by decide)
 
-theorem DTF.leaf_80002868_4 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[4]!) := by
-  refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt 0x80002868)[4]!) (by decide)
-    DTF.cut_80002868 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002868 (by decide) fun _ _ hA => by
+theorem DTF.leaf_235c_4 :
+    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[4]!) := by
+  refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt addr% DTF + 0x235c)[4]!) (by decide)
+    DTF.cut_235c (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   have hov := hc _ (show SBool.ne (.bin .mulhu capSym (.lit 144)) (.lit 0) ∈ _ by decide)
@@ -532,11 +533,11 @@ theorem DTF.leaf_80002868_4 :
     Sym.eval_lit] at hov
   exact absurd hov (by decide)
 
-theorem DTF.leaf_80002820_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[0]!) := by
-  refine leaf_at_xo (table[136]!) (table[123]!) ((leavesAt 0x80002820)[0]!) (by decide)
-    DTF.cut_80002820 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002820 (by decide) fun _ _ hA => by
+theorem DTF.leaf_2314_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[0]!) := by
+  refine leaf_at_xo (table[136]!) (table[123]!) ((leavesAt addr% DTF + 0x2314)[0]!) (by decide)
+    DTF.cut_2314 (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -547,14 +548,14 @@ theorem DTF.leaf_80002820_0 :
     (by decide) (by decide) (by decide)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[123]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[123]!).pc = 0x80002420 by decide]
+  rw [show (table[123]!).pc = addr% DTF + 0x1f14 by decide]
   exact store_extra C h4 (ctx_blk C hlive) he (by decide) hlt
 
-theorem DTF.leaf_80002820_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[1]!) := by
-  refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt 0x80002820)[1]!) (by decide)
-    DTF.cut_80002820 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002820 (by decide) fun _ _ hA => by
+theorem DTF.leaf_2314_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[1]!) := by
+  refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt addr% DTF + 0x2314)[1]!) (by decide)
+    DTF.cut_2314 (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -565,14 +566,14 @@ theorem DTF.leaf_80002820_1 :
     (by decide) (by decide) (by decide)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
     list_budget C (lenFrom_sound C (rs' := (table[139]!).rest) (by decide)) (by decide)⟩
-  rw [show (table[139]!).pc = 0x800029c4 by decide]
+  rw [show (table[139]!).pc = addr% DTF + 0x24b8 by decide]
   exact grow0_extra C h4 (ctx_blk C hlive) he (by decide) (by decide) (by decide) h0
 
-theorem DTF.leaf_80002820_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[2]!) := by
-  refine leaf_call_xo (table[136]!) (table[138]!) (siteAt 138) ((leavesAt 0x80002820)[2]!)
-    F0.entry (by decide) DTF.cut_80002820 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002820 (by decide) fun _ _ hA => by
+theorem DTF.leaf_2314_2 :
+    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[2]!) := by
+  refine leaf_call_xo (table[136]!) (table[138]!) (siteAt 138) ((leavesAt addr% DTF + 0x2314)[2]!)
+    F0.entry (by decide) DTF.cut_2314 (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
@@ -585,11 +586,11 @@ theorem DTF.leaf_80002820_2 :
   exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
     (by decide)
 
-theorem DTF.leaf_80002820_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[3]!) := by
-  refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt 0x80002820)[3]!) (by decide)
-    DTF.cut_80002820 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_80002820 (by decide) fun _ _ hA => by
+theorem DTF.leaf_2314_3 :
+    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[3]!) := by
+  refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt addr% DTF + 0x2314)[3]!) (by decide)
+    DTF.cut_2314 (by decide) (by decide)
+    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   have hov := hc _ (show SBool.ne (.bin .mulhu capSym (.lit 144)) (.lit 0) ∈ _ by decide)

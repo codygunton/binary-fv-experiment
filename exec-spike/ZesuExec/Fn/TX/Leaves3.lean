@@ -1,10 +1,11 @@
 import ZesuExec.Fn.TX.Leaves2
+import ZesuExec.Image.Names
 
 /-!
 # TX: leaves that write memory and reach a cut or a call (programme plan S6 step 6)
 
-The outer item accepted (`0x80000068`: to the loop head `0x800000c4`, or to `toOwnedSlice` of the
-empty entries list), a key stored (`0x80000230`: back to the keys loop `0x8000018c`, or to
+The outer item accepted (`TX+0x68`: to the loop head `TX+0xc4`, or to `toOwnedSlice` of the
+empty entries list), a key stored (`TX+0x230`: back to the keys loop `TX+0x18c`, or to
 `toOwnedSlice` of the keys list). A leaf with writes keeps `Common` (`common_keep`) when its
 writes miss the save area, keeps the allocator's heap when they miss `Priv L`, and its written
 words are read back with `load_cst`.
@@ -95,9 +96,9 @@ theorem towned_pre {eb : Nat} {σ : Sig} {m : Machine} {L X : List (Word × Nat)
                    | omega)
   all_goals try (simpa only [hsp112] using h)
 
-/-! ## `0x80000068`: the outer item is a list -/
+/-! ## `TX+0x68`: the outer item is a list -/
 
-/-- The facts of `0x80000068` once the outer `decodeItem` found a list. -/
+/-- The facts of `TX+0x68` once the outer `decodeItem` found a list. -/
 theorem acc068 {σ : Sig} {m : Machine} (hA : ARet f2C (unit Site064) σ m)
     (h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 120 2) (Sym.lit 0)) = true)
     (h2 : SBool.eval (envB σ m)
@@ -136,7 +137,7 @@ theorem acc068 {σ : Sig} {m : Machine} (hA : ARet f2C (unit Site064) σ m)
   · rw [show (112 : Nat) = frameBytes - 0x1e8 + 24 from rfl,
       slot_val (BaseEnv.ofB σ m) hpre (by decide) (by decide) hb (by decide), dec_cons hd]
 
-/-- The machine after a leaf of `0x80000068` that accepted the outer list: `rest` is past the
+/-- The machine after a leaf of `TX+0x68` that accepted the outer list: `rest` is past the
 outer item and the entries list header `S-0x1c0` is `{8, 0, 0}`. -/
 theorem after068 {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit Site064) σ m)
     (h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 120 2) (Sym.lit 0)) = true)
@@ -191,8 +192,8 @@ theorem after068 {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit 
     · rw [show σ.sl 0x1c0 + 8 = σ.sl 0x1b8 by simp only [Sig.sl, w]; bv_omega, f8]; rfl
     · rw [show σ.sl 0x1c0 + 16 = σ.sl 0x1b0 by simp only [Sig.sl, w]; bv_omega, f16]; rfl
 
-theorem TX.leaf_80000068_3 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves 0x80000068)[3]!) := by
+theorem TX.leaf_68_3 :
+    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[3]!) := by
   show LeafGoal TX.plan cut068 (run068_leaves[3]!)
   have hcs : (run068_leaves[3]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0),
@@ -210,9 +211,9 @@ theorem TX.leaf_80000068_3 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run068_leaves[3]!).exit = .at 0x800000c4 := by decide
+  have hx : (run068_leaves[3]!).exit = .at addr% TX + 0xc4 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800000c4 at hex
+  change m'.pc.toNat = addr% TX + 0xc4 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) S068) m m' at hfr
   obtain ⟨hc', L, hh, q, hlive', hd, hle, hok, hel, e88, e96⟩ := after068 hA' h1 h2 hm'
@@ -245,8 +246,8 @@ theorem TX.leaf_80000068_3 :
   show 32 * (m'.reg 21).toNat + 300 ≤ 32 * σ.len + 323 - ((run068_leaves[3]!).S.steps - S068.steps)
   rw [hsteps, r21]; simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem TX.leaf_80000068_2 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves 0x80000068)[2]!) := by
+theorem TX.leaf_68_2 :
+    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[2]!) := by
   show LeafGoal TX.plan cut068 (run068_leaves[2]!)
   have hcs : (run068_leaves[2]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0),
@@ -264,9 +265,9 @@ theorem TX.leaf_80000068_2 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run068_leaves[2]!).exit = .call 0x800d6554 0x800004a0 := by decide
+  have hx : (run068_leaves[2]!).exit = .call addr% F5 addr% TX + 0x4a0 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6554 at hex
+  change m'.pc.toNat = addr% F5 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) S068) m m' at hfr
   obtain ⟨hc', L, hh, q, hlive', hd, hle, hok, hel, -, e96⟩ := after068 hA' h1 h2 hm'
@@ -281,7 +282,7 @@ theorem TX.leaf_80000068_2 :
   subst hq
   have reg : ∀ (i : Fin 32) (s : Sym), (run068_leaves[2]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run068_leaves[2]!).S.reg 1 = .lit 0x800004a0)
+  have r1 := reg 1 _ (by decide : (run068_leaves[2]!).S.reg 1 = .lit addr% TX + 0x4a0)
   have r10 := reg 10 _ (by decide : (run068_leaves[2]!).S.reg 10 = .ptr 0 440)
   have r11 := reg 11 _ (by decide : (run068_leaves[2]!).S.reg 11 = .ptr 0 128)
   have r12 := reg 12 _ (by decide : (run068_leaves[2]!).S.reg 12 = .ptr 3 0)
@@ -312,7 +313,7 @@ theorem TX.leaf_80000068_2 :
   · show F5.bound + 23 ≤ 32 * σ.len + 323 - ((run068_leaves[2]!).S.steps - S068.steps)
     rw [hsteps]; unfold F5.bound; omega
 
-/-! ## `0x80000230`: the key stored into its slot -/
+/-! ## `TX+0x230`: the key stored into its slot -/
 
 /-- The key store writes only its 32-byte slot. -/
 theorem slot_same {σ : Sig} {m m' : Machine} {S' : SState} (hc : Common σ m)
@@ -371,7 +372,7 @@ theorem slot_bytes {σ : Sig} {m m' : Machine} {S' : SState}
   rw [e1] at b'; rw [e2] at b
   rw [b', b]; rfl
 
-/-- The state after the key store `0x80000230`, on both of its leaves: the key is the last of
+/-- The state after the key store `TX+0x230`, on both of its leaves: the key is the last of
 the keys list and the keys cursor is past it. -/
 theorem after230 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AKeyStore σ m)
     (hm' : Match (envS keySize σ m) S' m') (hS' : S'.regions = baseRegions ++ [slotR 32])
@@ -522,8 +523,8 @@ theorem after230 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AKeyStore σ m)
           rw [h10, hfl, BitVec.add_assoc]; simp only [w]; rw [← BitVec.ofNat_add]; congr 2; omega]
         rw [hsb _ hu, hkb _ (by omega)]
 
-theorem TX.leaf_80000230_0 :
-    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves 0x80000230)[0]!) := by
+theorem TX.leaf_230_0 :
+    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves addr% TX + 0x230)[0]!) := by
   show LeafGoal TX.plan cut230 (run230_leaves[0]!)
   have hcs : (run230_leaves[0]!).conds = [SBool.ne (Sym.var 22) (Sym.lit 0)] := by decide
   have hsteps : (run230_leaves[0]!).S.steps - S230.steps = 6 := by decide
@@ -534,9 +535,9 @@ theorem TX.leaf_80000230_0 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run230_leaves[0]!).exit = .at 0x8000018c := by decide
+  have hx : (run230_leaves[0]!).exit = .at addr% TX + 0x18c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x8000018c at hex
+  change m'.pc.toNat = addr% TX + 0x18c at hex
   change Match (envS keySize σ m) _ m' at hm'
   change SameOutside (InWritable (envS keySize σ m) S230) m m' at hfr
   obtain ⟨o, k, L, hie, hko, hkl, hr, hjk⟩ := after230 hA hm' (by decide) hfr (by decide)
@@ -555,8 +556,8 @@ theorem TX.leaf_80000230_0 :
   rw [hsteps]; unfold bKeys afterEntry keysLeft
   rw [hr 21 (by decide), hr 22 (by decide), hr 26 (by decide)]; omega
 
-theorem TX.leaf_80000230_1 :
-    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves 0x80000230)[1]!) := by
+theorem TX.leaf_230_1 :
+    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves addr% TX + 0x230)[1]!) := by
   show LeafGoal TX.plan cut230 (run230_leaves[1]!)
   have hcs : (run230_leaves[1]!).conds = [SBool.eq (Sym.var 22) (Sym.lit 0)] := by decide
   have hsteps : (run230_leaves[1]!).S.steps - S230.steps = 11 := by decide
@@ -567,9 +568,9 @@ theorem TX.leaf_80000230_1 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run230_leaves[1]!).exit = .call 0x800d677c 0x8000025c := by decide
+  have hx : (run230_leaves[1]!).exit = .call addr% F4 addr% TX + 0x25c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d677c at hex
+  change m'.pc.toNat = addr% F4 at hex
   change Match (envS keySize σ m) _ m' at hm'
   change SameOutside (InWritable (envS keySize σ m) S230) m m' at hfr
   obtain ⟨o, k, L, hie, hko, hkl, hr, hjk⟩ := after230 hA hm' (by decide) hfr (by decide)
@@ -587,7 +588,7 @@ theorem TX.leaf_80000230_1 :
   have reg : ∀ (i : Fin 32) (s : Sym), (run230_leaves[1]!).S.reg i.val = s →
       m'.reg i = s.eval (envS keySize σ m) := fun i s h => by
     rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run230_leaves[1]!).S.reg 1 = .lit 0x8000025c)
+  have r1 := reg 1 _ (by decide : (run230_leaves[1]!).S.reg 1 = .lit addr% TX + 0x25c)
   have r10 := reg 10 _ (by decide : (run230_leaves[1]!).S.reg 10 = .ptr 0 392)
   have r11 := reg 11 _ (by decide : (run230_leaves[1]!).S.reg 11 = .ptr 0 296)
   have r12 := reg 12 _ (by decide : (run230_leaves[1]!).S.reg 12 = .ptr 3 0)
@@ -626,7 +627,7 @@ theorem TX.leaf_80000230_1 :
       ((run230_leaves[1]!).S.steps - S230.steps)
     rw [hsteps]; unfold bTail afterEntry keysLeft F4.bound; rw [h21, h26]; omega
 
-/-! ## `0x800000d8`: the entry is a list -/
+/-! ## `TX+0xd8`: the entry is a list -/
 
 /-- The window holds `p - i` bytes. -/
 theorem win_length {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o)
@@ -635,8 +636,8 @@ theorem win_length {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o)
   have := hok.2.1
   rw [win_eq]; simp only [List.length_take, List.length_drop]; omega
 
-theorem TX.leaf_800000d8_2 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves 0x800000d8)[2]!) := by
+theorem TX.leaf_d8_2 :
+    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[2]!) := by
   show LeafGoal TX.plan cut0d8 (run0d8_leaves[2]!)
   have hcs : (run0d8_leaves[2]!).conds = [SBool.eq (Sym.init 0 184 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 168 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
@@ -651,9 +652,9 @@ theorem TX.leaf_800000d8_2 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run0d8_leaves[2]!).exit = .call 0x800d6960 0x8000010c := by decide
+  have hx : (run0d8_leaves[2]!).exit = .call addr% F2 addr% TX + 0x10c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6960 at hex
+  change m'.pc.toNat = addr% F2 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨hcm, o, L, hs, before, hb⟩ := ret0d8 hA'
@@ -693,7 +694,7 @@ theorem TX.leaf_800000d8_2 :
   have hs' := os_congr hs hmem hr
   have reg : ∀ (i : Fin 32) (s : Sym), (run0d8_leaves[2]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run0d8_leaves[2]!).S.reg 1 = .lit 0x8000010c)
+  have r1 := reg 1 _ (by decide : (run0d8_leaves[2]!).S.reg 1 = .lit addr% TX + 0x10c)
   have r10 := reg 10 _ (by decide : (run0d8_leaves[2]!).S.reg 10 = .ptr 0 192)
   have r11 := (reg 11 _ (by decide : (run0d8_leaves[2]!).S.reg 11 = .init 0 152 8)).trans e152
   have r12 := (reg 12 _ (by decide : (run0d8_leaves[2]!).S.reg 12 = .init 0 160 8)).trans e160
@@ -724,7 +725,7 @@ theorem TX.leaf_800000d8_2 :
       ((run0d8_leaves[2]!).S.steps - SBody.steps)
     rw [hsteps]; unfold outerLeft; rw [h21]; unfold F2.bound; omega
 
-/-! ## `0x8000015c`: the keys list -/
+/-! ## `TX+0x15c`: the keys list -/
 
 /-- Two frame ranges that do not meet. -/
 theorem sl_apart {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k1 n1 k2 n2 : Nat} {a : Word}
@@ -788,7 +789,7 @@ theorem dec_hpos {xs : List Byte} {b : Bool} {h q : Nat} (hd : F2.decode xs = .s
          obtain ⟨rfl, rfl, rfl⟩ := hd
          first | omega | simp at hb)
 
-/-- The state after a leaf of `0x8000015c` that accepted the keys list and wrote the empty keys
+/-- The state after a leaf of `TX+0x15c` that accepted the keys list and wrote the empty keys
 list header `{1, 0, 0}` at `S-0x118`. -/
 theorem after15c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit Site158) σ m)
     (h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 288 2) (Sym.lit 0)) = true)
@@ -897,8 +898,8 @@ theorem after15c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit 
     hle, by omega, hs.2.2.1.2.1, r26,
     fun i hi => hreg i (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hi ⊢; omega)⟩
 
-theorem TX.leaf_8000015c_3 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves 0x8000015c)[3]!) := by
+theorem TX.leaf_15c_3 :
+    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[3]!) := by
   show LeafGoal TX.plan cut15c (run15c_leaves[3]!)
   have hcs : (run15c_leaves[3]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0),
@@ -916,9 +917,9 @@ theorem TX.leaf_8000015c_3 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run15c_leaves[3]!).exit = .at 0x8000018c := by decide
+  have hx : (run15c_leaves[3]!).exit = .at addr% TX + 0x18c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x8000018c at hex
+  change m'.pc.toNat = addr% TX + 0x18c at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨o, k, L, hie, hkw, hkl, hj0, hk0, -, -, e256, e264, hkll, h23, hee, hpl, r21, r26, hr⟩ :=
@@ -946,8 +947,8 @@ theorem TX.leaf_8000015c_3 :
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
   omega
 
-theorem TX.leaf_8000015c_2 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves 0x8000015c)[2]!) := by
+theorem TX.leaf_15c_2 :
+    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[2]!) := by
   show LeafGoal TX.plan cut15c (run15c_leaves[2]!)
   have hcs : (run15c_leaves[2]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0),
@@ -965,9 +966,9 @@ theorem TX.leaf_8000015c_2 :
   refine ⟨nil_obligs (by decide), ?_, ?_⟩
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run15c_leaves[2]!).exit = .call 0x800d677c 0x8000025c := by decide
+  have hx : (run15c_leaves[2]!).exit = .call addr% F4 addr% TX + 0x25c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d677c at hex
+  change m'.pc.toNat = addr% F4 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨o, k, L, hie, hkw, hkl, hj0, hk0, hq1, hc0, -, e264, hkll, h23, hee, hpl, r21, r26,
@@ -981,7 +982,7 @@ theorem TX.leaf_8000015c_2 :
     omega
   have reg : ∀ (i : Fin 32) (s : Sym), (run15c_leaves[2]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run15c_leaves[2]!).S.reg 1 = .lit 0x8000025c)
+  have r1 := reg 1 _ (by decide : (run15c_leaves[2]!).S.reg 1 = .lit addr% TX + 0x25c)
   have r10 := reg 10 _ (by decide : (run15c_leaves[2]!).S.reg 10 = .ptr 0 392)
   have r11 := reg 11 _ (by decide : (run15c_leaves[2]!).S.reg 11 = .ptr 0 296)
   have r12 := reg 12 _ (by decide : (run15c_leaves[2]!).S.reg 12 = .ptr 3 0)
@@ -1122,7 +1123,7 @@ theorem outer_frame_keep {σ : Sig} {m m' : Machine} {o : Obs} {L : List (Word �
       (fun x h hin => sl_apart hpre (by unfold stackBytes; omega) (by decide) hd2 h hin),
     hlive'⟩
 
-/-! ## `0x8000010c`: the address is a 20-byte string -/
+/-! ## `TX+0x10c`: the address is a 20-byte string -/
 
 /-- `ret10c` with the entry cursor `s7` and its size `s6`. -/
 theorem ret10c' {σ : Sig} {m : Machine} (h : ARet f2C (unit Site108) σ m) :
@@ -1149,8 +1150,8 @@ theorem ret10c' {σ : Sig} {m : Machine} (h : ARet f2C (unit Site108) σ m) :
     hd, hle, (hpost.1.2 26 (by decide)).trans r26⟩, (hpost.1.2 23 (by decide)).trans r23,
     (hpost.1.2 22 (by decide)).trans r22, before, hb⟩
 
-theorem TX.leaf_8000010c_3 :
-    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves 0x8000010c)[3]!) := by
+theorem TX.leaf_10c_3 :
+    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves addr% TX + 0x10c)[3]!) := by
   show LeafGoal TX.plan cut10c (run10c_leaves[3]!)
   have hcs : (run10c_leaves[3]!).conds = [SBool.eq (Sym.init 0 224 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 208 1) (Sym.lit 1)) (Sym.lit 0),
@@ -1230,9 +1231,9 @@ theorem TX.leaf_8000010c_3 :
        rw [v40n, hsz4]; omega)
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run10c_leaves[3]!).exit = .call 0x800d6960 0x8000015c := by decide
+  have hx : (run10c_leaves[3]!).exit = .call addr% F2 addr% TX + 0x15c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800d6960 at hex
+  change m'.pc.toNat = addr% F2 at hex
   change Match (envP 0x180 σ m) _ m' at hm'
   change SameOutside (InWritable (envP 0x180 σ m) S10c) m m' at hfr
   obtain ⟨hwf, hm, -⟩ := payload_ok hcm (k := 0x180) (by decide) (by decide)
@@ -1251,7 +1252,7 @@ theorem TX.leaf_8000010c_3 :
     (by decide)
   have hs' := outer_frame_keep hs hc' hlive' hso (by decide) (by decide) (by decide) (by decide)
     (fun i hi => hreg i (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hi ⊢; omega))
-  have r1 := reg 1 _ (by decide : (run10c_leaves[3]!).S.reg 1 = .lit 0x8000015c)
+  have r1 := reg 1 _ (by decide : (run10c_leaves[3]!).S.reg 1 = .lit addr% TX + 0x15c)
   have r10 := reg 10 _ (by decide : (run10c_leaves[3]!).S.reg 10 = .ptr 0 256)
   have r11 := reg 11 _ (by decide : (run10c_leaves[3]!).S.reg 11 =
     .bin .add (.var 23) (.init 0 216 8))
@@ -1331,7 +1332,7 @@ theorem TX.leaf_8000010c_3 :
       ((run10c_leaves[3]!).S.steps - S10c.steps)
     rw [hsteps]; unfold outerLeft; rw [h21]; unfold F2.bound; omega
 
-/-! ## `0x800001a0`: a 32-byte key -/
+/-! ## `TX+0x1a0`: a 32-byte key -/
 
 /-- The keys loop's facts across a step that writes only free stack bytes apart from the magic
 spill, the entries and keys list headers and the address copy. -/
@@ -1478,8 +1479,8 @@ theorem f1_pre_tx {σ : Sig} {m : Machine} {L X : List (Word × Nat)} {items : L
                    | omega)
   all_goals try (simpa only [hsp128] using h)
 
-theorem TX.leaf_800001a0_3 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves 0x800001a0)[3]!) := by
+theorem TX.leaf_1a0_3 :
+    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[3]!) := by
   show LeafGoal TX.plan cut1a0 (run1a0_leaves[3]!)
   have hcs : (run1a0_leaves[3]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0),
@@ -1560,9 +1561,9 @@ theorem TX.leaf_800001a0_3 :
        rw [v40n, hsz4]; omega)
   · budget_auto
   intro m' hm' hex hfr
-  have hx : (run1a0_leaves[3]!).exit = .call 0x800cb40c 0x800001f8 := by decide
+  have hx : (run1a0_leaves[3]!).exit = .call addr% F1 addr% TX + 0x1f8 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800cb40c at hex
+  change m'.pc.toNat = addr% F1 at hex
   change Match (envP 0x100 σ m) _ m' at hm'
   change SameOutside (InWritable (envP 0x100 σ m) S1a0) m m' at hfr
   obtain ⟨hwf, hm, -⟩ := payload_ok hcm (k := 0x100) (by decide) (by decide)
@@ -1586,7 +1587,7 @@ theorem TX.leaf_800001a0_3 :
   obtain ⟨hie', hko', hkl'⟩ := ie_keep hie hko hkl hc' hp hso hRst (hap (by decide) (by decide))
     (hap (by decide) (by decide)) (hap (by decide) (by decide)) (hap (by decide) (by decide))
     (fun i hi => hreg i (by revert hi; revert i; decide))
-  have r1 := reg 1 _ (by decide : (run1a0_leaves[3]!).S.reg 1 = .lit 0x800001f8)
+  have r1 := reg 1 _ (by decide : (run1a0_leaves[3]!).S.reg 1 = .lit addr% TX + 0x1f8)
   have r10 := reg 10 _ (by decide : (run1a0_leaves[3]!).S.reg 10 = .ptr 0 296)
   have r11 := reg 11 _ (by decide : (run1a0_leaves[3]!).S.reg 11 = .ptr 3 0)
   have r12 := reg 12 _ (by decide : (run1a0_leaves[3]!).S.reg 12 = .bin .add (.var 24) (.lit 1))

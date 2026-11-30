@@ -4,17 +4,18 @@ import ZesuExec.Fn.SortBlock.C9057.IpRuns
 import ZesuExec.Fn.SortBlock.C9057.LvForms
 import ZesuExec.Fn.SortBlock.Ip1Model
 import ZesuExec.Fn.SortBlock.C9057.Lemmas
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's square root and `memset` (S28, P1)
 
 The in-place level of group size `g` (`L = decimal_step = lS m D g ≥ 512`, block.zig 329–354),
-from the level head's leaf 0 (`0x8006d270` → `0x8006dd3c`), as `C10553/Ip1Forms.lean` (phases
+from the level head's leaf 0 (`B9057+0x1a18` → `B9057+0x24e4`), as `C10553/Ip1Forms.lean` (phases
 `sq0`, `sq1`, `ms`) with this copy's registers and frame slots:
 
-1. `math.sqrt(L)` (two loops): `sq0` at `0x8006dd3c` (`a1 = 4^a`, `L < 4^(a+1)`), `sq1` at
-   `0x8006dd50` (`a0 = 4^a`, `a1 = L - b²`, `s2 = b·2^(a+1)`, `L < (b + 2^(a+1))²`);
-2. `ms` at `0x8006ddb0` (after `memset(pull, 0, 80)`): `s2 = s` with `IsSqrt L s`,
+1. `math.sqrt(L)` (two loops): `sq0` at `B9057+0x24e4` (`a1 = 4^a`, `L < 4^(a+1)`), `sq1` at
+   `B9057+0x24f8` (`a0 = 4^a`, `a1 = L - b²`, `s2 = b·2^(a+1)`, `L < (b + 2^(a+1))²`);
+2. `ms` at `B9057+0x2558` (after `memset(pull, 0, 80)`): `s2 = s` with `IsSqrt L s`,
    `s3 = buffer_size`, `s7 = 2·buffer_size`, `s1 = s4 = (s ≤ 512)`, `s5 = 0` (`L < 2·bs` is false),
    `L / s` in slot 384, `pull` (frame 12680, 80 bytes) zero.
 
@@ -141,7 +142,7 @@ def bSr (rs : Option Nat) (K : Nat) (m mh : Machine) : Nat :=
   bI1 m mh + 2 ^ 53 + 2 ^ 16 * (rN1 mh 19 - rN1 mh 22) + (match rs with
     | some r => 2 ^ 10 * Nat.log2 (rN1 mh r) | none => 0) + K
 
-/-! ## The search's element copy (`0x8006de98`) -/
+/-! ## The search's element copy (`B9057+0x2640`) -/
 
 /-- The environment of `SEi` (`IpLib.lean`): region 1 the element `items[s5]`. -/
 def envEi (m mh : Machine) : Env :=
@@ -153,11 +154,11 @@ def envEi (m mh : Machine) : Env :=
 def i1C (pc : Nat) (ph : I1) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (i1F pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def c1dd3c : Cut Machine := i1C 0x8006dd3c .sq0 (bSq0 100)
-def c1dd50 : Cut Machine := i1C 0x8006dd50 .sq1 (bSq1 100)
-def c1ddb0 : Cut Machine := i1C 0x8006ddb0 .ms (bMs 200)
-def c1de50 : Cut Machine := i1C 0x8006de50 .it (bMs 100)
-def c1de98 : Cut Machine := ⟨0x8006de98, SEi, (i1F 0x8006de98 .fc).A, envEi, bSr none (2 ^ 15)⟩
+def c1dd3c : Cut Machine := i1C addr% B9057 + 0x24e4 .sq0 (bSq0 100)
+def c1dd50 : Cut Machine := i1C addr% B9057 + 0x24f8 .sq1 (bSq1 100)
+def c1ddb0 : Cut Machine := i1C addr% B9057 + 0x2558 .ms (bMs 200)
+def c1de50 : Cut Machine := i1C addr% B9057 + 0x25f8 .it (bMs 100)
+def c1de98 : Cut Machine := ⟨addr% B9057 + 0x2640, SEi, (i1F addr% B9057 + 0x2640 .fc).A, envEi, bSr none (2 ^ 15)⟩
 
 /-- A cut in `SF`: the facts its cut lemma needs. -/
 theorem i1_cut {pc : Nat} {ph : I1} {m mh : Machine} (hA : (i1F pc ph).A m mh) :
@@ -174,7 +175,7 @@ theorem ix24_eval (x : Word) :
   have := x.isLt
   omega
 
-/-- `0x8006de98` in `SEi`: the element `items[a - 1]` and the frame. -/
+/-- `B9057+0x2640` in `SEi`: the element `items[a - 1]` and the frame. -/
 theorem i1e_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .fc).A m mh) :
     Env.WF (envEi m mh) SEi ∧ Match (envEi m mh) SEi mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by

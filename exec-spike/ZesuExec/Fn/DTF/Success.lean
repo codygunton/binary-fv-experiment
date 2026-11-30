@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.ErrWrite
 import ZesuExec.Fn.DTF.Bridge
+import ZesuExec.Image.Names
 
 /-!
-# DTF: the success write (`0x80002dc4 → 0x800011f8`, programme plan S7 step 4)
+# DTF: the success write (`DTF+0x28b8 → DTF+0xcec`, programme plan S7 step 4)
 
-The leaf from `0x80002dc4` stores the transaction into the result and the error code 0.
-`TxAt`'s scalar fields come from the cut's row (`cutFields 0x80002dc4`): each result byte is
+The leaf from `DTF+0x28b8` stores the transaction into the result and the error code 0.
+`TxAt`'s scalar fields come from the cut's row (`cutFields DTF+0x28b8`): each result byte is
 checked against a byte of a row location (`resLoc`, decided on the leaf's final state); the row's
 values are the item values of the decoded transaction (`checksL_at`, `restN`).
 -/
@@ -156,9 +157,9 @@ theorem at_atB {σ : Sig} {m : Machine} {c h p : Nat} {l : Bool}
   cases v <;> simp only [FieldVal.At] at hv <;>
     simp only [FieldVal.AtB, numOf, payOf, e] <;> first | exact hv | trivial
 
-/-- A row entry of `0x80002dc4` at arm `σ.t`, in terms of the item's bytes. -/
-theorem row_val {σ : Sig} {m : Machine} (hF : FieldsOk σ m (cutFields 0x80002dc4))
-    (hck : ChecksL (armChecks σ.t) σ.payload) {f : Field} (hmem : f ∈ cutFields 0x80002dc4)
+/-- A row entry of `DTF+0x28b8` at arm `σ.t`, in terms of the item's bytes. -/
+theorem row_val {σ : Sig} {m : Machine} (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8))
+    (hck : ChecksL (armChecks σ.t) σ.payload) {f : Field} (hmem : f ∈ cutFields addr% DTF + 0x28b8)
     (ha : ArmOk σ f.arms) (hk : f.v.k < (armChecks σ.t).length) :
     f.v.AtB σ (restN f.v.k σ.payload) (f.loc.word σ m) := by
   obtain ⟨c, hs, hr, -, hch⟩ := checksL_at hck hk
@@ -267,9 +268,9 @@ theorem limbsFrom_get {σ : Sig} {m : Machine} {V : Nat} :
     rw [List.getElem_cons_succ, limbsFrom_get h.2 j (by simp at hj; omega)]
     congr 1; omega
 
-/-- The success write's result fields from the row words (the store layout of `0x80002dc4`). -/
+/-- The success write's result fields from the row words (the store layout of `DTF+0x28b8`). -/
 theorem scal_of {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m') {tx : Tx}
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m') {tx : Tx}
     (hgp : LimbsFrom σ m tx.gasPrice 0 [.reg 24, .reg 9])
     (hpf : match tx.gasPriorityFee with
       | some f => LimbsFrom σ m f 0 [.reg 18, .slot 0x128] ∧ (Loc.reg 15).word σ m = w 1
@@ -292,11 +293,11 @@ theorem scal_of {σ : Sig} {m m' : Machine}
   have one : ∀ {loc : Loc} {V : Nat}, loc.word σ m = w V → LimbsFrom σ m V 0 [loc] :=
     fun h => ⟨by rw [h, limb]; simp, trivial⟩
   have num : ∀ (off : Nat) (locs : List Loc) {V : Nat},
-      resBytes (table[152]!) ((leavesAt 0x80002dc4)[0]!) off locs (8 * locs.length) = true →
+      resBytes (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) off locs (8 * locs.length) = true →
       LimbsFrom σ m V 0 locs → BytesAt m' (σ.res + w off) (leBytes (8 * locs.length) V) :=
     fun off locs V h hl => res_num C h fun i hi => by simpa using limbsFrom_get hl i hi
   have byte0 : ∀ (a : Nat) (loc : Loc) {V : Nat},
-      resLoc (table[152]!) ((leavesAt 0x80002dc4)[0]!) a loc 0 = true →
+      resLoc (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) a loc 0 = true →
       loc.word σ m = w V → m'.mem (σ.res + w a) = some (BitVec.ofNat 8 V) :=
     fun a loc V h hw => by rw [res_loc C h, hw, byteOf_w _ (by decide)]; simp
   refine ⟨?_, ?_, num 0x30 _ (by decide) hval, num 0x50 _ (by decide) hbf,
@@ -317,14 +318,14 @@ theorem scal_of {σ : Sig} {m m' : Machine}
     · exact byte0 0x11d _ (by decide) hto
 
 set_option hygiene false in
-/-- A row entry of `0x80002dc4` (`hF`, `hck`, `ht` in scope). -/
+/-- A row entry of `DTF+0x28b8` (`hF`, `hck`, `ht` in scope). -/
 local macro "row " f:term : term =>
   `(row_val (f := $f) hF hck (by decide) (by simp [ArmOk, ht]) (by rw [ht]; decide))
 
 /-- Arm 0 (legacy): the scalar fields of `legacyOf payload`. -/
 theorem scal_legacy {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (ht : σ.t = 0) : TxScal m' σ.res (legacyOf σ.payload) := by
   refine scal_of C ⟨row ⟨.reg 24, [0], .num 1 16 0⟩, row ⟨.reg 9, [0], .num 1 16 1⟩, trivial⟩
     (row ⟨.reg 15, [0, 1], .cst 0⟩)
@@ -360,8 +361,8 @@ theorem scal_legacy {σ : Sig} {m m' : Machine}
 
 /-- Arm 1 (EIP-2930): the scalar fields of `typedOf 1 payload`. -/
 theorem scal_t1 {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (ht : σ.t = 1) : TxScal m' σ.res (typedOf 1 σ.payload) :=
   scal_of C ⟨row ⟨.reg 24, [1], .num 2 16 0⟩, row ⟨.reg 9, [1], .num 2 16 1⟩, trivial⟩
     (row ⟨.reg 15, [0, 1], .cst 0⟩)
@@ -385,8 +386,8 @@ theorem scal_t1 {σ : Sig} {m m' : Machine}
 
 /-- Arm 2 (EIP-1559): the scalar fields of `typedOf 2 payload`. -/
 theorem scal_t2 {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (ht : σ.t = 2) : TxScal m' σ.res (typedOf 2 σ.payload) :=
   scal_of C ⟨row ⟨.reg 24, [2, 3, 4], .num 3 16 0⟩, row ⟨.reg 9, [2, 3, 4], .num 3 16 1⟩, trivial⟩
     ⟨⟨row ⟨.reg 18, [2, 3, 4], .num 2 16 0⟩, row ⟨.slot 0x128, [2, 3, 4], .num 2 16 1⟩, trivial⟩,
@@ -500,8 +501,8 @@ theorem decode_auth {b : List Byte} (h : ChecksL (armChecks 4) b)
 
 /-- Arm 3 (EIP-4844): the scalar fields of `blobOf payload`. -/
 theorem scal_t3 {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (ht : σ.t = 3) : TxScal m' σ.res (blobOf σ.payload) :=
   scal_of C ⟨row ⟨.reg 24, [2, 3, 4], .num 3 16 0⟩, row ⟨.reg 9, [2, 3, 4], .num 3 16 1⟩, trivial⟩
     ⟨⟨row ⟨.reg 18, [2, 3, 4], .num 2 16 0⟩, row ⟨.slot 0x128, [2, 3, 4], .num 2 16 1⟩, trivial⟩,
@@ -526,8 +527,8 @@ theorem scal_t3 {σ : Sig} {m m' : Machine}
 
 /-- Arm 4 (EIP-7702): the scalar fields of `authOf payload`. -/
 theorem scal_t4 {σ : Sig} {m m' : Machine}
-    (C : Ctx (table[152]!) ((leavesAt 0x80002dc4)[0]!) σ m m')
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hck : ChecksL (armChecks σ.t) σ.payload)
+    (C : Ctx (table[152]!) ((leavesAt addr% DTF + 0x28b8)[0]!) σ m m')
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hck : ChecksL (armChecks σ.t) σ.payload)
     (ht : σ.t = 4) : TxScal m' σ.res (authOf σ.payload) :=
   scal_of C ⟨row ⟨.reg 24, [2, 3, 4], .num 3 16 0⟩, row ⟨.reg 9, [2, 3, 4], .num 3 16 1⟩, trivial⟩
     ⟨⟨row ⟨.reg 18, [2, 3, 4], .num 2 16 0⟩, row ⟨.slot 0x128, [2, 3, 4], .num 2 16 1⟩, trivial⟩,
@@ -558,10 +559,10 @@ def txOf (t : Nat) (b : List Byte) : Tx :=
   if t = 0 then legacyOf b else if t ≤ 2 then typedOf t b else if t = 3 then blobOf b
   else authOf b
 
-/-- At `0x80002dc4`: every item checked (`Extra`), the header fits (`Pre`) and, on arms 3 and 4,
+/-- At `DTF+0x28b8`: every item checked (`Extra`), the header fits (`Pre`) and, on arms 3 and 4,
 the list walk (the row's `.hwalk 10`, `.awalk 9`) make `decode` succeed with `txOf`. -/
 theorem decode_dc4 {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m)
-    (hF : FieldsOk σ m (cutFields 0x80002dc4)) (hchk : ChecksOk σ (fieldCount σ.t)) :
+    (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hchk : ChecksOk σ (fieldCount σ.t)) :
     decode σ.t σ.payload = some (txOf σ.t σ.payload) := by
   have hck := checksL_full hpre hchk
   have ht4 : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1

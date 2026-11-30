@@ -1,10 +1,11 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the return leaf (programme plan S7 step 4)
 
-The leaf from the result-written cut `0x800011f8` reloads `ra`, `s0`–`s11` from the save area,
+The leaf from the result-written cut `DTF+0xcec` reloads `ra`, `s0`–`s11` from the save area,
 restores `sp` and returns, writing nothing. `Post` follows from `Common` at its end
 (`common_leaf`), the saved words (`frame_init`) and `Done`, carried over the unchanged memory
 (`mem_same`, `done_congr`).
@@ -51,33 +52,33 @@ theorem done_congr {σ : Sig} {m m' : Machine} (h : m'.mem = m.mem) (hd : Done �
 /-- The return target `ra & ~1` (the immediate is `~1`). -/
 abbrev retT : Sym := .bin .and (.init 0 872 8) (.lit 18446744073709551614)
 
-/-- The return leaf of `0x800011f8`. -/
-theorem DTF.leaf_800011f8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[58]! ((DTF.plan.leaves 0x800011f8)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[58]!)) ((leavesAt 0x800011f8)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[58]!)) := DTF.cut_800011f8
-  have hpc : (table[58]!).pc = 0x800011f8 := by decide
+/-- The return leaf of `DTF+0xcec`. -/
+theorem DTF.leaf_cec_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[58]! ((DTF.plan.leaves addr% DTF + 0xcec)[0]!) := by
+  show LeafGoal vcPlan (mkCut (table[58]!)) ((leavesAt addr% DTF + 0xcec)[0]!)
+  have hcut : CutOK vcPlan (mkCut (table[58]!)) := DTF.cut_cec
+  have hpc : (table[58]!).pc = addr% DTF + 0xcec := by decide
   have hne : (table[58]!).pc ≠ entry := by decide
   have hsite : (table[58]!).site = none := by decide
   have hsrc : SrcOk (table[58]!) = true := by decide
   have hx : (table[58]!).shape.extra = [] := by decide
-  have hreg : ((leavesAt 0x800011f8)[0]!).S.regions = baseRegions := by decide
-  have hnw : ((leavesAt 0x800011f8)[0]!).S.mem = [] := by decide
-  have hob : ((leavesAt 0x800011f8)[0]!).obligs = [.aligned retT 4] := by decide
-  have hexit : ((leavesAt 0x800011f8)[0]!).exit = .ret retT := by decide
-  have hsave : ∀ k < 13, ((leavesAt 0x800011f8)[0]!).S.reg (savedReg k).val =
+  have hreg : ((leavesAt addr% DTF + 0xcec)[0]!).S.regions = baseRegions := by decide
+  have hnw : ((leavesAt addr% DTF + 0xcec)[0]!).S.mem = [] := by decide
+  have hob : ((leavesAt addr% DTF + 0xcec)[0]!).obligs = [.aligned retT 4] := by decide
+  have hexit : ((leavesAt addr% DTF + 0xcec)[0]!).exit = .ret retT := by decide
+  have hsave : ∀ k < 13, ((leavesAt addr% DTF + 0xcec)[0]!).S.reg (savedReg k).val =
       .init 0 (880 - 8 * (k + 1)) 8 := by decide
-  have hsp : ((leavesAt 0x800011f8)[0]!).S.reg 2 = .ptr 0 880 := by decide
-  have hsteps : ((leavesAt 0x800011f8)[0]!).S.steps - (table[58]!).shape.S.steps ≤
+  have hsp : ((leavesAt addr% DTF + 0xcec)[0]!).S.reg 2 = .ptr 0 880 := by decide
+  have hsteps : ((leavesAt addr% DTF + 0xcec)[0]!).S.steps - (table[58]!).shape.S.steps ≤
       (budgetAt (table[58]!).pc).1 := by decide
-  have hlow : writesLow ((leavesAt 0x800011f8)[0]!).S = true := by decide
+  have hlow : writesLow ((leavesAt addr% DTF + 0xcec)[0]!).S = true := by decide
   have hnot : (BitVec.ofNat 64 18446744073709551614 : Word) = ~~~1 := by decide
   intro σ m hA hc
   have F := facts_of_A hne hsrc hA
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
   simp only [mkCut] at hwf hm hc
   have hS : BaseRegs (table[58]!).shape.S := baseRegs_shape hx
-  have hS' : BaseRegs ((leavesAt 0x800011f8)[0]!).S := hreg
+  have hS' : BaseRegs ((leavesAt addr% DTF + 0xcec)[0]!).S := hreg
   have hc0 := F.common
   have hpre := hc0.2.1
   -- `Done` and DTF's blocks at the source
@@ -106,7 +107,7 @@ theorem DTF.leaf_800011f8_0 :
     show (retT.eval (envOf (table[58]!).shape σ m)).toNat % 4 = 0
     rw [hra]
     exact hpre.2.2.1
-  · show ((leavesAt 0x800011f8)[0]!).S.steps - (table[58]!).shape.S.steps ≤
+  · show ((leavesAt addr% DTF + 0xcec)[0]!).S.steps - (table[58]!).shape.S.steps ≤
       budgetOf (table[58]!) σ m
     unfold budgetOf
     omega
@@ -126,7 +127,7 @@ theorem DTF.leaf_800011f8_0 :
   · simp only [calleeSaved, List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · rw [← hm'.regs]
-      change Sym.eval _ (((leavesAt 0x800011f8)[0]!).S.reg 2) = _
+      change Sym.eval _ (((leavesAt addr% DTF + 0xcec)[0]!).S.reg 2) = _
       rw [hsp]
       simp only [Sym.eval, env_base0, Sig.fr, Sig.S, w, frameBytes]
       rw [show (BitVec.ofInt 64 880 : Word) = BitVec.ofNat 64 880 from rfl]

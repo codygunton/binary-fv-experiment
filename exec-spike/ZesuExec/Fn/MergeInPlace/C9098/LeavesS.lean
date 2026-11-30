@@ -1,4 +1,5 @@
 import ZesuExec.Fn.MergeInPlace.C9098.Lib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: the searches' leaves
@@ -15,7 +16,7 @@ open ZesuExec.Fn.Rotate (revAt rev)
 
 /-! ## `binaryFirst`: the call -/
 
-theorem R9098.leaf_80074228_0 : LeafGoal R9098.plan R9098.plan.cuts[2]! (R9098.plan.leaves 0x80074228)[0]! := by
+theorem R9098.leaf_bc_0 : LeafGoal R9098.plan R9098.plan.cuts[2]! (R9098.plan.leaves addr% R9098 + 0xbc)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hcp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -28,7 +29,7 @@ theorem R9098.leaf_80074228_0 : LeafGoal R9098.plan R9098.plan.cuts[2]! (R9098.p
   have hst := step_none hpre hcom (fun a => nw_N) hm' (entryEnv_vars_lt _ _) hso (by decide)
   have hs' := items_keep hs hst.2
   have hcp' : CopyAt m' (f m) 0x58 G as := copy_keep hst.2 hcp
-  have g1 : m'.reg 1 = w 0x80074258 := by
+  have g1 : m'.reg 1 = w addr% R9098 + 0xec := by
     rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl]; rgoal
   have g10 : m'.reg 10 = ptr m + w (24 * (curr + size / 2)) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]; rgoal; wgoal
@@ -51,7 +52,7 @@ theorem R9098.leaf_80074228_0 : LeafGoal R9098.plan R9098.plan.cuts[2]! (R9098.p
 
 /-! ## `binaryFirst`: the latch -/
 
-theorem R9098.leaf_80074258_0 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.leaves 0x80074258)[0]! := by
+theorem R9098.leaf_ec_0 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.leaves addr% R9098 + 0xec)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hcp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -78,7 +79,7 @@ theorem R9098.leaf_80074258_0 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.p
 
 /-! ## `binaryLast`: the call -/
 
-theorem R9098.leaf_800747a8_0 : LeafGoal R9098.plan R9098.plan.cuts[10]! (R9098.plan.leaves 0x800747a8)[0]! := by
+theorem R9098.leaf_63c_0 : LeafGoal R9098.plan R9098.plan.cuts[10]! (R9098.plan.leaves addr% R9098 + 0x63c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hcp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -94,7 +95,7 @@ theorem R9098.leaf_800747a8_0 : LeafGoal R9098.plan R9098.plan.cuts[10]! (R9098.
   have e50 := sl_same hcom hst.1 hst.2 0x50
   have e28 := sl_same hcom hst.1 hst.2 0x28
   have hA' := AsL_eq e50 e28 e22 hA
-  have g1 : m'.reg 1 = w 0x800747d8 := by
+  have g1 : m'.reg 1 = w addr% R9098 + 0x66c := by
     rw [show m'.reg 1 = m'.reg (Fin.ofNat 32 1) from rfl]; rgoal
   have g10 : m'.reg 10 = frame cfg m + w 0x70 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]; rgoal; wgoal
@@ -118,7 +119,7 @@ theorem R9098.leaf_800747a8_0 : LeafGoal R9098.plan R9098.plan.cuts[10]! (R9098.
 
 /-! ## `binaryLast`: the latch -/
 
-theorem R9098.leaf_800747d8_0 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves 0x800747d8)[0]! := by
+theorem R9098.leaf_66c_0 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves addr% R9098 + 0x66c)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hcp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -147,7 +148,7 @@ theorem R9098.leaf_800747d8_0 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.
         ⟨hJ, hlt, hl'⟩, by omega, AsL_eq e50 e28 e22 hA, copy_keep hst.2 hcp, by regs_tac⟩
   · bud
 
-theorem R9098.leaf_800747d8_1 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves 0x800747d8)[1]! := by
+theorem R9098.leaf_66c_1 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves addr% R9098 + 0x66c)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hcp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -174,7 +175,7 @@ theorem R9098.leaf_800747d8_1 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.
   · exact ⟨hpre, he, hst.1, G, items_keep hs hst.2, round_done hR' (.inl (by omega))⟩
   · bud
 
-theorem R9098.leaf_800747d8_2 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves 0x800747d8)[2]! := by
+theorem R9098.leaf_66c_2 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.plan.leaves addr% R9098 + 0x66c)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hLS, hsz, hA, hcp, hr⟩ hc
   obtain ⟨hJ, hlt, hl⟩ := id hLS
@@ -231,28 +232,28 @@ theorem R9098.leaf_800747d8_2 : LeafGoal R9098.plan R9098.plan.cuts[11]! (R9098.
 
 /-! ## The searches' values -/
 
-theorem R9098.leaf_80074200_0 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves 0x80074200)[0]! := by
+theorem R9098.leaf_94_0 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves addr% R9098 + 0x94)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hae, hsl, hr⟩ hc
   lprep
   conds_tac
   exfalso; omega
 
-theorem R9098.leaf_80074200_1 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves 0x80074200)[1]! := by
+theorem R9098.leaf_94_1 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves addr% R9098 + 0x94)[1]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hae, hsl, hr⟩ hc
   lprep
   conds_tac
   exfalso; omega
 
-theorem R9098.leaf_80074200_2 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves 0x80074200)[2]! := by
+theorem R9098.leaf_94_2 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves addr% R9098 + 0x94)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hae, hsl, hr⟩ hc
   lprep
   conds_tac
   exfalso; omega
 
-theorem R9098.leaf_80074200_3 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves 0x80074200)[3]! := by
+theorem R9098.leaf_94_3 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.plan.leaves addr% R9098 + 0x94)[3]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hRd, has, hae, hsl, hr⟩ hc
   obtain ⟨r1, r2, r3, -⟩ := id hRd
@@ -272,7 +273,7 @@ theorem R9098.leaf_80074200_3 : LeafGoal R9098.plan R9098.plan.cuts[1]! (R9098.p
       by regs_tac⟩
   · bud
 
-theorem R9098.leaf_80074780_0 : LeafGoal R9098.plan R9098.plan.cuts[9]! (R9098.plan.leaves 0x80074780)[0]! := by
+theorem R9098.leaf_614_0 : LeafGoal R9098.plan R9098.plan.cuts[9]! (R9098.plan.leaves addr% R9098 + 0x614)[0]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hJ, hlt, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ
@@ -280,7 +281,7 @@ theorem R9098.leaf_80074780_0 : LeafGoal R9098.plan R9098.plan.cuts[9]! (R9098.p
   conds_tac
   exfalso; omega
 
-theorem R9098.leaf_80074780_2 : LeafGoal R9098.plan R9098.plan.cuts[9]! (R9098.plan.leaves 0x80074780)[2]! := by
+theorem R9098.leaf_614_2 : LeafGoal R9098.plan R9098.plan.cuts[9]! (R9098.plan.leaves addr% R9098 + 0x614)[2]! := by
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, hs, hJ, hlt, hA, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, -⟩ := id hJ

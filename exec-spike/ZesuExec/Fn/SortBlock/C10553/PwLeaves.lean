@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C10553.LvLeaves
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's leaves (programme plan S28)
 
-* The level head `0x800790d4` → the pair loop's head `0x8007a2b8` (`j = 0`, `pinv_start`), its
+* The level head `B10553+0x2204` → the pair loop's head `B10553+0x33e8` (`j = 0`, `pinv_start`), its
   two leaves (`decimal_step ≥ 128`; `decimal_step < 128` with `4·decimal_step > len`).
 * The cut lemmas of the branch's twelve cuts (`pwF_iff`, `cutF_facts`).
 -/
@@ -145,17 +146,17 @@ theorem pi_keep {m mh m' : Machine} {g D j : Nat}
   obtain ⟨Gc, hi, hs⟩ := h; exact ⟨Gc, hi, hs.keep hk⟩
 
 /-- The two leaves from the level head into the 2-way branch end alike. -/
-theorem lv_to_pw {m mh m' : Machine} {ss : SState} (hA : (lvF 0x800790d4 false).A m mh)
+theorem lv_to_pw {m mh m' : Machine} {ss : SState} (hA : (lvF addr% B10553 + 0x2204 false).A m mh)
     (hm' : Match (envF cfg m mh) ss m')
     (hso : SameOutside (InWritable (envF cfg m mh) (SF cfg)) mh m')
-    (hpc : m'.pc.toNat = 0x8007a2b8)
+    (hpc : m'.pc.toNat = addr% B10553 + 0x33e8)
     (hchk : ss.regions.length = 1 ∧ noCover ss.mem 0 (savedOffs cfg) = true ∧
       ss.reg 2 = .ptr 0 0 ∧ ss.reg 8 = .ptr 0 cfg.fs)
     (hkeep : ((lvSlots m 0).all fun p => keepB ss.mem p.1) = true)
     (h264 : slotR 0 264 ss.mem = .val (.var 14)) (h280 : slotR 0 280 ss.mem = .val (.var 15))
     (r10 : ss.reg 10 = .lit 0) (r22 : ss.reg 22 = .lit 0)
     (rk : ∀ r ∈ [9, 14, 15, 18, 20, 25, 27], ss.reg r = .var r) (h512 : (mh.reg 15).ult (w 512) = true) :
-    (pwF 0x8007a2b8 .head).A m m' ∧ bP 22 1100 m m' + 22 ≤ bLv m mh := by
+    (pwF addr% B10553 + 0x33e8 .head).A m m' ∧ bP 22 1100 m m' + 22 ≤ bLv m mh := by
   obtain ⟨g, D, hpre, -, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
   simp only [Bool.false_eq_true, if_false] at hit
   have hR0 := hr
@@ -199,7 +200,7 @@ theorem lv_to_pw {m mh m' : Machine} {ss : SState} (hA : (lvF 0x800790d4 false).
     have : 2 ^ 30 * len m < 2 ^ 56 - 2 ^ 21 := by omega
     omega
 
-theorem bLv_ge {m mh : Machine} (hA : (lvF 0x800790d4 false).A m mh) : 2 ^ 56 ≤ bLv m mh := by
+theorem bLv_ge {m mh : Machine} (hA : (lvF addr% B10553 + 0x2204 false).A m mh) : 2 ^ 56 ≤ bLv m mh := by
   obtain ⟨g, D, hpre, -, -, hlv, -, -, hr⟩ := lvF_iff.mp hA
   have g15 : mh.reg (Fin.ofNat 32 15) = w (lS m D g) := hr.2.2.1
   have := log2_lS_lt hlv (len_lt hpre)
@@ -207,7 +208,7 @@ theorem bLv_ge {m mh : Machine} (hA : (lvF 0x800790d4 false).A m mh) : 2 ^ 56 �
   rw [show mh.reg 15 = mh.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 hlv (len_lt hpre)]
   omega
 
-theorem B10553.leaf_800790d4_2 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves 0x800790d4)[2]! := by
+theorem B10553.leaf_2204_2 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves addr% B10553 + 0x2204)[2]! := by
   leaf_intro
   intro m mh hA hc
   refine ⟨by simp, by dsimp only; have := bLv_ge hA; omega, fun m' hm' he hso => ?_⟩
@@ -221,7 +222,7 @@ theorem B10553.leaf_800790d4_2 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B1
   · exact h1
   · omega
 
-theorem B10553.leaf_800790d4_3 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves 0x800790d4)[3]! := by
+theorem B10553.leaf_2204_3 : LeafGoal B10553.plan B10553.plan.cuts[202]! (B10553.plan.leaves addr% B10553 + 0x2204)[3]! := by
   leaf_intro
   intro m mh hA hc
   refine ⟨by simp, by dsimp only; have := bLv_ge hA; omega, fun m' hm' he hso => ?_⟩
@@ -352,7 +353,7 @@ theorem regsW_call {m'' : Machine} {l : List (Nat × Word)}
 
 end
 
-theorem B10553.leaf_8007a2b8_0 : LeafGoal B10553.plan B10553.plan.cuts[204]! (B10553.plan.leaves 0x8007a2b8)[0]! := by
+theorem B10553.leaf_33e8_0 : LeafGoal B10553.plan B10553.plan.cuts[204]! (B10553.plan.leaves addr% B10553 + 0x33e8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -375,7 +376,7 @@ theorem B10553.leaf_8007a2b8_0 : LeafGoal B10553.plan B10553.plan.cuts[204]! (B1
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a30c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x343c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (pe m D g j - 1)) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]; exact wa0
   have g11 : m'.reg 11 = ptr m + w (cfg.E * pa m D g j) := by
@@ -425,7 +426,7 @@ def rRegs (m : Machine) (D g j : Nat) : List (Nat × Word) :=
   [(19, ptr m + w (104 * pa m D g j)), (20, w D), (21, w (pnn m D g j)), (22, w (pe m D g j)),
     (23, pfl m D g j), (24, w (pa m D g j)), (25, ptr m + w (2 ^ 64 - 104)), (26, w (pb m D g j))]
 
-theorem B10553.leaf_8007a30c_1 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B10553.plan.leaves 0x8007a30c)[1]! := by
+theorem B10553.leaf_343c_1 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B10553.plan.leaves addr% B10553 + 0x343c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs, h10⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -449,7 +450,7 @@ theorem B10553.leaf_8007a30c_1 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B1
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a328 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x3458 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * pb m D g j) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show eB0.eval _ = _
@@ -499,29 +500,29 @@ theorem pw_cut {pc : Nat} {ph : Pw} {m mh : Machine} (hA : (pwF pc ph).A m mh) :
   obtain ⟨_, _, _, _, _, _, hpre, hpc, hcom, -⟩ := pwF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B10553.cut_8007a2b8 : CutOK B10553.plan B10553.plan.cuts[204]! := by
+theorem B10553.cut_33e8 : CutOK B10553.plan B10553.plan.cuts[204]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a30c : CutOK B10553.plan B10553.plan.cuts[205]! := by
+theorem B10553.cut_343c : CutOK B10553.plan B10553.plan.cuts[205]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a328 : CutOK B10553.plan B10553.plan.cuts[206]! := by
+theorem B10553.cut_3458 : CutOK B10553.plan B10553.plan.cuts[206]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a35c : CutOK B10553.plan B10553.plan.cuts[207]! := by
+theorem B10553.cut_348c : CutOK B10553.plan B10553.plan.cuts[207]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a280 : CutOK B10553.plan B10553.plan.cuts[208]! := by
+theorem B10553.cut_33b0 : CutOK B10553.plan B10553.plan.cuts[208]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a394 : CutOK B10553.plan B10553.plan.cuts[209]! := by
+theorem B10553.cut_34c4 : CutOK B10553.plan B10553.plan.cuts[209]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a3cc : CutOK B10553.plan B10553.plan.cuts[210]! := by
+theorem B10553.cut_34fc : CutOK B10553.plan B10553.plan.cuts[210]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a3e0 : CutOK B10553.plan B10553.plan.cuts[211]! := by
+theorem B10553.cut_3510 : CutOK B10553.plan B10553.plan.cuts[211]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a3fc : CutOK B10553.plan B10553.plan.cuts[212]! := by
+theorem B10553.cut_352c : CutOK B10553.plan B10553.plan.cuts[212]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a420 : CutOK B10553.plan B10553.plan.cuts[213]! := by
+theorem B10553.cut_3550 : CutOK B10553.plan B10553.plan.cuts[213]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a4e0 : CutOK B10553.plan B10553.plan.cuts[214]! := by
+theorem B10553.cut_3610 : CutOK B10553.plan B10553.plan.cuts[214]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
-theorem B10553.cut_8007a518 : CutOK B10553.plan B10553.plan.cuts[215]! := by
+theorem B10553.cut_3648 : CutOK B10553.plan B10553.plan.cuts[215]! := by
   cut_intro; intro m mh hA; exact pw_cut hA
 
 end ZesuExec.Fn.SortBlock.C10553

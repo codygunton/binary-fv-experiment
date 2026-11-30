@@ -1,7 +1,8 @@
 import ZesuExec.Fn.Common
+import ZesuExec.Image.Names
 
 /-!
-# `mem.swap__anon_9080` (`0x80074838`, 82 instructions): contract
+# `mem.swap__anon_9080` (`Swap9080+0x0`, 82 instructions): contract
 
 `std.mem.swap(T, a, b)` (`std/mem.zig`: `tmp = a.*; a.* = b.*; b.* = tmp`) for the 24-byte
 `main.buildAccessedEntries.SortEntry` that `sort.block.block__anon_9057` sorts; `a0` = `a`,
@@ -28,7 +29,7 @@ open ZesuExec
 /-- `n` as a word. -/
 abbrev w (n : Nat) : Word := BitVec.ofNat 64 n
 
-def entry : Nat := 0x80074838
+def entry : Nat := addr% Swap9080
 /-- The one path is 82 instructions long. -/
 def bound : Nat := 82
 /-- frame size -/

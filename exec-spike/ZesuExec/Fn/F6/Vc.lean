@@ -1,6 +1,7 @@
 import ZesuExec.Fn.F6.Lemmas
 import ZesuExec.Fn.F6.Runs
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # F6 in the obligation framework (programme plan S4, legacy conversion)
@@ -205,7 +206,7 @@ theorem next_le {rem : List Byte} {v : Word} {c : Nat} (hn : F3.nextUint64 rem =
 
 theorem reg_eval {m mh mf : Machine} {c : Word} {lS : SState} (hm' : Match (envC m mh c) lS mf)
     (i : Fin 32) : mf.reg i = (lS.reg i.val).eval (envC m mh c) := (hm'.regs i).symm
-/-! ## Field 16 (`0x800d619c`, the optional skip after the base fee) -/
+/-! ## Field 16 (`F6+0x4e4`, the optional skip after the base fee) -/
 
 theorem cond_len {r x : Nat} (hr : r < 2 ^ 64)
     (h : (BitVec.ofNat 64 r == BitVec.ofNat 64 x) = true) : r = x % 2 ^ 64 :=
@@ -218,7 +219,7 @@ theorem cond_len' {r x : Nat} (hr : r < 2 ^ 64)
 theorem DSt.r64 {m mh : Machine} (n : Nums m) {off o r : Nat} (hs : DSt m mh off o r) :
     r < 2 ^ 64 := by
   have := hs.fit; have := n.inHi; unfold Layout.inputHi at this; omega
-/-! ## Fields 12..14 (optional skips at `0x800d60b8`, `0x800d60f0`, `0x800d611c`) -/
+/-! ## Fields 12..14 (optional skips at `F6+0x400`, `F6+0x438`, `F6+0x464`) -/
 
 /-- The state after decodeItem for an optional skip field `k` (12..14): outcome at 104,
 the slice in `s3, s2`, the three required values in `s5, s6, s4`. -/
@@ -256,7 +257,7 @@ theorem OSt.step {m mh : Machine} {k o r v0 v1 v2 : Nat} (hs : OSt m mh k o r v0
     rw [fw_ok hne hd] at hw
     simp only [Kind.isInt, Bool.false_eq_true, if_false, sl_drop] at hw
     exact .inr ⟨h, p, hst, hcw, hc, hw⟩
-/-! ## The three byte loops (`0x800d5f88`, `0x800d5fec`, `0x800d6054`) -/
+/-! ## The three byte loops (`F6+0x2d0`, `F6+0x334`, `F6+0x39c`) -/
 
 def curL : Sym := .bin .add (.ptr 2 1) (.var 32)
 def accL (acc : Nat) : Sym := .bin .or (.bin .sll (.var acc) (.lit 8)) (.initx 2 0 (.var 32) 1 1)
@@ -460,7 +461,7 @@ theorem SSt.step {m mh : Machine} {k : Nat} {rR : Fin 32} {o r : Nat} (hs : SSt 
     rw [fw_ok hne hd] at hw
     simp only [Kind.isInt, Bool.false_eq_true, if_false, sl_drop] at hw
     exact .inr ⟨h, p, hst, hcw, hc, hw⟩
-/-! ## The outer list (`0x800d5cf8`) -/
+/-! ## The outer list (`F6+0x40`) -/
 
 theorem sl_all (m : Machine) : sl m 0 (m.reg 12).toNat = inputOf m := by
   rw [sl, List.drop_zero, List.take_of_length_le (Nat.le_of_eq (inputOf_length m))]
@@ -684,15 +685,15 @@ def cE : Cut Machine :=
     fun _ _ => 2178⟩
 
 def cR0 : Cut Machine := cutR ret0 xN A0 2087
-def cS0 : Cut Machine := cutR 0x800d5d38 xN (AS 0 18 0x800d5d38) 1999
-def cS1 : Cut Machine := cutR 0x800d5dc0 xN (AS 1 18 0x800d5dc0) 1913
-def cS2 : Cut Machine := cutR 0x800d5dec xN (AS 2 18 0x800d5dec) 1827
-def cS3 : Cut Machine := cutR 0x800d5e18 xN (AS 3 18 0x800d5e18) 1741
-def cS4 : Cut Machine := cutR 0x800d5e44 xN (AS 4 18 0x800d5e44) 1655
-def cS5 : Cut Machine := cutR 0x800d5e70 xN (AS 5 18 0x800d5e70) 1569
-def cS6 : Cut Machine := cutR 0x800d5e9c xN (AS 6 18 0x800d5e9c) 1483
-def cS7 : Cut Machine := cutR 0x800d5ec8 xN (AS 7 18 0x800d5ec8) 1397
-def cS8 : Cut Machine := cutR 0x800d5ef4 xN (AS 8 20 0x800d5ef4) 1311
+def cS0 : Cut Machine := cutR addr% F6 + 0x80 xN (AS 0 18 addr% F6 + 0x80) 1999
+def cS1 : Cut Machine := cutR addr% F6 + 0x108 xN (AS 1 18 addr% F6 + 0x108) 1913
+def cS2 : Cut Machine := cutR addr% F6 + 0x134 xN (AS 2 18 addr% F6 + 0x134) 1827
+def cS3 : Cut Machine := cutR addr% F6 + 0x160 xN (AS 3 18 addr% F6 + 0x160) 1741
+def cS4 : Cut Machine := cutR addr% F6 + 0x18c xN (AS 4 18 addr% F6 + 0x18c) 1655
+def cS5 : Cut Machine := cutR addr% F6 + 0x1b8 xN (AS 5 18 addr% F6 + 0x1b8) 1569
+def cS6 : Cut Machine := cutR addr% F6 + 0x1e4 xN (AS 6 18 addr% F6 + 0x1e4) 1483
+def cS7 : Cut Machine := cutR addr% F6 + 0x210 xN (AS 7 18 addr% F6 + 0x210) 1397
+def cS8 : Cut Machine := cutR addr% F6 + 0x23c xN (AS 8 20 addr% F6 + 0x23c) 1311
 def c9 : Cut Machine := cutR ret9 xN A9 1226
 def c10 : Cut Machine := cutR ret10 xN A10 1091
 def c11 : Cut Machine := cutR ret11 xN A11 955
@@ -730,11 +731,11 @@ def vcPlan : Plan Machine zesuImage where
   fuel := 400
   leaves := fun pc =>
     if pc = entry then runE_leaves else if pc = ret0 then run0_leaves
-    else if pc = 0x800d5d38 then runS0_leaves else if pc = 0x800d5dc0 then runS1_leaves
-    else if pc = 0x800d5dec then runS2_leaves else if pc = 0x800d5e18 then runS3_leaves
-    else if pc = 0x800d5e44 then runS4_leaves else if pc = 0x800d5e70 then runS5_leaves
-    else if pc = 0x800d5e9c then runS6_leaves else if pc = 0x800d5ec8 then runS7_leaves
-    else if pc = 0x800d5ef4 then runS8_leaves else if pc = ret9 then run9_leaves
+    else if pc = addr% F6 + 0x80 then runS0_leaves else if pc = addr% F6 + 0x108 then runS1_leaves
+    else if pc = addr% F6 + 0x134 then runS2_leaves else if pc = addr% F6 + 0x160 then runS3_leaves
+    else if pc = addr% F6 + 0x18c then runS4_leaves else if pc = addr% F6 + 0x1b8 then runS5_leaves
+    else if pc = addr% F6 + 0x1e4 then runS6_leaves else if pc = addr% F6 + 0x210 then runS7_leaves
+    else if pc = addr% F6 + 0x23c then runS8_leaves else if pc = ret9 then run9_leaves
     else if pc = ret10 then run10_leaves else if pc = ret11 then run11_leaves
     else if pc = ret12 then run12_leaves else if pc = ret13 then run13_leaves
     else if pc = ret14 then run14_leaves else if pc = ret15 then run15_leaves
@@ -834,59 +835,59 @@ theorem mem_cut {c : Cut Machine} (h : c ∈ vcPlan.cuts) : c ∈ F6.plan.cuts :
 
 /-! ## Cut lemmas -/
 
-theorem F6.cut_800d5cb8 : CutOK F6.plan F6.plan.cuts[0]! := by
+theorem F6.cut_0 : CutOK F6.plan F6.plan.cuts[0]! := by
   show CutOK F6.plan cE
   rintro m0 m ⟨h, hpc, hpre⟩
   subst h
   have e := Entry.of_pre hpre
   exact ⟨e.nums.wf m c0 ov [], entry_match e.nums e, e.ro, hpc⟩
 
-theorem F6.cut_800d5cf8 : CutOK F6.plan F6.plan.cuts[1]! :=
+theorem F6.cut_40 : CutOK F6.plan F6.plan.cuts[1]! :=
   cutR_ok fun _ _ ⟨e, hpc, hs⟩ => ⟨e, hs.fr, hpc, xN_ok⟩
 
 theorem AS_ok {k pc : Nat} {rR : Fin 32} {B : Nat} : CutOK F6.plan (cutR pc xN (AS k rR pc) B) :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, hs⟩ => ⟨e, hs.d.fr, hpc, xN_ok⟩
 
-theorem F6.cut_800d5d38 : CutOK F6.plan F6.plan.cuts[2]! := AS_ok
-theorem F6.cut_800d5dc0 : CutOK F6.plan F6.plan.cuts[3]! := AS_ok
-theorem F6.cut_800d5dec : CutOK F6.plan F6.plan.cuts[4]! := AS_ok
-theorem F6.cut_800d5e18 : CutOK F6.plan F6.plan.cuts[5]! := AS_ok
-theorem F6.cut_800d5e44 : CutOK F6.plan F6.plan.cuts[6]! := AS_ok
-theorem F6.cut_800d5e70 : CutOK F6.plan F6.plan.cuts[7]! := AS_ok
-theorem F6.cut_800d5e9c : CutOK F6.plan F6.plan.cuts[8]! := AS_ok
-theorem F6.cut_800d5ec8 : CutOK F6.plan F6.plan.cuts[9]! := AS_ok
-theorem F6.cut_800d5ef4 : CutOK F6.plan F6.plan.cuts[10]! := AS_ok
-theorem F6.cut_800d5f1c : CutOK F6.plan F6.plan.cuts[11]! :=
+theorem F6.cut_80 : CutOK F6.plan F6.plan.cuts[2]! := AS_ok
+theorem F6.cut_108 : CutOK F6.plan F6.plan.cuts[3]! := AS_ok
+theorem F6.cut_134 : CutOK F6.plan F6.plan.cuts[4]! := AS_ok
+theorem F6.cut_160 : CutOK F6.plan F6.plan.cuts[5]! := AS_ok
+theorem F6.cut_18c : CutOK F6.plan F6.plan.cuts[6]! := AS_ok
+theorem F6.cut_1b8 : CutOK F6.plan F6.plan.cuts[7]! := AS_ok
+theorem F6.cut_1e4 : CutOK F6.plan F6.plan.cuts[8]! := AS_ok
+theorem F6.cut_210 : CutOK F6.plan F6.plan.cuts[9]! := AS_ok
+theorem F6.cut_23c : CutOK F6.plan F6.plan.cuts[10]! := AS_ok
+theorem F6.cut_264 : CutOK F6.plan F6.plan.cuts[11]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, hs, _⟩ => ⟨e, hs.fr, hpc, xN_ok⟩
-theorem F6.cut_800d5fb8 : CutOK F6.plan F6.plan.cuts[12]! :=
+theorem F6.cut_300 : CutOK F6.plan F6.plan.cuts[12]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, hs, _⟩ => ⟨e, hs.fr, hpc, xN_ok⟩
-theorem F6.cut_800d6020 : CutOK F6.plan F6.plan.cuts[13]! :=
+theorem F6.cut_368 : CutOK F6.plan F6.plan.cuts[13]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, hs, _⟩ => ⟨e, hs.fr, hpc, xN_ok⟩
 
 theorem AO_ok {k pc B : Nat} : CutOK F6.plan (cutR pc xN (AO k pc) B) :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, _, hs⟩ => ⟨e, hs.d.fr, hpc, xN_ok⟩
 
-theorem F6.cut_800d60b8 : CutOK F6.plan F6.plan.cuts[14]! := AO_ok
-theorem F6.cut_800d60f0 : CutOK F6.plan F6.plan.cuts[15]! := AO_ok
-theorem F6.cut_800d611c : CutOK F6.plan F6.plan.cuts[16]! := AO_ok
-theorem F6.cut_800d6160 : CutOK F6.plan F6.plan.cuts[17]! :=
+theorem F6.cut_400 : CutOK F6.plan F6.plan.cuts[14]! := AO_ok
+theorem F6.cut_438 : CutOK F6.plan F6.plan.cuts[15]! := AO_ok
+theorem F6.cut_464 : CutOK F6.plan F6.plan.cuts[16]! := AO_ok
+theorem F6.cut_4a8 : CutOK F6.plan F6.plan.cuts[17]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, _, hs, r23, _⟩ => ⟨e, hs.fr, hpc, x15_ok r23⟩
-theorem F6.cut_800d619c : CutOK F6.plan F6.plan.cuts[18]! :=
+theorem F6.cut_4e4 : CutOK F6.plan F6.plan.cuts[18]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, _, _, hs, _, _, r23, r24, _⟩ =>
     ⟨e, hs.fr, hpc, x16_ok r23 r24⟩
-theorem F6.cut_800d6220 : CutOK F6.plan F6.plan.cuts[19]! :=
+theorem F6.cut_568 : CutOK F6.plan F6.plan.cuts[19]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, _, _, hs, r23, r24, _⟩ => ⟨e, hs.fr, hpc, x16_ok r23 r24⟩
-theorem F6.cut_800d6254 : CutOK F6.plan F6.plan.cuts[20]! :=
+theorem F6.cut_59c : CutOK F6.plan F6.plan.cuts[20]! :=
   cutR_ok fun _ _ ⟨e, hpc, _, _, _, _, _, _, _, hs, r23, r24, r18, _⟩ =>
     ⟨e, hs.fr, hpc, x18_ok r23 r24 r18⟩
-theorem F6.cut_800d5f88 : CutOK F6.plan F6.plan.cuts[21]! :=
+theorem F6.cut_2d0 : CutOK F6.plan F6.plan.cuts[21]! :=
   cutL_ok fun _ _ ⟨e, _, _, _, _, _, _, hI, _⟩ => ⟨e, hI.frm (by decide), hI.pc, _, hI.cur⟩
-theorem F6.cut_800d5fec : CutOK F6.plan F6.plan.cuts[22]! :=
+theorem F6.cut_334 : CutOK F6.plan F6.plan.cuts[22]! :=
   cutL_ok fun _ _ ⟨e, _, _, _, _, _, _, _, hI, _⟩ => ⟨e, hI.frm (by decide), hI.pc, _, hI.cur⟩
-theorem F6.cut_800d6054 : CutOK F6.plan F6.plan.cuts[23]! :=
+theorem F6.cut_39c : CutOK F6.plan F6.plan.cuts[23]! :=
   cutL_ok fun _ _ ⟨e, _, _, _, _, _, _, _, _, hI, _⟩ => ⟨e, hI.frm (by decide), hI.pc, _, hI.cur⟩
 
-/-! ## Field 18 (`0x800d6254`, after the third nextUint64) -/
+/-! ## Field 18 (`F6+0x59c`, after the third nextUint64) -/
 
 theorem leaves18 : ∀ l ∈ run18_leaves, LeafGoal F6.plan c18 l := by
   intro l hl
@@ -929,7 +930,7 @@ theorem leaves18 : ∀ l ∈ run18_leaves, LeafGoal F6.plan c18 l := by
         show (Sym.init 0 248 8).eval _ = _
         rw [ho.2]; simp
 
-/-! ## Field 17 (`0x800d6220`, after the second nextUint64) -/
+/-! ## Field 17 (`F6+0x568`, after the second nextUint64) -/
 
 theorem leaves17 : ∀ l ∈ run17_leaves, LeafGoal F6.plan c17 l := by
   intro l hl
@@ -1018,7 +1019,7 @@ theorem leaves17 : ∀ l ∈ run17_leaves, LeafGoal F6.plan c17 l := by
     · rw [hregs 22 (by decide)]; exact (var_eval 22).trans r22
     · rw [hregs 20 (by decide)]; exact (var_eval 20).trans r20
 
-/-! ## Field 16 (`0x800d619c`, the optional skip after the base fee) -/
+/-! ## Field 16 (`F6+0x4e4`, the optional skip after the base fee) -/
 
 theorem leaves16 : ∀ l ∈ run16_leaves, LeafGoal F6.plan c16 l := by
   intro l hl
@@ -1095,7 +1096,7 @@ theorem leaves16 : ∀ l ∈ run16_leaves, LeafGoal F6.plan c16 l := by
       · exact opt_none rfl
     · conds; exfalso; simp [hst, Sym.eval_lit] at hcs
 
-/-! ## Field 15 (`0x800d6160`, after the first nextUint64: the base fee) -/
+/-! ## Field 15 (`F6+0x4a8`, after the first nextUint64: the base fee) -/
 
 theorem leaves15 : ∀ l ∈ run15_leaves, LeafGoal F6.plan c15 l := by
   intro l hl
@@ -1181,7 +1182,7 @@ theorem leaves15 : ∀ l ∈ run15_leaves, LeafGoal F6.plan c15 l := by
     · rw [hregs 22 (by decide)]; exact (var_eval 22).trans r22
     · rw [hregs 20 (by decide)]; exact (var_eval 20).trans r20
 
-/-! ## Fields 12..14 (optional skips at `0x800d60b8`, `0x800d60f0`, `0x800d611c`) -/
+/-! ## Fields 12..14 (optional skips at `F6+0x400`, `F6+0x438`, `F6+0x464`) -/
 
 theorem leaves14 : ∀ l ∈ run14_leaves, LeafGoal F6.plan c14 l := by
   intro l hl
@@ -1943,36 +1944,36 @@ theorem skip_leaves {k pc ret B' : Nat} {rR' : Fin 32} {ls : List Leaf}
     · rw [hregs rR' hR, gR]; exact e12
 
 theorem leavesS0 : ∀ l ∈ runS0_leaves,
-    LeafGoal F6.plan (cutR 0x800d5d38 xN (AS 0 18 0x800d5d38) (11 + 75 + 1913)) l :=
-  skip_leaves (k := 0) (ret := 0x800d5dc0) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x80 xN (AS 0 18 addr% F6 + 0x80) (11 + 75 + 1913)) l :=
+  skip_leaves (k := 0) (ret := addr% F6 + 0x108) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS1])) rfl
 theorem leavesS1 : ∀ l ∈ runS1_leaves,
-    LeafGoal F6.plan (cutR 0x800d5dc0 xN (AS 1 18 0x800d5dc0) (11 + 75 + 1827)) l :=
-  skip_leaves (k := 1) (ret := 0x800d5dec) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x108 xN (AS 1 18 addr% F6 + 0x108) (11 + 75 + 1827)) l :=
+  skip_leaves (k := 1) (ret := addr% F6 + 0x134) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS2])) rfl
 theorem leavesS2 : ∀ l ∈ runS2_leaves,
-    LeafGoal F6.plan (cutR 0x800d5dec xN (AS 2 18 0x800d5dec) (11 + 75 + 1741)) l :=
-  skip_leaves (k := 2) (ret := 0x800d5e18) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x134 xN (AS 2 18 addr% F6 + 0x134) (11 + 75 + 1741)) l :=
+  skip_leaves (k := 2) (ret := addr% F6 + 0x160) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS3])) rfl
 theorem leavesS3 : ∀ l ∈ runS3_leaves,
-    LeafGoal F6.plan (cutR 0x800d5e18 xN (AS 3 18 0x800d5e18) (11 + 75 + 1655)) l :=
-  skip_leaves (k := 3) (ret := 0x800d5e44) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x160 xN (AS 3 18 addr% F6 + 0x160) (11 + 75 + 1655)) l :=
+  skip_leaves (k := 3) (ret := addr% F6 + 0x18c) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS4])) rfl
 theorem leavesS4 : ∀ l ∈ runS4_leaves,
-    LeafGoal F6.plan (cutR 0x800d5e44 xN (AS 4 18 0x800d5e44) (11 + 75 + 1569)) l :=
-  skip_leaves (k := 4) (ret := 0x800d5e70) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x18c xN (AS 4 18 addr% F6 + 0x18c) (11 + 75 + 1569)) l :=
+  skip_leaves (k := 4) (ret := addr% F6 + 0x1b8) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS5])) rfl
 theorem leavesS5 : ∀ l ∈ runS5_leaves,
-    LeafGoal F6.plan (cutR 0x800d5e70 xN (AS 5 18 0x800d5e70) (11 + 75 + 1483)) l :=
-  skip_leaves (k := 5) (ret := 0x800d5e9c) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x1b8 xN (AS 5 18 addr% F6 + 0x1b8) (11 + 75 + 1483)) l :=
+  skip_leaves (k := 5) (ret := addr% F6 + 0x1e4) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS6])) rfl
 theorem leavesS6 : ∀ l ∈ runS6_leaves,
-    LeafGoal F6.plan (cutR 0x800d5e9c xN (AS 6 18 0x800d5e9c) (11 + 75 + 1397)) l :=
-  skip_leaves (k := 6) (ret := 0x800d5ec8) (rR' := 18) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x1e4 xN (AS 6 18 addr% F6 + 0x1e4) (11 + 75 + 1397)) l :=
+  skip_leaves (k := 6) (ret := addr% F6 + 0x210) (rR' := 18) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS7])) rfl
 theorem leavesS7 : ∀ l ∈ runS7_leaves,
-    LeafGoal F6.plan (cutR 0x800d5ec8 xN (AS 7 18 0x800d5ec8) (11 + 75 + 1311)) l :=
-  skip_leaves (k := 7) (ret := 0x800d5ef4) (rR' := 20) rfl rfl (by decide) (by decide)
+    LeafGoal F6.plan (cutR addr% F6 + 0x210 xN (AS 7 18 addr% F6 + 0x210) (11 + 75 + 1311)) l :=
+  skip_leaves (k := 7) (ret := addr% F6 + 0x23c) (rR' := 20) rfl rfl (by decide) (by decide)
     (by decide) (by decide) (mem_cut (by simp [vcPlan, cS8])) rfl
 
 theorem leavesS8 : ∀ l ∈ runS8_leaves, LeafGoal F6.plan cS8 l := by
@@ -2013,7 +2014,7 @@ theorem leavesS8 : ∀ l ∈ runS8_leaves, LeafGoal F6.plan cS8 l := by
     · rw [hregs 18 (by decide)]; exact e11
     · rw [hregs 19 (by decide)]; exact e12
 
-/-! ## The outer list (`0x800d5cf8`) and the entry -/
+/-! ## The outer list (`F6+0x40`) and the entry -/
 
 theorem leaves0 : ∀ l ∈ run0_leaves, LeafGoal F6.plan cR0 l := by
   intro l hl
@@ -2079,7 +2080,7 @@ theorem leaves0 : ∀ l ∈ run0_leaves, LeafGoal F6.plan cR0 l := by
       refine call_goal (k := kD) (x := ()) (c' := cS0) rfl hex (mem_cut (by simp [vcPlan])) rfl
         (fun _ => Nat.le_of_ble_eq_true rfl)
         (call_d n e hs.fr hm1 hfr (by decide) (off := 64) (o := h) (r := p)
-          (ret := 0x800d5d38) (by decide) (by decide) hfit rfl (by decide) (by decide)
+          (ret := addr% F6 + 0x80) (by decide) (by decide) hfit rfl (by decide) (by decide)
           (by show (Sym.ptr 0 64).eval _ = _; simp [Sym.eval, ef.b0]) e11 hpl
           fun m2 hs2 hpc2 hregs _ => ⟨hpc2, e, hpc2, _, _, ⟨hs2, ?_, ?_, by omega, hw⟩⟩)
       · rw [hregs 19 (by decide)]; exact e11
@@ -2122,153 +2123,153 @@ the walk position and callee outcomes the assertions carry. -/
 
 zesu_auto F6
 
-theorem F6.leaf_800d5cb8_0 : LeafGoal F6.plan F6.plan.cuts[0]! ((F6.plan.leaves 0x800d5cb8)[0]!) :=
+theorem F6.leaf_0_0 : LeafGoal F6.plan F6.plan.cuts[0]! ((F6.plan.leaves addr% F6)[0]!) :=
   leavesE _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5cf8_0 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves 0x800d5cf8)[0]!) :=
+theorem F6.leaf_40_0 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves addr% F6 + 0x40)[0]!) :=
   leaves0 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5cf8_1 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves 0x800d5cf8)[1]!) :=
+theorem F6.leaf_40_1 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves addr% F6 + 0x40)[1]!) :=
   leaves0 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5cf8_2 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves 0x800d5cf8)[2]!) :=
+theorem F6.leaf_40_2 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves addr% F6 + 0x40)[2]!) :=
   leaves0 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5cf8_3 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves 0x800d5cf8)[3]!) :=
+theorem F6.leaf_40_3 : LeafGoal F6.plan F6.plan.cuts[1]! ((F6.plan.leaves addr% F6 + 0x40)[3]!) :=
   leaves0 _ (getElem!_mem _ 3 (by decide))
-theorem F6.leaf_800d5d38_0 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves 0x800d5d38)[0]!) :=
+theorem F6.leaf_80_0 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves addr% F6 + 0x80)[0]!) :=
   leavesS0 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5d38_1 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves 0x800d5d38)[1]!) :=
+theorem F6.leaf_80_1 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves addr% F6 + 0x80)[1]!) :=
   leavesS0 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5d38_2 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves 0x800d5d38)[2]!) :=
+theorem F6.leaf_80_2 : LeafGoal F6.plan F6.plan.cuts[2]! ((F6.plan.leaves addr% F6 + 0x80)[2]!) :=
   leavesS0 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5dc0_0 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves 0x800d5dc0)[0]!) :=
+theorem F6.leaf_108_0 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves addr% F6 + 0x108)[0]!) :=
   leavesS1 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5dc0_1 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves 0x800d5dc0)[1]!) :=
+theorem F6.leaf_108_1 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves addr% F6 + 0x108)[1]!) :=
   leavesS1 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5dc0_2 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves 0x800d5dc0)[2]!) :=
+theorem F6.leaf_108_2 : LeafGoal F6.plan F6.plan.cuts[3]! ((F6.plan.leaves addr% F6 + 0x108)[2]!) :=
   leavesS1 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5dec_0 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves 0x800d5dec)[0]!) :=
+theorem F6.leaf_134_0 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves addr% F6 + 0x134)[0]!) :=
   leavesS2 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5dec_1 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves 0x800d5dec)[1]!) :=
+theorem F6.leaf_134_1 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves addr% F6 + 0x134)[1]!) :=
   leavesS2 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5dec_2 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves 0x800d5dec)[2]!) :=
+theorem F6.leaf_134_2 : LeafGoal F6.plan F6.plan.cuts[4]! ((F6.plan.leaves addr% F6 + 0x134)[2]!) :=
   leavesS2 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5e18_0 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves 0x800d5e18)[0]!) :=
+theorem F6.leaf_160_0 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves addr% F6 + 0x160)[0]!) :=
   leavesS3 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5e18_1 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves 0x800d5e18)[1]!) :=
+theorem F6.leaf_160_1 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves addr% F6 + 0x160)[1]!) :=
   leavesS3 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5e18_2 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves 0x800d5e18)[2]!) :=
+theorem F6.leaf_160_2 : LeafGoal F6.plan F6.plan.cuts[5]! ((F6.plan.leaves addr% F6 + 0x160)[2]!) :=
   leavesS3 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5e44_0 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves 0x800d5e44)[0]!) :=
+theorem F6.leaf_18c_0 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves addr% F6 + 0x18c)[0]!) :=
   leavesS4 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5e44_1 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves 0x800d5e44)[1]!) :=
+theorem F6.leaf_18c_1 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves addr% F6 + 0x18c)[1]!) :=
   leavesS4 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5e44_2 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves 0x800d5e44)[2]!) :=
+theorem F6.leaf_18c_2 : LeafGoal F6.plan F6.plan.cuts[6]! ((F6.plan.leaves addr% F6 + 0x18c)[2]!) :=
   leavesS4 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5e70_0 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves 0x800d5e70)[0]!) :=
+theorem F6.leaf_1b8_0 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves addr% F6 + 0x1b8)[0]!) :=
   leavesS5 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5e70_1 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves 0x800d5e70)[1]!) :=
+theorem F6.leaf_1b8_1 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves addr% F6 + 0x1b8)[1]!) :=
   leavesS5 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5e70_2 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves 0x800d5e70)[2]!) :=
+theorem F6.leaf_1b8_2 : LeafGoal F6.plan F6.plan.cuts[7]! ((F6.plan.leaves addr% F6 + 0x1b8)[2]!) :=
   leavesS5 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5e9c_0 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves 0x800d5e9c)[0]!) :=
+theorem F6.leaf_1e4_0 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves addr% F6 + 0x1e4)[0]!) :=
   leavesS6 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5e9c_1 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves 0x800d5e9c)[1]!) :=
+theorem F6.leaf_1e4_1 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves addr% F6 + 0x1e4)[1]!) :=
   leavesS6 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5e9c_2 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves 0x800d5e9c)[2]!) :=
+theorem F6.leaf_1e4_2 : LeafGoal F6.plan F6.plan.cuts[8]! ((F6.plan.leaves addr% F6 + 0x1e4)[2]!) :=
   leavesS6 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5ec8_0 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves 0x800d5ec8)[0]!) :=
+theorem F6.leaf_210_0 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves addr% F6 + 0x210)[0]!) :=
   leavesS7 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5ec8_1 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves 0x800d5ec8)[1]!) :=
+theorem F6.leaf_210_1 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves addr% F6 + 0x210)[1]!) :=
   leavesS7 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5ec8_2 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves 0x800d5ec8)[2]!) :=
+theorem F6.leaf_210_2 : LeafGoal F6.plan F6.plan.cuts[9]! ((F6.plan.leaves addr% F6 + 0x210)[2]!) :=
   leavesS7 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5ef4_0 : LeafGoal F6.plan F6.plan.cuts[10]! ((F6.plan.leaves 0x800d5ef4)[0]!) :=
+theorem F6.leaf_23c_0 : LeafGoal F6.plan F6.plan.cuts[10]! ((F6.plan.leaves addr% F6 + 0x23c)[0]!) :=
   leavesS8 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5ef4_1 : LeafGoal F6.plan F6.plan.cuts[10]! ((F6.plan.leaves 0x800d5ef4)[1]!) :=
+theorem F6.leaf_23c_1 : LeafGoal F6.plan F6.plan.cuts[10]! ((F6.plan.leaves addr% F6 + 0x23c)[1]!) :=
   leavesS8 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5f1c_0 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves 0x800d5f1c)[0]!) :=
+theorem F6.leaf_264_0 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves addr% F6 + 0x264)[0]!) :=
   leaves9 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5f1c_1 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves 0x800d5f1c)[1]!) :=
+theorem F6.leaf_264_1 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves addr% F6 + 0x264)[1]!) :=
   leaves9 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5f1c_2 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves 0x800d5f1c)[2]!) :=
+theorem F6.leaf_264_2 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves addr% F6 + 0x264)[2]!) :=
   leaves9 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5f1c_3 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves 0x800d5f1c)[3]!) :=
+theorem F6.leaf_264_3 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves addr% F6 + 0x264)[3]!) :=
   leaves9 _ (getElem!_mem _ 3 (by decide))
-theorem F6.leaf_800d5f1c_4 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves 0x800d5f1c)[4]!) :=
+theorem F6.leaf_264_4 : LeafGoal F6.plan F6.plan.cuts[11]! ((F6.plan.leaves addr% F6 + 0x264)[4]!) :=
   leaves9 _ (getElem!_mem _ 4 (by decide))
-theorem F6.leaf_800d5fb8_0 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves 0x800d5fb8)[0]!) :=
+theorem F6.leaf_300_0 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves addr% F6 + 0x300)[0]!) :=
   leaves10 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5fb8_1 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves 0x800d5fb8)[1]!) :=
+theorem F6.leaf_300_1 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves addr% F6 + 0x300)[1]!) :=
   leaves10 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5fb8_2 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves 0x800d5fb8)[2]!) :=
+theorem F6.leaf_300_2 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves addr% F6 + 0x300)[2]!) :=
   leaves10 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d5fb8_3 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves 0x800d5fb8)[3]!) :=
+theorem F6.leaf_300_3 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves addr% F6 + 0x300)[3]!) :=
   leaves10 _ (getElem!_mem _ 3 (by decide))
-theorem F6.leaf_800d5fb8_4 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves 0x800d5fb8)[4]!) :=
+theorem F6.leaf_300_4 : LeafGoal F6.plan F6.plan.cuts[12]! ((F6.plan.leaves addr% F6 + 0x300)[4]!) :=
   leaves10 _ (getElem!_mem _ 4 (by decide))
-theorem F6.leaf_800d6020_0 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[0]!) :=
+theorem F6.leaf_368_0 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[0]!) :=
   leaves11 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d6020_1 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[1]!) :=
+theorem F6.leaf_368_1 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[1]!) :=
   leaves11 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d6020_2 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[2]!) :=
+theorem F6.leaf_368_2 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[2]!) :=
   leaves11 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d6020_3 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[3]!) :=
+theorem F6.leaf_368_3 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[3]!) :=
   leaves11 _ (getElem!_mem _ 3 (by decide))
-theorem F6.leaf_800d6020_4 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[4]!) :=
+theorem F6.leaf_368_4 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[4]!) :=
   leaves11 _ (getElem!_mem _ 4 (by decide))
-theorem F6.leaf_800d6020_5 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves 0x800d6020)[5]!) :=
+theorem F6.leaf_368_5 : LeafGoal F6.plan F6.plan.cuts[13]! ((F6.plan.leaves addr% F6 + 0x368)[5]!) :=
   leaves11 _ (getElem!_mem _ 5 (by decide))
-theorem F6.leaf_800d60b8_0 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves 0x800d60b8)[0]!) :=
+theorem F6.leaf_400_0 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves addr% F6 + 0x400)[0]!) :=
   leaves12 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d60b8_1 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves 0x800d60b8)[1]!) :=
+theorem F6.leaf_400_1 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves addr% F6 + 0x400)[1]!) :=
   leaves12 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d60b8_2 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves 0x800d60b8)[2]!) :=
+theorem F6.leaf_400_2 : LeafGoal F6.plan F6.plan.cuts[14]! ((F6.plan.leaves addr% F6 + 0x400)[2]!) :=
   leaves12 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d60f0_0 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves 0x800d60f0)[0]!) :=
+theorem F6.leaf_438_0 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves addr% F6 + 0x438)[0]!) :=
   leaves13 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d60f0_1 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves 0x800d60f0)[1]!) :=
+theorem F6.leaf_438_1 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves addr% F6 + 0x438)[1]!) :=
   leaves13 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d60f0_2 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves 0x800d60f0)[2]!) :=
+theorem F6.leaf_438_2 : LeafGoal F6.plan F6.plan.cuts[15]! ((F6.plan.leaves addr% F6 + 0x438)[2]!) :=
   leaves13 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d611c_0 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves 0x800d611c)[0]!) :=
+theorem F6.leaf_464_0 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves addr% F6 + 0x464)[0]!) :=
   leaves14 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d611c_1 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves 0x800d611c)[1]!) :=
+theorem F6.leaf_464_1 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves addr% F6 + 0x464)[1]!) :=
   leaves14 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d611c_2 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves 0x800d611c)[2]!) :=
+theorem F6.leaf_464_2 : LeafGoal F6.plan F6.plan.cuts[16]! ((F6.plan.leaves addr% F6 + 0x464)[2]!) :=
   leaves14 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d6160_0 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves 0x800d6160)[0]!) :=
+theorem F6.leaf_4a8_0 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves addr% F6 + 0x4a8)[0]!) :=
   leaves15 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d6160_1 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves 0x800d6160)[1]!) :=
+theorem F6.leaf_4a8_1 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves addr% F6 + 0x4a8)[1]!) :=
   leaves15 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d6160_2 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves 0x800d6160)[2]!) :=
+theorem F6.leaf_4a8_2 : LeafGoal F6.plan F6.plan.cuts[17]! ((F6.plan.leaves addr% F6 + 0x4a8)[2]!) :=
   leaves15 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d619c_0 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves 0x800d619c)[0]!) :=
+theorem F6.leaf_4e4_0 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves addr% F6 + 0x4e4)[0]!) :=
   leaves16 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d619c_1 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves 0x800d619c)[1]!) :=
+theorem F6.leaf_4e4_1 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves addr% F6 + 0x4e4)[1]!) :=
   leaves16 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d619c_2 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves 0x800d619c)[2]!) :=
+theorem F6.leaf_4e4_2 : LeafGoal F6.plan F6.plan.cuts[18]! ((F6.plan.leaves addr% F6 + 0x4e4)[2]!) :=
   leaves16 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d6220_0 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves 0x800d6220)[0]!) :=
+theorem F6.leaf_568_0 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves addr% F6 + 0x568)[0]!) :=
   leaves17 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d6220_1 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves 0x800d6220)[1]!) :=
+theorem F6.leaf_568_1 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves addr% F6 + 0x568)[1]!) :=
   leaves17 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d6220_2 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves 0x800d6220)[2]!) :=
+theorem F6.leaf_568_2 : LeafGoal F6.plan F6.plan.cuts[19]! ((F6.plan.leaves addr% F6 + 0x568)[2]!) :=
   leaves17 _ (getElem!_mem _ 2 (by decide))
-theorem F6.leaf_800d6254_0 : LeafGoal F6.plan F6.plan.cuts[20]! ((F6.plan.leaves 0x800d6254)[0]!) :=
+theorem F6.leaf_59c_0 : LeafGoal F6.plan F6.plan.cuts[20]! ((F6.plan.leaves addr% F6 + 0x59c)[0]!) :=
   leaves18 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d6254_1 : LeafGoal F6.plan F6.plan.cuts[20]! ((F6.plan.leaves 0x800d6254)[1]!) :=
+theorem F6.leaf_59c_1 : LeafGoal F6.plan F6.plan.cuts[20]! ((F6.plan.leaves addr% F6 + 0x59c)[1]!) :=
   leaves18 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5f88_0 : LeafGoal F6.plan F6.plan.cuts[21]! ((F6.plan.leaves 0x800d5f88)[0]!) :=
+theorem F6.leaf_2d0_0 : LeafGoal F6.plan F6.plan.cuts[21]! ((F6.plan.leaves addr% F6 + 0x2d0)[0]!) :=
   leavesL9 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5f88_1 : LeafGoal F6.plan F6.plan.cuts[21]! ((F6.plan.leaves 0x800d5f88)[1]!) :=
+theorem F6.leaf_2d0_1 : LeafGoal F6.plan F6.plan.cuts[21]! ((F6.plan.leaves addr% F6 + 0x2d0)[1]!) :=
   leavesL9 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d5fec_0 : LeafGoal F6.plan F6.plan.cuts[22]! ((F6.plan.leaves 0x800d5fec)[0]!) :=
+theorem F6.leaf_334_0 : LeafGoal F6.plan F6.plan.cuts[22]! ((F6.plan.leaves addr% F6 + 0x334)[0]!) :=
   leavesL10 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d5fec_1 : LeafGoal F6.plan F6.plan.cuts[22]! ((F6.plan.leaves 0x800d5fec)[1]!) :=
+theorem F6.leaf_334_1 : LeafGoal F6.plan F6.plan.cuts[22]! ((F6.plan.leaves addr% F6 + 0x334)[1]!) :=
   leavesL10 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d6054_0 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves 0x800d6054)[0]!) :=
+theorem F6.leaf_39c_0 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves addr% F6 + 0x39c)[0]!) :=
   leavesL11 _ (getElem!_mem _ 0 (by decide))
-theorem F6.leaf_800d6054_1 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves 0x800d6054)[1]!) :=
+theorem F6.leaf_39c_1 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves addr% F6 + 0x39c)[1]!) :=
   leavesL11 _ (getElem!_mem _ 1 (by decide))
-theorem F6.leaf_800d6054_2 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves 0x800d6054)[2]!) :=
+theorem F6.leaf_39c_2 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves addr% F6 + 0x39c)[2]!) :=
   leavesL11 _ (getElem!_mem _ 2 (by decide))
 
 zesu_assemble F6

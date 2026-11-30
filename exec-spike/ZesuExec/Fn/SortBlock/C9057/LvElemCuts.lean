@@ -4,8 +4,8 @@ import ZesuExec.Fn.SortBlock.C9057.QwLeaves1
 /-!
 # `sort.block.block__anon_9057`: cut lemmas of the element-copy cuts (programme plan S28)
 
-The comparator returns of the three `mergeInto` loops (`0x8006d5e4`, `0x8006d9a0`,
-`0x8006dc3c`) and of `mergeExternal` (`0x8006ec2c`) start in `SEl`: `cutEl_facts` with the two
+The comparator returns of the three `mergeInto` loops (`B9057+0x1d8c`, `B9057+0x2148`,
+`B9057+0x23e4`) and of `mergeExternal` (`B9057+0x33d4`) start in `SEl`: `cutEl_facts` with the two
 compared elements and the destination (items `&items[e]` or cache `&cache[k]`, `el_item_ok`,
 `el_cache_ok`), pairwise distinct by the merge's indices.
 -/
@@ -76,7 +76,7 @@ theorem pw_bounds {g D j : Nat} (hlv : LvOk m g D) (h512 : lS m D g < 512) (hj :
 
 end
 
-theorem B9057.cut_8006d5e4 : CutOK B9057.plan B9057.plan.cuts[199]! := by
+theorem B9057.cut_1d8c : CutOK B9057.plan B9057.plan.cuts[199]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, -, hP, hr⟩ := qwF_iff.mp hA
@@ -101,7 +101,7 @@ theorem B9057.cut_8006d5e4 : CutOK B9057.plan B9057.plan.cuts[199]! := by
         · rw [r19]; exact el_cache_ok hpre hcom (by omega))
   exact ⟨wf, mt, hcom.1, hpc⟩
 
-theorem B9057.cut_8006d9a0 : CutOK B9057.plan B9057.plan.cuts[211]! := by
+theorem B9057.cut_2148 : CutOK B9057.plan B9057.plan.cuts[211]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, -, hP, hr⟩ := qwF_iff.mp hA
@@ -126,7 +126,7 @@ theorem B9057.cut_8006d9a0 : CutOK B9057.plan B9057.plan.cuts[211]! := by
         · rw [r20]; exact el_cache_ok hpre hcom (by omega))
   exact ⟨wf, mt, hcom.1, hpc⟩
 
-theorem B9057.cut_8006dc3c : CutOK B9057.plan B9057.plan.cuts[219]! := by
+theorem B9057.cut_23e4 : CutOK B9057.plan B9057.plan.cuts[219]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, -, hP, hr⟩ := qwF_iff.mp hA
@@ -151,7 +151,7 @@ theorem B9057.cut_8006dc3c : CutOK B9057.plan B9057.plan.cuts[219]! := by
         · rw [r26]; exact el_item_ok hpre hs (by omega))
   exact ⟨wf, mt, hcom.1, hpc⟩
 
-theorem B9057.cut_8006ec2c : CutOK B9057.plan B9057.plan.cuts[234]! := by
+theorem B9057.cut_33d4 : CutOK B9057.plan B9057.plan.cuts[234]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, -, hP, hr⟩ := pwF_iff.mp hA
@@ -200,7 +200,7 @@ theorem sw_facts {m mh : Machine} {rX oX rY oY x y : Nat} {G : Nat → Nat → B
     · exact el_item_ok hpre hs hy
     · exact el_item_ok hpre hs (by omega)
 
-theorem B9057.cut_8006e694 : CutOK B9057.plan B9057.plan.cuts[227]! := by
+theorem B9057.cut_2e3c : CutOK B9057.plan B9057.plan.cuts[227]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, -, hP, hr⟩ := pwF_iff.mp hA
@@ -213,7 +213,7 @@ theorem B9057.cut_8006e694 : CutOK B9057.plan B9057.plan.cuts[227]! := by
     (by decide) (by decide) (by decide) r12 r10
   exact ⟨wf, mt, hcom.1, hpc⟩
 
-theorem B9057.cut_8006e854 : CutOK B9057.plan B9057.plan.cuts[228]! := by
+theorem B9057.cut_2ffc : CutOK B9057.plan B9057.plan.cuts[228]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, -, hP, hr⟩ := pwF_iff.mp hA
@@ -226,7 +226,7 @@ theorem B9057.cut_8006e854 : CutOK B9057.plan B9057.plan.cuts[228]! := by
     (by decide) (by decide) (by decide) r11 r12
   exact ⟨wf, mt, hcom.1, hpc⟩
 
-theorem B9057.cut_8006ea00 : CutOK B9057.plan B9057.plan.cuts[229]! := by
+theorem B9057.cut_31a8 : CutOK B9057.plan B9057.plan.cuts[229]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, -, hP, hr⟩ := pwF_iff.mp hA

@@ -1,7 +1,8 @@
 import ZesuExec.Fn.Rotate.Cuts
+import ZesuExec.Image.Names
 
 /-!
-# `mem.rotate__anon_8330` (`0x8006464c`, 88 instructions, 6 loops): copy data and runs
+# `mem.rotate__anon_8330` (`R8330+0x0`, 88 instructions, 6 loops): copy data and runs
 
 Element size 48, a 32-byte frame saving `s1`, `s0`, `ra` at 8, 16, 24. The map's eight cut
 points; the inner loops' byte pointers (`lo`, `hi`): `t4`/`t5`, `t3`/`t4`, `t0`/`t1`.
@@ -11,20 +12,20 @@ namespace ZesuExec.Fn.Rotate.C8330
 open ZesuExec ZesuExec.Sym
 
 def cfg : Cfg where
-  entry := 0x8006464c
+  entry := addr% R8330
   E := 48
   fs := 32
   saved := [(8, 9), (16, 8), (24, 1)]
   kept := [18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
 
-def entry : Nat := 0x8006464c
-def o1 : Nat := 0x80064688
-def i1 : Nat := 0x8006469c
-def o2 : Nat := 0x800646f8
-def i2 : Nat := 0x8006470c
-def o3 : Nat := 0x80064758
-def i3 : Nat := 0x8006476c
-def epi : Nat := 0x80064798
+def entry : Nat := addr% R8330
+def o1 : Nat := addr% R8330 + 0x3c
+def i1 : Nat := addr% R8330 + 0x50
+def o2 : Nat := addr% R8330 + 0xac
+def i2 : Nat := addr% R8330 + 0xc0
+def o3 : Nat := addr% R8330 + 0x10c
+def i3 : Nat := addr% R8330 + 0x120
+def epi : Nat := addr% R8330 + 0x14c
 def cutPcs : List Nat := [entry, o1, i1, o2, i2, o3, i3, epi]
 
 sym_run runE := run zesuImage cutPcs 200 entry (S0 cfg)

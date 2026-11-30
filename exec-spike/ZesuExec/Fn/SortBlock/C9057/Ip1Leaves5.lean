@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves4
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into the pull loop (S28, P2; plan 303, 305)
 
-`pull[0]`'s head into its first count (`0x8006ee2c` → `0x8006eef8`, from `SPl`) and the frame copy
-of `items[find - a - 1]` at 12808 (`0x8006eef8` → `0x8006ef48`, from `SEj`).
+`pull[0]`'s head into its first count (`B9057+0x35d4` → `B9057+0x36a0`, from `SPl`) and the frame copy
+of `items[find - a - 1]` at 12808 (`B9057+0x36a0` → `B9057+0x36f0`, from `SEj`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -88,7 +89,7 @@ theorem ejStep (h : Pre cfg m) (hc : Common cfg m mh) (hm : Match (envEj m mh) l
 
 end
 
-theorem B9057.leaf_8006eef8_2 : LeafGoal B9057.plan B9057.plan.cuts[305]! (B9057.plan.leaves 0x8006eef8)[2]! := by
+theorem B9057.leaf_36a0_2 : LeafGoal B9057.plan B9057.plan.cuts[305]! (B9057.plan.leaves addr% B9057 + 0x36a0)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i4F_iff.mp hA
@@ -190,7 +191,7 @@ theorem B9057.leaf_8006eef8_2 : LeafGoal B9057.plan B9057.plan.cuts[305]! (B9057
       rN1_w g20 (by omega), u184 hsl' (by omega), u184 hsl (by omega)]
     omega
 
-/-! ## `pull[0]`'s head into its first count (`0x8006ee2c` → `0x8006eef8`, `SPl`) -/
+/-! ## `pull[0]`'s head into its first count (`B9057+0x35d4` → `B9057+0x36a0`, `SPl`) -/
 
 theorem plU64Val {m mh m' : Machine} {ss : SState} (hm : Match (envPl m mh) ss m') (hr : 1 < ss.regions.length)
     {off : Nat} {sv : Sym} {v : Word} (hsl : C10553.slotR 1 off ss.mem = .val sv) (hfs : off + 8 ≤ 12680)
@@ -200,7 +201,7 @@ theorem plU64Val {m mh m' : Machine} {ss : SState} (hm : Match (envPl m mh) ss m
   rw [← hb, hm.mem 1 (off + t) hr (by simp [envPl, entryEnv, Env.size]; omega), C10553.slotR_val hsl ht, hv]
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006ee2c_4 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves 0x8006ee2c)[4]! := by
+theorem B9057.leaf_35d4_4 : LeafGoal B9057.plan B9057.plan.cuts[303]! (B9057.plan.leaves addr% B9057 + 0x35d4)[4]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL, hsl, hP, hr⟩ := i3F_iff.mp hA

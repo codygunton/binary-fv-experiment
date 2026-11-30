@@ -15,7 +15,7 @@ Two transpiler patterns (`core/src/riscv2zisk_context.rs:1994-2035`,
 * `addi x0, rdst, count`: one `dma_xmemcpy` with the immediate count (`:2010-2026`), no staging.
 
 Both continue 8 bytes later. The definition here stages at `Layout.extraParams`, which is ZisK's
-`EXTRA_PARAMS_ADDR = 0xa0000f00` (`core/src/mem.rs:147`); see `OPEN/services/extra_params.md`.
+`EXTRA_PARAMS_ADDR = extraParamsAddr+0x0` (`core/src/mem.rs:147`); see `OPEN/services/extra_params.md`.
 
 `ziskMemcpy` is the function-level form at `memcpy`'s entry (`Layout.memcpyEntry`) that every
 existing proof uses; it transcribes `ziskMemcpyMemory` (`ZesuSsz/Contracts/ZiskRuntime.v`) and

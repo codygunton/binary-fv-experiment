@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.PwForms
 import ZesuExec.Fn.SortBlock.C9057.QwRuns
 import ZesuExec.Fn.SortBlock.C10553.QwForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way cache branch in the assertion form (programme plan S28)
@@ -82,14 +83,14 @@ end
 
 /-! ## Phases -/
 
-/-- The cuts in order: `head` `0x8006d354`; stage 1: `r1` `0x8006d460`, `rv1` `0x8006d4c8`, `s1r`
-`0x8006d4f0`, `r2` `0x8006d52c`, `r3` `0x8006d66c`, `r4` `0x8006d6a8`, `k1` `0x8006d6f0`, `s1k`
-`0x8006d728`, `m1o` `0x8006d584`, `m1i` `0x8006d5d4`, `m1r` `0x8006d5e4`, `s1m` `0x8006d758`;
-stage 2: `r5` `0x8006d7cc`, `rv2` `0x8006d824`, `s2` `0x8006d844`, `r6` `0x8006d888`, `k2`
-`0x8006da6c`, `s2k` `0x8006da8c`, `m2o` `0x8006d948`, `m2i` `0x8006d990`, `m2r` `0x8006d9a0`,
-`s2m` `0x8006dad4`; stage 3: `r7` `0x8006db48`, `rv3` `0x8006d2f0`, `r8` `0x8006db7c`, `k3`
-`0x8006dcc4`, `m3o` `0x8006dbe8`, `m3i` `0x8006dc2c`, `m3r` `0x8006dc3c`; the quad merged: `qd`
-`0x8006d310`, `qdm` `0x8006dd08`. -/
+/-- The cuts in order: `head` `B9057+0x1afc`; stage 1: `r1` `B9057+0x1c08`, `rv1` `B9057+0x1c70`, `s1r`
+`B9057+0x1c98`, `r2` `B9057+0x1cd4`, `r3` `B9057+0x1e14`, `r4` `B9057+0x1e50`, `k1` `B9057+0x1e98`, `s1k`
+`B9057+0x1ed0`, `m1o` `B9057+0x1d2c`, `m1i` `B9057+0x1d7c`, `m1r` `B9057+0x1d8c`, `s1m` `B9057+0x1f00`;
+stage 2: `r5` `B9057+0x1f74`, `rv2` `B9057+0x1fcc`, `s2` `B9057+0x1fec`, `r6` `B9057+0x2030`, `k2`
+`B9057+0x2214`, `s2k` `B9057+0x2234`, `m2o` `B9057+0x20f0`, `m2i` `B9057+0x2138`, `m2r` `B9057+0x2148`,
+`s2m` `B9057+0x227c`; stage 3: `r7` `B9057+0x22f0`, `rv3` `B9057+0x1a98`, `r8` `B9057+0x2324`, `k3`
+`B9057+0x246c`, `m3o` `B9057+0x2390`, `m3i` `B9057+0x23d4`, `m3r` `B9057+0x23e4`; the quad merged: `qd`
+`B9057+0x1ab8`, `qdm` `B9057+0x24b0`. -/
 inductive Qw
   | head | r1 | rv1 | s1r | r2 | r3 | r4 | k1 | s1k | m1o | m1i | m1r | s1m
   | r5 | rv2 | s2 | r6 | k2 | s2k | m2o | m2i | m2r | s2m
@@ -279,43 +280,43 @@ def prRN (r r' : Nat) (_ mh : Machine) : Nat := iR r mh mh + (0 - mh.reg (Fin.of
 def qwC (pc : Nat) (ph : Qw) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (qwF pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def cQd2f0 : Cut Machine := qwC 0x8006d2f0 .rv3 (bQ (iR 25) 0 prZ 3000)
-def cQd310 : Cut Machine := qwC 0x8006d310 .qd (bQ (iR 25) 0 prZ 2000)
-def cQd354 : Cut Machine := qwC 0x8006d354 .head (bQh 2000)
-def cQd460 : Cut Machine := qwC 0x8006d460 .r1 (bQ (iR 25) 3 prZ 6000)
-def cQd4c8 : Cut Machine := qwC 0x8006d4c8 .rv1 (bQ (iR 25) 3 prZ 5000)
-def cQd4f0 : Cut Machine := qwC 0x8006d4f0 .s1r (bQ (iR 25) 2 prZ 8000)
-def cQd52c : Cut Machine := qwC 0x8006d52c .r2 (bQ (iR 25) 3 prZ 5500)
-def cQd584 : Cut Machine := qwC 0x8006d584 .m1o (bQ (iS 312) 3 (prRR 18 0) 3000)
-def cQd5d4 : Cut Machine := qwC 0x8006d5d4 .m1i (bQ (iS 312) 3 (prRR 18 24) 2500)
+def cQd2f0 : Cut Machine := qwC addr% B9057 + 0x1a98 .rv3 (bQ (iR 25) 0 prZ 3000)
+def cQd310 : Cut Machine := qwC addr% B9057 + 0x1ab8 .qd (bQ (iR 25) 0 prZ 2000)
+def cQd354 : Cut Machine := qwC addr% B9057 + 0x1afc .head (bQh 2000)
+def cQd460 : Cut Machine := qwC addr% B9057 + 0x1c08 .r1 (bQ (iR 25) 3 prZ 6000)
+def cQd4c8 : Cut Machine := qwC addr% B9057 + 0x1c70 .rv1 (bQ (iR 25) 3 prZ 5000)
+def cQd4f0 : Cut Machine := qwC addr% B9057 + 0x1c98 .s1r (bQ (iR 25) 2 prZ 8000)
+def cQd52c : Cut Machine := qwC addr% B9057 + 0x1cd4 .r2 (bQ (iR 25) 3 prZ 5500)
+def cQd584 : Cut Machine := qwC addr% B9057 + 0x1d2c .m1o (bQ (iS 312) 3 (prRR 18 0) 3000)
+def cQd5d4 : Cut Machine := qwC addr% B9057 + 0x1d7c .m1i (bQ (iS 312) 3 (prRR 18 24) 2500)
 def cQd5e4 : Cut Machine :=
-  ⟨0x8006d5e4, SEl 20 21 19, (qwF 0x8006d5e4 .m1r).A, fun m mh => envEl 20 21 19 m mh,
+  ⟨addr% B9057 + 0x1d8c, SEl 20 21 19, (qwF addr% B9057 + 0x1d8c .m1r).A, fun m mh => envEl 20 21 19 m mh,
     bQ (iS 312) 3 (prRR 18 24) 2000⟩
-def cQd66c : Cut Machine := qwC 0x8006d66c .r3 (bQ (iR 25) 3 prZ 5000)
-def cQd6a8 : Cut Machine := qwC 0x8006d6a8 .r4 (bQ (iR 25) 3 prZ 4500)
-def cQd6f0 : Cut Machine := qwC 0x8006d6f0 .k1 (bQ (iR 25) 3 prZ 4000)
-def cQd728 : Cut Machine := qwC 0x8006d728 .s1k (bQ (iR 25) 2 prZ 8000)
-def cQd758 : Cut Machine := qwC 0x8006d758 .s1m (bQ (iS 312) 2 prZ 8000)
-def cQd7cc : Cut Machine := qwC 0x8006d7cc .r5 (bQ (iR 25) 2 prZ 7000)
-def cQd824 : Cut Machine := qwC 0x8006d824 .rv2 (bQ (iR 25) 2 prZ 6000)
-def cQd844 : Cut Machine := qwC 0x8006d844 .s2 (bQ (iR 25) 1 prZ 8000)
-def cQd888 : Cut Machine := qwC 0x8006d888 .r6 (bQ (iR 25) 2 prZ 6000)
-def cQd948 : Cut Machine := qwC 0x8006d948 .m2o (bQ (iS 312) 2 (prRR 23 0) 3000)
-def cQd990 : Cut Machine := qwC 0x8006d990 .m2i (bQ (iS 312) 2 (prRN 23 9) 2500)
+def cQd66c : Cut Machine := qwC addr% B9057 + 0x1e14 .r3 (bQ (iR 25) 3 prZ 5000)
+def cQd6a8 : Cut Machine := qwC addr% B9057 + 0x1e50 .r4 (bQ (iR 25) 3 prZ 4500)
+def cQd6f0 : Cut Machine := qwC addr% B9057 + 0x1e98 .k1 (bQ (iR 25) 3 prZ 4000)
+def cQd728 : Cut Machine := qwC addr% B9057 + 0x1ed0 .s1k (bQ (iR 25) 2 prZ 8000)
+def cQd758 : Cut Machine := qwC addr% B9057 + 0x1f00 .s1m (bQ (iS 312) 2 prZ 8000)
+def cQd7cc : Cut Machine := qwC addr% B9057 + 0x1f74 .r5 (bQ (iR 25) 2 prZ 7000)
+def cQd824 : Cut Machine := qwC addr% B9057 + 0x1fcc .rv2 (bQ (iR 25) 2 prZ 6000)
+def cQd844 : Cut Machine := qwC addr% B9057 + 0x1fec .s2 (bQ (iR 25) 1 prZ 8000)
+def cQd888 : Cut Machine := qwC addr% B9057 + 0x2030 .r6 (bQ (iR 25) 2 prZ 6000)
+def cQd948 : Cut Machine := qwC addr% B9057 + 0x20f0 .m2o (bQ (iS 312) 2 (prRR 23 0) 3000)
+def cQd990 : Cut Machine := qwC addr% B9057 + 0x2138 .m2i (bQ (iS 312) 2 (prRN 23 9) 2500)
 def cQd9a0 : Cut Machine :=
-  ⟨0x8006d9a0, SEl 21 22 20, (qwF 0x8006d9a0 .m2r).A, fun m mh => envEl 21 22 20 m mh,
+  ⟨addr% B9057 + 0x2148, SEl 21 22 20, (qwF addr% B9057 + 0x2148 .m2r).A, fun m mh => envEl 21 22 20 m mh,
     bQ (iS 312) 2 (prRN 23 9) 2000⟩
-def cQda6c : Cut Machine := qwC 0x8006da6c .k2 (bQ (iR 25) 2 prZ 5000)
-def cQda8c : Cut Machine := qwC 0x8006da8c .s2k (bQ (iR 25) 1 prZ 8000)
-def cQdad4 : Cut Machine := qwC 0x8006dad4 .s2m (bQ (iS 312) 1 prZ 8000)
-def cQdb48 : Cut Machine := qwC 0x8006db48 .r7 (bQ (iR 25) 1 prZ 7000)
-def cQdb7c : Cut Machine := qwC 0x8006db7c .r8 (bQ (iR 25) 1 prZ 6000)
-def cQdbe8 : Cut Machine := qwC 0x8006dbe8 .m3o (bQ (iS 312) 1 (prRR 23 0) 3000)
-def cQdc2c : Cut Machine := qwC 0x8006dc2c .m3i (bQ (iS 312) 1 (prRR 23 24) 2500)
+def cQda6c : Cut Machine := qwC addr% B9057 + 0x2214 .k2 (bQ (iR 25) 2 prZ 5000)
+def cQda8c : Cut Machine := qwC addr% B9057 + 0x2234 .s2k (bQ (iR 25) 1 prZ 8000)
+def cQdad4 : Cut Machine := qwC addr% B9057 + 0x227c .s2m (bQ (iS 312) 1 prZ 8000)
+def cQdb48 : Cut Machine := qwC addr% B9057 + 0x22f0 .r7 (bQ (iR 25) 1 prZ 7000)
+def cQdb7c : Cut Machine := qwC addr% B9057 + 0x2324 .r8 (bQ (iR 25) 1 prZ 6000)
+def cQdbe8 : Cut Machine := qwC addr% B9057 + 0x2390 .m3o (bQ (iS 312) 1 (prRR 23 0) 3000)
+def cQdc2c : Cut Machine := qwC addr% B9057 + 0x23d4 .m3i (bQ (iS 312) 1 (prRR 23 24) 2500)
 def cQdc3c : Cut Machine :=
-  ⟨0x8006dc3c, SEl 20 21 26, (qwF 0x8006dc3c .m3r).A, fun m mh => envEl 20 21 26 m mh,
+  ⟨addr% B9057 + 0x23e4, SEl 20 21 26, (qwF addr% B9057 + 0x23e4 .m3r).A, fun m mh => envEl 20 21 26 m mh,
     bQ (iS 312) 1 (prRR 23 24) 2000⟩
-def cQdcc4 : Cut Machine := qwC 0x8006dcc4 .k3 (bQ (iR 25) 0 prZ 3000)
-def cQdd08 : Cut Machine := qwC 0x8006dd08 .qdm (bQ (iS 312) 0 prZ 2000)
+def cQdcc4 : Cut Machine := qwC addr% B9057 + 0x246c .k3 (bQ (iR 25) 0 prZ 3000)
+def cQdd08 : Cut Machine := qwC addr% B9057 + 0x24b0 .qdm (bQ (iS 312) 0 prZ 2000)
 
 end ZesuExec.Fn.SortBlock.C9057

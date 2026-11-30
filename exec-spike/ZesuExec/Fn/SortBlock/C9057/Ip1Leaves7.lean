@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves6
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves4
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into and between the rotation's reversals (S28, P2; plan 309–312)
 
-`0x8006f004` → `0x8006f498` (the rotation's slots stored), the second reversal's head `0x8006f498`
-(→ its loop `0x8006f524`, or with `a < 2` straight to `0x8006f670`) and the third's `0x8006f670`
-(→ its loop `0x8006f6d8`, or with `a < 2` back to the pull loop `0x8006ee84`), all from `SF`.
+`B9057+0x37ac` → `B9057+0x3c40` (the rotation's slots stored), the second reversal's head `B9057+0x3c40`
+(→ its loop `B9057+0x3ccc`, or with `a < 2` straight to `B9057+0x3e18`) and the third's `B9057+0x3e18`
+(→ its loop `B9057+0x3e80`, or with `a < 2` back to the pull loop `B9057+0x362c`), all from `SF`.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -68,7 +69,7 @@ theorem bRb_val (hsl : SlotsAre mh (frame cfg m) (i5S m g D s a)) (hlv : LvOk m 
     i5_u hsl (off := 184) (x := iF m D g s) (by simp [i5S, P3.slots, i3L]) (by omega),
     i5_u hsl (off := 216) (x := a) (by simp [i5S, P3.slots]) (by omega)]
 
-/-- The stores of `0x8006f004`'s leaf into the rotation (newest first); `pqIx` is `index`. -/
+/-- The stores of `B9057+0x37ac`'s leaf into the rotation (newest first); `pqIx` is `index`. -/
 def pqIx : Sym := .bin .add (.bin .and (.bin .sra (.bin .sll (.var 10) (.lit 63)) (.lit 63))
     (.bin .add (.var 18) (.bin .and (.var 9) (.lit 1)))) (.var 21)
 def pqW : List Write :=
@@ -116,10 +117,10 @@ theorem pq_slots (hm : Match (envF cfg m mh) ss m') (hr : ss.regions.length = 1)
 
 end
 
-/-! ## `0x8006f004` → `0x8006f498` -/
+/-! ## `B9057+0x37ac` → `B9057+0x3c40` -/
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f004_1 : LeafGoal B9057.plan B9057.plan.cuts[309]! (B9057.plan.leaves 0x8006f004)[1]! := by
+theorem B9057.leaf_37ac_1 : LeafGoal B9057.plan B9057.plan.cuts[309]! (B9057.plan.leaves addr% B9057 + 0x37ac)[1]! := by
   leaf_intro
   intro m mh hA hc
   have h10 := pq_res hA
@@ -146,7 +147,7 @@ theorem B9057.leaf_8006f004_1 : LeafGoal B9057.plan B9057.plan.cuts[309]! (B9057
     rw [bRb_val hsl' hlv hl28 hF16 (by omega), hB, u184 hsl (by omega), rN1_w g20 (by omega)]
     omega
 
-/-! ## The second reversal's head (`0x8006f498`) -/
+/-! ## The second reversal's head (`B9057+0x3c40`) -/
 
 theorem rh_facts {pc : Nat} {m mh : Machine} (hA : (i5F pc .rh).A m mh) :
     ∃ g D s a, Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh ∧ LvOk m g D ∧ 512 ≤ lS m D g ∧
@@ -157,7 +158,7 @@ theorem rh_facts {pc : Nat} {m mh : Machine} (hA : (i5F pc .rh).A m mh) :
   exact ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, iF_lt hlv hL5 hsq (lvLen hpre), lvLen hpre,
     hsl, hP⟩
 
-theorem B9057.leaf_8006f498_0 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057.plan.leaves 0x8006f498)[0]! := by
+theorem B9057.leaf_3c40_0 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057.plan.leaves addr% B9057 + 0x3c40)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, hF16, hl28, hsl, hP⟩ := rh_facts hA
@@ -189,7 +190,7 @@ theorem B9057.leaf_8006f498_0 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f498_1 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057.plan.leaves 0x8006f498)[1]! := by
+theorem B9057.leaf_3c40_1 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057.plan.leaves addr% B9057 + 0x3c40)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, hF16, hl28, hsl, hP⟩ := rh_facts hA
@@ -237,7 +238,7 @@ theorem B9057.leaf_8006f498_1 : LeafGoal B9057.plan B9057.plan.cuts[310]! (B9057
     rw [bRb_val hsl' hlv hl28 hF16 (by omega), bRb_val hsl hlv hl28 hF16 (by omega), g17, g16, hw]
     omega
 
-/-! ## The third reversal's head (`0x8006f670`) -/
+/-! ## The third reversal's head (`B9057+0x3e18`) -/
 
 theorem rs_facts {pc : Nat} {m mh : Machine} (hA : (i5F pc .rs).A m mh) :
     ∃ g D s a, Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh ∧ LvOk m g D ∧ 512 ≤ lS m D g ∧
@@ -249,7 +250,7 @@ theorem rs_facts {pc : Nat} {m mh : Machine} (hA : (i5F pc .rs).A m mh) :
   exact ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, iF_lt hlv hL5 hsq (lvLen hpre), lvLen hpre,
     hsl, hP, hr.1, hr.2.1⟩
 
-theorem B9057.leaf_8006f670_0 : LeafGoal B9057.plan B9057.plan.cuts[312]! (B9057.plan.leaves 0x8006f670)[0]! := by
+theorem B9057.leaf_3e18_0 : LeafGoal B9057.plan B9057.plan.cuts[312]! (B9057.plan.leaves addr% B9057 + 0x3e18)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, hF16, hl28, hsl, hP, -, -⟩ := rs_facts hA
@@ -276,7 +277,7 @@ theorem B9057.leaf_8006f670_0 : LeafGoal B9057.plan B9057.plan.cuts[312]! (B9057
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f670_1 : LeafGoal B9057.plan B9057.plan.cuts[312]! (B9057.plan.leaves 0x8006f670)[1]! := by
+theorem B9057.leaf_3e18_1 : LeafGoal B9057.plan B9057.plan.cuts[312]! (B9057.plan.leaves addr% B9057 + 0x3e18)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, hpre, hpc, hcom, hlv, hL5, hsq, ha1, haF, hF16, hl28, hsl, hP, r13, r14⟩ := rs_facts hA

@@ -2,6 +2,7 @@ import ZesuExec.Fn.DTF.Cuts
 import ZesuExec.Fn.Stage
 import ZesuExec.Fn.F1.Lemmas
 import ZesuExec.Sym.Summary
+import ZesuExec.Image.Names
 
 /-!
 # DTF: lemmas for the cut lemmas and leaves (programme plan S7 step 4)
@@ -421,7 +422,7 @@ theorem cut_entry (d : CutData) (hpc : d.pc = entry) (hx : d.shape.extra = [])
     exact Env.WF.of_regions this (regionsOf_base hx σ σ.m)
   exact ⟨hwf, match_plain (avail_entry hpre) hsh hx hfine, hpre.1, hpcm.trans hpc.symm⟩
 
-/-! ## Cuts with region 4 (`0x80000574`, `0x80002138`, `0x80002434`) -/
+/-! ## Cuts with region 4 (`DTF+0x68`, `DTF+0x1c2c`, `DTF+0x1f28`) -/
 
 /-- No byte of `a` is a byte of `b` (a region of size 0 is apart from everything). -/
 def PDisjoint (a b : Word × Nat) : Prop :=
@@ -548,10 +549,10 @@ theorem slot_apart {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {m : Machine} {n : Nat
   rw [toNat_add_ofNat (by omega)]
   omega
 
-/-- The cut lemma of a buffer-store cut (`0x80002138`, `0x80002434`): region 4 is the slot. -/
+/-- The cut lemma of a buffer-store cut (`DTF+0x1c2c`, `DTF+0x1f28`): region 4 is the slot. -/
 theorem cut_slot (d : CutData) (n : Nat) (hpc : d.pc ≠ entry) (hs : d.site = none)
     (hx : d.shape.extra = [⟨some n, 1, true⟩]) (hfine : d.shape.Fine = true)
-    (hext : (d.pc = 0x80002138 ∧ n = 32) ∨ (d.pc = 0x80002434 ∧ n = 0x90)) :
+    (hext : (d.pc = addr% DTF + 0x1c2c ∧ n = 32) ∨ (d.pc = addr% DTF + 0x1f28 ∧ n = 0x90)) :
     CutOK vcPlan (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
@@ -570,21 +571,21 @@ theorem cut_slot (d : CutData) (n : Nat) (hpc : d.pc ≠ entry) (hs : d.site = n
     hc.2.2.1, hpcm⟩
 
 /-- The five jump-table words are rodata. -/
-theorem table_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (0x80110050 + 8 * t + j)).isSome := by
+theorem table_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).isSome := by
   decide
 
-/-- The cut lemma of the jump-table load `0x80000574`: region 4 is the table word. -/
+/-- The cut lemma of the jump-table load `DTF+0x68`: region 4 is the table word. -/
 theorem cut_table (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
     (hx : d.shape.extra = [⟨some 8, 1, false⟩]) (hfine : d.shape.Fine = true)
-    (hp : d.pc = 0x80000574) : CutOK vcPlan (mkCut d) := by
+    (hp : d.pc = addr% DTF + 0x68) : CutOK vcPlan (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
   obtain ⟨-, hpcm, hc, hsh, -, -, ⟨L, Xo, Xl, -, hex, -⟩, -⟩ := hA
   have hpre := hc.2.1
-  have h10 : m.reg 10 = w (0x80110050 + 8 * σ.t) := by simpa [Extra, hp] using hex
+  have h10 : m.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * σ.t) := by simpa [Extra, hp] using hex
   have ht : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1
-  have h10n : (m.reg 10).toNat = 0x80110050 + 8 * σ.t := by
+  have h10n : (m.reg 10).toNat = sym% DTF.jt0 + 0x0 + 8 * σ.t := by
     rw [h10]; simp only [w, BitVec.toNat_ofNat]; omega
   have hok : RegionOk ((m.reg 10, (some 8 : Option Nat).getD 0), ⟨some 8, 1, false⟩) := by
     simp [RegionOk, Machine.readable, Machine.inRange, h10n, Layout.rodataLo, Layout.rodataHi,
@@ -607,8 +608,8 @@ theorem cut_table (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
   have hpres : Present m (m.reg 10) 8 := fun j hj => by
     obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (table_rodata σ.t (by omega) j hj)
     have := hc.2.2.1 _ _ hb
-    rw [show m.reg 10 + BitVec.ofNat 64 j = BitVec.ofNat 64 (0x80110050 + 8 * σ.t + j) by
-      rw [h10]; simp only [w]; rw [BitVec.ofNat_add (0x80110050 + 8 * σ.t) j]]
+    rw [show m.reg 10 + BitVec.ofNat 64 j = BitVec.ofNat 64 (sym% DTF.jt0 + 0x0 + 8 * σ.t + j) by
+      rw [h10]; simp only [w]; rw [BitVec.ofNat_add (sym% DTF.jt0 + 0x0 + 8 * σ.t) j]]
     rw [this]; rfl
   have hwf := wf_slot hpre m hx hok hap
   exact ⟨hwf, match_gen hc.avail hsh (by simp [hx]) (by simpa [hx] using hpres) hfine,

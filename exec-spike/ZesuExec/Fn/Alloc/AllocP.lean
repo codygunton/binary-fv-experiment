@@ -1,6 +1,7 @@
 import ZesuExec.Fn.Alloc.AllocCuts
+import ZesuExec.Image.Names
 
-/-! # `alloc`: the leaves from the head cell (`0x800426a0`) and the pop path (`0x800426a8`) -/
+/-! # `alloc`: the leaves from the head cell (`AllocF+0x20c`) and the pop path (`AllocF+0x214`) -/
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
@@ -29,13 +30,13 @@ theorem cP_var (g : Sig) (m : Machine) (i : Fin 32) : (cP.env g m).vars i.val = 
   envOf_var shapeP g m i
 
 /-- The fresh-block path: block size and alignment `classBytes k`. -/
-theorem leafPB {l : Leaf} (hex : l.exit = .at 0x80042740) (hst : l.S.steps ≤ 9)
+theorem leafPB {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x2ac) (hst : l.S.steps ≤ 9)
     (hob : l.obligs = []) (hmem : l.S.mem = []) (hreg : l.S.regions = SP.regions)
     (hkeep : ∀ i ∈ keepRegs, l.S.reg i = .var i)
-    (h11 : l.S.reg 11 = .bin .sll (.lit 8) (.var 13)) (h12 : l.S.reg 12 = .lit 0xa0d3473c)
+    (h11 : l.S.reg 11 = .bin .sll (.lit 8) (.var 13)) (h12 : l.S.reg 12 = .lit sym% __zesu_heap_bottom + 0x20c)
     (h13 : l.S.reg 13 = .bin .sll (.lit 8) (.var 13)) : LeafGoal allocPlan cP l := by
   intro g m hA _
-  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_800426a0 g m hA
+  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_20c g m hA
   have hm : Match (cP.env g m) cP.S m := hm
   obtain ⟨⟨hpre, -, hK⟩, hmm, -, hok, -⟩ := hA
   refine ⟨by rw [hob]; simp, by show l.S.steps - 0 ≤ 22; omega, fun m' hm' he hso => ?_⟩
@@ -43,7 +44,7 @@ theorem leafPB {l : Leaf} (hex : l.exit = .at 0x80042740) (hst : l.S.steps ≤ 9
     written_only hm rfl hm' hreg hso a (by rw [hmem]; simp)
   have hK' := keep_of hm' hkeep (cP_var g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x80042740 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x2ac := he
   have hk := hok.2.2
   have hb : m'.reg 11 = BitVec.ofNat 64 (classBytes (m.reg 13).toNat) := by
     rw [Match.reg_of hm' 11 _ h11]; exact shl8 hk
@@ -75,13 +76,13 @@ theorem leafPB_inf {l : Leaf}
   omega
 
 /-- The list is not empty: the head becomes region 1. -/
-theorem leafPP1 {l : Leaf} (hex : l.exit = .at 0x800426a8) (hst : l.S.steps ≤ 12)
+theorem leafPP1 {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x214) (hst : l.S.steps ≤ 12)
     (hob : l.obligs = []) (hmem : l.S.mem = []) (hreg : l.S.regions = SP.regions)
     (hkeep : ∀ i ∈ 13 :: keepRegs, l.S.reg i = .var i)
     (h10 : l.S.reg 10 = .init 0 0 8) (h11 : l.S.reg 11 = .ptr 0 (-8))
     (hc : SBool.ne (.init 0 0 8) (.lit 0) ∈ l.conds) : LeafGoal allocPlan cP l := by
   intro g m hA hcs
-  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_800426a0 g m hA
+  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_20c g m hA
   have hwf : Env.WF (cP.env g m) cP.S := hwf
   have hm : Match (cP.env g m) cP.S m := hm
   obtain ⟨⟨hpre, -, hK⟩, hmm, -, hok, h11m⟩ := hA
@@ -91,7 +92,7 @@ theorem leafPP1 {l : Leaf} (hex : l.exit = .at 0x800426a8) (hst : l.S.steps ≤ 
     written_only hm rfl hm' hreg hso a (by rw [hmem]; simp)
   have hK' := keep_of hm' (fun i hi => hkeep i (List.mem_cons_of_mem _ hi)) (cP_var g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x800426a8 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x214 := he
   have hk := hok.2.2
   have hb := fl_cell h11m hk
   have r13 : m'.reg 13 = m.reg 13 := (reg_var hm' 13 (hkeep 13 (List.mem_cons_self ..))).trans (cP_var g m 13)

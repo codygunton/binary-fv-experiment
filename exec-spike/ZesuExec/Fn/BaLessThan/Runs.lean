@@ -1,5 +1,6 @@
 import ZesuExec.Fn.BaLessThan.Spec
 import ZesuExec.Fn.MergeInPlace.Cuts
+import ZesuExec.Image.Names
 
 /-!
 # `computeHash…lessThan`: cut points, states and runs
@@ -9,7 +10,7 @@ comparison `sltu a1, x, y` the code tests `a1 = 0` and `a1 = 1`, and the executo
 that `sltu` is `0` or `1`, so the path with `a1 ∉ {0, 1}` continues and the paths double at each
 of the 20 bytes. The cut points stop that: one at the start of each byte comparison
 `k = 2 … 19` (`cB k`; bytes 0 and 1 are compared on the entry's run) and one at the epilogue
-join `0x8007d15c` (`cEp`), where `a0` holds the result. Every run then has at most four leaves:
+join `L5392+0x3a0` (`cEp`), where `a0` holds the result. Every run then has at most four leaves:
 equal (to the next byte), below (to the epilogue), above (through `li a0, 0` to the epilogue),
 and the infeasible `sltu ∉ {0, 1}`.
 
@@ -47,12 +48,12 @@ def envE (m mh : Machine) : Env :=
 
 /-- Start of the comparison of byte `k` (`2 ≤ k ≤ 19`). -/
 def pcB : Nat → Nat
-  | 2 => 0x8007cf14 | 3 => 0x8007cf34 | 4 => 0x8007cf50 | 5 => 0x8007cf6c | 6 => 0x8007cf88
-  | 7 => 0x8007cfa4 | 8 => 0x8007cfc0 | 9 => 0x8007cfdc | 10 => 0x8007cff8 | 11 => 0x8007d014
-  | 12 => 0x8007d030 | 13 => 0x8007d04c | 14 => 0x8007d070 | 15 => 0x8007d09c
-  | 16 => 0x8007d0c8 | 17 => 0x8007d0f4 | 18 => 0x8007d120 | _ => 0x8007d14c
+  | 2 => addr% L5392 + 0x158 | 3 => addr% L5392 + 0x178 | 4 => addr% L5392 + 0x194 | 5 => addr% L5392 + 0x1b0 | 6 => addr% L5392 + 0x1cc
+  | 7 => addr% L5392 + 0x1e8 | 8 => addr% L5392 + 0x204 | 9 => addr% L5392 + 0x220 | 10 => addr% L5392 + 0x23c | 11 => addr% L5392 + 0x258
+  | 12 => addr% L5392 + 0x274 | 13 => addr% L5392 + 0x290 | 14 => addr% L5392 + 0x2b4 | 15 => addr% L5392 + 0x2e0
+  | 16 => addr% L5392 + 0x30c | 17 => addr% L5392 + 0x338 | 18 => addr% L5392 + 0x364 | _ => addr% L5392 + 0x390
 
-def epi : Nat := 0x8007d15c
+def epi : Nat := addr% L5392 + 0x3a0
 
 def cutPcs : List Nat := entry :: (List.range' 2 18).map pcB ++ [epi]
 

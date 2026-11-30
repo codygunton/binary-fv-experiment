@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SortBlock.C10553.QwModel
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's quad end (programme plan S28)
 
-The quad loop's end, from `r4` (`0x80079450`: `lt(A2.first, B1.last)` false, the quad is already
-sorted: `quad_keep`), `qd` (`0x80079a6c`) and `qdm` (`0x80079a98`): the next quad (`0x8007913c`,
-`e < len`) or the level's end (`0x800790a0`, every quad merged: `qinv_end`, level `2g`).
+The quad loop's end, from `r4` (`B10553+0x2580`: `lt(A2.first, B1.last)` false, the quad is already
+sorted: `quad_keep`), `qd` (`B10553+0x2b9c`) and `qdm` (`B10553+0x2bc8`): the next quad (`B10553+0x226c`,
+`e < len`) or the level's end (`B10553+0x21d0`, every quad merged: `qinv_end`, level `2g`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -102,7 +103,7 @@ section
 variable {m m' : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte}
 
 /-- The next quad's head form. -/
-theorem qwG_hd (hpre : Pre cfg m) (hpc : m'.pc.toNat = 0x8007913c) (hcom : Common cfg m m')
+theorem qwG_hd (hpre : Pre cfg m) (hpc : m'.pc.toNat = addr% B10553 + 0x226c) (hcom : Common cfg m m')
     (hlv : LvOk m g D) (hq : QwOk m g D) (hlt : qv m D g j 4 < len m)
     (hsl : SlotsAre m' (frame cfg m) (qBase m g D))
     (hinv : QInv cfg (G0 cfg m) (sS m D) (sR m D) D g (j + 1) Gc)
@@ -110,14 +111,14 @@ theorem qwG_hd (hpre : Pre cfg m) (hpc : m'.pc.toNat = 0x8007913c) (hcom : Commo
     (r10 : m'.reg (Fin.ofNat 32 10) = w (qn m D g (j + 1) 0))
     (r14 : m'.reg (Fin.ofNat 32 14) = w (lR m D g)) (r15 : m'.reg (Fin.ofNat 32 15) = w (lS m D g))
     (r20 : m'.reg (Fin.ofNat 32 20) = w D) (r24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4))
-    (r25 : m'.reg (Fin.ofNat 32 25) = pm m) : (qwF 0x8007913c .head).A m m' := by
+    (r25 : m'.reg (Fin.ofNat 32 25) = pm m) : (qwF addr% B10553 + 0x226c .head).A m m' := by
   refine qwF_iff.mpr ⟨g, D, j + 1, 0, 0, 0, hpre, hpc, hcom, hlv, ⟨hq, qwG_quad_next hlv hlt⟩, hsl,
     ⟨Gc, hinv, hs⟩, hb, ?_⟩
   simp only [Qw.regs, RegsAre]
   exact ⟨r10, r14, r15, r20, by rw [qwG_qv_next]; exact r24, r25, trivial⟩
 
 /-- The level's end form (level `2g`). -/
-theorem qwG_lv (hpre : Pre cfg m) (hpc : m'.pc.toNat = 0x800790a0) (hcom : Common cfg m m')
+theorem qwG_lv (hpre : Pre cfg m) (hpc : m'.pc.toNat = addr% B10553 + 0x21d0) (hcom : Common cfg m m')
     (hlv : LvOk m g D) (hq : QwOk m g D) (hge : len m ≤ qv m D g j 4)
     (hsl : SlotsAre m' (frame cfg m) (lvSlots m D))
     (hinv : QInv cfg (G0 cfg m) (sS m D) (sR m D) D g (j + 1) Gc)
@@ -125,7 +126,7 @@ theorem qwG_lv (hpre : Pre cfg m) (hpc : m'.pc.toNat = 0x800790a0) (hcom : Commo
     (r14 : m'.reg (Fin.ofNat 32 14) = w (lR m D (2 * g)))
     (r15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)))
     (r20 : m'.reg (Fin.ofNat 32 20) = w D) (r25 : m'.reg (Fin.ofNat 32 25) = pm m) :
-    (lvF 0x800790a0 true).A m m' := by
+    (lvF addr% B10553 + 0x21d0 true).A m m' := by
   have hb' := hb
   simp only [pwBase, RegsAre] at hb'
   obtain ⟨r9, r18, r27, -⟩ := hb'
@@ -140,7 +141,7 @@ end
 
 /-! ## `r4`: the quad already sorted -/
 
-theorem B10553.leaf_80079450_0 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves 0x80079450)[0]! := by
+theorem B10553.leaf_2580_0 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves addr% B10553 + 0x2580)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, -, hlb, hld, h10⟩, hb, hr⟩ :=
@@ -184,7 +185,7 @@ theorem B10553.leaf_80079450_0 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
-theorem B10553.leaf_80079450_1 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves 0x80079450)[1]! := by
+theorem B10553.leaf_2580_1 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves addr% B10553 + 0x2580)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, -, hlb, hld, h10⟩, hb, hr⟩ :=
@@ -235,7 +236,7 @@ theorem B10553.leaf_80079450_1 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
     have := log2_lS_lt hlv hl26
     simp only [prZ]; omega
 
-theorem B10553.leaf_80079450_2 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves 0x80079450)[2]! := by
+theorem B10553.leaf_2580_2 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553.plan.leaves addr% B10553 + 0x2580)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, -, hlb, hld, h10⟩, hb, hr⟩ :=
@@ -286,7 +287,7 @@ theorem B10553.leaf_80079450_2 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B1
 
 /-! ## `qd`: the quad merged, `e` in register 24 -/
 
-theorem B10553.leaf_80079a6c_0 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves 0x80079a6c)[0]! := by
+theorem B10553.leaf_2b9c_0 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves addr% B10553 + 0x2b9c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -328,7 +329,7 @@ theorem B10553.leaf_80079a6c_0 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B1
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
-theorem B10553.leaf_80079a6c_1 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves 0x80079a6c)[1]! := by
+theorem B10553.leaf_2b9c_1 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves addr% B10553 + 0x2b9c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -376,7 +377,7 @@ theorem B10553.leaf_80079a6c_1 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B1
     have := log2_lS_lt hlv hl26
     simp only [prZ]; omega
 
-theorem B10553.leaf_80079a6c_2 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves 0x80079a6c)[2]! := by
+theorem B10553.leaf_2b9c_2 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553.plan.leaves addr% B10553 + 0x2b9c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -424,7 +425,7 @@ theorem B10553.leaf_80079a6c_2 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B1
 
 /-! ## `qdm`: the quad merged, `e` in slot 408 -/
 
-theorem B10553.leaf_80079a98_0 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves 0x80079a98)[0]! := by
+theorem B10553.leaf_2bc8_0 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves addr% B10553 + 0x2bc8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -464,7 +465,7 @@ theorem B10553.leaf_80079a98_0 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B1
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
-theorem B10553.leaf_80079a98_1 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves 0x80079a98)[1]! := by
+theorem B10553.leaf_2bc8_1 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves addr% B10553 + 0x2bc8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA
@@ -510,7 +511,7 @@ theorem B10553.leaf_80079a98_1 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B1
     have := log2_lS_lt hlv hl26
     simp only [prZ]; omega
 
-theorem B10553.leaf_80079a98_2 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves 0x80079a98)[2]! := by
+theorem B10553.leaf_2bc8_2 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553.plan.leaves addr% B10553 + 0x2bc8)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv', hs⟩, hb, hr⟩ := qwF_iff.mp hA

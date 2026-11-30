@@ -1,15 +1,16 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip3Items
 import ZesuExec.Fn.SortBlock.C10553.Ip3Runs
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the pair loop's interior forms (programme plan S28, phase P3)
 
 Generated (`/tmp/ip3gen/gen.py` from the table `tab.py`; regenerate rather than edit by hand).
-One phase per reachable interior cut point of the pair loop (`I3`; the head cuts `0x8007adfc`,
-`0x8007add0`, `0x8007adac` are `ihF` of `Ip3Forms.lean`): the setup (comparisons, tagging,
+One phase per reachable interior cut point of the pair loop (`I3`; the head cuts `B10553+0x3f2c`,
+`B10553+0x3f00`, `B10553+0x3edc` are `ihF` of `Ip3Forms.lean`): the setup (comparisons, tagging,
 `firstA` into the cache or `buffer2`), the rolling loop (loop head, the drop: binary search,
 `minA` scan, `blockSwap`, tag swap-back, `mergeExternal`/`mergeInternal`, copy, `B_remaining`;
-the uneven last B block's three reversals; the roll), the final merge. `0x8007b450` has two
+the uneven last B block's three reversals; the roll), the final merge. `B10553+0x4580` has two
 phases (`b450a`: `minA ≠ blockA.start`, two-region state; `b450b`: `minA = blockA.start`, one
 region). The form `i3F ph` has 16 logical variables (`Ip3Items.lean`); its registers and frame
 slots are the ones live at the cut (`~/.cache/zesu-tmp/s28/w/live.py`), its items `I3.P`.
@@ -64,79 +65,79 @@ inductive I3
 
 /-- The phase's cut point. -/
 def I3.pc : I3 → Nat
-  | .aed0 => 0x8007aed0
-  | .af2c => 0x8007af2c
-  | .af6c => 0x8007af6c
-  | .af88 => 0x8007af88
-  | .afd4 => 0x8007afd4
-  | .afe4 => 0x8007afe4
-  | .b020 => 0x8007b020
-  | .b048 => 0x8007b048
-  | .b07c => 0x8007b07c
-  | .b09c => 0x8007b09c
-  | .b0c8 => 0x8007b0c8
-  | .b258 => 0x8007b258
-  | .b29c => 0x8007b29c
-  | .b300 => 0x8007b300
-  | .b33c => 0x8007b33c
-  | .b380 => 0x8007b380
-  | .b3a0 => 0x8007b3a0
-  | .b3c0 => 0x8007b3c0
-  | .b62c => 0x8007b62c
-  | .b644 => 0x8007b644
-  | .b410 => 0x8007b410
-  | .b43c => 0x8007b43c
-  | .b450a => 0x8007b450
-  | .b450b => 0x8007b450
-  | .b48c => 0x8007b48c
-  | .b4fc => 0x8007b4fc
-  | .b540 => 0x8007b540
-  | .b554 => 0x8007b554
-  | .b570 => 0x8007b570
-  | .b594 => 0x8007b594
-  | .b92c => 0x8007b92c
-  | .b958 => 0x8007b958
-  | .b964 => 0x8007b964
-  | .b9b8 => 0x8007b9b8
-  | .baf4 => 0x8007baf4
-  | .bb08 => 0x8007bb08
-  | .bb50 => 0x8007bb50
-  | .bb60 => 0x8007bb60
-  | .b2b4 => 0x8007b2b4
-  | .bbe8 => 0x8007bbe8
-  | .bc64 => 0x8007bc64
-  | .bc84 => 0x8007bc84
-  | .bcac => 0x8007bcac
-  | .bd28 => 0x8007bd28
-  | .be50 => 0x8007be50
-  | .be64 => 0x8007be64
-  | .bef8 => 0x8007bef8
-  | .bf10 => 0x8007bf10
-  | .bf54 => 0x8007bf54
-  | .bf64 => 0x8007bf64
-  | .bf90 => 0x8007bf90
-  | .bfa0 => 0x8007bfa0
-  | .bfb0 => 0x8007bfb0
-  | .bfdc => 0x8007bfdc
-  | .c050 => 0x8007c050
-  | .c064 => 0x8007c064
-  | .b0f0 => 0x8007b0f0
-  | .c0e4 => 0x8007c0e4
-  | .c120 => 0x8007c120
-  | .c150 => 0x8007c150
-  | .c164 => 0x8007c164
-  | .c180 => 0x8007c180
-  | .c1a4 => 0x8007c1a4
-  | .c254 => 0x8007c254
-  | .c280 => 0x8007c280
-  | .c2f0 => 0x8007c2f0
-  | .c360 => 0x8007c360
-  | .c380 => 0x8007c380
-  | .c39c => 0x8007c39c
-  | .c430 => 0x8007c430
-  | .c500 => 0x8007c500
-  | .c540 => 0x8007c540
-  | .c554 => 0x8007c554
+  | .aed0 => addr% B10553 + 0x4000
+  | .af2c => addr% B10553 + 0x405c
+  | .af6c => addr% B10553 + 0x409c
+  | .af88 => addr% B10553 + 0x40b8
+  | .afd4 => addr% B10553 + 0x4104
+  | .afe4 => addr% B10553 + 0x4114
+  | .b020 => addr% B10553 + 0x4150
+  | .b048 => addr% B10553 + 0x4178
+  | .b07c => addr% B10553 + 0x41ac
+  | .b09c => addr% B10553 + 0x41cc
+  | .b0c8 => addr% B10553 + 0x41f8
+  | .b258 => addr% B10553 + 0x4388
+  | .b29c => addr% B10553 + 0x43cc
+  | .b300 => addr% B10553 + 0x4430
+  | .b33c => addr% B10553 + 0x446c
+  | .b380 => addr% B10553 + 0x44b0
+  | .b3a0 => addr% B10553 + 0x44d0
+  | .b3c0 => addr% B10553 + 0x44f0
+  | .b62c => addr% B10553 + 0x475c
+  | .b644 => addr% B10553 + 0x4774
+  | .b410 => addr% B10553 + 0x4540
+  | .b43c => addr% B10553 + 0x456c
+  | .b450a => addr% B10553 + 0x4580
+  | .b450b => addr% B10553 + 0x4580
+  | .b48c => addr% B10553 + 0x45bc
+  | .b4fc => addr% B10553 + 0x462c
+  | .b540 => addr% B10553 + 0x4670
+  | .b554 => addr% B10553 + 0x4684
+  | .b570 => addr% B10553 + 0x46a0
+  | .b594 => addr% B10553 + 0x46c4
+  | .b92c => addr% B10553 + 0x4a5c
+  | .b958 => addr% B10553 + 0x4a88
+  | .b964 => addr% B10553 + 0x4a94
+  | .b9b8 => addr% B10553 + 0x4ae8
+  | .baf4 => addr% B10553 + 0x4c24
+  | .bb08 => addr% B10553 + 0x4c38
+  | .bb50 => addr% B10553 + 0x4c80
+  | .bb60 => addr% B10553 + 0x4c90
+  | .b2b4 => addr% B10553 + 0x43e4
+  | .bbe8 => addr% B10553 + 0x4d18
+  | .bc64 => addr% B10553 + 0x4d94
+  | .bc84 => addr% B10553 + 0x4db4
+  | .bcac => addr% B10553 + 0x4ddc
+  | .bd28 => addr% B10553 + 0x4e58
+  | .be50 => addr% B10553 + 0x4f80
+  | .be64 => addr% B10553 + 0x4f94
+  | .bef8 => addr% B10553 + 0x5028
+  | .bf10 => addr% B10553 + 0x5040
+  | .bf54 => addr% B10553 + 0x5084
+  | .bf64 => addr% B10553 + 0x5094
+  | .bf90 => addr% B10553 + 0x50c0
+  | .bfa0 => addr% B10553 + 0x50d0
+  | .bfb0 => addr% B10553 + 0x50e0
+  | .bfdc => addr% B10553 + 0x510c
+  | .c050 => addr% B10553 + 0x5180
+  | .c064 => addr% B10553 + 0x5194
+  | .b0f0 => addr% B10553 + 0x4220
+  | .c0e4 => addr% B10553 + 0x5214
+  | .c120 => addr% B10553 + 0x5250
+  | .c150 => addr% B10553 + 0x5280
+  | .c164 => addr% B10553 + 0x5294
+  | .c180 => addr% B10553 + 0x52b0
+  | .c1a4 => addr% B10553 + 0x52d4
+  | .c254 => addr% B10553 + 0x5384
+  | .c280 => addr% B10553 + 0x53b0
+  | .c2f0 => addr% B10553 + 0x5420
+  | .c360 => addr% B10553 + 0x5490
+  | .c380 => addr% B10553 + 0x54b0
+  | .c39c => addr% B10553 + 0x54cc
+  | .c430 => addr% B10553 + 0x5560
+  | .c500 => addr% B10553 + 0x5630
+  | .c540 => addr% B10553 + 0x5670
+  | .c554 => addr% B10553 + 0x5684
 
 /-- The phase's registers. -/
 def I3.regs (m : Machine) (x : Vars) : I3 → List (Nat × Word)
@@ -667,10 +668,10 @@ keys' buffer extraction excludes). -/
 def cu3 (pc : Nat) (S : SState) (env : Machine → Machine → Env) : Cut Machine :=
   ⟨pc, S, fun _ _ => False, env, fun _ _ => 0⟩
 
-/-- The second cut at `0x8007b450` (`b450b`, `minA = blockA.start`): alt `1` of that pc. -/
+/-- The second cut at `B10553+0x4580` (`b450b`, `minA = blockA.start`): alt `1` of that pc. -/
 def ci3_b450b : Cut Machine := { ci3 .b450b with alt := 1 }
 
-/-- The pair loop's cuts and their leaves, in address order (`0x8007b450` twice, the second as
+/-- The pair loop's cuts and their leaves, in address order (`B10553+0x4580` twice, the second as
 alt `1`). -/
 def ip3_cuts : List (Cut Machine × List Leaf) := [
   (ci_adac, runI3_adac_leaves),
@@ -688,14 +689,14 @@ def ip3_cuts : List (Cut Machine × List Leaf) := [
   (ci3 .b09c, runI3_b09c_leaves),
   (ci3 .b0c8, runI3_b0c8_leaves),
   (ci3 .b0f0, runI3_b0f0_leaves),
-  (cu3 0x8007b114 (SF cfg) (fun m mh => envF cfg m mh), runI3_b114_leaves),
-  (cu3 0x8007b134 (SF cfg) (fun m mh => envF cfg m mh), runI3_b134_leaves),
-  (cu3 0x8007b148 (SF cfg) (fun m mh => envF cfg m mh), runI3_b148_leaves),
-  (cu3 0x8007b168 (SF cfg) (fun m mh => envF cfg m mh), runI3_b168_leaves),
-  (cu3 0x8007b19c (SF cfg) (fun m mh => envF cfg m mh), runI3_b19c_leaves),
-  (cu3 0x8007b1cc (SF cfg) (fun m mh => envF cfg m mh), runI3_b1cc_leaves),
-  (cu3 0x8007b1dc (SF cfg) (fun m mh => envF cfg m mh), runI3_b1dc_leaves),
-  (cu3 0x8007b1fc (SF cfg) (fun m mh => envF cfg m mh), runI3_b1fc_leaves),
+  (cu3 addr% B10553 + 0x4244 (SF cfg) (fun m mh => envF cfg m mh), runI3_b114_leaves),
+  (cu3 addr% B10553 + 0x4264 (SF cfg) (fun m mh => envF cfg m mh), runI3_b134_leaves),
+  (cu3 addr% B10553 + 0x4278 (SF cfg) (fun m mh => envF cfg m mh), runI3_b148_leaves),
+  (cu3 addr% B10553 + 0x4298 (SF cfg) (fun m mh => envF cfg m mh), runI3_b168_leaves),
+  (cu3 addr% B10553 + 0x42cc (SF cfg) (fun m mh => envF cfg m mh), runI3_b19c_leaves),
+  (cu3 addr% B10553 + 0x42fc (SF cfg) (fun m mh => envF cfg m mh), runI3_b1cc_leaves),
+  (cu3 addr% B10553 + 0x430c (SF cfg) (fun m mh => envF cfg m mh), runI3_b1dc_leaves),
+  (cu3 addr% B10553 + 0x432c (SF cfg) (fun m mh => envF cfg m mh), runI3_b1fc_leaves),
   (ci3 .b258, runI3_b258_leaves),
   (ci3 .b29c, runI3_b29c_leaves),
   (ci3 .b2b4, runI3_b2b4_leaves),
@@ -716,33 +717,33 @@ def ip3_cuts : List (Cut Machine × List Leaf) := [
   (ci3 .b594, runI3_b594_leaves),
   (ci3 .b62c, runI3_b62c_leaves),
   (ci3 .b644, runI3_b644_leaves),
-  (cu3 0x8007b678 (SF cfg) (fun m mh => envF cfg m mh), runI3_b678_leaves),
-  (cu3 0x8007b69c (SF cfg) (fun m mh => envF cfg m mh), runI3_b69c_leaves),
-  (cu3 0x8007b6bc (SF cfg) (fun m mh => envF cfg m mh), runI3_b6bc_leaves),
-  (cu3 0x8007b6d0 (SF cfg) (fun m mh => envF cfg m mh), runI3_b6d0_leaves),
-  (cu3 0x8007b6f0 (SF cfg) (fun m mh => envF cfg m mh), runI3_b6f0_leaves),
-  (cu3 0x8007b748 (SF cfg) (fun m mh => envF cfg m mh), runI3_b748_leaves),
-  (cu3 0x8007b75c (SBK cfg 5 none 17 none) (fun m mh => envBK cfg 5 none 17 none m mh), runI3_b75c_leaves),
-  (cu3 0x8007b7a8 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7a8_leaves),
-  (cu3 0x8007b7bc (SBK cfg 5 none 17 none) (fun m mh => envBK cfg 5 none 17 none m mh), runI3_b7bc_leaves),
-  (cu3 0x8007b7e8 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7e8_leaves),
-  (cu3 0x8007b7f8 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7f8_leaves),
-  (cu3 0x8007b80c (SBK cfg 16 none 15 none) (fun m mh => envBK cfg 16 none 15 none m mh), runI3_b80c_leaves),
-  (cu3 0x8007b838 (SF cfg) (fun m mh => envF cfg m mh), runI3_b838_leaves),
-  (cu3 0x8007b85c (SF cfg) (fun m mh => envF cfg m mh), runI3_b85c_leaves),
-  (cu3 0x8007b86c (SF cfg) (fun m mh => envF cfg m mh), runI3_b86c_leaves),
-  (cu3 0x8007b88c (SF cfg) (fun m mh => envF cfg m mh), runI3_b88c_leaves),
+  (cu3 addr% B10553 + 0x47a8 (SF cfg) (fun m mh => envF cfg m mh), runI3_b678_leaves),
+  (cu3 addr% B10553 + 0x47cc (SF cfg) (fun m mh => envF cfg m mh), runI3_b69c_leaves),
+  (cu3 addr% B10553 + 0x47ec (SF cfg) (fun m mh => envF cfg m mh), runI3_b6bc_leaves),
+  (cu3 addr% B10553 + 0x4800 (SF cfg) (fun m mh => envF cfg m mh), runI3_b6d0_leaves),
+  (cu3 addr% B10553 + 0x4820 (SF cfg) (fun m mh => envF cfg m mh), runI3_b6f0_leaves),
+  (cu3 addr% B10553 + 0x4878 (SF cfg) (fun m mh => envF cfg m mh), runI3_b748_leaves),
+  (cu3 addr% B10553 + 0x488c (SBK cfg 5 none 17 none) (fun m mh => envBK cfg 5 none 17 none m mh), runI3_b75c_leaves),
+  (cu3 addr% B10553 + 0x48d8 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7a8_leaves),
+  (cu3 addr% B10553 + 0x48ec (SBK cfg 5 none 17 none) (fun m mh => envBK cfg 5 none 17 none m mh), runI3_b7bc_leaves),
+  (cu3 addr% B10553 + 0x4918 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7e8_leaves),
+  (cu3 addr% B10553 + 0x4928 (SF cfg) (fun m mh => envF cfg m mh), runI3_b7f8_leaves),
+  (cu3 addr% B10553 + 0x493c (SBK cfg 16 none 15 none) (fun m mh => envBK cfg 16 none 15 none m mh), runI3_b80c_leaves),
+  (cu3 addr% B10553 + 0x4968 (SF cfg) (fun m mh => envF cfg m mh), runI3_b838_leaves),
+  (cu3 addr% B10553 + 0x498c (SF cfg) (fun m mh => envF cfg m mh), runI3_b85c_leaves),
+  (cu3 addr% B10553 + 0x499c (SF cfg) (fun m mh => envF cfg m mh), runI3_b86c_leaves),
+  (cu3 addr% B10553 + 0x49bc (SF cfg) (fun m mh => envF cfg m mh), runI3_b88c_leaves),
   (ci3 .b92c, runI3_b92c_leaves),
   (ci3 .b958, runI3_b958_leaves),
   (ci3 .b964, runI3_b964_leaves),
   (ci3 .b9b8, runI3_b9b8_leaves),
-  (cu3 0x8007b9fc (SF cfg) (fun m mh => envF cfg m mh), runI3_b9fc_leaves),
-  (cu3 0x8007ba10 (SBK cfg 16 (some 15) 17 none) (fun m mh => envBK cfg 16 (some 15) 17 none m mh), runI3_ba10_leaves),
-  (cu3 0x8007ba3c (SF cfg) (fun m mh => envF cfg m mh), runI3_ba3c_leaves),
-  (cu3 0x8007ba54 (SF cfg) (fun m mh => envF cfg m mh), runI3_ba54_leaves),
-  (cu3 0x8007ba6c (SBK cfg 16 (some 15) 17 (some 15)) (fun m mh => envBK cfg 16 (some 15) 17 (some 15) m mh), runI3_ba6c_leaves),
-  (cu3 0x8007baa0 (SF cfg) (fun m mh => envF cfg m mh), runI3_baa0_leaves),
-  (cu3 0x8007bab4 (SBK cfg 15 (some 14) 16 none) (fun m mh => envBK cfg 15 (some 14) 16 none m mh), runI3_bab4_leaves),
+  (cu3 addr% B10553 + 0x4b2c (SF cfg) (fun m mh => envF cfg m mh), runI3_b9fc_leaves),
+  (cu3 addr% B10553 + 0x4b40 (SBK cfg 16 (some 15) 17 none) (fun m mh => envBK cfg 16 (some 15) 17 none m mh), runI3_ba10_leaves),
+  (cu3 addr% B10553 + 0x4b6c (SF cfg) (fun m mh => envF cfg m mh), runI3_ba3c_leaves),
+  (cu3 addr% B10553 + 0x4b84 (SF cfg) (fun m mh => envF cfg m mh), runI3_ba54_leaves),
+  (cu3 addr% B10553 + 0x4b9c (SBK cfg 16 (some 15) 17 (some 15)) (fun m mh => envBK cfg 16 (some 15) 17 (some 15) m mh), runI3_ba6c_leaves),
+  (cu3 addr% B10553 + 0x4bd0 (SF cfg) (fun m mh => envF cfg m mh), runI3_baa0_leaves),
+  (cu3 addr% B10553 + 0x4be4 (SBK cfg 15 (some 14) 16 none) (fun m mh => envBK cfg 15 (some 14) 16 none m mh), runI3_bab4_leaves),
   (ci3 .baf4, runI3_baf4_leaves),
   (ci3 .bb08, runI3_bb08_leaves),
   (ci3 .bb50, runI3_bb50_leaves),

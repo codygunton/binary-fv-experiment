@@ -1,5 +1,6 @@
 import ZesuExec.Fn.F2.Lemmas
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # F2 in the obligation framework (programme plan S4 benchmark)
@@ -124,8 +125,8 @@ theorem pre_rodata {m : Machine} (hpre : Pre m) {a b : Nat}
     ¬ InRange (m.reg 2 - 16) 16 (BitVec.ofNat 64 a) := by
   have hsp := pre_sp hpre
   obtain ⟨-, ⟨-, hlo, -, -⟩, -⟩ := hpre
-  have ha : a < 0x80200000 := by
-    have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
+  have ha : a < Layout.rodataHi := (zesu_rodata_range h).2
+  unfold Layout.rodataHi at ha
   simp only [InRange, hsp, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show a < 2 ^ 64 by omega)]
   unfold Layout.ramLo at hlo
   omega
@@ -814,65 +815,65 @@ theorem cutL_ok (pre head : Nat) : CutOK F2.plan (cutL pre head) := by
 
 /-! ## Items `zesu_auto` left open, by hand -/
 
-theorem F2.cut_800d6960 : CutOK F2.plan F2.plan.cuts[0]! := by
+theorem F2.cut_0 : CutOK F2.plan F2.plan.cuts[0]! := by
   show CutOK F2.plan cE
   rintro m0 m ⟨h, hpc, hpre⟩
   subst h
   exact ⟨pre_wf hpre m ov [], pre_match hpre, hpre.1, hpc⟩
 
-theorem F2.cut_800d6a24 : CutOK F2.plan F2.plan.cuts[1]! := cutL_ok 183 loopHead1
-theorem F2.cut_800d6ac4 : CutOK F2.plan F2.plan.cuts[2]! := cutL_ok 247 loopHead2
+theorem F2.cut_c4 : CutOK F2.plan F2.plan.cuts[1]! := cutL_ok 183 loopHead1
+theorem F2.cut_164 : CutOK F2.plan F2.plan.cuts[2]! := cutL_ok 247 loopHead2
 
-theorem F2.leaf_800d6960_0 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[0]!) :=
+theorem F2.leaf_0_0 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[0]!) :=
   entry_leaves _ (getElem!_mem _ 0 (by decide))
-theorem F2.leaf_800d6960_1 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[1]!) :=
+theorem F2.leaf_0_1 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[1]!) :=
   entry_leaves _ (getElem!_mem _ 1 (by decide))
-theorem F2.leaf_800d6960_2 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[2]!) :=
+theorem F2.leaf_0_2 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[2]!) :=
   entry_leaves _ (getElem!_mem _ 2 (by decide))
-theorem F2.leaf_800d6960_3 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[3]!) :=
+theorem F2.leaf_0_3 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[3]!) :=
   entry_leaves _ (getElem!_mem _ 3 (by decide))
-theorem F2.leaf_800d6960_4 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[4]!) :=
+theorem F2.leaf_0_4 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[4]!) :=
   entry_leaves _ (getElem!_mem _ 4 (by decide))
-theorem F2.leaf_800d6960_5 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[5]!) :=
+theorem F2.leaf_0_5 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[5]!) :=
   entry_leaves _ (getElem!_mem _ 5 (by decide))
-theorem F2.leaf_800d6960_6 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[6]!) :=
+theorem F2.leaf_0_6 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[6]!) :=
   entry_leaves _ (getElem!_mem _ 6 (by decide))
-theorem F2.leaf_800d6960_7 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[7]!) :=
+theorem F2.leaf_0_7 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[7]!) :=
   entry_leaves _ (getElem!_mem _ 7 (by decide))
-theorem F2.leaf_800d6960_8 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[8]!) :=
+theorem F2.leaf_0_8 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[8]!) :=
   entry_leaves _ (getElem!_mem _ 8 (by decide))
-theorem F2.leaf_800d6960_9 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[9]!) :=
+theorem F2.leaf_0_9 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[9]!) :=
   entry_leaves _ (getElem!_mem _ 9 (by decide))
-theorem F2.leaf_800d6960_10 :
-    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves 0x800d6960)[10]!) :=
+theorem F2.leaf_0_10 :
+    LeafGoal F2.plan F2.plan.cuts[0]! ((F2.plan.leaves addr% F2)[10]!) :=
   entry_leaves _ (getElem!_mem _ 10 (by decide))
-theorem F2.leaf_800d6a24_0 :
-    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves 0x800d6a24)[0]!) :=
+theorem F2.leaf_c4_0 :
+    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves addr% F2 + 0xc4)[0]!) :=
   loop_leaves leavesL1 (.inl ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL1]) _ (getElem!_mem _ 0 (by decide))
-theorem F2.leaf_800d6a24_1 :
-    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves 0x800d6a24)[1]!) :=
+theorem F2.leaf_c4_1 :
+    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves addr% F2 + 0xc4)[1]!) :=
   loop_leaves leavesL1 (.inl ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL1]) _ (getElem!_mem _ 1 (by decide))
-theorem F2.leaf_800d6a24_2 :
-    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves 0x800d6a24)[2]!) :=
+theorem F2.leaf_c4_2 :
+    LeafGoal F2.plan F2.plan.cuts[1]! ((F2.plan.leaves addr% F2 + 0xc4)[2]!) :=
   loop_leaves leavesL1 (.inl ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL1]) _ (getElem!_mem _ 2 (by decide))
-theorem F2.leaf_800d6ac4_0 :
-    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves 0x800d6ac4)[0]!) :=
+theorem F2.leaf_164_0 :
+    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves addr% F2 + 0x164)[0]!) :=
   loop_leaves leavesL2 (.inr ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL2]) _ (getElem!_mem _ 0 (by decide))
-theorem F2.leaf_800d6ac4_1 :
-    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves 0x800d6ac4)[1]!) :=
+theorem F2.leaf_164_1 :
+    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves addr% F2 + 0x164)[1]!) :=
   loop_leaves leavesL2 (.inr ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL2]) _ (getElem!_mem _ 1 (by decide))
-theorem F2.leaf_800d6ac4_2 :
-    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves 0x800d6ac4)[2]!) :=
+theorem F2.leaf_164_2 :
+    LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves addr% F2 + 0x164)[2]!) :=
   loop_leaves leavesL2 (.inr ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL2]) _ (getElem!_mem _ 2 (by decide))
 
 zesu_assemble F2

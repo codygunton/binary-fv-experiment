@@ -1,6 +1,8 @@
 import ZesuExec.Fn.SszRoot.SparseDefs
 import ZesuExec.Fn.SszRoot.Lemmas
 import ZesuExec.Vc.SoundRec
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `sparseRoot`: assertions, plan, cut lemmas
@@ -62,7 +64,7 @@ def A94 (g m : Machine) : Prop :=
 def A54 (g m : Machine) : Prop :=
   Keep g m ∧ m.pc.toNat = pc54 ∧ BytesAt m (m.reg 18) (sparseRoot (ch g) (depthOf g)) ∧
   (m.reg 18 = fb g + BitVec.ofNat 64 8 ∨ m.reg 18 = fb g + BitVec.ofNat 64 0x88 ∨
-    m.reg 18 = BitVec.ofNat 64 0x801154c0)
+    m.reg 18 = BitVec.ofNat 64 sym% __anon_1319)
 
 /-! ## Budgets -/
 
@@ -283,7 +285,7 @@ theorem cut_C (k : Nat) : CutOK (plan hsha).toPlan (ccK k) := by
         · cases hs)
   exact ⟨hwf, hm, ro_of F hk.1.2.2.1, hpc⟩
 
-theorem zeroChunk_ro : ∀ j < 32, zesuImage.rodataByte? (0x801154c0 + j) = some 0 := by
+theorem zeroChunk_ro : ∀ j < 32, zesuImage.rodataByte? (sym% __anon_1319 + 0x0 + j) = some 0 := by
   decide +kernel
 
 theorem cut_54 : CutOK (plan hsha).toPlan c54 := by
@@ -297,7 +299,7 @@ theorem cut_54 : CutOK (plan hsha).toPlan c54 := by
     rw [h2, toNat_add_ofNat (by simp [Layout.ramHi] at hhi; omega), hfb]
   have h9' : m.reg 9 = outOf g := h9
   have hs18 : ((m.reg 18).toNat = (g.reg 2).toNat - 0x120 + 8 ∨
-      (m.reg 18).toNat = (g.reg 2).toNat - 0x120 + 0x88) ∨ m.reg 18 = 0x801154c0 := by
+      (m.reg 18).toNat = (g.reg 2).toNat - 0x120 + 0x88) ∨ m.reg 18 = sym% __anon_1319 := by
     rcases hsrc with h | h | h
     · left; left; rw [h, fb_add F, toNat_ofNat_lt (by simp [Layout.ramHi] at hhi; omega)]
     · left; right; rw [h, fb_add F, toNat_ofNat_lt (by simp [Layout.ramHi] at hhi; omega)]
@@ -358,7 +360,7 @@ theorem cut_54 : CutOK (plan hsha).toPlan c54 := by
       · rw [h]; exact present_of hp (stack_present F (by omega) (by omega))
       · rw [h]
         have := hro _ _ (zeroChunk_ro j hj)
-        rw [show (BitVec.toNat (2148619456 : Word)) = 0x801154c0 from rfl, this]; rfl
+        rw [show (BitVec.toNat (2148619456 : Word)) = sym% __anon_1319 from rfl, this]; rfl
     | 2, _ =>
       simp only [Env.size, entryEnv, regs54, List.getD_cons_succ, List.getD_cons_zero] at hj
       simp only [Env.base, entryEnv, regs54, List.getD_cons_succ, List.getD_cons_zero, h9']
@@ -507,10 +509,10 @@ theorem sha_exit {g m m' : Machine} (hk : Fr g m) {left right : List Byte}
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
   have hfb := fb_toNat F
   have hp' : Preserved g m' := hp0.trans hp
-  have hlo' : Layout.ramLo = 0xa0000000 := rfl
+  have hlo' : Layout.ramLo = plat% ramAddr := rfl
   have hhi' : Layout.ramHi = 0xc0000000 := rfl
-  have hbump : Sha256.bump = 0xa05340b8 := rfl
-  have hstage : Layout.extraParams = 0xa0000f00 := rfl
+  have hbump : Sha256.bump = sym% ZISK_BUMP_HEAP_POS := rfl
+  have hstage : Layout.extraParams = plat% extraParamsAddr := rfl
   have dSB := F.dSB; have dSS := F.dSS
   have ha8 := fb_add_toNat F (c := 0xa8) (by omega)
   have h88 := fb_add_toNat F (c := 0x88) (by omega)
@@ -900,10 +902,10 @@ theorem callee_pre {g m' : Machine} (hpre : SparsePre g) (hp : Preserved g m') (
   have hN := need_pred hd r13
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
   have hfb := fb_toNat F
-  have hlo' : Layout.ramLo = 0xa0000000 := rfl
+  have hlo' : Layout.ramLo = plat% ramAddr := rfl
   have hhi' : Layout.ramHi = 0xc0000000 := rfl
-  have hbump : Sha256.bump = 0xa05340b8 := rfl
-  have hstage : Layout.extraParams = 0xa0000f00 := rfl
+  have hbump : Sha256.bump = sym% ZISK_BUMP_HEAP_POS := rfl
+  have hstage : Layout.extraParams = plat% extraParamsAddr := rfl
   have hc : (m'.reg 11).toNat = (chunkPtr g).toNat + 32 * s := by
     rw [r11]; exact chunk_toNat F (by omega)
   have hout : (m'.reg 10).toNat = (g.reg 2).toNat - 0x120 + o := by

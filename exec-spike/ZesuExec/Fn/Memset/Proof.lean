@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Memset.Table
+import ZesuExec.Image.Names
 
 /-! # `memset` against the CSR `0x816` definition: `memset_spec` -/
 
@@ -78,9 +79,9 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
     fun _ h => h
   by_cases hc : m.reg 11 = 0
   · have hc' : m.regs 11 = 0 := by simpa [Machine.reg] using hc
-    -- `c = 0`: `csrs 0x816, a0; addi zero, a2, 0; ret` at `0x800e06f4`
+    -- `c = 0`: `csrs 0x816, a0; addi zero, a2, 0; ret` at `memset+0x4`
     let m1 : Machine := m.advance
-    have hpc1 : m1.pc.toNat = 0x800e06f4 := by
+    have hpc1 : m1.pc.toNat = addr% memset + 0x4 := by
       simp only [m1, Machine.advance, BitVec.toNat_add, hpc]; rfl
     have hn1 : next zesuImage m = some (m1, 1) :=
       next_exec (by rw [hpc]; decide) (by rw [hpc]; exact fetch_bne)
@@ -93,7 +94,7 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
       { addrs := (List.range (m1.reg 12).toNat).map ((m1.reg 10).toNat + ·),
         mem := fillMem m1.mem (m1.reg 10).toNat (m1.reg 12).toNat (BitVec.ofNat 8 0),
         pc := m1.pc + BitVec.ofNat 64 8, cost := 2 } m1
-    have hpc2 : m2.pc.toNat = 0x800e06fc := by
+    have hpc2 : m2.pc.toNat = addr% memset + 0xc := by
       simp only [m2, SvcEffect.apply, BitVec.toNat_add, hpc1]; rfl
     have hal2 : (m2.reg 1 &&& ~~~(1 : Word)).toNat % 4 = 0 := by
       simpa [m2, m1, SvcEffect.apply, Machine.setReg, Machine.reg, Machine.advance] using hal
@@ -105,7 +106,7 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
     · simp [m2, m1, SvcEffect.apply, Machine.setReg, Machine.advance, Machine.reg]
     · intro i _ _
       simp [m2, m1, SvcEffect.apply, Machine.setReg, Machine.advance, Machine.reg]
-  · -- `c ≠ 0`: into the table at `0x800e0720 + 16 (c & 0xff)`
+  · -- `c ≠ 0`: into the table at `memset+0x30 + 16 (c & 0xff)`
     have hspc : ∀ (x : Machine) (i : Fin 32) (v : Word), (x.setReg i v).pc = x.pc := by
       intro x i v; unfold Machine.setReg; split <;> rfl
     have hsmem : ∀ (x : Machine) (i : Fin 32) (v : Word), (x.setReg i v).mem = x.mem := by
@@ -116,7 +117,7 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
     simp only at t0 t1 t2 t3 ta tr tbyte
     obtain ⟨m1, hm1⟩ : ∃ x : Machine, x = { m with pc := m.pc + Machine.sx (16 : BitVec 13) } :=
       ⟨_, rfl⟩
-    have hpc1 : m1.pc.toNat = 0x800e0700 := by
+    have hpc1 : m1.pc.toNat = addr% memset + 0x10 := by
       rw [hm1]; simp only [BitVec.toNat_add, hpc]; rfl
     have hn1 : next zesuImage m = some (m1, 1) := by
       refine next_exec (by rw [hpc]; decide) (by rw [hpc]; exact fetch_bne) ?_
@@ -126,32 +127,32 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
       rw [hm1]
     obtain ⟨m2, hm2⟩ : ∃ x : Machine,
         x = (m1.setReg 11 (m1.reg 11 &&& Machine.sx (0xff : BitVec 12))).advance := ⟨_, rfl⟩
-    have hpc2 : m2.pc.toNat = 0x800e0704 := by
+    have hpc2 : m2.pc.toNat = addr% memset + 0x14 := by
       rw [hm2]; simp only [Machine.advance, hspc, BitVec.toNat_add, hpc1]; rfl
     have hn2 : next zesuImage m1 = some (m2, 1) :=
       next_exec (by rw [hpc1]; decide) (by rw [hpc1]; exact fetch_andi) (by rw [hm2]; rfl)
     obtain ⟨m3, hm3⟩ : ∃ x : Machine,
         x = (m2.setReg 11 (m2.reg 11 <<< (4 : BitVec 6).toNat)).advance := ⟨_, rfl⟩
-    have hpc3 : m3.pc.toNat = 0x800e0708 := by
+    have hpc3 : m3.pc.toNat = addr% memset + 0x18 := by
       rw [hm3]; simp only [Machine.advance, hspc, BitVec.toNat_add, hpc2]; rfl
     have hn3 : next zesuImage m2 = some (m3, 1) :=
       next_exec (by rw [hpc2]; decide) (by rw [hpc2]; exact fetch_slli) (by rw [hm3]; rfl)
     obtain ⟨m4, hm4⟩ : ∃ x : Machine,
         x = (m3.setReg 5 (m3.pc + Machine.sx ((0 : BitVec 20) ++ (0 : BitVec 12)))).advance :=
       ⟨_, rfl⟩
-    have hpc4 : m4.pc.toNat = 0x800e070c := by
+    have hpc4 : m4.pc.toNat = addr% memset + 0x1c := by
       rw [hm4]; simp only [Machine.advance, hspc, BitVec.toNat_add, hpc3]; rfl
     have hn4 : next zesuImage m3 = some (m4, 1) :=
       next_exec (by rw [hpc3]; decide) (by rw [hpc3]; exact fetch_auipc) (by rw [hm4]; rfl)
     obtain ⟨m5, hm5⟩ : ∃ x : Machine,
         x = (m4.setReg 5 (m4.reg 5 + Machine.sx (0x18 : BitVec 12))).advance := ⟨_, rfl⟩
-    have hpc5 : m5.pc.toNat = 0x800e0710 := by
+    have hpc5 : m5.pc.toNat = addr% memset + 0x20 := by
       rw [hm5]; simp only [Machine.advance, hspc, BitVec.toNat_add, hpc4]; rfl
     have hn5 : next zesuImage m4 = some (m5, 1) :=
       next_exec (by rw [hpc4]; decide) (by rw [hpc4]; exact fetch_addi) (by rw [hm5]; rfl)
     obtain ⟨m6, hm6⟩ : ∃ x : Machine, x = (m5.setReg 5 (m5.reg 5 + m5.reg 11)).advance :=
       ⟨_, rfl⟩
-    have hpc6 : m6.pc.toNat = 0x800e0714 := by
+    have hpc6 : m6.pc.toNat = addr% memset + 0x24 := by
       rw [hm6]; simp only [Machine.advance, hspc, BitVec.toNat_add, hpc5]; rfl
     have hn6 : next zesuImage m5 = some (m6, 1) :=
       next_exec (by rw [hpc5]; decide) (by rw [hpc5]; exact fetch_add) (by rw [hm6]; rfl)
@@ -163,7 +164,7 @@ theorem memset_spec : Spec zesuImage entry bound Pre Post := by
         j.val ≠ 0 → y.reg j = v := by
       intro x y j v h hj; rw [h]; exact reg_setReg_eq hj
     have hr5 : m6.reg 5 = BitVec.ofNat 64 (table + 16 * b) := by
-      have h3 : m3.pc = BitVec.ofNat 64 0x800e0708 := by
+      have h3 : m3.pc = BitVec.ofNat 64 addr% memset + 0x18 := by
         apply BitVec.eq_of_toNat_eq; rw [hpc3]; rfl
       rw [req hm6 (by decide), req hm5 (by decide), req hm4 (by decide), h3,
         rne hm5 11 (by decide), rne hm4 11 (by decide), req hm3 (by decide), req hm2 (by decide),

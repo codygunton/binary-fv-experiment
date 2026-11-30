@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves1
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesG
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way cache branch's quad ends (programme plan S28)
 
-The quad merged (`qd` `0x8006d310`: `e` in `s9`; `qdm` `0x8006dd08`: `e` in slot 312): the next
-quad's head `0x8006d354` (`e < len`: 10553's `qwG_quad_next`, the next `numerator`), or the
-4-way exit `0x8006ecf4` (every quad merged: `qinv_end`, group size `4g`; the first `nextLevel`
+The quad merged (`qd` `B9057+0x1ab8`: `e` in `s9`; `qdm` `B9057+0x24b0`: `e` in slot 312): the next
+quad's head `B9057+0x1afc` (`e < len`: 10553's `qwG_quad_next`, the next `numerator`), or the
+4-way exit `B9057+0x349c` (every quad merged: `qinv_end`, group size `4g`; the first `nextLevel`
 half: `decimal_step`, `numerator_step` of `2g`, 10553's `qwG_r14_*`, `qwG_r15_*`).
 -/
 
@@ -74,12 +75,12 @@ theorem qwE_le (hlv : LvOk m g D) (hq : QwOk m g D) (hj : 4 * j * g < D) : qv m 
 end
 /-- The 4-way exit's form from a merged level (`2g`, items `MInv (4g)`). -/
 theorem qwX_tgt {m m' : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hpre : Pre cfg m)
-    (hpc : m'.pc.toNat = 0x8006ecf4) (hcom : Common cfg m m') (hlv : LvOk m g D) (hq : QwOk m g D)
+    (hpc : m'.pc.toNat = addr% B9057 + 0x349c) (hcom : Common cfg m m') (hlv : LvOk m g D) (hq : QwOk m g D)
     (hge : len m ≤ qv m D g j 4) (hsl : SlotsAre m' (frame cfg m) (Lv.slots m (2 * g) D .qx))
     (hinv : QInv cfg (G0 cfg m) (len m / D) (len m % D) D g (j + 1) Gc)
     (hs : SliceIs cfg.E (len m) (ptr m) m' Gc) (r10 : m'.reg (Fin.ofNat 32 10) = w (lS m D (2 * g)))
     (r18 : m'.reg (Fin.ofNat 32 18) = w (len m)) (r22 : m'.reg (Fin.ofNat 32 22) = w D) :
-    (lvF 0x8006ecf4 .qx).A m m' := by
+    (lvF addr% B9057 + 0x349c .qx).A m m' := by
   refine lvF_iff.mpr ⟨2 * g, D, hpre, hpc, hcom, C10553.qwG_lvOk hlv hq, hsl, ?_, ?_⟩
   · simp only [Lv.done, if_true]
     rw [show 2 * (2 * g) = 4 * g by omega]
@@ -88,12 +89,12 @@ theorem qwX_tgt {m m' : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hpre
 
 /-- The next quad's head form. -/
 theorem qwH_tgt {m m' : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hpre : Pre cfg m)
-    (hpc : m'.pc.toNat = 0x8006d354) (hcom : Common cfg m m') (hlv : LvOk m g D) (hq : QwOk m g D)
+    (hpc : m'.pc.toNat = addr% B9057 + 0x1afc) (hcom : Common cfg m m') (hlv : LvOk m g D) (hq : QwOk m g D)
     (hlt : qv m D g j 4 < len m) (hsl : SlotsAre m' (frame cfg m) (qB m g D))
     (hinv : QInv cfg (G0 cfg m) (len m / D) (len m % D) D g (j + 1) Gc)
     (hs : SliceIs cfg.E (len m) (ptr m) m' Gc) (r10 : m'.reg (Fin.ofNat 32 10) = w (qn m D g (j + 1) 0))
     (r22 : m'.reg (Fin.ofNat 32 22) = w D) (r24 : m'.reg (Fin.ofNat 32 24) = w (lS m D g))
-    (r25 : m'.reg (Fin.ofNat 32 25) = w (qv m D g j 4)) : (qwF 0x8006d354 .head).A m m' := by
+    (r25 : m'.reg (Fin.ofNat 32 25) = w (qv m D g j 4)) : (qwF addr% B9057 + 0x1afc .head).A m m' := by
   refine qwF_iff.mpr ⟨g, D, j + 1, 0, 0, 0, hpre, hpc, hcom, hlv, ⟨hq, C10553.qwG_quad_next hlv hlt⟩, hsl,
     ⟨Gc, hinv, hs⟩, ?_⟩
   simp only [Qw.regs, RegsAre]

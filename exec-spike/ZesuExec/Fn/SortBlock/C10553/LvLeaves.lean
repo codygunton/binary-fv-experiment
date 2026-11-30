@@ -1,15 +1,16 @@
 import ZesuExec.Fn.SortBlock.C10553.LoopLeaves
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the merge levels' head and end (programme plan S28)
 
-* The networks' end → the first level head (`len ≥ 8`, leaf 1 of the range's end `0x80077158`):
+* The networks' end → the first level head (`len ≥ 8`, leaf 1 of the range's end `B10553+0x288`):
   the networks' invariant after `D` ranges is the levels' invariant at group size 1
   (`minv_of_loop`).
-* The level's end `0x800790a0` (`iterator.nextLevel()`): `decimal_step`, `numerator_step` of group
+* The level's end `B10553+0x21d0` (`iterator.nextLevel()`): `decimal_step`, `numerator_step` of group
   size `2g` (`decAt_grp`), to the next level head while `decimal_step < len`, else (`2g = D`) to
   the epilogue with the items sorted (`minv_done`).
-* The cut lemmas of the level head `0x800790d4` and the level's end. The level head's leaves (the
+* The cut lemmas of the level head `B10553+0x2204` and the level's end. The level head's leaves (the
   cache branches and the in-place branch) are open (GO.md S28).
 -/
 
@@ -154,7 +155,7 @@ end
 
 /-! ## The level's end -/
 
-theorem B10553.leaf_800790a0_0 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B10553.plan.leaves 0x800790a0)[0]! := by
+theorem B10553.leaf_21d0_0 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B10553.plan.leaves addr% B10553 + 0x21d0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -221,7 +222,7 @@ theorem B10553.leaf_800790a0_0 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B1
     have := log2_lS_lt hlv hl26
     omega
 
-theorem B10553.leaf_800790a0_1 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B10553.plan.leaves 0x800790a0)[1]! := by
+theorem B10553.leaf_21d0_1 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B10553.plan.leaves addr% B10553 + 0x21d0)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, hpre, hpc, hcom, hlv, hsl, hit, hr⟩ := lvF_iff.mp hA
@@ -266,7 +267,7 @@ theorem B10553.leaf_800790a0_1 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B1
 
 /-! ## The networks' end → the first level -/
 
-theorem B10553.leaf_80077158_1 : LeafGoal B10553.plan B10553.plan.cuts[17]! (B10553.plan.leaves 0x80077158)[1]! := by
+theorem B10553.leaf_288_1 : LeafGoal B10553.plan B10553.plan.cuts[17]! (B10553.plan.leaves addr% B10553 + 0x288)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨k, D, kb, hpre, hpc, hcom, hlo, hn, hsl, hP, hr1, hr2⟩ := netF_iff.mp hA
@@ -334,13 +335,13 @@ theorem B10553.leaf_80077158_1 : LeafGoal B10553.plan B10553.plan.cuts[17]! (B10
 
 /-! ## Cut lemmas -/
 
-theorem B10553.cut_800790d4 : CutOK B10553.plan B10553.plan.cuts[202]! := by
+theorem B10553.cut_2204 : CutOK B10553.plan B10553.plan.cuts[202]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B10553.cut_800790a0 : CutOK B10553.plan B10553.plan.cuts[203]! := by
+theorem B10553.cut_21d0 : CutOK B10553.plan B10553.plan.cuts[203]! := by
   cut_intro
   intro m mh hA
   obtain ⟨g, D, hpre, hpc, hcom, -⟩ := lvF_iff.mp hA

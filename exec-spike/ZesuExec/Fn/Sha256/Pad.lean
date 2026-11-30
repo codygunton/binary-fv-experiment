@@ -1,20 +1,21 @@
 import ZesuExec.Fn.Sha256.Tail
+import ZesuExec.Image.Names
 
 /-!
-# `zkvm_sha256`: the padding blocks (`0x800ea2b8` → `0x800ea394`)
+# `zkvm_sha256`: the padding blocks (`zkvm_sha256+0x138` → `zkvm_sha256+0x214`)
 
 From `PAt`: `a1 = 8 n` byte-reversed (`rev8`), its eight bytes stored big-endian at
 `sp + 0x60 .. + 0x68`, and one compression (`n mod 64 ≤ 55`) or two (the buffer as it is, then
-56 zeros and the length). `OAt` at `0x800ea394`: the state is `Sha256.finish msg` of the whole
+56 zeros and the length). `OAt` at `zkvm_sha256+0x214`: the state is `Sha256.finish msg` of the whole
 blocks' state.
 -/
 
 namespace ZesuExec.Fn.Sha256
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Fn
 
-/-- At `0x800ea394`, before the output. -/
+/-- At `zkvm_sha256+0x214`, before the output. -/
 structure OAt (m0 m : Machine) : Prop where
-  pc : m.pc.toNat = 0x800ea394
+  pc : m.pc.toNat = addr% zkvm_sha256 + 0x214
   mid : Mid m0 m
   st : FrameAt m 8 (Sha256.leBytes (Sha256.finish (msgOf m0)
     (Sha256.foldBlocks (msgOf m0) ((m0.reg 11).toNat / 64))))
@@ -73,10 +74,10 @@ theorem frameAt_word {m m' : Machine} {S : SState} (hm' : Match (envM m) S m')
   rw [hsp, this, le8_get]
   simp only [Nat.add_sub_cancel_left, hv]
 
-sym_run runT3 := run zesuImage [0x800ea2f0, 0x800ea390] 60 0x800ea2b8 SM
-sym_run runT4 := run zesuImage [0x800ea2f8] 10 0x800ea2f4 SM
-sym_run runT5 := run zesuImage [0x800ea334] 40 0x800ea304 SM
-sym_run runT6 := run zesuImage [0x800ea394] 10 0x800ea338 SM
+sym_run runT3 := run zesuImage [addr% zkvm_sha256 + 0x170, addr% zkvm_sha256 + 0x210] 60 addr% zkvm_sha256 + 0x138 SM
+sym_run runT4 := run zesuImage [addr% zkvm_sha256 + 0x178] 10 addr% zkvm_sha256 + 0x174 SM
+sym_run runT5 := run zesuImage [addr% zkvm_sha256 + 0x1b4] 40 addr% zkvm_sha256 + 0x184 SM
+sym_run runT6 := run zesuImage [addr% zkvm_sha256 + 0x214] 10 addr% zkvm_sha256 + 0x1b8 SM
 
 /-- `rev8 (a1 << 3)`. -/
 def ySym : Sym := .bin .rev8 (.bin .sll (.var 11) (.lit 3)) (.lit 0)
@@ -136,11 +137,11 @@ theorem t6_facts : runT6_leaves = [runT6_leaves[0]!] ∧ keepsM (runT6_leaves[0]
     (runT6_leaves[0]!).S.mem = [] ∧ (runT6_leaves[0]!).S.steps = 1 := by decide
 
 /-- `csrsi 0x816, 2; addi zero, a3, 0x38; addi zero, a3, 0`: zero `sp + 0x28 .. + 0x60`. -/
-theorem pad_fill {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = 0x800ea2f8)
+theorem pad_fill {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x178)
     (h13 : m.reg 13 = spM m0 + 0x28) {ST : List Byte} (hst : FrameAt m 8 ST) (hSTl : ST.length = 32)
     {P1 P2 : List Byte} (hp1 : FrameAt m 0x68 P1) (hp1l : P1.length = 8) (hp2 : FrameAt m 0x70 P2)
     (hp2l : P2.length = 8) :
-    ∃ m1, next zesuImage m = some (m1, 3) ∧ m1.pc.toNat = 0x800ea304 ∧ Mid m0 m1 ∧
+    ∃ m1, next zesuImage m = some (m1, 3) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x184 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧ FrameAt m1 8 ST ∧ FrameAt m1 0x28 (List.replicate 56 0) ∧
       FrameAt m1 0x68 P1 ∧ FrameAt m1 0x70 P2 := by
   have := hn.lo; have := hn.hi; have := hn.al
@@ -198,7 +199,7 @@ theorem lenSym_eval {m : Machine} {k : Nat} (hk : k < 8) :
   · simp only [Sym.eval, BinOp.eval]
     rw [ySym_eval]; congr 1; simp; omega
 
-/-- `0x800ea2b8` → `0x800ea394`. -/
+/-- `zkvm_sha256+0x138` → `zkvm_sha256+0x214`. -/
 theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
     ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 33 ∧ OAt m0 m' := by
   have hn := nums hpre
@@ -252,7 +253,7 @@ theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
     have hib := frameAt_word hm1 hsp1 hlen1 h70 (by decide) (v := spM m0 + 0x28)
       (by show m.reg 2 + BitVec.ofInt 64 40 = _; rw [h.mid.sp]; rfl)
     obtain ⟨hb8, hbs, hbr⟩ := blk_facts hn hmid1 hBl hblk1
-    have hpc1 : m1.pc.toNat = 0x800ea390 := hex1
+    have hpc1 : m1.pc.toNat = addr% zkvm_sha256 + 0x210 := hex1
     obtain ⟨m2, hn2, hpc2, hmid2, -, hst2, -⟩ := compress_step (w0 := 0x80552073) (P := 0x68)
       (blkA := spM m0 + 0x28) hn hmid1 (by rw [hpc1]; decide) (by rw [hpc1]; decide +kernel)
       (by rw [hpc1]; decide +kernel) (by decide)
@@ -291,7 +292,7 @@ theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
     have r11 : m1.reg 11 = rev8 (m0.reg 11 <<< 3) := by
       rw [reg_of_match hm1, show ((11 : Fin 32).val) = 11 from rfl, hr11, ySym_eval, h.a1]
     obtain ⟨hb8, hbs, hbr⟩ := blk_facts hn hmid1 hTBl hbuf1
-    have hpc1 : m1.pc.toNat = 0x800ea2f0 := hex1
+    have hpc1 : m1.pc.toNat = addr% zkvm_sha256 + 0x170 := hex1
     -- `csrs 0x805, a4`: the buffer as it is
     obtain ⟨m2, hn2, hpc2, hmid2, hreg2, hst2, hout2⟩ := compress_step (w0 := 0x80572073)
       (P := 0x68) (blkA := spM m0 + 0x28) hn hmid1 (by rw [hpc1]; decide)
@@ -300,7 +301,7 @@ theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
         rw [show Decode.reg 0x80572073 15 = 14 by decide, reg_of_match hm1,
           show ((14 : Fin 32).val) = 14 from rfl, hr14, hS8]; rfl)
       (by decide) (by decide) (by decide) hpb hib hH hst1 hb8 hbs hbr
-    have hpc2' : m2.pc.toNat = 0x800ea2f4 := by rw [hpc2, BitVec.toNat_add, hpc1]; rfl
+    have hpc2' : m2.pc.toNat = addr% zkvm_sha256 + 0x174 := by rw [hpc2, BitVec.toNat_add, hpc1]; rfl
     have hpb2 := frameAt_out (lo := 8) (len := 32) hn hmid1.sp hmid2.sp hout2 hpb (by simp [le8_length])
       (by right; decide)
     have hib2 := frameAt_out (lo := 8) (len := 32) hn hmid1.sp hmid2.sp hout2 hib (by simp [le8_length])
@@ -392,7 +393,7 @@ theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
           reg_of_match hm1, show ((13 : Fin 32).val) = 13 from rfl, hr13]
         show m.reg 2 + BitVec.ofInt 64 40 = _; rw [h.mid.sp]; rfl)
     obtain ⟨hb8', hbs', hbr'⟩ := blk_facts hn hmid5 hBl hblk5
-    have hpc5 : m5.pc.toNat = 0x800ea334 := hex5
+    have hpc5 : m5.pc.toNat = addr% zkvm_sha256 + 0x1b4 := hex5
     -- `csrs 0x805, a0`: 56 zeros and the length
     obtain ⟨m6, hn6, hpc6, hmid6, -, hst6, -⟩ := compress_step (w0 := 0x80552073) (P := 0x68)
       (blkA := spM m0 + 0x28) hn hmid5 (by rw [hpc5]; decide) (by rw [hpc5]; decide +kernel)
@@ -402,8 +403,8 @@ theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
           show ((10 : Fin 32).val) = 10 from rfl, hr5_10]
         show m4.reg 2 + BitVec.ofInt 64 104 = _; rw [hmid4.sp]; rfl)
       (by decide) (by decide) (by decide) hpb5 hib5 (Sha256.compress_length _ _) hst5 hb8' hbs' hbr'
-    have hpc6' : m6.pc.toNat = 0x800ea338 := by rw [hpc6, BitVec.toNat_add, hpc5]; rfl
-    -- `j 0x800ea394`
+    have hpc6' : m6.pc.toNat = addr% zkvm_sha256 + 0x1b8 := by rw [hpc6, BitVec.toNat_add, hpc5]; rfl
+    -- `j zkvm_sha256+0x214`
     obtain ⟨l7, hl7, -, hr7⟩ := segM runT6 hpre hmid6 (ro_mid hpre hn hmid6) hpc6'
     obtain ⟨hls7, hk7, hlen7, hob7, hmem7, hs7⟩ := t6_facts
     rw [hls7, List.mem_singleton] at hl7; subst hl7

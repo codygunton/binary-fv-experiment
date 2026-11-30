@@ -1,11 +1,13 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4List
 import ZesuExec.Fn.SortBlock.C10553.LvForms
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase, cut list and cut lemmas (S28)
 
 `ip4_cuts` (42 cuts, address order) with their runs' leaves; the callees' return addresses
-(`ip4LtRets`: comparator `0x8007cdbc`; `ip4CpyRets`: `memcpy` `0x800e06c0`; no `memmove`,
+(`ip4LtRets`: comparator `L5392+0x0`; `ip4CpyRets`: `memcpy` `memcpy+0x0`; no `memmove`,
 `mem.rotate` or `memset`: the rotation is inlined). Cut lemmas, generic over the form family:
 `ip4_cut` (state `SF`), `ip4_cutWd` (`SWd cfg 11 0 1`, the insertion sort's swap), `ip4_cutI1`/
 `ip4_cutI2`/`ip4_cutI3` (`Rotate.SI`, the reversals' byte loops), `ip4_cutPull` (`SPull`),
@@ -101,10 +103,10 @@ theorem cutSI_facts {lo hi el eh k : Nat} {m mh : Machine} {G : Nat → Nat → 
           BitVec.add_zero]
         rw [hhi]; simp [this]
 
-/-- The first reversal's byte loop (`0x8007c884`: a6, a7). -/
-theorem ip4_cutI1 {m mh : Machine} (hA : (ip4F 0x8007c884 .r1i).A m mh) :
+/-- The first reversal's byte loop (`B10553+0x59b4`: a6, a7). -/
+theorem ip4_cutI1 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x59b4 .r1i).A m mh) :
     Env.WF (Rotate.envI 16 17 mh) (Rotate.SI 16 17) ∧ Match (Rotate.envI 16 17 mh) (Rotate.SI 16 17) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = 0x8007c884 := by
+      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x59b4 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -116,10 +118,10 @@ theorem ip4_cutI1 {m mh : Machine} (hA : (ip4F 0x8007c884 .r1i).A m mh) :
     (cutSI_facts hpre (by decide) (by decide) (show a + d < a + b - 1 - d by omega)
       (by omega) hk hsl h16 h17).2, hcom.1, hpc⟩
 
-/-- The second reversal's byte loop (`0x8007c8e4`: a7, t0). -/
-theorem ip4_cutI2 {m mh : Machine} (hA : (ip4F 0x8007c8e4 .r2i).A m mh) :
+/-- The second reversal's byte loop (`B10553+0x5a14`: a7, t0). -/
+theorem ip4_cutI2 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a14 .r2i).A m mh) :
     Env.WF (Rotate.envI 17 5 mh) (Rotate.SI 17 5) ∧ Match (Rotate.envI 17 5 mh) (Rotate.SI 17 5) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = 0x8007c8e4 := by
+      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x5a14 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -131,10 +133,10 @@ theorem ip4_cutI2 {m mh : Machine} (hA : (ip4F 0x8007c8e4 .r2i).A m mh) :
     (cutSI_facts hpre (by decide) (by decide) (show a + b + d < c - 1 - d by omega)
       (by omega) hk hsl h17 h5).2, hcom.1, hpc⟩
 
-/-- The third reversal's byte loop (`0x8007c934`: a5, a6). -/
-theorem ip4_cutI3 {m mh : Machine} (hA : (ip4F 0x8007c934 .r3i).A m mh) :
+/-- The third reversal's byte loop (`B10553+0x5a64`: a5, a6). -/
+theorem ip4_cutI3 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a64 .r3i).A m mh) :
     Env.WF (Rotate.envI 15 16 mh) (Rotate.SI 15 16) ∧ Match (Rotate.envI 15 16 mh) (Rotate.SI 15 16) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = 0x8007c934 := by
+      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x5a64 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -146,10 +148,10 @@ theorem ip4_cutI3 {m mh : Machine} (hA : (ip4F 0x8007c934 .r3i).A m mh) :
     (cutSI_facts hpre (by decide) (by decide) (show a + d < c - 1 - d by omega)
       (by omega) hk hsl h15 h16).2, hcom.1, hpc⟩
 
-/-- The insertion sort's swap (`0x8007c62c`, `SWd cfg 11 0 1`: elements `bs+j-1`, `bs+j`). -/
-theorem ip4_cutWd {m mh : Machine} (hA : (ip4F 0x8007c62c .isw).A m mh) :
+/-- The insertion sort's swap (`B10553+0x575c`, `SWd cfg 11 0 1`: elements `bs+j-1`, `bs+j`). -/
+theorem ip4_cutWd {m mh : Machine} (hA : (ip4F addr% B10553 + 0x575c .isw).A m mh) :
     Env.WF (envWd cfg 11 0 1 m mh) (SWd cfg 11 0 1) ∧ Match (envWd cfg 11 0 1 m mh) (SWd cfg 11 0 1) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = 0x8007c62c := by
+      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x575c := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, hip, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨G1, Gc, Gi, -, ⟨-, -, -, -, hji, hin⟩, hb1, -, hsl, hk⟩ := hP
@@ -165,10 +167,10 @@ theorem ip4_cutWd {m mh : Machine} (hA : (ip4F 0x8007c62c .isw).A m mh) :
   rw [hd] at key
   exact ⟨key.1, key.2, hcom.1, hpc⟩
 
-/-- The `pull` loop's head (`0x8007c68c`, `SPull`). -/
-theorem ip4_cutPull {m mh : Machine} (hA : (ip4F 0x8007c68c .pl).A m mh) :
+/-- The `pull` loop's head (`B10553+0x57bc`, `SPull`). -/
+theorem ip4_cutPull {m mh : Machine} (hA : (ip4F addr% B10553 + 0x57bc .pl).A m mh) :
     Env.WF (envPull m mh) SPull ∧ Match (envPull m mh) SPull mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = 0x8007c68c := by
+      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x57bc := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, -, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   have ha : a ≤ 1 := by rcases hP with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
@@ -177,7 +179,7 @@ theorem ip4_cutPull {m mh : Machine} (hA : (ip4F 0x8007c68c .pl).A m mh) :
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack hpre
   have hfs' : cfg.fs = 54800 := rfl
   have hst' : cfg.stack = 55008 := rfl
-  have hLo : Layout.ramLo = 0xa0000000 := rfl
+  have hLo : Layout.ramLo = plat% ramAddr := rfl
   have hHi : Layout.ramHi = 0xc0000000 := rfl
   obtain ⟨hrod, h2, h8, -, hpres, -⟩ := hcom
   have hfr : (frame cfg m + w (53672 + 40 * a)).toNat = (frame cfg m).toNat + (53672 + 40 * a) :=

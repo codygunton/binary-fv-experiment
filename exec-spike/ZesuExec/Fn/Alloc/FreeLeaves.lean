@@ -1,6 +1,7 @@
 import ZesuExec.Fn.Alloc.FreeVc
 import ZesuExec.Fn.Alloc.AllocPost
 import ZesuExec.Fn.Alloc.AllocJ
+import ZesuExec.Image.Names
 
 /-! # `free`: leaf lemmas and the plan's 32 leaves -/
 
@@ -139,7 +140,7 @@ theorem leafFRet {l : Leaf}
     (h2 : l.S.reg 2 = .ptr 0 16) (h8 : l.S.reg 8 = .init 0 0 8) :
     LeafGoal freePlan fJ2 l := by
   intro g m hA _
-  have hcut := cutFJ (pc := 0x80042134) (A := fJ2F.A) (bud := fun _ _ => 16)
+  have hcut := cutFJ (pc := addr% FreeF + 0x1fc) (A := fJ2F.A) (bud := fun _ _ => 16)
     (fun _ _ h => (fJ2F_iff.mp h).1) g m hA
   have hwf : Env.WF (fJ2.env g m) fJ2.S := hcut.1
   have hm : Match (fJ2.env g m) fJ2.S m := hcut.2.1
@@ -191,7 +192,7 @@ theorem leafFPush {l : Leaf}
     (h2 : l.S.reg 2 = .ptr 2 16) (h8 : l.S.reg 8 = .init 2 0 8) :
     LeafGoal freePlan fF l := by
   intro g m hA _
-  have hcut := FreeF.cut_80042170 g m hA
+  have hcut := FreeF.cut_238 g m hA
   have hwf : Env.WF (fF.env g m) fF.S := hcut.1
   have hm : Match (fF.env g m) fF.S m := hcut.2.1
   obtain ⟨⟨hpre, -, ⟨hK, h2m, h11⟩, hs⟩, hk, h10⟩ := fFF_iff.mp hA

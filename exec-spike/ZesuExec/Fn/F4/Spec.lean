@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Alloc.Contract
+import ZesuExec.Image.Names
 
 /-!
 # `array_list.Aligned(T,null).toOwnedSlice`: the shared statement, and F4
@@ -11,14 +12,14 @@ object `{ctx, vtable}`. `ToOwned.Pre eb` and `ToOwned.Post eb empty` are generic
 size `eb` and the empty-list pointer `empty`; F4 (`[32]u8`) takes 32 and 1, F5
 (`input.AccessListEntry`) 40 and 8.
 
-F4 is `array_list.Aligned([32]u8,null).toOwnedSlice` (`0x800d677c`, 121 instructions).
+F4 is `array_list.Aligned([32]u8,null).toOwnedSlice` (`F4+0x0`, 121 instructions).
 -/
 
 namespace ZesuExec.Fn.ToOwned
 open ZesuExec
 
 /-- `alt_fl_alloc`'s vtable `{alloc, resize, remap, free}` in rodata. -/
-def vtable : Nat := 0x801136d8
+def vtable : Nat := sym% alt_fl_alloc.vtable
 
 /-- The 64-bit word at `a` (`0` if it cannot be loaded). -/
 def wordAt (m : Machine) (a : Word) : Word := (m.load a 8).getD 0
@@ -119,7 +120,7 @@ end ZesuExec.Fn.ToOwned
 namespace ZesuExec.Fn.F4
 open ZesuExec
 
-def entry : Nat := 0x800d677c
+def entry : Nat := addr% F4
 def bound : Nat := 194
 
 /-- `keysElementBytes`, `keysEmptyPointer`. -/

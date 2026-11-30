@@ -1,5 +1,6 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
+import ZesuExec.Image.Names
 
 /-!
 # DTF leaves closed by `leaf_gen` (programme plan S7 step 4), in table order
@@ -19,821 +20,821 @@ open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
 set_option maxRecDepth 20000
 
-theorem DTF.leaf_80000588_0 : LeafGoal DTF.plan DTF.plan.cuts[2]! ((DTF.plan.leaves 0x80000588)[0]!) :=
-  leaf_gen (table[2]!) ((leavesAt 0x80000588)[0]!) (by decide) DTF.cut_80000588 (by decide) (by decide)
-theorem DTF.leaf_8000059c_0 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves 0x8000059c)[0]!) :=
-  leaf_gen (table[3]!) ((leavesAt 0x8000059c)[0]!) (by decide) DTF.cut_8000059c (by decide) (by decide)
-theorem DTF.leaf_8000059c_1 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves 0x8000059c)[1]!) :=
-  leaf_gen (table[3]!) ((leavesAt 0x8000059c)[1]!) (by decide) DTF.cut_8000059c (by decide) (by decide)
-theorem DTF.leaf_8000059c_2 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves 0x8000059c)[2]!) :=
-  leaf_gen (table[3]!) ((leavesAt 0x8000059c)[2]!) (by decide) DTF.cut_8000059c (by decide) (by decide)
-theorem DTF.leaf_8000059c_3 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves 0x8000059c)[3]!) :=
-  leaf_gen (table[3]!) ((leavesAt 0x8000059c)[3]!) (by decide) DTF.cut_8000059c (by decide) (by decide)
-theorem DTF.leaf_8000059c_4 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves 0x8000059c)[4]!) :=
-  leaf_gen (table[3]!) ((leavesAt 0x8000059c)[4]!) (by decide) DTF.cut_8000059c (by decide) (by decide)
-theorem DTF.leaf_800005dc_0 : LeafGoal DTF.plan DTF.plan.cuts[4]! ((DTF.plan.leaves 0x800005dc)[0]!) :=
-  leaf_gen (table[4]!) ((leavesAt 0x800005dc)[0]!) (by decide) DTF.cut_800005dc (by decide) (by decide)
-theorem DTF.leaf_800005f0_0 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves 0x800005f0)[0]!) :=
-  leaf_gen (table[5]!) ((leavesAt 0x800005f0)[0]!) (by decide) DTF.cut_800005f0 (by decide) (by decide)
-theorem DTF.leaf_800005f0_1 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves 0x800005f0)[1]!) :=
-  leaf_gen (table[5]!) ((leavesAt 0x800005f0)[1]!) (by decide) DTF.cut_800005f0 (by decide) (by decide)
-theorem DTF.leaf_800005f0_2 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves 0x800005f0)[2]!) :=
-  leaf_gen (table[5]!) ((leavesAt 0x800005f0)[2]!) (by decide) DTF.cut_800005f0 (by decide) (by decide)
-theorem DTF.leaf_800005f0_3 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves 0x800005f0)[3]!) :=
-  leaf_gen (table[5]!) ((leavesAt 0x800005f0)[3]!) (by decide) DTF.cut_800005f0 (by decide) (by decide)
-theorem DTF.leaf_800005f0_4 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves 0x800005f0)[4]!) :=
-  leaf_gen (table[5]!) ((leavesAt 0x800005f0)[4]!) (by decide) DTF.cut_800005f0 (by decide) (by decide)
-theorem DTF.leaf_80000634_0 : LeafGoal DTF.plan DTF.plan.cuts[6]! ((DTF.plan.leaves 0x80000634)[0]!) :=
-  leaf_gen (table[6]!) ((leavesAt 0x80000634)[0]!) (by decide) DTF.cut_80000634 (by decide) (by decide)
-theorem DTF.leaf_80000634_1 : LeafGoal DTF.plan DTF.plan.cuts[6]! ((DTF.plan.leaves 0x80000634)[1]!) :=
-  leaf_gen (table[6]!) ((leavesAt 0x80000634)[1]!) (by decide) DTF.cut_80000634 (by decide) (by decide)
-theorem DTF.leaf_8000065c_0 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves 0x8000065c)[0]!) :=
-  leaf_gen (table[7]!) ((leavesAt 0x8000065c)[0]!) (by decide) DTF.cut_8000065c (by decide) (by decide)
-theorem DTF.leaf_8000065c_1 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves 0x8000065c)[1]!) :=
-  leaf_gen (table[7]!) ((leavesAt 0x8000065c)[1]!) (by decide) DTF.cut_8000065c (by decide) (by decide)
-theorem DTF.leaf_8000065c_2 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves 0x8000065c)[2]!) :=
-  leaf_gen (table[7]!) ((leavesAt 0x8000065c)[2]!) (by decide) DTF.cut_8000065c (by decide) (by decide)
-theorem DTF.leaf_8000065c_3 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves 0x8000065c)[3]!) :=
-  leaf_gen (table[7]!) ((leavesAt 0x8000065c)[3]!) (by decide) DTF.cut_8000065c (by decide) (by decide)
-theorem DTF.leaf_8000065c_4 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves 0x8000065c)[4]!) :=
-  leaf_gen (table[7]!) ((leavesAt 0x8000065c)[4]!) (by decide) DTF.cut_8000065c (by decide) (by decide)
-theorem DTF.leaf_8000069c_0 : LeafGoal DTF.plan DTF.plan.cuts[8]! ((DTF.plan.leaves 0x8000069c)[0]!) :=
-  leaf_gen (table[8]!) ((leavesAt 0x8000069c)[0]!) (by decide) DTF.cut_8000069c (by decide) (by decide)
-theorem DTF.leaf_800006b0_0 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves 0x800006b0)[0]!) :=
-  leaf_gen (table[9]!) ((leavesAt 0x800006b0)[0]!) (by decide) DTF.cut_800006b0 (by decide) (by decide)
-theorem DTF.leaf_800006b0_1 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves 0x800006b0)[1]!) :=
-  leaf_gen (table[9]!) ((leavesAt 0x800006b0)[1]!) (by decide) DTF.cut_800006b0 (by decide) (by decide)
-theorem DTF.leaf_800006b0_2 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves 0x800006b0)[2]!) :=
-  leaf_gen (table[9]!) ((leavesAt 0x800006b0)[2]!) (by decide) DTF.cut_800006b0 (by decide) (by decide)
-theorem DTF.leaf_800006b0_3 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves 0x800006b0)[3]!) :=
-  leaf_gen (table[9]!) ((leavesAt 0x800006b0)[3]!) (by decide) DTF.cut_800006b0 (by decide) (by decide)
-theorem DTF.leaf_800006b0_4 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves 0x800006b0)[4]!) :=
-  leaf_gen (table[9]!) ((leavesAt 0x800006b0)[4]!) (by decide) DTF.cut_800006b0 (by decide) (by decide)
-theorem DTF.leaf_800006f4_0 : LeafGoal DTF.plan DTF.plan.cuts[10]! ((DTF.plan.leaves 0x800006f4)[0]!) :=
-  leaf_gen (table[10]!) ((leavesAt 0x800006f4)[0]!) (by decide) DTF.cut_800006f4 (by decide) (by decide)
-theorem DTF.leaf_800006f4_1 : LeafGoal DTF.plan DTF.plan.cuts[10]! ((DTF.plan.leaves 0x800006f4)[1]!) :=
-  leaf_gen (table[10]!) ((leavesAt 0x800006f4)[1]!) (by decide) DTF.cut_800006f4 (by decide) (by decide)
-theorem DTF.leaf_8000071c_0 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves 0x8000071c)[0]!) :=
-  leaf_gen (table[11]!) ((leavesAt 0x8000071c)[0]!) (by decide) DTF.cut_8000071c (by decide) (by decide)
-theorem DTF.leaf_8000071c_1 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves 0x8000071c)[1]!) :=
-  leaf_gen (table[11]!) ((leavesAt 0x8000071c)[1]!) (by decide) DTF.cut_8000071c (by decide) (by decide)
-theorem DTF.leaf_8000071c_2 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves 0x8000071c)[2]!) :=
-  leaf_gen (table[11]!) ((leavesAt 0x8000071c)[2]!) (by decide) DTF.cut_8000071c (by decide) (by decide)
-theorem DTF.leaf_8000071c_3 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves 0x8000071c)[3]!) :=
-  leaf_gen (table[11]!) ((leavesAt 0x8000071c)[3]!) (by decide) DTF.cut_8000071c (by decide) (by decide)
-theorem DTF.leaf_8000071c_4 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves 0x8000071c)[4]!) :=
-  leaf_gen (table[11]!) ((leavesAt 0x8000071c)[4]!) (by decide) DTF.cut_8000071c (by decide) (by decide)
-theorem DTF.leaf_8000075c_0 : LeafGoal DTF.plan DTF.plan.cuts[12]! ((DTF.plan.leaves 0x8000075c)[0]!) :=
-  leaf_gen (table[12]!) ((leavesAt 0x8000075c)[0]!) (by decide) DTF.cut_8000075c (by decide) (by decide)
-theorem DTF.leaf_80000770_0 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves 0x80000770)[0]!) :=
-  leaf_gen (table[13]!) ((leavesAt 0x80000770)[0]!) (by decide) DTF.cut_80000770 (by decide) (by decide)
-theorem DTF.leaf_80000770_1 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves 0x80000770)[1]!) :=
-  leaf_gen (table[13]!) ((leavesAt 0x80000770)[1]!) (by decide) DTF.cut_80000770 (by decide) (by decide)
-theorem DTF.leaf_80000770_2 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves 0x80000770)[2]!) :=
-  leaf_gen (table[13]!) ((leavesAt 0x80000770)[2]!) (by decide) DTF.cut_80000770 (by decide) (by decide)
-theorem DTF.leaf_80000770_3 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves 0x80000770)[3]!) :=
-  leaf_gen (table[13]!) ((leavesAt 0x80000770)[3]!) (by decide) DTF.cut_80000770 (by decide) (by decide)
-theorem DTF.leaf_80000770_4 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves 0x80000770)[4]!) :=
-  leaf_gen (table[13]!) ((leavesAt 0x80000770)[4]!) (by decide) DTF.cut_80000770 (by decide) (by decide)
-theorem DTF.leaf_800007b4_0 : LeafGoal DTF.plan DTF.plan.cuts[14]! ((DTF.plan.leaves 0x800007b4)[0]!) :=
-  leaf_gen (table[14]!) ((leavesAt 0x800007b4)[0]!) (by decide) DTF.cut_800007b4 (by decide) (by decide)
-theorem DTF.leaf_800007b4_1 : LeafGoal DTF.plan DTF.plan.cuts[14]! ((DTF.plan.leaves 0x800007b4)[1]!) :=
-  leaf_gen (table[14]!) ((leavesAt 0x800007b4)[1]!) (by decide) DTF.cut_800007b4 (by decide) (by decide)
-theorem DTF.leaf_800007dc_0 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves 0x800007dc)[0]!) :=
-  leaf_gen (table[15]!) ((leavesAt 0x800007dc)[0]!) (by decide) DTF.cut_800007dc (by decide) (by decide)
-theorem DTF.leaf_800007dc_1 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves 0x800007dc)[1]!) :=
-  leaf_gen (table[15]!) ((leavesAt 0x800007dc)[1]!) (by decide) DTF.cut_800007dc (by decide) (by decide)
-theorem DTF.leaf_800007dc_2 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves 0x800007dc)[2]!) :=
-  leaf_gen (table[15]!) ((leavesAt 0x800007dc)[2]!) (by decide) DTF.cut_800007dc (by decide) (by decide)
-theorem DTF.leaf_800007dc_3 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves 0x800007dc)[3]!) :=
-  leaf_gen (table[15]!) ((leavesAt 0x800007dc)[3]!) (by decide) DTF.cut_800007dc (by decide) (by decide)
-theorem DTF.leaf_800007dc_4 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves 0x800007dc)[4]!) :=
-  leaf_gen (table[15]!) ((leavesAt 0x800007dc)[4]!) (by decide) DTF.cut_800007dc (by decide) (by decide)
-theorem DTF.leaf_8000081c_0 : LeafGoal DTF.plan DTF.plan.cuts[16]! ((DTF.plan.leaves 0x8000081c)[0]!) :=
-  leaf_gen (table[16]!) ((leavesAt 0x8000081c)[0]!) (by decide) DTF.cut_8000081c (by decide) (by decide)
-theorem DTF.leaf_80000830_0 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves 0x80000830)[0]!) :=
-  leaf_gen (table[17]!) ((leavesAt 0x80000830)[0]!) (by decide) DTF.cut_80000830 (by decide) (by decide)
-theorem DTF.leaf_80000830_1 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves 0x80000830)[1]!) :=
-  leaf_gen (table[17]!) ((leavesAt 0x80000830)[1]!) (by decide) DTF.cut_80000830 (by decide) (by decide)
-theorem DTF.leaf_80000830_2 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves 0x80000830)[2]!) :=
-  leaf_gen (table[17]!) ((leavesAt 0x80000830)[2]!) (by decide) DTF.cut_80000830 (by decide) (by decide)
-theorem DTF.leaf_80000830_3 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves 0x80000830)[3]!) :=
-  leaf_gen (table[17]!) ((leavesAt 0x80000830)[3]!) (by decide) DTF.cut_80000830 (by decide) (by decide)
-theorem DTF.leaf_80000830_4 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves 0x80000830)[4]!) :=
-  leaf_gen (table[17]!) ((leavesAt 0x80000830)[4]!) (by decide) DTF.cut_80000830 (by decide) (by decide)
-theorem DTF.leaf_80000874_0 : LeafGoal DTF.plan DTF.plan.cuts[18]! ((DTF.plan.leaves 0x80000874)[0]!) :=
-  leaf_gen (table[18]!) ((leavesAt 0x80000874)[0]!) (by decide) DTF.cut_80000874 (by decide) (by decide)
-theorem DTF.leaf_80000874_1 : LeafGoal DTF.plan DTF.plan.cuts[18]! ((DTF.plan.leaves 0x80000874)[1]!) :=
-  leaf_gen (table[18]!) ((leavesAt 0x80000874)[1]!) (by decide) DTF.cut_80000874 (by decide) (by decide)
-theorem DTF.leaf_8000089c_0 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves 0x8000089c)[0]!) :=
-  leaf_gen (table[19]!) ((leavesAt 0x8000089c)[0]!) (by decide) DTF.cut_8000089c (by decide) (by decide)
-theorem DTF.leaf_8000089c_1 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves 0x8000089c)[1]!) :=
-  leaf_gen (table[19]!) ((leavesAt 0x8000089c)[1]!) (by decide) DTF.cut_8000089c (by decide) (by decide)
-theorem DTF.leaf_8000089c_2 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves 0x8000089c)[2]!) :=
-  leaf_gen (table[19]!) ((leavesAt 0x8000089c)[2]!) (by decide) DTF.cut_8000089c (by decide) (by decide)
-theorem DTF.leaf_8000089c_3 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves 0x8000089c)[3]!) :=
-  leaf_gen (table[19]!) ((leavesAt 0x8000089c)[3]!) (by decide) DTF.cut_8000089c (by decide) (by decide)
-theorem DTF.leaf_8000089c_4 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves 0x8000089c)[4]!) :=
-  leaf_gen (table[19]!) ((leavesAt 0x8000089c)[4]!) (by decide) DTF.cut_8000089c (by decide) (by decide)
-theorem DTF.leaf_800008e8_0 : LeafGoal DTF.plan DTF.plan.cuts[20]! ((DTF.plan.leaves 0x800008e8)[0]!) :=
-  leaf_gen (table[20]!) ((leavesAt 0x800008e8)[0]!) (by decide) DTF.cut_800008e8 (by decide) (by decide)
-theorem DTF.leaf_800008e8_1 : LeafGoal DTF.plan DTF.plan.cuts[20]! ((DTF.plan.leaves 0x800008e8)[1]!) :=
-  leaf_gen (table[20]!) ((leavesAt 0x800008e8)[1]!) (by decide) DTF.cut_800008e8 (by decide) (by decide)
-theorem DTF.leaf_80000910_0 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves 0x80000910)[0]!) :=
-  leaf_gen (table[21]!) ((leavesAt 0x80000910)[0]!) (by decide) DTF.cut_80000910 (by decide) (by decide)
-theorem DTF.leaf_80000910_1 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves 0x80000910)[1]!) :=
-  leaf_gen (table[21]!) ((leavesAt 0x80000910)[1]!) (by decide) DTF.cut_80000910 (by decide) (by decide)
-theorem DTF.leaf_80000910_2 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves 0x80000910)[2]!) :=
-  leaf_gen (table[21]!) ((leavesAt 0x80000910)[2]!) (by decide) DTF.cut_80000910 (by decide) (by decide)
-theorem DTF.leaf_80000910_3 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves 0x80000910)[3]!) :=
-  leaf_gen (table[21]!) ((leavesAt 0x80000910)[3]!) (by decide) DTF.cut_80000910 (by decide) (by decide)
-theorem DTF.leaf_80000910_4 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves 0x80000910)[4]!) :=
-  leaf_gen (table[21]!) ((leavesAt 0x80000910)[4]!) (by decide) DTF.cut_80000910 (by decide) (by decide)
-theorem DTF.leaf_80000960_0 : LeafGoal DTF.plan DTF.plan.cuts[22]! ((DTF.plan.leaves 0x80000960)[0]!) :=
-  leaf_gen (table[22]!) ((leavesAt 0x80000960)[0]!) (by decide) DTF.cut_80000960 (by decide) (by decide)
-theorem DTF.leaf_80000960_1 : LeafGoal DTF.plan DTF.plan.cuts[22]! ((DTF.plan.leaves 0x80000960)[1]!) :=
-  leaf_gen (table[22]!) ((leavesAt 0x80000960)[1]!) (by decide) DTF.cut_80000960 (by decide) (by decide)
-theorem DTF.leaf_80000994_0 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves 0x80000994)[0]!) :=
-  leaf_gen (table[23]!) ((leavesAt 0x80000994)[0]!) (by decide) DTF.cut_80000994 (by decide) (by decide)
-theorem DTF.leaf_80000994_1 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves 0x80000994)[1]!) :=
-  leaf_gen (table[23]!) ((leavesAt 0x80000994)[1]!) (by decide) DTF.cut_80000994 (by decide) (by decide)
-theorem DTF.leaf_80000994_2 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves 0x80000994)[2]!) :=
-  leaf_gen (table[23]!) ((leavesAt 0x80000994)[2]!) (by decide) DTF.cut_80000994 (by decide) (by decide)
-theorem DTF.leaf_80000994_3 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves 0x80000994)[3]!) :=
-  leaf_gen (table[23]!) ((leavesAt 0x80000994)[3]!) (by decide) DTF.cut_80000994 (by decide) (by decide)
-theorem DTF.leaf_80000994_4 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves 0x80000994)[4]!) :=
-  leaf_gen (table[23]!) ((leavesAt 0x80000994)[4]!) (by decide) DTF.cut_80000994 (by decide) (by decide)
-theorem DTF.leaf_800009d8_0 : LeafGoal DTF.plan DTF.plan.cuts[24]! ((DTF.plan.leaves 0x800009d8)[0]!) :=
-  leaf_gen (table[24]!) ((leavesAt 0x800009d8)[0]!) (by decide) DTF.cut_800009d8 (by decide) (by decide)
-theorem DTF.leaf_800009d8_1 : LeafGoal DTF.plan DTF.plan.cuts[24]! ((DTF.plan.leaves 0x800009d8)[1]!) :=
-  leaf_gen (table[24]!) ((leavesAt 0x800009d8)[1]!) (by decide) DTF.cut_800009d8 (by decide) (by decide)
-theorem DTF.leaf_80000a00_0 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves 0x80000a00)[0]!) :=
-  leaf_gen (table[25]!) ((leavesAt 0x80000a00)[0]!) (by decide) DTF.cut_80000a00 (by decide) (by decide)
-theorem DTF.leaf_80000a00_1 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves 0x80000a00)[1]!) :=
-  leaf_gen (table[25]!) ((leavesAt 0x80000a00)[1]!) (by decide) DTF.cut_80000a00 (by decide) (by decide)
-theorem DTF.leaf_80000a00_2 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves 0x80000a00)[2]!) :=
-  leaf_gen (table[25]!) ((leavesAt 0x80000a00)[2]!) (by decide) DTF.cut_80000a00 (by decide) (by decide)
-theorem DTF.leaf_80000a00_3 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves 0x80000a00)[3]!) :=
-  leaf_gen (table[25]!) ((leavesAt 0x80000a00)[3]!) (by decide) DTF.cut_80000a00 (by decide) (by decide)
-theorem DTF.leaf_80000a00_4 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves 0x80000a00)[4]!) :=
-  leaf_gen (table[25]!) ((leavesAt 0x80000a00)[4]!) (by decide) DTF.cut_80000a00 (by decide) (by decide)
-theorem DTF.leaf_80000a48_0 : LeafGoal DTF.plan DTF.plan.cuts[26]! ((DTF.plan.leaves 0x80000a48)[0]!) :=
-  leaf_gen (table[26]!) ((leavesAt 0x80000a48)[0]!) (by decide) DTF.cut_80000a48 (by decide) (by decide)
-theorem DTF.leaf_80000a48_1 : LeafGoal DTF.plan DTF.plan.cuts[26]! ((DTF.plan.leaves 0x80000a48)[1]!) :=
-  leaf_gen (table[26]!) ((leavesAt 0x80000a48)[1]!) (by decide) DTF.cut_80000a48 (by decide) (by decide)
-theorem DTF.leaf_80000a70_0 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves 0x80000a70)[0]!) :=
-  leaf_gen (table[27]!) ((leavesAt 0x80000a70)[0]!) (by decide) DTF.cut_80000a70 (by decide) (by decide)
-theorem DTF.leaf_80000a70_1 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves 0x80000a70)[1]!) :=
-  leaf_gen (table[27]!) ((leavesAt 0x80000a70)[1]!) (by decide) DTF.cut_80000a70 (by decide) (by decide)
-theorem DTF.leaf_80000a70_2 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves 0x80000a70)[2]!) :=
-  leaf_gen (table[27]!) ((leavesAt 0x80000a70)[2]!) (by decide) DTF.cut_80000a70 (by decide) (by decide)
-theorem DTF.leaf_80000a70_3 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves 0x80000a70)[3]!) :=
-  leaf_gen (table[27]!) ((leavesAt 0x80000a70)[3]!) (by decide) DTF.cut_80000a70 (by decide) (by decide)
-theorem DTF.leaf_80000a70_4 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves 0x80000a70)[4]!) :=
-  leaf_gen (table[27]!) ((leavesAt 0x80000a70)[4]!) (by decide) DTF.cut_80000a70 (by decide) (by decide)
-theorem DTF.leaf_80000ac4_0 : LeafGoal DTF.plan DTF.plan.cuts[28]! ((DTF.plan.leaves 0x80000ac4)[0]!) :=
-  leaf_gen (table[28]!) ((leavesAt 0x80000ac4)[0]!) (by decide) DTF.cut_80000ac4 (by decide) (by decide)
-theorem DTF.leaf_80000ac4_1 : LeafGoal DTF.plan DTF.plan.cuts[28]! ((DTF.plan.leaves 0x80000ac4)[1]!) :=
-  leaf_gen (table[28]!) ((leavesAt 0x80000ac4)[1]!) (by decide) DTF.cut_80000ac4 (by decide) (by decide)
-theorem DTF.leaf_80000af8_0 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves 0x80000af8)[0]!) :=
-  leaf_gen (table[29]!) ((leavesAt 0x80000af8)[0]!) (by decide) DTF.cut_80000af8 (by decide) (by decide)
-theorem DTF.leaf_80000af8_1 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves 0x80000af8)[1]!) :=
-  leaf_gen (table[29]!) ((leavesAt 0x80000af8)[1]!) (by decide) DTF.cut_80000af8 (by decide) (by decide)
-theorem DTF.leaf_80000af8_2 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves 0x80000af8)[2]!) :=
-  leaf_gen (table[29]!) ((leavesAt 0x80000af8)[2]!) (by decide) DTF.cut_80000af8 (by decide) (by decide)
-theorem DTF.leaf_80000af8_3 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves 0x80000af8)[3]!) :=
-  leaf_gen (table[29]!) ((leavesAt 0x80000af8)[3]!) (by decide) DTF.cut_80000af8 (by decide) (by decide)
-theorem DTF.leaf_80000af8_4 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves 0x80000af8)[4]!) :=
-  leaf_gen (table[29]!) ((leavesAt 0x80000af8)[4]!) (by decide) DTF.cut_80000af8 (by decide) (by decide)
-theorem DTF.leaf_80000b4c_0 : LeafGoal DTF.plan DTF.plan.cuts[30]! ((DTF.plan.leaves 0x80000b4c)[0]!) :=
-  leaf_gen (table[30]!) ((leavesAt 0x80000b4c)[0]!) (by decide) DTF.cut_80000b4c (by decide) (by decide)
-theorem DTF.leaf_80000b4c_1 : LeafGoal DTF.plan DTF.plan.cuts[30]! ((DTF.plan.leaves 0x80000b4c)[1]!) :=
-  leaf_gen (table[30]!) ((leavesAt 0x80000b4c)[1]!) (by decide) DTF.cut_80000b4c (by decide) (by decide)
-theorem DTF.leaf_80000b80_0 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves 0x80000b80)[0]!) :=
-  leaf_gen (table[31]!) ((leavesAt 0x80000b80)[0]!) (by decide) DTF.cut_80000b80 (by decide) (by decide)
-theorem DTF.leaf_80000b80_1 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves 0x80000b80)[1]!) :=
-  leaf_gen (table[31]!) ((leavesAt 0x80000b80)[1]!) (by decide) DTF.cut_80000b80 (by decide) (by decide)
-theorem DTF.leaf_80000b80_2 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves 0x80000b80)[2]!) :=
-  leaf_gen (table[31]!) ((leavesAt 0x80000b80)[2]!) (by decide) DTF.cut_80000b80 (by decide) (by decide)
-theorem DTF.leaf_80000b80_3 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves 0x80000b80)[3]!) :=
-  leaf_gen (table[31]!) ((leavesAt 0x80000b80)[3]!) (by decide) DTF.cut_80000b80 (by decide) (by decide)
-theorem DTF.leaf_80000b80_4 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves 0x80000b80)[4]!) :=
-  leaf_gen (table[31]!) ((leavesAt 0x80000b80)[4]!) (by decide) DTF.cut_80000b80 (by decide) (by decide)
-theorem DTF.leaf_80000bc4_0 : LeafGoal DTF.plan DTF.plan.cuts[32]! ((DTF.plan.leaves 0x80000bc4)[0]!) :=
-  leaf_gen (table[32]!) ((leavesAt 0x80000bc4)[0]!) (by decide) DTF.cut_80000bc4 (by decide) (by decide)
-theorem DTF.leaf_80000bc4_1 : LeafGoal DTF.plan DTF.plan.cuts[32]! ((DTF.plan.leaves 0x80000bc4)[1]!) :=
-  leaf_gen (table[32]!) ((leavesAt 0x80000bc4)[1]!) (by decide) DTF.cut_80000bc4 (by decide) (by decide)
-theorem DTF.leaf_80000bec_0 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves 0x80000bec)[0]!) :=
-  leaf_gen (table[33]!) ((leavesAt 0x80000bec)[0]!) (by decide) DTF.cut_80000bec (by decide) (by decide)
-theorem DTF.leaf_80000bec_1 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves 0x80000bec)[1]!) :=
-  leaf_gen (table[33]!) ((leavesAt 0x80000bec)[1]!) (by decide) DTF.cut_80000bec (by decide) (by decide)
-theorem DTF.leaf_80000bec_2 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves 0x80000bec)[2]!) :=
-  leaf_gen (table[33]!) ((leavesAt 0x80000bec)[2]!) (by decide) DTF.cut_80000bec (by decide) (by decide)
-theorem DTF.leaf_80000bec_3 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves 0x80000bec)[3]!) :=
-  leaf_gen (table[33]!) ((leavesAt 0x80000bec)[3]!) (by decide) DTF.cut_80000bec (by decide) (by decide)
-theorem DTF.leaf_80000bec_4 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves 0x80000bec)[4]!) :=
-  leaf_gen (table[33]!) ((leavesAt 0x80000bec)[4]!) (by decide) DTF.cut_80000bec (by decide) (by decide)
-theorem DTF.leaf_80000c34_0 : LeafGoal DTF.plan DTF.plan.cuts[34]! ((DTF.plan.leaves 0x80000c34)[0]!) :=
-  leaf_gen (table[34]!) ((leavesAt 0x80000c34)[0]!) (by decide) DTF.cut_80000c34 (by decide) (by decide)
-theorem DTF.leaf_80000c34_1 : LeafGoal DTF.plan DTF.plan.cuts[34]! ((DTF.plan.leaves 0x80000c34)[1]!) :=
-  leaf_gen (table[34]!) ((leavesAt 0x80000c34)[1]!) (by decide) DTF.cut_80000c34 (by decide) (by decide)
-theorem DTF.leaf_80000c5c_0 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves 0x80000c5c)[0]!) :=
-  leaf_gen (table[35]!) ((leavesAt 0x80000c5c)[0]!) (by decide) DTF.cut_80000c5c (by decide) (by decide)
-theorem DTF.leaf_80000c5c_1 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves 0x80000c5c)[1]!) :=
-  leaf_gen (table[35]!) ((leavesAt 0x80000c5c)[1]!) (by decide) DTF.cut_80000c5c (by decide) (by decide)
-theorem DTF.leaf_80000c5c_2 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves 0x80000c5c)[2]!) :=
-  leaf_gen (table[35]!) ((leavesAt 0x80000c5c)[2]!) (by decide) DTF.cut_80000c5c (by decide) (by decide)
-theorem DTF.leaf_80000c5c_3 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves 0x80000c5c)[3]!) :=
-  leaf_gen (table[35]!) ((leavesAt 0x80000c5c)[3]!) (by decide) DTF.cut_80000c5c (by decide) (by decide)
-theorem DTF.leaf_80000c5c_4 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves 0x80000c5c)[4]!) :=
-  leaf_gen (table[35]!) ((leavesAt 0x80000c5c)[4]!) (by decide) DTF.cut_80000c5c (by decide) (by decide)
-theorem DTF.leaf_80000cb0_0 : LeafGoal DTF.plan DTF.plan.cuts[36]! ((DTF.plan.leaves 0x80000cb0)[0]!) :=
-  leaf_gen (table[36]!) ((leavesAt 0x80000cb0)[0]!) (by decide) DTF.cut_80000cb0 (by decide) (by decide)
-theorem DTF.leaf_80000cb0_1 : LeafGoal DTF.plan DTF.plan.cuts[36]! ((DTF.plan.leaves 0x80000cb0)[1]!) :=
-  leaf_gen (table[36]!) ((leavesAt 0x80000cb0)[1]!) (by decide) DTF.cut_80000cb0 (by decide) (by decide)
-theorem DTF.leaf_80000ce4_0 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves 0x80000ce4)[0]!) :=
-  leaf_gen (table[37]!) ((leavesAt 0x80000ce4)[0]!) (by decide) DTF.cut_80000ce4 (by decide) (by decide)
-theorem DTF.leaf_80000ce4_1 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves 0x80000ce4)[1]!) :=
-  leaf_gen (table[37]!) ((leavesAt 0x80000ce4)[1]!) (by decide) DTF.cut_80000ce4 (by decide) (by decide)
-theorem DTF.leaf_80000ce4_2 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves 0x80000ce4)[2]!) :=
-  leaf_gen (table[37]!) ((leavesAt 0x80000ce4)[2]!) (by decide) DTF.cut_80000ce4 (by decide) (by decide)
-theorem DTF.leaf_80000ce4_3 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves 0x80000ce4)[3]!) :=
-  leaf_gen (table[37]!) ((leavesAt 0x80000ce4)[3]!) (by decide) DTF.cut_80000ce4 (by decide) (by decide)
-theorem DTF.leaf_80000ce4_4 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves 0x80000ce4)[4]!) :=
-  leaf_gen (table[37]!) ((leavesAt 0x80000ce4)[4]!) (by decide) DTF.cut_80000ce4 (by decide) (by decide)
-theorem DTF.leaf_80000d38_0 : LeafGoal DTF.plan DTF.plan.cuts[38]! ((DTF.plan.leaves 0x80000d38)[0]!) :=
-  leaf_gen (table[38]!) ((leavesAt 0x80000d38)[0]!) (by decide) DTF.cut_80000d38 (by decide) (by decide)
-theorem DTF.leaf_80000d38_1 : LeafGoal DTF.plan DTF.plan.cuts[38]! ((DTF.plan.leaves 0x80000d38)[1]!) :=
-  leaf_gen (table[38]!) ((leavesAt 0x80000d38)[1]!) (by decide) DTF.cut_80000d38 (by decide) (by decide)
-theorem DTF.leaf_80000d6c_0 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves 0x80000d6c)[0]!) :=
-  leaf_gen (table[39]!) ((leavesAt 0x80000d6c)[0]!) (by decide) DTF.cut_80000d6c (by decide) (by decide)
-theorem DTF.leaf_80000d6c_1 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves 0x80000d6c)[1]!) :=
-  leaf_gen (table[39]!) ((leavesAt 0x80000d6c)[1]!) (by decide) DTF.cut_80000d6c (by decide) (by decide)
-theorem DTF.leaf_80000d6c_2 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves 0x80000d6c)[2]!) :=
-  leaf_gen (table[39]!) ((leavesAt 0x80000d6c)[2]!) (by decide) DTF.cut_80000d6c (by decide) (by decide)
-theorem DTF.leaf_80000d6c_3 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves 0x80000d6c)[3]!) :=
-  leaf_gen (table[39]!) ((leavesAt 0x80000d6c)[3]!) (by decide) DTF.cut_80000d6c (by decide) (by decide)
-theorem DTF.leaf_80000d6c_4 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves 0x80000d6c)[4]!) :=
-  leaf_gen (table[39]!) ((leavesAt 0x80000d6c)[4]!) (by decide) DTF.cut_80000d6c (by decide) (by decide)
-theorem DTF.leaf_80000db0_0 : LeafGoal DTF.plan DTF.plan.cuts[40]! ((DTF.plan.leaves 0x80000db0)[0]!) :=
-  leaf_gen (table[40]!) ((leavesAt 0x80000db0)[0]!) (by decide) DTF.cut_80000db0 (by decide) (by decide)
-theorem DTF.leaf_80000db0_1 : LeafGoal DTF.plan DTF.plan.cuts[40]! ((DTF.plan.leaves 0x80000db0)[1]!) :=
-  leaf_gen (table[40]!) ((leavesAt 0x80000db0)[1]!) (by decide) DTF.cut_80000db0 (by decide) (by decide)
-theorem DTF.leaf_80000dd8_0 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves 0x80000dd8)[0]!) :=
-  leaf_gen (table[41]!) ((leavesAt 0x80000dd8)[0]!) (by decide) DTF.cut_80000dd8 (by decide) (by decide)
-theorem DTF.leaf_80000dd8_1 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves 0x80000dd8)[1]!) :=
-  leaf_gen (table[41]!) ((leavesAt 0x80000dd8)[1]!) (by decide) DTF.cut_80000dd8 (by decide) (by decide)
-theorem DTF.leaf_80000dd8_2 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves 0x80000dd8)[2]!) :=
-  leaf_gen (table[41]!) ((leavesAt 0x80000dd8)[2]!) (by decide) DTF.cut_80000dd8 (by decide) (by decide)
-theorem DTF.leaf_80000dd8_3 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves 0x80000dd8)[3]!) :=
-  leaf_gen (table[41]!) ((leavesAt 0x80000dd8)[3]!) (by decide) DTF.cut_80000dd8 (by decide) (by decide)
-theorem DTF.leaf_80000dd8_4 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves 0x80000dd8)[4]!) :=
-  leaf_gen (table[41]!) ((leavesAt 0x80000dd8)[4]!) (by decide) DTF.cut_80000dd8 (by decide) (by decide)
-theorem DTF.leaf_80000e20_0 : LeafGoal DTF.plan DTF.plan.cuts[42]! ((DTF.plan.leaves 0x80000e20)[0]!) :=
-  leaf_gen (table[42]!) ((leavesAt 0x80000e20)[0]!) (by decide) DTF.cut_80000e20 (by decide) (by decide)
-theorem DTF.leaf_80000e20_1 : LeafGoal DTF.plan DTF.plan.cuts[42]! ((DTF.plan.leaves 0x80000e20)[1]!) :=
-  leaf_gen (table[42]!) ((leavesAt 0x80000e20)[1]!) (by decide) DTF.cut_80000e20 (by decide) (by decide)
-theorem DTF.leaf_80000e48_0 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves 0x80000e48)[0]!) :=
-  leaf_gen (table[43]!) ((leavesAt 0x80000e48)[0]!) (by decide) DTF.cut_80000e48 (by decide) (by decide)
-theorem DTF.leaf_80000e48_1 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves 0x80000e48)[1]!) :=
-  leaf_gen (table[43]!) ((leavesAt 0x80000e48)[1]!) (by decide) DTF.cut_80000e48 (by decide) (by decide)
-theorem DTF.leaf_80000e48_2 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves 0x80000e48)[2]!) :=
-  leaf_gen (table[43]!) ((leavesAt 0x80000e48)[2]!) (by decide) DTF.cut_80000e48 (by decide) (by decide)
-theorem DTF.leaf_80000e48_3 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves 0x80000e48)[3]!) :=
-  leaf_gen (table[43]!) ((leavesAt 0x80000e48)[3]!) (by decide) DTF.cut_80000e48 (by decide) (by decide)
-theorem DTF.leaf_80000e48_4 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves 0x80000e48)[4]!) :=
-  leaf_gen (table[43]!) ((leavesAt 0x80000e48)[4]!) (by decide) DTF.cut_80000e48 (by decide) (by decide)
-theorem DTF.leaf_80000e9c_0 : LeafGoal DTF.plan DTF.plan.cuts[44]! ((DTF.plan.leaves 0x80000e9c)[0]!) :=
-  leaf_gen (table[44]!) ((leavesAt 0x80000e9c)[0]!) (by decide) DTF.cut_80000e9c (by decide) (by decide)
-theorem DTF.leaf_80000e9c_1 : LeafGoal DTF.plan DTF.plan.cuts[44]! ((DTF.plan.leaves 0x80000e9c)[1]!) :=
-  leaf_gen (table[44]!) ((leavesAt 0x80000e9c)[1]!) (by decide) DTF.cut_80000e9c (by decide) (by decide)
-theorem DTF.leaf_80000ed0_0 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves 0x80000ed0)[0]!) :=
-  leaf_gen (table[45]!) ((leavesAt 0x80000ed0)[0]!) (by decide) DTF.cut_80000ed0 (by decide) (by decide)
-theorem DTF.leaf_80000ed0_1 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves 0x80000ed0)[1]!) :=
-  leaf_gen (table[45]!) ((leavesAt 0x80000ed0)[1]!) (by decide) DTF.cut_80000ed0 (by decide) (by decide)
-theorem DTF.leaf_80000ed0_2 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves 0x80000ed0)[2]!) :=
-  leaf_gen (table[45]!) ((leavesAt 0x80000ed0)[2]!) (by decide) DTF.cut_80000ed0 (by decide) (by decide)
-theorem DTF.leaf_80000ed0_3 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves 0x80000ed0)[3]!) :=
-  leaf_gen (table[45]!) ((leavesAt 0x80000ed0)[3]!) (by decide) DTF.cut_80000ed0 (by decide) (by decide)
-theorem DTF.leaf_80000ed0_4 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves 0x80000ed0)[4]!) :=
-  leaf_gen (table[45]!) ((leavesAt 0x80000ed0)[4]!) (by decide) DTF.cut_80000ed0 (by decide) (by decide)
-theorem DTF.leaf_80000f24_0 : LeafGoal DTF.plan DTF.plan.cuts[46]! ((DTF.plan.leaves 0x80000f24)[0]!) :=
-  leaf_gen (table[46]!) ((leavesAt 0x80000f24)[0]!) (by decide) DTF.cut_80000f24 (by decide) (by decide)
-theorem DTF.leaf_80000f24_1 : LeafGoal DTF.plan DTF.plan.cuts[46]! ((DTF.plan.leaves 0x80000f24)[1]!) :=
-  leaf_gen (table[46]!) ((leavesAt 0x80000f24)[1]!) (by decide) DTF.cut_80000f24 (by decide) (by decide)
-theorem DTF.leaf_80000f58_0 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves 0x80000f58)[0]!) :=
-  leaf_gen (table[47]!) ((leavesAt 0x80000f58)[0]!) (by decide) DTF.cut_80000f58 (by decide) (by decide)
-theorem DTF.leaf_80000f58_1 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves 0x80000f58)[1]!) :=
-  leaf_gen (table[47]!) ((leavesAt 0x80000f58)[1]!) (by decide) DTF.cut_80000f58 (by decide) (by decide)
-theorem DTF.leaf_80000f58_2 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves 0x80000f58)[2]!) :=
-  leaf_gen (table[47]!) ((leavesAt 0x80000f58)[2]!) (by decide) DTF.cut_80000f58 (by decide) (by decide)
-theorem DTF.leaf_80000f58_3 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves 0x80000f58)[3]!) :=
-  leaf_gen (table[47]!) ((leavesAt 0x80000f58)[3]!) (by decide) DTF.cut_80000f58 (by decide) (by decide)
-theorem DTF.leaf_80000f58_4 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves 0x80000f58)[4]!) :=
-  leaf_gen (table[47]!) ((leavesAt 0x80000f58)[4]!) (by decide) DTF.cut_80000f58 (by decide) (by decide)
-theorem DTF.leaf_80000f9c_0 : LeafGoal DTF.plan DTF.plan.cuts[48]! ((DTF.plan.leaves 0x80000f9c)[0]!) :=
-  leaf_gen (table[48]!) ((leavesAt 0x80000f9c)[0]!) (by decide) DTF.cut_80000f9c (by decide) (by decide)
-theorem DTF.leaf_80000f9c_1 : LeafGoal DTF.plan DTF.plan.cuts[48]! ((DTF.plan.leaves 0x80000f9c)[1]!) :=
-  leaf_gen (table[48]!) ((leavesAt 0x80000f9c)[1]!) (by decide) DTF.cut_80000f9c (by decide) (by decide)
-theorem DTF.leaf_80000fc4_0 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves 0x80000fc4)[0]!) :=
-  leaf_gen (table[49]!) ((leavesAt 0x80000fc4)[0]!) (by decide) DTF.cut_80000fc4 (by decide) (by decide)
-theorem DTF.leaf_80000fc4_1 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves 0x80000fc4)[1]!) :=
-  leaf_gen (table[49]!) ((leavesAt 0x80000fc4)[1]!) (by decide) DTF.cut_80000fc4 (by decide) (by decide)
-theorem DTF.leaf_80000fc4_2 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves 0x80000fc4)[2]!) :=
-  leaf_gen (table[49]!) ((leavesAt 0x80000fc4)[2]!) (by decide) DTF.cut_80000fc4 (by decide) (by decide)
-theorem DTF.leaf_80000fc4_3 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves 0x80000fc4)[3]!) :=
-  leaf_gen (table[49]!) ((leavesAt 0x80000fc4)[3]!) (by decide) DTF.cut_80000fc4 (by decide) (by decide)
-theorem DTF.leaf_80000fc4_4 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves 0x80000fc4)[4]!) :=
-  leaf_gen (table[49]!) ((leavesAt 0x80000fc4)[4]!) (by decide) DTF.cut_80000fc4 (by decide) (by decide)
-theorem DTF.leaf_8000100c_0 : LeafGoal DTF.plan DTF.plan.cuts[50]! ((DTF.plan.leaves 0x8000100c)[0]!) :=
-  leaf_gen (table[50]!) ((leavesAt 0x8000100c)[0]!) (by decide) DTF.cut_8000100c (by decide) (by decide)
-theorem DTF.leaf_8000100c_1 : LeafGoal DTF.plan DTF.plan.cuts[50]! ((DTF.plan.leaves 0x8000100c)[1]!) :=
-  leaf_gen (table[50]!) ((leavesAt 0x8000100c)[1]!) (by decide) DTF.cut_8000100c (by decide) (by decide)
-theorem DTF.leaf_80001034_0 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves 0x80001034)[0]!) :=
-  leaf_gen (table[51]!) ((leavesAt 0x80001034)[0]!) (by decide) DTF.cut_80001034 (by decide) (by decide)
-theorem DTF.leaf_80001034_1 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves 0x80001034)[1]!) :=
-  leaf_gen (table[51]!) ((leavesAt 0x80001034)[1]!) (by decide) DTF.cut_80001034 (by decide) (by decide)
-theorem DTF.leaf_80001034_2 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves 0x80001034)[2]!) :=
-  leaf_gen (table[51]!) ((leavesAt 0x80001034)[2]!) (by decide) DTF.cut_80001034 (by decide) (by decide)
-theorem DTF.leaf_80001034_3 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves 0x80001034)[3]!) :=
-  leaf_gen (table[51]!) ((leavesAt 0x80001034)[3]!) (by decide) DTF.cut_80001034 (by decide) (by decide)
-theorem DTF.leaf_80001034_4 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves 0x80001034)[4]!) :=
-  leaf_gen (table[51]!) ((leavesAt 0x80001034)[4]!) (by decide) DTF.cut_80001034 (by decide) (by decide)
-theorem DTF.leaf_80001084_0 : LeafGoal DTF.plan DTF.plan.cuts[52]! ((DTF.plan.leaves 0x80001084)[0]!) :=
-  leaf_gen (table[52]!) ((leavesAt 0x80001084)[0]!) (by decide) DTF.cut_80001084 (by decide) (by decide)
-theorem DTF.leaf_80001084_1 : LeafGoal DTF.plan DTF.plan.cuts[52]! ((DTF.plan.leaves 0x80001084)[1]!) :=
-  leaf_gen (table[52]!) ((leavesAt 0x80001084)[1]!) (by decide) DTF.cut_80001084 (by decide) (by decide)
-theorem DTF.leaf_800010b8_0 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves 0x800010b8)[0]!) :=
-  leaf_gen (table[53]!) ((leavesAt 0x800010b8)[0]!) (by decide) DTF.cut_800010b8 (by decide) (by decide)
-theorem DTF.leaf_800010b8_1 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves 0x800010b8)[1]!) :=
-  leaf_gen (table[53]!) ((leavesAt 0x800010b8)[1]!) (by decide) DTF.cut_800010b8 (by decide) (by decide)
-theorem DTF.leaf_800010b8_2 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves 0x800010b8)[2]!) :=
-  leaf_gen (table[53]!) ((leavesAt 0x800010b8)[2]!) (by decide) DTF.cut_800010b8 (by decide) (by decide)
-theorem DTF.leaf_800010b8_3 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves 0x800010b8)[3]!) :=
-  leaf_gen (table[53]!) ((leavesAt 0x800010b8)[3]!) (by decide) DTF.cut_800010b8 (by decide) (by decide)
-theorem DTF.leaf_800010b8_4 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves 0x800010b8)[4]!) :=
-  leaf_gen (table[53]!) ((leavesAt 0x800010b8)[4]!) (by decide) DTF.cut_800010b8 (by decide) (by decide)
-theorem DTF.leaf_800010fc_0 : LeafGoal DTF.plan DTF.plan.cuts[54]! ((DTF.plan.leaves 0x800010fc)[0]!) :=
-  leaf_gen (table[54]!) ((leavesAt 0x800010fc)[0]!) (by decide) DTF.cut_800010fc (by decide) (by decide)
-theorem DTF.leaf_800010fc_1 : LeafGoal DTF.plan DTF.plan.cuts[54]! ((DTF.plan.leaves 0x800010fc)[1]!) :=
-  leaf_gen (table[54]!) ((leavesAt 0x800010fc)[1]!) (by decide) DTF.cut_800010fc (by decide) (by decide)
-theorem DTF.leaf_80001124_0 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves 0x80001124)[0]!) :=
-  leaf_gen (table[55]!) ((leavesAt 0x80001124)[0]!) (by decide) DTF.cut_80001124 (by decide) (by decide)
-theorem DTF.leaf_80001124_1 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves 0x80001124)[1]!) :=
-  leaf_gen (table[55]!) ((leavesAt 0x80001124)[1]!) (by decide) DTF.cut_80001124 (by decide) (by decide)
-theorem DTF.leaf_80001124_2 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves 0x80001124)[2]!) :=
-  leaf_gen (table[55]!) ((leavesAt 0x80001124)[2]!) (by decide) DTF.cut_80001124 (by decide) (by decide)
-theorem DTF.leaf_80001124_3 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves 0x80001124)[3]!) :=
-  leaf_gen (table[55]!) ((leavesAt 0x80001124)[3]!) (by decide) DTF.cut_80001124 (by decide) (by decide)
-theorem DTF.leaf_80001124_4 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves 0x80001124)[4]!) :=
-  leaf_gen (table[55]!) ((leavesAt 0x80001124)[4]!) (by decide) DTF.cut_80001124 (by decide) (by decide)
-theorem DTF.leaf_800011b4_0 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves 0x800011b4)[0]!) :=
-  leaf_gen (table[56]!) ((leavesAt 0x800011b4)[0]!) (by decide) DTF.cut_800011b4 (by decide) (by decide)
-theorem DTF.leaf_800011b4_1 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves 0x800011b4)[1]!) :=
-  leaf_gen (table[56]!) ((leavesAt 0x800011b4)[1]!) (by decide) DTF.cut_800011b4 (by decide) (by decide)
-theorem DTF.leaf_800011b4_2 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves 0x800011b4)[2]!) :=
-  leaf_gen (table[56]!) ((leavesAt 0x800011b4)[2]!) (by decide) DTF.cut_800011b4 (by decide) (by decide)
-theorem DTF.leaf_800011b4_3 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves 0x800011b4)[3]!) :=
-  leaf_gen (table[56]!) ((leavesAt 0x800011b4)[3]!) (by decide) DTF.cut_800011b4 (by decide) (by decide)
-theorem DTF.leaf_800011b4_4 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves 0x800011b4)[4]!) :=
-  leaf_gen (table[56]!) ((leavesAt 0x800011b4)[4]!) (by decide) DTF.cut_800011b4 (by decide) (by decide)
-theorem DTF.leaf_800011f0_0 : LeafGoal DTF.plan DTF.plan.cuts[57]! ((DTF.plan.leaves 0x800011f0)[0]!) :=
-  leaf_gen (table[57]!) ((leavesAt 0x800011f0)[0]!) (by decide) DTF.cut_800011f0 (by decide) (by decide)
-theorem DTF.leaf_80001254_0 : LeafGoal DTF.plan DTF.plan.cuts[59]! ((DTF.plan.leaves 0x80001254)[0]!) :=
-  leaf_gen (table[59]!) ((leavesAt 0x80001254)[0]!) (by decide) DTF.cut_80001254 (by decide) (by decide)
-theorem DTF.leaf_80001254_1 : LeafGoal DTF.plan DTF.plan.cuts[59]! ((DTF.plan.leaves 0x80001254)[1]!) :=
-  leaf_gen (table[59]!) ((leavesAt 0x80001254)[1]!) (by decide) DTF.cut_80001254 (by decide) (by decide)
-theorem DTF.leaf_800012f0_0 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves 0x800012f0)[0]!) :=
-  leaf_gen (table[60]!) ((leavesAt 0x800012f0)[0]!) (by decide) DTF.cut_800012f0 (by decide) (by decide)
-theorem DTF.leaf_800012f0_1 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves 0x800012f0)[1]!) :=
-  leaf_gen (table[60]!) ((leavesAt 0x800012f0)[1]!) (by decide) DTF.cut_800012f0 (by decide) (by decide)
-theorem DTF.leaf_800012f0_2 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves 0x800012f0)[2]!) :=
-  leaf_gen (table[60]!) ((leavesAt 0x800012f0)[2]!) (by decide) DTF.cut_800012f0 (by decide) (by decide)
-theorem DTF.leaf_800012f0_3 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves 0x800012f0)[3]!) :=
-  leaf_gen (table[60]!) ((leavesAt 0x800012f0)[3]!) (by decide) DTF.cut_800012f0 (by decide) (by decide)
-theorem DTF.leaf_800012f0_4 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves 0x800012f0)[4]!) :=
-  leaf_gen (table[60]!) ((leavesAt 0x800012f0)[4]!) (by decide) DTF.cut_800012f0 (by decide) (by decide)
-theorem DTF.leaf_8000134c_0 : LeafGoal DTF.plan DTF.plan.cuts[61]! ((DTF.plan.leaves 0x8000134c)[0]!) :=
-  leaf_gen (table[61]!) ((leavesAt 0x8000134c)[0]!) (by decide) DTF.cut_8000134c (by decide) (by decide)
-theorem DTF.leaf_8000134c_1 : LeafGoal DTF.plan DTF.plan.cuts[61]! ((DTF.plan.leaves 0x8000134c)[1]!) :=
-  leaf_gen (table[61]!) ((leavesAt 0x8000134c)[1]!) (by decide) DTF.cut_8000134c (by decide) (by decide)
-theorem DTF.leaf_800013c8_0 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves 0x800013c8)[0]!) :=
-  leaf_gen (table[62]!) ((leavesAt 0x800013c8)[0]!) (by decide) DTF.cut_800013c8 (by decide) (by decide)
-theorem DTF.leaf_800013c8_1 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves 0x800013c8)[1]!) :=
-  leaf_gen (table[62]!) ((leavesAt 0x800013c8)[1]!) (by decide) DTF.cut_800013c8 (by decide) (by decide)
-theorem DTF.leaf_800013c8_2 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves 0x800013c8)[2]!) :=
-  leaf_gen (table[62]!) ((leavesAt 0x800013c8)[2]!) (by decide) DTF.cut_800013c8 (by decide) (by decide)
-theorem DTF.leaf_800013c8_3 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves 0x800013c8)[3]!) :=
-  leaf_gen (table[62]!) ((leavesAt 0x800013c8)[3]!) (by decide) DTF.cut_800013c8 (by decide) (by decide)
-theorem DTF.leaf_80001468_0 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves 0x80001468)[0]!) :=
-  leaf_gen (table[65]!) ((leavesAt 0x80001468)[0]!) (by decide) DTF.cut_80001468 (by decide) (by decide)
-theorem DTF.leaf_80001468_1 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves 0x80001468)[1]!) :=
-  leaf_gen (table[65]!) ((leavesAt 0x80001468)[1]!) (by decide) DTF.cut_80001468 (by decide) (by decide)
-theorem DTF.leaf_80001468_2 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves 0x80001468)[2]!) :=
-  leaf_gen (table[65]!) ((leavesAt 0x80001468)[2]!) (by decide) DTF.cut_80001468 (by decide) (by decide)
-theorem DTF.leaf_80001468_3 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves 0x80001468)[3]!) :=
-  leaf_gen (table[65]!) ((leavesAt 0x80001468)[3]!) (by decide) DTF.cut_80001468 (by decide) (by decide)
-theorem DTF.leaf_80001468_4 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves 0x80001468)[4]!) :=
-  leaf_gen (table[65]!) ((leavesAt 0x80001468)[4]!) (by decide) DTF.cut_80001468 (by decide) (by decide)
-theorem DTF.leaf_800014bc_0 : LeafGoal DTF.plan DTF.plan.cuts[66]! ((DTF.plan.leaves 0x800014bc)[0]!) :=
-  leaf_gen (table[66]!) ((leavesAt 0x800014bc)[0]!) (by decide) DTF.cut_800014bc (by decide) (by decide)
-theorem DTF.leaf_800014bc_1 : LeafGoal DTF.plan DTF.plan.cuts[66]! ((DTF.plan.leaves 0x800014bc)[1]!) :=
-  leaf_gen (table[66]!) ((leavesAt 0x800014bc)[1]!) (by decide) DTF.cut_800014bc (by decide) (by decide)
-theorem DTF.leaf_8000155c_0 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves 0x8000155c)[0]!) :=
-  leaf_gen (table[67]!) ((leavesAt 0x8000155c)[0]!) (by decide) DTF.cut_8000155c (by decide) (by decide)
-theorem DTF.leaf_8000155c_1 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves 0x8000155c)[1]!) :=
-  leaf_gen (table[67]!) ((leavesAt 0x8000155c)[1]!) (by decide) DTF.cut_8000155c (by decide) (by decide)
-theorem DTF.leaf_8000155c_2 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves 0x8000155c)[2]!) :=
-  leaf_gen (table[67]!) ((leavesAt 0x8000155c)[2]!) (by decide) DTF.cut_8000155c (by decide) (by decide)
-theorem DTF.leaf_8000155c_3 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves 0x8000155c)[3]!) :=
-  leaf_gen (table[67]!) ((leavesAt 0x8000155c)[3]!) (by decide) DTF.cut_8000155c (by decide) (by decide)
-theorem DTF.leaf_8000155c_4 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves 0x8000155c)[4]!) :=
-  leaf_gen (table[67]!) ((leavesAt 0x8000155c)[4]!) (by decide) DTF.cut_8000155c (by decide) (by decide)
-theorem DTF.leaf_800015b0_0 : LeafGoal DTF.plan DTF.plan.cuts[68]! ((DTF.plan.leaves 0x800015b0)[0]!) :=
-  leaf_gen (table[68]!) ((leavesAt 0x800015b0)[0]!) (by decide) DTF.cut_800015b0 (by decide) (by decide)
-theorem DTF.leaf_800015b0_1 : LeafGoal DTF.plan DTF.plan.cuts[68]! ((DTF.plan.leaves 0x800015b0)[1]!) :=
-  leaf_gen (table[68]!) ((leavesAt 0x800015b0)[1]!) (by decide) DTF.cut_800015b0 (by decide) (by decide)
-theorem DTF.leaf_80001650_0 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves 0x80001650)[0]!) :=
-  leaf_gen (table[69]!) ((leavesAt 0x80001650)[0]!) (by decide) DTF.cut_80001650 (by decide) (by decide)
-theorem DTF.leaf_80001650_1 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves 0x80001650)[1]!) :=
-  leaf_gen (table[69]!) ((leavesAt 0x80001650)[1]!) (by decide) DTF.cut_80001650 (by decide) (by decide)
-theorem DTF.leaf_80001650_2 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves 0x80001650)[2]!) :=
-  leaf_gen (table[69]!) ((leavesAt 0x80001650)[2]!) (by decide) DTF.cut_80001650 (by decide) (by decide)
-theorem DTF.leaf_80001650_3 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves 0x80001650)[3]!) :=
-  leaf_gen (table[69]!) ((leavesAt 0x80001650)[3]!) (by decide) DTF.cut_80001650 (by decide) (by decide)
-theorem DTF.leaf_80001650_4 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves 0x80001650)[4]!) :=
-  leaf_gen (table[69]!) ((leavesAt 0x80001650)[4]!) (by decide) DTF.cut_80001650 (by decide) (by decide)
-theorem DTF.leaf_800016a4_0 : LeafGoal DTF.plan DTF.plan.cuts[70]! ((DTF.plan.leaves 0x800016a4)[0]!) :=
-  leaf_gen (table[70]!) ((leavesAt 0x800016a4)[0]!) (by decide) DTF.cut_800016a4 (by decide) (by decide)
-theorem DTF.leaf_800016a4_1 : LeafGoal DTF.plan DTF.plan.cuts[70]! ((DTF.plan.leaves 0x800016a4)[1]!) :=
-  leaf_gen (table[70]!) ((leavesAt 0x800016a4)[1]!) (by decide) DTF.cut_800016a4 (by decide) (by decide)
-theorem DTF.leaf_80001708_0 : LeafGoal DTF.plan DTF.plan.cuts[71]! ((DTF.plan.leaves 0x80001708)[0]!) :=
-  leaf_gen (table[71]!) ((leavesAt 0x80001708)[0]!) (by decide) DTF.cut_80001708 (by decide) (by decide)
-theorem DTF.leaf_80001708_1 : LeafGoal DTF.plan DTF.plan.cuts[71]! ((DTF.plan.leaves 0x80001708)[1]!) :=
-  leaf_gen (table[71]!) ((leavesAt 0x80001708)[1]!) (by decide) DTF.cut_80001708 (by decide) (by decide)
-theorem DTF.leaf_80001748_0 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves 0x80001748)[0]!) :=
-  leaf_gen (table[72]!) ((leavesAt 0x80001748)[0]!) (by decide) DTF.cut_80001748 (by decide) (by decide)
-theorem DTF.leaf_80001748_1 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves 0x80001748)[1]!) :=
-  leaf_gen (table[72]!) ((leavesAt 0x80001748)[1]!) (by decide) DTF.cut_80001748 (by decide) (by decide)
-theorem DTF.leaf_80001748_2 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves 0x80001748)[2]!) :=
-  leaf_gen (table[72]!) ((leavesAt 0x80001748)[2]!) (by decide) DTF.cut_80001748 (by decide) (by decide)
-theorem DTF.leaf_80001748_3 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves 0x80001748)[3]!) :=
-  leaf_gen (table[72]!) ((leavesAt 0x80001748)[3]!) (by decide) DTF.cut_80001748 (by decide) (by decide)
-theorem DTF.leaf_800017a0_0 : LeafGoal DTF.plan DTF.plan.cuts[73]! ((DTF.plan.leaves 0x800017a0)[0]!) :=
-  leaf_gen (table[73]!) ((leavesAt 0x800017a0)[0]!) (by decide) DTF.cut_800017a0 (by decide) (by decide)
-theorem DTF.leaf_800017a0_1 : LeafGoal DTF.plan DTF.plan.cuts[73]! ((DTF.plan.leaves 0x800017a0)[1]!) :=
-  leaf_gen (table[73]!) ((leavesAt 0x800017a0)[1]!) (by decide) DTF.cut_800017a0 (by decide) (by decide)
-theorem DTF.leaf_800017c4_0 : LeafGoal DTF.plan DTF.plan.cuts[74]! ((DTF.plan.leaves 0x800017c4)[0]!) :=
-  leaf_gen (table[74]!) ((leavesAt 0x800017c4)[0]!) (by decide) DTF.cut_800017c4 (by decide) (by decide)
-theorem DTF.leaf_800017d8_0 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves 0x800017d8)[0]!) :=
-  leaf_gen (table[75]!) ((leavesAt 0x800017d8)[0]!) (by decide) DTF.cut_800017d8 (by decide) (by decide)
-theorem DTF.leaf_800017d8_1 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves 0x800017d8)[1]!) :=
-  leaf_gen (table[75]!) ((leavesAt 0x800017d8)[1]!) (by decide) DTF.cut_800017d8 (by decide) (by decide)
-theorem DTF.leaf_800017d8_2 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves 0x800017d8)[2]!) :=
-  leaf_gen (table[75]!) ((leavesAt 0x800017d8)[2]!) (by decide) DTF.cut_800017d8 (by decide) (by decide)
-theorem DTF.leaf_800017d8_3 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves 0x800017d8)[3]!) :=
-  leaf_gen (table[75]!) ((leavesAt 0x800017d8)[3]!) (by decide) DTF.cut_800017d8 (by decide) (by decide)
-theorem DTF.leaf_800017d8_4 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves 0x800017d8)[4]!) :=
-  leaf_gen (table[75]!) ((leavesAt 0x800017d8)[4]!) (by decide) DTF.cut_800017d8 (by decide) (by decide)
-theorem DTF.leaf_80001828_0 : LeafGoal DTF.plan DTF.plan.cuts[76]! ((DTF.plan.leaves 0x80001828)[0]!) :=
-  leaf_gen (table[76]!) ((leavesAt 0x80001828)[0]!) (by decide) DTF.cut_80001828 (by decide) (by decide)
-theorem DTF.leaf_80001828_1 : LeafGoal DTF.plan DTF.plan.cuts[76]! ((DTF.plan.leaves 0x80001828)[1]!) :=
-  leaf_gen (table[76]!) ((leavesAt 0x80001828)[1]!) (by decide) DTF.cut_80001828 (by decide) (by decide)
-theorem DTF.leaf_800018a4_0 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves 0x800018a4)[0]!) :=
-  leaf_gen (table[77]!) ((leavesAt 0x800018a4)[0]!) (by decide) DTF.cut_800018a4 (by decide) (by decide)
-theorem DTF.leaf_800018a4_1 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves 0x800018a4)[1]!) :=
-  leaf_gen (table[77]!) ((leavesAt 0x800018a4)[1]!) (by decide) DTF.cut_800018a4 (by decide) (by decide)
-theorem DTF.leaf_800018a4_2 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves 0x800018a4)[2]!) :=
-  leaf_gen (table[77]!) ((leavesAt 0x800018a4)[2]!) (by decide) DTF.cut_800018a4 (by decide) (by decide)
-theorem DTF.leaf_800018a4_3 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves 0x800018a4)[3]!) :=
-  leaf_gen (table[77]!) ((leavesAt 0x800018a4)[3]!) (by decide) DTF.cut_800018a4 (by decide) (by decide)
-theorem DTF.leaf_800018fc_0 : LeafGoal DTF.plan DTF.plan.cuts[78]! ((DTF.plan.leaves 0x800018fc)[0]!) :=
-  leaf_gen (table[78]!) ((leavesAt 0x800018fc)[0]!) (by decide) DTF.cut_800018fc (by decide) (by decide)
-theorem DTF.leaf_800018fc_1 : LeafGoal DTF.plan DTF.plan.cuts[78]! ((DTF.plan.leaves 0x800018fc)[1]!) :=
-  leaf_gen (table[78]!) ((leavesAt 0x800018fc)[1]!) (by decide) DTF.cut_800018fc (by decide) (by decide)
-theorem DTF.leaf_80001940_0 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves 0x80001940)[0]!) :=
-  leaf_gen (table[79]!) ((leavesAt 0x80001940)[0]!) (by decide) DTF.cut_80001940 (by decide) (by decide)
-theorem DTF.leaf_80001940_1 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves 0x80001940)[1]!) :=
-  leaf_gen (table[79]!) ((leavesAt 0x80001940)[1]!) (by decide) DTF.cut_80001940 (by decide) (by decide)
-theorem DTF.leaf_80001940_2 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves 0x80001940)[2]!) :=
-  leaf_gen (table[79]!) ((leavesAt 0x80001940)[2]!) (by decide) DTF.cut_80001940 (by decide) (by decide)
-theorem DTF.leaf_80001940_3 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves 0x80001940)[3]!) :=
-  leaf_gen (table[79]!) ((leavesAt 0x80001940)[3]!) (by decide) DTF.cut_80001940 (by decide) (by decide)
-theorem DTF.leaf_80001998_0 : LeafGoal DTF.plan DTF.plan.cuts[80]! ((DTF.plan.leaves 0x80001998)[0]!) :=
-  leaf_gen (table[80]!) ((leavesAt 0x80001998)[0]!) (by decide) DTF.cut_80001998 (by decide) (by decide)
-theorem DTF.leaf_80001998_1 : LeafGoal DTF.plan DTF.plan.cuts[80]! ((DTF.plan.leaves 0x80001998)[1]!) :=
-  leaf_gen (table[80]!) ((leavesAt 0x80001998)[1]!) (by decide) DTF.cut_80001998 (by decide) (by decide)
-theorem DTF.leaf_800019dc_0 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves 0x800019dc)[0]!) :=
-  leaf_gen (table[81]!) ((leavesAt 0x800019dc)[0]!) (by decide) DTF.cut_800019dc (by decide) (by decide)
-theorem DTF.leaf_800019dc_1 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves 0x800019dc)[1]!) :=
-  leaf_gen (table[81]!) ((leavesAt 0x800019dc)[1]!) (by decide) DTF.cut_800019dc (by decide) (by decide)
-theorem DTF.leaf_800019dc_2 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves 0x800019dc)[2]!) :=
-  leaf_gen (table[81]!) ((leavesAt 0x800019dc)[2]!) (by decide) DTF.cut_800019dc (by decide) (by decide)
-theorem DTF.leaf_800019dc_3 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves 0x800019dc)[3]!) :=
-  leaf_gen (table[81]!) ((leavesAt 0x800019dc)[3]!) (by decide) DTF.cut_800019dc (by decide) (by decide)
-theorem DTF.leaf_80001a34_0 : LeafGoal DTF.plan DTF.plan.cuts[82]! ((DTF.plan.leaves 0x80001a34)[0]!) :=
-  leaf_gen (table[82]!) ((leavesAt 0x80001a34)[0]!) (by decide) DTF.cut_80001a34 (by decide) (by decide)
-theorem DTF.leaf_80001a34_1 : LeafGoal DTF.plan DTF.plan.cuts[82]! ((DTF.plan.leaves 0x80001a34)[1]!) :=
-  leaf_gen (table[82]!) ((leavesAt 0x80001a34)[1]!) (by decide) DTF.cut_80001a34 (by decide) (by decide)
-theorem DTF.leaf_80001a5c_0 : LeafGoal DTF.plan DTF.plan.cuts[83]! ((DTF.plan.leaves 0x80001a5c)[0]!) :=
-  leaf_gen (table[83]!) ((leavesAt 0x80001a5c)[0]!) (by decide) DTF.cut_80001a5c (by decide) (by decide)
-theorem DTF.leaf_80001aa4_0 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves 0x80001aa4)[0]!) :=
-  leaf_gen (table[85]!) ((leavesAt 0x80001aa4)[0]!) (by decide) DTF.cut_80001aa4 (by decide) (by decide)
-theorem DTF.leaf_80001aa4_1 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves 0x80001aa4)[1]!) :=
-  leaf_gen (table[85]!) ((leavesAt 0x80001aa4)[1]!) (by decide) DTF.cut_80001aa4 (by decide) (by decide)
-theorem DTF.leaf_80001aa4_2 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves 0x80001aa4)[2]!) :=
-  leaf_gen (table[85]!) ((leavesAt 0x80001aa4)[2]!) (by decide) DTF.cut_80001aa4 (by decide) (by decide)
-theorem DTF.leaf_80001aa4_3 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves 0x80001aa4)[3]!) :=
-  leaf_gen (table[85]!) ((leavesAt 0x80001aa4)[3]!) (by decide) DTF.cut_80001aa4 (by decide) (by decide)
-theorem DTF.leaf_80001aa4_4 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves 0x80001aa4)[4]!) :=
-  leaf_gen (table[85]!) ((leavesAt 0x80001aa4)[4]!) (by decide) DTF.cut_80001aa4 (by decide) (by decide)
-theorem DTF.leaf_80001ae8_0 : LeafGoal DTF.plan DTF.plan.cuts[86]! ((DTF.plan.leaves 0x80001ae8)[0]!) :=
-  leaf_gen (table[86]!) ((leavesAt 0x80001ae8)[0]!) (by decide) DTF.cut_80001ae8 (by decide) (by decide)
-theorem DTF.leaf_80001ae8_1 : LeafGoal DTF.plan DTF.plan.cuts[86]! ((DTF.plan.leaves 0x80001ae8)[1]!) :=
-  leaf_gen (table[86]!) ((leavesAt 0x80001ae8)[1]!) (by decide) DTF.cut_80001ae8 (by decide) (by decide)
-theorem DTF.leaf_80001b10_0 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves 0x80001b10)[0]!) :=
-  leaf_gen (table[87]!) ((leavesAt 0x80001b10)[0]!) (by decide) DTF.cut_80001b10 (by decide) (by decide)
-theorem DTF.leaf_80001b10_1 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves 0x80001b10)[1]!) :=
-  leaf_gen (table[87]!) ((leavesAt 0x80001b10)[1]!) (by decide) DTF.cut_80001b10 (by decide) (by decide)
-theorem DTF.leaf_80001b10_2 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves 0x80001b10)[2]!) :=
-  leaf_gen (table[87]!) ((leavesAt 0x80001b10)[2]!) (by decide) DTF.cut_80001b10 (by decide) (by decide)
-theorem DTF.leaf_80001b10_3 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves 0x80001b10)[3]!) :=
-  leaf_gen (table[87]!) ((leavesAt 0x80001b10)[3]!) (by decide) DTF.cut_80001b10 (by decide) (by decide)
-theorem DTF.leaf_80001b10_4 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves 0x80001b10)[4]!) :=
-  leaf_gen (table[87]!) ((leavesAt 0x80001b10)[4]!) (by decide) DTF.cut_80001b10 (by decide) (by decide)
-theorem DTF.leaf_80001b60_0 : LeafGoal DTF.plan DTF.plan.cuts[88]! ((DTF.plan.leaves 0x80001b60)[0]!) :=
-  leaf_gen (table[88]!) ((leavesAt 0x80001b60)[0]!) (by decide) DTF.cut_80001b60 (by decide) (by decide)
-theorem DTF.leaf_80001b60_1 : LeafGoal DTF.plan DTF.plan.cuts[88]! ((DTF.plan.leaves 0x80001b60)[1]!) :=
-  leaf_gen (table[88]!) ((leavesAt 0x80001b60)[1]!) (by decide) DTF.cut_80001b60 (by decide) (by decide)
-theorem DTF.leaf_80001bcc_0 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves 0x80001bcc)[0]!) :=
-  leaf_gen (table[89]!) ((leavesAt 0x80001bcc)[0]!) (by decide) DTF.cut_80001bcc (by decide) (by decide)
-theorem DTF.leaf_80001bcc_1 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves 0x80001bcc)[1]!) :=
-  leaf_gen (table[89]!) ((leavesAt 0x80001bcc)[1]!) (by decide) DTF.cut_80001bcc (by decide) (by decide)
-theorem DTF.leaf_80001bcc_2 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves 0x80001bcc)[2]!) :=
-  leaf_gen (table[89]!) ((leavesAt 0x80001bcc)[2]!) (by decide) DTF.cut_80001bcc (by decide) (by decide)
-theorem DTF.leaf_80001bcc_3 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves 0x80001bcc)[3]!) :=
-  leaf_gen (table[89]!) ((leavesAt 0x80001bcc)[3]!) (by decide) DTF.cut_80001bcc (by decide) (by decide)
-theorem DTF.leaf_80001bcc_4 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves 0x80001bcc)[4]!) :=
-  leaf_gen (table[89]!) ((leavesAt 0x80001bcc)[4]!) (by decide) DTF.cut_80001bcc (by decide) (by decide)
-theorem DTF.leaf_80001c24_0 : LeafGoal DTF.plan DTF.plan.cuts[90]! ((DTF.plan.leaves 0x80001c24)[0]!) :=
-  leaf_gen (table[90]!) ((leavesAt 0x80001c24)[0]!) (by decide) DTF.cut_80001c24 (by decide) (by decide)
-theorem DTF.leaf_80001c24_1 : LeafGoal DTF.plan DTF.plan.cuts[90]! ((DTF.plan.leaves 0x80001c24)[1]!) :=
-  leaf_gen (table[90]!) ((leavesAt 0x80001c24)[1]!) (by decide) DTF.cut_80001c24 (by decide) (by decide)
-theorem DTF.leaf_80001c84_0 : LeafGoal DTF.plan DTF.plan.cuts[91]! ((DTF.plan.leaves 0x80001c84)[0]!) :=
-  leaf_gen (table[91]!) ((leavesAt 0x80001c84)[0]!) (by decide) DTF.cut_80001c84 (by decide) (by decide)
-theorem DTF.leaf_80001ccc_0 : LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves 0x80001ccc)[0]!) :=
-  leaf_gen (table[93]!) ((leavesAt 0x80001ccc)[0]!) (by decide) DTF.cut_80001ccc (by decide) (by decide)
-theorem DTF.leaf_80001ccc_1 : LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves 0x80001ccc)[1]!) :=
-  leaf_gen (table[93]!) ((leavesAt 0x80001ccc)[1]!) (by decide) DTF.cut_80001ccc (by decide) (by decide)
-theorem DTF.leaf_80001d40_0 : LeafGoal DTF.plan DTF.plan.cuts[94]! ((DTF.plan.leaves 0x80001d40)[0]!) :=
-  leaf_gen (table[94]!) ((leavesAt 0x80001d40)[0]!) (by decide) DTF.cut_80001d40 (by decide) (by decide)
-theorem DTF.leaf_80001d88_0 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves 0x80001d88)[0]!) :=
-  leaf_gen (table[96]!) ((leavesAt 0x80001d88)[0]!) (by decide) DTF.cut_80001d88 (by decide) (by decide)
-theorem DTF.leaf_80001d88_1 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves 0x80001d88)[1]!) :=
-  leaf_gen (table[96]!) ((leavesAt 0x80001d88)[1]!) (by decide) DTF.cut_80001d88 (by decide) (by decide)
-theorem DTF.leaf_80001d88_2 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves 0x80001d88)[2]!) :=
-  leaf_gen (table[96]!) ((leavesAt 0x80001d88)[2]!) (by decide) DTF.cut_80001d88 (by decide) (by decide)
-theorem DTF.leaf_80001d88_3 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves 0x80001d88)[3]!) :=
-  leaf_gen (table[96]!) ((leavesAt 0x80001d88)[3]!) (by decide) DTF.cut_80001d88 (by decide) (by decide)
-theorem DTF.leaf_80001d88_4 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves 0x80001d88)[4]!) :=
-  leaf_gen (table[96]!) ((leavesAt 0x80001d88)[4]!) (by decide) DTF.cut_80001d88 (by decide) (by decide)
-theorem DTF.leaf_80001dcc_0 : LeafGoal DTF.plan DTF.plan.cuts[97]! ((DTF.plan.leaves 0x80001dcc)[0]!) :=
-  leaf_gen (table[97]!) ((leavesAt 0x80001dcc)[0]!) (by decide) DTF.cut_80001dcc (by decide) (by decide)
-theorem DTF.leaf_80001dcc_1 : LeafGoal DTF.plan DTF.plan.cuts[97]! ((DTF.plan.leaves 0x80001dcc)[1]!) :=
-  leaf_gen (table[97]!) ((leavesAt 0x80001dcc)[1]!) (by decide) DTF.cut_80001dcc (by decide) (by decide)
-theorem DTF.leaf_80001df4_0 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves 0x80001df4)[0]!) :=
-  leaf_gen (table[98]!) ((leavesAt 0x80001df4)[0]!) (by decide) DTF.cut_80001df4 (by decide) (by decide)
-theorem DTF.leaf_80001df4_1 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves 0x80001df4)[1]!) :=
-  leaf_gen (table[98]!) ((leavesAt 0x80001df4)[1]!) (by decide) DTF.cut_80001df4 (by decide) (by decide)
-theorem DTF.leaf_80001df4_2 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves 0x80001df4)[2]!) :=
-  leaf_gen (table[98]!) ((leavesAt 0x80001df4)[2]!) (by decide) DTF.cut_80001df4 (by decide) (by decide)
-theorem DTF.leaf_80001df4_3 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves 0x80001df4)[3]!) :=
-  leaf_gen (table[98]!) ((leavesAt 0x80001df4)[3]!) (by decide) DTF.cut_80001df4 (by decide) (by decide)
-theorem DTF.leaf_80001df4_4 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves 0x80001df4)[4]!) :=
-  leaf_gen (table[98]!) ((leavesAt 0x80001df4)[4]!) (by decide) DTF.cut_80001df4 (by decide) (by decide)
-theorem DTF.leaf_80001e48_0 : LeafGoal DTF.plan DTF.plan.cuts[99]! ((DTF.plan.leaves 0x80001e48)[0]!) :=
-  leaf_gen (table[99]!) ((leavesAt 0x80001e48)[0]!) (by decide) DTF.cut_80001e48 (by decide) (by decide)
-theorem DTF.leaf_80001e48_1 : LeafGoal DTF.plan DTF.plan.cuts[99]! ((DTF.plan.leaves 0x80001e48)[1]!) :=
-  leaf_gen (table[99]!) ((leavesAt 0x80001e48)[1]!) (by decide) DTF.cut_80001e48 (by decide) (by decide)
-theorem DTF.leaf_80001eb0_0 : LeafGoal DTF.plan DTF.plan.cuts[100]! ((DTF.plan.leaves 0x80001eb0)[0]!) :=
-  leaf_gen (table[100]!) ((leavesAt 0x80001eb0)[0]!) (by decide) DTF.cut_80001eb0 (by decide) (by decide)
-theorem DTF.leaf_80001ef8_0 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves 0x80001ef8)[0]!) :=
-  leaf_gen (table[102]!) ((leavesAt 0x80001ef8)[0]!) (by decide) DTF.cut_80001ef8 (by decide) (by decide)
-theorem DTF.leaf_80001ef8_1 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves 0x80001ef8)[1]!) :=
-  leaf_gen (table[102]!) ((leavesAt 0x80001ef8)[1]!) (by decide) DTF.cut_80001ef8 (by decide) (by decide)
-theorem DTF.leaf_80001ef8_2 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves 0x80001ef8)[2]!) :=
-  leaf_gen (table[102]!) ((leavesAt 0x80001ef8)[2]!) (by decide) DTF.cut_80001ef8 (by decide) (by decide)
-theorem DTF.leaf_80001ef8_3 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves 0x80001ef8)[3]!) :=
-  leaf_gen (table[102]!) ((leavesAt 0x80001ef8)[3]!) (by decide) DTF.cut_80001ef8 (by decide) (by decide)
-theorem DTF.leaf_80001ef8_4 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves 0x80001ef8)[4]!) :=
-  leaf_gen (table[102]!) ((leavesAt 0x80001ef8)[4]!) (by decide) DTF.cut_80001ef8 (by decide) (by decide)
-theorem DTF.leaf_80001f54_0 : LeafGoal DTF.plan DTF.plan.cuts[103]! ((DTF.plan.leaves 0x80001f54)[0]!) :=
-  leaf_gen (table[103]!) ((leavesAt 0x80001f54)[0]!) (by decide) DTF.cut_80001f54 (by decide) (by decide)
-theorem DTF.leaf_80001f54_1 : LeafGoal DTF.plan DTF.plan.cuts[103]! ((DTF.plan.leaves 0x80001f54)[1]!) :=
-  leaf_gen (table[103]!) ((leavesAt 0x80001f54)[1]!) (by decide) DTF.cut_80001f54 (by decide) (by decide)
-theorem DTF.leaf_80001fac_0 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[0]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[0]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_1 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[1]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[1]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_2 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[2]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[2]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_3 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[3]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[3]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_4 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[4]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[4]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_5 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[5]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[5]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80001fac_6 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves 0x80001fac)[6]!) :=
-  leaf_gen (table[104]!) ((leavesAt 0x80001fac)[6]!) (by decide) DTF.cut_80001fac (by decide) (by decide)
-theorem DTF.leaf_80002004_0 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves 0x80002004)[0]!) :=
-  leaf_gen (table[105]!) ((leavesAt 0x80002004)[0]!) (by decide) DTF.cut_80002004 (by decide) (by decide)
-theorem DTF.leaf_80002004_1 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves 0x80002004)[1]!) :=
-  leaf_gen (table[105]!) ((leavesAt 0x80002004)[1]!) (by decide) DTF.cut_80002004 (by decide) (by decide)
-theorem DTF.leaf_80002004_2 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves 0x80002004)[2]!) :=
-  leaf_gen (table[105]!) ((leavesAt 0x80002004)[2]!) (by decide) DTF.cut_80002004 (by decide) (by decide)
-theorem DTF.leaf_80002004_3 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves 0x80002004)[3]!) :=
-  leaf_gen (table[105]!) ((leavesAt 0x80002004)[3]!) (by decide) DTF.cut_80002004 (by decide) (by decide)
-theorem DTF.leaf_80002064_0 : LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves 0x80002064)[0]!) :=
-  leaf_gen (table[106]!) ((leavesAt 0x80002064)[0]!) (by decide) DTF.cut_80002064 (by decide) (by decide)
-theorem DTF.leaf_80002064_1 : LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves 0x80002064)[1]!) :=
-  leaf_gen (table[106]!) ((leavesAt 0x80002064)[1]!) (by decide) DTF.cut_80002064 (by decide) (by decide)
-theorem DTF.leaf_800020c0_0 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves 0x800020c0)[0]!) :=
-  leaf_gen (table[108]!) ((leavesAt 0x800020c0)[0]!) (by decide) DTF.cut_800020c0 (by decide) (by decide)
-theorem DTF.leaf_800020c0_1 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves 0x800020c0)[1]!) :=
-  leaf_gen (table[108]!) ((leavesAt 0x800020c0)[1]!) (by decide) DTF.cut_800020c0 (by decide) (by decide)
-theorem DTF.leaf_800020c0_2 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves 0x800020c0)[2]!) :=
-  leaf_gen (table[108]!) ((leavesAt 0x800020c0)[2]!) (by decide) DTF.cut_800020c0 (by decide) (by decide)
-theorem DTF.leaf_8000211c_0 : LeafGoal DTF.plan DTF.plan.cuts[109]! ((DTF.plan.leaves 0x8000211c)[0]!) :=
-  leaf_gen (table[109]!) ((leavesAt 0x8000211c)[0]!) (by decide) DTF.cut_8000211c (by decide) (by decide)
-theorem DTF.leaf_80002180_0 : LeafGoal DTF.plan DTF.plan.cuts[111]! ((DTF.plan.leaves 0x80002180)[0]!) :=
-  leaf_gen (table[111]!) ((leavesAt 0x80002180)[0]!) (by decide) DTF.cut_80002180 (by decide) (by decide)
-theorem DTF.leaf_800021b0_0 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves 0x800021b0)[0]!) :=
-  leaf_gen (table[112]!) ((leavesAt 0x800021b0)[0]!) (by decide) DTF.cut_800021b0 (by decide) (by decide)
-theorem DTF.leaf_800021b0_1 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves 0x800021b0)[1]!) :=
-  leaf_gen (table[112]!) ((leavesAt 0x800021b0)[1]!) (by decide) DTF.cut_800021b0 (by decide) (by decide)
-theorem DTF.leaf_800021b0_2 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves 0x800021b0)[2]!) :=
-  leaf_gen (table[112]!) ((leavesAt 0x800021b0)[2]!) (by decide) DTF.cut_800021b0 (by decide) (by decide)
-theorem DTF.leaf_800021b0_3 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves 0x800021b0)[3]!) :=
-  leaf_gen (table[112]!) ((leavesAt 0x800021b0)[3]!) (by decide) DTF.cut_800021b0 (by decide) (by decide)
-theorem DTF.leaf_800021b0_4 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves 0x800021b0)[4]!) :=
-  leaf_gen (table[112]!) ((leavesAt 0x800021b0)[4]!) (by decide) DTF.cut_800021b0 (by decide) (by decide)
-theorem DTF.leaf_800021f4_0 : LeafGoal DTF.plan DTF.plan.cuts[113]! ((DTF.plan.leaves 0x800021f4)[0]!) :=
-  leaf_gen (table[113]!) ((leavesAt 0x800021f4)[0]!) (by decide) DTF.cut_800021f4 (by decide) (by decide)
-theorem DTF.leaf_800021f4_1 : LeafGoal DTF.plan DTF.plan.cuts[113]! ((DTF.plan.leaves 0x800021f4)[1]!) :=
-  leaf_gen (table[113]!) ((leavesAt 0x800021f4)[1]!) (by decide) DTF.cut_800021f4 (by decide) (by decide)
-theorem DTF.leaf_8000221c_0 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves 0x8000221c)[0]!) :=
-  leaf_gen (table[114]!) ((leavesAt 0x8000221c)[0]!) (by decide) DTF.cut_8000221c (by decide) (by decide)
-theorem DTF.leaf_8000221c_1 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves 0x8000221c)[1]!) :=
-  leaf_gen (table[114]!) ((leavesAt 0x8000221c)[1]!) (by decide) DTF.cut_8000221c (by decide) (by decide)
-theorem DTF.leaf_8000221c_2 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves 0x8000221c)[2]!) :=
-  leaf_gen (table[114]!) ((leavesAt 0x8000221c)[2]!) (by decide) DTF.cut_8000221c (by decide) (by decide)
-theorem DTF.leaf_8000221c_3 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves 0x8000221c)[3]!) :=
-  leaf_gen (table[114]!) ((leavesAt 0x8000221c)[3]!) (by decide) DTF.cut_8000221c (by decide) (by decide)
-theorem DTF.leaf_8000221c_4 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves 0x8000221c)[4]!) :=
-  leaf_gen (table[114]!) ((leavesAt 0x8000221c)[4]!) (by decide) DTF.cut_8000221c (by decide) (by decide)
-theorem DTF.leaf_80002274_0 : LeafGoal DTF.plan DTF.plan.cuts[115]! ((DTF.plan.leaves 0x80002274)[0]!) :=
-  leaf_gen (table[115]!) ((leavesAt 0x80002274)[0]!) (by decide) DTF.cut_80002274 (by decide) (by decide)
-theorem DTF.leaf_80002274_1 : LeafGoal DTF.plan DTF.plan.cuts[115]! ((DTF.plan.leaves 0x80002274)[1]!) :=
-  leaf_gen (table[115]!) ((leavesAt 0x80002274)[1]!) (by decide) DTF.cut_80002274 (by decide) (by decide)
-theorem DTF.leaf_800022e4_2 : LeafGoal DTF.plan DTF.plan.cuts[116]! ((DTF.plan.leaves 0x800022e4)[2]!) :=
-  leaf_gen (table[116]!) ((leavesAt 0x800022e4)[2]!) (by decide) DTF.cut_800022e4 (by decide) (by decide)
-theorem DTF.leaf_800022f0_0 : LeafGoal DTF.plan DTF.plan.cuts[117]! ((DTF.plan.leaves 0x800022f0)[0]!) :=
-  leaf_gen (table[117]!) ((leavesAt 0x800022f0)[0]!) (by decide) DTF.cut_800022f0 (by decide) (by decide)
-theorem DTF.leaf_8000230c_0 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves 0x8000230c)[0]!) :=
-  leaf_gen (table[118]!) ((leavesAt 0x8000230c)[0]!) (by decide) DTF.cut_8000230c (by decide) (by decide)
-theorem DTF.leaf_8000230c_1 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves 0x8000230c)[1]!) :=
-  leaf_gen (table[118]!) ((leavesAt 0x8000230c)[1]!) (by decide) DTF.cut_8000230c (by decide) (by decide)
-theorem DTF.leaf_8000230c_2 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves 0x8000230c)[2]!) :=
-  leaf_gen (table[118]!) ((leavesAt 0x8000230c)[2]!) (by decide) DTF.cut_8000230c (by decide) (by decide)
-theorem DTF.leaf_8000230c_3 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves 0x8000230c)[3]!) :=
-  leaf_gen (table[118]!) ((leavesAt 0x8000230c)[3]!) (by decide) DTF.cut_8000230c (by decide) (by decide)
-theorem DTF.leaf_8000230c_4 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves 0x8000230c)[4]!) :=
-  leaf_gen (table[118]!) ((leavesAt 0x8000230c)[4]!) (by decide) DTF.cut_8000230c (by decide) (by decide)
-theorem DTF.leaf_80002350_0 : LeafGoal DTF.plan DTF.plan.cuts[119]! ((DTF.plan.leaves 0x80002350)[0]!) :=
-  leaf_gen (table[119]!) ((leavesAt 0x80002350)[0]!) (by decide) DTF.cut_80002350 (by decide) (by decide)
-theorem DTF.leaf_80002350_1 : LeafGoal DTF.plan DTF.plan.cuts[119]! ((DTF.plan.leaves 0x80002350)[1]!) :=
-  leaf_gen (table[119]!) ((leavesAt 0x80002350)[1]!) (by decide) DTF.cut_80002350 (by decide) (by decide)
-theorem DTF.leaf_80002378_0 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves 0x80002378)[0]!) :=
-  leaf_gen (table[120]!) ((leavesAt 0x80002378)[0]!) (by decide) DTF.cut_80002378 (by decide) (by decide)
-theorem DTF.leaf_80002378_1 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves 0x80002378)[1]!) :=
-  leaf_gen (table[120]!) ((leavesAt 0x80002378)[1]!) (by decide) DTF.cut_80002378 (by decide) (by decide)
-theorem DTF.leaf_80002378_2 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves 0x80002378)[2]!) :=
-  leaf_gen (table[120]!) ((leavesAt 0x80002378)[2]!) (by decide) DTF.cut_80002378 (by decide) (by decide)
-theorem DTF.leaf_80002378_3 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves 0x80002378)[3]!) :=
-  leaf_gen (table[120]!) ((leavesAt 0x80002378)[3]!) (by decide) DTF.cut_80002378 (by decide) (by decide)
-theorem DTF.leaf_80002378_4 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves 0x80002378)[4]!) :=
-  leaf_gen (table[120]!) ((leavesAt 0x80002378)[4]!) (by decide) DTF.cut_80002378 (by decide) (by decide)
-theorem DTF.leaf_800023cc_0 : LeafGoal DTF.plan DTF.plan.cuts[121]! ((DTF.plan.leaves 0x800023cc)[0]!) :=
-  leaf_gen (table[121]!) ((leavesAt 0x800023cc)[0]!) (by decide) DTF.cut_800023cc (by decide) (by decide)
-theorem DTF.leaf_800023cc_1 : LeafGoal DTF.plan DTF.plan.cuts[121]! ((DTF.plan.leaves 0x800023cc)[1]!) :=
-  leaf_gen (table[121]!) ((leavesAt 0x800023cc)[1]!) (by decide) DTF.cut_800023cc (by decide) (by decide)
-theorem DTF.leaf_800024ec_1 : LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves 0x800024ec)[1]!) :=
-  leaf_gen (table[126]!) ((leavesAt 0x800024ec)[1]!) (by decide) DTF.cut_800024ec (by decide) (by decide)
-theorem DTF.leaf_800024ec_2 : LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves 0x800024ec)[2]!) :=
-  leaf_gen (table[126]!) ((leavesAt 0x800024ec)[2]!) (by decide) DTF.cut_800024ec (by decide) (by decide)
-theorem DTF.leaf_8000252c_2 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves 0x8000252c)[2]!) :=
-  leaf_gen (table[127]!) ((leavesAt 0x8000252c)[2]!) (by decide) DTF.cut_8000252c (by decide) (by decide)
-theorem DTF.leaf_8000252c_3 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves 0x8000252c)[3]!) :=
-  leaf_gen (table[127]!) ((leavesAt 0x8000252c)[3]!) (by decide) DTF.cut_8000252c (by decide) (by decide)
-theorem DTF.leaf_8000252c_4 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves 0x8000252c)[4]!) :=
-  leaf_gen (table[127]!) ((leavesAt 0x8000252c)[4]!) (by decide) DTF.cut_8000252c (by decide) (by decide)
-theorem DTF.leaf_80002600_1 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves 0x80002600)[1]!) :=
-  leaf_gen (table[129]!) ((leavesAt 0x80002600)[1]!) (by decide) DTF.cut_80002600 (by decide) (by decide)
-theorem DTF.leaf_80002600_2 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves 0x80002600)[2]!) :=
-  leaf_gen (table[129]!) ((leavesAt 0x80002600)[2]!) (by decide) DTF.cut_80002600 (by decide) (by decide)
-theorem DTF.leaf_80002600_3 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves 0x80002600)[3]!) :=
-  leaf_gen (table[129]!) ((leavesAt 0x80002600)[3]!) (by decide) DTF.cut_80002600 (by decide) (by decide)
-theorem DTF.leaf_80002654_2 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves 0x80002654)[2]!) :=
-  leaf_gen (table[130]!) ((leavesAt 0x80002654)[2]!) (by decide) DTF.cut_80002654 (by decide) (by decide)
-theorem DTF.leaf_80002654_3 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves 0x80002654)[3]!) :=
-  leaf_gen (table[130]!) ((leavesAt 0x80002654)[3]!) (by decide) DTF.cut_80002654 (by decide) (by decide)
-theorem DTF.leaf_80002654_4 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves 0x80002654)[4]!) :=
-  leaf_gen (table[130]!) ((leavesAt 0x80002654)[4]!) (by decide) DTF.cut_80002654 (by decide) (by decide)
-theorem DTF.leaf_800026d4_2 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves 0x800026d4)[2]!) :=
-  leaf_gen (table[132]!) ((leavesAt 0x800026d4)[2]!) (by decide) DTF.cut_800026d4 (by decide) (by decide)
-theorem DTF.leaf_800026d4_3 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves 0x800026d4)[3]!) :=
-  leaf_gen (table[132]!) ((leavesAt 0x800026d4)[3]!) (by decide) DTF.cut_800026d4 (by decide) (by decide)
-theorem DTF.leaf_800026d4_4 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves 0x800026d4)[4]!) :=
-  leaf_gen (table[132]!) ((leavesAt 0x800026d4)[4]!) (by decide) DTF.cut_800026d4 (by decide) (by decide)
-theorem DTF.leaf_80002754_2 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves 0x80002754)[2]!) :=
-  leaf_gen (table[134]!) ((leavesAt 0x80002754)[2]!) (by decide) DTF.cut_80002754 (by decide) (by decide)
-theorem DTF.leaf_80002754_3 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves 0x80002754)[3]!) :=
-  leaf_gen (table[134]!) ((leavesAt 0x80002754)[3]!) (by decide) DTF.cut_80002754 (by decide) (by decide)
-theorem DTF.leaf_80002754_4 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves 0x80002754)[4]!) :=
-  leaf_gen (table[134]!) ((leavesAt 0x80002754)[4]!) (by decide) DTF.cut_80002754 (by decide) (by decide)
-theorem DTF.leaf_80002820_5 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[5]!) :=
-  leaf_gen (table[136]!) ((leavesAt 0x80002820)[5]!) (by decide) DTF.cut_80002820 (by decide) (by decide)
-theorem DTF.leaf_80002820_6 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[6]!) :=
-  leaf_gen (table[136]!) ((leavesAt 0x80002820)[6]!) (by decide) DTF.cut_80002820 (by decide) (by decide)
-theorem DTF.leaf_80002820_7 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[7]!) :=
-  leaf_gen (table[136]!) ((leavesAt 0x80002820)[7]!) (by decide) DTF.cut_80002820 (by decide) (by decide)
-theorem DTF.leaf_800029c8_3 : LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves 0x800029c8)[3]!) :=
-  leaf_gen (table[140]!) ((leavesAt 0x800029c8)[3]!) (by decide) DTF.cut_800029c8 (by decide) (by decide)
-theorem DTF.leaf_80002a08_1 : LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves 0x80002a08)[1]!) :=
-  leaf_gen (table[141]!) ((leavesAt 0x80002a08)[1]!) (by decide) DTF.cut_80002a08 (by decide) (by decide)
-theorem DTF.leaf_80002b50_0 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves 0x80002b50)[0]!) :=
-  leaf_gen (table[145]!) ((leavesAt 0x80002b50)[0]!) (by decide) DTF.cut_80002b50 (by decide) (by decide)
-theorem DTF.leaf_80002b50_1 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves 0x80002b50)[1]!) :=
-  leaf_gen (table[145]!) ((leavesAt 0x80002b50)[1]!) (by decide) DTF.cut_80002b50 (by decide) (by decide)
-theorem DTF.leaf_80002b50_2 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves 0x80002b50)[2]!) :=
-  leaf_gen (table[145]!) ((leavesAt 0x80002b50)[2]!) (by decide) DTF.cut_80002b50 (by decide) (by decide)
-theorem DTF.leaf_80002b50_3 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves 0x80002b50)[3]!) :=
-  leaf_gen (table[145]!) ((leavesAt 0x80002b50)[3]!) (by decide) DTF.cut_80002b50 (by decide) (by decide)
-theorem DTF.leaf_80002b50_4 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves 0x80002b50)[4]!) :=
-  leaf_gen (table[145]!) ((leavesAt 0x80002b50)[4]!) (by decide) DTF.cut_80002b50 (by decide) (by decide)
-theorem DTF.leaf_80002bb4_0 : LeafGoal DTF.plan DTF.plan.cuts[146]! ((DTF.plan.leaves 0x80002bb4)[0]!) :=
-  leaf_gen (table[146]!) ((leavesAt 0x80002bb4)[0]!) (by decide) DTF.cut_80002bb4 (by decide) (by decide)
-theorem DTF.leaf_80002bb4_1 : LeafGoal DTF.plan DTF.plan.cuts[146]! ((DTF.plan.leaves 0x80002bb4)[1]!) :=
-  leaf_gen (table[146]!) ((leavesAt 0x80002bb4)[1]!) (by decide) DTF.cut_80002bb4 (by decide) (by decide)
-theorem DTF.leaf_80002c68_1 : LeafGoal DTF.plan DTF.plan.cuts[147]! ((DTF.plan.leaves 0x80002c68)[1]!) :=
-  leaf_gen (table[147]!) ((leavesAt 0x80002c68)[1]!) (by decide) DTF.cut_80002c68 (by decide) (by decide)
-theorem DTF.leaf_80002c94_0 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves 0x80002c94)[0]!) :=
-  leaf_gen (table[148]!) ((leavesAt 0x80002c94)[0]!) (by decide) DTF.cut_80002c94 (by decide) (by decide)
-theorem DTF.leaf_80002c94_1 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves 0x80002c94)[1]!) :=
-  leaf_gen (table[148]!) ((leavesAt 0x80002c94)[1]!) (by decide) DTF.cut_80002c94 (by decide) (by decide)
-theorem DTF.leaf_80002c94_2 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves 0x80002c94)[2]!) :=
-  leaf_gen (table[148]!) ((leavesAt 0x80002c94)[2]!) (by decide) DTF.cut_80002c94 (by decide) (by decide)
-theorem DTF.leaf_80002c94_3 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves 0x80002c94)[3]!) :=
-  leaf_gen (table[148]!) ((leavesAt 0x80002c94)[3]!) (by decide) DTF.cut_80002c94 (by decide) (by decide)
-theorem DTF.leaf_80002c94_4 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves 0x80002c94)[4]!) :=
-  leaf_gen (table[148]!) ((leavesAt 0x80002c94)[4]!) (by decide) DTF.cut_80002c94 (by decide) (by decide)
-theorem DTF.leaf_80002cfc_0 : LeafGoal DTF.plan DTF.plan.cuts[149]! ((DTF.plan.leaves 0x80002cfc)[0]!) :=
-  leaf_gen (table[149]!) ((leavesAt 0x80002cfc)[0]!) (by decide) DTF.cut_80002cfc (by decide) (by decide)
-theorem DTF.leaf_80002cfc_1 : LeafGoal DTF.plan DTF.plan.cuts[149]! ((DTF.plan.leaves 0x80002cfc)[1]!) :=
-  leaf_gen (table[149]!) ((leavesAt 0x80002cfc)[1]!) (by decide) DTF.cut_80002cfc (by decide) (by decide)
-theorem DTF.leaf_80002db8_0 : LeafGoal DTF.plan DTF.plan.cuts[150]! ((DTF.plan.leaves 0x80002db8)[0]!) :=
-  leaf_gen (table[150]!) ((leavesAt 0x80002db8)[0]!) (by decide) DTF.cut_80002db8 (by decide) (by decide)
-theorem DTF.leaf_80002dbc_0 : LeafGoal DTF.plan DTF.plan.cuts[151]! ((DTF.plan.leaves 0x80002dbc)[0]!) :=
-  leaf_gen (table[151]!) ((leavesAt 0x80002dbc)[0]!) (by decide) DTF.cut_80002dbc (by decide) (by decide)
-theorem DTF.leaf_80002f14_0 : LeafGoal DTF.plan DTF.plan.cuts[155]! ((DTF.plan.leaves 0x80002f14)[0]!) :=
-  leaf_gen (table[155]!) ((leavesAt 0x80002f14)[0]!) (by decide) DTF.cut_80002f14 (by decide) (by decide)
-theorem DTF.leaf_80002f90_0 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves 0x80002f90)[0]!) :=
-  leaf_gen (table[157]!) ((leavesAt 0x80002f90)[0]!) (by decide) DTF.cut_80002f90 (by decide) (by decide)
-theorem DTF.leaf_80002f90_1 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves 0x80002f90)[1]!) :=
-  leaf_gen (table[157]!) ((leavesAt 0x80002f90)[1]!) (by decide) DTF.cut_80002f90 (by decide) (by decide)
-theorem DTF.leaf_80002f90_2 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves 0x80002f90)[2]!) :=
-  leaf_gen (table[157]!) ((leavesAt 0x80002f90)[2]!) (by decide) DTF.cut_80002f90 (by decide) (by decide)
-theorem DTF.leaf_80002f90_3 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves 0x80002f90)[3]!) :=
-  leaf_gen (table[157]!) ((leavesAt 0x80002f90)[3]!) (by decide) DTF.cut_80002f90 (by decide) (by decide)
-theorem DTF.leaf_80002f90_4 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves 0x80002f90)[4]!) :=
-  leaf_gen (table[157]!) ((leavesAt 0x80002f90)[4]!) (by decide) DTF.cut_80002f90 (by decide) (by decide)
-theorem DTF.leaf_80002ff0_0 : LeafGoal DTF.plan DTF.plan.cuts[158]! ((DTF.plan.leaves 0x80002ff0)[0]!) :=
-  leaf_gen (table[158]!) ((leavesAt 0x80002ff0)[0]!) (by decide) DTF.cut_80002ff0 (by decide) (by decide)
-theorem DTF.leaf_80002ff0_1 : LeafGoal DTF.plan DTF.plan.cuts[158]! ((DTF.plan.leaves 0x80002ff0)[1]!) :=
-  leaf_gen (table[158]!) ((leavesAt 0x80002ff0)[1]!) (by decide) DTF.cut_80002ff0 (by decide) (by decide)
-theorem DTF.leaf_80003064_0 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves 0x80003064)[0]!) :=
-  leaf_gen (table[159]!) ((leavesAt 0x80003064)[0]!) (by decide) DTF.cut_80003064 (by decide) (by decide)
-theorem DTF.leaf_80003064_1 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves 0x80003064)[1]!) :=
-  leaf_gen (table[159]!) ((leavesAt 0x80003064)[1]!) (by decide) DTF.cut_80003064 (by decide) (by decide)
-theorem DTF.leaf_80003064_2 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves 0x80003064)[2]!) :=
-  leaf_gen (table[159]!) ((leavesAt 0x80003064)[2]!) (by decide) DTF.cut_80003064 (by decide) (by decide)
-theorem DTF.leaf_80003064_3 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves 0x80003064)[3]!) :=
-  leaf_gen (table[159]!) ((leavesAt 0x80003064)[3]!) (by decide) DTF.cut_80003064 (by decide) (by decide)
-theorem DTF.leaf_80003064_4 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves 0x80003064)[4]!) :=
-  leaf_gen (table[159]!) ((leavesAt 0x80003064)[4]!) (by decide) DTF.cut_80003064 (by decide) (by decide)
-theorem DTF.leaf_800030d4_0 : LeafGoal DTF.plan DTF.plan.cuts[160]! ((DTF.plan.leaves 0x800030d4)[0]!) :=
-  leaf_gen (table[160]!) ((leavesAt 0x800030d4)[0]!) (by decide) DTF.cut_800030d4 (by decide) (by decide)
-theorem DTF.leaf_800030d4_1 : LeafGoal DTF.plan DTF.plan.cuts[160]! ((DTF.plan.leaves 0x800030d4)[1]!) :=
-  leaf_gen (table[160]!) ((leavesAt 0x800030d4)[1]!) (by decide) DTF.cut_800030d4 (by decide) (by decide)
+theorem DTF.leaf_7c_0 : LeafGoal DTF.plan DTF.plan.cuts[2]! ((DTF.plan.leaves addr% DTF + 0x7c)[0]!) :=
+  leaf_gen (table[2]!) ((leavesAt addr% DTF + 0x7c)[0]!) (by decide) DTF.cut_7c (by decide) (by decide)
+theorem DTF.leaf_90_0 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves addr% DTF + 0x90)[0]!) :=
+  leaf_gen (table[3]!) ((leavesAt addr% DTF + 0x90)[0]!) (by decide) DTF.cut_90 (by decide) (by decide)
+theorem DTF.leaf_90_1 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves addr% DTF + 0x90)[1]!) :=
+  leaf_gen (table[3]!) ((leavesAt addr% DTF + 0x90)[1]!) (by decide) DTF.cut_90 (by decide) (by decide)
+theorem DTF.leaf_90_2 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves addr% DTF + 0x90)[2]!) :=
+  leaf_gen (table[3]!) ((leavesAt addr% DTF + 0x90)[2]!) (by decide) DTF.cut_90 (by decide) (by decide)
+theorem DTF.leaf_90_3 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves addr% DTF + 0x90)[3]!) :=
+  leaf_gen (table[3]!) ((leavesAt addr% DTF + 0x90)[3]!) (by decide) DTF.cut_90 (by decide) (by decide)
+theorem DTF.leaf_90_4 : LeafGoal DTF.plan DTF.plan.cuts[3]! ((DTF.plan.leaves addr% DTF + 0x90)[4]!) :=
+  leaf_gen (table[3]!) ((leavesAt addr% DTF + 0x90)[4]!) (by decide) DTF.cut_90 (by decide) (by decide)
+theorem DTF.leaf_d0_0 : LeafGoal DTF.plan DTF.plan.cuts[4]! ((DTF.plan.leaves addr% DTF + 0xd0)[0]!) :=
+  leaf_gen (table[4]!) ((leavesAt addr% DTF + 0xd0)[0]!) (by decide) DTF.cut_d0 (by decide) (by decide)
+theorem DTF.leaf_e4_0 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves addr% DTF + 0xe4)[0]!) :=
+  leaf_gen (table[5]!) ((leavesAt addr% DTF + 0xe4)[0]!) (by decide) DTF.cut_e4 (by decide) (by decide)
+theorem DTF.leaf_e4_1 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves addr% DTF + 0xe4)[1]!) :=
+  leaf_gen (table[5]!) ((leavesAt addr% DTF + 0xe4)[1]!) (by decide) DTF.cut_e4 (by decide) (by decide)
+theorem DTF.leaf_e4_2 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves addr% DTF + 0xe4)[2]!) :=
+  leaf_gen (table[5]!) ((leavesAt addr% DTF + 0xe4)[2]!) (by decide) DTF.cut_e4 (by decide) (by decide)
+theorem DTF.leaf_e4_3 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves addr% DTF + 0xe4)[3]!) :=
+  leaf_gen (table[5]!) ((leavesAt addr% DTF + 0xe4)[3]!) (by decide) DTF.cut_e4 (by decide) (by decide)
+theorem DTF.leaf_e4_4 : LeafGoal DTF.plan DTF.plan.cuts[5]! ((DTF.plan.leaves addr% DTF + 0xe4)[4]!) :=
+  leaf_gen (table[5]!) ((leavesAt addr% DTF + 0xe4)[4]!) (by decide) DTF.cut_e4 (by decide) (by decide)
+theorem DTF.leaf_128_0 : LeafGoal DTF.plan DTF.plan.cuts[6]! ((DTF.plan.leaves addr% DTF + 0x128)[0]!) :=
+  leaf_gen (table[6]!) ((leavesAt addr% DTF + 0x128)[0]!) (by decide) DTF.cut_128 (by decide) (by decide)
+theorem DTF.leaf_128_1 : LeafGoal DTF.plan DTF.plan.cuts[6]! ((DTF.plan.leaves addr% DTF + 0x128)[1]!) :=
+  leaf_gen (table[6]!) ((leavesAt addr% DTF + 0x128)[1]!) (by decide) DTF.cut_128 (by decide) (by decide)
+theorem DTF.leaf_150_0 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves addr% DTF + 0x150)[0]!) :=
+  leaf_gen (table[7]!) ((leavesAt addr% DTF + 0x150)[0]!) (by decide) DTF.cut_150 (by decide) (by decide)
+theorem DTF.leaf_150_1 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves addr% DTF + 0x150)[1]!) :=
+  leaf_gen (table[7]!) ((leavesAt addr% DTF + 0x150)[1]!) (by decide) DTF.cut_150 (by decide) (by decide)
+theorem DTF.leaf_150_2 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves addr% DTF + 0x150)[2]!) :=
+  leaf_gen (table[7]!) ((leavesAt addr% DTF + 0x150)[2]!) (by decide) DTF.cut_150 (by decide) (by decide)
+theorem DTF.leaf_150_3 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves addr% DTF + 0x150)[3]!) :=
+  leaf_gen (table[7]!) ((leavesAt addr% DTF + 0x150)[3]!) (by decide) DTF.cut_150 (by decide) (by decide)
+theorem DTF.leaf_150_4 : LeafGoal DTF.plan DTF.plan.cuts[7]! ((DTF.plan.leaves addr% DTF + 0x150)[4]!) :=
+  leaf_gen (table[7]!) ((leavesAt addr% DTF + 0x150)[4]!) (by decide) DTF.cut_150 (by decide) (by decide)
+theorem DTF.leaf_190_0 : LeafGoal DTF.plan DTF.plan.cuts[8]! ((DTF.plan.leaves addr% DTF + 0x190)[0]!) :=
+  leaf_gen (table[8]!) ((leavesAt addr% DTF + 0x190)[0]!) (by decide) DTF.cut_190 (by decide) (by decide)
+theorem DTF.leaf_1a4_0 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves addr% DTF + 0x1a4)[0]!) :=
+  leaf_gen (table[9]!) ((leavesAt addr% DTF + 0x1a4)[0]!) (by decide) DTF.cut_1a4 (by decide) (by decide)
+theorem DTF.leaf_1a4_1 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves addr% DTF + 0x1a4)[1]!) :=
+  leaf_gen (table[9]!) ((leavesAt addr% DTF + 0x1a4)[1]!) (by decide) DTF.cut_1a4 (by decide) (by decide)
+theorem DTF.leaf_1a4_2 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves addr% DTF + 0x1a4)[2]!) :=
+  leaf_gen (table[9]!) ((leavesAt addr% DTF + 0x1a4)[2]!) (by decide) DTF.cut_1a4 (by decide) (by decide)
+theorem DTF.leaf_1a4_3 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves addr% DTF + 0x1a4)[3]!) :=
+  leaf_gen (table[9]!) ((leavesAt addr% DTF + 0x1a4)[3]!) (by decide) DTF.cut_1a4 (by decide) (by decide)
+theorem DTF.leaf_1a4_4 : LeafGoal DTF.plan DTF.plan.cuts[9]! ((DTF.plan.leaves addr% DTF + 0x1a4)[4]!) :=
+  leaf_gen (table[9]!) ((leavesAt addr% DTF + 0x1a4)[4]!) (by decide) DTF.cut_1a4 (by decide) (by decide)
+theorem DTF.leaf_1e8_0 : LeafGoal DTF.plan DTF.plan.cuts[10]! ((DTF.plan.leaves addr% DTF + 0x1e8)[0]!) :=
+  leaf_gen (table[10]!) ((leavesAt addr% DTF + 0x1e8)[0]!) (by decide) DTF.cut_1e8 (by decide) (by decide)
+theorem DTF.leaf_1e8_1 : LeafGoal DTF.plan DTF.plan.cuts[10]! ((DTF.plan.leaves addr% DTF + 0x1e8)[1]!) :=
+  leaf_gen (table[10]!) ((leavesAt addr% DTF + 0x1e8)[1]!) (by decide) DTF.cut_1e8 (by decide) (by decide)
+theorem DTF.leaf_210_0 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves addr% DTF + 0x210)[0]!) :=
+  leaf_gen (table[11]!) ((leavesAt addr% DTF + 0x210)[0]!) (by decide) DTF.cut_210 (by decide) (by decide)
+theorem DTF.leaf_210_1 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves addr% DTF + 0x210)[1]!) :=
+  leaf_gen (table[11]!) ((leavesAt addr% DTF + 0x210)[1]!) (by decide) DTF.cut_210 (by decide) (by decide)
+theorem DTF.leaf_210_2 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves addr% DTF + 0x210)[2]!) :=
+  leaf_gen (table[11]!) ((leavesAt addr% DTF + 0x210)[2]!) (by decide) DTF.cut_210 (by decide) (by decide)
+theorem DTF.leaf_210_3 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves addr% DTF + 0x210)[3]!) :=
+  leaf_gen (table[11]!) ((leavesAt addr% DTF + 0x210)[3]!) (by decide) DTF.cut_210 (by decide) (by decide)
+theorem DTF.leaf_210_4 : LeafGoal DTF.plan DTF.plan.cuts[11]! ((DTF.plan.leaves addr% DTF + 0x210)[4]!) :=
+  leaf_gen (table[11]!) ((leavesAt addr% DTF + 0x210)[4]!) (by decide) DTF.cut_210 (by decide) (by decide)
+theorem DTF.leaf_250_0 : LeafGoal DTF.plan DTF.plan.cuts[12]! ((DTF.plan.leaves addr% DTF + 0x250)[0]!) :=
+  leaf_gen (table[12]!) ((leavesAt addr% DTF + 0x250)[0]!) (by decide) DTF.cut_250 (by decide) (by decide)
+theorem DTF.leaf_264_0 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves addr% DTF + 0x264)[0]!) :=
+  leaf_gen (table[13]!) ((leavesAt addr% DTF + 0x264)[0]!) (by decide) DTF.cut_264 (by decide) (by decide)
+theorem DTF.leaf_264_1 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves addr% DTF + 0x264)[1]!) :=
+  leaf_gen (table[13]!) ((leavesAt addr% DTF + 0x264)[1]!) (by decide) DTF.cut_264 (by decide) (by decide)
+theorem DTF.leaf_264_2 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves addr% DTF + 0x264)[2]!) :=
+  leaf_gen (table[13]!) ((leavesAt addr% DTF + 0x264)[2]!) (by decide) DTF.cut_264 (by decide) (by decide)
+theorem DTF.leaf_264_3 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves addr% DTF + 0x264)[3]!) :=
+  leaf_gen (table[13]!) ((leavesAt addr% DTF + 0x264)[3]!) (by decide) DTF.cut_264 (by decide) (by decide)
+theorem DTF.leaf_264_4 : LeafGoal DTF.plan DTF.plan.cuts[13]! ((DTF.plan.leaves addr% DTF + 0x264)[4]!) :=
+  leaf_gen (table[13]!) ((leavesAt addr% DTF + 0x264)[4]!) (by decide) DTF.cut_264 (by decide) (by decide)
+theorem DTF.leaf_2a8_0 : LeafGoal DTF.plan DTF.plan.cuts[14]! ((DTF.plan.leaves addr% DTF + 0x2a8)[0]!) :=
+  leaf_gen (table[14]!) ((leavesAt addr% DTF + 0x2a8)[0]!) (by decide) DTF.cut_2a8 (by decide) (by decide)
+theorem DTF.leaf_2a8_1 : LeafGoal DTF.plan DTF.plan.cuts[14]! ((DTF.plan.leaves addr% DTF + 0x2a8)[1]!) :=
+  leaf_gen (table[14]!) ((leavesAt addr% DTF + 0x2a8)[1]!) (by decide) DTF.cut_2a8 (by decide) (by decide)
+theorem DTF.leaf_2d0_0 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves addr% DTF + 0x2d0)[0]!) :=
+  leaf_gen (table[15]!) ((leavesAt addr% DTF + 0x2d0)[0]!) (by decide) DTF.cut_2d0 (by decide) (by decide)
+theorem DTF.leaf_2d0_1 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves addr% DTF + 0x2d0)[1]!) :=
+  leaf_gen (table[15]!) ((leavesAt addr% DTF + 0x2d0)[1]!) (by decide) DTF.cut_2d0 (by decide) (by decide)
+theorem DTF.leaf_2d0_2 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves addr% DTF + 0x2d0)[2]!) :=
+  leaf_gen (table[15]!) ((leavesAt addr% DTF + 0x2d0)[2]!) (by decide) DTF.cut_2d0 (by decide) (by decide)
+theorem DTF.leaf_2d0_3 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves addr% DTF + 0x2d0)[3]!) :=
+  leaf_gen (table[15]!) ((leavesAt addr% DTF + 0x2d0)[3]!) (by decide) DTF.cut_2d0 (by decide) (by decide)
+theorem DTF.leaf_2d0_4 : LeafGoal DTF.plan DTF.plan.cuts[15]! ((DTF.plan.leaves addr% DTF + 0x2d0)[4]!) :=
+  leaf_gen (table[15]!) ((leavesAt addr% DTF + 0x2d0)[4]!) (by decide) DTF.cut_2d0 (by decide) (by decide)
+theorem DTF.leaf_310_0 : LeafGoal DTF.plan DTF.plan.cuts[16]! ((DTF.plan.leaves addr% DTF + 0x310)[0]!) :=
+  leaf_gen (table[16]!) ((leavesAt addr% DTF + 0x310)[0]!) (by decide) DTF.cut_310 (by decide) (by decide)
+theorem DTF.leaf_324_0 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves addr% DTF + 0x324)[0]!) :=
+  leaf_gen (table[17]!) ((leavesAt addr% DTF + 0x324)[0]!) (by decide) DTF.cut_324 (by decide) (by decide)
+theorem DTF.leaf_324_1 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves addr% DTF + 0x324)[1]!) :=
+  leaf_gen (table[17]!) ((leavesAt addr% DTF + 0x324)[1]!) (by decide) DTF.cut_324 (by decide) (by decide)
+theorem DTF.leaf_324_2 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves addr% DTF + 0x324)[2]!) :=
+  leaf_gen (table[17]!) ((leavesAt addr% DTF + 0x324)[2]!) (by decide) DTF.cut_324 (by decide) (by decide)
+theorem DTF.leaf_324_3 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves addr% DTF + 0x324)[3]!) :=
+  leaf_gen (table[17]!) ((leavesAt addr% DTF + 0x324)[3]!) (by decide) DTF.cut_324 (by decide) (by decide)
+theorem DTF.leaf_324_4 : LeafGoal DTF.plan DTF.plan.cuts[17]! ((DTF.plan.leaves addr% DTF + 0x324)[4]!) :=
+  leaf_gen (table[17]!) ((leavesAt addr% DTF + 0x324)[4]!) (by decide) DTF.cut_324 (by decide) (by decide)
+theorem DTF.leaf_368_0 : LeafGoal DTF.plan DTF.plan.cuts[18]! ((DTF.plan.leaves addr% DTF + 0x368)[0]!) :=
+  leaf_gen (table[18]!) ((leavesAt addr% DTF + 0x368)[0]!) (by decide) DTF.cut_368 (by decide) (by decide)
+theorem DTF.leaf_368_1 : LeafGoal DTF.plan DTF.plan.cuts[18]! ((DTF.plan.leaves addr% DTF + 0x368)[1]!) :=
+  leaf_gen (table[18]!) ((leavesAt addr% DTF + 0x368)[1]!) (by decide) DTF.cut_368 (by decide) (by decide)
+theorem DTF.leaf_390_0 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves addr% DTF + 0x390)[0]!) :=
+  leaf_gen (table[19]!) ((leavesAt addr% DTF + 0x390)[0]!) (by decide) DTF.cut_390 (by decide) (by decide)
+theorem DTF.leaf_390_1 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves addr% DTF + 0x390)[1]!) :=
+  leaf_gen (table[19]!) ((leavesAt addr% DTF + 0x390)[1]!) (by decide) DTF.cut_390 (by decide) (by decide)
+theorem DTF.leaf_390_2 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves addr% DTF + 0x390)[2]!) :=
+  leaf_gen (table[19]!) ((leavesAt addr% DTF + 0x390)[2]!) (by decide) DTF.cut_390 (by decide) (by decide)
+theorem DTF.leaf_390_3 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves addr% DTF + 0x390)[3]!) :=
+  leaf_gen (table[19]!) ((leavesAt addr% DTF + 0x390)[3]!) (by decide) DTF.cut_390 (by decide) (by decide)
+theorem DTF.leaf_390_4 : LeafGoal DTF.plan DTF.plan.cuts[19]! ((DTF.plan.leaves addr% DTF + 0x390)[4]!) :=
+  leaf_gen (table[19]!) ((leavesAt addr% DTF + 0x390)[4]!) (by decide) DTF.cut_390 (by decide) (by decide)
+theorem DTF.leaf_3dc_0 : LeafGoal DTF.plan DTF.plan.cuts[20]! ((DTF.plan.leaves addr% DTF + 0x3dc)[0]!) :=
+  leaf_gen (table[20]!) ((leavesAt addr% DTF + 0x3dc)[0]!) (by decide) DTF.cut_3dc (by decide) (by decide)
+theorem DTF.leaf_3dc_1 : LeafGoal DTF.plan DTF.plan.cuts[20]! ((DTF.plan.leaves addr% DTF + 0x3dc)[1]!) :=
+  leaf_gen (table[20]!) ((leavesAt addr% DTF + 0x3dc)[1]!) (by decide) DTF.cut_3dc (by decide) (by decide)
+theorem DTF.leaf_404_0 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves addr% DTF + 0x404)[0]!) :=
+  leaf_gen (table[21]!) ((leavesAt addr% DTF + 0x404)[0]!) (by decide) DTF.cut_404 (by decide) (by decide)
+theorem DTF.leaf_404_1 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves addr% DTF + 0x404)[1]!) :=
+  leaf_gen (table[21]!) ((leavesAt addr% DTF + 0x404)[1]!) (by decide) DTF.cut_404 (by decide) (by decide)
+theorem DTF.leaf_404_2 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves addr% DTF + 0x404)[2]!) :=
+  leaf_gen (table[21]!) ((leavesAt addr% DTF + 0x404)[2]!) (by decide) DTF.cut_404 (by decide) (by decide)
+theorem DTF.leaf_404_3 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves addr% DTF + 0x404)[3]!) :=
+  leaf_gen (table[21]!) ((leavesAt addr% DTF + 0x404)[3]!) (by decide) DTF.cut_404 (by decide) (by decide)
+theorem DTF.leaf_404_4 : LeafGoal DTF.plan DTF.plan.cuts[21]! ((DTF.plan.leaves addr% DTF + 0x404)[4]!) :=
+  leaf_gen (table[21]!) ((leavesAt addr% DTF + 0x404)[4]!) (by decide) DTF.cut_404 (by decide) (by decide)
+theorem DTF.leaf_454_0 : LeafGoal DTF.plan DTF.plan.cuts[22]! ((DTF.plan.leaves addr% DTF + 0x454)[0]!) :=
+  leaf_gen (table[22]!) ((leavesAt addr% DTF + 0x454)[0]!) (by decide) DTF.cut_454 (by decide) (by decide)
+theorem DTF.leaf_454_1 : LeafGoal DTF.plan DTF.plan.cuts[22]! ((DTF.plan.leaves addr% DTF + 0x454)[1]!) :=
+  leaf_gen (table[22]!) ((leavesAt addr% DTF + 0x454)[1]!) (by decide) DTF.cut_454 (by decide) (by decide)
+theorem DTF.leaf_488_0 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves addr% DTF + 0x488)[0]!) :=
+  leaf_gen (table[23]!) ((leavesAt addr% DTF + 0x488)[0]!) (by decide) DTF.cut_488 (by decide) (by decide)
+theorem DTF.leaf_488_1 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves addr% DTF + 0x488)[1]!) :=
+  leaf_gen (table[23]!) ((leavesAt addr% DTF + 0x488)[1]!) (by decide) DTF.cut_488 (by decide) (by decide)
+theorem DTF.leaf_488_2 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves addr% DTF + 0x488)[2]!) :=
+  leaf_gen (table[23]!) ((leavesAt addr% DTF + 0x488)[2]!) (by decide) DTF.cut_488 (by decide) (by decide)
+theorem DTF.leaf_488_3 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves addr% DTF + 0x488)[3]!) :=
+  leaf_gen (table[23]!) ((leavesAt addr% DTF + 0x488)[3]!) (by decide) DTF.cut_488 (by decide) (by decide)
+theorem DTF.leaf_488_4 : LeafGoal DTF.plan DTF.plan.cuts[23]! ((DTF.plan.leaves addr% DTF + 0x488)[4]!) :=
+  leaf_gen (table[23]!) ((leavesAt addr% DTF + 0x488)[4]!) (by decide) DTF.cut_488 (by decide) (by decide)
+theorem DTF.leaf_4cc_0 : LeafGoal DTF.plan DTF.plan.cuts[24]! ((DTF.plan.leaves addr% DTF + 0x4cc)[0]!) :=
+  leaf_gen (table[24]!) ((leavesAt addr% DTF + 0x4cc)[0]!) (by decide) DTF.cut_4cc (by decide) (by decide)
+theorem DTF.leaf_4cc_1 : LeafGoal DTF.plan DTF.plan.cuts[24]! ((DTF.plan.leaves addr% DTF + 0x4cc)[1]!) :=
+  leaf_gen (table[24]!) ((leavesAt addr% DTF + 0x4cc)[1]!) (by decide) DTF.cut_4cc (by decide) (by decide)
+theorem DTF.leaf_4f4_0 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves addr% DTF + 0x4f4)[0]!) :=
+  leaf_gen (table[25]!) ((leavesAt addr% DTF + 0x4f4)[0]!) (by decide) DTF.cut_4f4 (by decide) (by decide)
+theorem DTF.leaf_4f4_1 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves addr% DTF + 0x4f4)[1]!) :=
+  leaf_gen (table[25]!) ((leavesAt addr% DTF + 0x4f4)[1]!) (by decide) DTF.cut_4f4 (by decide) (by decide)
+theorem DTF.leaf_4f4_2 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves addr% DTF + 0x4f4)[2]!) :=
+  leaf_gen (table[25]!) ((leavesAt addr% DTF + 0x4f4)[2]!) (by decide) DTF.cut_4f4 (by decide) (by decide)
+theorem DTF.leaf_4f4_3 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves addr% DTF + 0x4f4)[3]!) :=
+  leaf_gen (table[25]!) ((leavesAt addr% DTF + 0x4f4)[3]!) (by decide) DTF.cut_4f4 (by decide) (by decide)
+theorem DTF.leaf_4f4_4 : LeafGoal DTF.plan DTF.plan.cuts[25]! ((DTF.plan.leaves addr% DTF + 0x4f4)[4]!) :=
+  leaf_gen (table[25]!) ((leavesAt addr% DTF + 0x4f4)[4]!) (by decide) DTF.cut_4f4 (by decide) (by decide)
+theorem DTF.leaf_53c_0 : LeafGoal DTF.plan DTF.plan.cuts[26]! ((DTF.plan.leaves addr% DTF + 0x53c)[0]!) :=
+  leaf_gen (table[26]!) ((leavesAt addr% DTF + 0x53c)[0]!) (by decide) DTF.cut_53c (by decide) (by decide)
+theorem DTF.leaf_53c_1 : LeafGoal DTF.plan DTF.plan.cuts[26]! ((DTF.plan.leaves addr% DTF + 0x53c)[1]!) :=
+  leaf_gen (table[26]!) ((leavesAt addr% DTF + 0x53c)[1]!) (by decide) DTF.cut_53c (by decide) (by decide)
+theorem DTF.leaf_564_0 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves addr% DTF + 0x564)[0]!) :=
+  leaf_gen (table[27]!) ((leavesAt addr% DTF + 0x564)[0]!) (by decide) DTF.cut_564 (by decide) (by decide)
+theorem DTF.leaf_564_1 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves addr% DTF + 0x564)[1]!) :=
+  leaf_gen (table[27]!) ((leavesAt addr% DTF + 0x564)[1]!) (by decide) DTF.cut_564 (by decide) (by decide)
+theorem DTF.leaf_564_2 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves addr% DTF + 0x564)[2]!) :=
+  leaf_gen (table[27]!) ((leavesAt addr% DTF + 0x564)[2]!) (by decide) DTF.cut_564 (by decide) (by decide)
+theorem DTF.leaf_564_3 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves addr% DTF + 0x564)[3]!) :=
+  leaf_gen (table[27]!) ((leavesAt addr% DTF + 0x564)[3]!) (by decide) DTF.cut_564 (by decide) (by decide)
+theorem DTF.leaf_564_4 : LeafGoal DTF.plan DTF.plan.cuts[27]! ((DTF.plan.leaves addr% DTF + 0x564)[4]!) :=
+  leaf_gen (table[27]!) ((leavesAt addr% DTF + 0x564)[4]!) (by decide) DTF.cut_564 (by decide) (by decide)
+theorem DTF.leaf_5b8_0 : LeafGoal DTF.plan DTF.plan.cuts[28]! ((DTF.plan.leaves addr% DTF + 0x5b8)[0]!) :=
+  leaf_gen (table[28]!) ((leavesAt addr% DTF + 0x5b8)[0]!) (by decide) DTF.cut_5b8 (by decide) (by decide)
+theorem DTF.leaf_5b8_1 : LeafGoal DTF.plan DTF.plan.cuts[28]! ((DTF.plan.leaves addr% DTF + 0x5b8)[1]!) :=
+  leaf_gen (table[28]!) ((leavesAt addr% DTF + 0x5b8)[1]!) (by decide) DTF.cut_5b8 (by decide) (by decide)
+theorem DTF.leaf_5ec_0 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves addr% DTF + 0x5ec)[0]!) :=
+  leaf_gen (table[29]!) ((leavesAt addr% DTF + 0x5ec)[0]!) (by decide) DTF.cut_5ec (by decide) (by decide)
+theorem DTF.leaf_5ec_1 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves addr% DTF + 0x5ec)[1]!) :=
+  leaf_gen (table[29]!) ((leavesAt addr% DTF + 0x5ec)[1]!) (by decide) DTF.cut_5ec (by decide) (by decide)
+theorem DTF.leaf_5ec_2 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves addr% DTF + 0x5ec)[2]!) :=
+  leaf_gen (table[29]!) ((leavesAt addr% DTF + 0x5ec)[2]!) (by decide) DTF.cut_5ec (by decide) (by decide)
+theorem DTF.leaf_5ec_3 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves addr% DTF + 0x5ec)[3]!) :=
+  leaf_gen (table[29]!) ((leavesAt addr% DTF + 0x5ec)[3]!) (by decide) DTF.cut_5ec (by decide) (by decide)
+theorem DTF.leaf_5ec_4 : LeafGoal DTF.plan DTF.plan.cuts[29]! ((DTF.plan.leaves addr% DTF + 0x5ec)[4]!) :=
+  leaf_gen (table[29]!) ((leavesAt addr% DTF + 0x5ec)[4]!) (by decide) DTF.cut_5ec (by decide) (by decide)
+theorem DTF.leaf_640_0 : LeafGoal DTF.plan DTF.plan.cuts[30]! ((DTF.plan.leaves addr% DTF + 0x640)[0]!) :=
+  leaf_gen (table[30]!) ((leavesAt addr% DTF + 0x640)[0]!) (by decide) DTF.cut_640 (by decide) (by decide)
+theorem DTF.leaf_640_1 : LeafGoal DTF.plan DTF.plan.cuts[30]! ((DTF.plan.leaves addr% DTF + 0x640)[1]!) :=
+  leaf_gen (table[30]!) ((leavesAt addr% DTF + 0x640)[1]!) (by decide) DTF.cut_640 (by decide) (by decide)
+theorem DTF.leaf_674_0 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves addr% DTF + 0x674)[0]!) :=
+  leaf_gen (table[31]!) ((leavesAt addr% DTF + 0x674)[0]!) (by decide) DTF.cut_674 (by decide) (by decide)
+theorem DTF.leaf_674_1 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves addr% DTF + 0x674)[1]!) :=
+  leaf_gen (table[31]!) ((leavesAt addr% DTF + 0x674)[1]!) (by decide) DTF.cut_674 (by decide) (by decide)
+theorem DTF.leaf_674_2 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves addr% DTF + 0x674)[2]!) :=
+  leaf_gen (table[31]!) ((leavesAt addr% DTF + 0x674)[2]!) (by decide) DTF.cut_674 (by decide) (by decide)
+theorem DTF.leaf_674_3 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves addr% DTF + 0x674)[3]!) :=
+  leaf_gen (table[31]!) ((leavesAt addr% DTF + 0x674)[3]!) (by decide) DTF.cut_674 (by decide) (by decide)
+theorem DTF.leaf_674_4 : LeafGoal DTF.plan DTF.plan.cuts[31]! ((DTF.plan.leaves addr% DTF + 0x674)[4]!) :=
+  leaf_gen (table[31]!) ((leavesAt addr% DTF + 0x674)[4]!) (by decide) DTF.cut_674 (by decide) (by decide)
+theorem DTF.leaf_6b8_0 : LeafGoal DTF.plan DTF.plan.cuts[32]! ((DTF.plan.leaves addr% DTF + 0x6b8)[0]!) :=
+  leaf_gen (table[32]!) ((leavesAt addr% DTF + 0x6b8)[0]!) (by decide) DTF.cut_6b8 (by decide) (by decide)
+theorem DTF.leaf_6b8_1 : LeafGoal DTF.plan DTF.plan.cuts[32]! ((DTF.plan.leaves addr% DTF + 0x6b8)[1]!) :=
+  leaf_gen (table[32]!) ((leavesAt addr% DTF + 0x6b8)[1]!) (by decide) DTF.cut_6b8 (by decide) (by decide)
+theorem DTF.leaf_6e0_0 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves addr% DTF + 0x6e0)[0]!) :=
+  leaf_gen (table[33]!) ((leavesAt addr% DTF + 0x6e0)[0]!) (by decide) DTF.cut_6e0 (by decide) (by decide)
+theorem DTF.leaf_6e0_1 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves addr% DTF + 0x6e0)[1]!) :=
+  leaf_gen (table[33]!) ((leavesAt addr% DTF + 0x6e0)[1]!) (by decide) DTF.cut_6e0 (by decide) (by decide)
+theorem DTF.leaf_6e0_2 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves addr% DTF + 0x6e0)[2]!) :=
+  leaf_gen (table[33]!) ((leavesAt addr% DTF + 0x6e0)[2]!) (by decide) DTF.cut_6e0 (by decide) (by decide)
+theorem DTF.leaf_6e0_3 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves addr% DTF + 0x6e0)[3]!) :=
+  leaf_gen (table[33]!) ((leavesAt addr% DTF + 0x6e0)[3]!) (by decide) DTF.cut_6e0 (by decide) (by decide)
+theorem DTF.leaf_6e0_4 : LeafGoal DTF.plan DTF.plan.cuts[33]! ((DTF.plan.leaves addr% DTF + 0x6e0)[4]!) :=
+  leaf_gen (table[33]!) ((leavesAt addr% DTF + 0x6e0)[4]!) (by decide) DTF.cut_6e0 (by decide) (by decide)
+theorem DTF.leaf_728_0 : LeafGoal DTF.plan DTF.plan.cuts[34]! ((DTF.plan.leaves addr% DTF + 0x728)[0]!) :=
+  leaf_gen (table[34]!) ((leavesAt addr% DTF + 0x728)[0]!) (by decide) DTF.cut_728 (by decide) (by decide)
+theorem DTF.leaf_728_1 : LeafGoal DTF.plan DTF.plan.cuts[34]! ((DTF.plan.leaves addr% DTF + 0x728)[1]!) :=
+  leaf_gen (table[34]!) ((leavesAt addr% DTF + 0x728)[1]!) (by decide) DTF.cut_728 (by decide) (by decide)
+theorem DTF.leaf_750_0 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves addr% DTF + 0x750)[0]!) :=
+  leaf_gen (table[35]!) ((leavesAt addr% DTF + 0x750)[0]!) (by decide) DTF.cut_750 (by decide) (by decide)
+theorem DTF.leaf_750_1 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves addr% DTF + 0x750)[1]!) :=
+  leaf_gen (table[35]!) ((leavesAt addr% DTF + 0x750)[1]!) (by decide) DTF.cut_750 (by decide) (by decide)
+theorem DTF.leaf_750_2 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves addr% DTF + 0x750)[2]!) :=
+  leaf_gen (table[35]!) ((leavesAt addr% DTF + 0x750)[2]!) (by decide) DTF.cut_750 (by decide) (by decide)
+theorem DTF.leaf_750_3 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves addr% DTF + 0x750)[3]!) :=
+  leaf_gen (table[35]!) ((leavesAt addr% DTF + 0x750)[3]!) (by decide) DTF.cut_750 (by decide) (by decide)
+theorem DTF.leaf_750_4 : LeafGoal DTF.plan DTF.plan.cuts[35]! ((DTF.plan.leaves addr% DTF + 0x750)[4]!) :=
+  leaf_gen (table[35]!) ((leavesAt addr% DTF + 0x750)[4]!) (by decide) DTF.cut_750 (by decide) (by decide)
+theorem DTF.leaf_7a4_0 : LeafGoal DTF.plan DTF.plan.cuts[36]! ((DTF.plan.leaves addr% DTF + 0x7a4)[0]!) :=
+  leaf_gen (table[36]!) ((leavesAt addr% DTF + 0x7a4)[0]!) (by decide) DTF.cut_7a4 (by decide) (by decide)
+theorem DTF.leaf_7a4_1 : LeafGoal DTF.plan DTF.plan.cuts[36]! ((DTF.plan.leaves addr% DTF + 0x7a4)[1]!) :=
+  leaf_gen (table[36]!) ((leavesAt addr% DTF + 0x7a4)[1]!) (by decide) DTF.cut_7a4 (by decide) (by decide)
+theorem DTF.leaf_7d8_0 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves addr% DTF + 0x7d8)[0]!) :=
+  leaf_gen (table[37]!) ((leavesAt addr% DTF + 0x7d8)[0]!) (by decide) DTF.cut_7d8 (by decide) (by decide)
+theorem DTF.leaf_7d8_1 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves addr% DTF + 0x7d8)[1]!) :=
+  leaf_gen (table[37]!) ((leavesAt addr% DTF + 0x7d8)[1]!) (by decide) DTF.cut_7d8 (by decide) (by decide)
+theorem DTF.leaf_7d8_2 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves addr% DTF + 0x7d8)[2]!) :=
+  leaf_gen (table[37]!) ((leavesAt addr% DTF + 0x7d8)[2]!) (by decide) DTF.cut_7d8 (by decide) (by decide)
+theorem DTF.leaf_7d8_3 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves addr% DTF + 0x7d8)[3]!) :=
+  leaf_gen (table[37]!) ((leavesAt addr% DTF + 0x7d8)[3]!) (by decide) DTF.cut_7d8 (by decide) (by decide)
+theorem DTF.leaf_7d8_4 : LeafGoal DTF.plan DTF.plan.cuts[37]! ((DTF.plan.leaves addr% DTF + 0x7d8)[4]!) :=
+  leaf_gen (table[37]!) ((leavesAt addr% DTF + 0x7d8)[4]!) (by decide) DTF.cut_7d8 (by decide) (by decide)
+theorem DTF.leaf_82c_0 : LeafGoal DTF.plan DTF.plan.cuts[38]! ((DTF.plan.leaves addr% DTF + 0x82c)[0]!) :=
+  leaf_gen (table[38]!) ((leavesAt addr% DTF + 0x82c)[0]!) (by decide) DTF.cut_82c (by decide) (by decide)
+theorem DTF.leaf_82c_1 : LeafGoal DTF.plan DTF.plan.cuts[38]! ((DTF.plan.leaves addr% DTF + 0x82c)[1]!) :=
+  leaf_gen (table[38]!) ((leavesAt addr% DTF + 0x82c)[1]!) (by decide) DTF.cut_82c (by decide) (by decide)
+theorem DTF.leaf_860_0 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves addr% DTF + 0x860)[0]!) :=
+  leaf_gen (table[39]!) ((leavesAt addr% DTF + 0x860)[0]!) (by decide) DTF.cut_860 (by decide) (by decide)
+theorem DTF.leaf_860_1 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves addr% DTF + 0x860)[1]!) :=
+  leaf_gen (table[39]!) ((leavesAt addr% DTF + 0x860)[1]!) (by decide) DTF.cut_860 (by decide) (by decide)
+theorem DTF.leaf_860_2 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves addr% DTF + 0x860)[2]!) :=
+  leaf_gen (table[39]!) ((leavesAt addr% DTF + 0x860)[2]!) (by decide) DTF.cut_860 (by decide) (by decide)
+theorem DTF.leaf_860_3 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves addr% DTF + 0x860)[3]!) :=
+  leaf_gen (table[39]!) ((leavesAt addr% DTF + 0x860)[3]!) (by decide) DTF.cut_860 (by decide) (by decide)
+theorem DTF.leaf_860_4 : LeafGoal DTF.plan DTF.plan.cuts[39]! ((DTF.plan.leaves addr% DTF + 0x860)[4]!) :=
+  leaf_gen (table[39]!) ((leavesAt addr% DTF + 0x860)[4]!) (by decide) DTF.cut_860 (by decide) (by decide)
+theorem DTF.leaf_8a4_0 : LeafGoal DTF.plan DTF.plan.cuts[40]! ((DTF.plan.leaves addr% DTF + 0x8a4)[0]!) :=
+  leaf_gen (table[40]!) ((leavesAt addr% DTF + 0x8a4)[0]!) (by decide) DTF.cut_8a4 (by decide) (by decide)
+theorem DTF.leaf_8a4_1 : LeafGoal DTF.plan DTF.plan.cuts[40]! ((DTF.plan.leaves addr% DTF + 0x8a4)[1]!) :=
+  leaf_gen (table[40]!) ((leavesAt addr% DTF + 0x8a4)[1]!) (by decide) DTF.cut_8a4 (by decide) (by decide)
+theorem DTF.leaf_8cc_0 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves addr% DTF + 0x8cc)[0]!) :=
+  leaf_gen (table[41]!) ((leavesAt addr% DTF + 0x8cc)[0]!) (by decide) DTF.cut_8cc (by decide) (by decide)
+theorem DTF.leaf_8cc_1 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves addr% DTF + 0x8cc)[1]!) :=
+  leaf_gen (table[41]!) ((leavesAt addr% DTF + 0x8cc)[1]!) (by decide) DTF.cut_8cc (by decide) (by decide)
+theorem DTF.leaf_8cc_2 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves addr% DTF + 0x8cc)[2]!) :=
+  leaf_gen (table[41]!) ((leavesAt addr% DTF + 0x8cc)[2]!) (by decide) DTF.cut_8cc (by decide) (by decide)
+theorem DTF.leaf_8cc_3 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves addr% DTF + 0x8cc)[3]!) :=
+  leaf_gen (table[41]!) ((leavesAt addr% DTF + 0x8cc)[3]!) (by decide) DTF.cut_8cc (by decide) (by decide)
+theorem DTF.leaf_8cc_4 : LeafGoal DTF.plan DTF.plan.cuts[41]! ((DTF.plan.leaves addr% DTF + 0x8cc)[4]!) :=
+  leaf_gen (table[41]!) ((leavesAt addr% DTF + 0x8cc)[4]!) (by decide) DTF.cut_8cc (by decide) (by decide)
+theorem DTF.leaf_914_0 : LeafGoal DTF.plan DTF.plan.cuts[42]! ((DTF.plan.leaves addr% DTF + 0x914)[0]!) :=
+  leaf_gen (table[42]!) ((leavesAt addr% DTF + 0x914)[0]!) (by decide) DTF.cut_914 (by decide) (by decide)
+theorem DTF.leaf_914_1 : LeafGoal DTF.plan DTF.plan.cuts[42]! ((DTF.plan.leaves addr% DTF + 0x914)[1]!) :=
+  leaf_gen (table[42]!) ((leavesAt addr% DTF + 0x914)[1]!) (by decide) DTF.cut_914 (by decide) (by decide)
+theorem DTF.leaf_93c_0 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves addr% DTF + 0x93c)[0]!) :=
+  leaf_gen (table[43]!) ((leavesAt addr% DTF + 0x93c)[0]!) (by decide) DTF.cut_93c (by decide) (by decide)
+theorem DTF.leaf_93c_1 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves addr% DTF + 0x93c)[1]!) :=
+  leaf_gen (table[43]!) ((leavesAt addr% DTF + 0x93c)[1]!) (by decide) DTF.cut_93c (by decide) (by decide)
+theorem DTF.leaf_93c_2 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves addr% DTF + 0x93c)[2]!) :=
+  leaf_gen (table[43]!) ((leavesAt addr% DTF + 0x93c)[2]!) (by decide) DTF.cut_93c (by decide) (by decide)
+theorem DTF.leaf_93c_3 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves addr% DTF + 0x93c)[3]!) :=
+  leaf_gen (table[43]!) ((leavesAt addr% DTF + 0x93c)[3]!) (by decide) DTF.cut_93c (by decide) (by decide)
+theorem DTF.leaf_93c_4 : LeafGoal DTF.plan DTF.plan.cuts[43]! ((DTF.plan.leaves addr% DTF + 0x93c)[4]!) :=
+  leaf_gen (table[43]!) ((leavesAt addr% DTF + 0x93c)[4]!) (by decide) DTF.cut_93c (by decide) (by decide)
+theorem DTF.leaf_990_0 : LeafGoal DTF.plan DTF.plan.cuts[44]! ((DTF.plan.leaves addr% DTF + 0x990)[0]!) :=
+  leaf_gen (table[44]!) ((leavesAt addr% DTF + 0x990)[0]!) (by decide) DTF.cut_990 (by decide) (by decide)
+theorem DTF.leaf_990_1 : LeafGoal DTF.plan DTF.plan.cuts[44]! ((DTF.plan.leaves addr% DTF + 0x990)[1]!) :=
+  leaf_gen (table[44]!) ((leavesAt addr% DTF + 0x990)[1]!) (by decide) DTF.cut_990 (by decide) (by decide)
+theorem DTF.leaf_9c4_0 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves addr% DTF + 0x9c4)[0]!) :=
+  leaf_gen (table[45]!) ((leavesAt addr% DTF + 0x9c4)[0]!) (by decide) DTF.cut_9c4 (by decide) (by decide)
+theorem DTF.leaf_9c4_1 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves addr% DTF + 0x9c4)[1]!) :=
+  leaf_gen (table[45]!) ((leavesAt addr% DTF + 0x9c4)[1]!) (by decide) DTF.cut_9c4 (by decide) (by decide)
+theorem DTF.leaf_9c4_2 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves addr% DTF + 0x9c4)[2]!) :=
+  leaf_gen (table[45]!) ((leavesAt addr% DTF + 0x9c4)[2]!) (by decide) DTF.cut_9c4 (by decide) (by decide)
+theorem DTF.leaf_9c4_3 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves addr% DTF + 0x9c4)[3]!) :=
+  leaf_gen (table[45]!) ((leavesAt addr% DTF + 0x9c4)[3]!) (by decide) DTF.cut_9c4 (by decide) (by decide)
+theorem DTF.leaf_9c4_4 : LeafGoal DTF.plan DTF.plan.cuts[45]! ((DTF.plan.leaves addr% DTF + 0x9c4)[4]!) :=
+  leaf_gen (table[45]!) ((leavesAt addr% DTF + 0x9c4)[4]!) (by decide) DTF.cut_9c4 (by decide) (by decide)
+theorem DTF.leaf_a18_0 : LeafGoal DTF.plan DTF.plan.cuts[46]! ((DTF.plan.leaves addr% DTF + 0xa18)[0]!) :=
+  leaf_gen (table[46]!) ((leavesAt addr% DTF + 0xa18)[0]!) (by decide) DTF.cut_a18 (by decide) (by decide)
+theorem DTF.leaf_a18_1 : LeafGoal DTF.plan DTF.plan.cuts[46]! ((DTF.plan.leaves addr% DTF + 0xa18)[1]!) :=
+  leaf_gen (table[46]!) ((leavesAt addr% DTF + 0xa18)[1]!) (by decide) DTF.cut_a18 (by decide) (by decide)
+theorem DTF.leaf_a4c_0 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves addr% DTF + 0xa4c)[0]!) :=
+  leaf_gen (table[47]!) ((leavesAt addr% DTF + 0xa4c)[0]!) (by decide) DTF.cut_a4c (by decide) (by decide)
+theorem DTF.leaf_a4c_1 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves addr% DTF + 0xa4c)[1]!) :=
+  leaf_gen (table[47]!) ((leavesAt addr% DTF + 0xa4c)[1]!) (by decide) DTF.cut_a4c (by decide) (by decide)
+theorem DTF.leaf_a4c_2 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves addr% DTF + 0xa4c)[2]!) :=
+  leaf_gen (table[47]!) ((leavesAt addr% DTF + 0xa4c)[2]!) (by decide) DTF.cut_a4c (by decide) (by decide)
+theorem DTF.leaf_a4c_3 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves addr% DTF + 0xa4c)[3]!) :=
+  leaf_gen (table[47]!) ((leavesAt addr% DTF + 0xa4c)[3]!) (by decide) DTF.cut_a4c (by decide) (by decide)
+theorem DTF.leaf_a4c_4 : LeafGoal DTF.plan DTF.plan.cuts[47]! ((DTF.plan.leaves addr% DTF + 0xa4c)[4]!) :=
+  leaf_gen (table[47]!) ((leavesAt addr% DTF + 0xa4c)[4]!) (by decide) DTF.cut_a4c (by decide) (by decide)
+theorem DTF.leaf_a90_0 : LeafGoal DTF.plan DTF.plan.cuts[48]! ((DTF.plan.leaves addr% DTF + 0xa90)[0]!) :=
+  leaf_gen (table[48]!) ((leavesAt addr% DTF + 0xa90)[0]!) (by decide) DTF.cut_a90 (by decide) (by decide)
+theorem DTF.leaf_a90_1 : LeafGoal DTF.plan DTF.plan.cuts[48]! ((DTF.plan.leaves addr% DTF + 0xa90)[1]!) :=
+  leaf_gen (table[48]!) ((leavesAt addr% DTF + 0xa90)[1]!) (by decide) DTF.cut_a90 (by decide) (by decide)
+theorem DTF.leaf_ab8_0 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves addr% DTF + 0xab8)[0]!) :=
+  leaf_gen (table[49]!) ((leavesAt addr% DTF + 0xab8)[0]!) (by decide) DTF.cut_ab8 (by decide) (by decide)
+theorem DTF.leaf_ab8_1 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves addr% DTF + 0xab8)[1]!) :=
+  leaf_gen (table[49]!) ((leavesAt addr% DTF + 0xab8)[1]!) (by decide) DTF.cut_ab8 (by decide) (by decide)
+theorem DTF.leaf_ab8_2 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves addr% DTF + 0xab8)[2]!) :=
+  leaf_gen (table[49]!) ((leavesAt addr% DTF + 0xab8)[2]!) (by decide) DTF.cut_ab8 (by decide) (by decide)
+theorem DTF.leaf_ab8_3 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves addr% DTF + 0xab8)[3]!) :=
+  leaf_gen (table[49]!) ((leavesAt addr% DTF + 0xab8)[3]!) (by decide) DTF.cut_ab8 (by decide) (by decide)
+theorem DTF.leaf_ab8_4 : LeafGoal DTF.plan DTF.plan.cuts[49]! ((DTF.plan.leaves addr% DTF + 0xab8)[4]!) :=
+  leaf_gen (table[49]!) ((leavesAt addr% DTF + 0xab8)[4]!) (by decide) DTF.cut_ab8 (by decide) (by decide)
+theorem DTF.leaf_b00_0 : LeafGoal DTF.plan DTF.plan.cuts[50]! ((DTF.plan.leaves addr% DTF + 0xb00)[0]!) :=
+  leaf_gen (table[50]!) ((leavesAt addr% DTF + 0xb00)[0]!) (by decide) DTF.cut_b00 (by decide) (by decide)
+theorem DTF.leaf_b00_1 : LeafGoal DTF.plan DTF.plan.cuts[50]! ((DTF.plan.leaves addr% DTF + 0xb00)[1]!) :=
+  leaf_gen (table[50]!) ((leavesAt addr% DTF + 0xb00)[1]!) (by decide) DTF.cut_b00 (by decide) (by decide)
+theorem DTF.leaf_b28_0 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves addr% DTF + 0xb28)[0]!) :=
+  leaf_gen (table[51]!) ((leavesAt addr% DTF + 0xb28)[0]!) (by decide) DTF.cut_b28 (by decide) (by decide)
+theorem DTF.leaf_b28_1 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves addr% DTF + 0xb28)[1]!) :=
+  leaf_gen (table[51]!) ((leavesAt addr% DTF + 0xb28)[1]!) (by decide) DTF.cut_b28 (by decide) (by decide)
+theorem DTF.leaf_b28_2 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves addr% DTF + 0xb28)[2]!) :=
+  leaf_gen (table[51]!) ((leavesAt addr% DTF + 0xb28)[2]!) (by decide) DTF.cut_b28 (by decide) (by decide)
+theorem DTF.leaf_b28_3 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves addr% DTF + 0xb28)[3]!) :=
+  leaf_gen (table[51]!) ((leavesAt addr% DTF + 0xb28)[3]!) (by decide) DTF.cut_b28 (by decide) (by decide)
+theorem DTF.leaf_b28_4 : LeafGoal DTF.plan DTF.plan.cuts[51]! ((DTF.plan.leaves addr% DTF + 0xb28)[4]!) :=
+  leaf_gen (table[51]!) ((leavesAt addr% DTF + 0xb28)[4]!) (by decide) DTF.cut_b28 (by decide) (by decide)
+theorem DTF.leaf_b78_0 : LeafGoal DTF.plan DTF.plan.cuts[52]! ((DTF.plan.leaves addr% DTF + 0xb78)[0]!) :=
+  leaf_gen (table[52]!) ((leavesAt addr% DTF + 0xb78)[0]!) (by decide) DTF.cut_b78 (by decide) (by decide)
+theorem DTF.leaf_b78_1 : LeafGoal DTF.plan DTF.plan.cuts[52]! ((DTF.plan.leaves addr% DTF + 0xb78)[1]!) :=
+  leaf_gen (table[52]!) ((leavesAt addr% DTF + 0xb78)[1]!) (by decide) DTF.cut_b78 (by decide) (by decide)
+theorem DTF.leaf_bac_0 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves addr% DTF + 0xbac)[0]!) :=
+  leaf_gen (table[53]!) ((leavesAt addr% DTF + 0xbac)[0]!) (by decide) DTF.cut_bac (by decide) (by decide)
+theorem DTF.leaf_bac_1 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves addr% DTF + 0xbac)[1]!) :=
+  leaf_gen (table[53]!) ((leavesAt addr% DTF + 0xbac)[1]!) (by decide) DTF.cut_bac (by decide) (by decide)
+theorem DTF.leaf_bac_2 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves addr% DTF + 0xbac)[2]!) :=
+  leaf_gen (table[53]!) ((leavesAt addr% DTF + 0xbac)[2]!) (by decide) DTF.cut_bac (by decide) (by decide)
+theorem DTF.leaf_bac_3 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves addr% DTF + 0xbac)[3]!) :=
+  leaf_gen (table[53]!) ((leavesAt addr% DTF + 0xbac)[3]!) (by decide) DTF.cut_bac (by decide) (by decide)
+theorem DTF.leaf_bac_4 : LeafGoal DTF.plan DTF.plan.cuts[53]! ((DTF.plan.leaves addr% DTF + 0xbac)[4]!) :=
+  leaf_gen (table[53]!) ((leavesAt addr% DTF + 0xbac)[4]!) (by decide) DTF.cut_bac (by decide) (by decide)
+theorem DTF.leaf_bf0_0 : LeafGoal DTF.plan DTF.plan.cuts[54]! ((DTF.plan.leaves addr% DTF + 0xbf0)[0]!) :=
+  leaf_gen (table[54]!) ((leavesAt addr% DTF + 0xbf0)[0]!) (by decide) DTF.cut_bf0 (by decide) (by decide)
+theorem DTF.leaf_bf0_1 : LeafGoal DTF.plan DTF.plan.cuts[54]! ((DTF.plan.leaves addr% DTF + 0xbf0)[1]!) :=
+  leaf_gen (table[54]!) ((leavesAt addr% DTF + 0xbf0)[1]!) (by decide) DTF.cut_bf0 (by decide) (by decide)
+theorem DTF.leaf_c18_0 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves addr% DTF + 0xc18)[0]!) :=
+  leaf_gen (table[55]!) ((leavesAt addr% DTF + 0xc18)[0]!) (by decide) DTF.cut_c18 (by decide) (by decide)
+theorem DTF.leaf_c18_1 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves addr% DTF + 0xc18)[1]!) :=
+  leaf_gen (table[55]!) ((leavesAt addr% DTF + 0xc18)[1]!) (by decide) DTF.cut_c18 (by decide) (by decide)
+theorem DTF.leaf_c18_2 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves addr% DTF + 0xc18)[2]!) :=
+  leaf_gen (table[55]!) ((leavesAt addr% DTF + 0xc18)[2]!) (by decide) DTF.cut_c18 (by decide) (by decide)
+theorem DTF.leaf_c18_3 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves addr% DTF + 0xc18)[3]!) :=
+  leaf_gen (table[55]!) ((leavesAt addr% DTF + 0xc18)[3]!) (by decide) DTF.cut_c18 (by decide) (by decide)
+theorem DTF.leaf_c18_4 : LeafGoal DTF.plan DTF.plan.cuts[55]! ((DTF.plan.leaves addr% DTF + 0xc18)[4]!) :=
+  leaf_gen (table[55]!) ((leavesAt addr% DTF + 0xc18)[4]!) (by decide) DTF.cut_c18 (by decide) (by decide)
+theorem DTF.leaf_ca8_0 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves addr% DTF + 0xca8)[0]!) :=
+  leaf_gen (table[56]!) ((leavesAt addr% DTF + 0xca8)[0]!) (by decide) DTF.cut_ca8 (by decide) (by decide)
+theorem DTF.leaf_ca8_1 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves addr% DTF + 0xca8)[1]!) :=
+  leaf_gen (table[56]!) ((leavesAt addr% DTF + 0xca8)[1]!) (by decide) DTF.cut_ca8 (by decide) (by decide)
+theorem DTF.leaf_ca8_2 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves addr% DTF + 0xca8)[2]!) :=
+  leaf_gen (table[56]!) ((leavesAt addr% DTF + 0xca8)[2]!) (by decide) DTF.cut_ca8 (by decide) (by decide)
+theorem DTF.leaf_ca8_3 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves addr% DTF + 0xca8)[3]!) :=
+  leaf_gen (table[56]!) ((leavesAt addr% DTF + 0xca8)[3]!) (by decide) DTF.cut_ca8 (by decide) (by decide)
+theorem DTF.leaf_ca8_4 : LeafGoal DTF.plan DTF.plan.cuts[56]! ((DTF.plan.leaves addr% DTF + 0xca8)[4]!) :=
+  leaf_gen (table[56]!) ((leavesAt addr% DTF + 0xca8)[4]!) (by decide) DTF.cut_ca8 (by decide) (by decide)
+theorem DTF.leaf_ce4_0 : LeafGoal DTF.plan DTF.plan.cuts[57]! ((DTF.plan.leaves addr% DTF + 0xce4)[0]!) :=
+  leaf_gen (table[57]!) ((leavesAt addr% DTF + 0xce4)[0]!) (by decide) DTF.cut_ce4 (by decide) (by decide)
+theorem DTF.leaf_d48_0 : LeafGoal DTF.plan DTF.plan.cuts[59]! ((DTF.plan.leaves addr% DTF + 0xd48)[0]!) :=
+  leaf_gen (table[59]!) ((leavesAt addr% DTF + 0xd48)[0]!) (by decide) DTF.cut_d48 (by decide) (by decide)
+theorem DTF.leaf_d48_1 : LeafGoal DTF.plan DTF.plan.cuts[59]! ((DTF.plan.leaves addr% DTF + 0xd48)[1]!) :=
+  leaf_gen (table[59]!) ((leavesAt addr% DTF + 0xd48)[1]!) (by decide) DTF.cut_d48 (by decide) (by decide)
+theorem DTF.leaf_de4_0 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves addr% DTF + 0xde4)[0]!) :=
+  leaf_gen (table[60]!) ((leavesAt addr% DTF + 0xde4)[0]!) (by decide) DTF.cut_de4 (by decide) (by decide)
+theorem DTF.leaf_de4_1 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves addr% DTF + 0xde4)[1]!) :=
+  leaf_gen (table[60]!) ((leavesAt addr% DTF + 0xde4)[1]!) (by decide) DTF.cut_de4 (by decide) (by decide)
+theorem DTF.leaf_de4_2 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves addr% DTF + 0xde4)[2]!) :=
+  leaf_gen (table[60]!) ((leavesAt addr% DTF + 0xde4)[2]!) (by decide) DTF.cut_de4 (by decide) (by decide)
+theorem DTF.leaf_de4_3 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves addr% DTF + 0xde4)[3]!) :=
+  leaf_gen (table[60]!) ((leavesAt addr% DTF + 0xde4)[3]!) (by decide) DTF.cut_de4 (by decide) (by decide)
+theorem DTF.leaf_de4_4 : LeafGoal DTF.plan DTF.plan.cuts[60]! ((DTF.plan.leaves addr% DTF + 0xde4)[4]!) :=
+  leaf_gen (table[60]!) ((leavesAt addr% DTF + 0xde4)[4]!) (by decide) DTF.cut_de4 (by decide) (by decide)
+theorem DTF.leaf_e40_0 : LeafGoal DTF.plan DTF.plan.cuts[61]! ((DTF.plan.leaves addr% DTF + 0xe40)[0]!) :=
+  leaf_gen (table[61]!) ((leavesAt addr% DTF + 0xe40)[0]!) (by decide) DTF.cut_e40 (by decide) (by decide)
+theorem DTF.leaf_e40_1 : LeafGoal DTF.plan DTF.plan.cuts[61]! ((DTF.plan.leaves addr% DTF + 0xe40)[1]!) :=
+  leaf_gen (table[61]!) ((leavesAt addr% DTF + 0xe40)[1]!) (by decide) DTF.cut_e40 (by decide) (by decide)
+theorem DTF.leaf_ebc_0 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves addr% DTF + 0xebc)[0]!) :=
+  leaf_gen (table[62]!) ((leavesAt addr% DTF + 0xebc)[0]!) (by decide) DTF.cut_ebc (by decide) (by decide)
+theorem DTF.leaf_ebc_1 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves addr% DTF + 0xebc)[1]!) :=
+  leaf_gen (table[62]!) ((leavesAt addr% DTF + 0xebc)[1]!) (by decide) DTF.cut_ebc (by decide) (by decide)
+theorem DTF.leaf_ebc_2 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves addr% DTF + 0xebc)[2]!) :=
+  leaf_gen (table[62]!) ((leavesAt addr% DTF + 0xebc)[2]!) (by decide) DTF.cut_ebc (by decide) (by decide)
+theorem DTF.leaf_ebc_3 : LeafGoal DTF.plan DTF.plan.cuts[62]! ((DTF.plan.leaves addr% DTF + 0xebc)[3]!) :=
+  leaf_gen (table[62]!) ((leavesAt addr% DTF + 0xebc)[3]!) (by decide) DTF.cut_ebc (by decide) (by decide)
+theorem DTF.leaf_f5c_0 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves addr% DTF + 0xf5c)[0]!) :=
+  leaf_gen (table[65]!) ((leavesAt addr% DTF + 0xf5c)[0]!) (by decide) DTF.cut_f5c (by decide) (by decide)
+theorem DTF.leaf_f5c_1 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves addr% DTF + 0xf5c)[1]!) :=
+  leaf_gen (table[65]!) ((leavesAt addr% DTF + 0xf5c)[1]!) (by decide) DTF.cut_f5c (by decide) (by decide)
+theorem DTF.leaf_f5c_2 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves addr% DTF + 0xf5c)[2]!) :=
+  leaf_gen (table[65]!) ((leavesAt addr% DTF + 0xf5c)[2]!) (by decide) DTF.cut_f5c (by decide) (by decide)
+theorem DTF.leaf_f5c_3 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves addr% DTF + 0xf5c)[3]!) :=
+  leaf_gen (table[65]!) ((leavesAt addr% DTF + 0xf5c)[3]!) (by decide) DTF.cut_f5c (by decide) (by decide)
+theorem DTF.leaf_f5c_4 : LeafGoal DTF.plan DTF.plan.cuts[65]! ((DTF.plan.leaves addr% DTF + 0xf5c)[4]!) :=
+  leaf_gen (table[65]!) ((leavesAt addr% DTF + 0xf5c)[4]!) (by decide) DTF.cut_f5c (by decide) (by decide)
+theorem DTF.leaf_fb0_0 : LeafGoal DTF.plan DTF.plan.cuts[66]! ((DTF.plan.leaves addr% DTF + 0xfb0)[0]!) :=
+  leaf_gen (table[66]!) ((leavesAt addr% DTF + 0xfb0)[0]!) (by decide) DTF.cut_fb0 (by decide) (by decide)
+theorem DTF.leaf_fb0_1 : LeafGoal DTF.plan DTF.plan.cuts[66]! ((DTF.plan.leaves addr% DTF + 0xfb0)[1]!) :=
+  leaf_gen (table[66]!) ((leavesAt addr% DTF + 0xfb0)[1]!) (by decide) DTF.cut_fb0 (by decide) (by decide)
+theorem DTF.leaf_1050_0 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves addr% DTF + 0x1050)[0]!) :=
+  leaf_gen (table[67]!) ((leavesAt addr% DTF + 0x1050)[0]!) (by decide) DTF.cut_1050 (by decide) (by decide)
+theorem DTF.leaf_1050_1 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves addr% DTF + 0x1050)[1]!) :=
+  leaf_gen (table[67]!) ((leavesAt addr% DTF + 0x1050)[1]!) (by decide) DTF.cut_1050 (by decide) (by decide)
+theorem DTF.leaf_1050_2 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves addr% DTF + 0x1050)[2]!) :=
+  leaf_gen (table[67]!) ((leavesAt addr% DTF + 0x1050)[2]!) (by decide) DTF.cut_1050 (by decide) (by decide)
+theorem DTF.leaf_1050_3 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves addr% DTF + 0x1050)[3]!) :=
+  leaf_gen (table[67]!) ((leavesAt addr% DTF + 0x1050)[3]!) (by decide) DTF.cut_1050 (by decide) (by decide)
+theorem DTF.leaf_1050_4 : LeafGoal DTF.plan DTF.plan.cuts[67]! ((DTF.plan.leaves addr% DTF + 0x1050)[4]!) :=
+  leaf_gen (table[67]!) ((leavesAt addr% DTF + 0x1050)[4]!) (by decide) DTF.cut_1050 (by decide) (by decide)
+theorem DTF.leaf_10a4_0 : LeafGoal DTF.plan DTF.plan.cuts[68]! ((DTF.plan.leaves addr% DTF + 0x10a4)[0]!) :=
+  leaf_gen (table[68]!) ((leavesAt addr% DTF + 0x10a4)[0]!) (by decide) DTF.cut_10a4 (by decide) (by decide)
+theorem DTF.leaf_10a4_1 : LeafGoal DTF.plan DTF.plan.cuts[68]! ((DTF.plan.leaves addr% DTF + 0x10a4)[1]!) :=
+  leaf_gen (table[68]!) ((leavesAt addr% DTF + 0x10a4)[1]!) (by decide) DTF.cut_10a4 (by decide) (by decide)
+theorem DTF.leaf_1144_0 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves addr% DTF + 0x1144)[0]!) :=
+  leaf_gen (table[69]!) ((leavesAt addr% DTF + 0x1144)[0]!) (by decide) DTF.cut_1144 (by decide) (by decide)
+theorem DTF.leaf_1144_1 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves addr% DTF + 0x1144)[1]!) :=
+  leaf_gen (table[69]!) ((leavesAt addr% DTF + 0x1144)[1]!) (by decide) DTF.cut_1144 (by decide) (by decide)
+theorem DTF.leaf_1144_2 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves addr% DTF + 0x1144)[2]!) :=
+  leaf_gen (table[69]!) ((leavesAt addr% DTF + 0x1144)[2]!) (by decide) DTF.cut_1144 (by decide) (by decide)
+theorem DTF.leaf_1144_3 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves addr% DTF + 0x1144)[3]!) :=
+  leaf_gen (table[69]!) ((leavesAt addr% DTF + 0x1144)[3]!) (by decide) DTF.cut_1144 (by decide) (by decide)
+theorem DTF.leaf_1144_4 : LeafGoal DTF.plan DTF.plan.cuts[69]! ((DTF.plan.leaves addr% DTF + 0x1144)[4]!) :=
+  leaf_gen (table[69]!) ((leavesAt addr% DTF + 0x1144)[4]!) (by decide) DTF.cut_1144 (by decide) (by decide)
+theorem DTF.leaf_1198_0 : LeafGoal DTF.plan DTF.plan.cuts[70]! ((DTF.plan.leaves addr% DTF + 0x1198)[0]!) :=
+  leaf_gen (table[70]!) ((leavesAt addr% DTF + 0x1198)[0]!) (by decide) DTF.cut_1198 (by decide) (by decide)
+theorem DTF.leaf_1198_1 : LeafGoal DTF.plan DTF.plan.cuts[70]! ((DTF.plan.leaves addr% DTF + 0x1198)[1]!) :=
+  leaf_gen (table[70]!) ((leavesAt addr% DTF + 0x1198)[1]!) (by decide) DTF.cut_1198 (by decide) (by decide)
+theorem DTF.leaf_11fc_0 : LeafGoal DTF.plan DTF.plan.cuts[71]! ((DTF.plan.leaves addr% DTF + 0x11fc)[0]!) :=
+  leaf_gen (table[71]!) ((leavesAt addr% DTF + 0x11fc)[0]!) (by decide) DTF.cut_11fc (by decide) (by decide)
+theorem DTF.leaf_11fc_1 : LeafGoal DTF.plan DTF.plan.cuts[71]! ((DTF.plan.leaves addr% DTF + 0x11fc)[1]!) :=
+  leaf_gen (table[71]!) ((leavesAt addr% DTF + 0x11fc)[1]!) (by decide) DTF.cut_11fc (by decide) (by decide)
+theorem DTF.leaf_123c_0 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves addr% DTF + 0x123c)[0]!) :=
+  leaf_gen (table[72]!) ((leavesAt addr% DTF + 0x123c)[0]!) (by decide) DTF.cut_123c (by decide) (by decide)
+theorem DTF.leaf_123c_1 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves addr% DTF + 0x123c)[1]!) :=
+  leaf_gen (table[72]!) ((leavesAt addr% DTF + 0x123c)[1]!) (by decide) DTF.cut_123c (by decide) (by decide)
+theorem DTF.leaf_123c_2 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves addr% DTF + 0x123c)[2]!) :=
+  leaf_gen (table[72]!) ((leavesAt addr% DTF + 0x123c)[2]!) (by decide) DTF.cut_123c (by decide) (by decide)
+theorem DTF.leaf_123c_3 : LeafGoal DTF.plan DTF.plan.cuts[72]! ((DTF.plan.leaves addr% DTF + 0x123c)[3]!) :=
+  leaf_gen (table[72]!) ((leavesAt addr% DTF + 0x123c)[3]!) (by decide) DTF.cut_123c (by decide) (by decide)
+theorem DTF.leaf_1294_0 : LeafGoal DTF.plan DTF.plan.cuts[73]! ((DTF.plan.leaves addr% DTF + 0x1294)[0]!) :=
+  leaf_gen (table[73]!) ((leavesAt addr% DTF + 0x1294)[0]!) (by decide) DTF.cut_1294 (by decide) (by decide)
+theorem DTF.leaf_1294_1 : LeafGoal DTF.plan DTF.plan.cuts[73]! ((DTF.plan.leaves addr% DTF + 0x1294)[1]!) :=
+  leaf_gen (table[73]!) ((leavesAt addr% DTF + 0x1294)[1]!) (by decide) DTF.cut_1294 (by decide) (by decide)
+theorem DTF.leaf_12b8_0 : LeafGoal DTF.plan DTF.plan.cuts[74]! ((DTF.plan.leaves addr% DTF + 0x12b8)[0]!) :=
+  leaf_gen (table[74]!) ((leavesAt addr% DTF + 0x12b8)[0]!) (by decide) DTF.cut_12b8 (by decide) (by decide)
+theorem DTF.leaf_12cc_0 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves addr% DTF + 0x12cc)[0]!) :=
+  leaf_gen (table[75]!) ((leavesAt addr% DTF + 0x12cc)[0]!) (by decide) DTF.cut_12cc (by decide) (by decide)
+theorem DTF.leaf_12cc_1 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves addr% DTF + 0x12cc)[1]!) :=
+  leaf_gen (table[75]!) ((leavesAt addr% DTF + 0x12cc)[1]!) (by decide) DTF.cut_12cc (by decide) (by decide)
+theorem DTF.leaf_12cc_2 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves addr% DTF + 0x12cc)[2]!) :=
+  leaf_gen (table[75]!) ((leavesAt addr% DTF + 0x12cc)[2]!) (by decide) DTF.cut_12cc (by decide) (by decide)
+theorem DTF.leaf_12cc_3 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves addr% DTF + 0x12cc)[3]!) :=
+  leaf_gen (table[75]!) ((leavesAt addr% DTF + 0x12cc)[3]!) (by decide) DTF.cut_12cc (by decide) (by decide)
+theorem DTF.leaf_12cc_4 : LeafGoal DTF.plan DTF.plan.cuts[75]! ((DTF.plan.leaves addr% DTF + 0x12cc)[4]!) :=
+  leaf_gen (table[75]!) ((leavesAt addr% DTF + 0x12cc)[4]!) (by decide) DTF.cut_12cc (by decide) (by decide)
+theorem DTF.leaf_131c_0 : LeafGoal DTF.plan DTF.plan.cuts[76]! ((DTF.plan.leaves addr% DTF + 0x131c)[0]!) :=
+  leaf_gen (table[76]!) ((leavesAt addr% DTF + 0x131c)[0]!) (by decide) DTF.cut_131c (by decide) (by decide)
+theorem DTF.leaf_131c_1 : LeafGoal DTF.plan DTF.plan.cuts[76]! ((DTF.plan.leaves addr% DTF + 0x131c)[1]!) :=
+  leaf_gen (table[76]!) ((leavesAt addr% DTF + 0x131c)[1]!) (by decide) DTF.cut_131c (by decide) (by decide)
+theorem DTF.leaf_1398_0 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves addr% DTF + 0x1398)[0]!) :=
+  leaf_gen (table[77]!) ((leavesAt addr% DTF + 0x1398)[0]!) (by decide) DTF.cut_1398 (by decide) (by decide)
+theorem DTF.leaf_1398_1 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves addr% DTF + 0x1398)[1]!) :=
+  leaf_gen (table[77]!) ((leavesAt addr% DTF + 0x1398)[1]!) (by decide) DTF.cut_1398 (by decide) (by decide)
+theorem DTF.leaf_1398_2 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves addr% DTF + 0x1398)[2]!) :=
+  leaf_gen (table[77]!) ((leavesAt addr% DTF + 0x1398)[2]!) (by decide) DTF.cut_1398 (by decide) (by decide)
+theorem DTF.leaf_1398_3 : LeafGoal DTF.plan DTF.plan.cuts[77]! ((DTF.plan.leaves addr% DTF + 0x1398)[3]!) :=
+  leaf_gen (table[77]!) ((leavesAt addr% DTF + 0x1398)[3]!) (by decide) DTF.cut_1398 (by decide) (by decide)
+theorem DTF.leaf_13f0_0 : LeafGoal DTF.plan DTF.plan.cuts[78]! ((DTF.plan.leaves addr% DTF + 0x13f0)[0]!) :=
+  leaf_gen (table[78]!) ((leavesAt addr% DTF + 0x13f0)[0]!) (by decide) DTF.cut_13f0 (by decide) (by decide)
+theorem DTF.leaf_13f0_1 : LeafGoal DTF.plan DTF.plan.cuts[78]! ((DTF.plan.leaves addr% DTF + 0x13f0)[1]!) :=
+  leaf_gen (table[78]!) ((leavesAt addr% DTF + 0x13f0)[1]!) (by decide) DTF.cut_13f0 (by decide) (by decide)
+theorem DTF.leaf_1434_0 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves addr% DTF + 0x1434)[0]!) :=
+  leaf_gen (table[79]!) ((leavesAt addr% DTF + 0x1434)[0]!) (by decide) DTF.cut_1434 (by decide) (by decide)
+theorem DTF.leaf_1434_1 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves addr% DTF + 0x1434)[1]!) :=
+  leaf_gen (table[79]!) ((leavesAt addr% DTF + 0x1434)[1]!) (by decide) DTF.cut_1434 (by decide) (by decide)
+theorem DTF.leaf_1434_2 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves addr% DTF + 0x1434)[2]!) :=
+  leaf_gen (table[79]!) ((leavesAt addr% DTF + 0x1434)[2]!) (by decide) DTF.cut_1434 (by decide) (by decide)
+theorem DTF.leaf_1434_3 : LeafGoal DTF.plan DTF.plan.cuts[79]! ((DTF.plan.leaves addr% DTF + 0x1434)[3]!) :=
+  leaf_gen (table[79]!) ((leavesAt addr% DTF + 0x1434)[3]!) (by decide) DTF.cut_1434 (by decide) (by decide)
+theorem DTF.leaf_148c_0 : LeafGoal DTF.plan DTF.plan.cuts[80]! ((DTF.plan.leaves addr% DTF + 0x148c)[0]!) :=
+  leaf_gen (table[80]!) ((leavesAt addr% DTF + 0x148c)[0]!) (by decide) DTF.cut_148c (by decide) (by decide)
+theorem DTF.leaf_148c_1 : LeafGoal DTF.plan DTF.plan.cuts[80]! ((DTF.plan.leaves addr% DTF + 0x148c)[1]!) :=
+  leaf_gen (table[80]!) ((leavesAt addr% DTF + 0x148c)[1]!) (by decide) DTF.cut_148c (by decide) (by decide)
+theorem DTF.leaf_14d0_0 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves addr% DTF + 0x14d0)[0]!) :=
+  leaf_gen (table[81]!) ((leavesAt addr% DTF + 0x14d0)[0]!) (by decide) DTF.cut_14d0 (by decide) (by decide)
+theorem DTF.leaf_14d0_1 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves addr% DTF + 0x14d0)[1]!) :=
+  leaf_gen (table[81]!) ((leavesAt addr% DTF + 0x14d0)[1]!) (by decide) DTF.cut_14d0 (by decide) (by decide)
+theorem DTF.leaf_14d0_2 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves addr% DTF + 0x14d0)[2]!) :=
+  leaf_gen (table[81]!) ((leavesAt addr% DTF + 0x14d0)[2]!) (by decide) DTF.cut_14d0 (by decide) (by decide)
+theorem DTF.leaf_14d0_3 : LeafGoal DTF.plan DTF.plan.cuts[81]! ((DTF.plan.leaves addr% DTF + 0x14d0)[3]!) :=
+  leaf_gen (table[81]!) ((leavesAt addr% DTF + 0x14d0)[3]!) (by decide) DTF.cut_14d0 (by decide) (by decide)
+theorem DTF.leaf_1528_0 : LeafGoal DTF.plan DTF.plan.cuts[82]! ((DTF.plan.leaves addr% DTF + 0x1528)[0]!) :=
+  leaf_gen (table[82]!) ((leavesAt addr% DTF + 0x1528)[0]!) (by decide) DTF.cut_1528 (by decide) (by decide)
+theorem DTF.leaf_1528_1 : LeafGoal DTF.plan DTF.plan.cuts[82]! ((DTF.plan.leaves addr% DTF + 0x1528)[1]!) :=
+  leaf_gen (table[82]!) ((leavesAt addr% DTF + 0x1528)[1]!) (by decide) DTF.cut_1528 (by decide) (by decide)
+theorem DTF.leaf_1550_0 : LeafGoal DTF.plan DTF.plan.cuts[83]! ((DTF.plan.leaves addr% DTF + 0x1550)[0]!) :=
+  leaf_gen (table[83]!) ((leavesAt addr% DTF + 0x1550)[0]!) (by decide) DTF.cut_1550 (by decide) (by decide)
+theorem DTF.leaf_1598_0 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves addr% DTF + 0x1598)[0]!) :=
+  leaf_gen (table[85]!) ((leavesAt addr% DTF + 0x1598)[0]!) (by decide) DTF.cut_1598 (by decide) (by decide)
+theorem DTF.leaf_1598_1 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves addr% DTF + 0x1598)[1]!) :=
+  leaf_gen (table[85]!) ((leavesAt addr% DTF + 0x1598)[1]!) (by decide) DTF.cut_1598 (by decide) (by decide)
+theorem DTF.leaf_1598_2 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves addr% DTF + 0x1598)[2]!) :=
+  leaf_gen (table[85]!) ((leavesAt addr% DTF + 0x1598)[2]!) (by decide) DTF.cut_1598 (by decide) (by decide)
+theorem DTF.leaf_1598_3 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves addr% DTF + 0x1598)[3]!) :=
+  leaf_gen (table[85]!) ((leavesAt addr% DTF + 0x1598)[3]!) (by decide) DTF.cut_1598 (by decide) (by decide)
+theorem DTF.leaf_1598_4 : LeafGoal DTF.plan DTF.plan.cuts[85]! ((DTF.plan.leaves addr% DTF + 0x1598)[4]!) :=
+  leaf_gen (table[85]!) ((leavesAt addr% DTF + 0x1598)[4]!) (by decide) DTF.cut_1598 (by decide) (by decide)
+theorem DTF.leaf_15dc_0 : LeafGoal DTF.plan DTF.plan.cuts[86]! ((DTF.plan.leaves addr% DTF + 0x15dc)[0]!) :=
+  leaf_gen (table[86]!) ((leavesAt addr% DTF + 0x15dc)[0]!) (by decide) DTF.cut_15dc (by decide) (by decide)
+theorem DTF.leaf_15dc_1 : LeafGoal DTF.plan DTF.plan.cuts[86]! ((DTF.plan.leaves addr% DTF + 0x15dc)[1]!) :=
+  leaf_gen (table[86]!) ((leavesAt addr% DTF + 0x15dc)[1]!) (by decide) DTF.cut_15dc (by decide) (by decide)
+theorem DTF.leaf_1604_0 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves addr% DTF + 0x1604)[0]!) :=
+  leaf_gen (table[87]!) ((leavesAt addr% DTF + 0x1604)[0]!) (by decide) DTF.cut_1604 (by decide) (by decide)
+theorem DTF.leaf_1604_1 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves addr% DTF + 0x1604)[1]!) :=
+  leaf_gen (table[87]!) ((leavesAt addr% DTF + 0x1604)[1]!) (by decide) DTF.cut_1604 (by decide) (by decide)
+theorem DTF.leaf_1604_2 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves addr% DTF + 0x1604)[2]!) :=
+  leaf_gen (table[87]!) ((leavesAt addr% DTF + 0x1604)[2]!) (by decide) DTF.cut_1604 (by decide) (by decide)
+theorem DTF.leaf_1604_3 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves addr% DTF + 0x1604)[3]!) :=
+  leaf_gen (table[87]!) ((leavesAt addr% DTF + 0x1604)[3]!) (by decide) DTF.cut_1604 (by decide) (by decide)
+theorem DTF.leaf_1604_4 : LeafGoal DTF.plan DTF.plan.cuts[87]! ((DTF.plan.leaves addr% DTF + 0x1604)[4]!) :=
+  leaf_gen (table[87]!) ((leavesAt addr% DTF + 0x1604)[4]!) (by decide) DTF.cut_1604 (by decide) (by decide)
+theorem DTF.leaf_1654_0 : LeafGoal DTF.plan DTF.plan.cuts[88]! ((DTF.plan.leaves addr% DTF + 0x1654)[0]!) :=
+  leaf_gen (table[88]!) ((leavesAt addr% DTF + 0x1654)[0]!) (by decide) DTF.cut_1654 (by decide) (by decide)
+theorem DTF.leaf_1654_1 : LeafGoal DTF.plan DTF.plan.cuts[88]! ((DTF.plan.leaves addr% DTF + 0x1654)[1]!) :=
+  leaf_gen (table[88]!) ((leavesAt addr% DTF + 0x1654)[1]!) (by decide) DTF.cut_1654 (by decide) (by decide)
+theorem DTF.leaf_16c0_0 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves addr% DTF + 0x16c0)[0]!) :=
+  leaf_gen (table[89]!) ((leavesAt addr% DTF + 0x16c0)[0]!) (by decide) DTF.cut_16c0 (by decide) (by decide)
+theorem DTF.leaf_16c0_1 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves addr% DTF + 0x16c0)[1]!) :=
+  leaf_gen (table[89]!) ((leavesAt addr% DTF + 0x16c0)[1]!) (by decide) DTF.cut_16c0 (by decide) (by decide)
+theorem DTF.leaf_16c0_2 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves addr% DTF + 0x16c0)[2]!) :=
+  leaf_gen (table[89]!) ((leavesAt addr% DTF + 0x16c0)[2]!) (by decide) DTF.cut_16c0 (by decide) (by decide)
+theorem DTF.leaf_16c0_3 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves addr% DTF + 0x16c0)[3]!) :=
+  leaf_gen (table[89]!) ((leavesAt addr% DTF + 0x16c0)[3]!) (by decide) DTF.cut_16c0 (by decide) (by decide)
+theorem DTF.leaf_16c0_4 : LeafGoal DTF.plan DTF.plan.cuts[89]! ((DTF.plan.leaves addr% DTF + 0x16c0)[4]!) :=
+  leaf_gen (table[89]!) ((leavesAt addr% DTF + 0x16c0)[4]!) (by decide) DTF.cut_16c0 (by decide) (by decide)
+theorem DTF.leaf_1718_0 : LeafGoal DTF.plan DTF.plan.cuts[90]! ((DTF.plan.leaves addr% DTF + 0x1718)[0]!) :=
+  leaf_gen (table[90]!) ((leavesAt addr% DTF + 0x1718)[0]!) (by decide) DTF.cut_1718 (by decide) (by decide)
+theorem DTF.leaf_1718_1 : LeafGoal DTF.plan DTF.plan.cuts[90]! ((DTF.plan.leaves addr% DTF + 0x1718)[1]!) :=
+  leaf_gen (table[90]!) ((leavesAt addr% DTF + 0x1718)[1]!) (by decide) DTF.cut_1718 (by decide) (by decide)
+theorem DTF.leaf_1778_0 : LeafGoal DTF.plan DTF.plan.cuts[91]! ((DTF.plan.leaves addr% DTF + 0x1778)[0]!) :=
+  leaf_gen (table[91]!) ((leavesAt addr% DTF + 0x1778)[0]!) (by decide) DTF.cut_1778 (by decide) (by decide)
+theorem DTF.leaf_17c0_0 : LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves addr% DTF + 0x17c0)[0]!) :=
+  leaf_gen (table[93]!) ((leavesAt addr% DTF + 0x17c0)[0]!) (by decide) DTF.cut_17c0 (by decide) (by decide)
+theorem DTF.leaf_17c0_1 : LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves addr% DTF + 0x17c0)[1]!) :=
+  leaf_gen (table[93]!) ((leavesAt addr% DTF + 0x17c0)[1]!) (by decide) DTF.cut_17c0 (by decide) (by decide)
+theorem DTF.leaf_1834_0 : LeafGoal DTF.plan DTF.plan.cuts[94]! ((DTF.plan.leaves addr% DTF + 0x1834)[0]!) :=
+  leaf_gen (table[94]!) ((leavesAt addr% DTF + 0x1834)[0]!) (by decide) DTF.cut_1834 (by decide) (by decide)
+theorem DTF.leaf_187c_0 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves addr% DTF + 0x187c)[0]!) :=
+  leaf_gen (table[96]!) ((leavesAt addr% DTF + 0x187c)[0]!) (by decide) DTF.cut_187c (by decide) (by decide)
+theorem DTF.leaf_187c_1 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves addr% DTF + 0x187c)[1]!) :=
+  leaf_gen (table[96]!) ((leavesAt addr% DTF + 0x187c)[1]!) (by decide) DTF.cut_187c (by decide) (by decide)
+theorem DTF.leaf_187c_2 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves addr% DTF + 0x187c)[2]!) :=
+  leaf_gen (table[96]!) ((leavesAt addr% DTF + 0x187c)[2]!) (by decide) DTF.cut_187c (by decide) (by decide)
+theorem DTF.leaf_187c_3 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves addr% DTF + 0x187c)[3]!) :=
+  leaf_gen (table[96]!) ((leavesAt addr% DTF + 0x187c)[3]!) (by decide) DTF.cut_187c (by decide) (by decide)
+theorem DTF.leaf_187c_4 : LeafGoal DTF.plan DTF.plan.cuts[96]! ((DTF.plan.leaves addr% DTF + 0x187c)[4]!) :=
+  leaf_gen (table[96]!) ((leavesAt addr% DTF + 0x187c)[4]!) (by decide) DTF.cut_187c (by decide) (by decide)
+theorem DTF.leaf_18c0_0 : LeafGoal DTF.plan DTF.plan.cuts[97]! ((DTF.plan.leaves addr% DTF + 0x18c0)[0]!) :=
+  leaf_gen (table[97]!) ((leavesAt addr% DTF + 0x18c0)[0]!) (by decide) DTF.cut_18c0 (by decide) (by decide)
+theorem DTF.leaf_18c0_1 : LeafGoal DTF.plan DTF.plan.cuts[97]! ((DTF.plan.leaves addr% DTF + 0x18c0)[1]!) :=
+  leaf_gen (table[97]!) ((leavesAt addr% DTF + 0x18c0)[1]!) (by decide) DTF.cut_18c0 (by decide) (by decide)
+theorem DTF.leaf_18e8_0 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves addr% DTF + 0x18e8)[0]!) :=
+  leaf_gen (table[98]!) ((leavesAt addr% DTF + 0x18e8)[0]!) (by decide) DTF.cut_18e8 (by decide) (by decide)
+theorem DTF.leaf_18e8_1 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves addr% DTF + 0x18e8)[1]!) :=
+  leaf_gen (table[98]!) ((leavesAt addr% DTF + 0x18e8)[1]!) (by decide) DTF.cut_18e8 (by decide) (by decide)
+theorem DTF.leaf_18e8_2 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves addr% DTF + 0x18e8)[2]!) :=
+  leaf_gen (table[98]!) ((leavesAt addr% DTF + 0x18e8)[2]!) (by decide) DTF.cut_18e8 (by decide) (by decide)
+theorem DTF.leaf_18e8_3 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves addr% DTF + 0x18e8)[3]!) :=
+  leaf_gen (table[98]!) ((leavesAt addr% DTF + 0x18e8)[3]!) (by decide) DTF.cut_18e8 (by decide) (by decide)
+theorem DTF.leaf_18e8_4 : LeafGoal DTF.plan DTF.plan.cuts[98]! ((DTF.plan.leaves addr% DTF + 0x18e8)[4]!) :=
+  leaf_gen (table[98]!) ((leavesAt addr% DTF + 0x18e8)[4]!) (by decide) DTF.cut_18e8 (by decide) (by decide)
+theorem DTF.leaf_193c_0 : LeafGoal DTF.plan DTF.plan.cuts[99]! ((DTF.plan.leaves addr% DTF + 0x193c)[0]!) :=
+  leaf_gen (table[99]!) ((leavesAt addr% DTF + 0x193c)[0]!) (by decide) DTF.cut_193c (by decide) (by decide)
+theorem DTF.leaf_193c_1 : LeafGoal DTF.plan DTF.plan.cuts[99]! ((DTF.plan.leaves addr% DTF + 0x193c)[1]!) :=
+  leaf_gen (table[99]!) ((leavesAt addr% DTF + 0x193c)[1]!) (by decide) DTF.cut_193c (by decide) (by decide)
+theorem DTF.leaf_19a4_0 : LeafGoal DTF.plan DTF.plan.cuts[100]! ((DTF.plan.leaves addr% DTF + 0x19a4)[0]!) :=
+  leaf_gen (table[100]!) ((leavesAt addr% DTF + 0x19a4)[0]!) (by decide) DTF.cut_19a4 (by decide) (by decide)
+theorem DTF.leaf_19ec_0 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves addr% DTF + 0x19ec)[0]!) :=
+  leaf_gen (table[102]!) ((leavesAt addr% DTF + 0x19ec)[0]!) (by decide) DTF.cut_19ec (by decide) (by decide)
+theorem DTF.leaf_19ec_1 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves addr% DTF + 0x19ec)[1]!) :=
+  leaf_gen (table[102]!) ((leavesAt addr% DTF + 0x19ec)[1]!) (by decide) DTF.cut_19ec (by decide) (by decide)
+theorem DTF.leaf_19ec_2 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves addr% DTF + 0x19ec)[2]!) :=
+  leaf_gen (table[102]!) ((leavesAt addr% DTF + 0x19ec)[2]!) (by decide) DTF.cut_19ec (by decide) (by decide)
+theorem DTF.leaf_19ec_3 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves addr% DTF + 0x19ec)[3]!) :=
+  leaf_gen (table[102]!) ((leavesAt addr% DTF + 0x19ec)[3]!) (by decide) DTF.cut_19ec (by decide) (by decide)
+theorem DTF.leaf_19ec_4 : LeafGoal DTF.plan DTF.plan.cuts[102]! ((DTF.plan.leaves addr% DTF + 0x19ec)[4]!) :=
+  leaf_gen (table[102]!) ((leavesAt addr% DTF + 0x19ec)[4]!) (by decide) DTF.cut_19ec (by decide) (by decide)
+theorem DTF.leaf_1a48_0 : LeafGoal DTF.plan DTF.plan.cuts[103]! ((DTF.plan.leaves addr% DTF + 0x1a48)[0]!) :=
+  leaf_gen (table[103]!) ((leavesAt addr% DTF + 0x1a48)[0]!) (by decide) DTF.cut_1a48 (by decide) (by decide)
+theorem DTF.leaf_1a48_1 : LeafGoal DTF.plan DTF.plan.cuts[103]! ((DTF.plan.leaves addr% DTF + 0x1a48)[1]!) :=
+  leaf_gen (table[103]!) ((leavesAt addr% DTF + 0x1a48)[1]!) (by decide) DTF.cut_1a48 (by decide) (by decide)
+theorem DTF.leaf_1aa0_0 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[0]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[0]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_1 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[1]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[1]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_2 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[2]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[2]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_3 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[3]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[3]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_4 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[4]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[4]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_5 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[5]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[5]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1aa0_6 : LeafGoal DTF.plan DTF.plan.cuts[104]! ((DTF.plan.leaves addr% DTF + 0x1aa0)[6]!) :=
+  leaf_gen (table[104]!) ((leavesAt addr% DTF + 0x1aa0)[6]!) (by decide) DTF.cut_1aa0 (by decide) (by decide)
+theorem DTF.leaf_1af8_0 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves addr% DTF + 0x1af8)[0]!) :=
+  leaf_gen (table[105]!) ((leavesAt addr% DTF + 0x1af8)[0]!) (by decide) DTF.cut_1af8 (by decide) (by decide)
+theorem DTF.leaf_1af8_1 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves addr% DTF + 0x1af8)[1]!) :=
+  leaf_gen (table[105]!) ((leavesAt addr% DTF + 0x1af8)[1]!) (by decide) DTF.cut_1af8 (by decide) (by decide)
+theorem DTF.leaf_1af8_2 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves addr% DTF + 0x1af8)[2]!) :=
+  leaf_gen (table[105]!) ((leavesAt addr% DTF + 0x1af8)[2]!) (by decide) DTF.cut_1af8 (by decide) (by decide)
+theorem DTF.leaf_1af8_3 : LeafGoal DTF.plan DTF.plan.cuts[105]! ((DTF.plan.leaves addr% DTF + 0x1af8)[3]!) :=
+  leaf_gen (table[105]!) ((leavesAt addr% DTF + 0x1af8)[3]!) (by decide) DTF.cut_1af8 (by decide) (by decide)
+theorem DTF.leaf_1b58_0 : LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[0]!) :=
+  leaf_gen (table[106]!) ((leavesAt addr% DTF + 0x1b58)[0]!) (by decide) DTF.cut_1b58 (by decide) (by decide)
+theorem DTF.leaf_1b58_1 : LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[1]!) :=
+  leaf_gen (table[106]!) ((leavesAt addr% DTF + 0x1b58)[1]!) (by decide) DTF.cut_1b58 (by decide) (by decide)
+theorem DTF.leaf_1bb4_0 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves addr% DTF + 0x1bb4)[0]!) :=
+  leaf_gen (table[108]!) ((leavesAt addr% DTF + 0x1bb4)[0]!) (by decide) DTF.cut_1bb4 (by decide) (by decide)
+theorem DTF.leaf_1bb4_1 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves addr% DTF + 0x1bb4)[1]!) :=
+  leaf_gen (table[108]!) ((leavesAt addr% DTF + 0x1bb4)[1]!) (by decide) DTF.cut_1bb4 (by decide) (by decide)
+theorem DTF.leaf_1bb4_2 : LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves addr% DTF + 0x1bb4)[2]!) :=
+  leaf_gen (table[108]!) ((leavesAt addr% DTF + 0x1bb4)[2]!) (by decide) DTF.cut_1bb4 (by decide) (by decide)
+theorem DTF.leaf_1c10_0 : LeafGoal DTF.plan DTF.plan.cuts[109]! ((DTF.plan.leaves addr% DTF + 0x1c10)[0]!) :=
+  leaf_gen (table[109]!) ((leavesAt addr% DTF + 0x1c10)[0]!) (by decide) DTF.cut_1c10 (by decide) (by decide)
+theorem DTF.leaf_1c74_0 : LeafGoal DTF.plan DTF.plan.cuts[111]! ((DTF.plan.leaves addr% DTF + 0x1c74)[0]!) :=
+  leaf_gen (table[111]!) ((leavesAt addr% DTF + 0x1c74)[0]!) (by decide) DTF.cut_1c74 (by decide) (by decide)
+theorem DTF.leaf_1ca4_0 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves addr% DTF + 0x1ca4)[0]!) :=
+  leaf_gen (table[112]!) ((leavesAt addr% DTF + 0x1ca4)[0]!) (by decide) DTF.cut_1ca4 (by decide) (by decide)
+theorem DTF.leaf_1ca4_1 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves addr% DTF + 0x1ca4)[1]!) :=
+  leaf_gen (table[112]!) ((leavesAt addr% DTF + 0x1ca4)[1]!) (by decide) DTF.cut_1ca4 (by decide) (by decide)
+theorem DTF.leaf_1ca4_2 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves addr% DTF + 0x1ca4)[2]!) :=
+  leaf_gen (table[112]!) ((leavesAt addr% DTF + 0x1ca4)[2]!) (by decide) DTF.cut_1ca4 (by decide) (by decide)
+theorem DTF.leaf_1ca4_3 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves addr% DTF + 0x1ca4)[3]!) :=
+  leaf_gen (table[112]!) ((leavesAt addr% DTF + 0x1ca4)[3]!) (by decide) DTF.cut_1ca4 (by decide) (by decide)
+theorem DTF.leaf_1ca4_4 : LeafGoal DTF.plan DTF.plan.cuts[112]! ((DTF.plan.leaves addr% DTF + 0x1ca4)[4]!) :=
+  leaf_gen (table[112]!) ((leavesAt addr% DTF + 0x1ca4)[4]!) (by decide) DTF.cut_1ca4 (by decide) (by decide)
+theorem DTF.leaf_1ce8_0 : LeafGoal DTF.plan DTF.plan.cuts[113]! ((DTF.plan.leaves addr% DTF + 0x1ce8)[0]!) :=
+  leaf_gen (table[113]!) ((leavesAt addr% DTF + 0x1ce8)[0]!) (by decide) DTF.cut_1ce8 (by decide) (by decide)
+theorem DTF.leaf_1ce8_1 : LeafGoal DTF.plan DTF.plan.cuts[113]! ((DTF.plan.leaves addr% DTF + 0x1ce8)[1]!) :=
+  leaf_gen (table[113]!) ((leavesAt addr% DTF + 0x1ce8)[1]!) (by decide) DTF.cut_1ce8 (by decide) (by decide)
+theorem DTF.leaf_1d10_0 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves addr% DTF + 0x1d10)[0]!) :=
+  leaf_gen (table[114]!) ((leavesAt addr% DTF + 0x1d10)[0]!) (by decide) DTF.cut_1d10 (by decide) (by decide)
+theorem DTF.leaf_1d10_1 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves addr% DTF + 0x1d10)[1]!) :=
+  leaf_gen (table[114]!) ((leavesAt addr% DTF + 0x1d10)[1]!) (by decide) DTF.cut_1d10 (by decide) (by decide)
+theorem DTF.leaf_1d10_2 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves addr% DTF + 0x1d10)[2]!) :=
+  leaf_gen (table[114]!) ((leavesAt addr% DTF + 0x1d10)[2]!) (by decide) DTF.cut_1d10 (by decide) (by decide)
+theorem DTF.leaf_1d10_3 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves addr% DTF + 0x1d10)[3]!) :=
+  leaf_gen (table[114]!) ((leavesAt addr% DTF + 0x1d10)[3]!) (by decide) DTF.cut_1d10 (by decide) (by decide)
+theorem DTF.leaf_1d10_4 : LeafGoal DTF.plan DTF.plan.cuts[114]! ((DTF.plan.leaves addr% DTF + 0x1d10)[4]!) :=
+  leaf_gen (table[114]!) ((leavesAt addr% DTF + 0x1d10)[4]!) (by decide) DTF.cut_1d10 (by decide) (by decide)
+theorem DTF.leaf_1d68_0 : LeafGoal DTF.plan DTF.plan.cuts[115]! ((DTF.plan.leaves addr% DTF + 0x1d68)[0]!) :=
+  leaf_gen (table[115]!) ((leavesAt addr% DTF + 0x1d68)[0]!) (by decide) DTF.cut_1d68 (by decide) (by decide)
+theorem DTF.leaf_1d68_1 : LeafGoal DTF.plan DTF.plan.cuts[115]! ((DTF.plan.leaves addr% DTF + 0x1d68)[1]!) :=
+  leaf_gen (table[115]!) ((leavesAt addr% DTF + 0x1d68)[1]!) (by decide) DTF.cut_1d68 (by decide) (by decide)
+theorem DTF.leaf_1dd8_2 : LeafGoal DTF.plan DTF.plan.cuts[116]! ((DTF.plan.leaves addr% DTF + 0x1dd8)[2]!) :=
+  leaf_gen (table[116]!) ((leavesAt addr% DTF + 0x1dd8)[2]!) (by decide) DTF.cut_1dd8 (by decide) (by decide)
+theorem DTF.leaf_1de4_0 : LeafGoal DTF.plan DTF.plan.cuts[117]! ((DTF.plan.leaves addr% DTF + 0x1de4)[0]!) :=
+  leaf_gen (table[117]!) ((leavesAt addr% DTF + 0x1de4)[0]!) (by decide) DTF.cut_1de4 (by decide) (by decide)
+theorem DTF.leaf_1e00_0 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves addr% DTF + 0x1e00)[0]!) :=
+  leaf_gen (table[118]!) ((leavesAt addr% DTF + 0x1e00)[0]!) (by decide) DTF.cut_1e00 (by decide) (by decide)
+theorem DTF.leaf_1e00_1 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves addr% DTF + 0x1e00)[1]!) :=
+  leaf_gen (table[118]!) ((leavesAt addr% DTF + 0x1e00)[1]!) (by decide) DTF.cut_1e00 (by decide) (by decide)
+theorem DTF.leaf_1e00_2 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves addr% DTF + 0x1e00)[2]!) :=
+  leaf_gen (table[118]!) ((leavesAt addr% DTF + 0x1e00)[2]!) (by decide) DTF.cut_1e00 (by decide) (by decide)
+theorem DTF.leaf_1e00_3 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves addr% DTF + 0x1e00)[3]!) :=
+  leaf_gen (table[118]!) ((leavesAt addr% DTF + 0x1e00)[3]!) (by decide) DTF.cut_1e00 (by decide) (by decide)
+theorem DTF.leaf_1e00_4 : LeafGoal DTF.plan DTF.plan.cuts[118]! ((DTF.plan.leaves addr% DTF + 0x1e00)[4]!) :=
+  leaf_gen (table[118]!) ((leavesAt addr% DTF + 0x1e00)[4]!) (by decide) DTF.cut_1e00 (by decide) (by decide)
+theorem DTF.leaf_1e44_0 : LeafGoal DTF.plan DTF.plan.cuts[119]! ((DTF.plan.leaves addr% DTF + 0x1e44)[0]!) :=
+  leaf_gen (table[119]!) ((leavesAt addr% DTF + 0x1e44)[0]!) (by decide) DTF.cut_1e44 (by decide) (by decide)
+theorem DTF.leaf_1e44_1 : LeafGoal DTF.plan DTF.plan.cuts[119]! ((DTF.plan.leaves addr% DTF + 0x1e44)[1]!) :=
+  leaf_gen (table[119]!) ((leavesAt addr% DTF + 0x1e44)[1]!) (by decide) DTF.cut_1e44 (by decide) (by decide)
+theorem DTF.leaf_1e6c_0 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves addr% DTF + 0x1e6c)[0]!) :=
+  leaf_gen (table[120]!) ((leavesAt addr% DTF + 0x1e6c)[0]!) (by decide) DTF.cut_1e6c (by decide) (by decide)
+theorem DTF.leaf_1e6c_1 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves addr% DTF + 0x1e6c)[1]!) :=
+  leaf_gen (table[120]!) ((leavesAt addr% DTF + 0x1e6c)[1]!) (by decide) DTF.cut_1e6c (by decide) (by decide)
+theorem DTF.leaf_1e6c_2 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves addr% DTF + 0x1e6c)[2]!) :=
+  leaf_gen (table[120]!) ((leavesAt addr% DTF + 0x1e6c)[2]!) (by decide) DTF.cut_1e6c (by decide) (by decide)
+theorem DTF.leaf_1e6c_3 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves addr% DTF + 0x1e6c)[3]!) :=
+  leaf_gen (table[120]!) ((leavesAt addr% DTF + 0x1e6c)[3]!) (by decide) DTF.cut_1e6c (by decide) (by decide)
+theorem DTF.leaf_1e6c_4 : LeafGoal DTF.plan DTF.plan.cuts[120]! ((DTF.plan.leaves addr% DTF + 0x1e6c)[4]!) :=
+  leaf_gen (table[120]!) ((leavesAt addr% DTF + 0x1e6c)[4]!) (by decide) DTF.cut_1e6c (by decide) (by decide)
+theorem DTF.leaf_1ec0_0 : LeafGoal DTF.plan DTF.plan.cuts[121]! ((DTF.plan.leaves addr% DTF + 0x1ec0)[0]!) :=
+  leaf_gen (table[121]!) ((leavesAt addr% DTF + 0x1ec0)[0]!) (by decide) DTF.cut_1ec0 (by decide) (by decide)
+theorem DTF.leaf_1ec0_1 : LeafGoal DTF.plan DTF.plan.cuts[121]! ((DTF.plan.leaves addr% DTF + 0x1ec0)[1]!) :=
+  leaf_gen (table[121]!) ((leavesAt addr% DTF + 0x1ec0)[1]!) (by decide) DTF.cut_1ec0 (by decide) (by decide)
+theorem DTF.leaf_1fe0_1 : LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves addr% DTF + 0x1fe0)[1]!) :=
+  leaf_gen (table[126]!) ((leavesAt addr% DTF + 0x1fe0)[1]!) (by decide) DTF.cut_1fe0 (by decide) (by decide)
+theorem DTF.leaf_1fe0_2 : LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves addr% DTF + 0x1fe0)[2]!) :=
+  leaf_gen (table[126]!) ((leavesAt addr% DTF + 0x1fe0)[2]!) (by decide) DTF.cut_1fe0 (by decide) (by decide)
+theorem DTF.leaf_2020_2 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves addr% DTF + 0x2020)[2]!) :=
+  leaf_gen (table[127]!) ((leavesAt addr% DTF + 0x2020)[2]!) (by decide) DTF.cut_2020 (by decide) (by decide)
+theorem DTF.leaf_2020_3 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves addr% DTF + 0x2020)[3]!) :=
+  leaf_gen (table[127]!) ((leavesAt addr% DTF + 0x2020)[3]!) (by decide) DTF.cut_2020 (by decide) (by decide)
+theorem DTF.leaf_2020_4 : LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves addr% DTF + 0x2020)[4]!) :=
+  leaf_gen (table[127]!) ((leavesAt addr% DTF + 0x2020)[4]!) (by decide) DTF.cut_2020 (by decide) (by decide)
+theorem DTF.leaf_20f4_1 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves addr% DTF + 0x20f4)[1]!) :=
+  leaf_gen (table[129]!) ((leavesAt addr% DTF + 0x20f4)[1]!) (by decide) DTF.cut_20f4 (by decide) (by decide)
+theorem DTF.leaf_20f4_2 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves addr% DTF + 0x20f4)[2]!) :=
+  leaf_gen (table[129]!) ((leavesAt addr% DTF + 0x20f4)[2]!) (by decide) DTF.cut_20f4 (by decide) (by decide)
+theorem DTF.leaf_20f4_3 : LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves addr% DTF + 0x20f4)[3]!) :=
+  leaf_gen (table[129]!) ((leavesAt addr% DTF + 0x20f4)[3]!) (by decide) DTF.cut_20f4 (by decide) (by decide)
+theorem DTF.leaf_2148_2 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves addr% DTF + 0x2148)[2]!) :=
+  leaf_gen (table[130]!) ((leavesAt addr% DTF + 0x2148)[2]!) (by decide) DTF.cut_2148 (by decide) (by decide)
+theorem DTF.leaf_2148_3 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves addr% DTF + 0x2148)[3]!) :=
+  leaf_gen (table[130]!) ((leavesAt addr% DTF + 0x2148)[3]!) (by decide) DTF.cut_2148 (by decide) (by decide)
+theorem DTF.leaf_2148_4 : LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves addr% DTF + 0x2148)[4]!) :=
+  leaf_gen (table[130]!) ((leavesAt addr% DTF + 0x2148)[4]!) (by decide) DTF.cut_2148 (by decide) (by decide)
+theorem DTF.leaf_21c8_2 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves addr% DTF + 0x21c8)[2]!) :=
+  leaf_gen (table[132]!) ((leavesAt addr% DTF + 0x21c8)[2]!) (by decide) DTF.cut_21c8 (by decide) (by decide)
+theorem DTF.leaf_21c8_3 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves addr% DTF + 0x21c8)[3]!) :=
+  leaf_gen (table[132]!) ((leavesAt addr% DTF + 0x21c8)[3]!) (by decide) DTF.cut_21c8 (by decide) (by decide)
+theorem DTF.leaf_21c8_4 : LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves addr% DTF + 0x21c8)[4]!) :=
+  leaf_gen (table[132]!) ((leavesAt addr% DTF + 0x21c8)[4]!) (by decide) DTF.cut_21c8 (by decide) (by decide)
+theorem DTF.leaf_2248_2 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves addr% DTF + 0x2248)[2]!) :=
+  leaf_gen (table[134]!) ((leavesAt addr% DTF + 0x2248)[2]!) (by decide) DTF.cut_2248 (by decide) (by decide)
+theorem DTF.leaf_2248_3 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves addr% DTF + 0x2248)[3]!) :=
+  leaf_gen (table[134]!) ((leavesAt addr% DTF + 0x2248)[3]!) (by decide) DTF.cut_2248 (by decide) (by decide)
+theorem DTF.leaf_2248_4 : LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves addr% DTF + 0x2248)[4]!) :=
+  leaf_gen (table[134]!) ((leavesAt addr% DTF + 0x2248)[4]!) (by decide) DTF.cut_2248 (by decide) (by decide)
+theorem DTF.leaf_2314_5 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[5]!) :=
+  leaf_gen (table[136]!) ((leavesAt addr% DTF + 0x2314)[5]!) (by decide) DTF.cut_2314 (by decide) (by decide)
+theorem DTF.leaf_2314_6 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[6]!) :=
+  leaf_gen (table[136]!) ((leavesAt addr% DTF + 0x2314)[6]!) (by decide) DTF.cut_2314 (by decide) (by decide)
+theorem DTF.leaf_2314_7 : LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[7]!) :=
+  leaf_gen (table[136]!) ((leavesAt addr% DTF + 0x2314)[7]!) (by decide) DTF.cut_2314 (by decide) (by decide)
+theorem DTF.leaf_24bc_3 : LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[3]!) :=
+  leaf_gen (table[140]!) ((leavesAt addr% DTF + 0x24bc)[3]!) (by decide) DTF.cut_24bc (by decide) (by decide)
+theorem DTF.leaf_24fc_1 : LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves addr% DTF + 0x24fc)[1]!) :=
+  leaf_gen (table[141]!) ((leavesAt addr% DTF + 0x24fc)[1]!) (by decide) DTF.cut_24fc (by decide) (by decide)
+theorem DTF.leaf_2644_0 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves addr% DTF + 0x2644)[0]!) :=
+  leaf_gen (table[145]!) ((leavesAt addr% DTF + 0x2644)[0]!) (by decide) DTF.cut_2644 (by decide) (by decide)
+theorem DTF.leaf_2644_1 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves addr% DTF + 0x2644)[1]!) :=
+  leaf_gen (table[145]!) ((leavesAt addr% DTF + 0x2644)[1]!) (by decide) DTF.cut_2644 (by decide) (by decide)
+theorem DTF.leaf_2644_2 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves addr% DTF + 0x2644)[2]!) :=
+  leaf_gen (table[145]!) ((leavesAt addr% DTF + 0x2644)[2]!) (by decide) DTF.cut_2644 (by decide) (by decide)
+theorem DTF.leaf_2644_3 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves addr% DTF + 0x2644)[3]!) :=
+  leaf_gen (table[145]!) ((leavesAt addr% DTF + 0x2644)[3]!) (by decide) DTF.cut_2644 (by decide) (by decide)
+theorem DTF.leaf_2644_4 : LeafGoal DTF.plan DTF.plan.cuts[145]! ((DTF.plan.leaves addr% DTF + 0x2644)[4]!) :=
+  leaf_gen (table[145]!) ((leavesAt addr% DTF + 0x2644)[4]!) (by decide) DTF.cut_2644 (by decide) (by decide)
+theorem DTF.leaf_26a8_0 : LeafGoal DTF.plan DTF.plan.cuts[146]! ((DTF.plan.leaves addr% DTF + 0x26a8)[0]!) :=
+  leaf_gen (table[146]!) ((leavesAt addr% DTF + 0x26a8)[0]!) (by decide) DTF.cut_26a8 (by decide) (by decide)
+theorem DTF.leaf_26a8_1 : LeafGoal DTF.plan DTF.plan.cuts[146]! ((DTF.plan.leaves addr% DTF + 0x26a8)[1]!) :=
+  leaf_gen (table[146]!) ((leavesAt addr% DTF + 0x26a8)[1]!) (by decide) DTF.cut_26a8 (by decide) (by decide)
+theorem DTF.leaf_275c_1 : LeafGoal DTF.plan DTF.plan.cuts[147]! ((DTF.plan.leaves addr% DTF + 0x275c)[1]!) :=
+  leaf_gen (table[147]!) ((leavesAt addr% DTF + 0x275c)[1]!) (by decide) DTF.cut_275c (by decide) (by decide)
+theorem DTF.leaf_2788_0 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves addr% DTF + 0x2788)[0]!) :=
+  leaf_gen (table[148]!) ((leavesAt addr% DTF + 0x2788)[0]!) (by decide) DTF.cut_2788 (by decide) (by decide)
+theorem DTF.leaf_2788_1 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves addr% DTF + 0x2788)[1]!) :=
+  leaf_gen (table[148]!) ((leavesAt addr% DTF + 0x2788)[1]!) (by decide) DTF.cut_2788 (by decide) (by decide)
+theorem DTF.leaf_2788_2 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves addr% DTF + 0x2788)[2]!) :=
+  leaf_gen (table[148]!) ((leavesAt addr% DTF + 0x2788)[2]!) (by decide) DTF.cut_2788 (by decide) (by decide)
+theorem DTF.leaf_2788_3 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves addr% DTF + 0x2788)[3]!) :=
+  leaf_gen (table[148]!) ((leavesAt addr% DTF + 0x2788)[3]!) (by decide) DTF.cut_2788 (by decide) (by decide)
+theorem DTF.leaf_2788_4 : LeafGoal DTF.plan DTF.plan.cuts[148]! ((DTF.plan.leaves addr% DTF + 0x2788)[4]!) :=
+  leaf_gen (table[148]!) ((leavesAt addr% DTF + 0x2788)[4]!) (by decide) DTF.cut_2788 (by decide) (by decide)
+theorem DTF.leaf_27f0_0 : LeafGoal DTF.plan DTF.plan.cuts[149]! ((DTF.plan.leaves addr% DTF + 0x27f0)[0]!) :=
+  leaf_gen (table[149]!) ((leavesAt addr% DTF + 0x27f0)[0]!) (by decide) DTF.cut_27f0 (by decide) (by decide)
+theorem DTF.leaf_27f0_1 : LeafGoal DTF.plan DTF.plan.cuts[149]! ((DTF.plan.leaves addr% DTF + 0x27f0)[1]!) :=
+  leaf_gen (table[149]!) ((leavesAt addr% DTF + 0x27f0)[1]!) (by decide) DTF.cut_27f0 (by decide) (by decide)
+theorem DTF.leaf_28ac_0 : LeafGoal DTF.plan DTF.plan.cuts[150]! ((DTF.plan.leaves addr% DTF + 0x28ac)[0]!) :=
+  leaf_gen (table[150]!) ((leavesAt addr% DTF + 0x28ac)[0]!) (by decide) DTF.cut_28ac (by decide) (by decide)
+theorem DTF.leaf_28b0_0 : LeafGoal DTF.plan DTF.plan.cuts[151]! ((DTF.plan.leaves addr% DTF + 0x28b0)[0]!) :=
+  leaf_gen (table[151]!) ((leavesAt addr% DTF + 0x28b0)[0]!) (by decide) DTF.cut_28b0 (by decide) (by decide)
+theorem DTF.leaf_2a08_0 : LeafGoal DTF.plan DTF.plan.cuts[155]! ((DTF.plan.leaves addr% DTF + 0x2a08)[0]!) :=
+  leaf_gen (table[155]!) ((leavesAt addr% DTF + 0x2a08)[0]!) (by decide) DTF.cut_2a08 (by decide) (by decide)
+theorem DTF.leaf_2a84_0 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves addr% DTF + 0x2a84)[0]!) :=
+  leaf_gen (table[157]!) ((leavesAt addr% DTF + 0x2a84)[0]!) (by decide) DTF.cut_2a84 (by decide) (by decide)
+theorem DTF.leaf_2a84_1 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves addr% DTF + 0x2a84)[1]!) :=
+  leaf_gen (table[157]!) ((leavesAt addr% DTF + 0x2a84)[1]!) (by decide) DTF.cut_2a84 (by decide) (by decide)
+theorem DTF.leaf_2a84_2 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves addr% DTF + 0x2a84)[2]!) :=
+  leaf_gen (table[157]!) ((leavesAt addr% DTF + 0x2a84)[2]!) (by decide) DTF.cut_2a84 (by decide) (by decide)
+theorem DTF.leaf_2a84_3 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves addr% DTF + 0x2a84)[3]!) :=
+  leaf_gen (table[157]!) ((leavesAt addr% DTF + 0x2a84)[3]!) (by decide) DTF.cut_2a84 (by decide) (by decide)
+theorem DTF.leaf_2a84_4 : LeafGoal DTF.plan DTF.plan.cuts[157]! ((DTF.plan.leaves addr% DTF + 0x2a84)[4]!) :=
+  leaf_gen (table[157]!) ((leavesAt addr% DTF + 0x2a84)[4]!) (by decide) DTF.cut_2a84 (by decide) (by decide)
+theorem DTF.leaf_2ae4_0 : LeafGoal DTF.plan DTF.plan.cuts[158]! ((DTF.plan.leaves addr% DTF + 0x2ae4)[0]!) :=
+  leaf_gen (table[158]!) ((leavesAt addr% DTF + 0x2ae4)[0]!) (by decide) DTF.cut_2ae4 (by decide) (by decide)
+theorem DTF.leaf_2ae4_1 : LeafGoal DTF.plan DTF.plan.cuts[158]! ((DTF.plan.leaves addr% DTF + 0x2ae4)[1]!) :=
+  leaf_gen (table[158]!) ((leavesAt addr% DTF + 0x2ae4)[1]!) (by decide) DTF.cut_2ae4 (by decide) (by decide)
+theorem DTF.leaf_2b58_0 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves addr% DTF + 0x2b58)[0]!) :=
+  leaf_gen (table[159]!) ((leavesAt addr% DTF + 0x2b58)[0]!) (by decide) DTF.cut_2b58 (by decide) (by decide)
+theorem DTF.leaf_2b58_1 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves addr% DTF + 0x2b58)[1]!) :=
+  leaf_gen (table[159]!) ((leavesAt addr% DTF + 0x2b58)[1]!) (by decide) DTF.cut_2b58 (by decide) (by decide)
+theorem DTF.leaf_2b58_2 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves addr% DTF + 0x2b58)[2]!) :=
+  leaf_gen (table[159]!) ((leavesAt addr% DTF + 0x2b58)[2]!) (by decide) DTF.cut_2b58 (by decide) (by decide)
+theorem DTF.leaf_2b58_3 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves addr% DTF + 0x2b58)[3]!) :=
+  leaf_gen (table[159]!) ((leavesAt addr% DTF + 0x2b58)[3]!) (by decide) DTF.cut_2b58 (by decide) (by decide)
+theorem DTF.leaf_2b58_4 : LeafGoal DTF.plan DTF.plan.cuts[159]! ((DTF.plan.leaves addr% DTF + 0x2b58)[4]!) :=
+  leaf_gen (table[159]!) ((leavesAt addr% DTF + 0x2b58)[4]!) (by decide) DTF.cut_2b58 (by decide) (by decide)
+theorem DTF.leaf_2bc8_0 : LeafGoal DTF.plan DTF.plan.cuts[160]! ((DTF.plan.leaves addr% DTF + 0x2bc8)[0]!) :=
+  leaf_gen (table[160]!) ((leavesAt addr% DTF + 0x2bc8)[0]!) (by decide) DTF.cut_2bc8 (by decide) (by decide)
+theorem DTF.leaf_2bc8_1 : LeafGoal DTF.plan DTF.plan.cuts[160]! ((DTF.plan.leaves addr% DTF + 0x2bc8)[1]!) :=
+  leaf_gen (table[160]!) ((leavesAt addr% DTF + 0x2bc8)[1]!) (by decide) DTF.cut_2bc8 (by decide) (by decide)
 
 end ZesuExec.Fn.DTF

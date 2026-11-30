@@ -1,12 +1,13 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves4
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the rotation's reversal loops (S28, P2; plan 311, 313)
 
-`0x8006f524` and `0x8006f6d8` (`SSw`): one pair of `[F - a, F)` exchanged per iteration (`swStep`,
-`swG_revAt`), back to the loop or, with all `a / 2` pairs done, on to `0x8006f670` (the second
-reversal done) or `0x8006ee84` (the third: two full reversals, the items as they were, `r5_rev2`).
+`B9057+0x3ccc` and `B9057+0x3e80` (`SSw`): one pair of `[F - a, F)` exchanged per iteration (`swStep`,
+`swG_revAt`), back to the loop or, with all `a / 2` pairs done, on to `B9057+0x3e18` (the second
+reversal done) or `B9057+0x362c` (the third: two full reversals, the items as they were, `r5_rev2`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -31,10 +32,10 @@ theorem rl_bounds {m : Machine} {g D s a : Nat} (hpre : Pre cfg m) (hlv : LvOk m
   have hLn := (C10553.lS_bounds hlv).2
   exact ⟨iF_lt hlv hL5 hsq (lvLen hpre), lvLen hpre, by omega⟩
 
-/-! ## The second reversal's loop (`0x8006f524`, `SSw 15 11 16 23`) -/
+/-! ## The second reversal's loop (`B9057+0x3ccc`, `SSw 15 11 16 23`) -/
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f524_0 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057.plan.leaves 0x8006f524)[0]! := by
+theorem B9057.leaf_3ccc_0 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057.plan.leaves addr% B9057 + 0x3ccc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, hsl, ⟨Gc, hi, hs⟩, hr⟩ := i5F_iff.mp hA
@@ -77,7 +78,7 @@ theorem B9057.leaf_8006f524_0 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f524_1 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057.plan.leaves 0x8006f524)[1]! := by
+theorem B9057.leaf_3ccc_1 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057.plan.leaves addr% B9057 + 0x3ccc)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, hsl, ⟨Gc, hi, hs⟩, hr⟩ := i5F_iff.mp hA
@@ -110,10 +111,10 @@ theorem B9057.leaf_8006f524_1 : LeafGoal B9057.plan B9057.plan.cuts[311]! (B9057
     rw [bRb_val hsl' hlv hl28 hF16 (by omega), hS, r17, r16, hw]
     omega
 
-/-! ## The third reversal's loop (`0x8006f6d8`, `SSw 11 11 10 23`) -/
+/-! ## The third reversal's loop (`B9057+0x3e80`, `SSw 11 11 10 23`) -/
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f6d8_0 : LeafGoal B9057.plan B9057.plan.cuts[313]! (B9057.plan.leaves 0x8006f6d8)[0]! := by
+theorem B9057.leaf_3e80_0 : LeafGoal B9057.plan B9057.plan.cuts[313]! (B9057.plan.leaves addr% B9057 + 0x3e80)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, hsl, ⟨Gc, hi, hs⟩, hr⟩ := i5F_iff.mp hA
@@ -154,7 +155,7 @@ theorem B9057.leaf_8006f6d8_0 : LeafGoal B9057.plan B9057.plan.cuts[313]! (B9057
     omega
 
 set_option maxHeartbeats 400000 in
-theorem B9057.leaf_8006f6d8_1 : LeafGoal B9057.plan B9057.plan.cuts[313]! (B9057.plan.leaves 0x8006f6d8)[1]! := by
+theorem B9057.leaf_3e80_1 : LeafGoal B9057.plan B9057.plan.cuts[313]! (B9057.plan.leaves addr% B9057 + 0x3e80)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, hsl, ⟨Gc, hi, hs⟩, hr⟩ := i5F_iff.mp hA

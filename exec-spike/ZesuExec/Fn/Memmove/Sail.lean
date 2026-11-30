@@ -1,5 +1,7 @@
 import ZesuExec.Fn.Memmove.Proof
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-! # `memmove` at the Sail level: `sail_reaches` applied to `memmove_spec` -/
 
@@ -14,10 +16,10 @@ theorem memmove_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage
 /-- A machine at `memmove`'s entry that satisfies the precondition: an 8-byte move inside a
 present RAM window, the staging word present. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 1 then 0x80000000 else if i.val = 10 then 0xa0100004
-    else if i.val = 11 then 0xa0100000 else if i.val = 12 then 8 else 0
+  regs := fun i => if i.val = 1 then addr% TX else if i.val = 10 then plat% ramAddr + 0x100004
+    else if i.val = 11 then plat% ramAddr + 0x100000 else if i.val = 12 then 8 else 0
   pc := BitVec.ofNat 64 entry
-  mem := fun x => if (0xa0100000 ≤ x.toNat ∧ x.toNat < 0xa0100010) ∨
+  mem := fun x => if (plat% ramAddr + 0x100000 ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0x100010) ∨
       (Layout.extraParams ≤ x.toNat ∧ x.toNat < Layout.extraParams + 8) then some 0 else none
 
 theorem pre_nonvacuous : ∃ m : Machine, m.pc.toNat = entry ∧ MemcpyPre m :=

@@ -1,10 +1,11 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the jump-table dispatch leaf (programme plan S7 step 4)
 
-The leaf from the jump-table load `0x80000574` (region 4 = the table word `0x80110050 + 8·t`)
+The leaf from the jump-table load `DTF+0x68` (region 4 = the table word `DTF.jt0+0x0 + 8·t`)
 loads the word, zeroes three frame words and jumps to it. For `t ≤ 4` the word is the arm's
 entry (`tgtPc t`, checked against the image's rodata by `decide`); the arm's cut gets `Common` (the
 leaf writes frame words below the save area only; region 4 is read-only, `inWritable_owned_ro`),
@@ -15,7 +16,7 @@ namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
 /-- The arm entries of the jump table, by `tx_type`. -/
-def tgtPc (t : Nat) : Nat := [0x80000588, 0x8000081c, 0x8000069c, 0x8000075c, 0x800005dc][t]!
+def tgtPc (t : Nat) : Nat := [addr% DTF + 0x7c, addr% DTF + 0x310, addr% DTF + 0x190, addr% DTF + 0x250, addr% DTF + 0xd0][t]!
 
 /-- The arm entries' indices in `table`. -/
 def tgtIdx (t : Nat) : Nat := [2, 16, 8, 12, 4][t]!
@@ -34,16 +35,16 @@ theorem byteList_congr {f g : Nat → Byte} : ∀ {k n : Nat},
 /-- The table word region 4 holds: the image's rodata. -/
 theorem table_word {sh : Shape} {R : Region} (hx : sh.extra = [R]) {σ : Sig} {m : Machine}
     (hro : RodataLoaded zesuImage m) {t : Nat} (ht : t < 5)
-    (h10 : m.reg 10 = w (0x80110050 + 8 * t)) :
+    (h10 : m.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * t)) :
     (Sym.init 4 0 8).eval (envOf sh σ m) = ofBytesLE (byteList
-      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (0x80110050 + 8 * t + j)).getD 0)) 0 8) := by
+      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) := by
   simp only [Sym.eval]
   congr 1
   refine byteList_congr fun j _ hj => ?_
   show (m.mem ((envOf sh σ m).base 4 + BitVec.ofNat 64 j)).getD 0 = _
-  rw [env_base4 sh hx, h10, show w (0x80110050 + 8 * t) + BitVec.ofNat 64 j =
-    BitVec.ofNat 64 (0x80110050 + 8 * t + j) by
-      simp only [w]; rw [BitVec.ofNat_add (0x80110050 + 8 * t) j]]
+  rw [env_base4 sh hx, h10, show w (sym% DTF.jt0 + 0x0 + 8 * t) + BitVec.ofNat 64 j =
+    BitVec.ofNat 64 (sym% DTF.jt0 + 0x0 + 8 * t + j) by
+      simp only [w]; rw [BitVec.ofNat_add (sym% DTF.jt0 + 0x0 + 8 * t) j]]
   obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (table_rodata t ht j (by omega))
   rw [hro _ _ hb, hb]
   rfl
@@ -51,13 +52,13 @@ theorem table_word {sh : Shape} {R : Region} (hx : sh.extra = [R]) {σ : Sig} {m
 /-- What `decide` checks of the five arms. -/
 def ArmCheck (t : Nat) : Bool :=
   let d' := table[tgtIdx t]!
-  let l := (leavesAt 0x80000574)[0]!
+  let l := (leavesAt addr% DTF + 0x68)[0]!
   d'.pc == tgtPc t && d'.plain && d'.arms == [t] && d'.shape.extra.isEmpty &&
     d'.rest == [⟨.reg 13, false, 0⟩, ⟨.reg 14, true, 0⟩, ⟨.reg 21, true, 0⟩, ⟨.reg 22, false, 0⟩] &&
     d'.shape.Fine && shapeHolds l.S d'.shape && noExtra d'.pc && (budgetAt d'.pc).2.isNone &&
     decide ((budgetAt d'.pc).1 + 5 ≤ 34359750715) && decide (tgtPc t % 4 = 0) &&
     ofBytesLE (byteList
-      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (0x80110050 + 8 * t + j)).getD 0)) 0 8) ==
+      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) ==
       w (tgtPc t) &&
     decide (tgtIdx t < table.length) && decide (tgtPc t ≠ entry) &&
     (w (tgtPc t) &&& ~~~1) == w (tgtPc t) && decide ((w (tgtPc t)).toNat % 4 = 0) &&
@@ -69,33 +70,33 @@ theorem armCheck_all : ∀ t < 5, ArmCheck t = true := by decide
 
 set_option maxRecDepth 20000 in
 /-- The jump-table dispatch leaf. -/
-theorem DTF.leaf_80000574_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[1]! ((DTF.plan.leaves 0x80000574)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[1]!)) ((leavesAt 0x80000574)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[1]!)) := DTF.cut_80000574
+theorem DTF.leaf_68_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[1]! ((DTF.plan.leaves addr% DTF + 0x68)[0]!) := by
+  show LeafGoal vcPlan (mkCut (table[1]!)) ((leavesAt addr% DTF + 0x68)[0]!)
+  have hcut : CutOK vcPlan (mkCut (table[1]!)) := DTF.cut_68
   have hne : (table[1]!).pc ≠ entry := by decide
-  have hpc : (table[1]!).pc = 0x80000574 := by decide
+  have hpc : (table[1]!).pc = addr% DTF + 0x68 := by decide
   have hsite : (table[1]!).site = none := by decide
   have hx : (table[1]!).shape.extra = [⟨some 8, 1, false⟩] := by decide
   have hrest0 : (table[1]!).rest =
       [⟨.reg 13, false, 0⟩, ⟨.reg 14, true, 0⟩, ⟨.reg 21, true, 0⟩, ⟨.reg 22, false, 0⟩] := by
     decide
-  have hreg : ((leavesAt 0x80000574)[0]!).S.regions = baseRegions ++ [⟨some 8, 1, false⟩] := by
+  have hreg : ((leavesAt addr% DTF + 0x68)[0]!).S.regions = baseRegions ++ [⟨some 8, 1, false⟩] := by
     decide
   have hS : (table[1]!).shape.S.regions = baseRegions ++ [⟨some 8, 1, false⟩] := by decide
-  have hob : ((leavesAt 0x80000574)[0]!).obligs =
+  have hob : ((leavesAt addr% DTF + 0x68)[0]!).obligs =
       [.aligned (.bin .and (.init 4 0 8) (.lit 18446744073709551614)) 4] := by decide
-  have hexit : ((leavesAt 0x80000574)[0]!).exit =
+  have hexit : ((leavesAt addr% DTF + 0x68)[0]!).exit =
       .jumpInd (.bin .and (.init 4 0 8) (.lit 18446744073709551614)) := by decide
-  have hr13 : ((leavesAt 0x80000574)[0]!).S.reg 13 = .bin .add (.ptr 3 0) (.var 45) := by decide
-  have hr14 : ((leavesAt 0x80000574)[0]!).S.reg 14 = .var 14 := by decide
-  have hr21 : ((leavesAt 0x80000574)[0]!).S.reg 21 = .var 21 := by decide
-  have hr22 : ((leavesAt 0x80000574)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 54) := by decide
+  have hr13 : ((leavesAt addr% DTF + 0x68)[0]!).S.reg 13 = .bin .add (.ptr 3 0) (.var 45) := by decide
+  have hr14 : ((leavesAt addr% DTF + 0x68)[0]!).S.reg 14 = .var 14 := by decide
+  have hr21 : ((leavesAt addr% DTF + 0x68)[0]!).S.reg 21 = .var 21 := by decide
+  have hr22 : ((leavesAt addr% DTF + 0x68)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 54) := by decide
   have hcf1 : cutFields (table[1]!).pc = [⟨.reg 18, [], .ty⟩] := by decide
-  have hsteps : ((leavesAt 0x80000574)[0]!).S.steps - (table[1]!).shape.S.steps = 5 := by decide
-  have hlow : writesLow ((leavesAt 0x80000574)[0]!).S = true := by decide
-  have hb1 : (budgetAt 0x80000574).1 = 34359750715 := by decide
-  have hi1 : (budgetAt 0x80000574).2 = .none := rfl
+  have hsteps : ((leavesAt addr% DTF + 0x68)[0]!).S.steps - (table[1]!).shape.S.steps = 5 := by decide
+  have hlow : writesLow ((leavesAt addr% DTF + 0x68)[0]!).S = true := by decide
+  have hb1 : (budgetAt addr% DTF + 0x68).1 = 34359750715 := by decide
+  have hi1 : (budgetAt addr% DTF + 0x68).2 = .none := rfl
   have hnot : (BitVec.ofNat 64 18446744073709551614 : Word) = ~~~1 := by decide
   intro σ m hA hc
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
@@ -104,7 +105,7 @@ theorem DTF.leaf_80000574_0 :
     or_false] at hA
   obtain ⟨-, hpcm, hcm, -, -, hrst, ⟨L, Xo, Xl, hlive, hex, -⟩, -, -, hfs0⟩ := hA
   have hpre := hcm.2.1
-  have h10 : m.reg 10 = w (0x80110050 + 8 * σ.t) := by
+  have h10 : m.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * σ.t) := by
     unfold Extra at hex; rw [hpc, if_pos rfl] at hex; exact hex
   have ht5 : σ.t < 5 := by
     have : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1
@@ -126,22 +127,22 @@ theorem DTF.leaf_80000574_0 :
     show ((Sym.bin .and (.init 4 0 8) (.lit 18446744073709551614)).eval
       (envOf (table[1]!).shape σ m)).toNat % 4 = 0
     rw [htgt]; exact hal4
-  · show ((leavesAt 0x80000574)[0]!).S.steps - (table[1]!).shape.S.steps ≤
+  · show ((leavesAt addr% DTF + 0x68)[0]!).S.steps - (table[1]!).shape.S.steps ≤
       budgetOf (table[1]!) σ m
     unfold budgetOf; rw [hsteps, hpc, hb1]; omega
   simp only [mkCut] at hm' hso
   rw [hexit] at hexok ⊢
   simp only [ExitOk, mkCut] at hexok
-  have hwf' : Env.WF (envOf (table[1]!).shape σ m) ((leavesAt 0x80000574)[0]!).S :=
+  have hwf' : Env.WF (envOf (table[1]!).shape σ m) ((leavesAt addr% DTF + 0x68)[0]!).S :=
     wf_of_regions hwf (hreg.trans hS.symm)
-  have hR0 : ((leavesAt 0x80000574)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
+  have hR0 : ((leavesAt addr% DTF + 0x68)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hp : Preserved m m' :=
     F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   have hcm' : Common σ m' := common_leaf_of hcm hp
     (fun a h => inWritable_owned_ro hpre hS (by simp) h) hm' (by rw [hreg]; decide) hso hlow
   have hlive' := (live_leaf_of hcm hp (fun a h => inWritable_owned_ro hpre hS (by simp) h) hso
     hlive).1
-  have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt 0x80000574)[0]!).S.reg i.val).eval
+  have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt addr% DTF + 0x68)[0]!).S.reg i.val).eval
       (envOf (table[1]!).shape σ m) := fun i => (hm'.regs i).symm
   have e13 : m'.reg 13 = m.reg 13 := by
     rw [hreg' 13, show (13 : Fin 32).val = 13 from rfl, hr13]
@@ -192,7 +193,7 @@ theorem DTF.leaf_80000574_0 :
       rw [show (Fin.ofNat 32 18 : Fin 32) = 18 from rfl, e18]
       exact h'
   · show budgetOf (table[tgtIdx σ.t]!) σ m' ≤ budgetOf (table[1]!) σ m -
-      (((leavesAt 0x80000574)[0]!).S.steps - (table[1]!).shape.S.steps)
+      (((leavesAt addr% DTF + 0x68)[0]!).S.steps - (table[1]!).shape.S.steps)
     unfold budgetOf restLen
     rw [hrest', hrest0, hpc, hb1, hi1, hsteps, hinner.1]
     simp only [List.find?, Loc.word, innerOf]

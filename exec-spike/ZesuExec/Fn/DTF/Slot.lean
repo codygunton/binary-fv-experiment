@@ -3,7 +3,7 @@ import ZesuExec.Fn.DTF.HashSlot
 /-!
 # DTF: leaves from a buffer-store cut (programme plan S7 step 4)
 
-At `0x80002138` (`0x80002434`) region 4 is the slot `a0` of a list buffer, one of DTF's blocks.
+At `DTF+0x1c2c` (`DTF+0x1f28`) region 4 is the slot `a0` of a list buffer, one of DTF's blocks.
 A leaf from there stores into it, so its writes are DTF's frame below the save area, the result,
 or the slot (`writesLowS`); the slot lies in a live block, so the heap and `Common` survive
 (`common_slot`). Frame words no write covers keep their values (`slot_word_keep`).

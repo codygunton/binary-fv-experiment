@@ -363,7 +363,7 @@ end
 
 /-! ## The quad head's words -/
 
-/-- The quad head's symbolic words (`0x8007913c`): `numerator` plus `numerator_step` after each
+/-- The quad head's symbolic words (`B10553+0x226c`): `numerator` plus `numerator_step` after each
 range (`sqN*`), the no-carry flags (`sqC*`), the starts `b … e` (`sqB … sqE`). -/
 def sqN1 : Sym := .bin .add (.var 10) (.var 14)
 def sqC1 : Sym := .bin .sltu sqN1 (.var 20)

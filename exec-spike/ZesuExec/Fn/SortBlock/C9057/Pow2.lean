@@ -4,9 +4,9 @@ import ZesuExec.Fn.SortBlock.Pow2
 /-!
 # `sort.block.block__anon_9057`: `Iterator.init(len, 4)` at the entry (programme plan S28)
 
-Leaf 0 of `runE` (`items.len ≥ 4`, exit at the loop head `0x8006baa4`) holds the iterator in `s6`
+Leaf 0 of `runE` (`items.len ≥ 4`, exit at the loop head `B9057+0x24c`) holds the iterator in `s6`
 (`x22`, the denominator), `s8` (`x24`, the decimal step) and frame slot `128` (the numerator step)
-computed from `a1` = `items.len` by the count-leading-zeros sequence at `0x8006b958 … 0x8006ba14`
+computed from `a1` = `items.len` by the count-leading-zeros sequence at `B9057+0x100 … B9057+0x1bc`
 (the shared `Fn/SortBlock/Pow2.lean`: `reg22_eq`, `reg24_eq`, `slot128_eq` by `decide`).
 
 The shared `iter_words` is stated for `len < 2^26` (`__anon_10553`'s 104-byte elements); this

@@ -1,9 +1,10 @@
 import ZesuExec.Fn.SortBlock.C9057.QwLib
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way branch's `mergeInto` loop heads (programme plan S28)
 
-`0x8006d584` (`m1o`), `0x8006d948` (`m2o`), `0x8006dbe8` (`m3o`): the element pointers and the
+`B9057+0x1d2c` (`m1o`), `B9057+0x20f0` (`m2o`), `B9057+0x2390` (`m3o`): the element pointers and the
 counters of the inner loop (`t = 0`) into `m1i`, `m2i`, `m3i`; no memory written.
 -/
 
@@ -15,7 +16,7 @@ open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk)
 
 set_option maxRecDepth 8000
 
-theorem B9057.leaf_8006d584_0 : LeafGoal B9057.plan B9057.plan.cuts[197]! (B9057.plan.leaves 0x8006d584)[0]! := by
+theorem B9057.leaf_1d2c_0 : LeafGoal B9057.plan B9057.plan.cuts[197]! (B9057.plan.leaves addr% B9057 + 0x1d2c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, hP, hr⟩ := qwF_iff.mp hA
@@ -69,7 +70,7 @@ theorem B9057.leaf_8006d584_0 : LeafGoal B9057.plan B9057.plan.cuts[197]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d948_0 : LeafGoal B9057.plan B9057.plan.cuts[209]! (B9057.plan.leaves 0x8006d948)[0]! := by
+theorem B9057.leaf_20f0_0 : LeafGoal B9057.plan B9057.plan.cuts[209]! (B9057.plan.leaves addr% B9057 + 0x20f0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, hP, hr⟩ := qwF_iff.mp hA
@@ -126,7 +127,7 @@ theorem B9057.leaf_8006d948_0 : LeafGoal B9057.plan B9057.plan.cuts[209]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006dbe8_0 : LeafGoal B9057.plan B9057.plan.cuts[217]! (B9057.plan.leaves 0x8006dbe8)[0]! := by
+theorem B9057.leaf_2390_0 : LeafGoal B9057.plan B9057.plan.cuts[217]! (B9057.plan.leaves addr% B9057 + 0x2390)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, hP, hr⟩ := qwF_iff.mp hA

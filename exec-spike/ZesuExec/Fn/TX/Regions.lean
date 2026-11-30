@@ -1,14 +1,15 @@
 import ZesuExec.Fn.TX.Spec
+import ZesuExec.Image.Names
 
 /-!
 # TX regions and cut states (programme plan S6 steps 2-3)
 
-Cut points: the map's 15 (entry, loop heads `0x800000c4` and `0x8000018c`, the 12 call return
-sites) and two store sites, `0x80000230` (a key into the keys buffer) and `0x80000460` (an entry
+Cut points: the map's 15 (entry, loop heads `TX+0xc4` and `TX+0x18c`, the 12 call return
+sites) and two store sites, `TX+0x230` (a key into the keys buffer) and `TX+0x460` (an entry
 into the entries buffer). The two store sites are cut points because the executor stores only at
 constant offsets of a region: at those pcs the target address is in `a0`, and the cut's state
 makes it the base of a 32- or 40-byte region (`slotR`); without them the runs from
-`0x800001f8`, `0x8000025c`, `0x80000340` and `0x8000042c` would store at `ptr + 32·len` /
+`TX+0x1f8`, `TX+0x25c`, `TX+0x340` and `TX+0x42c` would store at `ptr + 32·len` /
 `ptr + 40·len`, which `storeSym` refuses.
 
 Regions, the same indices at every cut (`OPEN/TX/CUTS.md`; deviation from its per-segment lists:
@@ -26,11 +27,11 @@ and region indices agree across cuts; the store-site cuts add the slot):
 
 Registers at a cut: `sp = ptr 0 0` and `s0 = ptr 0 576` (after the prologue), `s1 = ptr 1 0`,
 `s2 = ptr 3 0`; at the entry `sp = ptr 0 576`, `a0`, `a1`, `a2` the result, allocator object and
-`rest`; at `0x80000068` `s6 = ptr 2 0`; at the store sites `a0 = ptr 5 0`. Every other register is
+`rest`; at `TX+0x68` `s6 = ptr 2 0`; at the store sites `a0 = ptr 5 0`. Every other register is
 its own variable `var i`. `known` facts on initial memory: the allocator object's vtable word is
-`alt_fl_alloc.vtable` (`0x801136d8`, rodata), so the vtable loads are rodata reads and the three
-allocator calls direct calls; at `0x80000340` and `0x80000400` the frame's spill of that word
-(`S-0x220`) holds it too; at `0x8000010c` and `0x800001a0` the payload pointer in the
+`alt_fl_alloc.vtable` (`alt_fl_alloc.vtable+0x0`, rodata), so the vtable loads are rodata reads and the three
+allocator calls direct calls; at `TX+0x340` and `TX+0x400` the frame's spill of that word
+(`S-0x220`) holds it too; at `TX+0x10c` and `TX+0x1a0` the payload pointer in the
 `decodeItem` outcome (`S-0x180`, `S-0x100`) is `ptr 4 0 + var 40` (`var 40` = that word minus the
 input pointer), so the address and key copies are input reads at a symbolic offset.
 -/
@@ -76,23 +77,23 @@ def vtableSpill : Write := ⟨0, fo 0x220, 8, .lit vtable⟩
 
 /-! ## The cut points and their start states -/
 
-def cEntry : Nat := 0x80000000
-def c068 : Nat := 0x80000068
-def c0c4 : Nat := 0x800000c4
-def c0d8 : Nat := 0x800000d8
-def c10c : Nat := 0x8000010c
-def c15c : Nat := 0x8000015c
-def c18c : Nat := 0x8000018c
-def c1a0 : Nat := 0x800001a0
-def c1f8 : Nat := 0x800001f8
-def c230 : Nat := 0x80000230
-def c25c : Nat := 0x8000025c
-def c340 : Nat := 0x80000340
-def c3d4 : Nat := 0x800003d4
-def c400 : Nat := 0x80000400
-def c42c : Nat := 0x8000042c
-def c460 : Nat := 0x80000460
-def c4a0 : Nat := 0x800004a0
+def cEntry : Nat := addr% TX
+def c068 : Nat := addr% TX + 0x68
+def c0c4 : Nat := addr% TX + 0xc4
+def c0d8 : Nat := addr% TX + 0xd8
+def c10c : Nat := addr% TX + 0x10c
+def c15c : Nat := addr% TX + 0x15c
+def c18c : Nat := addr% TX + 0x18c
+def c1a0 : Nat := addr% TX + 0x1a0
+def c1f8 : Nat := addr% TX + 0x1f8
+def c230 : Nat := addr% TX + 0x230
+def c25c : Nat := addr% TX + 0x25c
+def c340 : Nat := addr% TX + 0x340
+def c3d4 : Nat := addr% TX + 0x3d4
+def c400 : Nat := addr% TX + 0x400
+def c42c : Nat := addr% TX + 0x42c
+def c460 : Nat := addr% TX + 0x460
+def c4a0 : Nat := addr% TX + 0x4a0
 
 def cutPcs : List Nat :=
   [cEntry, c068, c0c4, c0d8, c10c, c15c, c18c, c1a0, c1f8, c230, c25c, c340, c3d4, c400, c42c,

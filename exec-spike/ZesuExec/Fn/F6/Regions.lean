@@ -1,4 +1,5 @@
 import ZesuExec.Fn.F6.Spec
+import ZesuExec.Image.Names
 
 /-!
 # F6 regions and cut states
@@ -51,9 +52,9 @@ def ovC (x : Nat → Option Sym) (i : Nat) : Option Sym :=
 def SC (x : Nat → Option Sym) : SState := entryState (ovC x) regionsR knownR
 
 /-- The rodata `None` constant (`__anon_17344`, 16 zero bytes). -/
-def noneConst : Nat := 0x801152b0
+def noneConst : Nat := sym% __anon_17344
 /-- The constant error union (`__anon_18759`). -/
-def errConst : Nat := 0x80114fb8
+def errConst : Nat := sym% __anon_18759
 
 def xN : Nat → Option Sym := fun _ => none
 def xL : Nat → Option Sym := fun i => if i = 11 then some (.bin .add (.ptr 2 0) (.var 32)) else none
@@ -66,22 +67,22 @@ def x18 : Nat → Option Sym := fun i =>
 
 /-! ## Cut points -/
 
-def ret0 : Nat := 0x800d5cf8
-def retS : List Nat := [0x800d5d38, 0x800d5dc0, 0x800d5dec, 0x800d5e18, 0x800d5e44, 0x800d5e70,
-  0x800d5e9c, 0x800d5ec8, 0x800d5ef4]
-def ret9 : Nat := 0x800d5f1c
-def ret10 : Nat := 0x800d5fb8
-def ret11 : Nat := 0x800d6020
-def ret12 : Nat := 0x800d60b8
-def ret13 : Nat := 0x800d60f0
-def ret14 : Nat := 0x800d611c
-def ret15 : Nat := 0x800d6160
-def ret16 : Nat := 0x800d619c
-def ret17 : Nat := 0x800d6220
-def ret18 : Nat := 0x800d6254
-def loop9 : Nat := 0x800d5f88
-def loop10 : Nat := 0x800d5fec
-def loop11 : Nat := 0x800d6054
+def ret0 : Nat := addr% F6 + 0x40
+def retS : List Nat := [addr% F6 + 0x80, addr% F6 + 0x108, addr% F6 + 0x134, addr% F6 + 0x160, addr% F6 + 0x18c, addr% F6 + 0x1b8,
+  addr% F6 + 0x1e4, addr% F6 + 0x210, addr% F6 + 0x23c]
+def ret9 : Nat := addr% F6 + 0x264
+def ret10 : Nat := addr% F6 + 0x300
+def ret11 : Nat := addr% F6 + 0x368
+def ret12 : Nat := addr% F6 + 0x400
+def ret13 : Nat := addr% F6 + 0x438
+def ret14 : Nat := addr% F6 + 0x464
+def ret15 : Nat := addr% F6 + 0x4a8
+def ret16 : Nat := addr% F6 + 0x4e4
+def ret17 : Nat := addr% F6 + 0x568
+def ret18 : Nat := addr% F6 + 0x59c
+def loop9 : Nat := addr% F6 + 0x2d0
+def loop10 : Nat := addr% F6 + 0x334
+def loop11 : Nat := addr% F6 + 0x39c
 
 def cuts : List Nat :=
   ret0 :: retS ++ [ret9, ret10, ret11, ret12, ret13, ret14, ret15, ret16, ret17, ret18,

@@ -1,15 +1,16 @@
 import ZesuExec.Fn.Common
 import ZesuExec.Fn.SvcSteps
+import ZesuExec.Image.Names
 
 /-!
-# `zkvm_sha256` (`0x800ea180`, 242 instructions): contract
+# `zkvm_sha256` (`zkvm_sha256+0x0`, 242 instructions): contract
 
 Drafted from the code (ZisK's `ziskos` `zkvm_sha256(data = a0, len = a1, out = a2)`), unreviewed
 (`map/reviews.json`, `STATEMENTS.md` S14):
 
 * prologue: a `0xe0`-byte frame below `sp`, `s0`–`s11` and `ra` saved; the two words of its bump
-  allocator at `0xa05340b8` are set to `0xa05340c8` and `0xa0d340c8`;
-* the initial hash value (32 bytes of rodata at `0x801153e0`) is copied to `sp' + 8`
+  allocator at `ZISK_BUMP_HEAP_POS+0x0` are set to `_RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP+0x0` and `_RNvNtCs1r1jF4enR2T_6ziskos6ziskos16SYS_RAND_WARNING.0+0x0`;
+* the initial hash value (32 bytes of rodata at `.rodata+0x5660`) is copied to `sp' + 8`
   (`csrs 0x813`, immediate count), `sp' = sp - 0xe0`;
 * every whole 64-byte block of the input is compressed into it with CSR `0x805` (parameter block
   at `sp' + 0x68` and the block copied to `sp' + 0x28` by CSR `0x813` when `data` is not
@@ -31,15 +32,15 @@ memory changed only in the frame, `out`, the bump words and the staging word.
 namespace ZesuExec.Fn.Sha256
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym
 
-def entry : Nat := 0x800ea180
+def entry : Nat := addr% zkvm_sha256
 /-- Size of the frame below `sp`. -/
 def frameSize : Nat := 0xe0
 /-- The two words of `zkvm_sha256`'s bump allocator. -/
-def bump : Nat := 0xa05340b8
-/-- What the prologue stores there: `0xa05340c8`, then `0xa0d340c8`, little-endian. -/
+def bump : Nat := sym% ZISK_BUMP_HEAP_POS
+/-- What the prologue stores there: `_RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP+0x0`, then `_RNvNtCs1r1jF4enR2T_6ziskos6ziskos16SYS_RAND_WARNING.0+0x0`, little-endian. -/
 def bumpBytes : List Byte :=
-  ((List.range 8).map fun j => byteOf (0xa05340c8 : Word) j) ++
-    (List.range 8).map fun j => byteOf (0xa0d340c8 : Word) j
+  ((List.range 8).map fun j => byteOf (sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP : Word) j) ++
+    (List.range 8).map fun j => byteOf (sym% «_RNvNtCs1r1jF4enR2T_6ziskos6ziskos16SYS_RAND_WARNING.0» : Word) j
 
 /-- Instructions (service steps at their ZisK cost) for an input of `n` bytes:
 `200 + 10 ⌊n / 64⌋` (the longest path: prologue and dispatch 35, 10 per block, tail 21,

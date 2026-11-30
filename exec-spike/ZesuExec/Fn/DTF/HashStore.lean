@@ -1,11 +1,12 @@
 import ZesuExec.Fn.DTF.Slot
+import ZesuExec.Image.Names
 
 /-!
-# DTF: the `txHashList` loop's store (`0x80002138`, programme plan S7 step 4)
+# DTF: the `txHashList` loop's store (`DTF+0x1c2c`, programme plan S7 step 4)
 
 Both leaves store the item's four words into the slot `p + 32 n`, set the header's length to
 `n + 1`, advance the cursor past the item (`s7 += k`, `s6 -= k`, `s9 = n + 1`); leaf 0 loops
-back to `0x800020ac` when list bytes are left, leaf 1 calls `toOwnedSlice` when none are.
+back to `DTF+0x1ba0` when list bytes are left, leaf 1 calls `toOwnedSlice` when none are.
 -/
 
 namespace ZesuExec.Fn.DTF
@@ -41,7 +42,7 @@ theorem slotCopy_sound {sh : Shape} {σ : Sig} {m m' : Machine} {S : SState} {n 
     simp only [Env.byte0, envOf, entryEnv, regionsOf, List.cons_append, List.getD_cons_zero, this,
       Option.getD_some]
 
-/-- The source's facts at the store cut `0x80002138`. -/
+/-- The source's facts at the store cut `DTF+0x1c2c`. -/
 theorem store_src {σ : Sig} {m : Machine} (hA : (mkCut (table[110]!)).A σ m) :
     Common σ m ∧ ArmOk σ (table[110]!).arms ∧ RestOk σ m (table[110]!).rest ∧
       SlotOk σ m 32 ∧ (∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ HashItem σ m Xl 1 ∧
@@ -51,7 +52,7 @@ theorem store_src {σ : Sig} {m : Machine} (hA : (mkCut (table[110]!)).A σ m) :
   simp only [mkCut, if_neg hne, ACut, show (table[110]!).site = none by decide, reduceCtorEq,
     false_and, exists_false, or_false] at hA
   obtain ⟨-, -, hcm, -, harm, hrst, ⟨L, Xo, Xl, hlive, hex, hb⟩, -, hchk, hfs⟩ := hA
-  rw [show (table[110]!).pc = 0x80002138 by decide] at hex
+  rw [show (table[110]!).pc = addr% DTF + 0x1c2c by decide] at hex
   simp only [Extra] at hex
   exact ⟨hcm, harm, hrst, hex.1, ⟨L, Xo, Xl, hlive, hex.2.1, hb⟩, hex.2.2, hchk, hfs⟩
 
@@ -82,7 +83,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
       m'.load (σ.fr + w 336) 8 = m.load (σ.fr + w 336) 8 ∧
       m'.load (σ.fr + w 344) 8 = m.load (σ.fr + w 344) 8 ∧
       HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) := by
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_80002138
+  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
   simp only [mkCut] at hwf hm
   have hx : (table[110]!).shape.extra = [slotR 32] := by decide
@@ -192,16 +193,16 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
         rw [hlen, h10, r25, h32n, Nat.mul_comm]]
       exact hslotB
 
-/-- List bytes left after the item (`0x80002138`, leaf 0): back to the loop head. -/
-theorem DTF.leaf_80002138_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves 0x80002138)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt 0x80002138)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_80002138
-  have hob : ((leavesAt 0x80002138)[0]!).obligs = [] := by decide
-  have hexit : ((leavesAt 0x80002138)[0]!).exit = .at 0x800020ac := by decide
-  have hsteps : ((leavesAt 0x80002138)[0]!).S.steps - (table[110]!).shape.S.steps = 13 := by
+/-- List bytes left after the item (`DTF+0x1c2c`, leaf 0): back to the loop head. -/
+theorem DTF.leaf_1c2c_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves addr% DTF + 0x1c2c)[0]!) := by
+  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[0]!)
+  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
+  have hob : ((leavesAt addr% DTF + 0x1c2c)[0]!).obligs = [] := by decide
+  have hexit : ((leavesAt addr% DTF + 0x1c2c)[0]!).exit = .at addr% DTF + 0x1ba0 := by decide
+  have hsteps : ((leavesAt addr% DTF + 0x1c2c)[0]!).S.steps - (table[110]!).shape.S.steps = 13 := by
     decide
-  have hreg : ((leavesAt 0x80002138)[0]!).S.regions = baseRegions ++ [slotR 32] := by decide
+  have hreg : ((leavesAt addr% DTF + 0x1c2c)[0]!).S.regions = baseRegions ++ [slotR 32] := by decide
   have hS : (table[110]!).shape.S.regions = baseRegions ++ [slotR 32] := by decide
   have hne' : (table[107]!).pc ≠ entry := by decide
   have hrest0 : (table[110]!).rest = [⟨.slot 0x150, false, 11⟩, ⟨.slot 0x158, true, 11⟩] := by
@@ -211,7 +212,7 @@ theorem DTF.leaf_80002138_0 :
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
   simp only [mkCut] at hwf hm hc
   refine ⟨fun o ho => (by rw [hob] at ho; cases ho), ?_, fun m' hm' hexok hso => ?_⟩
-  · show ((leavesAt 0x80002138)[0]!).S.steps - (table[110]!).shape.S.steps ≤
+  · show ((leavesAt addr% DTF + 0x1c2c)[0]!).S.steps - (table[110]!).shape.S.steps ≤
       budgetOf (table[110]!) σ m
     unfold budgetOf
     rw [hsteps, show budgetAt (table[110]!).pc = (2564, .list (.reg 22)) from rfl]
@@ -228,12 +229,12 @@ theorem DTF.leaf_80002138_0 :
   have hcond := hc _ (show SBool.ne (.bin .sub (.var 22) (.var 20)) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, hsub, bne_iff_ne, ne_eq] at hcond
   have hwf' := wf_of_regions hwf (hreg.trans hS.symm)
-  have hR0 : ((leavesAt 0x80002138)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
+  have hR0 : ((leavesAt addr% DTF + 0x1c2c)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hloop : HashLoop σ m' Xl :=
     ⟨c, h, p, n + 1, j + k, hl, hsk1, hnk, e23, e22, e25, hdr, hok⟩
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   refine ExitGoal.at_cut rfl ⟨mkCut (table[107]!),
-    List.mem_map_of_mem (targetOf_spec (pc := 0x800020ac) (d' := table[107]!) rfl).1, ?_, ?_, ?_⟩
+    List.mem_map_of_mem (targetOf_spec (pc := addr% DTF + 0x1ba0) (d' := table[107]!) rfl).1, ?_, ?_, ?_⟩
   · rw [hexok]; rfl
   · simp only [mkCut, if_neg hne', ACut]
     refine .inl ⟨by decide, by rw [hexok]; rfl, hcm', shapeOk_of_holds hwf' hm' hR0 (by decide)
@@ -251,11 +252,11 @@ theorem DTF.leaf_80002138_0 :
       · simp only [Loc.word, TX.wordAt, k336]
       · simp only [Loc.word, TX.wordAt, k344]
     · refine ⟨L, Xo, Xl, hlive', ?_, hbs⟩
-      rw [show (table[107]!).pc = 0x800020ac by decide]; simpa [Extra] using hloop
+      rw [show (table[107]!).pc = addr% DTF + 0x1ba0 by decide]; simpa [Extra] using hloop
     · rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl]; trivial
     · rw [show chkCount (table[107]!).rest = chkCount (table[110]!).rest by decide]; exact hchk
   · show budgetOf (table[107]!) σ m' ≤ budgetOf (table[110]!) σ m -
-      (((leavesAt 0x80002138)[0]!).S.steps - (table[110]!).shape.S.steps)
+      (((leavesAt addr% DTF + 0x1c2c)[0]!).S.steps - (table[110]!).shape.S.steps)
     rw [hsteps]
     unfold budgetOf restLen
     rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl,
@@ -268,16 +269,16 @@ theorem DTF.leaf_80002138_0 :
     have : p - (j + k) ≠ 0 := fun h0 => hcond (by rw [h0]; rfl)
     omega
 
-/-- The list payload used up (`0x80002138`, leaf 1): `toOwnedSlice` on the header. -/
-theorem DTF.leaf_80002138_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves 0x80002138)[1]!) := by
-  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt 0x80002138)[1]!)
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_80002138
-  have hob : ((leavesAt 0x80002138)[1]!).obligs = [] := by decide
-  have hexit : ((leavesAt 0x80002138)[1]!).exit = .call F4.entry 0x80002180 := by decide
-  have hsteps : ((leavesAt 0x80002138)[1]!).S.steps - (table[110]!).shape.S.steps = 18 := by
+/-- The list payload used up (`DTF+0x1c2c`, leaf 1): `toOwnedSlice` on the header. -/
+theorem DTF.leaf_1c2c_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves addr% DTF + 0x1c2c)[1]!) := by
+  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[1]!)
+  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
+  have hob : ((leavesAt addr% DTF + 0x1c2c)[1]!).obligs = [] := by decide
+  have hexit : ((leavesAt addr% DTF + 0x1c2c)[1]!).exit = .call F4.entry addr% DTF + 0x1c74 := by decide
+  have hsteps : ((leavesAt addr% DTF + 0x1c2c)[1]!).S.steps - (table[110]!).shape.S.steps = 18 := by
     decide
-  have hreg : ((leavesAt 0x80002138)[1]!).S.regions = baseRegions ++ [slotR 32] := by decide
+  have hreg : ((leavesAt addr% DTF + 0x1c2c)[1]!).S.regions = baseRegions ++ [slotR 32] := by decide
   have hS : (table[110]!).shape.S.regions = baseRegions ++ [slotR 32] := by decide
   have hne' : (table[111]!).pc ≠ entry := by decide
   have hrest0 : (table[110]!).rest = [⟨.slot 0x150, false, 11⟩, ⟨.slot 0x158, true, 11⟩] := by
@@ -289,7 +290,7 @@ theorem DTF.leaf_80002138_1 :
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
   simp only [mkCut] at hwf hm hc
   refine ⟨fun o ho => (by rw [hob] at ho; cases ho), ?_, fun m' hm' hexok hso => ?_⟩
-  · show ((leavesAt 0x80002138)[1]!).S.steps - (table[110]!).shape.S.steps ≤
+  · show ((leavesAt addr% DTF + 0x1c2c)[1]!).S.steps - (table[110]!).shape.S.steps ≤
       budgetOf (table[110]!) σ m
     unfold budgetOf
     rw [hsteps, show budgetAt (table[110]!).pc = (2564, .list (.reg 22)) from rfl]
@@ -306,7 +307,7 @@ theorem DTF.leaf_80002138_1 :
   have hcond := hc _ (show SBool.eq (.bin .sub (.var 22) (.var 20)) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, hsub, beq_iff_eq] at hcond
   have hwf' := wf_of_regions hwf (hreg.trans hS.symm)
-  have hR0 : ((leavesAt 0x80002138)[1]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
+  have hR0 : ((leavesAt addr% DTF + 0x1c2c)[1]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   -- the list payload used up: the walk over its `n + 1` hashes succeeds
   have hjkp : j + k = p := by
@@ -316,10 +317,10 @@ theorem DTF.leaf_80002138_1 :
   have hwalk := hash_walk_ok hcm'.2.1 (arm3 harm (by decide)) hl (n := n + 1)
     (by rw [hsk1, hjkp]) (by omega) hok
   -- the call machine
-  have hr1 : m'.reg 1 = w 0x80002180 := by
+  have hr1 : m'.reg 1 = w addr% DTF + 0x1c74 := by
     rw [← hm'.regs 1]
-    show (((leavesAt 0x80002138)[1]!).S.reg 1).eval _ = _
-    rw [show ((leavesAt 0x80002138)[1]!).S.reg 1 = .lit 0x80002180 by decide]
+    show (((leavesAt addr% DTF + 0x1c2c)[1]!).S.reg 1).eval _ = _
+    rw [show ((leavesAt addr% DTF + 0x1c2c)[1]!).S.reg 1 = .lit addr% DTF + 0x1c74 by decide]
     rfl
   have hshp : ShapeOk σ (siteAt 111).shape m' :=
     shapeOk_of_holds hwf' hm' hR0 (by decide) (by decide)
@@ -336,7 +337,7 @@ theorem DTF.leaf_80002138_1 :
     refine ⟨?_, L, Xo, Xl, hlive', ?_, ?_, hbs⟩
     · rw [hkind]; exact hpre4
     · rw [hkind]; exact ⟨rfl, hbuf⟩
-    · rw [show (table[111]!).pc = 0x80002180 by decide]
+    · rw [show (table[111]!).pc = addr% DTF + 0x1c74 by decide]
       simp only [SiteX, Nat.reduceEqDiff, if_false, if_true]
       exact ⟨c, h, p, n + 1, hl, by rw [hsk1, hjkp], hok, hdr⟩
   have hrst' : RestOk σ m' (siteAt 111).rest := by
@@ -353,30 +354,30 @@ theorem DTF.leaf_80002138_1 :
   have harm' : ArmOk σ (siteAt 111).arms := by
     rw [show (siteAt 111).arms = (table[110]!).arms by decide]; exact harm
   have hsite : SiteA (siteAt 111) (table[111]!).pc σ (L, items, ⟨[], []⟩) m' := by
-    rw [show (table[111]!).pc = 0x80002180 by decide]
+    rw [show (table[111]!).pc = addr% DTF + 0x1c74 by decide]
     refine ⟨hr1, hcm', hshp, harm', hrst', hidx,
       fieldsOk_filter (fun f => f.v != .hwalk 10)
         (keptCarry_sound (by decide) hwf hm (by rw [hS]; rfl) hwf' hm' hR0 harm hfs (by decide))
         (hwalk_fields hwalk_sel hl (hwalk.imp fun _ h => h.1)), ?_⟩
     · rw [show chkCount (siteAt 111).rest = chkCount (table[110]!).rest by decide]; exact hchk
   refine ⟨calleeOf (siteAt 111).kind, (L, items, ⟨[], []⟩), ?_, ?_, hidx.1, fun m'' hpost => ?_⟩
-  · show calleeAt 0x80002180 = _
+  · show calleeAt addr% DTF + 0x1c74 = _
     unfold calleeAt
-    rw [show table.find? (·.pc = 0x80002180) = targetOf (table[111]!).pc from rfl,
+    rw [show table.find? (·.pc = addr% DTF + 0x1c74) = targetOf (table[111]!).pc from rfl,
       show targetOf (table[111]!).pc = some (table[111]!) from rfl]
     rfl
   · rw [hexok, hkind]; rfl
   obtain ⟨hret, -, hkeep⟩ := ret_common hSF hsite hpost
-  have hpc'' : m''.pc.toNat = 0x80002180 := by rw [hret.1, hr1]; decide
+  have hpc'' : m''.pc.toNat = addr% DTF + 0x1c74 := by rw [hret.1, hr1]; decide
   refine ⟨mkCut (table[111]!),
-    List.mem_map_of_mem (targetOf_spec (pc := 0x80002180) (d' := table[111]!) rfl).1,
+    List.mem_map_of_mem (targetOf_spec (pc := addr% DTF + 0x1c74) (d' := table[111]!) rfl).1,
     by decide, hpc'', ?_, ?_⟩
   · simp only [mkCut, if_neg hne', ACut]
     exact .inr ⟨siteAt 111, rfl, m', _, hsite, hpost⟩
   -- the budget: no list bytes left
   have k344' := hkeep 344 (by decide) (by decide)
   show (siteAt 111).kind.bound + budgetOf (table[111]!) σ m'' ≤ budgetOf (table[110]!) σ m -
-    (((leavesAt 0x80002138)[1]!).S.steps - (table[110]!).shape.S.steps)
+    (((leavesAt addr% DTF + 0x1c2c)[1]!).S.steps - (table[110]!).shape.S.steps)
   rw [hsteps, show (siteAt 111).kind.bound = 194 by decide]
   unfold budgetOf restLen
   rw [show budgetAt (table[111]!).pc = (2352, .none) from rfl,

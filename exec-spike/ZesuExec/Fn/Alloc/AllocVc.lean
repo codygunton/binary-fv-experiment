@@ -1,5 +1,6 @@
 import ZesuExec.Fn.Alloc.Runs
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # `alt_fl_alloc.alloc` in the obligation framework
@@ -10,18 +11,18 @@ the entry machine. Every cut state is an entry state (`Fn.entryState`) whose env
 registers (`ra`, `sp`, `s0`–`s11`), the registers the next run reads, and memory relative to the
 entry machine. Cut points and what they add:
 
-* `0x8004267c`, `0x80042680` (joins of the size-class search): `a0 = sizeClassOfBytes len`;
+* `AllocF+0x1e8`, `AllocF+0x1ec` (joins of the size-class search): `a0 = sizeClassOfBytes len`;
   at the first `a4 = log2_align - 3`, at the second the class in `a3` when the alignment is 16.
-* `0x800426a0` (after `free_lists + 8 * class`): the class `k` in `a3` with `ClassOk`, the head
+* `AllocF+0x20c` (after `free_lists + 8 * class`): the class `k` in `a3` with `ClassOk`, the head
   cell is region 0.
-* `0x800426a8` (non-empty list): the head `a0` is region 1, the frame region 2.
-* `0x80042740`, `0x80042760` (fresh block; before and after rounding `HEAP_POS` up): block size
+* `AllocF+0x214` (non-empty list): the head `a0` is region 1, the frame region 2.
+* `AllocF+0x2ac`, `AllocF+0x2cc` (fresh block; before and after rounding `HEAP_POS` up): block size
   and alignment `classBytes k`; after rounding, the new bump pointer `p1` in `a0` and in memory.
-* `0x800426e0`, `0x80042708` (oversized: `len > 16 MiB`, the same two steps with alignment
+* `AllocF+0x24c`, `AllocF+0x274` (oversized: `len > 16 MiB`, the same two steps with alignment
   `2^log2_align` and size `len`).
 
-Budgets: the longest path is entry (21) → `0x8004267c` (1) → `0x80042680` (9) → `0x800426a0`
-(9) → `0x80042740` (8) → `0x80042760` (5) = 53.
+Budgets: the longest path is entry (21) → `AllocF+0x1e8` (1) → `AllocF+0x1ec` (9) → `AllocF+0x20c`
+(9) → `AllocF+0x2ac` (8) → `AllocF+0x2cc` (5) = 53.
 -/
 
 namespace ZesuExec.Fn.Alloc
@@ -66,25 +67,25 @@ def ClassOk (g : Sig) (k : Nat) : Prop := scOf g ≤ k ∧ alOf g ≤ k + 3 ∧ 
 def AE (g : Sig) (m : Machine) : Prop := m = g.m ∧ m.pc.toNat = allocEntry ∧ AllocPre g.L g.m
 
 def AJ1 (g : Sig) (m : Machine) : Prop :=
-  Base g 0x8004267c m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
+  Base g addr% AllocF + 0x1e8 m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
   m.reg 10 = BitVec.ofNat 64 (scOf g) ∧ m.reg 14 = g.m.reg 12 - 3 ∧ (alOf g = 4 → scOf g ≤ 1)
 
 def AJ2 (g : Sig) (m : Machine) : Prop :=
-  Base g 0x80042680 m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
+  Base g addr% AllocF + 0x1ec m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
   m.reg 10 = BitVec.ofNat 64 (scOf g) ∧
   (alOf g = 4 → m.reg 13 = BitVec.ofNat 64 (max (scOf g) 1))
 
 def AP (g : Sig) (m : Machine) : Prop :=
-  Base g 0x800426a0 m ∧ m.mem = g.m.mem ∧ m.reg 12 = g.m.reg 12 ∧ ClassOk g (m.reg 13).toNat ∧
-  m.reg 11 = BitVec.ofNat 64 (0xa0534000 + 8 * (m.reg 13).toNat)
+  Base g addr% AllocF + 0x20c m ∧ m.mem = g.m.mem ∧ m.reg 12 = g.m.reg 12 ∧ ClassOk g (m.reg 13).toNat ∧
+  m.reg 11 = BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * (m.reg 13).toNat)
 
 def AP1 (g : Sig) (m : Machine) : Prop :=
-  Base g 0x800426a8 m ∧ m.mem = g.m.mem ∧ ClassOk g (m.reg 13).toNat ∧
-  m.reg 11 = BitVec.ofNat 64 (0xa0534000 + 8 * (m.reg 13).toNat) ∧
+  Base g addr% AllocF + 0x214 m ∧ m.mem = g.m.mem ∧ ClassOk g (m.reg 13).toNat ∧
+  m.reg 11 = BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * (m.reg 13).toNat) ∧
   rd g.m (flBase + 8 * (m.reg 13).toNat) = some (m.reg 10) ∧ m.reg 10 ≠ 0
 
 def AB (g : Sig) (m : Machine) : Prop :=
-  Base g 0x80042740 m ∧ m.mem = g.m.mem ∧ m.reg 12 = BitVec.ofNat 64 0xa0d3473c ∧
+  Base g addr% AllocF + 0x2ac m ∧ m.mem = g.m.mem ∧ m.reg 12 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x20c ∧
   ∃ k, ClassOk g k ∧ m.reg 11 = BitVec.ofNat 64 (classBytes k) ∧
     m.reg 13 = BitVec.ofNat 64 (classBytes k)
 
@@ -95,17 +96,17 @@ def Rounded (g : Sig) (m : Machine) (p1 : Nat) : Prop :=
   SameOutside (InRange (BitVec.ofNat 64 posAddr) 8) g.m m
 
 def AT (g : Sig) (m : Machine) : Prop :=
-  Base g 0x80042760 m ∧ m.reg 12 = BitVec.ofNat 64 0xa0d3473c ∧
-  m.reg 13 = BitVec.ofNat 64 0xa0d3475c ∧
+  Base g addr% AllocF + 0x2cc m ∧ m.reg 12 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x20c ∧
+  m.reg 13 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x22c ∧
   ∃ k p1, ClassOk g k ∧ m.reg 11 = BitVec.ofNat 64 (classBytes k) ∧ Rounded g m p1
 
 def AO (g : Sig) (m : Machine) : Prop :=
-  Base g 0x800426e0 m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
-  m.reg 13 = BitVec.ofNat 64 0xa0d346dc ∧ scOf g = 22
+  Base g addr% AllocF + 0x24c m ∧ m.mem = g.m.mem ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = g.m.reg 12 ∧
+  m.reg 13 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x1ac ∧ scOf g = 22
 
 def AO2 (g : Sig) (m : Machine) : Prop :=
-  Base g 0x80042708 m ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = BitVec.ofNat 64 0xa0d34704 ∧
-  m.reg 13 = BitVec.ofNat 64 0xa0d346dc ∧ scOf g = 22 ∧ ∃ p1, Rounded g m p1
+  Base g addr% AllocF + 0x274 m ∧ m.reg 11 = g.m.reg 11 ∧ m.reg 12 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x1d4 ∧
+  m.reg 13 = BitVec.ofNat 64 sym% __zesu_heap_bottom + 0x1ac ∧ scOf g = 22 ∧ ∃ p1, Rounded g m p1
 
 /-! ## Shapes -/
 
@@ -116,25 +117,25 @@ def shapeV : Shape := [((BitVec.ofNat 64 posAddr, 16), varsR)]
 
 def envOf (sh : Machine → Shape) (_ : Sig) (m : Machine) : Env := entryEnv m ((sh m).map (·.1))
 
-def cE : Cut Sig := ⟨0x80042494, SE, AE, envOf fun _ => [], fun _ _ => 53⟩
-def cJ1 : Cut Sig := ⟨0x8004267c, SE, AJ1, envOf fun _ => [], fun _ _ => 32⟩
-def cJ2 : Cut Sig := ⟨0x80042680, SE, AJ2, envOf fun _ => [], fun _ _ => 31⟩
-def cP : Cut Sig := ⟨0x800426a0, SP, AP, envOf shapeP, fun _ _ => 22⟩
-def cP1 : Cut Sig := ⟨0x800426a8, SP1, AP1, envOf shapeP1, fun _ _ => 10⟩
-def cO : Cut Sig := ⟨0x800426e0, SO, AO, envOf fun _ => shapeV, fun _ _ => 15⟩
-def cO2 : Cut Sig := ⟨0x80042708, SO2, AO2, envOf fun _ => shapeV, fun _ _ => 5⟩
-def cB : Cut Sig := ⟨0x80042740, SB, AB, envOf fun _ => shapeV, fun _ _ => 13⟩
-def cT : Cut Sig := ⟨0x80042760, ST, AT, envOf fun _ => shapeV, fun _ _ => 5⟩
+def cE : Cut Sig := ⟨addr% AllocF, SE, AE, envOf fun _ => [], fun _ _ => 53⟩
+def cJ1 : Cut Sig := ⟨addr% AllocF + 0x1e8, SE, AJ1, envOf fun _ => [], fun _ _ => 32⟩
+def cJ2 : Cut Sig := ⟨addr% AllocF + 0x1ec, SE, AJ2, envOf fun _ => [], fun _ _ => 31⟩
+def cP : Cut Sig := ⟨addr% AllocF + 0x20c, SP, AP, envOf shapeP, fun _ _ => 22⟩
+def cP1 : Cut Sig := ⟨addr% AllocF + 0x214, SP1, AP1, envOf shapeP1, fun _ _ => 10⟩
+def cO : Cut Sig := ⟨addr% AllocF + 0x24c, SO, AO, envOf fun _ => shapeV, fun _ _ => 15⟩
+def cO2 : Cut Sig := ⟨addr% AllocF + 0x274, SO2, AO2, envOf fun _ => shapeV, fun _ _ => 5⟩
+def cB : Cut Sig := ⟨addr% AllocF + 0x2ac, SB, AB, envOf fun _ => shapeV, fun _ _ => 13⟩
+def cT : Cut Sig := ⟨addr% AllocF + 0x2cc, ST, AT, envOf fun _ => shapeV, fun _ _ => 5⟩
 
 def allocPlan : Plan Sig allocImage where
   cuts := [cE, cJ1, cJ2, cP, cP1, cO, cO2, cB, cT]
   fuel := 64
   leaves := fun pc =>
-    if pc = 0x80042494 then aRunE_leaves else if pc = 0x8004267c then aRunJ1_leaves
-    else if pc = 0x80042680 then aRunJ2_leaves else if pc = 0x800426a0 then aRunP_leaves
-    else if pc = 0x800426a8 then aRunP1_leaves else if pc = 0x800426e0 then aRunO_leaves
-    else if pc = 0x80042708 then aRunO2_leaves else if pc = 0x80042740 then aRunB_leaves
-    else if pc = 0x80042760 then aRunT_leaves else []
+    if pc = addr% AllocF then aRunE_leaves else if pc = addr% AllocF + 0x1e8 then aRunJ1_leaves
+    else if pc = addr% AllocF + 0x1ec then aRunJ2_leaves else if pc = addr% AllocF + 0x20c then aRunP_leaves
+    else if pc = addr% AllocF + 0x214 then aRunP1_leaves else if pc = addr% AllocF + 0x24c then aRunO_leaves
+    else if pc = addr% AllocF + 0x274 then aRunO2_leaves else if pc = addr% AllocF + 0x2ac then aRunB_leaves
+    else if pc = addr% AllocF + 0x2cc then aRunT_leaves else []
   callee := fun _ => none
   Post := fun g m' => AllocPost g.L g.m m'
 
@@ -161,15 +162,15 @@ theorem cutOK_entry {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
   rw [hrs m] at hwf
   exact ⟨hwf, hmt, rodata_allocImage m, hpc⟩
 
-theorem AllocF.cut_80042494 : CutOK AllocF.plan AllocF.plan.cuts[0]! :=
+theorem AllocF.cut_0 : CutOK AllocF.plan AllocF.plan.cuts[0]! :=
   cutOK_entry (sh := fun _ => []) (fun _ => rfl) fun _ _ hA =>
     ⟨by simp, by simp, fun _ _ _ hs => by simp at hs, fun _ _ h => by simp at h, hA.2.1⟩
 
-theorem AllocF.cut_8004267c : CutOK AllocF.plan AllocF.plan.cuts[1]! :=
+theorem AllocF.cut_1e8 : CutOK AllocF.plan AllocF.plan.cuts[1]! :=
   cutOK_entry (sh := fun _ => []) (fun _ => rfl) fun _ _ hA =>
     ⟨by simp, by simp, fun _ _ _ hs => by simp at hs, fun _ _ h => by simp at h, hA.1.2.1⟩
 
-theorem AllocF.cut_80042680 : CutOK AllocF.plan AllocF.plan.cuts[2]! :=
+theorem AllocF.cut_1ec : CutOK AllocF.plan AllocF.plan.cuts[2]! :=
   cutOK_entry (sh := fun _ => []) (fun _ => rfl) fun _ _ hA =>
     ⟨by simp, by simp, fun _ _ _ hs => by simp at hs, fun _ _ h => by simp at h, hA.1.2.1⟩
 
@@ -204,15 +205,15 @@ theorem envOf_var (sh : Machine → Shape) (g : Sig) (m : Machine) (i : Fin 32) 
   simp [envOf, entryEnv]
 
 /-- An entry leaf: it ends at a join of the size-class search with `a0` the size class. -/
-theorem leafE {l : Leaf} {pcJ : Nat} (hJ : pcJ = 0x8004267c ∨ pcJ = 0x80042680)
-    (hex : l.exit = .at pcJ) (hmem : l.S.regions = []) (hst : l.S.steps + (if pcJ = 0x8004267c then 32 else 31) ≤ 53)
+theorem leafE {l : Leaf} {pcJ : Nat} (hJ : pcJ = addr% AllocF + 0x1e8 ∨ pcJ = addr% AllocF + 0x1ec)
+    (hex : l.exit = .at pcJ) (hmem : l.S.regions = []) (hst : l.S.steps + (if pcJ = addr% AllocF + 0x1e8 then 32 else 31) ≤ 53)
     (hob : l.obligs = []) (hkeep : ∀ i ∈ 11 :: keepRegs, l.S.reg i = .var i)
     (h12 : l.S.reg 12 = .bin .and (.var 12) (.lit 63)) (h13 : l.S.reg 13 = l.S.reg 10)
     (h14 : l.S.reg 14 = .bin .add (.bin .and (.var 12) (.lit 63)) (.lit 18446744073709551613))
     (hsem : ∀ g, AllocPre g.L g.m →
       (∀ b ∈ l.conds, b.eval (envOf (fun _ => []) g g.m) = true) →
       (l.S.reg 10).eval (envOf (fun _ => []) g g.m) = BitVec.ofNat 64 (scOf g) ∧
-      (pcJ = 0x8004267c → alOf g = 4 → scOf g ≤ 1) ∧ (pcJ = 0x80042680 → alOf g = 4 → 1 ≤ scOf g)) :
+      (pcJ = addr% AllocF + 0x1e8 → alOf g = 4 → scOf g ≤ 1) ∧ (pcJ = addr% AllocF + 0x1ec → alOf g = 4 → 1 ≤ scOf g)) :
     LeafGoal allocPlan cE l := by
   intro g m hA hc
   obtain ⟨rfl, -, hpre⟩ := hA

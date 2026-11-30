@@ -1,11 +1,13 @@
 import ZesuExec.Fn.DTF.Spec
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # DTF: `Pre` is satisfiable (contract rule (a))
 
-The witness: `sp = 0xa0001800` (the frame and TX's stack below it zeroed), the result at
-`0xa0002000` (`0x128` zero bytes), the allocator object `{0, alt_fl_alloc.vtable}` at
-`0xa0002200`, `tx_type = 0` and the empty payload at `0xa0002300`, the scratch word zeroed, the
+The witness: `sp = ramAddr+0x1800` (the frame and TX's stack below it zeroed), the result at
+`ramAddr+0x2000` (`0x128` zero bytes), the allocator object `{0, alt_fl_alloc.vtable}` at
+`ramAddr+0x2200`, `tx_type = 0` and the empty payload at `ramAddr+0x2300`, the scratch word zeroed, the
 rodata of the image, over any machine with an empty heap. `pre_nonvacuous` takes the proved
 allocator's initial machine (`Alloc.initM`).
 -/
@@ -14,18 +16,18 @@ namespace ZesuExec.Fn.DTF
 open ZesuExec
 
 def nvByte (a : Nat) : Option Nat :=
-  if 0xa0001800 - stackBytes ≤ a ∧ a < 0xa0001800 then some 0
-  else if 0xa0002000 ≤ a ∧ a < 0xa0002000 + resultBytes then some 0
-  else if 0xa0002200 ≤ a ∧ a < 0xa0002208 then some 0
-  else if 0xa0002208 ≤ a ∧ a < 0xa0002210 then
-    some ((TX.vtable / 256 ^ (a - 0xa0002208)) % 256)
+  if plat% ramAddr + 0x1800 - stackBytes ≤ a ∧ a < plat% ramAddr + 0x1800 then some 0
+  else if plat% ramAddr + 0x2000 ≤ a ∧ a < plat% ramAddr + 0x2000 + resultBytes then some 0
+  else if plat% ramAddr + 0x2200 ≤ a ∧ a < plat% ramAddr + 0x2208 then some 0
+  else if plat% ramAddr + 0x2208 ≤ a ∧ a < plat% ramAddr + 0x2210 then
+    some ((TX.vtable / 256 ^ (a - plat% ramAddr + 0x2208)) % 256)
   else if Layout.extraParams ≤ a ∧ a < Layout.extraParams + 8 then some 0
   else none
 
 def nvMachine (m0 : Machine) : Machine where
-  regs := fun i => if i.val = 2 then 0xa0001800 else if i.val = 1 then 0x80000000
-    else if i.val = 10 then 0xa0002000 else if i.val = 11 then 0xa0002200
-    else if i.val = 13 then 0xa0002300 else 0
+  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1800 else if i.val = 1 then addr% TX
+    else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2200
+    else if i.val = 13 then plat% ramAddr + 0x2300 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a => match zesuImage.rodataByte? a.toNat with
     | some b => some (BitVec.ofNat 8 b)
@@ -66,22 +68,22 @@ theorem domain_nil : Domain 0 [] := ⟨fun r h => by simp [accessListInput] at h
   simp only [Fits, fieldCount, ItemsFit, TX.HeaderFits, F2.decode, true_and]⟩
 
 /-- `Pre` is satisfiable (`tx_type = 0`, empty payload) for any allocator whose heap predicate
-holds of some machine with an empty block list and whose private memory lies above `0xa0003000`
+holds of some machine with an empty block list and whose private memory lies above `ramAddr+0x3000`
 and away from the scratch word. -/
 theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap [] m0)
-    (hP : ∀ a, A.Priv [] a → 0xa0003000 ≤ a.toNat ∧
+    (hP : ∀ a, A.Priv [] a → plat% ramAddr + 0x3000 ≤ a.toNat ∧
       ¬ (Layout.extraParams ≤ a.toNat ∧ a.toNat < Layout.extraParams + 8)) :
     ∃ m, Pre A ⟨[], []⟩ m := by
-  have r1 : (nvMachine m0).reg 1 = 0x80000000 := rfl
-  have r2 : (nvMachine m0).reg 2 = 0xa0001800 := rfl
-  have r10 : (nvMachine m0).reg 10 = 0xa0002000 := rfl
-  have r11 : (nvMachine m0).reg 11 = 0xa0002200 := rfl
+  have r1 : (nvMachine m0).reg 1 = addr% TX := rfl
+  have r2 : (nvMachine m0).reg 2 = plat% ramAddr + 0x1800 := rfl
+  have r10 : (nvMachine m0).reg 10 = plat% ramAddr + 0x2000 := rfl
+  have r11 : (nvMachine m0).reg 11 = plat% ramAddr + 0x2200 := rfl
   have r12 : (nvMachine m0).reg 12 = 0 := rfl
-  have r13 : (nvMachine m0).reg 13 = 0xa0002300 := rfl
+  have r13 : (nvMachine m0).reg 13 = plat% ramAddr + 0x2300 := rfl
   have r14 : (nvMachine m0).reg 14 = 0 := rfl
-  have hctx : (nvMachine m0).load 0xa0002200 8 = some 0 := by
+  have hctx : (nvMachine m0).load plat% ramAddr + 0x2200 8 = some 0 := by
     rw [nv_load m0 _ 8 (by decide)]; decide
-  have hvt : (nvMachine m0).load (0xa0002200 + 8) 8 = some (BitVec.ofNat 64 TX.vtable) := by
+  have hvt : (nvMachine m0).load (plat% ramAddr + 0x2200 + 8) 8 = some (BitVec.ofNat 64 TX.vtable) := by
     rw [nv_load m0 _ 8 (by decide)]; decide
   refine ⟨nvMachine m0, ?_⟩
   simp only [Pre, r2, r10, r11, r12, r13, r14]
@@ -103,14 +105,14 @@ theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap []
     rw [r2]
     refine nv_present m0 _ stackBytes fun t ht => ?_
     rw [hsb] at ht ⊢
-    have e : ((0xa0001800 : Word) - BitVec.ofNat 64 1584 + BitVec.ofNat 64 t).toNat =
-        0xa00011d0 + t := by
-      have hs : (0xa0001800 : Word).toNat = 0xa0001800 := by decide
+    have e : ((plat% ramAddr + 0x1800 : Word) - BitVec.ofNat 64 1584 + BitVec.ofNat 64 t).toNat =
+        plat% ramAddr + 0x11d0 + t := by
+      have hs : (plat% ramAddr + 0x1800 : Word).toNat = plat% ramAddr + 0x1800 := by decide
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, hs]
       omega
     rw [e]; simp only [nvByte, hsb]; rw [if_pos (by omega)]; rfl
-  · have e : ((0xa0002000 : Word) + BitVec.ofNat 64 t).toNat = 0xa0002000 + t := by
-      have hs : (0xa0002000 : Word).toNat = 0xa0002000 := by decide
+  · have e : ((plat% ramAddr + 0x2000 : Word) + BitVec.ofNat 64 t).toNat = plat% ramAddr + 0x2000 + t := by
+      have hs : (plat% ramAddr + 0x2000 : Word).toNat = plat% ramAddr + 0x2000 := by decide
       simp only [resultBytes] at ht
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hs]
       omega
@@ -130,11 +132,11 @@ theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap []
     simp [nvMachine, hro, hnv]
   · intro a h ha
     obtain ⟨h1, h2⟩ := hP a ha
-    have e1 : ((0xa0001800 : Word) - BitVec.ofNat 64 stackBytes).toNat = 0xa00011d0 := by decide
+    have e1 : ((plat% ramAddr + 0x1800 : Word) - BitVec.ofNat 64 stackBytes).toNat = plat% ramAddr + 0x11d0 := by decide
     have e2 : TX.scratch.toNat = Layout.extraParams := by decide
-    have e3 : (0xa0002000 : Word).toNat = 0xa0002000 := by decide
-    have e4 : (0xa0002200 : Word).toNat = 0xa0002200 := by decide
-    have e5 : (0xa0002300 : Word).toNat = 0xa0002300 := by decide
+    have e3 : (plat% ramAddr + 0x2000 : Word).toNat = plat% ramAddr + 0x2000 := by decide
+    have e4 : (plat% ramAddr + 0x2200 : Word).toNat = plat% ramAddr + 0x2200 := by decide
+    have e5 : (plat% ramAddr + 0x2300 : Word).toNat = plat% ramAddr + 0x2300 := by decide
     have e6 : (0 : Word).toNat = 0 := rfl
     simp only [InRange, e1, e2, e3, e4, e5, e6, BitVec.toNat_ofNat] at h
     simp only [Layout.extraParams, stackBytes, TX.stackBytes, resultBytes] at h h2

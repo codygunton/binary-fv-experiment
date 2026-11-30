@@ -1,10 +1,11 @@
 import ZesuExec.Fn.Scratch.Vc
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
 
 /-!
-# `scratch_arena.free` (`0x800db904`, 16 instructions) meets `FreePre`/`FreePost`
+# `scratch_arena.free` (`FS+0x0`, 16 instructions) meets `FreePre`/`FreePost`
 
-Plan `FS`: the entry (budget 16) and `0x800db90c` after the null test (budget 14; region 0 the
+Plan `FS`: the entry (budget 16) and `FS+0x8` after the null test (budget 14; region 0 the
 newest chunk's `used` word, region 1 the frame). Four leaves. End theorems `FS.fs_spec` and
 `FS.fs_sail` (in the plan's namespace, named after it, where `zesu-status` looks).
 -/
@@ -19,23 +20,23 @@ def fsAJ (e m : Machine) : Prop :=
 
 def shapeFJ (m : Machine) : Shape := [((m.reg 10 + 16, 8), wordR), ((m.reg 2 - 16, 16), frameR)]
 
-def fsE : Cut Machine := ⟨0x800db904, SE, fsAE, envS shapeE, fun _ _ => 16⟩
-def fsJ : Cut Machine := ⟨0x800db90c, SFJ, fsAJ, envS shapeFJ, fun _ _ => 14⟩
+def fsE : Cut Machine := ⟨addr% FS, SE, fsAE, envS shapeE, fun _ _ => 16⟩
+def fsJ : Cut Machine := ⟨addr% FS + 0x8, SFJ, fsAJ, envS shapeFJ, fun _ _ => 14⟩
 
 def fsPlan : Plan Machine allocImage where
   cuts := [fsE, fsJ]
   fuel := 32
-  leaves := fun pc => if pc = 0x800db904 then fsRunE_leaves else if pc = 0x800db90c then fsRunJ_leaves
+  leaves := fun pc => if pc = addr% FS then fsRunE_leaves else if pc = addr% FS + 0x8 then fsRunJ_leaves
     else []
   callee := fun _ => none
   Post := FreePost
 
 zesu_plan FS := fsPlan
 
-theorem FS.cut_800db904 : CutOK FS.plan FS.plan.cuts[0]! :=
+theorem FS.cut_0 : CutOK FS.plan FS.plan.cuts[0]! :=
   cutE fun _ _ h => by obtain ⟨rfl, hpc, hpre⟩ := h; exact ⟨hpre.2.1, hpc⟩
 
-theorem FS.cut_800db90c : CutOK FS.plan FS.plan.cuts[1]! :=
+theorem FS.cut_8 : CutOK FS.plan FS.plan.cuts[1]! :=
   cutOK_S (sh := shapeFJ) (fun _ => rfl) fun e m h => by
     obtain ⟨hpre, hpc, hmem, hreg, h10, hne⟩ := h
     obtain ⟨hstk, hR, hP, hd⟩ := hpre.2.2 hne
@@ -71,11 +72,11 @@ theorem FS.cut_800db90c : CutOK FS.plan FS.plan.cuts[1]! :=
 
 /-! ## Entry leaves -/
 
-theorem FS.leaf_800db904_0 :
-    LeafGoal FS.plan FS.plan.cuts[0]! (FS.plan.leaves 0x800db904)[0]! := by
+theorem FS.leaf_0_0 :
+    LeafGoal FS.plan FS.plan.cuts[0]! (FS.plan.leaves addr% FS)[0]! := by
   leaf_intro
   intro e m hA hc
-  have hcut := FS.cut_800db904 e m hA
+  have hcut := FS.cut_0 e m hA
   obtain ⟨rfl, -, hpre⟩ := hA
   have hch := chunks_eval rfl hcut.1 hcut.2.1
   have hv := envS_var shapeE m m
@@ -91,11 +92,11 @@ theorem FS.leaf_800db904_0 :
     fun h => absurd h0 h⟩
   exact (reg_var hm' 2 rfl).trans (hv 2)
 
-theorem FS.leaf_800db904_1 :
-    LeafGoal FS.plan FS.plan.cuts[0]! (FS.plan.leaves 0x800db904)[1]! := by
+theorem FS.leaf_0_1 :
+    LeafGoal FS.plan FS.plan.cuts[0]! (FS.plan.leaves addr% FS)[1]! := by
   leaf_intro
   intro e m hA hc
-  have hcut := FS.cut_800db904 e m hA
+  have hcut := FS.cut_0 e m hA
   obtain ⟨rfl, -, hpre⟩ := hA
   have hch := chunks_eval rfl hcut.1 hcut.2.1
   have hv := envS_var shapeE m m
@@ -128,7 +129,7 @@ theorem fsLeafJ {l : Leaf}
         if e.reg 11 + e.reg 12 = chunks e + used e then e.reg 11 - chunks e else used e) :
     LeafGoal fsPlan fsJ l := by
   intro e m hA hc
-  have hcut := FS.cut_800db90c e m hA
+  have hcut := FS.cut_8 e m hA
   have hwf : Env.WF (fsJ.env e m) fsJ.S := hcut.1
   have hm : Match (fsJ.env e m) fsJ.S m := hcut.2.1
   have hv := hval e m hA hc
@@ -169,7 +170,7 @@ theorem fsLeafJ {l : Leaf}
 
 theorem used_eval {e m : Machine} (hA : fsAJ e m) :
     (Sym.init 0 0 8).eval (envS shapeFJ e m) = used e := by
-  have hcut := FS.cut_800db90c e m hA
+  have hcut := FS.cut_8 e m hA
   have hwf : Env.WF (envS shapeFJ e m) SFJ := hcut.1
   have hm : Match (envS shapeFJ e m) SFJ m := hcut.2.1
   have h := word_cst hwf hm (r := 0) (off := 0) (R := wordR) rfl (by show 0 + 8 ≤ 8; decide)
@@ -187,8 +188,8 @@ theorem fsJ_vars {e m : Machine} (hA : fsAJ e m) :
     (envS_var shapeFJ e m 12).trans (hreg 12 (by decide)), ?_⟩
   show m.reg 10 + 16 + _ = _; rw [h10]; simp; bv_omega
 
-theorem FS.leaf_800db90c_0 :
-    LeafGoal FS.plan FS.plan.cuts[1]! (FS.plan.leaves 0x800db90c)[0]! := by
+theorem FS.leaf_8_0 :
+    LeafGoal FS.plan FS.plan.cuts[1]! (FS.plan.leaves addr% FS + 0x8)[0]! := by
   leaf_intro
   refine fsLeafJ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) fun e m hA hc => ?_
@@ -199,8 +200,8 @@ theorem FS.leaf_800db90c_0 :
     h11, h12, hb, hu] at c
   rw [show readConst _ 0 0 8 = Sym.init 0 0 8 by decide, hu, if_neg (by rwa [BitVec.add_comm])]
 
-theorem FS.leaf_800db90c_1 :
-    LeafGoal FS.plan FS.plan.cuts[1]! (FS.plan.leaves 0x800db90c)[1]! := by
+theorem FS.leaf_8_1 :
+    LeafGoal FS.plan FS.plan.cuts[1]! (FS.plan.leaves addr% FS + 0x8)[1]! := by
   leaf_intro
   refine fsLeafJ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) fun e m hA hc => ?_

@@ -1,4 +1,6 @@
 import ZesuExec.Fn.SszRoot.ProgVc
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `progressiveRootAt`: calls
@@ -108,10 +110,10 @@ theorem callee_pre {g m' : Machine} (hk : Keep g m') (hra : RetAligned m') {need
   have F := PreFacts.of hpre.2
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
   have hfb := fb_toNat F
-  have hlo' : Layout.ramLo = 0xa0000000 := rfl
+  have hlo' : Layout.ramLo = plat% ramAddr := rfl
   have hhi' : Layout.ramHi = 0xc0000000 := rfl
-  have hbump : Sha256.bump = 0xa05340b8 := rfl
-  have hstage : Layout.extraParams = 0xa0000f00 := rfl
+  have hbump : Sha256.bump = sym% ZISK_BUMP_HEAP_POS := rfl
+  have hstage : Layout.extraParams = plat% extraParamsAddr := rfl
   have hc : (m'.reg 11).toNat = (chunkPtr g).toNat + 32 * s := by
     rw [r11]; exact chunk_toNat F (by omega)
   have hout : (m'.reg 10).toNat = (g.reg 2).toNat - 0xa0 + o := by

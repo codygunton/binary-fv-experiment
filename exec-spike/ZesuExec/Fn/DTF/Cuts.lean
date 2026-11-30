@@ -8,6 +8,7 @@ import ZesuExec.Fn.F4.Proof
 import ZesuExec.Fn.TX.Proof
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # DTF cut assertions, callees, budgets and plan (programme plan S7 step 3)
@@ -26,8 +27,8 @@ Assertions (one generic form per kind, instantiated by the cut table of `Regions
   `rest` slice after `k` top-level items holds `inp + c` / `len - c`, `c` the bytes of the first
   `k` items of the payload, each an `rlp.decodeItem` success, `skip k`); `HeapA`: one live list
   `L` with DTF's blocks `Xo ++ Xl` (`Live`), the loop state `Extra` over the loop's blocks `Xl`
-  (the jump-table word address at `0x80000574`, the store slot of a list buffer at `0x80002138`
-  and `0x80002434`, the written result at `0x800011f8`, the list loops' headers and buffers), and
+  (the jump-table word address at `DTF+0x68`, the store slot of a list buffer at `DTF+0x1c2c`
+  and `DTF+0x1f28`, the written result at `DTF+0xcec`, the list loops' headers and buffers), and
   the result buffers' rows `BufsOk` over `Xo` (`cutBufs`); `CurOk` at a byte-loop head (the
   cursor and end registers point into the payload, `cur < end ≤ len`, `end - cur ≤ 32`);
   `ChecksOk` (the items before `rest` pass their checks); `FieldsOk` (the item values the cut's
@@ -36,10 +37,10 @@ Assertions (one generic form per kind, instantiated by the cut table of `Regions
 * a call return site (`RetA`, TX's `ARet`): the call-site predicate (`Common`, the shape, arms
   and `rest` at the call instruction, the return address and the callee's index) at the machine of
   the call, and the callee's `Post` from it; a return site also reached by a jump
-  (`0x80002a6c`) has the disjunction.
+  (`DTF+0x2560`) has the disjunction.
 
 Not yet stated (open assertion items, `OPEN/DTF/CUTS.md`): the `cutBufs`/`siteBufs` rows (the
-tables are empty; `Xo` survives every callee, `RetHeap`). The success write at `0x80002dc4`
+tables are empty; `Xo` survives every callee, `RetHeap`). The success write at `DTF+0x28b8`
 stays open until those rows are added.
 
 Budgets: `K + 256 · (rest length) + inner`, `K` the longest path to the return over the cut graph
@@ -345,14 +346,14 @@ def HashItem (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (r : Nat) : Prop
     BytesAt m (σ.fr + w 656) (itemsBytes (n + 1) (TX.itemPayload (σ.payload.drop c) h p) |>.drop
       (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)).length)
 
-/-- At `toOwnedSlice`'s call (`0x80002180`): the list's `N` items, all 32-byte strings, fill its
+/-- At `toOwnedSlice`'s call (`DTF+0x1c74`): the list's `N` items, all 32-byte strings, fill its
 payload, and the header holds their payloads. -/
 def HashDone (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ c h p N, HashList σ c h p ∧ skip N (TX.itemPayload (σ.payload.drop c) h p) = some p ∧
     HashesOk (TX.itemPayload (σ.payload.drop c) h p) N ∧
     ListHdr σ m Xl 0x258 N 0 (itemsBytes N (TX.itemPayload (σ.payload.drop c) h p))
 
-/-- The slot `a0` of the store cut `0x80002138`: `p + 32 n`, `p` the header's buffer, `n = s9`. -/
+/-- The slot `a0` of the store cut `DTF+0x1c2c`: `p + 32 n`, `p` the header's buffer, `n = s9`. -/
 def HashSlot (σ : Sig) (m : Machine) : Prop :=
   ∃ p, m.load (σ.fr + w 0x258) 8 = some p ∧ m.reg 10 = p + 32 * m.reg 25
 
@@ -426,7 +427,7 @@ def TupV (σ : Sig) (m : Machine) (tp : List Byte) (base f : Nat) (acc : Bool) :
   (5 ≤ f → LimbsAt σ m [.slot 184, .slot 136, .slot 128, .slot 192] (be (tupFld tp 4).2)) ∧
   (acc = true → AccAt σ m tp base f)
 
-/-- The tuple `t` where the store `0x80002434` reads it: chainId, r and nonce, yParity as in
+/-- The tuple `t` where the store `DTF+0x1f28` reads it: chainId, r and nonce, yParity as in
 `TupV`, s in `s7`/`s9`/`s6`/`S-0x2c0`, the 20-byte address at `S-0x100`. -/
 def CurV (σ : Sig) (m : Machine) (t : Auth) : Prop :=
   LimbsAt σ m [.slot 216, .slot 168, .slot 160, .slot 224] t.chainId ∧
@@ -483,12 +484,12 @@ def AuthBuf (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n r : Nat) : Pro
   ∃ bp cap : Word, m.load (σ.fr + w 0x58) 8 = some bp ∧ m.load (σ.fr + w 0x60) 8 = some cap ∧
     BufIs n r Xl bp cap ∧ Stored σ m bp n
 
-/-- The loop head `0x800024d0`: `n` tuples, the count at `S-0x2f8`. -/
+/-- The loop head `DTF+0x1fc4`: `n` tuples, the count at `S-0x2f8`. -/
 def AuthLoop (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ c h p n j, AuthOut σ m n j c h p ∧ m.load (σ.fr + w 0x78) 8 = some (w n) ∧
     AuthBuf σ m Xl n 0
 
-/-- The tuple's `decodeItem` (`0x800024ec`): the count at `S-0x320`, `a1`/`a2` the list cursor. -/
+/-- The tuple's `decodeItem` (`DTF+0x1fe0`): the count at `S-0x320`, `a1`/`a2` the list cursor. -/
 def AuthPre (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ c h p n j, AuthOut σ m n j c h p ∧ m.load (σ.fr + w 0x50) 8 = some (w n) ∧
     AuthBuf σ m Xl n 0 ∧ m.reg 11 = σ.inp + w (c + h + j) ∧ m.reg 12 = w (p - j)
@@ -512,9 +513,9 @@ def AuthTup (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (b f : Nat) (nx :
 
 /-- The tuple field a field cut or return site is at. -/
 def tupF (pc : Nat) : Nat :=
-  if pc = 0x80002574 ∨ pc = 0x8000252c then 0 else if pc = 0x80002600 then 1
-  else if pc = 0x80002690 ∨ pc = 0x80002654 then 2
-  else if pc = 0x80002710 ∨ pc = 0x800026d4 then 3 else 4
+  if pc = addr% DTF + 0x2068 ∨ pc = addr% DTF + 0x2020 then 0 else if pc = addr% DTF + 0x20f4 then 1
+  else if pc = addr% DTF + 0x2184 ∨ pc = addr% DTF + 0x2148 then 2
+  else if pc = addr% DTF + 0x2204 ∨ pc = addr% DTF + 0x21c8 then 3 else 4
 
 /-- The tuple's address payload pointer at `S-0x2f8`, its 20 bytes in the payload. -/
 def AddrOk (σ : Sig) (m : Machine) : Prop :=
@@ -546,7 +547,7 @@ def AuthCur (σ : Sig) (m : Machine) (n : Nat) : Prop :=
     m.load (σ.fr + w 0x48) 8 = some (w k) ∧
     AuthsOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) ∧ CurV σ m (tupAt (authPl σ) n)
 
-/-- Appending the `n + 1`-th tuple (from `0x800028c0`): `S-0x2f8 = n + 1`, `S-0x330 = 16 n`,
+/-- Appending the `n + 1`-th tuple (from `DTF+0x23b4`): `S-0x2f8 = n + 1`, `S-0x330 = 16 n`,
 `S-0x338 = 128 n`. -/
 def AuthApp (σ : Sig) (m : Machine) (n : Nat) : Prop :=
   AuthCur σ m n ∧ m.load (σ.fr + w 0x78) 8 = some (w (n + 1)) ∧
@@ -555,7 +556,7 @@ def AuthApp (σ : Sig) (m : Machine) (n : Nat) : Prop :=
 /-- The growth rule's capacity for a full buffer of `n` tuples: `(n + 1) + (n + 1) / 2 + 1`. -/
 def newCap (n : Nat) : Nat := n + 2 + (n + 1) / 2
 
-/-- Growing the full buffer (`cap = n`, `0x80002900` on): the new capacity at `S-0x368`, its
+/-- Growing the full buffer (`cap = n`, `DTF+0x23f4` on): the new capacity at `S-0x368`, its
 `128`/`16` multiples at `S-0x360`/`S-0x358`, no overflow (`S-0x320 = 0`). -/
 def AuthGrow (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
   AuthApp σ m n ∧ AuthBuf σ m Xl n 0 ∧ m.load (σ.fr + w 0x60) 8 = some (w n) ∧
@@ -578,7 +579,7 @@ def AuthNewF (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop
   AuthApp σ m n ∧ ∃ newp : Word, m.load (σ.fr + w 0x08) 8 = some (w (newCap n)) ∧
     m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl ∧ Stored σ m newp n
 
-/-- The store slot `a0 = bp + 0x90 n` of `0x80002434`. -/
+/-- The store slot `a0 = bp + 0x90 n` of `DTF+0x1f28`. -/
 def AuthSlot (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
   ∃ n, AuthApp σ m n ∧ AuthBuf σ m Xl n 1 ∧
     ∃ bp, m.load (σ.fr + w 0x58) 8 = some bp ∧ m.reg 10 = bp + w (n * 0x90)
@@ -610,60 +611,60 @@ def NewL (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) (n : Nat) : Prop :=
   ∃ newp : Word, m.load (σ.fr + w 0x50) 8 = some newp ∧ (newp, newCap n * 0x90) ∈ Xl ∧
     Stored σ m newp n
 
-/-- The cuts of the tuple loop with an `Extra` conjunct, and the error write `0x80001400`. -/
+/-- The cuts of the tuple loop with an `Extra` conjunct, and the error write `DTF+0xef4`. -/
 def authExtraPcs : List Nat :=
-  [0x800024d0, 0x80002574, 0x80002690, 0x80002710, 0x8000279c, 0x80002868, 0x80002420,
-    0x8000241c, 0x800029c4, 0x800029c8, 0x80002a1c, 0x80002a6c, 0x800022e4, 0x80002ecc,
-    0x80001400]
+  [addr% DTF + 0x1fc4, addr% DTF + 0x2068, addr% DTF + 0x2184, addr% DTF + 0x2204, addr% DTF + 0x2290, addr% DTF + 0x235c, addr% DTF + 0x1f14,
+    addr% DTF + 0x1f10, addr% DTF + 0x24b8, addr% DTF + 0x24bc, addr% DTF + 0x2510, addr% DTF + 0x2560, addr% DTF + 0x1dd8, addr% DTF + 0x29c0,
+    addr% DTF + 0xef4]
 
 def AuthExtra (pc : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
-  if pc = 0x800024d0 then AuthLoop σ m Xl
-  else if pc = 0x80002574 then AuthTup σ m Xl 0 0 true
-  else if pc = 0x80002868 then AuthEnd σ m Xl 6 false true
-  else if pc = 0x80002690 ∨ pc = 0x80002710 ∨ pc = 0x8000279c then
+  if pc = addr% DTF + 0x1fc4 then AuthLoop σ m Xl
+  else if pc = addr% DTF + 0x2068 then AuthTup σ m Xl 0 0 true
+  else if pc = addr% DTF + 0x235c then AuthEnd σ m Xl 6 false true
+  else if pc = addr% DTF + 0x2184 ∨ pc = addr% DTF + 0x2204 ∨ pc = addr% DTF + 0x2290 then
     AuthTup σ m Xl 21 (tupF pc) true ∧ AddrOk σ m
-  else if pc = 0x80002420 then ∃ n, AuthApp σ m n ∧ AuthBuf σ m Xl n 1
-  else if pc = 0x8000241c then
+  else if pc = addr% DTF + 0x1f14 then ∃ n, AuthApp σ m n ∧ AuthBuf σ m Xl n 1
+  else if pc = addr% DTF + 0x1f10 then
     ∃ n, AuthApp σ m n ∧ ∃ cap, m.load (σ.fr + w 0x60) 8 = some cap ∧
       BufIs n 1 Xl (m.reg 10) cap ∧ Stored σ m (m.reg 10) n
-  else if pc = 0x800029c4 then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
-  else if pc = 0x800029c8 then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
-  else if pc = 0x80002a1c then ∃ n, AuthNew σ m Xl n
-  else if pc = 0x80002a6c then ∃ n, AuthNewF σ m Xl n
-  else if pc = 0x800022e4 then
+  else if pc = addr% DTF + 0x24b8 then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
+  else if pc = addr% DTF + 0x24bc then (∃ n, AuthGrow σ m Xl n) ∧ m.reg 10 = 0
+  else if pc = addr% DTF + 0x2510 then ∃ n, AuthNew σ m Xl n
+  else if pc = addr% DTF + 0x2560 then ∃ n, AuthNewF σ m Xl n
+  else if pc = addr% DTF + 0x1dd8 then
     ∃ n, AuthDone σ m Xl n ∧ (TX.wordAt m (σ.fr + w 0xc8) ≠ 0 → n = 0 ∧ m.reg 10 = 0)
-  else if pc = 0x80002ecc then ∃ n, AuthOwn σ m Xl n
-  else if pc = 0x80001400 then m.reg 10 = w 3
+  else if pc = addr% DTF + 0x29c0 then ∃ n, AuthOwn σ m Xl n
+  else if pc = addr% DTF + 0xef4 then m.reg 10 = w 3
   else True
 
 /-- The return sites of the tuple loop's calls with a `SiteX` conjunct. -/
 def authSitePcs : List Nat :=
-  [0x800024ec, 0x8000252c, 0x80002600, 0x80002654, 0x800026d4, 0x80002754, 0x80002820,
-    0x800029a8, 0x80002a08, 0x80002a38, 0x80002a6c, 0x80002f54, 0x80002c68, 0x80002ee0]
+  [addr% DTF + 0x1fe0, addr% DTF + 0x2020, addr% DTF + 0x20f4, addr% DTF + 0x2148, addr% DTF + 0x21c8, addr% DTF + 0x2248, addr% DTF + 0x2314,
+    addr% DTF + 0x249c, addr% DTF + 0x24fc, addr% DTF + 0x252c, addr% DTF + 0x2560, addr% DTF + 0x2a48, addr% DTF + 0x275c, addr% DTF + 0x29d4]
 
 /-- The index of every callee: the live list, the list bytes (F1, F4), TX's parameters. -/
 abbrev Idx := List (Word × Nat) × List Byte × TX.Params
 
 def AuthSite (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
-  if r = 0x800024ec then AuthPre σ m Xl
-  else if r = 0x8000252c ∨ r = 0x80002600 then
+  if r = addr% DTF + 0x1fe0 then AuthPre σ m Xl
+  else if r = addr% DTF + 0x2020 ∨ r = addr% DTF + 0x20f4 then
     AuthTup σ m Xl 0 (tupF r) false ∧ m.reg 11 = m.reg 22 ∧ m.reg 12 = m.reg 23
-  else if r = 0x80002654 ∨ r = 0x800026d4 ∨ r = 0x80002754 then
+  else if r = addr% DTF + 0x2148 ∨ r = addr% DTF + 0x21c8 ∨ r = addr% DTF + 0x2248 then
     AuthTup σ m Xl 21 (tupF r) false ∧ AddrOk σ m ∧ m.reg 11 = m.reg 22 ∧ m.reg 12 = m.reg 23
-  else if r = 0x80002820 then AuthEnd σ m Xl 5 true false
-  else if r = 0x800029a8 then ∃ n, AuthGrow σ m Xl n
-  else if r = 0x80002a08 then
+  else if r = addr% DTF + 0x2314 then AuthEnd σ m Xl 5 true false
+  else if r = addr% DTF + 0x249c then ∃ n, AuthGrow σ m Xl n
+  else if r = addr% DTF + 0x24fc then
     ∃ n, AuthGrow σ m Xl n ∧ m.reg 11 = w (newCap n * 0x90) ∧ BufL σ m Xl
-  else if r = 0x80002a38 then
+  else if r = addr% DTF + 0x252c then
     ∃ n, AuthNew σ m Xl n ∧ m.load (σ.fr + w 0x50) 8 = some (m.reg 10) ∧
       m.load (σ.fr + w 0x58) 8 = some (m.reg 11) ∧ m.reg 12 = w (n * 0x90)
-  else if r = 0x80002a6c then
+  else if r = addr% DTF + 0x2560 then
     ∃ n, AuthNew σ m Xl n ∧ m.load (σ.fr + w 0x58) 8 = some (m.reg 11) ∧
       m.reg 12 = w (n * 0x90) ∧ NewL σ m Xl n
-  else if r = 0x80002f54 then ∃ n, AuthDone σ m Xl n
-  else if r = 0x80002c68 then
+  else if r = addr% DTF + 0x2a48 then ∃ n, AuthDone σ m Xl n
+  else if r = addr% DTF + 0x275c then
     ∃ n, AuthDone σ m Xl n ∧ m.reg 11 = w (n * 0x90) ∧ m.reg 25 = w (n * 0x90) ∧ BufL σ m Xl
-  else if r = 0x80002ee0 then
+  else if r = addr% DTF + 0x29d4 then
     ∃ n, AuthOwn σ m Xl n ∧ m.reg 12 = w (n * 0x90) ∧
       (n = 0 ∨ m.load (σ.fr + w 0xc8) 8 = some (m.reg 10) ∧
         m.load (σ.fr + w 0x58) 8 = some (m.reg 11))
@@ -686,25 +687,25 @@ theorem authSite_none {r : Nat} (h : authSitePcs.contains r = false) (σ : Sig)
   trivial
 
 /-- Beyond `PlainA`, by cut: the jump-table word; the store slots and loop states of the hash and
-tuple loops; the result written (`0x800011f8`); at the success write `0x80002dc4` and the two
-cuts before it (`0x80002db8`, `0x80002dbc`, empty `rest`) every top-level item checked. -/
+tuple loops; the result written (`DTF+0xcec`); at the success write `DTF+0x28b8` and the two
+cuts before it (`DTF+0x28ac`, `DTF+0x28b0`, empty `rest`) every top-level item checked. -/
 def Extra (pc : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
-  if pc = 0x80000574 then m.reg 10 = w (0x80110050 + 8 * σ.t)
-  else if pc = 0x80002138 then SlotOk σ m 32 ∧ HashItem σ m Xl 1 ∧ HashSlot σ m
-  else if pc = 0x80002434 then SlotOk σ m 0x90 ∧ AuthSlot σ m Xl
-  else if pc = 0x800011f8 then Done σ m
-  else if pc = 0x800020ac then HashLoop σ m Xl
-  else if pc = 0x80002db8 ∨ pc = 0x80002dbc ∨ pc = 0x80002dc4 then ChecksOk σ (fieldCount σ.t)
+  if pc = addr% DTF + 0x68 then m.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * σ.t)
+  else if pc = addr% DTF + 0x1c2c then SlotOk σ m 32 ∧ HashItem σ m Xl 1 ∧ HashSlot σ m
+  else if pc = addr% DTF + 0x1f28 then SlotOk σ m 0x90 ∧ AuthSlot σ m Xl
+  else if pc = addr% DTF + 0xcec then Done σ m
+  else if pc = addr% DTF + 0x1ba0 then HashLoop σ m Xl
+  else if pc = addr% DTF + 0x28ac ∨ pc = addr% DTF + 0x28b0 ∨ pc = addr% DTF + 0x28b8 then ChecksOk σ (fieldCount σ.t)
   else AuthExtra pc σ m Xl
 
 /-- What a call site states beyond its kind's: the hash loop's state across the item's
-`decodeItem` (`0x800020c0`, its input `a1`/`a2` the cursor `s7`/`s6`), the list's
-`ensureTotalCapacity` (`0x8000211c`, the request `a2 = s9 + 1`) and `toOwnedSlice`
-(`0x80002180`, `HashDone`); the tuple loop's (`AuthSite`). -/
+`decodeItem` (`DTF+0x1bb4`, its input `a1`/`a2` the cursor `s7`/`s6`), the list's
+`ensureTotalCapacity` (`DTF+0x1c10`, the request `a2 = s9 + 1`) and `toOwnedSlice`
+(`DTF+0x1c74`, `HashDone`); the tuple loop's (`AuthSite`). -/
 def SiteX (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
-  if r = 0x800020c0 then HashLoop σ m Xl ∧ m.reg 11 = m.reg 23 ∧ m.reg 12 = m.reg 22
-  else if r = 0x8000211c then HashItem σ m Xl 0 ∧ m.reg 12 = m.reg 25 + 1
-  else if r = 0x80002180 then HashDone σ m Xl
+  if r = addr% DTF + 0x1bb4 then HashLoop σ m Xl ∧ m.reg 11 = m.reg 23 ∧ m.reg 12 = m.reg 22
+  else if r = addr% DTF + 0x1c10 then HashItem σ m Xl 0 ∧ m.reg 12 = m.reg 25 + 1
+  else if r = addr% DTF + 0x1c74 then HashDone σ m Xl
   else AuthSite r σ m Xl
 
 /-! ## Callees -/
@@ -833,167 +834,167 @@ inductive Inner
 
 /-- `(pc, K, inner)` per cut point (generated from the leaves, `OPEN/DTF/CUTS.md`). -/
 def budgetTable : List (Nat × Nat × Inner) := [
-  (0x8000050c, 34359750741, .none),
-  (0x80000574, 34359750715, .none),
-  (0x80000588, 5649, .none),
-  (0x8000059c, 5569, .none),
-  (0x800005dc, 34359750710, .none),
-  (0x800005f0, 34359750630, .none),
-  (0x80000634, 34359749973, .be 10 11),
-  (0x8000065c, 34359749888, .none),
-  (0x8000069c, 34359745912, .none),
-  (0x800006b0, 34359745832, .none),
-  (0x800006f4, 34359745175, .be 10 11),
-  (0x8000071c, 34359745090, .none),
-  (0x8000075c, 34359747290, .none),
-  (0x80000770, 34359747210, .none),
-  (0x800007b4, 34359746553, .be 10 11),
-  (0x800007dc, 34359746468, .none),
-  (0x8000081c, 34359745161, .none),
-  (0x80000830, 34359745081, .none),
-  (0x80000874, 34359744424, .be 10 11),
-  (0x8000089c, 34359744339, .none),
-  (0x800008e8, 4912, .be 10 11),
-  (0x80000910, 4827, .none),
-  (0x80000960, 4167, .be 10 11),
-  (0x80000994, 4079, .none),
-  (0x800009d8, 3422, .be 10 11),
-  (0x80000a00, 3337, .none),
-  (0x80000a48, 34359749231, .be 10 11),
-  (0x80000a70, 34359749146, .none),
-  (0x80000ac4, 34359748485, .be 10 11),
-  (0x80000af8, 34359748397, .none),
-  (0x80000b4c, 34359747736, .be 10 11),
-  (0x80000b80, 34359747648, .none),
-  (0x80000bc4, 34359746991, .be 10 11),
-  (0x80000bec, 34359746906, .none),
-  (0x80000c34, 34359744433, .be 10 11),
-  (0x80000c5c, 34359744348, .none),
-  (0x80000cb0, 34359743687, .be 10 11),
-  (0x80000ce4, 34359743599, .none),
-  (0x80000d38, 34359742938, .be 10 11),
-  (0x80000d6c, 34359742850, .none),
-  (0x80000db0, 34359742193, .be 10 11),
-  (0x80000dd8, 34359742108, .none),
-  (0x80000e20, 34359745811, .be 10 11),
-  (0x80000e48, 34359745726, .none),
-  (0x80000e9c, 34359745065, .be 10 11),
-  (0x80000ed0, 34359744977, .none),
-  (0x80000f24, 34359744316, .be 10 11),
-  (0x80000f58, 34359744228, .none),
-  (0x80000f9c, 34359743571, .be 10 11),
-  (0x80000fc4, 34359743486, .none),
-  (0x8000100c, 34359743682, .be 10 11),
-  (0x80001034, 34359743597, .none),
-  (0x80001084, 34359742937, .be 10 11),
-  (0x800010b8, 34359742849, .none),
-  (0x800010fc, 34359742192, .be 10 11),
-  (0x80001124, 34359742107, .none),
-  (0x800011b4, 3232, .none),
-  (0x800011f0, 17, .none),
-  (0x800011f8, 15, .none),
-  (0x80001254, 2569, .be 10 11),
-  (0x800012f0, 34359742001, .none),
-  (0x8000134c, 34359741338, .be 10 11),
-  (0x800013c8, 2466, .none),
-  (0x800013fc, 19, .none),
-  (0x80001400, 18, .none),
-  (0x80001468, 34359746799, .none),
-  (0x800014bc, 34359746138, .be 10 11),
-  (0x8000155c, 34359742001, .none),
-  (0x800015b0, 34359741340, .be 10 11),
-  (0x80001650, 34359743379, .none),
-  (0x800016a4, 34359742718, .be 10 11),
-  (0x80001708, 2392, .none),
-  (0x80001748, 34359741236, .none),
-  (0x800017a0, 34359741161, .none),
-  (0x800017c4, 2382, .none),
-  (0x800017d8, 2302, .none),
-  (0x80001828, 1642, .be 10 11),
-  (0x800018a4, 34359746035, .none),
-  (0x800018fc, 34359745960, .none),
-  (0x80001940, 34359741237, .none),
-  (0x80001998, 34359741162, .none),
-  (0x800019dc, 34359742615, .none),
-  (0x80001a34, 34359742540, .none),
-  (0x80001a5c, 34359741151, .none),
-  (0x80001a70, 2354, .none),
-  (0x80001aa4, 2266, .none),
-  (0x80001ae8, 1609, .be 10 11),
-  (0x80001b10, 1524, .none),
-  (0x80001b60, 864, .be 10 11),
-  (0x80001bcc, 1545, .none),
-  (0x80001c24, 883, .be 10 11),
-  (0x80001c84, 34359745950, .none),
-  (0x80001c98, 7153, .none),
-  (0x80001ccc, 7065, .none),
-  (0x80001d40, 34359741152, .none),
-  (0x80001d54, 2355, .none),
-  (0x80001d88, 2267, .none),
-  (0x80001dcc, 1610, .be 10 11),
-  (0x80001df4, 1525, .none),
-  (0x80001e48, 864, .be 10 11),
-  (0x80001eb0, 34359742530, .none),
-  (0x80001ec4, 3733, .none),
-  (0x80001ef8, 3645, .none),
-  (0x80001f54, 2982, .be 10 11),
-  (0x80001fac, 785, .none),
-  (0x80002004, 123, .be 14 15),
-  (0x80002064, 2889, .none),
-  (0x800020ac, 2871, .list (.reg 22)),
-  (0x800020c0, 2791, .list (.reg 22)),
-  (0x8000211c, 2571, .list (.reg 22)),
-  (0x80002138, 2564, .list (.reg 22)),
-  (0x80002180, 2352, .none),
-  (0x800021b0, 2265, .none),
-  (0x800021f4, 1608, .be 10 11),
-  (0x8000221c, 1523, .none),
-  (0x80002274, 861, .be 10 11),
-  (0x800022e4, 2484, .none),
-  (0x800022f0, 2346, .none),
-  (0x8000230c, 2264, .none),
-  (0x80002350, 1607, .be 10 11),
-  (0x80002378, 1522, .none),
-  (0x800023cc, 861, .be 10 11),
-  (0x8000241c, 2568, .list (.slot 0x68)),
-  (0x80002420, 2567, .list (.slot 0x68)),
-  (0x80002434, 2562, .list (.slot 0x68)),
-  (0x800024d0, 7043, .list (.slot 0x68)),
-  (0x800024ec, 6961, .list (.slot 0x68)),
-  (0x8000252c, 6872, .list (.slot 0x68)),
-  (0x80002574, 6153, .beL 10 11 (.slot 0x68)),
-  (0x80002600, 6047, .list (.slot 0x68)),
-  (0x80002654, 5954, .list (.slot 0x68)),
-  (0x80002690, 5238, .beL 10 11 (.slot 0x68)),
-  (0x800026d4, 5147, .list (.slot 0x68)),
-  (0x80002710, 4431, .beL 10 11 (.slot 0x68)),
-  (0x80002754, 4340, .list (.slot 0x68)),
-  (0x8000279c, 3621, .beL 10 11 (.slot 0x68)),
-  (0x80002820, 3517, .list (.slot 0x68)),
-  (0x80002868, 2798, .beL 10 11 (.slot 0x68)),
-  (0x800029a8, 2714, .list (.slot 0x68)),
-  (0x800029c4, 2708, .list (.slot 0x68)),
-  (0x800029c8, 2707, .list (.slot 0x68)),
-  (0x80002a08, 2639, .list (.slot 0x68)),
-  (0x80002a1c, 2637, .list (.slot 0x68)),
-  (0x80002a38, 2627, .list (.slot 0x68)),
-  (0x80002a6c, 2572, .list (.slot 0x68)),
-  (0x80002b50, 765, .none),
-  (0x80002bb4, 103, .be 14 15),
-  (0x80002c68, 2412, .none),
-  (0x80002c94, 765, .none),
-  (0x80002cfc, 102, .be 14 15),
-  (0x80002db8, 82, .none),
-  (0x80002dbc, 81, .none),
-  (0x80002dc4, 79, .none),
-  (0x80002ecc, 2410, .none),
-  (0x80002ee0, 2402, .none),
-  (0x80002f14, 2347, .none),
-  (0x80002f54, 2491, .none),
-  (0x80002f90, 762, .none),
-  (0x80002ff0, 101, .be 15 16),
-  (0x80003064, 762, .none),
-  (0x800030d4, 97, .be 15 16)
+  (addr% DTF, 34359750741, .none),
+  (addr% DTF + 0x68, 34359750715, .none),
+  (addr% DTF + 0x7c, 5649, .none),
+  (addr% DTF + 0x90, 5569, .none),
+  (addr% DTF + 0xd0, 34359750710, .none),
+  (addr% DTF + 0xe4, 34359750630, .none),
+  (addr% DTF + 0x128, 34359749973, .be 10 11),
+  (addr% DTF + 0x150, 34359749888, .none),
+  (addr% DTF + 0x190, 34359745912, .none),
+  (addr% DTF + 0x1a4, 34359745832, .none),
+  (addr% DTF + 0x1e8, 34359745175, .be 10 11),
+  (addr% DTF + 0x210, 34359745090, .none),
+  (addr% DTF + 0x250, 34359747290, .none),
+  (addr% DTF + 0x264, 34359747210, .none),
+  (addr% DTF + 0x2a8, 34359746553, .be 10 11),
+  (addr% DTF + 0x2d0, 34359746468, .none),
+  (addr% DTF + 0x310, 34359745161, .none),
+  (addr% DTF + 0x324, 34359745081, .none),
+  (addr% DTF + 0x368, 34359744424, .be 10 11),
+  (addr% DTF + 0x390, 34359744339, .none),
+  (addr% DTF + 0x3dc, 4912, .be 10 11),
+  (addr% DTF + 0x404, 4827, .none),
+  (addr% DTF + 0x454, 4167, .be 10 11),
+  (addr% DTF + 0x488, 4079, .none),
+  (addr% DTF + 0x4cc, 3422, .be 10 11),
+  (addr% DTF + 0x4f4, 3337, .none),
+  (addr% DTF + 0x53c, 34359749231, .be 10 11),
+  (addr% DTF + 0x564, 34359749146, .none),
+  (addr% DTF + 0x5b8, 34359748485, .be 10 11),
+  (addr% DTF + 0x5ec, 34359748397, .none),
+  (addr% DTF + 0x640, 34359747736, .be 10 11),
+  (addr% DTF + 0x674, 34359747648, .none),
+  (addr% DTF + 0x6b8, 34359746991, .be 10 11),
+  (addr% DTF + 0x6e0, 34359746906, .none),
+  (addr% DTF + 0x728, 34359744433, .be 10 11),
+  (addr% DTF + 0x750, 34359744348, .none),
+  (addr% DTF + 0x7a4, 34359743687, .be 10 11),
+  (addr% DTF + 0x7d8, 34359743599, .none),
+  (addr% DTF + 0x82c, 34359742938, .be 10 11),
+  (addr% DTF + 0x860, 34359742850, .none),
+  (addr% DTF + 0x8a4, 34359742193, .be 10 11),
+  (addr% DTF + 0x8cc, 34359742108, .none),
+  (addr% DTF + 0x914, 34359745811, .be 10 11),
+  (addr% DTF + 0x93c, 34359745726, .none),
+  (addr% DTF + 0x990, 34359745065, .be 10 11),
+  (addr% DTF + 0x9c4, 34359744977, .none),
+  (addr% DTF + 0xa18, 34359744316, .be 10 11),
+  (addr% DTF + 0xa4c, 34359744228, .none),
+  (addr% DTF + 0xa90, 34359743571, .be 10 11),
+  (addr% DTF + 0xab8, 34359743486, .none),
+  (addr% DTF + 0xb00, 34359743682, .be 10 11),
+  (addr% DTF + 0xb28, 34359743597, .none),
+  (addr% DTF + 0xb78, 34359742937, .be 10 11),
+  (addr% DTF + 0xbac, 34359742849, .none),
+  (addr% DTF + 0xbf0, 34359742192, .be 10 11),
+  (addr% DTF + 0xc18, 34359742107, .none),
+  (addr% DTF + 0xca8, 3232, .none),
+  (addr% DTF + 0xce4, 17, .none),
+  (addr% DTF + 0xcec, 15, .none),
+  (addr% DTF + 0xd48, 2569, .be 10 11),
+  (addr% DTF + 0xde4, 34359742001, .none),
+  (addr% DTF + 0xe40, 34359741338, .be 10 11),
+  (addr% DTF + 0xebc, 2466, .none),
+  (addr% DTF + 0xef0, 19, .none),
+  (addr% DTF + 0xef4, 18, .none),
+  (addr% DTF + 0xf5c, 34359746799, .none),
+  (addr% DTF + 0xfb0, 34359746138, .be 10 11),
+  (addr% DTF + 0x1050, 34359742001, .none),
+  (addr% DTF + 0x10a4, 34359741340, .be 10 11),
+  (addr% DTF + 0x1144, 34359743379, .none),
+  (addr% DTF + 0x1198, 34359742718, .be 10 11),
+  (addr% DTF + 0x11fc, 2392, .none),
+  (addr% DTF + 0x123c, 34359741236, .none),
+  (addr% DTF + 0x1294, 34359741161, .none),
+  (addr% DTF + 0x12b8, 2382, .none),
+  (addr% DTF + 0x12cc, 2302, .none),
+  (addr% DTF + 0x131c, 1642, .be 10 11),
+  (addr% DTF + 0x1398, 34359746035, .none),
+  (addr% DTF + 0x13f0, 34359745960, .none),
+  (addr% DTF + 0x1434, 34359741237, .none),
+  (addr% DTF + 0x148c, 34359741162, .none),
+  (addr% DTF + 0x14d0, 34359742615, .none),
+  (addr% DTF + 0x1528, 34359742540, .none),
+  (addr% DTF + 0x1550, 34359741151, .none),
+  (addr% DTF + 0x1564, 2354, .none),
+  (addr% DTF + 0x1598, 2266, .none),
+  (addr% DTF + 0x15dc, 1609, .be 10 11),
+  (addr% DTF + 0x1604, 1524, .none),
+  (addr% DTF + 0x1654, 864, .be 10 11),
+  (addr% DTF + 0x16c0, 1545, .none),
+  (addr% DTF + 0x1718, 883, .be 10 11),
+  (addr% DTF + 0x1778, 34359745950, .none),
+  (addr% DTF + 0x178c, 7153, .none),
+  (addr% DTF + 0x17c0, 7065, .none),
+  (addr% DTF + 0x1834, 34359741152, .none),
+  (addr% DTF + 0x1848, 2355, .none),
+  (addr% DTF + 0x187c, 2267, .none),
+  (addr% DTF + 0x18c0, 1610, .be 10 11),
+  (addr% DTF + 0x18e8, 1525, .none),
+  (addr% DTF + 0x193c, 864, .be 10 11),
+  (addr% DTF + 0x19a4, 34359742530, .none),
+  (addr% DTF + 0x19b8, 3733, .none),
+  (addr% DTF + 0x19ec, 3645, .none),
+  (addr% DTF + 0x1a48, 2982, .be 10 11),
+  (addr% DTF + 0x1aa0, 785, .none),
+  (addr% DTF + 0x1af8, 123, .be 14 15),
+  (addr% DTF + 0x1b58, 2889, .none),
+  (addr% DTF + 0x1ba0, 2871, .list (.reg 22)),
+  (addr% DTF + 0x1bb4, 2791, .list (.reg 22)),
+  (addr% DTF + 0x1c10, 2571, .list (.reg 22)),
+  (addr% DTF + 0x1c2c, 2564, .list (.reg 22)),
+  (addr% DTF + 0x1c74, 2352, .none),
+  (addr% DTF + 0x1ca4, 2265, .none),
+  (addr% DTF + 0x1ce8, 1608, .be 10 11),
+  (addr% DTF + 0x1d10, 1523, .none),
+  (addr% DTF + 0x1d68, 861, .be 10 11),
+  (addr% DTF + 0x1dd8, 2484, .none),
+  (addr% DTF + 0x1de4, 2346, .none),
+  (addr% DTF + 0x1e00, 2264, .none),
+  (addr% DTF + 0x1e44, 1607, .be 10 11),
+  (addr% DTF + 0x1e6c, 1522, .none),
+  (addr% DTF + 0x1ec0, 861, .be 10 11),
+  (addr% DTF + 0x1f10, 2568, .list (.slot 0x68)),
+  (addr% DTF + 0x1f14, 2567, .list (.slot 0x68)),
+  (addr% DTF + 0x1f28, 2562, .list (.slot 0x68)),
+  (addr% DTF + 0x1fc4, 7043, .list (.slot 0x68)),
+  (addr% DTF + 0x1fe0, 6961, .list (.slot 0x68)),
+  (addr% DTF + 0x2020, 6872, .list (.slot 0x68)),
+  (addr% DTF + 0x2068, 6153, .beL 10 11 (.slot 0x68)),
+  (addr% DTF + 0x20f4, 6047, .list (.slot 0x68)),
+  (addr% DTF + 0x2148, 5954, .list (.slot 0x68)),
+  (addr% DTF + 0x2184, 5238, .beL 10 11 (.slot 0x68)),
+  (addr% DTF + 0x21c8, 5147, .list (.slot 0x68)),
+  (addr% DTF + 0x2204, 4431, .beL 10 11 (.slot 0x68)),
+  (addr% DTF + 0x2248, 4340, .list (.slot 0x68)),
+  (addr% DTF + 0x2290, 3621, .beL 10 11 (.slot 0x68)),
+  (addr% DTF + 0x2314, 3517, .list (.slot 0x68)),
+  (addr% DTF + 0x235c, 2798, .beL 10 11 (.slot 0x68)),
+  (addr% DTF + 0x249c, 2714, .list (.slot 0x68)),
+  (addr% DTF + 0x24b8, 2708, .list (.slot 0x68)),
+  (addr% DTF + 0x24bc, 2707, .list (.slot 0x68)),
+  (addr% DTF + 0x24fc, 2639, .list (.slot 0x68)),
+  (addr% DTF + 0x2510, 2637, .list (.slot 0x68)),
+  (addr% DTF + 0x252c, 2627, .list (.slot 0x68)),
+  (addr% DTF + 0x2560, 2572, .list (.slot 0x68)),
+  (addr% DTF + 0x2644, 765, .none),
+  (addr% DTF + 0x26a8, 103, .be 14 15),
+  (addr% DTF + 0x275c, 2412, .none),
+  (addr% DTF + 0x2788, 765, .none),
+  (addr% DTF + 0x27f0, 102, .be 14 15),
+  (addr% DTF + 0x28ac, 82, .none),
+  (addr% DTF + 0x28b0, 81, .none),
+  (addr% DTF + 0x28b8, 79, .none),
+  (addr% DTF + 0x29c0, 2410, .none),
+  (addr% DTF + 0x29d4, 2402, .none),
+  (addr% DTF + 0x2a08, 2347, .none),
+  (addr% DTF + 0x2a48, 2491, .none),
+  (addr% DTF + 0x2a84, 762, .none),
+  (addr% DTF + 0x2ae4, 101, .be 15 16),
+  (addr% DTF + 0x2b58, 762, .none),
+  (addr% DTF + 0x2bc8, 97, .be 15 16)
 ]
 
 def budgetAt (pc : Nat) : Nat × Inner := (budgetTable.lookup pc).getD (0, .none)
@@ -1060,170 +1061,170 @@ def mkCut (d : CutData) : Cut Sig where
   budget := budgetOf d
 
 /-- The entry as a literal, so `if pc = entry` in a cut's assertion reduces (`leaf_auto`). -/
-@[zesu_simp] theorem entry_eq : entry = 0x8000050c := rfl
+@[zesu_simp] theorem entry_eq : entry = addr% DTF := rfl
 
 def leavesTable : List (Nat × List Leaf) := [
-  (0x8000050c, run_8000050c_leaves),
-  (0x80000574, run_80000574_leaves),
-  (0x80000588, run_80000588_leaves),
-  (0x8000059c, run_8000059c_leaves),
-  (0x800005dc, run_800005dc_leaves),
-  (0x800005f0, run_800005f0_leaves),
-  (0x80000634, run_80000634_leaves),
-  (0x8000065c, run_8000065c_leaves),
-  (0x8000069c, run_8000069c_leaves),
-  (0x800006b0, run_800006b0_leaves),
-  (0x800006f4, run_800006f4_leaves),
-  (0x8000071c, run_8000071c_leaves),
-  (0x8000075c, run_8000075c_leaves),
-  (0x80000770, run_80000770_leaves),
-  (0x800007b4, run_800007b4_leaves),
-  (0x800007dc, run_800007dc_leaves),
-  (0x8000081c, run_8000081c_leaves),
-  (0x80000830, run_80000830_leaves),
-  (0x80000874, run_80000874_leaves),
-  (0x8000089c, run_8000089c_leaves),
-  (0x800008e8, run_800008e8_leaves),
-  (0x80000910, run_80000910_leaves),
-  (0x80000960, run_80000960_leaves),
-  (0x80000994, run_80000994_leaves),
-  (0x800009d8, run_800009d8_leaves),
-  (0x80000a00, run_80000a00_leaves),
-  (0x80000a48, run_80000a48_leaves),
-  (0x80000a70, run_80000a70_leaves),
-  (0x80000ac4, run_80000ac4_leaves),
-  (0x80000af8, run_80000af8_leaves),
-  (0x80000b4c, run_80000b4c_leaves),
-  (0x80000b80, run_80000b80_leaves),
-  (0x80000bc4, run_80000bc4_leaves),
-  (0x80000bec, run_80000bec_leaves),
-  (0x80000c34, run_80000c34_leaves),
-  (0x80000c5c, run_80000c5c_leaves),
-  (0x80000cb0, run_80000cb0_leaves),
-  (0x80000ce4, run_80000ce4_leaves),
-  (0x80000d38, run_80000d38_leaves),
-  (0x80000d6c, run_80000d6c_leaves),
-  (0x80000db0, run_80000db0_leaves),
-  (0x80000dd8, run_80000dd8_leaves),
-  (0x80000e20, run_80000e20_leaves),
-  (0x80000e48, run_80000e48_leaves),
-  (0x80000e9c, run_80000e9c_leaves),
-  (0x80000ed0, run_80000ed0_leaves),
-  (0x80000f24, run_80000f24_leaves),
-  (0x80000f58, run_80000f58_leaves),
-  (0x80000f9c, run_80000f9c_leaves),
-  (0x80000fc4, run_80000fc4_leaves),
-  (0x8000100c, run_8000100c_leaves),
-  (0x80001034, run_80001034_leaves),
-  (0x80001084, run_80001084_leaves),
-  (0x800010b8, run_800010b8_leaves),
-  (0x800010fc, run_800010fc_leaves),
-  (0x80001124, run_80001124_leaves),
-  (0x800011b4, run_800011b4_leaves),
-  (0x800011f0, run_800011f0_leaves),
-  (0x800011f8, run_800011f8_leaves),
-  (0x80001254, run_80001254_leaves),
-  (0x800012f0, run_800012f0_leaves),
-  (0x8000134c, run_8000134c_leaves),
-  (0x800013c8, run_800013c8_leaves),
-  (0x800013fc, run_800013fc_leaves),
-  (0x80001400, run_80001400_leaves),
-  (0x80001468, run_80001468_leaves),
-  (0x800014bc, run_800014bc_leaves),
-  (0x8000155c, run_8000155c_leaves),
-  (0x800015b0, run_800015b0_leaves),
-  (0x80001650, run_80001650_leaves),
-  (0x800016a4, run_800016a4_leaves),
-  (0x80001708, run_80001708_leaves),
-  (0x80001748, run_80001748_leaves),
-  (0x800017a0, run_800017a0_leaves),
-  (0x800017c4, run_800017c4_leaves),
-  (0x800017d8, run_800017d8_leaves),
-  (0x80001828, run_80001828_leaves),
-  (0x800018a4, run_800018a4_leaves),
-  (0x800018fc, run_800018fc_leaves),
-  (0x80001940, run_80001940_leaves),
-  (0x80001998, run_80001998_leaves),
-  (0x800019dc, run_800019dc_leaves),
-  (0x80001a34, run_80001a34_leaves),
-  (0x80001a5c, run_80001a5c_leaves),
-  (0x80001a70, run_80001a70_leaves),
-  (0x80001aa4, run_80001aa4_leaves),
-  (0x80001ae8, run_80001ae8_leaves),
-  (0x80001b10, run_80001b10_leaves),
-  (0x80001b60, run_80001b60_leaves),
-  (0x80001bcc, run_80001bcc_leaves),
-  (0x80001c24, run_80001c24_leaves),
-  (0x80001c84, run_80001c84_leaves),
-  (0x80001c98, run_80001c98_leaves),
-  (0x80001ccc, run_80001ccc_leaves),
-  (0x80001d40, run_80001d40_leaves),
-  (0x80001d54, run_80001d54_leaves),
-  (0x80001d88, run_80001d88_leaves),
-  (0x80001dcc, run_80001dcc_leaves),
-  (0x80001df4, run_80001df4_leaves),
-  (0x80001e48, run_80001e48_leaves),
-  (0x80001eb0, run_80001eb0_leaves),
-  (0x80001ec4, run_80001ec4_leaves),
-  (0x80001ef8, run_80001ef8_leaves),
-  (0x80001f54, run_80001f54_leaves),
-  (0x80001fac, run_80001fac_leaves),
-  (0x80002004, run_80002004_leaves),
-  (0x80002064, run_80002064_leaves),
-  (0x800020ac, run_800020ac_leaves),
-  (0x800020c0, run_800020c0_leaves),
-  (0x8000211c, run_8000211c_leaves),
-  (0x80002138, run_80002138_leaves),
-  (0x80002180, run_80002180_leaves),
-  (0x800021b0, run_800021b0_leaves),
-  (0x800021f4, run_800021f4_leaves),
-  (0x8000221c, run_8000221c_leaves),
-  (0x80002274, run_80002274_leaves),
-  (0x800022e4, run_800022e4_leaves),
-  (0x800022f0, run_800022f0_leaves),
-  (0x8000230c, run_8000230c_leaves),
-  (0x80002350, run_80002350_leaves),
-  (0x80002378, run_80002378_leaves),
-  (0x800023cc, run_800023cc_leaves),
-  (0x8000241c, run_8000241c_leaves),
-  (0x80002420, run_80002420_leaves),
-  (0x80002434, run_80002434_leaves),
-  (0x800024d0, run_800024d0_leaves),
-  (0x800024ec, run_800024ec_leaves),
-  (0x8000252c, run_8000252c_leaves),
-  (0x80002574, run_80002574_leaves),
-  (0x80002600, run_80002600_leaves),
-  (0x80002654, run_80002654_leaves),
-  (0x80002690, run_80002690_leaves),
-  (0x800026d4, run_800026d4_leaves),
-  (0x80002710, run_80002710_leaves),
-  (0x80002754, run_80002754_leaves),
-  (0x8000279c, run_8000279c_leaves),
-  (0x80002820, run_80002820_leaves),
-  (0x80002868, run_80002868_leaves),
-  (0x800029a8, run_800029a8_leaves),
-  (0x800029c4, run_800029c4_leaves),
-  (0x800029c8, run_800029c8_leaves),
-  (0x80002a08, run_80002a08_leaves),
-  (0x80002a1c, run_80002a1c_leaves),
-  (0x80002a38, run_80002a38_leaves),
-  (0x80002a6c, run_80002a6c_leaves),
-  (0x80002b50, run_80002b50_leaves),
-  (0x80002bb4, run_80002bb4_leaves),
-  (0x80002c68, run_80002c68_leaves),
-  (0x80002c94, run_80002c94_leaves),
-  (0x80002cfc, run_80002cfc_leaves),
-  (0x80002db8, run_80002db8_leaves),
-  (0x80002dbc, run_80002dbc_leaves),
-  (0x80002dc4, run_80002dc4_leaves),
-  (0x80002ecc, run_80002ecc_leaves),
-  (0x80002ee0, run_80002ee0_leaves),
-  (0x80002f14, run_80002f14_leaves),
-  (0x80002f54, run_80002f54_leaves),
-  (0x80002f90, run_80002f90_leaves),
-  (0x80002ff0, run_80002ff0_leaves),
-  (0x80003064, run_80003064_leaves),
-  (0x800030d4, run_800030d4_leaves)
+  (addr% DTF, run_0_leaves),
+  (addr% DTF + 0x68, run_68_leaves),
+  (addr% DTF + 0x7c, run_7c_leaves),
+  (addr% DTF + 0x90, run_90_leaves),
+  (addr% DTF + 0xd0, run_d0_leaves),
+  (addr% DTF + 0xe4, run_e4_leaves),
+  (addr% DTF + 0x128, run_128_leaves),
+  (addr% DTF + 0x150, run_150_leaves),
+  (addr% DTF + 0x190, run_190_leaves),
+  (addr% DTF + 0x1a4, run_1a4_leaves),
+  (addr% DTF + 0x1e8, run_1e8_leaves),
+  (addr% DTF + 0x210, run_210_leaves),
+  (addr% DTF + 0x250, run_250_leaves),
+  (addr% DTF + 0x264, run_264_leaves),
+  (addr% DTF + 0x2a8, run_2a8_leaves),
+  (addr% DTF + 0x2d0, run_2d0_leaves),
+  (addr% DTF + 0x310, run_310_leaves),
+  (addr% DTF + 0x324, run_324_leaves),
+  (addr% DTF + 0x368, run_368_leaves),
+  (addr% DTF + 0x390, run_390_leaves),
+  (addr% DTF + 0x3dc, run_3dc_leaves),
+  (addr% DTF + 0x404, run_404_leaves),
+  (addr% DTF + 0x454, run_454_leaves),
+  (addr% DTF + 0x488, run_488_leaves),
+  (addr% DTF + 0x4cc, run_4cc_leaves),
+  (addr% DTF + 0x4f4, run_4f4_leaves),
+  (addr% DTF + 0x53c, run_53c_leaves),
+  (addr% DTF + 0x564, run_564_leaves),
+  (addr% DTF + 0x5b8, run_5b8_leaves),
+  (addr% DTF + 0x5ec, run_5ec_leaves),
+  (addr% DTF + 0x640, run_640_leaves),
+  (addr% DTF + 0x674, run_674_leaves),
+  (addr% DTF + 0x6b8, run_6b8_leaves),
+  (addr% DTF + 0x6e0, run_6e0_leaves),
+  (addr% DTF + 0x728, run_728_leaves),
+  (addr% DTF + 0x750, run_750_leaves),
+  (addr% DTF + 0x7a4, run_7a4_leaves),
+  (addr% DTF + 0x7d8, run_7d8_leaves),
+  (addr% DTF + 0x82c, run_82c_leaves),
+  (addr% DTF + 0x860, run_860_leaves),
+  (addr% DTF + 0x8a4, run_8a4_leaves),
+  (addr% DTF + 0x8cc, run_8cc_leaves),
+  (addr% DTF + 0x914, run_914_leaves),
+  (addr% DTF + 0x93c, run_93c_leaves),
+  (addr% DTF + 0x990, run_990_leaves),
+  (addr% DTF + 0x9c4, run_9c4_leaves),
+  (addr% DTF + 0xa18, run_a18_leaves),
+  (addr% DTF + 0xa4c, run_a4c_leaves),
+  (addr% DTF + 0xa90, run_a90_leaves),
+  (addr% DTF + 0xab8, run_ab8_leaves),
+  (addr% DTF + 0xb00, run_b00_leaves),
+  (addr% DTF + 0xb28, run_b28_leaves),
+  (addr% DTF + 0xb78, run_b78_leaves),
+  (addr% DTF + 0xbac, run_bac_leaves),
+  (addr% DTF + 0xbf0, run_bf0_leaves),
+  (addr% DTF + 0xc18, run_c18_leaves),
+  (addr% DTF + 0xca8, run_ca8_leaves),
+  (addr% DTF + 0xce4, run_ce4_leaves),
+  (addr% DTF + 0xcec, run_cec_leaves),
+  (addr% DTF + 0xd48, run_d48_leaves),
+  (addr% DTF + 0xde4, run_de4_leaves),
+  (addr% DTF + 0xe40, run_e40_leaves),
+  (addr% DTF + 0xebc, run_ebc_leaves),
+  (addr% DTF + 0xef0, run_ef0_leaves),
+  (addr% DTF + 0xef4, run_ef4_leaves),
+  (addr% DTF + 0xf5c, run_f5c_leaves),
+  (addr% DTF + 0xfb0, run_fb0_leaves),
+  (addr% DTF + 0x1050, run_1050_leaves),
+  (addr% DTF + 0x10a4, run_10a4_leaves),
+  (addr% DTF + 0x1144, run_1144_leaves),
+  (addr% DTF + 0x1198, run_1198_leaves),
+  (addr% DTF + 0x11fc, run_11fc_leaves),
+  (addr% DTF + 0x123c, run_123c_leaves),
+  (addr% DTF + 0x1294, run_1294_leaves),
+  (addr% DTF + 0x12b8, run_12b8_leaves),
+  (addr% DTF + 0x12cc, run_12cc_leaves),
+  (addr% DTF + 0x131c, run_131c_leaves),
+  (addr% DTF + 0x1398, run_1398_leaves),
+  (addr% DTF + 0x13f0, run_13f0_leaves),
+  (addr% DTF + 0x1434, run_1434_leaves),
+  (addr% DTF + 0x148c, run_148c_leaves),
+  (addr% DTF + 0x14d0, run_14d0_leaves),
+  (addr% DTF + 0x1528, run_1528_leaves),
+  (addr% DTF + 0x1550, run_1550_leaves),
+  (addr% DTF + 0x1564, run_1564_leaves),
+  (addr% DTF + 0x1598, run_1598_leaves),
+  (addr% DTF + 0x15dc, run_15dc_leaves),
+  (addr% DTF + 0x1604, run_1604_leaves),
+  (addr% DTF + 0x1654, run_1654_leaves),
+  (addr% DTF + 0x16c0, run_16c0_leaves),
+  (addr% DTF + 0x1718, run_1718_leaves),
+  (addr% DTF + 0x1778, run_1778_leaves),
+  (addr% DTF + 0x178c, run_178c_leaves),
+  (addr% DTF + 0x17c0, run_17c0_leaves),
+  (addr% DTF + 0x1834, run_1834_leaves),
+  (addr% DTF + 0x1848, run_1848_leaves),
+  (addr% DTF + 0x187c, run_187c_leaves),
+  (addr% DTF + 0x18c0, run_18c0_leaves),
+  (addr% DTF + 0x18e8, run_18e8_leaves),
+  (addr% DTF + 0x193c, run_193c_leaves),
+  (addr% DTF + 0x19a4, run_19a4_leaves),
+  (addr% DTF + 0x19b8, run_19b8_leaves),
+  (addr% DTF + 0x19ec, run_19ec_leaves),
+  (addr% DTF + 0x1a48, run_1a48_leaves),
+  (addr% DTF + 0x1aa0, run_1aa0_leaves),
+  (addr% DTF + 0x1af8, run_1af8_leaves),
+  (addr% DTF + 0x1b58, run_1b58_leaves),
+  (addr% DTF + 0x1ba0, run_1ba0_leaves),
+  (addr% DTF + 0x1bb4, run_1bb4_leaves),
+  (addr% DTF + 0x1c10, run_1c10_leaves),
+  (addr% DTF + 0x1c2c, run_1c2c_leaves),
+  (addr% DTF + 0x1c74, run_1c74_leaves),
+  (addr% DTF + 0x1ca4, run_1ca4_leaves),
+  (addr% DTF + 0x1ce8, run_1ce8_leaves),
+  (addr% DTF + 0x1d10, run_1d10_leaves),
+  (addr% DTF + 0x1d68, run_1d68_leaves),
+  (addr% DTF + 0x1dd8, run_1dd8_leaves),
+  (addr% DTF + 0x1de4, run_1de4_leaves),
+  (addr% DTF + 0x1e00, run_1e00_leaves),
+  (addr% DTF + 0x1e44, run_1e44_leaves),
+  (addr% DTF + 0x1e6c, run_1e6c_leaves),
+  (addr% DTF + 0x1ec0, run_1ec0_leaves),
+  (addr% DTF + 0x1f10, run_1f10_leaves),
+  (addr% DTF + 0x1f14, run_1f14_leaves),
+  (addr% DTF + 0x1f28, run_1f28_leaves),
+  (addr% DTF + 0x1fc4, run_1fc4_leaves),
+  (addr% DTF + 0x1fe0, run_1fe0_leaves),
+  (addr% DTF + 0x2020, run_2020_leaves),
+  (addr% DTF + 0x2068, run_2068_leaves),
+  (addr% DTF + 0x20f4, run_20f4_leaves),
+  (addr% DTF + 0x2148, run_2148_leaves),
+  (addr% DTF + 0x2184, run_2184_leaves),
+  (addr% DTF + 0x21c8, run_21c8_leaves),
+  (addr% DTF + 0x2204, run_2204_leaves),
+  (addr% DTF + 0x2248, run_2248_leaves),
+  (addr% DTF + 0x2290, run_2290_leaves),
+  (addr% DTF + 0x2314, run_2314_leaves),
+  (addr% DTF + 0x235c, run_235c_leaves),
+  (addr% DTF + 0x249c, run_249c_leaves),
+  (addr% DTF + 0x24b8, run_24b8_leaves),
+  (addr% DTF + 0x24bc, run_24bc_leaves),
+  (addr% DTF + 0x24fc, run_24fc_leaves),
+  (addr% DTF + 0x2510, run_2510_leaves),
+  (addr% DTF + 0x252c, run_252c_leaves),
+  (addr% DTF + 0x2560, run_2560_leaves),
+  (addr% DTF + 0x2644, run_2644_leaves),
+  (addr% DTF + 0x26a8, run_26a8_leaves),
+  (addr% DTF + 0x275c, run_275c_leaves),
+  (addr% DTF + 0x2788, run_2788_leaves),
+  (addr% DTF + 0x27f0, run_27f0_leaves),
+  (addr% DTF + 0x28ac, run_28ac_leaves),
+  (addr% DTF + 0x28b0, run_28b0_leaves),
+  (addr% DTF + 0x28b8, run_28b8_leaves),
+  (addr% DTF + 0x29c0, run_29c0_leaves),
+  (addr% DTF + 0x29d4, run_29d4_leaves),
+  (addr% DTF + 0x2a08, run_2a08_leaves),
+  (addr% DTF + 0x2a48, run_2a48_leaves),
+  (addr% DTF + 0x2a84, run_2a84_leaves),
+  (addr% DTF + 0x2ae4, run_2ae4_leaves),
+  (addr% DTF + 0x2b58, run_2b58_leaves),
+  (addr% DTF + 0x2bc8, run_2bc8_leaves)
 ]
 
 def leavesAt (pc : Nat) : List Leaf := (leavesTable.lookup pc).getD []

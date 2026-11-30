@@ -1,7 +1,9 @@
 import ZesuExec.Fn.F2.Spec
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
-# F3 `rlp_decode.nextUint64` (`0x800d6274`, 53 instructions, 1 loop, 1 call)
+# F3 `rlp_decode.nextUint64` (`F3+0x0`, 53 instructions, 1 loop, 1 call)
 
 Transcribes zesislar's `nextUint64RootResult` (`ZesuSsz/Contracts/ParentHeaderRootFacts.v`),
 `nextUint64Success16` / `nextUint64Error16` (`ParentHeader.v`) and the domain
@@ -15,7 +17,7 @@ the slice. It uses a 96-byte frame; the callee's 16-byte frame lies below it.
 namespace ZesuExec.Fn.F3
 open ZesuExec
 
-def entry : Nat := 0x800d6274
+def entry : Nat := addr% F3
 /-- 17 + 75 (decodeItem) + 13 + 8 * 5 + 15. -/
 def bound : Nat := 160
 
@@ -80,29 +82,29 @@ def Post (m m' : Machine) : Prop :=
 /-! ## Non-vacuity -/
 
 /-- Present bytes of the witness outside rodata and the slice: the 112 stack bytes below
-`0xa0001000`, the result at `0xa0002000`, one input byte at `0xa0003000`. -/
+`ramAddr+0x1000`, the result at `ramAddr+0x2000`, one input byte at `ramAddr+0x3000`. -/
 def witnessRam (n : Nat) : Bool :=
-  (0xa0000f90 ≤ n && n < 0xa0001000) || (0xa0002000 ≤ n && n < 0xa0002010) || n == 0xa0003000
+  (plat% ramAddr + 0xf90 ≤ n && n < plat% ramAddr + 0x1000) || (plat% ramAddr + 0x2000 ≤ n && n < plat% ramAddr + 0x2010) || n == plat% ramAddr + 0x3000
 
-/-- `a0 = 0xa0002000` (result), `a1 = 0xa0002010` (slice `{0xa0003000, 1}`), input `[0x00]`,
-`sp = 0xa0001000`, `ra = 0x80000000`, rodata loaded. -/
+/-- `a0 = ramAddr+0x2000` (result), `a1 = ramAddr+0x2010` (slice `{ramAddr+0x3000, 1}`), input `[0x00]`,
+`sp = ramAddr+0x1000`, `ra = TX+0x0`, rodata loaded. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then 0xa0001000 else if i.val = 1 then 0x80000000
-    else if i.val = 10 then 0xa0002000 else if i.val = 11 then 0xa0002010 else 0
+    if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then addr% TX
+    else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2010 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a =>
     match zesuImage.rodataByte? a.toNat with
     | some b => some (BitVec.ofNat 8 b)
     | none =>
       if witnessRam a.toNat then some 0
-      else if 0xa0002010 ≤ a.toNat ∧ a.toNat < 0xa0002018 then
-        some (Sym.byteOf 0xa0003000 (a.toNat - 0xa0002010))
-      else if 0xa0002018 ≤ a.toNat ∧ a.toNat < 0xa0002020 then
-        some (Sym.byteOf 1 (a.toNat - 0xa0002018))
+      else if plat% ramAddr + 0x2010 ≤ a.toNat ∧ a.toNat < plat% ramAddr + 0x2018 then
+        some (Sym.byteOf plat% ramAddr + 0x3000 (a.toNat - plat% ramAddr + 0x2010))
+      else if plat% ramAddr + 0x2018 ≤ a.toNat ∧ a.toNat < plat% ramAddr + 0x2020 then
+        some (Sym.byteOf 1 (a.toNat - plat% ramAddr + 0x2018))
       else none
 
-theorem witness_inp : wordAt witness (witness.reg 11) = 0xa0003000 := by decide
+theorem witness_inp : wordAt witness (witness.reg 11) = plat% ramAddr + 0x3000 := by decide
 theorem witness_len : wordAt witness (witness.reg 11 + 8) = 1 := by decide
 
 theorem witness_rodata : RodataLoaded zesuImage witness := by
@@ -112,11 +114,11 @@ theorem witness_rodata : RodataLoaded zesuImage witness := by
   simp [witness, Nat.mod_eq_of_lt ha, h]
 
 theorem witness_present (c j : Nat) (hc : c + j < 2 ^ 64)
-    (h : witnessRam (c + j) = true ∨ (0xa0002010 ≤ c + j ∧ c + j < 0xa0002020)) :
+    (h : witnessRam (c + j) = true ∨ (plat% ramAddr + 0x2010 ≤ c + j ∧ c + j < plat% ramAddr + 0x2020)) :
     (witness.mem (BitVec.ofNat 64 c + BitVec.ofNat 64 j)).isSome := by
   have ha : (BitVec.ofNat 64 c + BitVec.ofNat 64 j).toNat = c + j := by
     simp [BitVec.toNat_add]; omega
-  have hlo : 0xa0000000 ≤ c + j := by
+  have hlo : plat% ramAddr ≤ c + j := by
     rcases h with h | h
     · simp [witnessRam] at h; omega
     · omega
@@ -138,19 +140,19 @@ example : ∃ m, Pre m := by
   refine ⟨witness, witness_rodata, ⟨by decide, by decide, by decide, fun j hj => ?_⟩,
     by unfold RetAligned; decide, by decide, by decide, fun j hj => ?_, by decide, by decide,
     fun j hj => ?_, by rw [hinp, hlen]; decide, fun j hj => ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have e : witness.reg 2 - BitVec.ofNat 64 112 = BitVec.ofNat 64 0xa0000f90 := by decide
+  · have e : witness.reg 2 - BitVec.ofNat 64 112 = BitVec.ofNat 64 plat% ramAddr + 0xf90 := by decide
     rw [e]
     exact witness_present _ _ (by omega) (.inl (by simp [witnessRam]; omega))
-  · have e : witness.reg 10 = BitVec.ofNat 64 0xa0002000 := by decide
+  · have e : witness.reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := by decide
     rw [e]
     exact witness_present _ _ (by omega) (.inl (by simp [witnessRam]; omega))
-  · have e : witness.reg 11 = BitVec.ofNat 64 0xa0002010 := by decide
+  · have e : witness.reg 11 = BitVec.ofNat 64 plat% ramAddr + 0x2010 := by decide
     rw [e]
     exact witness_present _ _ (by omega) (.inr (by omega))
   · rw [hlen] at hj
     have hj' : j = 0 := by simp at hj; omega
     rw [hinp, hj']
-    exact witness_present 0xa0003000 0 (by omega) (.inl (by decide))
+    exact witness_present plat% ramAddr + 0x3000 0 (by omega) (.inl (by decide))
   all_goals unfold Disjoint; simp only [hinp, hlen]; decide
 
 end ZesuExec.Fn.F3

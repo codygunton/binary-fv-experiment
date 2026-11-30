@@ -1,13 +1,14 @@
 import ZesuExec.Fn.Scratch.AllocProof
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsAlloc
+import ZesuExec.Image.Names
 
 /-!
 # Non-vacuity and snapshots of the `scratch_arena.alloc` contract (programme plan S13)
 
 `saM`: `Alloc.initRoM` (the allocator's start-up state, rodata loaded, `sp = sp0`, `ra = ra0`,
 `len = 24`, `log2 alignment = 3`) with `a0 = ctxS`, an arena outside the allocator's memory whose
-`child.vtable` word holds `alt_fl_alloc`'s vtable `0x801136d8`, no chunk and
+`child.vtable` word holds `alt_fl_alloc`'s vtable `alt_fl_alloc.vtable+0x0`, no chunk and
 `last_chunk_size = 0`. It satisfies `AllocPreS Alloc.contract []` (`SA.pre_nonvacuous`): the
 first call of an arena, which requests a new chunk from the child. `SA.post_snapshot` evaluates
 `saOk` (`Fn/Scratch/Snap.lean`) on the Unicorn snapshots `test/snapshots/ScratchAlloc` by `decide`:
@@ -18,7 +19,7 @@ no chunk (small and large request), fast fit with and without padding, a full ch
 namespace ZesuExec.Fn.Scratch
 open ZesuExec
 
-def ctxS : Word := 0xa0600000
+def ctxS : Word := sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP + 0xcbf38
 
 def saByte (a : Word) : Option Byte :=
   if ctxS.toNat + 8 ≤ a.toNat ∧ a.toNat < ctxS.toNat + 16 then
@@ -54,7 +55,7 @@ theorem saM_ro : RodataLoaded zesuImage saM := fun a b h => by
 
 theorem SA.pre_nonvacuous :
     ∃ (L : List (Word × Nat)) (m : Machine), m.pc.toNat = allocEntryS ∧ AllocPreS Alloc.contract L m := by
-  have r10 : saM.reg 10 = 0xa0600000 := rfl
+  have r10 : saM.reg 10 = sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP + 0xcbf38 := rfl
   have r2 : saM.reg 2 = 0xbfff1000 := rfl
   refine ⟨[], saM, rfl, saM_ro, by unfold RetAligned; decide, ⟨by rw [r2]; decide, by rw [r2]; decide,
     by rw [r2]; decide, fun j _ => saM_present _⟩, by unfold RamRange; rw [r10]; decide,

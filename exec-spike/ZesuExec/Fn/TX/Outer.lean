@@ -1,4 +1,5 @@
 import ZesuExec.Fn.TX.Err
+import ZesuExec.Image.Names
 
 /-!
 # TX: error exits inside the outer walk (programme plan S6 step 6)
@@ -220,8 +221,8 @@ theorem outer_keep {σ : Sig} {mc m : Machine} {o : Obs} {L : List (Word × Nat)
     elist_keep hpre hel hlive (fun b hb => hb) hpost.2.1 hR (f2_hdr hc hout hk hk'),
     live_keep hpre hlive hpost.2.1 hp hR⟩
 
-/-! ## `0x800000d8`: after the entry's `decodeItem` -/
-/-! ## `0x800000d8`: after the entry's `decodeItem` -/
+/-! ## `TX+0xd8`: after the entry's `decodeItem` -/
+/-! ## `TX+0xd8`: after the entry's `decodeItem` -/
 
 theorem ret0d8 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site0d4) σ m) :
     Common σ m ∧ ∃ o L, OuterState σ m o L ∧ ∃ before : List Byte,
@@ -246,8 +247,8 @@ theorem ret0d8 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site0d4) σ m) :
   rw [hw, show σ.inp + w (o.h + o.i) = curPtr σ o from rfl] at hb
   exact ⟨hcm, o, L, outer_keep ⟨hc, hok, hregs, hcon, hel, hlive⟩ hcm hout (by decide) (by decide)
     hpost hp, before, hb⟩
-theorem TX.leaf_800000d8_0 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves 0x800000d8)[0]!) := by
+theorem TX.leaf_d8_0 :
+    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[0]!) := by
   show LeafGoal TX.plan cut0d8 (run0d8_leaves[0]!)
   have hcs : (run0d8_leaves[0]!).conds = [SBool.ne (Sym.init 0 184 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A0d8_common hA)) (by decide) (by decide)
@@ -263,8 +264,8 @@ theorem TX.leaf_800000d8_0 :
   exact outer_err hcm hs.2.1 hs.2.2.2.2.2 (entries_none_head (win_ne hs.2.1 hs.2.2.1.2.2.1 hcm.2.1)
     fun hh q h => by rw [hdec] at h; cases h)
 
-theorem TX.leaf_800000d8_1 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves 0x800000d8)[1]!) := by
+theorem TX.leaf_d8_1 :
+    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[1]!) := by
   show LeafGoal TX.plan cut0d8 (run0d8_leaves[1]!)
   have hcs : (run0d8_leaves[1]!).conds = [SBool.eq (Sym.init 0 184 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 168 1) (Sym.lit 1)) (Sym.lit 0)] := by decide

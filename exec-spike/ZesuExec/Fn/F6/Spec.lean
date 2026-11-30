@@ -1,7 +1,9 @@
 import ZesuExec.Fn.F3.Spec
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
-# F6 `rlp_decode.decodeParentHeader` (`0x800d5cb8`, 367 instructions, 3 loops, 21 calls)
+# F6 `rlp_decode.decodeParentHeader` (`F6+0x0`, 367 instructions, 3 loops, 21 calls)
 
 Transcribes zesislar's `ParentHeaderContract.v` (`parentHeaderArgsWellFormed`, the entry and exit
 resources, `parentHeaderAllows`), `ParentHeaderRootFacts.v` (`parentHeaderResult80`,
@@ -11,14 +13,14 @@ resources, `parentHeaderAllows`), `ParentHeaderRootFacts.v` (`parentHeaderResult
 `a0` = the 80-byte result (`error!ParentHeader`), `a1`/`a2` = the input slice. The function
 decodes the outer list (`rlp.decodeItem`, F2), walks its 19 fields (skips by decodeItem, the
 three required integers inline, the optional integers by `rlp_decode.nextUint64`, F3), and either
-returns directly or tail-calls `memcpy` to copy the constant error union at `0x80114fb8`. It
+returns directly or tail-calls `memcpy` to copy the constant error union at `__anon_18759+0x0`. It
 uses a 400-byte frame; the callees use 112 bytes below it.
 -/
 
 namespace ZesuExec.Fn.F6
 open ZesuExec
 
-def entry : Nat := 0x800d5cb8
+def entry : Nat := addr% F6
 
 /-! ## The function as a pure function of the input bytes -/
 
@@ -129,18 +131,18 @@ def Post (m m' : Machine) : Prop :=
 
 /-! ## Non-vacuity -/
 
-/-- Present bytes of the witness outside rodata: the 512 stack bytes below `0xa0001800`, the
-result at `0xa0002000`, the scratch word. -/
+/-- Present bytes of the witness outside rodata: the 512 stack bytes below `ramAddr+0x1800`, the
+result at `ramAddr+0x2000`, the scratch word. -/
 def witnessRam (n : Nat) : Bool :=
-  (0xa0001600 ≤ n && n < 0xa0001800) || (0xa0002000 ≤ n && n < 0xa0002050) ||
+  (plat% ramAddr + 0x1600 ≤ n && n < plat% ramAddr + 0x1800) || (plat% ramAddr + 0x2000 ≤ n && n < plat% ramAddr + 0x2050) ||
     (Layout.extraParams ≤ n && n < Layout.extraParams + 8)
 
-/-- `a0 = 0xa0002000` (result), `a1 = 0x40000000`, `a2 = 0` (empty input), `sp = 0xa0001800`,
-`ra = 0x80000000`, rodata loaded. -/
+/-- `a0 = ramAddr+0x2000` (result), `a1 = 0x40000000`, `a2 = 0` (empty input), `sp = ramAddr+0x1800`,
+`ra = TX+0x0`, rodata loaded. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then 0xa0001800 else if i.val = 1 then 0x80000000
-    else if i.val = 10 then 0xa0002000 else if i.val = 11 then 0x40000000 else 0
+    if i.val = 2 then plat% ramAddr + 0x1800 else if i.val = 1 then addr% TX
+    else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then 0x40000000 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a =>
     match zesuImage.rodataByte? a.toNat with
@@ -157,7 +159,7 @@ theorem witness_present (c j : Nat) (hc : c + j < 2 ^ 64) (h : witnessRam (c + j
     (witness.mem (BitVec.ofNat 64 c + BitVec.ofNat 64 j)).isSome := by
   have ha : (BitVec.ofNat 64 c + BitVec.ofNat 64 j).toNat = c + j := by
     simp [BitVec.toNat_add]; omega
-  have hlo : 0xa0000000 ≤ c + j := by
+  have hlo : plat% ramAddr ≤ c + j := by
     simp [witnessRam, Layout.extraParams] at h; omega
   have hro : zesuImage.rodataByte? (c + j) = none := by
     cases h' : zesuImage.rodataByte? (c + j) with
@@ -170,12 +172,12 @@ example : ∃ m, Pre m := by
     by unfold RetAligned; decide, by decide, by decide, fun j hj => ?_, by decide, by decide,
     fun j hj => ?_, fun j hj => ?_, by unfold Disjoint; decide, by unfold Disjoint; decide,
     by unfold Disjoint; decide, fun input _ hl => ?_⟩
-  · have e : witness.reg 2 - BitVec.ofNat 64 512 = BitVec.ofNat 64 0xa0001600 := by decide
+  · have e : witness.reg 2 - BitVec.ofNat 64 512 = BitVec.ofNat 64 plat% ramAddr + 0x1600 := by decide
     rw [e]
     exact witness_present _ _ (by omega) (by simp [witnessRam]; omega)
   · have : (witness.reg 12).toNat = 0 := by decide
     omega
-  · have e : witness.reg 10 = BitVec.ofNat 64 0xa0002000 := by decide
+  · have e : witness.reg 10 = BitVec.ofNat 64 plat% ramAddr + 0x2000 := by decide
     rw [e]
     exact witness_present _ _ (by omega) (by simp [witnessRam]; omega)
   · exact witness_present _ _ (by simp [Layout.extraParams]; omega)

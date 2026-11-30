@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves2
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's rotation (programme plan S28)
@@ -238,7 +239,7 @@ def eR2 : Sym := .bin .sub (.var 26) (.var 24)
 theorem w_sub {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) : w a - w b = w (a - b) := by
   apply BitVec.eq_of_toNat_eq; simp only [w, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
 
-theorem B10553.leaf_8007a30c_0 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B10553.plan.leaves 0x8007a30c)[0]! := by
+theorem B10553.leaf_343c_0 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B10553.plan.leaves addr% B10553 + 0x343c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs, h10⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -260,7 +261,7 @@ theorem B10553.leaf_8007a30c_0 : LeafGoal B10553.plan B10553.plan.cuts[205]! (B1
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a280 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x33b0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * pa m D g j) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     show (Sym.var 19).eval _ = _

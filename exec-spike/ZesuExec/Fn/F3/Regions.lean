@@ -1,4 +1,5 @@
 import ZesuExec.Fn.F3.Spec
+import ZesuExec.Image.Names
 
 /-!
 # F3 regions and cut states
@@ -8,7 +9,7 @@ and decodeItem's 40-byte outcome (offsets 8..47). Region 1: the slice. Region 2:
 Region 3: the input (size left to `inBounds` obligations), whose base is the slice's first word.
 
 Entry: `sp = ptr 0 96`, `a1 = ptr 1 0`, `a0 = ptr 2 0`, slice word 0 is `ptr 3 0`.
-At the loop head (`0x800d6318`): `sp = ptr 0 0`, `s0 = ptr 0 96`, `s1 = ptr 2 0`, `s2 = ptr 1 0`,
+At the loop head (`F3+0xa4`): `sp = ptr 0 0`, `s0 = ptr 0 96`, `s1 = ptr 2 0`, `s2 = ptr 1 0`,
 `s3 = ptr 3 0`; the frame holds the saved `ra, s0..s4` as `var 33 .. var 38`; the cursor is
 `a2 = ptr 3 0 + var 32`. The return address of decodeItem's call (`retPc`) is not a cut point:
 `runWith` continues through the call (`Proof.lean`).
@@ -36,8 +37,8 @@ def ov (i : Nat) : Option Sym :=
 
 def S0 : SState := entryState ov regionsR [⟨1, 0, 8, .ptr 3 0⟩]
 
-def retPc : Nat := 0x800d62b8
-def loopHead : Nat := 0x800d6318
+def retPc : Nat := addr% F3 + 0x44
+def loopHead : Nat := addr% F3 + 0xa4
 
 def ovR (i : Nat) : Option Sym :=
   if i = 2 then some (.ptr 0 0) else if i = 8 then some (.ptr 0 96)

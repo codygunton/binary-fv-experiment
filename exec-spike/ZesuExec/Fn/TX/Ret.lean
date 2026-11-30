@@ -95,7 +95,7 @@ theorem spill_cut {σ : Sig} {m : Machine} (hc : Common σ m)
 
 /-! ## Return sites -/
 
-/-- `Common` and the pc after `ensureTotalCapacity` returns to `0x800001f8`. -/
+/-- `Common` and the pc after `ensureTotalCapacity` returns to `TX+0x1f8`. -/
 theorem ret_1f8 {σ : Sig} {m : Machine} (h : ARet f1C Site1f4 σ m) :
     Common σ m ∧ m.pc.toNat = c1f8 := by
   obtain ⟨mc, x, ⟨o, k, kh', hIE, -, -, hKL, -, -, ha⟩, ⟨⟨hret, hso, -⟩, -⟩, hp⟩ := h
@@ -118,7 +118,7 @@ theorem ret_1f8 {σ : Sig} {m : Machine} (h : ARet f1C Site1f4 σ m) :
       · simpa [Nat.mul_comm, keySize, F1.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_800001f8 : CutOK TX.plan TX.plan.cuts[8]! := by
+theorem TX.cut_1f8 : CutOK TX.plan TX.plan.cuts[8]! := by
   show CutOK TX.plan cut1f8
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_1f8 h
@@ -193,7 +193,7 @@ theorem ret_25c {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
       · simpa [Nat.mul_comm, keySize, F4.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_8000025c : CutOK TX.plan TX.plan.cuts[10]! := by
+theorem TX.cut_25c : CutOK TX.plan TX.plan.cuts[10]! := by
   show CutOK TX.plan cut25c
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_25c h
@@ -220,7 +220,7 @@ theorem ret_4a0 {σ : Sig} {m : Machine} (h : ARet f5C Site49c σ m) :
       · simpa [Nat.mul_comm, entrySize, F5.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_800004a0 : CutOK TX.plan TX.plan.cuts[16]! := by
+theorem TX.cut_4a0 : CutOK TX.plan TX.plan.cuts[16]! := by
   show CutOK TX.plan cut4a0
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_4a0 h
@@ -244,7 +244,7 @@ theorem ret_340 {σ : Sig} {m : Machine} (h : ARet remapC (unit Site33c) σ m) :
       simp only [InRange, h1, h2] at h hin; omega) hG.2.2.2.2.2.2.2.2
   exact ⟨hm, ret_pc hret ha.1 (by decide), hsp⟩
 
-theorem TX.cut_80000340 : CutOK TX.plan TX.plan.cuts[11]! := by
+theorem TX.cut_340 : CutOK TX.plan TX.plan.cuts[11]! := by
   show CutOK TX.plan cut340
   intro σ m h
   obtain ⟨hm, hpc, hsp⟩ := ret_340 h
@@ -263,7 +263,7 @@ theorem ret_3d4 {σ : Sig} {m : Machine} {L : List (Word × Nat)}
       exact stack_R hpre (by decide) (by decide) h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_800003d4 : CutOK TX.plan TX.plan.cuts[12]! := by
+theorem TX.cut_3d4 : CutOK TX.plan TX.plan.cuts[12]! := by
   show CutOK TX.plan cut3d4
   rintro σ m ⟨mc, L, hs, hpost⟩
   obtain ⟨hm, hpc⟩ := ret_3d4 ⟨mc, hs, hpost⟩
@@ -304,7 +304,7 @@ theorem ret_400 {σ : Sig} {m : Machine} (h : ARet memcpyC (unit Site3fc) σ m) 
       hAl.2.1.2.2.2.2.2.2.2.2
   exact ⟨hm, ret_pc hret ha.1 (by decide), hsp⟩
 
-theorem TX.cut_80000400 : CutOK TX.plan TX.plan.cuts[13]! := by
+theorem TX.cut_400 : CutOK TX.plan TX.plan.cuts[13]! := by
   show CutOK TX.plan cut400
   intro σ m h
   obtain ⟨hm, hpc, hsp⟩ := ret_400 h
@@ -333,7 +333,7 @@ theorem ret_42c {σ : Sig} {m : Machine} (h : A42c σ m) : Common σ m ∧ m.pc.
         exact stack_R hpre (by decide) (by decide) h
     exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_8000042c : CutOK TX.plan TX.plan.cuts[14]! := by
+theorem TX.cut_42c : CutOK TX.plan TX.plan.cuts[14]! := by
   show CutOK TX.plan cut42c
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_42c h

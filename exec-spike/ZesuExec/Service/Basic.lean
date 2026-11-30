@@ -1,4 +1,6 @@
 import ZesuExec.Image
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # ZisK services: common vocabulary (plan S14)
@@ -19,13 +21,13 @@ namespace ZesuExec
 -- ZisK system-area addresses (`/home/cody/zisk/core/src/mem.rs`).
 namespace Zisk
 /-- `SYS_ADDR = RAM_ADDR` (`mem.rs:113`, `:109`). -/
-def sysAddr : Nat := 0xa0000000
+def sysAddr : Nat := plat% ramAddr
 /-- `OUTPUT_ADDR = SYS_ADDR + SYS_SIZE` (`mem.rs:117`). -/
-def outputAddr : Nat := 0xa0010000
+def outputAddr : Nat := plat% outputAddr
 /-- `INPUT_ADDR` (`mem.rs:103`). -/
 def inputAddr : Nat := 0x40000000
 /-- `CSR_ADDR = SYS_ADDR + 0x8000` (`mem.rs:151`): CSR `c` lives at `CSR_ADDR + 8 c`. -/
-def csrAddr : Nat := 0xa0008000
+def csrAddr : Nat := plat% csrAddr
 /-- `ARCH_ID_ZISK` (`mem.rs:143`). -/
 def archId : Nat := 0xFFFEEEE
 /-- `CAUSE_EXIT` (`a7` value of the exit `ecall`; `riscv2zisk_context.rs:67`, trap handler

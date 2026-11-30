@@ -2,13 +2,14 @@ import ZesuExec.Fn.Entry.Spec
 import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.SvcSteps
 import ZesuExec.Sym.SmartLemmas
+import ZesuExec.Image.Names
 
 /-!
 # The entry chain to the call of `root.guestMain` (plan S19)
 
 `start_call : Spec zesuImage entry 32 StartPre GuestCall`: the 32 instructions of `_start`,
 `_zisk_main` and `root.main` up to `root.guestMain`'s entry, one `stp` per instruction (the
-`.init_array` loop test `bgeu s1, s0` is decided: both are `0x80118678`). The machine at the call
+`.init_array` loop test `bgeu s1, s0` is decided: both are `__fini_array_end+0x0`). The machine at the call
 is `callM R M` for the start registers `R` and memory `M`. `alloc_initM`: its allocator bytes are
 those of S13's non-vacuity machine `Alloc.initM`. `start_spec`, the top-level theorem, composes
 `start_call` with any contract of `guestMain`.
@@ -19,38 +20,38 @@ open ZesuExec ZesuExec.Machine ZesuExec.Sym ZesuExec.Fn.Alloc
 
 /-! ## The 32 instructions -/
 
-theorem f_800f5b30 : fetchI zesuImage 0x800f5b30 = some (.auipc 3 0x2033a) := by decide +kernel
-theorem f_800f5b34 : fetchI zesuImage 0x800f5b34 = some (.addi 3 3 0x4d0) := by decide +kernel
-theorem f_800f5b38 : fetchI zesuImage 0x800f5b38 = some (.auipc 2 0x2030a) := by decide +kernel
-theorem f_800f5b3c : fetchI zesuImage 0x800f5b3c = some (.addi 2 2 0x4c8) := by decide +kernel
-theorem f_800f5b40 : fetchI zesuImage 0x800f5b40 = some (.auipc 1 0) := by decide +kernel
-theorem f_800f5b44 : fetchI zesuImage 0x800f5b44 = some (.jalr 1 1 0x058) := by decide +kernel
-theorem f_800f5b98 : fetchI zesuImage 0x800f5b98 = some (.addi 2 2 0xfe0) := by decide +kernel
-theorem f_800f5b9c : fetchI zesuImage 0x800f5b9c = some (.sd 2 1 0x018) := by decide +kernel
-theorem f_800f5ba0 : fetchI zesuImage 0x800f5ba0 = some (.sd 2 8 0x010) := by decide +kernel
-theorem f_800f5ba4 : fetchI zesuImage 0x800f5ba4 = some (.sd 2 9 0x008) := by decide +kernel
-theorem f_800f5ba8 : fetchI zesuImage 0x800f5ba8 = some (.sd 2 18 0) := by decide +kernel
-theorem f_800f5bac : fetchI zesuImage 0x800f5bac = some (.auipc 10 0x2043e) := by decide +kernel
-theorem f_800f5bb0 : fetchI zesuImage 0x800f5bb0 = some (.auipc 11 0x2043e) := by decide +kernel
-theorem f_800f5bb4 : fetchI zesuImage 0x800f5bb4 = some (.lui 12 0x00800) := by decide +kernel
-theorem f_800f5bb8 : fetchI zesuImage 0x800f5bb8 = some (.auipc 13 0x2043e) := by decide +kernel
-theorem f_800f5bbc : fetchI zesuImage 0x800f5bbc = some (.addi 11 11 0x518) := by decide +kernel
-theorem f_800f5bc0 : fetchI zesuImage 0x800f5bc0 = some (.sd 10 11 0x50c) := by decide +kernel
-theorem f_800f5bc4 : fetchI zesuImage 0x800f5bc4 = some (.auipc 10 0x23) := by decide +kernel
-theorem f_800f5bc8 : fetchI zesuImage 0x800f5bc8 = some (.add 11 11 12) := by decide +kernel
-theorem f_800f5bcc : fetchI zesuImage 0x800f5bcc = some (.auipc 12 0x23) := by decide +kernel
-theorem f_800f5bd0 : fetchI zesuImage 0x800f5bd0 = some (.addi 8 10 0xab4) := by decide +kernel
-theorem f_800f5bd4 : fetchI zesuImage 0x800f5bd4 = some (.addi 9 12 0xaac) := by decide +kernel
-theorem f_800f5bd8 : fetchI zesuImage 0x800f5bd8 = some (.sd 13 11 0x508) := by decide +kernel
-theorem f_800f5bdc : fetchI zesuImage 0x800f5bdc = some (.bgeu 9 8 0x014) := by decide +kernel
-theorem f_800f5bf0 : fetchI zesuImage 0x800f5bf0 = some (.auipc 1 0xfff4c) := by decide +kernel
-theorem f_800f5bf4 : fetchI zesuImage 0x800f5bf4 = some (.jalr 1 1 0x2f0) := by decide +kernel
-theorem f_80041ee0 : fetchI zesuImage 0x80041ee0 = some (.addi 2 2 0xff0) := by decide +kernel
-theorem f_80041ee4 : fetchI zesuImage 0x80041ee4 = some (.sd 2 1 0x008) := by decide +kernel
-theorem f_80041ee8 : fetchI zesuImage 0x80041ee8 = some (.sd 2 8 0) := by decide +kernel
-theorem f_80041eec : fetchI zesuImage 0x80041eec = some (.addi 8 2 0x010) := by decide +kernel
-theorem f_80041ef0 : fetchI zesuImage 0x80041ef0 = some (.auipc 1 0xffffb) := by decide +kernel
-theorem f_80041ef4 : fetchI zesuImage 0x80041ef4 = some (.jalr 1 1 0x9e8) := by decide +kernel
+theorem f_800f5b30 : fetchI zesuImage addr% _start = some (.auipc 3 0x2033a) := by decide +kernel
+theorem f_800f5b34 : fetchI zesuImage addr% _start + 0x4 = some (.addi 3 3 0x4d0) := by decide +kernel
+theorem f_800f5b38 : fetchI zesuImage addr% _start + 0x8 = some (.auipc 2 0x2030a) := by decide +kernel
+theorem f_800f5b3c : fetchI zesuImage addr% _start + 0xc = some (.addi 2 2 0x4c8) := by decide +kernel
+theorem f_800f5b40 : fetchI zesuImage addr% _start + 0x10 = some (.auipc 1 0) := by decide +kernel
+theorem f_800f5b44 : fetchI zesuImage addr% _start + 0x14 = some (.jalr 1 1 0x058) := by decide +kernel
+theorem f_800f5b98 : fetchI zesuImage addr% _zisk_main = some (.addi 2 2 0xfe0) := by decide +kernel
+theorem f_800f5b9c : fetchI zesuImage addr% _zisk_main + 0x4 = some (.sd 2 1 0x018) := by decide +kernel
+theorem f_800f5ba0 : fetchI zesuImage addr% _zisk_main + 0x8 = some (.sd 2 8 0x010) := by decide +kernel
+theorem f_800f5ba4 : fetchI zesuImage addr% _zisk_main + 0xc = some (.sd 2 9 0x008) := by decide +kernel
+theorem f_800f5ba8 : fetchI zesuImage addr% _zisk_main + 0x10 = some (.sd 2 18 0) := by decide +kernel
+theorem f_800f5bac : fetchI zesuImage addr% _zisk_main + 0x14 = some (.auipc 10 0x2043e) := by decide +kernel
+theorem f_800f5bb0 : fetchI zesuImage addr% _zisk_main + 0x18 = some (.auipc 11 0x2043e) := by decide +kernel
+theorem f_800f5bb4 : fetchI zesuImage addr% _zisk_main + 0x1c = some (.lui 12 0x00800) := by decide +kernel
+theorem f_800f5bb8 : fetchI zesuImage addr% _zisk_main + 0x20 = some (.auipc 13 0x2043e) := by decide +kernel
+theorem f_800f5bbc : fetchI zesuImage addr% _zisk_main + 0x24 = some (.addi 11 11 0x518) := by decide +kernel
+theorem f_800f5bc0 : fetchI zesuImage addr% _zisk_main + 0x28 = some (.sd 10 11 0x50c) := by decide +kernel
+theorem f_800f5bc4 : fetchI zesuImage addr% _zisk_main + 0x2c = some (.auipc 10 0x23) := by decide +kernel
+theorem f_800f5bc8 : fetchI zesuImage addr% _zisk_main + 0x30 = some (.add 11 11 12) := by decide +kernel
+theorem f_800f5bcc : fetchI zesuImage addr% _zisk_main + 0x34 = some (.auipc 12 0x23) := by decide +kernel
+theorem f_800f5bd0 : fetchI zesuImage addr% _zisk_main + 0x38 = some (.addi 8 10 0xab4) := by decide +kernel
+theorem f_800f5bd4 : fetchI zesuImage addr% _zisk_main + 0x3c = some (.addi 9 12 0xaac) := by decide +kernel
+theorem f_800f5bd8 : fetchI zesuImage addr% _zisk_main + 0x40 = some (.sd 13 11 0x508) := by decide +kernel
+theorem f_800f5bdc : fetchI zesuImage addr% _zisk_main + 0x44 = some (.bgeu 9 8 0x014) := by decide +kernel
+theorem f_800f5bf0 : fetchI zesuImage addr% _zisk_main + 0x58 = some (.auipc 1 0xfff4c) := by decide +kernel
+theorem f_800f5bf4 : fetchI zesuImage addr% _zisk_main + 0x5c = some (.jalr 1 1 0x2f0) := by decide +kernel
+theorem f_80041ee0 : fetchI zesuImage addr% main = some (.addi 2 2 0xff0) := by decide +kernel
+theorem f_80041ee4 : fetchI zesuImage addr% main + 0x4 = some (.sd 2 1 0x008) := by decide +kernel
+theorem f_80041ee8 : fetchI zesuImage addr% main + 0x8 = some (.sd 2 8 0) := by decide +kernel
+theorem f_80041eec : fetchI zesuImage addr% main + 0xc = some (.addi 8 2 0x010) := by decide +kernel
+theorem f_80041ef0 : fetchI zesuImage addr% main + 0x10 = some (.auipc 1 0xffffb) := by decide +kernel
+theorem f_80041ef4 : fetchI zesuImage addr% main + 0x14 = some (.jalr 1 1 0x9e8) := by decide +kernel
 
 /-! ## One instruction at a time -/
 
@@ -151,7 +152,7 @@ def callM (R : Fin 32 → Word) (M : Word → Option Byte) : Machine where
     2688548824 (2148490232#64) 8) 2688548816 (2148632184#64) 8
 
 theorem run (R : Fin 32 → Word) (M : Word → Option Byte) (hP : Pres M) :
-    Reaches zesuImage 32 (fun m => m = callM R M) ⟨R, 0x800f5b30#64, M⟩ := by
+    Reaches zesuImage 32 (fun m => m = callM R M) ⟨R, (BitVec.ofNat 64 (addr% _start)), M⟩ := by
   stp f_800f5b30
   stp f_800f5b34
   stp f_800f5b38
@@ -293,7 +294,7 @@ theorem alloc_initM {m0 m : Machine} (hpre : StartPre m0) (hc : GuestCall m0 m) 
 /-! ## `GuestCall` -/
 
 theorem callM_same (R : Fin 32 → Word) (M : Word → Option Byte) :
-    SameOutside Written ⟨R, 0x800f5b30#64, M⟩ (callM R M) := by
+    SameOutside Written ⟨R, (BitVec.ofNat 64 (addr% _start)), M⟩ (callM R M) := by
   intro a h
   unfold Written callSp stackTop bumpAddr at h
   simp only [callM]
@@ -312,7 +313,7 @@ macro "reg_tac" : tactic => `(tactic| (
   decide))
 
 theorem guest_call (R : Fin 32 → Word) (M : Word → Option Byte)
-    (hpre : StartPre ⟨R, 0x800f5b30#64, M⟩) : GuestCall ⟨R, 0x800f5b30#64, M⟩ (callM R M) := by
+    (hpre : StartPre ⟨R, (BitVec.ofNat 64 (addr% _start)), M⟩) : GuestCall ⟨R, (BitVec.ofNat 64 (addr% _start)), M⟩ (callM R M) := by
   have hP : Pres M := hpre.2.1
   have hsame := callM_same R M
   have hne : ∀ i k : Fin 32, 18 ≤ i.val → k.val < 18 → (i = k) = False :=
@@ -333,7 +334,7 @@ theorem guest_call (R : Fin 32 → Word) (M : Word → Option Byte)
 theorem start_call : Spec zesuImage entry 32 StartPre GuestCall := by
   intro m hpc hpre
   obtain ⟨R, pc, M⟩ := m
-  have hpc' : pc = 0x800f5b30#64 := BitVec.eq_of_toNat_eq (by simpa [entry] using hpc)
+  have hpc' : pc = (BitVec.ofNat 64 (addr% _start)) := BitVec.eq_of_toNat_eq (by simpa [entry] using hpc)
   subst hpc'
   exact (run R M hpre.2.1).mono (Nat.le_refl _) fun m hm => hm ▸ guest_call R M hpre
 

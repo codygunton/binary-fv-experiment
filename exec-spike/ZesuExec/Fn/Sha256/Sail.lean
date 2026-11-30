@@ -1,5 +1,7 @@
 import ZesuExec.Fn.Sha256.Proof
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-! # `zkvm_sha256` at the Sail level, and a machine satisfying its precondition -/
 
@@ -12,21 +14,21 @@ theorem sha256_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage 
       (fun s' => ∃ m', Rel zesuImage m' s' ∧ Post m m') s :=
   sail_reaches h (sha256_spec _ m hpc ⟨hpre, rfl⟩)
 
-/-- The witness's own bytes: the frame below `sp = 0xa0010000`, `out` at `0xa0020000`, three
-input bytes at `0xa0030000`, the bump words and the staging word. -/
+/-- The witness's own bytes: the frame below `sp = outputAddr+0x0`, `out` at `ramAddr+0x20000`, three
+input bytes at `ramAddr+0x30000`, the bump words and the staging word. -/
 def nvByte (a : Nat) : Option Nat :=
-  if 0xa000ff20 ≤ a ∧ a < 0xa0010000 then some 0
-  else if 0xa0020000 ≤ a ∧ a < 0xa0020020 then some 0
-  else if 0xa0030000 ≤ a ∧ a < 0xa0030003 then some (0x61 + (a - 0xa0030000))
+  if plat% ramAddr + 0xff20 ≤ a ∧ a < plat% outputAddr then some 0
+  else if plat% ramAddr + 0x20000 ≤ a ∧ a < plat% ramAddr + 0x20020 then some 0
+  else if plat% ramAddr + 0x30000 ≤ a ∧ a < plat% ramAddr + 0x30003 then some (0x61 + (a - plat% ramAddr + 0x30000))
   else if bump ≤ a ∧ a < bump + 16 then some 0
   else if Layout.extraParams ≤ a ∧ a < Layout.extraParams + 8 then some 0
   else none
 
-/-- `zkvm_sha256("abc", 3, 0xa0020000)` with rodata loaded. -/
+/-- `zkvm_sha256("abc", 3, ramAddr+0x20000)` with rodata loaded. -/
 def nvMachine : Machine where
-  regs := fun i => if i.val = 2 then 0xa0010000 else if i.val = 1 then 0x80000000
-    else if i.val = 10 then 0xa0030000 else if i.val = 11 then 3
-    else if i.val = 12 then 0xa0020000 else 0
+  regs := fun i => if i.val = 2 then plat% outputAddr else if i.val = 1 then addr% TX
+    else if i.val = 10 then plat% ramAddr + 0x30000 else if i.val = 11 then 3
+    else if i.val = 12 then plat% ramAddr + 0x20000 else 0
   pc := BitVec.ofNat 64 entry
   mem := fun a => match nvByte a.toNat with
     | some b => some (BitVec.ofNat 8 b)
@@ -39,7 +41,7 @@ theorem nv_ro : RodataLoaded zesuImage nvMachine := by
   have ha : a < Layout.ramLo := by
     have := (zesu_rodata_range h).2
     unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
-  have hlo : Layout.ramLo = 0xa0000000 := rfl
+  have hlo : Layout.ramLo = plat% ramAddr := rfl
   have hn : nvByte a = none := by
     unfold nvByte bump Layout.extraParams
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),

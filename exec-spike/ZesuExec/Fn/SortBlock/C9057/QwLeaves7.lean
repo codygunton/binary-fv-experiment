@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.QwElem
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way branch's phase comparisons (programme plan S28)
@@ -132,7 +133,7 @@ theorem q7_quadKeep {m : Machine} {g D j : Nat} {Gc : Nat → Nat → Byte} (hlv
   rw [List.append_assoc _ _ [_], ← last (qv m D g j 2) (qv m D g j 3) (by omega)] at a3
   exact a3
 
-theorem B9057.leaf_8006d4f0_0 : LeafGoal B9057.plan B9057.plan.cuts[195]! (B9057.plan.leaves 0x8006d4f0)[0]! := by
+theorem B9057.leaf_1c98_0 : LeafGoal B9057.plan B9057.plan.cuts[195]! (B9057.plan.leaves addr% B9057 + 0x1c98)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s⟩, hr⟩ :=
@@ -153,7 +154,7 @@ theorem B9057.leaf_8006d4f0_0 : LeafGoal B9057.plan B9057.plan.cuts[195]! (B9057
   have hsl' := SlotsAre.same hall hsl
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006d7cc := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1f74 := Rotate.reg_at hm' 1
   have e20 : (Sym.init 0 256 8).eval (envF cfg m mh) = pmk m 24 := s256
   have e21 : (Sym.bin .add (.var 24) (.init 0 376 8)).eval (envF cfg m mh) = ip m (qv m D g j 2) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, envF_vars cfg m mh _ (by decide : 24 < 32), r24, s376]
@@ -189,7 +190,7 @@ theorem B9057.leaf_8006d4f0_0 : LeafGoal B9057.plan B9057.plan.cuts[195]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d728_0 : LeafGoal B9057.plan B9057.plan.cuts[203]! (B9057.plan.leaves 0x8006d728)[0]! := by
+theorem B9057.leaf_1ed0_0 : LeafGoal B9057.plan B9057.plan.cuts[203]! (B9057.plan.leaves addr% B9057 + 0x1ed0)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s⟩, hr⟩ :=
@@ -211,7 +212,7 @@ theorem B9057.leaf_8006d728_0 : LeafGoal B9057.plan B9057.plan.cuts[203]! (B9057
     SlotsAre.left (L' := [(304, _), (336, _)]) (SlotsAre.same hall hsl)
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006d7cc := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1f74 := Rotate.reg_at hm' 1
   have e21 : (Sym.bin .add (.init 0 248 8) (.var 19)).eval (envF cfg m mh) = ip m (qv m D g j 2) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, envF_vars cfg m mh _ (by decide : 19 < 32), r19, s248]
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 4 - 1)) :=
@@ -246,7 +247,7 @@ theorem B9057.leaf_8006d728_0 : LeafGoal B9057.plan B9057.plan.cuts[203]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d758_0 : LeafGoal B9057.plan B9057.plan.cuts[204]! (B9057.plan.leaves 0x8006d758)[0]! := by
+theorem B9057.leaf_1f00_0 : LeafGoal B9057.plan B9057.plan.cuts[204]! (B9057.plan.leaves addr% B9057 + 0x1f00)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s⟩, hr⟩ :=
@@ -273,7 +274,7 @@ theorem B9057.leaf_8006d758_0 : LeafGoal B9057.plan B9057.plan.cuts[204]! (B9057
     SlotsAre.left (L' := [(304, _), (336, _)]) (SlotsAre.left (L' := [(312, _)]) (SlotsAre.same hall hsl))
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006d7cc := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1f74 := Rotate.reg_at hm' 1
   have e21 : (Sym.bin .add (.init 0 248 8) (.init 0 376 8)).eval (envF cfg m mh) = ip m (qv m D g j 2) := by
     simp only [Sym.eval_bin, BinOp.eval, s248, s376]
   have e10 : (Sym.bin .add (.init 0 256 8) (.bin .sub (.bin .sll (.init 0 312 8) (.lit 5))
@@ -311,7 +312,7 @@ theorem B9057.leaf_8006d758_0 : LeafGoal B9057.plan B9057.plan.cuts[204]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d52c_0 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057.plan.leaves 0x8006d52c)[0]! := by
+theorem B9057.leaf_1cd4_0 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057.plan.leaves addr% B9057 + 0x1cd4)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, h10⟩, hr⟩ :=
@@ -334,7 +335,7 @@ theorem B9057.leaf_8006d52c_0 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j .r3) := SlotsAre.same hall hsl
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006d66c := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1e14 := Rotate.reg_at hm' 1
   have g10 : m'.reg 10 = ptr m + w (cfg.E * qv m D g j 3) :=
     (Rotate.reg_at hm' 10).trans (w24v v24 r27 (by decide) (by omega))
   have g11 : m'.reg 11 = ptr m + w (cfg.E * (qv m D g j 3 - 1)) :=
@@ -368,7 +369,7 @@ theorem B9057.leaf_8006d52c_0 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d66c_1 : LeafGoal B9057.plan B9057.plan.cuts[200]! (B9057.plan.leaves 0x8006d66c)[1]! := by
+theorem B9057.leaf_1e14_1 : LeafGoal B9057.plan B9057.plan.cuts[200]! (B9057.plan.leaves addr% B9057 + 0x1e14)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, hl2, h10⟩, hr⟩ :=
@@ -390,7 +391,7 @@ theorem B9057.leaf_8006d66c_1 : LeafGoal B9057.plan B9057.plan.cuts[200]! (B9057
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j .r4) := SlotsAre.same hall hsl
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006d6a8 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1e50 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.init 0 248 8) (.init 0 376 8)).eval (envF cfg m mh) = ip m (qv m D g j 2) := by
     simp only [Sym.eval_bin, BinOp.eval, s248, s376]
   have g10 : m'.reg 10 = ptr m + w (cfg.E * qv m D g j 2) := (Rotate.reg_at hm' 10).trans e10
@@ -424,7 +425,7 @@ theorem B9057.leaf_8006d66c_1 : LeafGoal B9057.plan B9057.plan.cuts[200]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d844_0 : LeafGoal B9057.plan B9057.plan.cuts[207]! (B9057.plan.leaves 0x8006d844)[0]! := by
+theorem B9057.leaf_1fec_0 : LeafGoal B9057.plan B9057.plan.cuts[207]! (B9057.plan.leaves addr% B9057 + 0x1fec)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h2s⟩, hr⟩ :=
@@ -446,7 +447,7 @@ theorem B9057.leaf_8006d844_0 : LeafGoal B9057.plan B9057.plan.cuts[207]! (B9057
     SlotsAre.left (L' := [(376, _), (384, _)]) (SlotsAre.same hall hsl)
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006db48 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x22f0 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.ptr 0 368) (.bin .sub (.bin .sll (.bin .sub (.var 25) (.var 26)) (.lit 5))
       (.bin .sll (.bin .sub (.var 25) (.var 26)) (.lit 3)))).eval (envF cfg m mh) =
       cpk m (qv m D g j 4 - qv m D g j 0 - 1) := by
@@ -491,7 +492,7 @@ theorem B9057.leaf_8006d844_0 : LeafGoal B9057.plan B9057.plan.cuts[207]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006da8c_0 : LeafGoal B9057.plan B9057.plan.cuts[213]! (B9057.plan.leaves 0x8006da8c)[0]! := by
+theorem B9057.leaf_2234_0 : LeafGoal B9057.plan B9057.plan.cuts[213]! (B9057.plan.leaves addr% B9057 + 0x2234)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h2s⟩, hr⟩ :=
@@ -514,7 +515,7 @@ theorem B9057.leaf_8006da8c_0 : LeafGoal B9057.plan B9057.plan.cuts[213]! (B9057
     SlotsAre.left (L' := [(376, _), (384, _)]) (SlotsAre.same hall hsl)
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006db48 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x22f0 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.ptr 0 368) (.bin .sub (.bin .sll (.bin .sub (.var 25) (.var 26)) (.lit 5))
       (.bin .sll (.bin .sub (.var 25) (.var 26)) (.lit 3)))).eval (envF cfg m mh) =
       cpk m (qv m D g j 4 - qv m D g j 0 - 1) := by
@@ -557,7 +558,7 @@ theorem B9057.leaf_8006da8c_0 : LeafGoal B9057.plan B9057.plan.cuts[213]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006dad4_0 : LeafGoal B9057.plan B9057.plan.cuts[214]! (B9057.plan.leaves 0x8006dad4)[0]! := by
+theorem B9057.leaf_227c_0 : LeafGoal B9057.plan B9057.plan.cuts[214]! (B9057.plan.leaves addr% B9057 + 0x227c)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h2s⟩, hr⟩ :=
@@ -584,7 +585,7 @@ theorem B9057.leaf_8006dad4_0 : LeafGoal B9057.plan B9057.plan.cuts[214]! (B9057
       (SlotsAre.left (L' := [(280, _), (304, _), (312, _), (336, _)]) (SlotsAre.same hall hsl))
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006db48 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x22f0 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.ptr 0 368) (.bin .sub (.bin .sll (.bin .sub (.init 0 312 8) (.init 0 336 8)) (.lit 5))
       (.bin .sll (.bin .sub (.init 0 312 8) (.init 0 336 8)) (.lit 3)))).eval (envF cfg m mh) =
       cpk m (qv m D g j 4 - qv m D g j 0 - 1) := by
@@ -626,7 +627,7 @@ theorem B9057.leaf_8006dad4_0 : LeafGoal B9057.plan B9057.plan.cuts[214]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006db48_1 : LeafGoal B9057.plan B9057.plan.cuts[215]! (B9057.plan.leaves 0x8006db48)[1]! := by
+theorem B9057.leaf_22f0_1 : LeafGoal B9057.plan B9057.plan.cuts[215]! (B9057.plan.leaves addr% B9057 + 0x22f0)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h2s, h10⟩, hr⟩ :=
@@ -647,7 +648,7 @@ theorem B9057.leaf_8006db48_1 : LeafGoal B9057.plan B9057.plan.cuts[215]! (B9057
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j .r8) := SlotsAre.same hall hsl
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep fun _ _ _ _ => hall _
   have hC' : CacheIs m m' Ch := hC.keep fun _ _ _ _ => hall _
-  have g1 : m'.reg 1 = w 0x8006db7c := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x2324 := Rotate.reg_at hm' 1
   have v19 : (Sym.var 19).eval (envF cfg m mh) = w (qv m D g j 2 - qv m D g j 0) := by
     rw [Sym.eval_var, envF_vars cfg m mh _ (by decide)]; exact r19
   have e10 : (Sym.bin .add (.ptr 0 392) (.bin .sub (.bin .sll (.var 19) (.lit 5))
@@ -694,7 +695,7 @@ theorem B9057.leaf_8006db48_1 : LeafGoal B9057.plan B9057.plan.cuts[215]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d7cc_0 : LeafGoal B9057.plan B9057.plan.cuts[205]! (B9057.plan.leaves 0x8006d7cc)[0]! := by
+theorem B9057.leaf_1f74_0 : LeafGoal B9057.plan B9057.plan.cuts[205]! (B9057.plan.leaves addr% B9057 + 0x1f74)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h10⟩, hr⟩ :=
@@ -722,7 +723,7 @@ theorem B9057.leaf_8006d7cc_0 : LeafGoal B9057.plan B9057.plan.cuts[205]! (B9057
       ⟨lvU64Val hm' (by decide) (off := 376) (sv := .var 21) rfl (by decide) v21, hK1.1, trivial⟩
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
   have hC' : CacheIs m m' Ch := q7_cacheKeep (q7_hiKeep hpre hcom hm' (by decide) (by decide)) hC
-  have g1 : m'.reg 1 = w 0x8006d888 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x2030 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.var 24) (.bin .sub (.bin .sll (.var 27) (.lit 5))
       (.bin .sll (.var 27) (.lit 3)))).eval (envF cfg m mh) = ip m (qv m D g j 3) :=
     w24v v24 r27 (by decide) (by omega)
@@ -761,7 +762,7 @@ theorem B9057.leaf_8006d7cc_0 : LeafGoal B9057.plan B9057.plan.cuts[205]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d460_0 : LeafGoal B9057.plan B9057.plan.cuts[193]! (B9057.plan.leaves 0x8006d460)[0]! := by
+theorem B9057.leaf_1c08_0 : LeafGoal B9057.plan B9057.plan.cuts[193]! (B9057.plan.leaves addr% B9057 + 0x1c08)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, h10⟩, hr⟩ :=
@@ -788,7 +789,7 @@ theorem B9057.leaf_8006d460_0 : LeafGoal B9057.plan B9057.plan.cuts[193]! (B9057
       ⟨lvU64Val hm' (by decide) (off := 304) (sv := .var 18) rfl (by decide) ((v 18 (by decide)).trans r18),
         lvU64Val hm' (by decide) (off := 336) (sv := .var 26) rfl (by decide) ((v 26 (by decide)).trans r26), trivial⟩
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
-  have g1 : m'.reg 1 = w 0x8006d52c := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1cd4 := Rotate.reg_at hm' 1
   have e10 : (Sym.bin .add (.var 24) (.bin .sub (.bin .sll (.var 22) (.lit 5))
       (.bin .sll (.var 22) (.lit 3)))).eval (envF cfg m mh) = ip m (qv m D g j 1) :=
     w24v ((v 24 (by decide)).trans r24) r22 (by decide) (by omega)
@@ -825,7 +826,7 @@ theorem B9057.leaf_8006d460_0 : LeafGoal B9057.plan B9057.plan.cuts[193]! (B9057
     simp only [ltC, AeLessThan.bound]
     omega
 
-theorem B9057.leaf_8006d52c_1 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057.plan.leaves 0x8006d52c)[1]! := by
+theorem B9057.leaf_1cd4_1 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057.plan.leaves addr% B9057 + 0x1cd4)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, h10⟩, hr⟩ :=
@@ -877,7 +878,7 @@ theorem B9057.leaf_8006d52c_1 : LeafGoal B9057.plan B9057.plan.cuts[196]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d888_1 : LeafGoal B9057.plan B9057.plan.cuts[208]! (B9057.plan.leaves 0x8006d888)[1]! := by
+theorem B9057.leaf_2030_1 : LeafGoal B9057.plan B9057.plan.cuts[208]! (B9057.plan.leaves addr% B9057 + 0x2030)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, hl1, h10⟩, hr⟩ :=
@@ -942,7 +943,7 @@ theorem B9057.leaf_8006d888_1 : LeafGoal B9057.plan B9057.plan.cuts[208]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006db7c_1 : LeafGoal B9057.plan B9057.plan.cuts[216]! (B9057.plan.leaves 0x8006db7c)[1]! := by
+theorem B9057.leaf_2324_1 : LeafGoal B9057.plan B9057.plan.cuts[216]! (B9057.plan.leaves addr% B9057 + 0x2324)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, h2s, hl1, h10⟩,
@@ -997,7 +998,7 @@ theorem B9057.leaf_8006db7c_1 : LeafGoal B9057.plan B9057.plan.cuts[216]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d9a0_0 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057.plan.leaves 0x8006d9a0)[0]! := by
+theorem B9057.leaf_2148_0 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057.plan.leaves addr% B9057 + 0x2148)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, hM, ha, hb, h10⟩,
@@ -1087,7 +1088,7 @@ theorem B9057.leaf_8006d9a0_0 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d9a0_2 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057.plan.leaves 0x8006d9a0)[2]! := by
+theorem B9057.leaf_2148_2 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057.plan.leaves addr% B9057 + 0x2148)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, Ch, ⟨⟨hinv, hs⟩, hC⟩, h1s, hM, ha, hb, h10⟩,
@@ -1180,7 +1181,7 @@ theorem B9057.leaf_8006d9a0_2 : LeafGoal B9057.plan B9057.plan.cuts[211]! (B9057
     simp only [w, BitVec.toNat_ofNat]
     omega
 
-theorem B9057.leaf_8006d6a8_0 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves 0x8006d6a8)[0]! := by
+theorem B9057.leaf_1e50_0 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves addr% B9057 + 0x1e50)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, hl2, hl3, h10⟩, hr⟩ :=
@@ -1227,7 +1228,7 @@ theorem B9057.leaf_8006d6a8_0 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057
       g25, r25]
     omega
 
-theorem B9057.leaf_8006d6a8_1 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves 0x8006d6a8)[1]! := by
+theorem B9057.leaf_1e50_1 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves addr% B9057 + 0x1e50)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, hl2, hl3, h10⟩, hr⟩ :=
@@ -1271,7 +1272,7 @@ theorem B9057.leaf_8006d6a8_1 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057
     simp only [prZ]
     omega
 
-theorem B9057.leaf_8006d6a8_2 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves 0x8006d6a8)[2]! := by
+theorem B9057.leaf_1e50_2 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057.plan.leaves addr% B9057 + 0x1e50)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, ⟨hinv, hs⟩, hl1, hl2, hl3, h10⟩, hr⟩ :=
@@ -1315,7 +1316,7 @@ theorem B9057.leaf_8006d6a8_2 : LeafGoal B9057.plan B9057.plan.cuts[201]! (B9057
     simp only [prZ]
     omega
 
-/-! ## The quad head `0x8006d354` → `lt(items[c-1], items[a])` -/
+/-! ## The quad head `B9057+0x1afc` → `lt(items[c-1], items[a])` -/
 
 /-- The quad head's symbolic words (10553's `sqN1 …` with this copy's registers: `numerator` in
 `a0`, `numerator_step` in slot 128, `D` in `s6`, `decimal_step` in `s8`, `a` in `s9`). -/
@@ -1406,7 +1407,7 @@ theorem q7_words {m mh : Machine} {g D j : Nat} (hpre : Pre cfg m) (hlv : LvOk m
   · simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, c2, C10553.qf]; exact fl _
   · simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, c3, C10553.qf]; exact fl _
 
-theorem B9057.leaf_8006d354_0 : LeafGoal B9057.plan B9057.plan.cuts[192]! (B9057.plan.leaves 0x8006d354)[0]! := by
+theorem B9057.leaf_1afc_0 : LeafGoal B9057.plan B9057.plan.cuts[192]! (B9057.plan.leaves addr% B9057 + 0x1afc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, ⟨hq, hj⟩, hsl, ⟨Gc, hinv, hs⟩, hr⟩ := qwF_iff.mp hA
@@ -1442,7 +1443,7 @@ theorem B9057.leaf_8006d354_0 : LeafGoal B9057.plan B9057.plan.cuts[192]! (B9057
         trivial⟩)
       ⟨lvU64Val hm' (by decide) (off := 376) rfl (by decide) e24c, trivial⟩
   have hs' : SliceIs cfg.E (len m) (ptr m) m' Gc := hs.keep hst.2
-  have g1 : m'.reg 1 = w 0x8006d460 := Rotate.reg_at hm' 1
+  have g1 : m'.reg 1 = w addr% B9057 + 0x1c08 := Rotate.reg_at hm' 1
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 2 - 1)) := (Rotate.reg_at hm' 10).trans e20
   have g11 : m'.reg 11 = ptr m + w (cfg.E * qv m D g j 0) := (Rotate.reg_at hm' 11).trans e9
   have hk : RegsAre m' (Qw.regs m g D j ai bi t .r1) := by

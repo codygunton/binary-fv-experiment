@@ -9,7 +9,7 @@ import ZesuExec.Fn.SortBlock.Model
 `numerator ≥ D`. After `k` ranges `decimal` is `decAt S R D k = k·S + ⌊k·R / D⌋` and `numerator`
 is `numAt R D k = k·R mod D`; range `k` is `[decAt k, decAt (k+1))`.
 
-The compiled loop at `0x80077198` of `__anon_10553` keeps `numerator + R` (`s3`) and tests
+The compiled loop at `B10553+0x2c8` of `__anon_10553` keeps `numerator + R` (`s3`) and tests
 `numerator + R < D` (`sltu`): `numAt_succ`, `decAt_succ` are those two steps. `decAt_D`: after
 `D` ranges `decimal = D·S + R = len`, the loop's end; `decAt_lt_len`: before, `decimal < len`.
 -/

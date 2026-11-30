@@ -1,6 +1,7 @@
 import ZesuExec.Fn.F1.Regions
 import ZesuExec.Fn.Stage
 import ZesuExec.Fn.F0.Proof
+import ZesuExec.Image.Names
 
 /-!
 # F1: entry facts, environments and the call steps its plan's leaves share
@@ -545,7 +546,7 @@ theorem Entry.regionNotScratch (E : Entry A L items m) {env : Env} (he : EnvOk m
       Nat.reducePow] at d4 d5 d6 hin h <;> omega
 
 /-- The `memcpy` call after `alloc` and the return from it, split for `ExitGoal`: `memcpy`'s
-precondition, and at `0x800cb588` the items in the new block and the byte count in the scratch
+precondition, and at `F1+0x17c` the items in the new block and the byte count in the scratch
 word. -/
 theorem copy_call (E : Entry A L items m) {env : Env} {S Sl : SState} {m2 mc : Machine}
     {iP : Nat}
@@ -564,9 +565,9 @@ theorem copy_call (E : Entry A L items m) {env : Env} {S Sl : SState} {m2 mc : M
     (hpriv : ∀ a, A.Priv (L ++ [(m2.reg 10, grown (m.reg 12).toNat * elemBytes)]) a → A.Priv L a)
     (hS : S.regions = [frameR, headerR, allocObjR]) (hSl : Sl.regions = [frameR, headerR, allocObjR])
     (r10 : Sl.reg 10 = .var iP) (r11 : Sl.reg 11 = .init 1 0 8)
-    (r12 : Sl.reg 12 = .bin .sll (.init 1 8 8) (.lit 5)) (r1 : Sl.reg 1 = .lit 0x800cb588) :
+    (r12 : Sl.reg 12 = .bin .sll (.init 1 8 8) (.lit 5)) (r1 : Sl.reg 1 = .lit addr% F1 + 0x17c) :
     MemcpyPre mc ∧ ∀ m3, MemcpyPost mc m3 →
-      Match env Sl m3 ∧ Env.WF env Sl ∧ m3.pc.toNat = 0x800cb588 ∧ Inv A L m m3 ∧
+      Match env Sl m3 ∧ Env.WF env Sl ∧ m3.pc.toNat = addr% F1 + 0x17c ∧ Inv A L m m3 ∧
       BytesAt m3 (m2.reg 10) items ∧
       BytesAt m3 (BitVec.ofNat 64 Layout.extraParams)
         (wordBytes (BitVec.ofNat 64 ((wordAt m (m.reg 10 + 8)).toNat * elemBytes))) ∧
@@ -590,7 +591,7 @@ theorem copy_call (E : Entry A L items m) {env : Env} {S Sl : SState} {m2 mc : M
     simp only [BinOp.eval, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, BitVec.toNat_ofNat, Nat.reduceMod,
       Nat.reducePow, elemBytes] at hn32 ⊢
     all_goals omega
-  have g1 : mc.reg 1 = BitVec.ofNat 64 0x800cb588 := by
+  have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F1 + 0x17c := by
     rw [← hmc.regs 1]; show Sym.eval env (Sl.reg 1) = _; rw [r1]; rfl
   have hp2 := hinv.2.trans hp
   -- facts about the old buffer when there is something to copy
@@ -671,7 +672,7 @@ theorem copy_call (E : Entry A L items m) {env : Env} {S Sl : SState} {m2 mc : M
     have hr3 : r < 3 := by rw [hSl] at hr; simpa using hr
     exact hout _ fun h => h.elim (fun h => E.regionNotPriv he hr3 hj (hdst _ h))
       (fun h => E.regionNotScratch he hr3 hj h)
-  have hpc3 : m3.pc.toNat = 0x800cb588 := by rw [memcpy_eq hz]; simp only [g1]; decide
+  have hpc3 : m3.pc.toNat = addr% F1 + 0x17c := by rw [memcpy_eq hz]; simp only [g1]; decide
   have hinv3 : Inv A L m m3 := by
     refine (hinv.step hfr (fun a h => E.inWritable' he hS h) hp).step (R := fun x =>
       InRange (mc.reg 10) (mc.reg 12).toNat x ∨ InRange (BitVec.ofNat 64 Layout.extraParams) 8 x)

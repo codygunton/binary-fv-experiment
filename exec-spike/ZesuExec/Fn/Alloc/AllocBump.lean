@@ -1,9 +1,10 @@
 import ZesuExec.Fn.Alloc.AllocPost
+import ZesuExec.Image.Names
 
 /-!
 # `alloc`: the bump paths (`sysAllocAligned`)
 
-Rounding `HEAP_POS` up (`0x80042740` → `0x80042760`, `0x800426e0` → `0x80042708`) and the
+Rounding `HEAP_POS` up (`AllocF+0x2ac` → `AllocF+0x2cc`, `AllocF+0x24c` → `AllocF+0x274`) and the
 final test against `HEAP_TOP` (to the returns).
 -/
 
@@ -26,7 +27,7 @@ theorem vars_ptr (g : Sig) (m : Machine) (o : Nat) :
       BitVec.ofNat 64 posAddr + BitVec.ofNat 64 o := by
   show BitVec.ofNat 64 posAddr + BitVec.ofInt 64 (Int.ofNat o) = _; simp
 
-/-- The pointer at `0x8004273c`/`0x800426dc`'s `auipc` targets, region 0 being `[HEAP_POS, +16)`. -/
+/-- The pointer at `AllocF+0x2a8`/`AllocF+0x248`'s `auipc` targets, region 0 being `[HEAP_POS, +16)`. -/
 theorem vars_lit {g : Sig} {m : Machine} {o v : Nat} (h : posAddr + o = v) :
     (Sym.ptr 0 (Int.ofNat o)).eval (envOf (fun _ => shapeV) g m) = BitVec.ofNat 64 v := by
   rw [vars_ptr, ← ofNat_add_nat, h]
@@ -98,10 +99,10 @@ theorem rounded_of {g : Sig} {m m' : Machine} {env : Env} {S S' : SState} (hpre 
     · rw [hvr, BitVec.ofNat_toNat, BitVec.setWidth_eq]; rfl
     · rw [only_pos hm hS hm' hr hso hb (by rw [hmem]; simp) a ha, hmm]
 
-theorem leafRoundB {l : Leaf} (hex : l.exit = .at 0x80042760) (hst : l.S.steps ≤ 8)
+theorem leafRoundB {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x2cc) (hst : l.S.steps ≤ 8)
     (hob : l.obligs = []) (hreg : l.S.regions = SB.regions)
     (hkeep : ∀ i ∈ 11 :: keepRegs, l.S.reg i = .var i)
-    (h12 : l.S.reg 12 = .ptr 0 540) (h13 : l.S.reg 13 = .lit 0xa0d3475c)
+    (h12 : l.S.reg 12 = .ptr 0 540) (h13 : l.S.reg 13 = .lit sym% __zesu_heap_bottom + 0x22c)
     (hcase : ∀ env : Env, (∀ b ∈ l.conds, b.eval env = true) →
       (l.S.mem = [] ∧ l.S.reg 10 = .init 0 0 8 ∧
         (Sym.bin .and (.init 0 0 8) (.bin .add (.var 13) (.lit 18446744073709551615))).eval env = 0) ∨
@@ -111,7 +112,7 @@ theorem leafRoundB {l : Leaf} (hex : l.exit = .at 0x80042760) (hst : l.S.steps �
         (Sym.bin .and (.init 0 0 8) (.bin .add (.var 13) (.lit 18446744073709551615))).eval env ≠ 0)) :
     LeafGoal allocPlan cB l := by
   intro g m hA hc
-  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_80042740 g m hA
+  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_2ac g m hA
   have hwf : Env.WF (cB.env g m) cB.S := hwf
   have hm : Match (cB.env g m) cB.S m := hm
   obtain ⟨⟨hpre, -, hK⟩, hmm, -, k, hok, h11, h13m⟩ := hA
@@ -125,7 +126,7 @@ theorem leafRoundB {l : Leaf} (hex : l.exit = .at 0x80042760) (hst : l.S.steps �
   have hK' := keep_of hm' (fun i hi => hkeep i (List.mem_cons_of_mem _ hi))
     (envOf_var (fun _ => shapeV) g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x80042760 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x2cc := he
   refine ExitGoal.at_cut rfl ⟨cT, by simp [allocPlan], hpc, ⟨⟨hpre, hpc, hK'⟩, ?_, ?_, k, p1, hok,
     ?_, hR⟩, by show 5 ≤ 13 - (l.S.steps - 0); omega⟩
   · rw [Match.reg_of hm' 12 _ h12]; exact vars_lit (g := g) (m := m) (o := 540) rfl
@@ -133,10 +134,10 @@ theorem leafRoundB {l : Leaf} (hex : l.exit = .at 0x80042760) (hst : l.S.steps �
   · exact (reg_var hm' 11 (hkeep 11 (List.mem_cons_self ..))).trans
       ((envOf_var (fun _ => shapeV) g m 11).trans h11)
 
-theorem leafRoundO {l : Leaf} (hex : l.exit = .at 0x80042708) (hst : l.S.steps ≤ 10)
+theorem leafRoundO {l : Leaf} (hex : l.exit = .at addr% AllocF + 0x274) (hst : l.S.steps ≤ 10)
     (hob : l.obligs = []) (hreg : l.S.regions = SO.regions)
     (hkeep : ∀ i ∈ 11 :: keepRegs, l.S.reg i = .var i)
-    (h12 : l.S.reg 12 = .lit 0xa0d34704) (h13 : l.S.reg 13 = .ptr 0 444)
+    (h12 : l.S.reg 12 = .lit sym% __zesu_heap_bottom + 0x1d4) (h13 : l.S.reg 13 = .ptr 0 444)
     (hcase : ∀ env : Env, (∀ b ∈ l.conds, b.eval env = true) →
       (l.S.mem = [] ∧ l.S.reg 10 = .init 0 0 8 ∧
         (Sym.bin .and (.init 0 0 8) (.bin .add (.bin .sll (.lit 1) (.var 12))
@@ -149,7 +150,7 @@ theorem leafRoundO {l : Leaf} (hex : l.exit = .at 0x80042708) (hst : l.S.steps �
           (.lit 18446744073709551615))).eval env ≠ 0)) :
     LeafGoal allocPlan cO l := by
   intro g m hA hc
-  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_800426e0 g m hA
+  obtain ⟨hwf, hm, -, -⟩ := AllocF.cut_24c g m hA
   have hwf : Env.WF (cO.env g m) cO.S := hwf
   have hm : Match (cO.env g m) cO.S m := hm
   obtain ⟨⟨hpre, -, hK⟩, hmm, h11, h12m, -, h22⟩ := hA
@@ -168,7 +169,7 @@ theorem leafRoundO {l : Leaf} (hex : l.exit = .at 0x80042708) (hst : l.S.steps �
   have hK' := keep_of hm' (fun i hi => hkeep i (List.mem_cons_of_mem _ hi))
     (envOf_var (fun _ => shapeV) g m) hK
   rw [hex] at he ⊢
-  have hpc : m'.pc.toNat = 0x80042708 := he
+  have hpc : m'.pc.toNat = addr% AllocF + 0x274 := he
   refine ExitGoal.at_cut rfl ⟨cO2, by simp [allocPlan], hpc, ⟨⟨hpre, hpc, hK'⟩, ?_, ?_, ?_, h22,
     p1, hR⟩, by show 5 ≤ 15 - (l.S.steps - 0); omega⟩
   · exact (reg_var hm' 11 (hkeep 11 (List.mem_cons_self ..))).trans

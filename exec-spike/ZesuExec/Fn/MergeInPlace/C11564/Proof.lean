@@ -1,5 +1,7 @@
 import ZesuExec.Fn.MergeInPlace.C11564.Leaves
 import ZesuExec.Sail.Run
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `sort.block.mergeInPlace__anon_11564`: `m11564_spec` and `m11564_sail`
@@ -30,21 +32,21 @@ theorem m11564_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage 
 
 /-! ## Non-vacuity: a machine satisfying `Pre` -/
 
-/-- The witness RAM's bytes: `A = {0, 1}` at `0xa0003000`, `B = {1, 2}` at `0xa0003010`; the two
-items at `0xa0002000` are the empty slice at `0xa0004000` (`ptr` = `0xa0004000`, `len` = 0); zero
+/-- The witness RAM's bytes: `A = {0, 1}` at `ramAddr+0x3000`, `B = {1, 2}` at `ramAddr+0x3010`; the two
+items at `ramAddr+0x2000` are the empty slice at `ramAddr+0x4000` (`ptr` = `ramAddr+0x4000`, `len` = 0); zero
 elsewhere. -/
 def wByte (n : Nat) : Byte :=
-  if n = 0xa0003008 ∨ n = 0xa0003010 then 1 else if n = 0xa0003018 then 2
-  else if n = 0xa0002001 ∨ n = 0xa0002021 then 0x40
-  else if n = 0xa0002003 ∨ n = 0xa0002023 then 0xa0 else 0
+  if n = plat% ramAddr + 0x3008 ∨ n = plat% ramAddr + 0x3010 then 1 else if n = plat% ramAddr + 0x3018 then 2
+  else if n = plat% ramAddr + 0x2001 ∨ n = plat% ramAddr + 0x2021 then 0x40
+  else if n = plat% ramAddr + 0x2003 ∨ n = plat% ramAddr + 0x2023 then 0xa0 else 0
 
-/-- `sp = 0xa0001000`, `ra = 0x80000000`, `a0 = 0xa0002000`, `a1 = 0xa0003000`,
-`a2 = 0xa0003010`; the image's rodata and the witness RAM present, nothing else. -/
+/-- `sp = ramAddr+0x1000`, `ra = TX+0x0`, `a0 = ramAddr+0x2000`, `a1 = ramAddr+0x3000`,
+`a2 = ramAddr+0x3010`; the image's rodata and the witness RAM present, nothing else. -/
 def witness : Machine where
   regs := fun i =>
-    if i.val = 2 then w 0xa0001000 else if i.val = 1 then w 0x80000000
-    else if i.val = 10 then w 0xa0002000 else if i.val = 11 then w 0xa0003000
-    else if i.val = 12 then w 0xa0003010 else 0
+    if i.val = 2 then w plat% ramAddr + 0x1000 else if i.val = 1 then w addr% TX
+    else if i.val = 10 then w plat% ramAddr + 0x2000 else if i.val = 11 then w plat% ramAddr + 0x3000
+    else if i.val = 12 then w plat% ramAddr + 0x3010 else 0
   pc := w entry
   mem := fun x =>
     match zesuImage.rodataByte? x.toNat with
@@ -53,36 +55,36 @@ def witness : Machine where
 
 theorem witness_ram {x : Word} (h : Rotate.witnessRam x.toNat = true) :
     witness.mem x = some (wByte x.toNat) := by
-  have hlo : 0xa0000000 ≤ x.toNat := by simp [Rotate.witnessRam] at h; omega
+  have hlo : plat% ramAddr ≤ x.toNat := by simp [Rotate.witnessRam] at h; omega
   have hro : zesuImage.rodataByte? x.toNat = none := by
     cases h' : zesuImage.rodataByte? x.toNat with
     | none => rfl
     | some b => have := zesu_rodata_range h'; unfold Layout.rodataHi at this; omega
   simp only [witness, hro, h, if_true]
 
-theorem witness_at {base j : Nat} (h1 : 0xa0000000 ≤ base) (h2 : base + j < 0xa0010000) :
+theorem witness_at {base j : Nat} (h1 : plat% ramAddr ≤ base) (h2 : base + j < plat% outputAddr) :
     witness.mem (w base + w j) = some (wByte (base + j)) := by
   have e : (w base + w j).toNat = base + j := by
     rw [toNat_add_ofNat (by simp; omega)]; simp; omega
   rw [witness_ram (by rw [e]; simp [Rotate.witnessRam]; omega), e]
 
-theorem witness_u64 {base : Nat} (off : Nat) (h1 : 0xa0000000 ≤ base) (h2 : base + 16 < 0xa0010000)
+theorem witness_u64 {base : Nat} (off : Nat) (h1 : plat% ramAddr ≤ base) (h2 : base + 16 < plat% outputAddr)
     (hoff : off + 8 ≤ 16) :
     u64 witness (w base) off = (ofBytesLE (byteList (fun j => wByte (base + j)) off 8)).toNat := by
   unfold u64; congr 2
   exact byteList_congr fun t ht => by rw [witness_at h1 (by omega)]; rfl
 
 theorem wit_aS : aS witness = 0 := by
-  unfold aS; rw [show witness.reg 11 = w 0xa0003000 from rfl, witness_u64 0 (by omega) (by omega)
+  unfold aS; rw [show witness.reg 11 = w plat% ramAddr + 0x3000 from rfl, witness_u64 0 (by omega) (by omega)
     (by omega)]; decide
 theorem wit_aE : aE witness = 1 := by
-  unfold aE; rw [show witness.reg 11 = w 0xa0003000 from rfl, witness_u64 8 (by omega) (by omega)
+  unfold aE; rw [show witness.reg 11 = w plat% ramAddr + 0x3000 from rfl, witness_u64 8 (by omega) (by omega)
     (by omega)]; decide
 theorem wit_bS : bS witness = 1 := by
-  unfold bS; rw [show witness.reg 12 = w 0xa0003010 from rfl, witness_u64 0 (by omega) (by omega)
+  unfold bS; rw [show witness.reg 12 = w plat% ramAddr + 0x3010 from rfl, witness_u64 0 (by omega) (by omega)
     (by omega)]; decide
 theorem wit_bE : bE witness = 2 := by
-  unfold bE; rw [show witness.reg 12 = w 0xa0003010 from rfl, witness_u64 8 (by omega) (by omega)
+  unfold bE; rw [show witness.reg 12 = w plat% ramAddr + 0x3010 from rfl, witness_u64 8 (by omega) (by omega)
     (by omega)]; decide
 
 theorem sorted_one {G : Nat → Nat → Byte} {lo : Nat} (key : List Byte → List Byte) :
@@ -91,32 +93,32 @@ theorem sorted_one {G : Nat → Nat → Byte} {lo : Nat} (key : List Byte → Li
 
 /-- The two items as byte lists. -/
 theorem wit_el {e : Nat} (he : e < 2) :
-    el (items witness (ptr witness)) e = (List.range 32).map fun o => wByte (0xa0002000 + (32 * e + o)) := by
+    el (items witness (ptr witness)) e = (List.range 32).map fun o => wByte (plat% ramAddr + 0x2000 + (32 * e + o)) := by
   unfold el
   apply List.map_congr_left
   intro o ho
   have ho' := List.mem_range.mp ho
-  simp only [items, Rotate.bytesOf, ptr, show witness.reg 10 = w 0xa0002000 from rfl]
+  simp only [items, Rotate.bytesOf, ptr, show witness.reg 10 = w plat% ramAddr + 0x2000 from rfl]
   rw [witness_at (by omega) (by omega)]; rfl
 
 theorem wit_str {e : Nat} (he : e < 2) :
-    slicePtr (el (items witness (ptr witness)) e) = w 0xa0004000 ∧
+    slicePtr (el (items witness (ptr witness)) e) = w plat% ramAddr + 0x4000 ∧
       sliceLen (el (items witness (ptr witness)) e) = 0 := by
   rw [wit_el he]
   rcases (show e = 0 ∨ e = 1 by omega) with rfl | rfl <;> exact ⟨by decide, by decide⟩
 
 /-- Contract rule (a): `Pre` holds of a concrete machine (`A = [0, 1)`, `B = [1, 2)`, two equal
-elements, both the empty string at `0xa0004000`). -/
+elements, both the empty string at `ramAddr+0x4000`). -/
 theorem pre_nonvacuous : ∃ m, Pre cfg m := by
   refine ⟨witness, ?_⟩
-  have r1 : witness.reg 1 = w 0x80000000 := rfl
-  have r2 : witness.reg 2 = w 0xa0001000 := rfl
-  have r10 : witness.reg 10 = w 0xa0002000 := rfl
-  have r11 : witness.reg 11 = w 0xa0003000 := rfl
-  have r12 : witness.reg 12 = w 0xa0003010 := rfl
-  have hfr : (frame cfg witness).toNat = 0xa0000ef0 := by
+  have r1 : witness.reg 1 = w addr% TX := rfl
+  have r2 : witness.reg 2 = w plat% ramAddr + 0x1000 := rfl
+  have r10 : witness.reg 10 = w plat% ramAddr + 0x2000 := rfl
+  have r11 : witness.reg 11 = w plat% ramAddr + 0x3000 := rfl
+  have r12 : witness.reg 12 = w plat% ramAddr + 0x3010 := rfl
+  have hfr : (frame cfg witness).toNat = plat% ramAddr + 0xef0 := by
     unfold frame; rw [r2]; decide
-  have hsome : ∀ base j, 0xa0000000 ≤ base → base + j < 0xa0010000 →
+  have hsome : ∀ base j, plat% ramAddr ≤ base → base + j < plat% outputAddr →
       (witness.mem (w base + w j)).isSome := fun base j h1 h2 => by rw [witness_at h1 h2]; rfl
   refine ⟨fun x b h => ?_, ⟨by rw [r2]; decide, by rw [r2]; decide, by rw [r2]; decide,
     fun j hj => ?_⟩, by unfold RetAligned; rw [r1]; decide, by rw [r11]; decide,
@@ -128,7 +130,7 @@ theorem pre_nonvacuous : ∃ m, Pre cfg m := by
       have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
     simp [witness, Nat.mod_eq_of_lt hx, h]
   · rw [r2]
-    have : w 0xa0001000 - BitVec.ofNat 64 cfg.fs = w 0xa0000ef0 := by decide
+    have : w plat% ramAddr + 0x1000 - BitVec.ofNat 64 cfg.fs = w plat% ramAddr + 0xef0 := by decide
     rw [this]; exact hsome _ _ (by omega) (by simp [cfg] at hj; omega)
   · rw [wit_bE]; simp only [ptr, r10]; decide
   · rw [wit_bE] at hj; simp only [ptr, r10]; exact hsome _ _ (by omega) (by omega)

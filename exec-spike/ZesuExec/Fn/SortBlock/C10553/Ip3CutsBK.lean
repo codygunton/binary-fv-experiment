@@ -31,7 +31,7 @@ theorem blk_end {P : RPar} {k : Nat} (hk : k < P.n) (hK : 0 < P.K) (haA : P.a �
 theorem byte_ne {e e' k : Nat} (h : e ≠ e') : cfg.E * e + k ≠ cfg.E * e' + k := by
   rw [cfgE]; omega
 
-theorem B10553.cut_8007afe4 : CutOK B10553.plan B10553.plan.cuts[373]! := by
+theorem B10553.cut_4114 : CutOK B10553.plan B10553.plan.cuts[373]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .afe4) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -52,7 +52,7 @@ theorem B10553.cut_8007afe4 : CutOK B10553.plan B10553.plan.cuts[373]! := by
   · simp only [bkAddr]; rw [r14, r13, ip_byte]
   · simp only [bkAddr]; rw [r15, ip_byte]
 
-theorem B10553.cut_8007b09c : CutOK B10553.plan B10553.plan.cuts[377]! := by
+theorem B10553.cut_41cc : CutOK B10553.plan B10553.plan.cuts[377]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .b09c) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -138,7 +138,7 @@ theorem step_nums {Gp G1 Chr Gr : Nat → Nat → Byte}
 
 end
 
-theorem B10553.cut_8007b450 : CutOK B10553.plan B10553.plan.cuts[398]! := by
+theorem B10553.cut_4580 : CutOK B10553.plan B10553.plan.cuts[398]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .b450a) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -155,7 +155,7 @@ theorem B10553.cut_8007b450 : CutOK B10553.plan B10553.plan.cuts[398]! := by
   · simp only [bkAddr]; rw [r13, r12, ip_byte]
   · simp only [bkAddr]; rw [r14, ip_byte]
 
-theorem B10553.cut_8007b450_a1 : CutOK B10553.plan B10553.plan.cuts[399]! := by
+theorem B10553.cut_4580_a1 : CutOK B10553.plan B10553.plan.cuts[399]! := by
   cut_intro; intro m mh hA
   refine i3_cut_b1 (ph := .b450b) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -169,7 +169,7 @@ theorem B10553.cut_8007b450_a1 : CutOK B10553.plan B10553.plan.cuts[399]! := by
   · simp only [bkAddr]; rw [r13, r12, ip_byte]
   · rw [r14, hx11, ip_byte]
 
-theorem B10553.cut_8007b48c : CutOK B10553.plan B10553.plan.cuts[400]! := by
+theorem B10553.cut_45bc : CutOK B10553.plan B10553.plan.cuts[400]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .b48c) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -186,7 +186,7 @@ theorem B10553.cut_8007b48c : CutOK B10553.plan B10553.plan.cuts[400]! := by
   · simp only [bkAddr]; rw [r20, r10, ip_byte]
   · simp only [bkAddr]; rw [r11, ip_byte]
 
-theorem B10553.cut_8007bb08 : CutOK B10553.plan B10553.plan.cuts[436]! := by
+theorem B10553.cut_4c38 : CutOK B10553.plan B10553.plan.cuts[436]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bb08) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -204,7 +204,7 @@ theorem B10553.cut_8007bb08 : CutOK B10553.plan B10553.plan.cuts[436]! := by
   · simp only [bkAddr]; rw [r13, r12, ip_byte]
   · simp only [bkAddr]; rw [r14, ip_byte]
 
-theorem B10553.cut_8007bb60 : CutOK B10553.plan B10553.plan.cuts[438]! := by
+theorem B10553.cut_4c90 : CutOK B10553.plan B10553.plan.cuts[438]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bb60) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -221,7 +221,7 @@ theorem B10553.cut_8007bb60 : CutOK B10553.plan B10553.plan.cuts[438]! := by
   · simp only [bkAddr]; rw [r14, r13, ip_byte]
   · simp only [bkAddr]; rw [r15, ip_byte]
 
-theorem B10553.cut_8007bcac : CutOK B10553.plan B10553.plan.cuts[442]! := by
+theorem B10553.cut_4ddc : CutOK B10553.plan B10553.plan.cuts[442]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bcac) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -242,7 +242,7 @@ theorem B10553.cut_8007bcac : CutOK B10553.plan B10553.plan.cuts[442]! := by
   · simp only [bkAddr]; rw [r12, ip_byte]
   · simp only [bkAddr]; rw [r11, ip_byte]
 
-theorem B10553.cut_8007bd28 : CutOK B10553.plan B10553.plan.cuts[443]! := by
+theorem B10553.cut_4e58 : CutOK B10553.plan B10553.plan.cuts[443]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bd28) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -263,7 +263,7 @@ theorem B10553.cut_8007bd28 : CutOK B10553.plan B10553.plan.cuts[443]! := by
   · simp only [bkAddr]; rw [r10, ip_byte]
   · simp only [bkAddr]; rw [r26, ip_byte]
 
-theorem B10553.cut_8007be64 : CutOK B10553.plan B10553.plan.cuts[445]! := by
+theorem B10553.cut_4f94 : CutOK B10553.plan B10553.plan.cuts[445]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .be64) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -285,7 +285,7 @@ theorem B10553.cut_8007be64 : CutOK B10553.plan B10553.plan.cuts[445]! := by
   · simp only [bkAddr]; rw [r17, ip_byte]
   · simp only [bkAddr]; rw [r16, ip_byte]
 
-theorem B10553.cut_8007bf10 : CutOK B10553.plan B10553.plan.cuts[447]! := by
+theorem B10553.cut_5040 : CutOK B10553.plan B10553.plan.cuts[447]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bf10) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -302,7 +302,7 @@ theorem B10553.cut_8007bf10 : CutOK B10553.plan B10553.plan.cuts[447]! := by
   · simp only [bkAddr]; rw [r16, r15, ip_byte]
   · simp only [bkAddr]; rw [r17, r15, ip_byte]
 
-theorem B10553.cut_8007bf64 : CutOK B10553.plan B10553.plan.cuts[449]! := by
+theorem B10553.cut_5094 : CutOK B10553.plan B10553.plan.cuts[449]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bf64) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -319,7 +319,7 @@ theorem B10553.cut_8007bf64 : CutOK B10553.plan B10553.plan.cuts[449]! := by
   · simp only [bkAddr]; rw [r5, r17, ip_byte]
   · simp only [bkAddr]; rw [r6, ip_byte]
 
-theorem B10553.cut_8007bfb0 : CutOK B10553.plan B10553.plan.cuts[452]! := by
+theorem B10553.cut_50e0 : CutOK B10553.plan B10553.plan.cuts[452]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .bfb0) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -336,7 +336,7 @@ theorem B10553.cut_8007bfb0 : CutOK B10553.plan B10553.plan.cuts[452]! := by
   · simp only [bkAddr]; rw [r16, r15, ip_byte]
   · simp only [bkAddr]; rw [r17, ip_byte]
 
-theorem B10553.cut_8007c064 : CutOK B10553.plan B10553.plan.cuts[455]! := by
+theorem B10553.cut_5194 : CutOK B10553.plan B10553.plan.cuts[455]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .c064) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -353,7 +353,7 @@ theorem B10553.cut_8007c064 : CutOK B10553.plan B10553.plan.cuts[455]! := by
   · simp only [bkAddr]; rw [r13, r12, ip_byte]
   · simp only [bkAddr]; rw [r14, r12, ip_byte]
 
-theorem B10553.cut_8007c39c : CutOK B10553.plan B10553.plan.cuts[467]! := by
+theorem B10553.cut_54cc : CutOK B10553.plan B10553.plan.cuts[467]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .c39c) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -372,7 +372,7 @@ theorem B10553.cut_8007c39c : CutOK B10553.plan B10553.plan.cuts[467]! := by
   · simp only [bkAddr]; rw [r12, ip_byte]
   · simp only [bkAddr]; rw [r11, ip_byte]
 
-theorem B10553.cut_8007c430 : CutOK B10553.plan B10553.plan.cuts[468]! := by
+theorem B10553.cut_5560 : CutOK B10553.plan B10553.plan.cuts[468]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .c430) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA
@@ -391,7 +391,7 @@ theorem B10553.cut_8007c430 : CutOK B10553.plan B10553.plan.cuts[468]! := by
   · simp only [bkAddr]; rw [r10, ip_byte]
   · simp only [bkAddr]; rw [r25, ip_byte]
 
-theorem B10553.cut_8007c554 : CutOK B10553.plan B10553.plan.cuts[471]! := by
+theorem B10553.cut_5684 : CutOK B10553.plan B10553.plan.cuts[471]! := by
   cut_intro; intro m mh hA
   refine i3_cut_bk (ph := .c554) rfl rfl (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (fun x hpre hcom hlv hip hP hR => ?_) hA

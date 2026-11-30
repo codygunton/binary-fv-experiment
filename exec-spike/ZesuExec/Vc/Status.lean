@@ -17,8 +17,9 @@ exist) and `names` (the constants looked up). An item is `auto` when `zesu_auto`
 the last failed `zesu_auto` attempt's message: for a leaf the `leaf_diag` class (`class <c>
 <head>`), else the remaining-goal count and head symbol. Leaf `target` is the exit address
 (integer) when it is literal, else `null` with `target_sym` holding the symbolic target; `steps`
-counts from the cut point. An alt cut (`Cut.alt` `k > 0`, S28-engine-2) has `"alt": k` after
-`pc` and items `cut_<pc>_a<k>`, `leaf_<pc>_a<k>_<j>`; a cut with alt `0` has no `alt` key.
+counts from the cut point. Item names carry the cut's offset from the entry (`cut_<off>`,
+`leaf_<off>_<j>`, `Vc/Assemble`). An alt cut (`Cut.alt` `k > 0`, S28-engine-2) has `"alt": k`
+after `pc` and items `cut_<off>_a<k>`, `leaf_<off>_a<k>_<j>`; a cut with alt `0` has no `alt` key.
 
 Facts measured for the tracking (plan S10.2), per function:
 
@@ -276,15 +277,15 @@ def planSpec (env : Environment) (fn : Name) (entry : Nat) : Name :=
 
 def planJson (entries : Array Entry) (env : Environment) (fn : Name) (cuts : Array CutInfo) :
     MetaM Json := do
-  let entry := (cuts[0]?.map (·.pc)).getD 0
+  let entry := planEntry cuts
   let opens := (entries.filterMap fun
     | .assembled f _ os => if f == fn then some os else none
     | _ => none).back?.getD #[]
   let cutsJ ← cuts.toList.mapM fun c => do
-    let cn := cutItem fn c.pc c.alt
+    let cn := cutItem fn (c.pc - entry) c.alt
     let (st, res) := itemJson entries env fn cn
     let leaves ← ((List.range c.leaves.size).zip c.leaves.toList).mapM fun (j, l) => do
-      let ln := leafItem fn c.pc j c.alt
+      let ln := leafItem fn (c.pc - entry) j c.alt
       let (ls, lr) := itemJson entries env fn ln
       return Json.mkObj [("i", toJson j), ("exit", toJson l.exit), ("target", toJson l.target),
         ("target_sym", toJson l.targetSym), ("steps", toJson l.steps), ("conds", toJson l.conds),

@@ -220,7 +220,7 @@ theorem byteAt_sound : ∀ {s b : Sym} {j : Nat}, byteAt s j = some b → j < 8 
       rw [byteOf_cat_hi _ _ (by omega) hj]
       exact byteAt_sound h (by omega) env
 
-/-! ## Legacy `v` from the limbs of `v_raw` (`0x80002a88..0x80002b28`) -/
+/-! ## Legacy `v` from the limbs of `v_raw` (`DTF+0x257c..DTF+0x261c`) -/
 
 theorem limb_toNat (V i : Nat) : (limb V i).toNat = V / 2 ^ (64 * i) % 2 ^ 64 := by
   simp [limb, w]

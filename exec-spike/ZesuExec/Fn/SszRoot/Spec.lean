@@ -1,20 +1,21 @@
 import ZesuExec.Fn.SszRoot.Model
 import ZesuExec.Fn.Sha256.Spec
+import ZesuExec.Image.Names
 
 /-!
-# `ssz_output.sparseRoot` (`0x80042c0c`) and `ssz_output.progressiveRootAt` (`0x80042b2c`):
+# `ssz_output.sparseRoot` (`sparseRoot+0x0`) and `ssz_output.progressiveRootAt` (`progressiveRootAt+0x0`):
 contracts
 
 Drafted from the code (`llvm-objdump -d -M no-aliases` of `build/stock-zisk/zesu-zisk.elf`,
-`0x80042b2c`–`0x80042da4`) and `ssz_output.zig` lines 41-166, unreviewed (`map/reviews.json`,
+`progressiveRootAt+0x0`–`array_list.Aligned(bal.BalEntry,null).toOwnedSlice+0x0`) and `ssz_output.zig` lines 41-166, unreviewed (`map/reviews.json`,
 `STATEMENTS.md` S15). Both take the result pointer in `a0` (32 bytes written), the chunk pointer
 in `a1` (`len` chunks of 32 bytes), `len` in `a2` and the depth in `a3`.
 
 `sparseRoot` (frame `0x120`, `ra`, `s0`–`s5` saved): `a3 & 0xff = 0` returns the first chunk
-(`len ≥ 1`, copied through the frame) or the zero chunk at `0x801154c0`; else `s4 = a3 - 1` (not
+(`len ≥ 1`, copied through the frame) or the zero chunk at `__anon_1319+0x0`; else `s4 = a3 - 1` (not
 masked), `half = 1 << (s4 mod 64)`, the left root of `min(len, half)` chunks into the frame by a
 recursive call at depth `s4`, the right root either `ZERO_HASHES[s4 & 0xff]` (rodata
-`0x80113728 + 32 (s4 & 0xff)`, no bounds check) copied to the frame or a recursive call on the
+`__anon_6497+0x0 + 32 (s4 & 0xff)`, no bounds check) copied to the frame or a recursive call on the
 chunks from `half`, both roots copied to a 64-byte block in the frame, `zkvm_sha256(block, 64,
 frame)`, the 32 result bytes copied to `a0`.
 
@@ -37,8 +38,8 @@ memory changed only in the stack below `sp`, the result, the bump words and the 
 namespace ZesuExec.Fn.SszRoot
 open ZesuExec ZesuExec.Machine ZesuExec.Fn
 
-def sparseEntry : Nat := 0x80042c0c
-def progEntry : Nat := 0x80042b2c
+def sparseEntry : Nat := addr% sparseRoot
+def progEntry : Nat := addr% progressiveRootAt
 
 /-- `zkvm_sha256` on 64 bytes: its budget `Sha256.bound 64`. -/
 def shaCost : Nat := 210

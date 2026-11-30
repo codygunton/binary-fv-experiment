@@ -1,7 +1,7 @@
 import ZesuExec.Fn.F2.Vc
 
 /-!
-# F2 proof: `f2_spec : Spec zesuImage 0x800d6960 75 Pre Post`
+# F2 proof: `f2_spec : Spec zesuImage F2+0x0 75 Pre Post`
 
 From `F2.reach` (`Fn/F2/Vc.lean`) at the entry cut, whose assertion is `Pre` of the entry
 machine and whose budget is `bound`.

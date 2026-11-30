@@ -1,4 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpP2Forms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop of `pull[0]` (S28, P2)
@@ -8,15 +9,15 @@ The pull-out of `pull[0] = {find - 1, 0, find, …}` (`block.zig` 479–496), as
 step one `findFirstBackward` from the frame copy of `items[find - a - 1]` at frame offset 12808
 (`-0x128(s0)`, `VCq`), whose linear step compares `lt(items[find - a - 2], value)` (true with
 distinct keys) and whose `binaryFirst` compares `lt(items[find - a - 1], value)` (false), giving
-`index = find - a - 1`; then the rotation (`0x8006f498` …, not here) leaves the items as they were.
+`index = find - a - 1`; then the rotation (`B9057+0x3c40` …, not here) leaves the items as they were.
 
-* `pd` at `0x8006ee84` (count `a` done: slots 216 = `a`, 200 = `index`; started in `SPd`);
-* `pe` at `0x8006eef8` (count `a`: `a1 = find - a`, `s4 = a`, `s7 = find - 1`, `a2 = &pull[0]`,
+* `pd` at `B9057+0x362c` (count `a` done: slots 216 = `a`, 200 = `index`; started in `SPd`);
+* `pe` at `B9057+0x36a0` (count `a`: `a1 = find - a`, `s4 = a`, `s7 = find - 1`, `a2 = &pull[0]`,
   `a3 = find`; started in `SEj`);
-* `pl` at `0x8006ef48` (`s1 = skip = 1`, `s2 = find - a`, `s3 = 1`, `s5 = to = 0`);
-* `pr` at `0x8006ef6c` (its comparison's return);
-* `pb` at `0x8006efd4` (`binaryFirst`: `s5 = index = find - a - 1`);
-* `pq` at `0x8006f004` (its comparison's return).
+* `pl` at `B9057+0x36f0` (`s1 = skip = 1`, `s2 = find - a`, `s3 = 1`, `s5 = to = 0`);
+* `pr` at `B9057+0x3714` (its comparison's return);
+* `pb` at `B9057+0x377c` (`binaryFirst`: `s5 = index = find - a - 1`);
+* `pq` at `B9057+0x37ac` (its comparison's return).
 
 Every phase keeps `s7 = find - 1`, `s8 = items.ptr - 24`, `s11 = items.ptr` and the slots of the
 pull-out head with the flag (80), `pull[0].count` (184), `&pull[0]` (192) and `-a` (208).
@@ -116,7 +117,7 @@ theorem i4F_iff {pc : Nat} {ph : P3} {m mh : Machine} :
 count's rotation, `K` inside the count. -/
 def bPl (K : Nat) (m mh : Machine) : Nat :=
   bI1 m mh + 2 ^ 47 + 2 ^ 31 * (MergeInPlace.u64 mh (frame cfg m) 184 - rN1 mh 20) + 2 ^ 27 + K
-/-- A count done (`0x8006ee84`): the count in slot 216. -/
+/-- A count done (`B9057+0x362c`): the count in slot 216. -/
 def bPd (K : Nat) (m mh : Machine) : Nat :=
   bI1 m mh + 2 ^ 47 + 2 ^ 31 * (MergeInPlace.u64 mh (frame cfg m) 184 - MergeInPlace.u64 mh (frame cfg m) 216) + K
 
@@ -128,12 +129,12 @@ def envEj (m mh : Machine) : Env :=
 def i4C (pc : Nat) (ph : P3) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (i4F pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def c4ee84 : Cut Machine := ⟨0x8006ee84, SPd, (i4F 0x8006ee84 .pd).A, fun m mh => envF cfg m mh, bPd 50⟩
-def c4eef8 : Cut Machine := ⟨0x8006eef8, SEj, (i4F 0x8006eef8 .pe).A, envEj, bPl 2000⟩
-def c4ef48 : Cut Machine := i4C 0x8006ef48 .pl (bPl 1800)
-def c4ef6c : Cut Machine := i4C 0x8006ef6c .pr (bPl 1300)
-def c4efd4 : Cut Machine := i4C 0x8006efd4 .pb (bPl 1200)
-def c4f004 : Cut Machine := i4C 0x8006f004 .pq (bPl 700)
+def c4ee84 : Cut Machine := ⟨addr% B9057 + 0x362c, SPd, (i4F addr% B9057 + 0x362c .pd).A, fun m mh => envF cfg m mh, bPd 50⟩
+def c4eef8 : Cut Machine := ⟨addr% B9057 + 0x36a0, SEj, (i4F addr% B9057 + 0x36a0 .pe).A, envEj, bPl 2000⟩
+def c4ef48 : Cut Machine := i4C addr% B9057 + 0x36f0 .pl (bPl 1800)
+def c4ef6c : Cut Machine := i4C addr% B9057 + 0x3714 .pr (bPl 1300)
+def c4efd4 : Cut Machine := i4C addr% B9057 + 0x377c .pb (bPl 1200)
+def c4f004 : Cut Machine := i4C addr% B9057 + 0x37ac .pq (bPl 700)
 
 /-- A pull-loop cut in `SF`. -/
 theorem i4_cut {pc : Nat} {ph : P3} {m mh : Machine} (hA : (i4F pc ph).A m mh) :
@@ -142,7 +143,7 @@ theorem i4_cut {pc : Nat} {ph : P3} {m mh : Machine} (hA : (i4F pc ph).A m mh) :
   obtain ⟨_, _, _, _, hp, hpc, hc, -⟩ := i4F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
-/-- `0x8006ee84` in `SPd`: slot 192 is `&pull[0]`. -/
+/-- `B9057+0x362c` in `SPd`: slot 192 is `&pull[0]`. -/
 theorem i4d_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pd).A m mh) :
     Env.WF (envF cfg m mh) SPd ∧ Match (envF cfg m mh) SPd mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
@@ -177,7 +178,7 @@ theorem i4d_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pd).A m mh) :
     simp only [Env.byte0, entryEnv, List.getD_cons_zero, Sym.eval_ptr, Env.base] at ht ⊢
     rw [h192 t ht]; rfl
 
-/-- `0x8006eef8` in `SEj`: the element `items[find - a - 1]` and the frame. -/
+/-- `B9057+0x36a0` in `SEj`: the element `items[find - a - 1]` and the frame. -/
 theorem i4e_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pe).A m mh) :
     Env.WF (envEj m mh) SEj ∧ Match (envEj m mh) SEj mh ∧
       RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by

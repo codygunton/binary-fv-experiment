@@ -1,6 +1,8 @@
 import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.LeafCheck
 import ZesuExec.Test.Vc
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # Automation tests (programme plan S4, Verification item 4)
@@ -71,7 +73,7 @@ zesu_plan Toy5 := badPlan
 
 example : True := by
   fail_if_success
-    have : LeafGoal Toy5.plan Toy5.plan.cuts[1]! ((Toy5.plan.leaves 0x80000004)[1]!) := by
+    have : LeafGoal Toy5.plan Toy5.plan.cuts[1]! ((Toy5.plan.leaves plat% romAddr + 0x4)[1]!) := by
       leaf_auto
   trivial
 
@@ -87,11 +89,10 @@ zesu_assemble Toy5
 info: structure ZesuExec.Test.AutoTest.Toy5.Open : Prop
 number of parameters: 0
 fields:
-  ZesuExec.Test.AutoTest.Toy5.Open.leaf_80000004_1 : LeafGoal Toy5.plan Toy5.plan.cuts[1]!
-      (Toy5.plan.leaves 2147483652)[1]!
+  ZesuExec.Test.AutoTest.Toy5.Open.leaf_4_1 : LeafGoal Toy5.plan Toy5.plan.cuts[1]! (Toy5.plan.leaves 2147483652)[1]!
 constructor:
   ZesuExec.Test.AutoTest.Toy5.Open.mk
-    (leaf_80000004_1 : LeafGoal Toy5.plan Toy5.plan.cuts[1]! (Toy5.plan.leaves 2147483652)[1]!) : Toy5.Open
+    (leaf_4_1 : LeafGoal Toy5.plan Toy5.plan.cuts[1]! (Toy5.plan.leaves 2147483652)[1]!) : Toy5.Open
 -/
 #guard_msgs in
 #print Toy5.Open
@@ -158,10 +159,10 @@ info: at 0x80000004, 2 steps
   if (a0₀ + -1) != 0
 -/
 #guard_msgs in
-example : LeafGoal Toy3.plan Toy3.plan.cuts[1]! ((Toy3.plan.leaves 0x80000004)[0]!) := by
+example : LeafGoal Toy3.plan Toy3.plan.cuts[1]! ((Toy3.plan.leaves plat% romAddr + 0x4)[0]!) := by
   leaf_intro
   sym_show
-  exact Toy3.leaf_80000004_0
+  exact Toy3.leaf_4_0
 
 /-! ## `budget_auto` and `oblig_auto` (programme plan S11) -/
 
@@ -169,13 +170,13 @@ example : LeafGoal Toy3.plan Toy3.plan.cuts[1]! ((Toy3.plan.leaves 0x80000004)[0
 def tBudget (m : Machine) : Nat := 32 * (m.reg 12 - m.reg 11).toNat + 9
 
 /-- A budget table by cut address. -/
-def tTable : List (Nat × Nat) := [(0x80000000, 300), (0x80000004, 41)]
+def tTable : List (Nat × Nat) := [(plat% romAddr, 300), (plat% romAddr + 0x4, 41)]
 
 def tAt (pc : Nat) : Nat := (tTable.lookup pc).getD 0
 
 example (m : Machine) : 9 - 0 ≤ tBudget m := by budget_auto
 
-example (n : Nat) : 40 ≤ tAt 0x80000004 + 3 * n := by budget_auto
+example (n : Nat) : 40 ≤ tAt plat% romAddr + 0x4 + 3 * n := by budget_auto
 
 /-- One more instruction than the definition allows when `a1 = a2`. -/
 example : True := by
@@ -185,10 +186,10 @@ example : True := by
       budget_auto
   trivial
 
-/-- One more instruction than the table allows at `0x80000004` when `n = 0`. -/
+/-- One more instruction than the table allows at `romAddr+0x4` when `n = 0`. -/
 example : True := by
   fail_if_success
-    have : ∀ n : Nat, 42 ≤ tAt 0x80000004 + 3 * n := by
+    have : ∀ n : Nat, 42 ≤ tAt plat% romAddr + 0x4 + 3 * n := by
       intro n
       budget_auto
   trivial
@@ -230,12 +231,12 @@ example : True := by
 
 /-- The toy's entry: `ra` is the return address. -/
 def fT0 : Form Unit where
-  pc := 0x80000000
+  pc := plat% romAddr
   regs := fun _ _ => [(1, retAddr)]
 
 /-- The loop head with `a0 = n`, `1 ≤ n ≤ hi`. -/
 def fT1 (hi : Nat) : Form Unit where
-  pc := 0x80000004
+  pc := plat% romAddr + 0x4
   nv := 1
   regs := fun _ x => [(1, retAddr), (10, BitVec.ofNat 64 (x 0))]
   facts := [Fact.dec .lin "1 ≤ n" fun _ x _ => 1 ≤ x 0, Fact.dec .lin "n ≤ hi" fun _ x _ => x 0 ≤ hi]
@@ -246,10 +247,10 @@ def formPlan (hi : Nat) : Plan Unit toyImage :=
 
 zesu_plan ToyF := formPlan 3
 
-theorem ToyF.cut_80000000 : CutOK ToyF.plan ToyF.plan.cuts[0]! := by
+theorem ToyF.cut_0 : CutOK ToyF.plan ToyF.plan.cuts[0]! := by
   cut_intro; intro _ m hA; exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
 
-theorem ToyF.cut_80000004 : CutOK ToyF.plan ToyF.plan.cuts[1]! := by
+theorem ToyF.cut_4 : CutOK ToyF.plan ToyF.plan.cuts[1]! := by
   cut_intro; intro _ m hA; exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
 
 /-- info: ZesuExec.Test.AutoTest.ToyF: zesu_auto closed 3 of 3 items -/
@@ -265,7 +266,7 @@ zesu_plan ToyFBad := formPlan 2
 /-- The entry leaf sets `a0 = 3`: not `n ≤ 2`. -/
 example : True := by
   fail_if_success
-    have : LeafGoal ToyFBad.plan ToyFBad.plan.cuts[0]! ((ToyFBad.plan.leaves 0x80000000)[0]!) := by
+    have : LeafGoal ToyFBad.plan ToyFBad.plan.cuts[0]! ((ToyFBad.plan.leaves plat% romAddr)[0]!) := by
       leaf_check
   trivial
 

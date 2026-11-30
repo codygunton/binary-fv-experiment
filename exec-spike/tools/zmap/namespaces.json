@@ -1,0 +1,31 @@
+{
+ "comment": "Namespaces of functions without a plan, registered by zmap relocate (programme plan S31 step 4): ELF symbol -> namespace for addr%. Read by zmap merge and zmap names gen.",
+ "namespaces": {
+  "_RINvNtCs9sX5DrS8I8v_4core9panicking13assert_failedjjEB4_": "core.panicking.assert_failed",
+  "_RNvNtCs9sX5DrS8I8v_4core9panicking18panic_bounds_check": "core.panicking.panic_bounds_check",
+  "_RNvNtCs9sX5DrS8I8v_4core9panicking18panic_nounwind_fmt": "core.panicking.panic_nounwind_fmt",
+  "_RNvNtNtCs81YyRlSEfKv_17compiler_builtins3int19specialized_div_rem12u128_div_rem": "compiler_builtins.int.specialized_div_rem.u128_div_rem",
+  "_RNvNtNtNtNtCs1r1jF4enR2T_6ziskos7zisklib3lib9bls12_3815twist26scalar_mul_twist_bls12_381": "ziskos.zisklib.lib.bls12_381.twist.scalar_mul_twist_bls12_381",
+  "_RNvNtNtNtNtCs1r1jF4enR2T_6ziskos7zisklib3lib9secp256k13glv24glv_scalar_mul_secp256k1": "ziskos.zisklib.lib.secp256k1.glv.glv_scalar_mul_secp256k1",
+  "_RNvNtNtNtNtCs1r1jF4enR2T_6ziskos7zisklib3lib9secp256k15field17sqrt_fp_secp256k1": "ziskos.zisklib.lib.secp256k1.field.sqrt_fp_secp256k1",
+  "_zisk_main": "_zisk_main",
+  "array_list.Aligned(bal.BalEntry,null).toOwnedSlice": "array_list.Aligned(bal.BalEntry,null).toOwnedSlice",
+  "builder.buildNode__anon_4877": "builder.buildNode__anon_4877",
+  "journal.JournalInner.loadAccountMutOptionalCode__anon_3183": "journal.JournalInner.loadAccountMutOptionalCode__anon_3183",
+  "main": "main",
+  "main.WitnessDatabase.codeByHash": "main.WitnessDatabase.codeByHash",
+  "main.executeBlockStateless": "main.executeBlockStateless",
+  "mainnet_builder.ExecuteEvm.execute__anon_3724": "mainnet_builder.ExecuteEvm.execute__anon_3724",
+  "mainnet_builder.executeIterative": "mainnet_builder.executeIterative",
+  "memcpy": "memcpy",
+  "rlp_encode.encodeBytes": "rlp_encode.encodeBytes",
+  "rlp_encode.encodeU128": "rlp_encode.encodeU128",
+  "root.guestMain": "root.guestMain",
+  "transition.BaTracker.computeHash__anon_5051": "transition.BaTracker.computeHash__anon_5051",
+  "transition.transitionWithContext__anon_2321": "transition.transitionWithContext__anon_2321",
+  "write_output": "write_output",
+  "zkvm_bls12_map_fp_to_g1": "zkvm_bls12_map_fp_to_g1",
+  "zkvm_ripemd160": "zkvm_ripemd160",
+  "zkvm_secp256k1_ecrecover": "zkvm_secp256k1_ecrecover"
+ }
+}

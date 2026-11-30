@@ -1,8 +1,9 @@
 import ZesuExec.Fn.SvcSteps
 import ZesuExec.Image.Gen
+import ZesuExec.Image.Names
 
 /-!
-# `memmove` (`0x800e06d0`, 3 instructions) against the CSR `0x813` definition
+# `memmove` (`memmove+0x0`, 3 instructions) against the CSR `0x813` definition
 
     800e06d0: 8135a073  csrs 0x813, a1
     800e06d4: 00c50033  add  zero, a0, a2
@@ -17,7 +18,7 @@ overlapping ranges are moved correctly (`Machine.copyMem`, `dmaMemcpyMem`).
 namespace ZesuExec.Fn.Memmove
 open ZesuExec ZesuExec.Sym
 
-def entry : Nat := 0x800e06d0
+def entry : Nat := addr% memmove
 def bound : Nat := 3
 
 theorem fetch0 : fetchI zesuImage entry = none := by decide +kernel

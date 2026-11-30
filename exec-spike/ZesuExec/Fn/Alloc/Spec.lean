@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Alloc.Inv
+import ZesuExec.Image.Names
 
 /-!
 # Contracts of `alt_fl_alloc.alloc` and `alt_fl_alloc.free` over the free-list invariant
@@ -27,8 +28,8 @@ freed block (a second strengthening, also in `STATEMENTS.md`).
 namespace ZesuExec.Fn
 open ZesuExec
 
-def allocEntry : Nat := 0x80042494
-def freeEntry : Nat := 0x80041f38
+def allocEntry : Nat := addr% AllocF
+def freeEntry : Nat := addr% FreeF
 
 namespace Alloc
 

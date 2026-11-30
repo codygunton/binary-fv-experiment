@@ -1848,8 +1848,8 @@ function render() {
 function setDrawer(tab) { S.drawer = S.drawer === tab ? null : tab; render(); }
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => setDrawer(b.dataset.tab);
 function qDescribe(q) {
-  if (q.type === 'leaf') return `cut ${hex(q.cut)} leaf #${q.i} exit ${q.exit}${q.target != null ? ' → ' + hex(q.target) : ''} · ${q.residual || ''}`;
-  if (q.type === 'cut_lemma') return `cut lemma at ${hex(q.cut)}`;
+  if (q.type === 'leaf') return `leaf ${q.item} at ${hex(q.cut)} (${q.at}) exit ${q.exit}${q.target != null ? ' → ' + hex(q.target) : ''} · ${q.residual || ''}`;
+  if (q.type === 'cut_lemma') return `cut lemma ${q.item} at ${hex(q.cut)} (${q.at})`;
   if (q.type === 'function') return `${q.n_instr} instr · ${q.cuts_needing_assertions} cuts need assertions · ${q.loops_needing_measure} loops need a measure${q.contract_missing ? ' · contract missing' : ''}`;
   if (q.type === 'blocker') return `${q.functions.length} functions · ${q.target_instr} target instructions`;
   return '';

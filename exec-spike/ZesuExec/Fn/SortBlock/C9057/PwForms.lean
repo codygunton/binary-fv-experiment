@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.LvForms
 import ZesuExec.Fn.SortBlock.C9057.PwRuns
 import ZesuExec.Fn.SortBlock.C10553.PwForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 2-way cache branch in the assertion form (programme plan S28)
@@ -95,11 +96,11 @@ end
 
 /-! ## Phases -/
 
-/-- `head` `0x8006e570`; `r1` `0x8006e61c`, `r2` `0x8006eb6c` (after the two comparisons); `rvA`
-`0x8006e694`, `rvB` `0x8006e854`, `rvC` `0x8006ea00` (the reversals); `cp` `0x8006eba8` (`A` in
-the cache); `oh` `0x8006ebc8`, `ih` `0x8006ec18`, `ir` `0x8006ec2c` (the merge); `fin`
-`0x8006e4c0` (one run used up: the rest of the cache by `memcpy`), `cpd` `0x8006e510` (after it),
-`done` `0x8006e51c` (the pair merged). -/
+/-- `head` `B9057+0x2d18`; `r1` `B9057+0x2dc4`, `r2` `B9057+0x3314` (after the two comparisons); `rvA`
+`B9057+0x2e3c`, `rvB` `B9057+0x2ffc`, `rvC` `B9057+0x31a8` (the reversals); `cp` `B9057+0x3350` (`A` in
+the cache); `oh` `B9057+0x3370`, `ih` `B9057+0x33c0`, `ir` `B9057+0x33d4` (the merge); `fin`
+`B9057+0x2c68` (one run used up: the rest of the cache by `memcpy`), `cpd` `B9057+0x2cb8` (after it),
+`done` `B9057+0x2cc4` (the pair merged). -/
 inductive Pw
   | head | r1 | r2 | rvA | rvB | rvC | cp | oh | ih | ir | fin | cpd | done
   deriving DecidableEq, Repr
@@ -222,26 +223,26 @@ def wR (re rc : Nat) (more : Machine → Machine → Nat) (m mh : Machine) : Nat
 def pwC (pc : Nat) (ph : Pw) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (pwF pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def cPe4c0 : Cut Machine := pwC 0x8006e4c0 .fin (bIn (iS 384) (fun _ _ => 0) 400)
-def cPe510 : Cut Machine := pwC 0x8006e510 .cpd (bIn (iS 384) (fun _ _ => 0) 200)
-def cPe51c : Cut Machine := pwC 0x8006e51c .done (bPw (iR 1) 2000)
-def cPe570 : Cut Machine := pwC 0x8006e570 .head (bPw (iR 1) 1000)
-def cPe61c : Cut Machine := pwC 0x8006e61c .r1 (bIn (iS 384) (fun m mh => 3 * (iS 384 m mh - iR 23 m mh)) 900)
+def cPe4c0 : Cut Machine := pwC addr% B9057 + 0x2c68 .fin (bIn (iS 384) (fun _ _ => 0) 400)
+def cPe510 : Cut Machine := pwC addr% B9057 + 0x2cb8 .cpd (bIn (iS 384) (fun _ _ => 0) 200)
+def cPe51c : Cut Machine := pwC addr% B9057 + 0x2cc4 .done (bPw (iR 1) 2000)
+def cPe570 : Cut Machine := pwC addr% B9057 + 0x2d18 .head (bPw (iR 1) 1000)
+def cPe61c : Cut Machine := pwC addr% B9057 + 0x2dc4 .r1 (bIn (iS 384) (fun m mh => 3 * (iS 384 m mh - iR 23 m mh)) 900)
 def cPe694 : Cut Machine :=
-  ⟨0x8006e694, SSw 12 12 10 11, (pwF 0x8006e694 .rvA).A, fun m mh => envSw 12 12 10 11 m mh,
+  ⟨addr% B9057 + 0x2e3c, SSw 12 12 10 11, (pwF addr% B9057 + 0x2e3c .rvA).A, fun m mh => envSw 12 12 10 11 m mh,
     bIn (iS 384) (wR 13 10 fun m mh => 2 * (iS 384 m mh - iR 23 m mh)) 300⟩
 def cPe854 : Cut Machine :=
-  ⟨0x8006e854, SSw 11 12 12 11, (pwF 0x8006e854 .rvB).A, fun m mh => envSw 11 12 12 11 m mh,
+  ⟨addr% B9057 + 0x2ffc, SSw 11 12 12 11, (pwF addr% B9057 + 0x2ffc .rvB).A, fun m mh => envSw 11 12 12 11 m mh,
     bIn (iR 1) (wR 13 12 fun _ mh => (mh.reg 10).toNat) 300⟩
 def cPea00 : Cut Machine :=
-  ⟨0x8006ea00, SSw 25 12 10 11, (pwF 0x8006ea00 .rvC).A, fun m mh => envSw 25 12 10 11 m mh,
+  ⟨addr% B9057 + 0x31a8, SSw 25 12 10 11, (pwF addr% B9057 + 0x31a8 .rvC).A, fun m mh => envSw 25 12 10 11 m mh,
     bIn (iR 1) (wR 11 10 fun _ _ => 0) 300⟩
-def cPeb6c : Cut Machine := pwC 0x8006eb6c .r2 (bIn (iS 384) (fun m mh => iS 384 m mh - iR 23 m mh) 900)
-def cPeba8 : Cut Machine := pwC 0x8006eba8 .cp (bIn (iS 384) (fun m mh => iS 384 m mh - iR 23 m mh) 800)
-def cPebc8 : Cut Machine := pwC 0x8006ebc8 .oh (bIn (iS 384) (wM none) 700)
-def cPec18 : Cut Machine := pwC 0x8006ec18 .ih (bIn (iS 384) (wM (some 10)) 600)
+def cPeb6c : Cut Machine := pwC addr% B9057 + 0x3314 .r2 (bIn (iS 384) (fun m mh => iS 384 m mh - iR 23 m mh) 900)
+def cPeba8 : Cut Machine := pwC addr% B9057 + 0x3350 .cp (bIn (iS 384) (fun m mh => iS 384 m mh - iR 23 m mh) 800)
+def cPebc8 : Cut Machine := pwC addr% B9057 + 0x3370 .oh (bIn (iS 384) (wM none) 700)
+def cPec18 : Cut Machine := pwC addr% B9057 + 0x33c0 .ih (bIn (iS 384) (wM (some 10)) 600)
 def cPec2c : Cut Machine :=
-  ⟨0x8006ec2c, SEl 20 19 9, (pwF 0x8006ec2c .ir).A, fun m mh => envEl 20 19 9 m mh,
+  ⟨addr% B9057 + 0x33d4, SEl 20 19 9, (pwF addr% B9057 + 0x33d4 .ir).A, fun m mh => envEl 20 19 9 m mh,
     bIn (iS 384) (wM (some 24)) 100⟩
 
 end ZesuExec.Fn.SortBlock.C9057

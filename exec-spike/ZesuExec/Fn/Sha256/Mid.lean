@@ -1,5 +1,7 @@
 import ZesuExec.Fn.Sha256.Seg
 import ZesuExec.Fn.Sha256.Facts
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
 # `zkvm_sha256`: what holds between the prologue and the output (`Mid`)
@@ -245,14 +247,14 @@ theorem exec_store {m : Machine} {rs1 rs2 : Fin 32} {imm : BitVec 12} {n : Nat}
 /-- The frame, `out`, the bump words and the staging word as numbers. -/
 structure Nums (m0 : Machine) : Prop where
   al : (spM m0).toNat % 16 = 0
-  lo : 0xa0000000 ≤ (spM m0).toNat
+  lo : plat% ramAddr ≤ (spM m0).toNat
   hi : (spM m0).toNat + 0xe0 ≤ 0xc0000000
   fo : (spM m0).toNat + 0xe0 ≤ (m0.reg 12).toNat ∨ (m0.reg 12).toNat + 32 ≤ (spM m0).toNat
-  fb : (spM m0).toNat + 0xe0 ≤ 0xa05340b8 ∨ 0xa05340b8 + 16 ≤ (spM m0).toNat
-  fs : (spM m0).toNat + 0xe0 ≤ 0xa0000f00 ∨ 0xa0000f00 + 8 ≤ (spM m0).toNat
-  ob : (m0.reg 12).toNat + 32 ≤ 0xa05340b8 ∨ 0xa05340b8 + 16 ≤ (m0.reg 12).toNat
-  os : (m0.reg 12).toNat + 32 ≤ 0xa0000f00 ∨ 0xa0000f00 + 8 ≤ (m0.reg 12).toNat
-  olo : 0xa0000000 ≤ (m0.reg 12).toNat
+  fb : (spM m0).toNat + 0xe0 ≤ sym% ZISK_BUMP_HEAP_POS ∨ sym% ZISK_BUMP_HEAP_POS + 0x0 + 16 ≤ (spM m0).toNat
+  fs : (spM m0).toNat + 0xe0 ≤ plat% extraParamsAddr ∨ plat% extraParamsAddr + 0x0 + 8 ≤ (spM m0).toNat
+  ob : (m0.reg 12).toNat + 32 ≤ sym% ZISK_BUMP_HEAP_POS ∨ sym% ZISK_BUMP_HEAP_POS + 0x0 + 16 ≤ (m0.reg 12).toNat
+  os : (m0.reg 12).toNat + 32 ≤ plat% extraParamsAddr ∨ plat% extraParamsAddr + 0x0 + 8 ≤ (m0.reg 12).toNat
+  olo : plat% ramAddr ≤ (m0.reg 12).toNat
   ohi : (m0.reg 12).toNat + 32 ≤ 0xc0000000
 
 theorem nums {m0 : Machine} (h : Pre m0) : Nums m0 := by
@@ -295,12 +297,12 @@ theorem mid_leaf {m0 m m' : Machine} {S : SState} (hn : Nums m0) (hmid : Mid m0 
     intro x hx; rw [hmid.sp] at hso; exact hso x hx
   have hbw : ∀ t < 16, ¬ InRange (spM m0) 0xe0 (bumpW + BitVec.ofNat 64 t) := by
     intro t ht
-    have : bumpW + BitVec.ofNat 64 t = BitVec.ofNat 64 (0xa05340b8 + t) := by
+    have : bumpW + BitVec.ofNat 64 t = BitVec.ofNat 64 (sym% ZISK_BUMP_HEAP_POS + 0x0 + t) := by
       rw [← ofNat_toNat_add]; rfl
     rw [this]; exact notIn_of_disjoint hn.fb ht (by omega)
   have hsw : ∀ t < 8, ¬ InRange (spM m0) 0xe0 (stageW + BitVec.ofNat 64 t) := by
     intro t ht
-    have : stageW + BitVec.ofNat 64 t = BitVec.ofNat 64 (0xa0000f00 + t) := by
+    have : stageW + BitVec.ofNat 64 t = BitVec.ofNat 64 (plat% extraParamsAddr + 0x0 + t) := by
       rw [← ofNat_toNat_add]; rfl
     rw [this]; exact notIn_of_disjoint hn.fs ht (by omega)
   refine ⟨by rw [hsp', hmid.sp], ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

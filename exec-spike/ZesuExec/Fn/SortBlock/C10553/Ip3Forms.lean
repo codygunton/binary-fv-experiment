@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.InPlace
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place pair loop's head forms (programme plan S28, phase P3)
@@ -14,12 +15,12 @@ after the buffer extraction (phases P1/P2). With distinct keys (`InPlace.lean`) 
 The pair-loop head family `ihF pc ph` (four logical variables `x 0 = g`, `x 1 = D`, `x 2 = j`,
 `x 3 = s`):
 
-* `head` (`0x8007adfc`, boundary B23 from P2 for `j = 0`): pair `j` about to start; registers
+* `head` (`B10553+0x3f2c`, boundary B23 from P2 for `j = 0`): pair `j` about to start; registers
   `t2 = pa` (the iterator's `decimal`), `a0 = pn0` (its `numerator`), `a5 = D`;
-* `done` (`0x8007add0`): pair `j` finished; `t2 = pe`, `t3 = pnn` (unreduced `numerator`),
-  `t4 = pfl` (no-carry flag); the exits to P4 (`0x8007c5d0`, `0x8007c654`, boundary B34) leave
+* `done` (`B10553+0x3f00`): pair `j` finished; `t2 = pe`, `t3 = pnn` (unreduced `numerator`),
+  `t4 = pfl` (no-carry flag); the exits to P4 (`B10553+0x5700`, `B10553+0x5784`, boundary B34) leave
   from here when `pe ≥ len`;
-* `rdone` (`0x8007adac`, after the reverse-order `mem.rotate`): pair `j` finished, the iterator in
+* `rdone` (`B10553+0x3edc`, after the reverse-order `mem.rotate`): pair `j` finished, the iterator in
   frame slots 192/184/176.
 
 Every phase keeps the base registers (`items.ptr`, `-104`, `block_size`, `items.ptr - 104`, `104`),
@@ -69,7 +70,7 @@ def ipBase (m : Machine) (g D s : Nat) : List (Nat × Word) :=
 
 /-- The frame slots the pair loop reads: the level's (0, 232, 272, 360, 384, 416),
 `numerator_step` (264), `decimal_step` (280) and the hoisted ones written at
-`0x8007ac48 … 0x8007ad94`: `&items[buffer1.start]` (16), `pull[0].count` (24),
+`B10553+0x3d78 … B10553+0x3ec4`: `&items[buffer1.start]` (16), `pull[0].count` (24),
 `pull[0].range.start + count` (40), `pull[1].count/to/from` (56, 64, 72), `pull[0].to/from`
 (80, 88), `block_size·104` (112), `buffer1.start` (120), `pull[1].range.start` (128),
 `pull[0].range.start` (168), `buffer2.start` (216), `104·buffer2.start + 104` (224),
@@ -165,8 +166,8 @@ def bIr (K : Nat) (m mh : Machine) : Nat :=
 def ihC (pc : Nat) (ph : IpH) (b : Machine → Machine → Nat) : Cut Machine :=
   ⟨pc, SF cfg, (ihF pc ph).A, fun m mh => envF cfg m mh, b⟩
 
-def ci_adfc : Cut Machine := ihC 0x8007adfc .head (bIh (2 ^ 20))
-def ci_add0 : Cut Machine := ihC 0x8007add0 .done (bIh (2 ^ 20 + 64))
-def ci_adac : Cut Machine := ihC 0x8007adac .rdone (bIr (2 ^ 20 + 128))
+def ci_adfc : Cut Machine := ihC addr% B10553 + 0x3f2c .head (bIh (2 ^ 20))
+def ci_add0 : Cut Machine := ihC addr% B10553 + 0x3f00 .done (bIh (2 ^ 20 + 64))
+def ci_adac : Cut Machine := ihC addr% B10553 + 0x3edc .rdone (bIr (2 ^ 20 + 128))
 
 end ZesuExec.Fn.SortBlock.C10553

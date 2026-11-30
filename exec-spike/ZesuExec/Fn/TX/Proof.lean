@@ -2,7 +2,7 @@ import ZesuExec.Fn.TX.Calls
 import ZesuExec.Fn.TX.Done
 
 /-!
-# TX assembled (programme plan S6 step 7): `tx_spec : Spec zesuImage 0x80000000 bound Pre Post`
+# TX assembled (programme plan S6 step 7): `tx_spec : Spec zesuImage TX+0x0 bound Pre Post`
 
 `zesu_assemble TX` collects the leaf theorems `zesu_auto TX` proved (it runs in `Facts.lean`,
 after the `@[zesu_fact]` lemmas), the cut lemmas and leaf theorems of `Vc.lean`, `Ret.lean`,

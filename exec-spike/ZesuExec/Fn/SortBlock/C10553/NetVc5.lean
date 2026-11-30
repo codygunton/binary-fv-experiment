@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.NetVc
 import ZesuExec.Fn.SortBlock.C10553.NetRuns5
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the network of 5's cuts (programme plan S28)
@@ -12,149 +13,149 @@ namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
 def nf80077370 : Form Machine :=
-  netF 0x80077370 5 (.ret1 0)
+  netF addr% B10553 + 0x4a0 5 (.ret1 0)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (24, .dc), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (400, .numR), (408, .flag), (416, .carry)]
-def cn80077370 : Cut Machine := ⟨0x80077370, SF cfg, nf80077370.A, fun m mh => envF cfg m mh, bN 24 10825⟩
+def cn80077370 : Cut Machine := ⟨addr% B10553 + 0x4a0, SF cfg, nf80077370.A, fun m mh => envF cfg m mh, bN 24 10825⟩
 def nf8007737c : Form Machine :=
-  netF 0x8007737c 5 (.swp 0 10 0)
+  netF addr% B10553 + 0x4ac 5 (.swp 0 10 0)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (24, .dc), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (400, .numR), (408, .flag), (416, .carry)]
-def cn8007737c : Cut Machine := ⟨0x8007737c, SWd cfg 10 0 1, nf8007737c.A, fun m mh => envWd cfg 10 0 1 m mh, bS 24 10 20 10190⟩
+def cn8007737c : Cut Machine := ⟨addr% B10553 + 0x4ac, SWd cfg 10 0 1, nf8007737c.A, fun m mh => envWd cfg 10 0 1 m mh, bS 24 10 20 10190⟩
 def nf80077eac : Form Machine :=
-  netF 0x80077eac 5 (.ret1 1)
+  netF addr% B10553 + 0xfdc 5 (.ret1 1)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (23, .item 4 0), (24, .dc), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80077eac : Cut Machine := ⟨0x80077eac, SF cfg, nf80077eac.A, fun m mh => envF cfg m mh, bN 24 9768⟩
+def cn80077eac : Cut Machine := ⟨addr% B10553 + 0xfdc, SF cfg, nf80077eac.A, fun m mh => envF cfg m mh, bN 24 9768⟩
 def nf80077ed4 : Form Machine :=
-  netF 0x80077ed4 5 (.swp 1 11 104)
+  netF addr% B10553 + 0x1004 5 (.swp 1 11 104)
     [(9, .ptrc 0), (10, .item 5 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (23, .item 4 0), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80077ed4 : Cut Machine := ⟨0x80077ed4, SWd cfg 11 104 1, nf80077ed4.A, fun m mh => envWd cfg 11 104 1 m mh, bSs 392 11 10 9126⟩
+def cn80077ed4 : Cut Machine := ⟨addr% B10553 + 0x1004, SWd cfg 11 104 1, nf80077ed4.A, fun m mh => envWd cfg 11 104 1 m mh, bSs 392 11 10 9126⟩
 def nf80077f08 : Form Machine :=
-  netF 0x80077f08 5 (.ret1 2)
+  netF addr% B10553 + 0x1038 5 (.ret1 2)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80077f08 : Cut Machine := ⟨0x80077f08, SF cfg, nf80077f08.A, fun m mh => envF cfg m mh, bNs 392 8711⟩
+def cn80077f08 : Cut Machine := ⟨addr% B10553 + 0x1038, SF cfg, nf80077f08.A, fun m mh => envF cfg m mh, bNs 392 8711⟩
 def nf80077f24 : Form Machine :=
-  netF 0x80077f24 5 (.ret1 3)
+  netF addr% B10553 + 0x1054 5 (.ret1 3)
     [(9, .ptrc 0), (18, .ord 2), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80077f24 : Cut Machine := ⟨0x80077f24, SF cfg, nf80077f24.A, fun m mh => envF cfg m mh, bNs 392 7658⟩
+def cn80077f24 : Cut Machine := ⟨addr% B10553 + 0x1054, SF cfg, nf80077f24.A, fun m mh => envF cfg m mh, bNs 392 7658⟩
 def nf8007803c : Form Machine :=
-  netF 0x8007803c 5 (.ret1 2)
+  netF addr% B10553 + 0x116c 5 (.ret1 2)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn8007803c : Cut Machine := ⟨0x8007803c, SF cfg, nf8007803c.A, fun m mh => envF cfg m mh, bNs 392 8711⟩
+def cn8007803c : Cut Machine := ⟨addr% B10553 + 0x116c, SF cfg, nf8007803c.A, fun m mh => envF cfg m mh, bNs 392 8711⟩
 def nf80078058 : Form Machine :=
-  netF 0x80078058 5 (.swp 2 11 208)
+  netF addr% B10553 + 0x1188 5 (.swp 2 11 208)
     [(9, .ptrc 0), (10, .item 5 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078058 : Cut Machine := ⟨0x80078058, SWd cfg 11 208 2, nf80078058.A, fun m mh => envWd cfg 11 208 2 m mh, bSs 392 11 10 8072⟩
+def cn80078058 : Cut Machine := ⟨addr% B10553 + 0x1188, SWd cfg 11 208 2, nf80078058.A, fun m mh => envWd cfg 11 208 2 m mh, bSs 392 11 10 8072⟩
 def nf80078088 : Form Machine :=
-  netF 0x80078088 5 (.ret1 3)
+  netF addr% B10553 + 0x11b8 5 (.ret1 3)
     [(9, .ptrc 0), (18, .ord 2), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078088 : Cut Machine := ⟨0x80078088, SF cfg, nf80078088.A, fun m mh => envF cfg m mh, bNs 392 7658⟩
+def cn80078088 : Cut Machine := ⟨addr% B10553 + 0x11b8, SF cfg, nf80078088.A, fun m mh => envF cfg m mh, bNs 392 7658⟩
 def nf800780a4 : Form Machine :=
-  netF 0x800780a4 5 (.ret2 3)
+  netF addr% B10553 + 0x11d4 5 (.ret2 3)
     [(9, .ptrc 0), (18, .ord 2), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn800780a4 : Cut Machine := ⟨0x800780a4, SF cfg, nf800780a4.A, fun m mh => envF cfg m mh, bNs 392 7243⟩
+def cn800780a4 : Cut Machine := ⟨addr% B10553 + 0x11d4, SF cfg, nf800780a4.A, fun m mh => envF cfg m mh, bNs 392 7243⟩
 def nf800780c4 : Form Machine :=
-  netF 0x800780c4 5 (.ret1 4)
+  netF addr% B10553 + 0x11f4 5 (.ret1 4)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (26, .ord 2), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn800780c4 : Cut Machine := ⟨0x800780c4, SF cfg, nf800780c4.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
+def cn800780c4 : Cut Machine := ⟨addr% B10553 + 0x11f4, SF cfg, nf800780c4.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
 def nf800780d4 : Form Machine :=
-  netF 0x800780d4 5 (.swp 3 10 104)
+  netF addr% B10553 + 0x1204 5 (.swp 3 10 104)
     [(9, .ptrc 0), (18, .ord 2), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn800780d4 : Cut Machine := ⟨0x800780d4, SWd cfg 10 104 1, nf800780d4.A, fun m mh => envWd cfg 10 104 1 m mh, bSs 392 10 23 6608⟩
+def cn800780d4 : Cut Machine := ⟨addr% B10553 + 0x1204, SWd cfg 10 104 1, nf800780d4.A, fun m mh => envWd cfg 10 104 1 m mh, bSs 392 10 23 6608⟩
 def nf80078104 : Form Machine :=
-  netF 0x80078104 5 (.ret1 4)
+  netF addr% B10553 + 0x1234 5 (.ret1 4)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (26, .ord 2), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078104 : Cut Machine := ⟨0x80078104, SF cfg, nf80078104.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
+def cn80078104 : Cut Machine := ⟨addr% B10553 + 0x1234, SF cfg, nf80078104.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
 def nf80078120 : Form Machine :=
-  netF 0x80078120 5 (.swp 4 11 312)
+  netF addr% B10553 + 0x1250 5 (.swp 4 11 312)
     [(9, .ptrc 0), (10, .item 5 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (26, .ord 2)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078120 : Cut Machine := ⟨0x80078120, SWd cfg 11 312 3, nf80078120.A, fun m mh => envWd cfg 11 312 3 m mh, bSs 392 11 10 5555⟩
+def cn80078120 : Cut Machine := ⟨addr% B10553 + 0x1250, SWd cfg 11 312 3, nf80078120.A, fun m mh => envWd cfg 11 312 3 m mh, bSs 392 11 10 5555⟩
 def nf80078154 : Form Machine :=
-  netF 0x80078154 5 (.ret1 5)
+  netF addr% B10553 + 0x1284 5 (.ret1 5)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (25, .ord 3), (26, .ord 2)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078154 : Cut Machine := ⟨0x80078154, SF cfg, nf80078154.A, fun m mh => envF cfg m mh, bNs 392 5140⟩
+def cn80078154 : Cut Machine := ⟨addr% B10553 + 0x1284, SF cfg, nf80078154.A, fun m mh => envF cfg m mh, bNs 392 5140⟩
 def nf80078188 : Form Machine :=
-  netF 0x80078188 5 (.ret1 6)
+  netF addr% B10553 + 0x12b8 5 (.ret1 6)
     [(9, .ptrc 0), (18, .ord 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078188 : Cut Machine := ⟨0x80078188, SF cfg, nf80078188.A, fun m mh => envF cfg m mh, bN 24 4086⟩
+def cn80078188 : Cut Machine := ⟨addr% B10553 + 0x12b8, SF cfg, nf80078188.A, fun m mh => envF cfg m mh, bN 24 4086⟩
 def nf80078e50 : Form Machine :=
-  netF 0x80078e50 5 (.ret1 4)
+  netF addr% B10553 + 0x1f80 5 (.ret1 4)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .ord 4), (25, .ord 3), (26, .ord 2), (27, .d104)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078e50 : Cut Machine := ⟨0x80078e50, SF cfg, nf80078e50.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
+def cn80078e50 : Cut Machine := ⟨addr% B10553 + 0x1f80, SF cfg, nf80078e50.A, fun m mh => envF cfg m mh, bNs 392 6194⟩
 def nf80078e68 : Form Machine :=
-  netF 0x80078e68 5 (.ret1 5)
+  netF addr% B10553 + 0x1f98 5 (.ret1 5)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (25, .ord 3), (26, .ord 2)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (392, .dc), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078e68 : Cut Machine := ⟨0x80078e68, SF cfg, nf80078e68.A, fun m mh => envF cfg m mh, bNs 392 5140⟩
+def cn80078e68 : Cut Machine := ⟨addr% B10553 + 0x1f98, SF cfg, nf80078e68.A, fun m mh => envF cfg m mh, bNs 392 5140⟩
 def nf80078e80 : Form Machine :=
-  netF 0x80078e80 5 (.swp 5 10 0)
+  netF addr% B10553 + 0x1fb0 5 (.swp 5 10 0)
     [(9, .ptrc 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (376, .ord 0), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078e80 : Cut Machine := ⟨0x80078e80, SWd cfg 10 0 3, nf80078e80.A, fun m mh => envWd cfg 10 0 3 m mh, bS 24 10 20 4502⟩
+def cn80078e80 : Cut Machine := ⟨addr% B10553 + 0x1fb0, SWd cfg 10 0 3, nf80078e80.A, fun m mh => envWd cfg 10 0 3 m mh, bS 24 10 20 4502⟩
 def nf80078ebc : Form Machine :=
-  netF 0x80078ebc 5 (.ret1 6)
+  netF addr% B10553 + 0x1fec 5 (.ret1 6)
     [(9, .ptrc 0), (18, .ord 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078ebc : Cut Machine := ⟨0x80078ebc, SF cfg, nf80078ebc.A, fun m mh => envF cfg m mh, bN 24 4085⟩
+def cn80078ebc : Cut Machine := ⟨addr% B10553 + 0x1fec, SF cfg, nf80078ebc.A, fun m mh => envF cfg m mh, bN 24 4085⟩
 def nf80078ed8 : Form Machine :=
-  netF 0x80078ed8 5 (.ret2 6)
+  netF addr% B10553 + 0x2008 5 (.ret2 6)
     [(9, .ptrc 0), (18, .ord 0), (19, .item 0 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078ed8 : Cut Machine := ⟨0x80078ed8, SF cfg, nf80078ed8.A, fun m mh => envF cfg m mh, bN 24 3670⟩
+def cn80078ed8 : Cut Machine := ⟨addr% B10553 + 0x2008, SF cfg, nf80078ed8.A, fun m mh => envF cfg m mh, bN 24 3670⟩
 def nf80078ee0 : Form Machine :=
-  netF 0x80078ee0 5 (.swp 6 19 0)
+  netF addr% B10553 + 0x2010 5 (.swp 6 19 0)
     [(9, .ptrc 0), (18, .ord 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078ee0 : Cut Machine := ⟨0x80078ee0, SWd cfg 19 0 2, nf80078ee0.A, fun m mh => envWd cfg 19 0 2 m mh, bS 24 19 20 3036⟩
+def cn80078ee0 : Cut Machine := ⟨addr% B10553 + 0x2010, SWd cfg 19 0 2, nf80078ee0.A, fun m mh => envWd cfg 19 0 2 m mh, bS 24 19 20 3036⟩
 def nf80078efc : Form Machine :=
-  netF 0x80078efc 5 (.net 7)
+  netF addr% B10553 + 0x202c 5 (.net 7)
     [(9, .ptrc 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078efc : Cut Machine := ⟨0x80078efc, SF cfg, nf80078efc.A, fun m mh => envF cfg m mh, bN 24 3027⟩
+def cn80078efc : Cut Machine := ⟨addr% B10553 + 0x202c, SF cfg, nf80078efc.A, fun m mh => envF cfg m mh, bN 24 3027⟩
 def nf80078f0c : Form Machine :=
-  netF 0x80078f0c 5 (.ret1 7)
+  netF addr% B10553 + 0x203c 5 (.ret1 7)
     [(9, .ptrc 0), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (400, .numR), (408, .flag), (416, .carry)]
-def cn80078f0c : Cut Machine := ⟨0x80078f0c, SF cfg, nf80078f0c.A, fun m mh => envF cfg m mh, bN 24 2615⟩
+def cn80078f0c : Cut Machine := ⟨addr% B10553 + 0x203c, SF cfg, nf80078f0c.A, fun m mh => envF cfg m mh, bN 24 2615⟩
 def nf80078f24 : Form Machine :=
-  netF 0x80078f24 5 (.swp 7 10 208)
+  netF addr% B10553 + 0x2054 5 (.swp 7 10 208)
     [(9, .ptrc 0), (19, .numR), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (408, .flag), (416, .carry)]
-def cn80078f24 : Cut Machine := ⟨0x80078f24, SWd cfg 10 208 2, nf80078f24.A, fun m mh => envWd cfg 10 208 2 m mh, bS 24 10 23 1559⟩
+def cn80078f24 : Cut Machine := ⟨addr% B10553 + 0x2054, SWd cfg 10 208 2, nf80078f24.A, fun m mh => envWd cfg 10 208 2 m mh, bS 24 10 23 1559⟩
 def nf80078f6c : Form Machine :=
-  netF 0x80078f6c 5 (.ret2 7)
+  netF addr% B10553 + 0x209c 5 (.ret2 7)
     [(9, .ptrc 0), (19, .numR), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (23, .item 4 0), (24, .dc), (25, .ord 3), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (408, .flag), (416, .carry)]
-def cn80078f6c : Cut Machine := ⟨0x80078f6c, SF cfg, nf80078f6c.A, fun m mh => envF cfg m mh, bN 24 2194⟩
+def cn80078f6c : Cut Machine := ⟨addr% B10553 + 0x209c, SF cfg, nf80078f6c.A, fun m mh => envF cfg m mh, bN 24 2194⟩
 def nf80078f84 : Form Machine :=
-  netF 0x80078f84 5 (.ret1 8)
+  netF addr% B10553 + 0x20b4 5 (.ret1 8)
     [(9, .ptrc 0), (19, .numR), (20, .item 1 0), (21, .item 3 0), (22, .item 2 0), (24, .dc), (26, .ord 2), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (384, .ord 1), (408, .flag), (416, .carry)]
-def cn80078f84 : Cut Machine := ⟨0x80078f84, SF cfg, nf80078f84.A, fun m mh => envF cfg m mh, bN 24 1143⟩
+def cn80078f84 : Cut Machine := ⟨addr% B10553 + 0x20b4, SF cfg, nf80078f84.A, fun m mh => envF cfg m mh, bN 24 1143⟩
 def nf80078fb0 : Form Machine :=
-  netF 0x80078fb0 5 (.swp 8 22 104)
+  netF addr% B10553 + 0x20e0 5 (.swp 8 22 104)
     [(9, .ptrc 0), (12, .ln), (14, .dR), (15, .dS), (19, .numR), (21, .item 3 0), (24, .dc), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (408, .flag), (416, .carry)]
-def cn80078fb0 : Cut Machine := ⟨0x80078fb0, SWd cfg 22 104 1, nf80078fb0.A, fun m mh => envWd cfg 22 104 1 m mh, bS 24 22 21 73⟩
+def cn80078fb0 : Cut Machine := ⟨addr% B10553 + 0x20e0, SWd cfg 22 104 1, nf80078fb0.A, fun m mh => envWd cfg 22 104 1 m mh, bS 24 22 21 73⟩
 def nf80078ff0 : Form Machine :=
-  netF 0x80078ff0 5 (.ret2 8)
+  netF addr% B10553 + 0x2120 5 (.ret2 8)
     [(9, .ptrc 0), (19, .numR), (21, .item 3 0), (22, .item 2 0), (24, .dc), (27, .c 4)]
     [(224, .ptrc 312), (232, .ln), (248, .ptrc 832), (256, .ptrc 728), (264, .dR), (272, .dD), (280, .dS), (288, .ptrc 416), (320, .ptrc 624), (328, .ptrc 520), (408, .flag), (416, .carry)]
-def cn80078ff0 : Cut Machine := ⟨0x80078ff0, SF cfg, nf80078ff0.A, fun m mh => envF cfg m mh, bN 24 716⟩
+def cn80078ff0 : Cut Machine := ⟨addr% B10553 + 0x2120, SF cfg, nf80078ff0.A, fun m mh => envF cfg m mh, bN 24 716⟩
 
 end ZesuExec.Fn.SortBlock.C10553

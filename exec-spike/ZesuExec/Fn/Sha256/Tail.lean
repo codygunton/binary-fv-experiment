@@ -1,13 +1,15 @@
 import ZesuExec.Fn.Sha256.Loop
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
-# `zkvm_sha256`: the tail (`0x800ea280` → `0x800ea2b8`)
+# `zkvm_sha256`: the tail (`zkvm_sha256+0x100` → `zkvm_sha256+0x138`)
 
 From `TAt`: the 64 bytes at `sp + 0x28` zeroed (CSR `0x816`), the two slice-bound panics shown
 unreachable, the remaining `r = n mod 64` input bytes copied there (CSR `0x813`, register count:
 the count is staged at `Layout.extraParams`), the `r = 64` panic shown unreachable, and `0x80`
 stored at `sp + 0x28 + r` by hand (the executor does not store at a symbolic offset). The result
-is `PAt` at `0x800ea2b8`: the buffer at `sp + 0x28` is `Sha256.tailBuf msg`.
+is `PAt` at `zkvm_sha256+0x138`: the buffer at `sp + 0x28` is `Sha256.tailBuf msg`.
 -/
 
 namespace ZesuExec.Fn.Sha256
@@ -19,9 +21,9 @@ theorem msg_len {m0 : Machine} (hpre : Pre m0) : (msgOf m0).length = (m0.reg 11)
   · simp [msgOf, h0, readBytes]
   · exact (inNums hpre h0).len
 
-/-- At `0x800ea2b8`, after the `0x80` marker. -/
+/-- At `zkvm_sha256+0x138`, after the `0x80` marker. -/
 structure PAt (m0 m : Machine) : Prop where
-  pc : m.pc.toNat = 0x800ea2b8
+  pc : m.pc.toNat = addr% zkvm_sha256 + 0x138
   mid : Mid m0 m
   a1 : m.reg 11 = m0.reg 11
   st : FrameAt m 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) ((m0.reg 11).toNat / 64)))
@@ -40,7 +42,7 @@ theorem dst_frame {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) {lo len : Na
 
 /-- `csrsi 0x816, 2; addi zero, a5, 0x40; addi zero, a5, 0`: zero `sp + 0x28 .. + 0x68`. -/
 theorem t_fill {m0 m : Machine} (hpre : Pre m0) (h : TAt m0 m) :
-    ∃ m1, next zesuImage m = some (m1, 3) ∧ m1.pc.toNat = 0x800ea28c ∧ Mid m0 m1 ∧
+    ∃ m1, next zesuImage m = some (m1, 3) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x10c ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧
       FrameAt m1 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) ((m0.reg 11).toNat / 64))) ∧
       FrameAt m1 0x28 (List.replicate 64 0) := by
@@ -79,7 +81,7 @@ theorem t_fill {m0 m : Machine} (hpre : Pre m0) (h : TAt m0 m) :
 theorem mid_frame_st {m0 m m' : Machine} (hn : Nums m0) (hmid : Mid m0 m)
     (hreg : ∀ i, m'.reg i = m.reg i) {lo len : Nat} (hlo : lo + len ≤ 0x78)
     (hout : ∀ x : Word, ¬ ((spM m0).toNat + lo ≤ x.toNat ∧ x.toNat < (spM m0).toNat + lo + len) →
-      ¬ (0xa0000f00 ≤ x.toNat ∧ x.toNat < 0xa0000f08) → m'.mem x = m.mem x)
+      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0xf08) → m'.mem x = m.mem x)
     (hin : ∀ j < len, (m'.mem (spM m0 + BitVec.ofNat 64 (lo + j))).isSome)
     (hstg : ∀ j < 8, (m'.mem (stageW + BitVec.ofNat 64 j)).isSome) : Mid m0 m' := by
   have hsp : m'.reg 2 = spM m0 := by rw [hreg, hmid.sp]
@@ -107,17 +109,17 @@ theorem mid_frame_st {m0 m m' : Machine} (hn : Nums m0) (hmid : Mid m0 m)
     exact hmid.savedMem p hp i hi
   · intro i hi
     have hi16 : i < 16 := by simpa [bumpBytes] using hi
-    have hx : (bumpW + BitVec.ofNat 64 i).toNat = 0xa05340b8 + i := by
+    have hx : (bumpW + BitVec.ofNat 64 i).toNat = sym% ZISK_BUMP_HEAP_POS + 0x0 + i := by
       rw [BitVec.toNat_add]; simp [bumpW, bump]; omega
     rw [hout _ (by rw [hx]; omega) (by rw [hx]; omega)]; exact hmid.bump i hi
 
 /-- `csrs 0x813, a3; add zero, a0, a4`: the remaining `r` input bytes to `sp + 0x28`. -/
-theorem t_copy {m0 m : Machine} (hpre : Pre m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = 0x800ea29c)
+theorem t_copy {m0 m : Machine} (hpre : Pre m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x11c)
     (h13 : m.reg 13 = m0.reg 10 + BitVec.ofNat 64 (64 * ((m0.reg 11).toNat / 64)))
     (h10 : m.reg 10 = spM m0 + 0x28) (h14 : m.reg 14 = BitVec.ofNat 64 ((m0.reg 11).toNat % 64))
     {ST : List Byte} (hst : FrameAt m 8 ST) (hSTl : ST.length = 32)
     (hz : FrameAt m 0x28 (List.replicate 64 0)) :
-    ∃ m1, next zesuImage m = some (m1, 2) ∧ m1.pc.toNat = 0x800ea2a4 ∧ Mid m0 m1 ∧
+    ∃ m1, next zesuImage m = some (m1, 2) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x124 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧ FrameAt m1 8 ST ∧
       FrameAt m1 0x28 ((msgOf m0).drop (64 * ((m0.reg 11).toNat / 64)) ++
         List.replicate (64 - (m0.reg 11).toNat % 64) 0) := by
@@ -181,14 +183,14 @@ theorem t_copy {m0 m : Machine} (hpre : Pre m0) (hmid : Mid m0 m) (hpc : m.pc.to
       (m.reg 14) x := fun x => by rw [hm1]
   -- outside the copy and the staging word, memory is unchanged
   have hout : ∀ x : Word, ¬ ((spM m0).toNat + 0x28 ≤ x.toNat ∧ x.toNat < (spM m0).toNat + 0x28 + r) →
-      ¬ (0xa0000f00 ≤ x.toNat ∧ x.toNat < 0xa0000f08) → m1.mem x = m.mem x := by
+      ¬ (plat% extraParamsAddr ≤ x.toNat ∧ x.toNat < plat% ramAddr + 0xf08) → m1.mem x = m.mem x := by
     intro x hx hxs
     rw [hmem1]
     simp only [dmaMemcpyMem, hc, hd, Layout.extraParams]
     rw [if_neg (by omega), if_neg hxs, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   have hstg : ∀ j < 8, (m1.mem (stageW + BitVec.ofNat 64 j)).isSome := by
     intro j hj
-    have hx : (stageW + BitVec.ofNat 64 j).toNat = 0xa0000f00 + j := by
+    have hx : (stageW + BitVec.ofNat 64 j).toNat = plat% extraParamsAddr + 0x0 + j := by
       rw [BitVec.toNat_add]; simp [stageW, Layout.extraParams]; omega
     rw [hmem1]
     simp only [dmaMemcpyMem, hc, hd, Layout.extraParams, hx]
@@ -229,10 +231,10 @@ theorem t_copy {m0 m : Machine} (hpre : Pre m0) (hmid : Mid m0 m) (hpc : m.pc.to
       rw [this, List.getElem_replicate, List.getElem_replicate]
 
 /-- `sb a3, 0(a0)` with `a0 = sp + 0x28 + r`, `a3 = 0x80`, by hand. -/
-theorem t_sb {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = 0x800ea2b4)
+theorem t_sb {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x134)
     {r : Nat} (hr : r < 64) (h10 : m.reg 10 = spM m0 + 0x28 + BitVec.ofNat 64 r)
     (h13 : m.reg 13 = 0x80) {L : List Byte} (hL : L.length = 64) (hb : FrameAt m 0x28 L) :
-    ∃ m1, next zesuImage m = some (m1, 1) ∧ m1.pc.toNat = 0x800ea2b8 ∧ Mid m0 m1 ∧
+    ∃ m1, next zesuImage m = some (m1, 1) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x138 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧ FrameAt m1 0x28 (L.set r 0x80) ∧
       (∀ x : Word, ¬ (x.toNat = (spM m0).toNat + 0x28 + r) → m1.mem x = m.mem x) := by
   have := hn.lo; have := hn.hi; have := hn.al
@@ -285,8 +287,8 @@ theorem set_tail (D : List Byte) (hD : D.length < 64) :
     List.set_append_right _ _ (Nat.le_refl _), Nat.sub_self]
   simp
 
-sym_run runT1 := run zesuImage [0x800ea29c, 0x800ea514, 0x800ea528] 20 0x800ea28c SM
-sym_run runT2 := run zesuImage [0x800ea2b4, 0x800ea538] 20 0x800ea2a4 SM
+sym_run runT1 := run zesuImage [addr% zkvm_sha256 + 0x11c, addr% zkvm_sha256 + 0x394, addr% zkvm_sha256 + 0x3a8] 20 addr% zkvm_sha256 + 0x10c SM
+sym_run runT2 := run zesuImage [addr% zkvm_sha256 + 0x134, addr% zkvm_sha256 + 0x3b8] 20 addr% zkvm_sha256 + 0x124 SM
 
 theorem t1_facts : runT1_leaves = [runT1_leaves[0]!, runT1_leaves[1]!, runT1_leaves[2]!] ∧
     (runT1_leaves[0]!).conds = [.geu (.var 14) (.var 16)] ∧
@@ -307,7 +309,7 @@ theorem t2_facts : runT2_leaves = [runT2_leaves[0]!, runT2_leaves[1]!] ∧
     (∀ i : Fin 32, i.val ≠ 2 → i.val ≠ 10 → i.val ≠ 13 →
       (runT2_leaves[1]!).S.reg i.val = if i.val = 0 then .lit 0 else .var i.val) := by decide
 
-/-- `0x800ea280` → `0x800ea2b8`. -/
+/-- `zkvm_sha256+0x100` → `zkvm_sha256+0x138`. -/
 theorem tail_p {m0 m : Machine} (hpre : Pre m0) (h : TAt m0 m) :
     ∃ m', RunsIn zesuImage 14 m m' ∧ PAt m0 m' := by
   have hn := nums hpre

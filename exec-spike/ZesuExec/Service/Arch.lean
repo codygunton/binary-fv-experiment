@@ -5,7 +5,7 @@ import ZesuExec.Service.Basic
 
 * `csrrs rd, csr, x0` with `rd ≠ x0` reads CSR `csr` from memory: `rd := mem64[CSR_ADDR + 8 csr]`
   (`core/src/riscv2zisk_context.rs:1408-1426`; `CSR_ADDR`, `core/src/mem.rs:151`). Only `marchid`
-  (`0xf12`, `mem.rs:157`) is defined here; `_start` reads it (`0x800f5b48`).
+  (`0xf12`, `mem.rs:157`) is defined here; `_start` reads it (`_start+0x18`).
 * The ROM's start-up code (`add_entry_exit_jmp`, `riscv2zisk_context.rs:2276-2340`) stores
   `ARCH_ID_ZISK` at `CSR_ADDR + 8·0xf12` (`:2283-2293`), the trap vector, `x10 = INPUT_ADDR`
   (`:2306-2317`) and `x11 = OUTPUT_ADDR` (`:2319-2330`), then calls the program. `ZiskBoot` states

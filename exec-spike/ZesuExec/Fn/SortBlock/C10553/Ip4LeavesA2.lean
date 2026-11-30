@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the insertion sort's byte swap, its ends (S28)
 
-`0x8007c62c` with the swap's last byte done: the next inner step (`insIn_swap`, `0x8007c5f0`), or
-the element at the range's start: the next outer element (`insAt_next`, `0x8007c5d0`) or the end
-of the sort (`ins_end`, `0x8007c654`).
+`B10553+0x575c` with the swap's last byte done: the next inner step (`insIn_swap`, `B10553+0x5720`), or
+the element at the range's start: the next outer element (`insAt_next`, `B10553+0x5700`) or the end
+of the sort (`ins_end`, `B10553+0x5784`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C10553
@@ -50,7 +51,7 @@ theorem isw_last {m mh m' : Machine} {lS : SState} {g D s a b k : Nat} {Gc Gi : 
   have e : k + 1 = cfg.E := by rw [cfgE]; omega
   rw [← e]; exact hst.2
 
-theorem B10553.leaf_8007c62c_1 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves 0x8007c62c)[1]! := by
+theorem B10553.leaf_575c_1 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves addr% B10553 + 0x575c)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -128,7 +129,7 @@ theorem B10553.leaf_8007c62c_1 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B1
       rg_of r26 (by omega)]
     omega
 
-theorem B10553.leaf_8007c62c_2 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves 0x8007c62c)[2]! := by
+theorem B10553.leaf_575c_2 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves addr% B10553 + 0x575c)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA
@@ -186,7 +187,7 @@ theorem B10553.leaf_8007c62c_2 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B1
     rw [hBR'.1, hBR'.2, hBR.1, hBR.2]
     omega
 
-theorem B10553.leaf_8007c62c_3 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves 0x8007c62c)[3]! := by
+theorem B10553.leaf_575c_3 : LeafGoal B10553.plan B10553.plan.cuts[256]! (B10553.plan.leaves addr% B10553 + 0x575c)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hlv, hip, hsl, hP, hb, hr⟩ := ip4F_iff.mp hA

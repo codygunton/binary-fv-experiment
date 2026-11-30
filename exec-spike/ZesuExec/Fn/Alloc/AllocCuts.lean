@@ -1,5 +1,6 @@
 import ZesuExec.Fn.Alloc.AllocVc
 import ZesuExec.Fn.Alloc.Lemmas
+import ZesuExec.Image.Names
 
 /-! # `alloc`: the cut points with regions (head cell, pop path, bump pointers) -/
 
@@ -10,7 +11,7 @@ theorem heap_present {L : List (Word × Nat)} {m : Machine} (h : Heap L m) {a : 
     (ha : Arena a) : (m.mem a).isSome := by
   obtain ⟨st, hd, -⟩ := h; exact hd.present a ha
 
-theorem fl_cell {m : Machine} {k : Nat} (h11 : m.reg 11 = BitVec.ofNat 64 (0xa0534000 + 8 * k))
+theorem fl_cell {m : Machine} {k : Nat} (h11 : m.reg 11 = BitVec.ofNat 64 (sym% alt_fl_alloc.state + 0x0 + 8 * k))
     (hk : k < 22) : m.reg 11 + 8 = BitVec.ofNat 64 (flBase + 8 * k) := by
   rw [h11]; apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, toNat_ofNat_lt (by omega), toNat_ofNat_lt (by unfold flBase; omega)]
@@ -35,7 +36,7 @@ theorem regionOk_word {b : Word} (hlo : Layout.ramLo ≤ b.toNat) (hhi : b.toNat
   refine ⟨by simp [wordR], by simp [wordR, Nat.mod_one], ?_⟩
   simp [wordR, writable, inRange]; omega
 
-theorem AllocF.cut_800426a0 : CutOK AllocF.plan AllocF.plan.cuts[3]! :=
+theorem AllocF.cut_20c : CutOK AllocF.plan AllocF.plan.cuts[3]! :=
   cutOK_entry (sh := shapeP) (fun _ => rfl) fun g m hA => by
     obtain ⟨⟨hpre, hpc, -⟩, hmem, -, hok, h11⟩ := hA
     have hb := fl_cell h11 hok.2.2
@@ -73,7 +74,7 @@ theorem frame_avoid {L : List (Word × Nat)} {m : Machine} (hfr : CalleeFrameFre
   obtain ⟨t, ht, rfl⟩ := inRange_lit hb ha
   exact hfr _ hf (hp t ht)
 
-theorem AllocF.cut_800426a8 : CutOK AllocF.plan AllocF.plan.cuts[4]! :=
+theorem AllocF.cut_214 : CutOK AllocF.plan AllocF.plan.cuts[4]! :=
   cutOK_entry (sh := shapeP1) (fun _ => rfl) fun g m hA => by
     obtain ⟨⟨hpre, hpc, hK⟩, hmem, hok, h11, hv, hne⟩ := hA
     have hk := hok.2.2
@@ -173,14 +174,14 @@ theorem vars_present' {g : Sig} {m : Machine} {p1 : Nat} (hpre : AllocPre g.L g.
       rw [inRange_ofNat (by anum) (by anum)] at hr; omega]
     have := vars_present hpre.1 j hj; rwa [e] at this
 
-theorem AllocF.cut_80042740 : CutOK AllocF.plan AllocF.plan.cuts[7]! :=
+theorem AllocF.cut_2ac : CutOK AllocF.plan AllocF.plan.cuts[7]! :=
   cutV (fun g m hA i hi s hs => by
       simp only [ovB] at hs; split at hs
       · next h => cases hs; have : i = 12 := Fin.ext h; subst this; rw [hA.2.2.1]; rfl
       · simp at hs)
     (fun g m hA j hj => by rw [hA.2.1]; exact vars_present hA.1.1.1 j hj) (fun g m hA => hA.1.2.1)
 
-theorem AllocF.cut_80042760 : CutOK AllocF.plan AllocF.plan.cuts[8]! :=
+theorem AllocF.cut_2cc : CutOK AllocF.plan AllocF.plan.cuts[8]! :=
   cutV (fun g m hA i hi s hs => by
       simp only [ovT] at hs
       by_cases e12 : i.val = 12
@@ -192,14 +193,14 @@ theorem AllocF.cut_80042760 : CutOK AllocF.plan AllocF.plan.cuts[8]! :=
       obtain ⟨_, _, -, -, hR⟩ := hA.2.2.2; exact vars_present' hA.1.1 hR j hj)
     (fun g m hA => hA.1.2.1)
 
-theorem AllocF.cut_800426e0 : CutOK AllocF.plan AllocF.plan.cuts[5]! :=
+theorem AllocF.cut_24c : CutOK AllocF.plan AllocF.plan.cuts[5]! :=
   cutV (fun g m hA i hi s hs => by
       simp only [ovO] at hs; split at hs
       · next h => cases hs; have : i = 13 := Fin.ext h; subst this; rw [hA.2.2.2.2.1]; rfl
       · simp at hs)
     (fun g m hA j hj => by rw [hA.2.1]; exact vars_present hA.1.1.1 j hj) (fun g m hA => hA.1.2.1)
 
-theorem AllocF.cut_80042708 : CutOK AllocF.plan AllocF.plan.cuts[6]! :=
+theorem AllocF.cut_274 : CutOK AllocF.plan AllocF.plan.cuts[6]! :=
   cutV (fun g m hA i hi s hs => by
       simp only [ovO2] at hs
       by_cases e13 : i.val = 13

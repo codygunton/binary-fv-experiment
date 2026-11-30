@@ -1,4 +1,5 @@
 import ZesuExec.Fn.DTF.Ret
+import ZesuExec.Image.Names
 
 /-!
 # DTF: facts at a cut and at the end of a leaf (programme plan S7 step 4)
@@ -349,8 +350,8 @@ def shapeHolds (S : SState) (sh : Shape) : Bool :=
 
 /-- No `Extra` conjunct at `pc`. -/
 def noExtra (pc : Nat) : Bool :=
-  pc != 0x80000574 && pc != 0x80002138 && pc != 0x80002434 && pc != 0x800011f8 &&
-    pc != 0x800020ac && pc != 0x80002db8 && pc != 0x80002dbc && pc != 0x80002dc4 &&
+  pc != addr% DTF + 0x68 && pc != addr% DTF + 0x1c2c && pc != addr% DTF + 0x1f28 && pc != addr% DTF + 0xcec &&
+    pc != addr% DTF + 0x1ba0 && pc != addr% DTF + 0x28ac && pc != addr% DTF + 0x28b0 && pc != addr% DTF + 0x28b8 &&
     !authExtraPcs.contains pc
 
 theorem extra_of_no {pc : Nat} (h : noExtra pc = true) (σ : Sig) (m : Machine)
@@ -358,12 +359,12 @@ theorem extra_of_no {pc : Nat} (h : noExtra pc = true) (σ : Sig) (m : Machine)
   simp only [noExtra, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   simp only [Extra, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5,
-    if_neg (show ¬ (pc = 0x80002db8 ∨ pc = 0x80002dbc ∨ pc = 0x80002dc4) by omega)]
+    if_neg (show ¬ (pc = addr% DTF + 0x28ac ∨ pc = addr% DTF + 0x28b0 ∨ pc = addr% DTF + 0x28b8) by omega)]
   exact authExtra_none h9 σ m Xl
 
 /-- No `SiteX` conjunct at the return site `r`. -/
 def noSiteX (r : Nat) : Bool :=
-  r != 0x800020c0 && r != 0x8000211c && r != 0x80002180 && !authSitePcs.contains r
+  r != addr% DTF + 0x1bb4 && r != addr% DTF + 0x1c10 && r != addr% DTF + 0x1c74 && !authSitePcs.contains r
 
 theorem siteX_of_no {r : Nat} (h : noSiteX r = true) (σ : Sig) (m : Machine)
     (Xl : List (Word × Nat)) : SiteX r σ m Xl := by

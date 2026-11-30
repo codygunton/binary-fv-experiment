@@ -8,27 +8,32 @@ import ZesuExec.Vc.Sound
   leaves of each with compiled code, and records them in `zesuExt`.
 * `zesu_auto F` tries `cut_auto` on `CutOK` of every cut point and `leaf_diag` (`leaf_auto`'s
   stages in one pass that names the first stage left open) on `LeafGoal` of every leaf that has
-  no theorem yet; a success becomes the theorem `F.cut_<pc>` or `F.leaf_<pc>_<i>` (`pc` in
-  lower-case hex) and is recorded `auto`; a failure is recorded with the number of remaining goals
-  and the head symbol of the first, or the tactic's error (for a leaf, its residual class).
-* `zesu_assemble F` takes the theorems `F.cut_<pc>` / `F.leaf_<pc>_<i>` that exist (hand-written
+  no theorem yet; a success becomes the theorem `F.cut_<off>` or `F.leaf_<off>_<i>` and is
+  recorded `auto`; a failure is recorded with the number of remaining goals and the head symbol
+  of the first, or the tactic's error (for a leaf, its residual class).
+* `zesu_assemble F` takes the theorems `F.cut_<off>` / `F.leaf_<off>_<i>` that exist (hand-written
   ones are `manual`), makes the missing ones the fields of `structure F.Open : Prop`, and adds
   `theorem F.reach_from (o : F.Open)` by `vc_sound`, and `theorem F.reach` when nothing is missing.
 
-The statements are fixed: `F.cut_<pc> : CutOK F.plan F.plan.cuts[i]!` and
-`F.leaf_<pc>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leaves <pc>)[j]!` where `i` is the
+Item names (programme plan S31 step 3): `<off>` is the offset of the cut point's pc from the
+plan's entry, in lower-case hex (`planEntry`: the pc of the plan's first cut, its entry cut; the
+function's entry that `zesu-status` reports). `zesu_plan` rejects a cut before the entry cut. So
+an item's name survives a move of the function; `tools/zmap/names.py` makes the same names.
+
+The statements are fixed: `F.cut_<off> : CutOK F.plan F.plan.cuts[i]!` and
+`F.leaf_<off>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leaves <pc>)[j]!` where `i` is the
 index of the cut point at `pc`. The run equations `run … = some (F.plan.leaves pc)` are
-re-checked by the kernel with `Eq.refl`, as `sym_run` does, unless a theorem `F.run_<pc>` exists:
+re-checked by the kernel with `Eq.refl`, as `sym_run` does, unless a theorem `F.run_<off>` exists:
 then that theorem is the proof (`runProof?`; its `run` arguments and leaf list must match the
 conjunct's by `isDefEq` on the arguments, never by unfolding `run`, else assembly fails naming
 the cut), so the kernel compares arguments instead of evaluating every run again in one
 declaration; `hpos` by kernel `decide`.
 
 Alt cuts (S28-engine-2): `zesu_plan` rejects two cuts with the same pc and alt (`Cut.alt`) and
-records the leaves per (pc, alt). A cut with alt `k > 0` names its items with `_a<k>` after the pc:
-`F.cut_<pc>_a<k> : CutOK F.plan F.plan.cuts[i]!`,
-`F.leaf_<pc>_a<k>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leavesAlt <pc> <k>)[j]!`, and its
-run theorem is `F.run_<pc>_a<k>`; the items of alt `0` keep the names above.
+records the leaves per (pc, alt). A cut with alt `k > 0` names its items with `_a<k>` after the
+offset: `F.cut_<off>_a<k> : CutOK F.plan F.plan.cuts[i]!`,
+`F.leaf_<off>_a<k>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leavesAlt <pc> <k>)[j]!`, and its
+run theorem is `F.run_<off>_a<k>`; the items of alt `0` keep the names above.
 `unsafe` is confined to the evaluation of the plan's cut points and leaves; nothing it computes
 is trusted.
 -/
@@ -84,10 +89,16 @@ def hexNat (n : Nat) : String := String.ofList (Nat.toDigits 16 n)
 /-- `_a<k>` after the pc in the item names of a cut with alt `k > 0`, empty for alt `0`. -/
 def altSfx (alt : Nat) : String := if alt == 0 then "" else s!"_a{alt}"
 
-def cutItem (fn : Name) (pc : Nat) (alt : Nat := 0) : Name :=
-  fn ++ Name.mkSimple s!"cut_{hexNat pc}{altSfx alt}"
-def leafItem (fn : Name) (pc j : Nat) (alt : Nat := 0) : Name :=
-  fn ++ Name.mkSimple s!"leaf_{hexNat pc}{altSfx alt}_{j}"
+/-- The entry of a recorded plan: the pc of its first cut (its entry cut). -/
+def planEntry (cuts : Array CutInfo) : Nat := (cuts[0]?.map (·.pc)).getD 0
+
+/-- `F.cut_<off>` (`F.cut_<off>_a<k>`), `off` the cut's offset from the plan's entry. -/
+def cutItem (fn : Name) (off : Nat) (alt : Nat := 0) : Name :=
+  fn ++ Name.mkSimple s!"cut_{hexNat off}{altSfx alt}"
+def leafItem (fn : Name) (off j : Nat) (alt : Nat := 0) : Name :=
+  fn ++ Name.mkSimple s!"leaf_{hexNat off}{altSfx alt}_{j}"
+def runItem (fn : Name) (off : Nat) (alt : Nat := 0) : Name :=
+  fn ++ Name.mkSimple s!"run_{hexNat off}{altSfx alt}"
 
 /-- Fully qualified source text of a name. -/
 def rootTxt (n : Name) : String := "_root_." ++ n.toString
@@ -162,6 +173,10 @@ unsafe def elabZesuPlan : CommandElab := fun stx => do
     for (pc, alt, s0) in cs do
       if out.any (fun c => c.pc == pc && c.alt == alt) then
         throwError "zesu_plan: two cut points at 0x{hexNat pc}{if alt == 0 then "" else s!" with alt {alt}"}"
+      if let some (e, _, _) := cs.head? then
+        if pc < e then
+          throwError "zesu_plan: the cut at 0x{hexNat pc} lies before the entry cut 0x{hexNat e} \
+            (item names are offsets from the first cut)"
       let ls ← evalExpr (List Leaf) leafTy (← elabClosed (leavesTxt fn pc alt) leafTy)
       let infos := ls.toArray.map fun l =>
         let (e, t, ts) := exitInfo l.exit
@@ -214,15 +229,16 @@ def elabZesuAuto : CommandElab := fun stx => do
   let some cuts := planOf? (← getEnv) fn | throwError "zesu_auto: no plan for {fn}"
   let mut nAuto := 0
   let mut nTried := 0
+  let entry := planEntry cuts
   for h : i in [0:cuts.size] do
     let c := cuts[i]
-    let cn := cutItem fn c.pc c.alt
+    let cn := cutItem fn (c.pc - entry) c.alt
     unless (← getEnv).contains cn do
       nTried := nTried + 1
       tryItem fn cn (cutGoalTxt fn i) (← `(tactic| cut_auto))
       if (← getEnv).contains cn then nAuto := nAuto + 1
     for j in [0:c.leaves.size] do
-      let ln := leafItem fn c.pc j c.alt
+      let ln := leafItem fn (c.pc - entry) j c.alt
       unless (← getEnv).contains ln do
         nTried := nTried + 1
         tryItem fn ln (leafGoalTxt fn i c.pc j c.alt) (← `(tactic| leaf_diag))
@@ -243,13 +259,13 @@ def allOfIdx (α Q l : Expr) (n : Nat) (pf : Nat → TermElabM Expr) : TermElabM
     chain := mkApp4 (mkConst ``And.intro) (mkApp Qi (mkNatLit k)) (mkApp rest tail) (← pf k) chain
   pure (mkApp5 (mkConst ``forall_mem_of_idx) α inst Q l chain)
 
-/-- The proof of the run equation `want` of the cut at `pc` with alt `alt` by the theorem
-`fn.run_<pc>` (`fn.run_<pc>_a<k>` for alt `k > 0`), if it exists. Both statements must be
-`f a₁ … aₙ = some l` with the same head `f` (`run` or `runWith`); the arguments are compared
-with `want`'s, the theorem's `l` with `ls` (the cut's leaf list as the items state it), by
-`isDefEq`; `f` itself is never unfolded. -/
-def runProof? (fn : Name) (pc alt : Nat) (want ls : Expr) : TermElabM (Option Expr) := do
-  let rn := fn ++ Name.mkSimple s!"run_{hexNat pc}{altSfx alt}"
+/-- The proof of the run equation `want` of the cut at `pc` (offset `off` from the plan's entry)
+with alt `alt` by the theorem `fn.run_<off>` (`fn.run_<off>_a<k>` for alt `k > 0`), if it
+exists. Both statements must be `f a₁ … aₙ = some l` with the same head `f` (`run` or
+`runWith`); the arguments are compared with `want`'s, the theorem's `l` with `ls` (the cut's leaf
+list as the items state it), by `isDefEq`; `f` itself is never unfolded. -/
+def runProof? (fn : Name) (pc off alt : Nat) (want ls : Expr) : TermElabM (Option Expr) := do
+  let rn := runItem fn off alt
   let some ci := (← getEnv).find? rn | return none
   let parts (e : Expr) : TermElabM (Option (Expr × Array Expr × Expr)) := do
     let e ← instantiateMVars (← whnfR e)
@@ -279,10 +295,10 @@ def elabZesuAssemble : CommandElab := fun stx => do
   let mut items : Array (Name × Name × String) := #[]
   for h : i in [0:cuts.size] do
     let c := cuts[i]
-    let cn := cutItem fn c.pc c.alt
+    let cn := cutItem fn (c.pc - planEntry cuts) c.alt
     items := items.push (cn, Name.mkSimple cn.getString!, cutGoalTxt fn i)
     for j in [0:c.leaves.size] do
-      let ln := leafItem fn c.pc j c.alt
+      let ln := leafItem fn (c.pc - planEntry cuts) j c.alt
       items := items.push (ln, Name.mkSimple ln.getString!, leafGoalTxt fn i c.pc j c.alt)
   -- check the statements of existing theorems
   let mut manual := #[]
@@ -323,7 +339,7 @@ def elabZesuAssemble : CommandElab := fun stx => do
     let hruns ← allOfIdx cutTy (← predOf hrunsTy) cutsE n fun i => do
       let c := cuts[i]!
       let ls ← elabClosed (leavesTxt fn c.pc c.alt)
-      match ← runProof? fn c.pc c.alt ((← predOf hrunsTy).beta #[← cutE i]) ls with
+      match ← runProof? fn c.pc (c.pc - planEntry cuts) c.alt ((← predOf hrunsTy).beta #[← cutE i]) ls with
       | some p => pure p
       | none =>
         pure (mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
@@ -337,7 +353,7 @@ def elabZesuAssemble : CommandElab := fun stx => do
         if opens.contains name then mkApp (mkConst (openName ++ Name.mkSimple name.getString!)) o
         else mkConst name
       let hcut ← allOfIdx cutTy (← predOf hcutTy) cutsE n fun i =>
-        pure (proofOf (cutItem fn cuts[i]!.pc cuts[i]!.alt))
+        pure (proofOf (cutItem fn (cuts[i]!.pc - planEntry cuts) cuts[i]!.alt))
       let hleaf ← allOfIdx cutTy (← predOf hleafTy) cutsE n fun i => do
         let c := cuts[i]!
         let ci ← cutE i
@@ -345,7 +361,7 @@ def elabZesuAssemble : CommandElab := fun stx => do
           mkLambdaFVars #[l] (mkAppN (mkConst ``LeafGoal) #[σ, img, P, ci, l])
         let ls ← elabClosed (leavesTxt fn c.pc c.alt)
         allOfIdx (mkConst ``Leaf) Q ls c.leaves.size fun j =>
-          pure (proofOf (leafItem fn c.pc j c.alt))
+          pure (proofOf (leafItem fn (c.pc - planEntry cuts) j c.alt))
       let concl := vcTy.bindingBody!.bindingBody!.bindingBody!.bindingBody!
       let val ← mkLambdaFVars #[o] (mkApp4 vc hruns hpos hcut hleaf)
       let ty ← mkForallFVars #[o] concl

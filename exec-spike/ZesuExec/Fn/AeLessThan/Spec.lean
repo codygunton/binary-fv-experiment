@@ -1,15 +1,16 @@
 import ZesuExec.Fn.Common
 import ZesuExec.Fn.MergeInPlace.Model
+import ZesuExec.Image.Names
 
 /-!
-# `main.buildAccessedEntries__struct_5732.lt` (`0x80074980`, 247 instructions): contract
+# `main.buildAccessedEntries__struct_5732.lt` (`Ae+0x0`, 247 instructions): contract
 
 The comparator `sort.block.block__anon_9057` sorts `SortEntry` values (24 bytes) with.
 Source (`main.zig`, `buildAccessedEntries`): `SortEntry = struct { addr: [20]u8, idx: u32 }`,
 `lt(_, a, b) = std.mem.lessThan(u8, &a.addr, &b.addr)`. Zig reorders the fields: `idx` is at
 offset 0 and the 20-byte `addr` at offset 4 (read from the binary: the loads are bytes
 `0x4`–`0x17`). Zig passes the two 24-byte values by reference: `a0` = `&a`, `a1` = `&b`. The
-code is the one of `BaLessThan` (`0x8007cdbc`) instruction for instruction with the field offset
+code is the one of `BaLessThan` (`L5392+0x0`) instruction for instruction with the field offset
 `0x50` replaced by `0x4`: it compares byte `0x4` of both, then on equality saves `ra`,
 `s0`–`s11` in a 208-byte frame, loads bytes `0x6`–`0x17` of both (spilling 13 of them into the
 frame) and byte `0x5`, and compares byte by byte; the first differing byte decides (`sltu`), all
@@ -30,7 +31,7 @@ open ZesuExec ZesuExec.Fn.MergeInPlace
 /-- `n` as a word. -/
 abbrev w (n : Nat) : Word := BitVec.ofNat 64 n
 
-def entry : Nat := 0x80074980
+def entry : Nat := addr% Ae
 /-- 68 instructions on the longest path (all 20 bytes equal); the frame is 208 bytes. -/
 def bound : Nat := 400
 def fs : Nat := 208

@@ -1,19 +1,20 @@
 import ZesuExec.Fn.SortBlock.C9057.IpPlForms
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop's rotation (S28, P2)
 
-After count `a` of `pull[0]`'s pull loop (`IpPlForms.lean`, `pq` at `0x8006f004`, `index = F - a - 1`),
+After count `a` of `pull[0]`'s pull loop (`IpPlForms.lean`, `pq` at `B9057+0x37ac`, `index = F - a - 1`),
 the inlined `mem.rotate` of `[index, from)` by `count` (`block.zig` 494) with `from - index - count = 0`:
-its first reversal is empty (the exit at `0x8006f004`), the second and the third each reverse
+its first reversal is empty (the exit at `B9057+0x37ac`), the second and the third each reverse
 `[F - a, F)` (`revAt` of `Fn/Rotate`, two items exchanged per iteration by the `SSw` loops, as the
-2-way branch's rotation, `PwLeaves4.lean`), together the identity; then `0x8006ee84` (`pd`).
+2-way branch's rotation, `PwLeaves4.lean`), together the identity; then `B9057+0x362c` (`pd`).
 
-* `rh` at `0x8006f498` (the second reversal's head; `SF`);
-* `ro` at `0x8006f524` (its loop, `t` pairs done; `SSw 15 11 16 23`: `s0`… `a5 = &items[F-1-t] + 11`,
+* `rh` at `B9057+0x3c40` (the second reversal's head; `SF`);
+* `ro` at `B9057+0x3ccc` (its loop, `t` pairs done; `SSw 15 11 16 23`: `s0`… `a5 = &items[F-1-t] + 11`,
   `a6 = &items[F-a+t] + 23`, `a7` the end);
-* `rs` at `0x8006f670` (the third reversal's head; `SF`, `a3 = 8(F-1)`, `a4 = 32(F-1)`);
-* `rt` at `0x8006f6d8` (its loop, `t` pairs done; `SSw 11 11 10 23`).
+* `rs` at `B9057+0x3e18` (the third reversal's head; `SF`, `a3 = 8(F-1)`, `a4 = 32(F-1)`);
+* `rt` at `B9057+0x3e80` (its loop, `t` pairs done; `SSw 11 11 10 23`).
 
 Every phase keeps `P3.slots .pd` (count `a`, `index`) and the rotation's slots 232 (`from = F - 1`),
 160 (`from - index = a`), 168 and 176 (`index << 5`, `index << 3`).
@@ -112,12 +113,12 @@ def bRs (m mh : Machine) : Nat := bRb m mh + 2 ^ 25 + 300
 def bRt (m mh : Machine) : Nat :=
   bRb m mh + 2 ^ 24 + 200 + 400 * ((mh.reg (Fin.ofNat 32 12) - mh.reg (Fin.ofNat 32 10)).toNat / 24)
 
-def c5f498 : Cut Machine := ⟨0x8006f498, SF cfg, (i5F 0x8006f498 .rh).A, fun m mh => envF cfg m mh, bRh⟩
+def c5f498 : Cut Machine := ⟨addr% B9057 + 0x3c40, SF cfg, (i5F addr% B9057 + 0x3c40 .rh).A, fun m mh => envF cfg m mh, bRh⟩
 def c5f524 : Cut Machine :=
-  ⟨0x8006f524, SSw 15 11 16 23, (i5F 0x8006f524 .ro).A, fun m mh => envSw 15 11 16 23 m mh, bRo⟩
-def c5f670 : Cut Machine := ⟨0x8006f670, SF cfg, (i5F 0x8006f670 .rs).A, fun m mh => envF cfg m mh, bRs⟩
+  ⟨addr% B9057 + 0x3ccc, SSw 15 11 16 23, (i5F addr% B9057 + 0x3ccc .ro).A, fun m mh => envSw 15 11 16 23 m mh, bRo⟩
+def c5f670 : Cut Machine := ⟨addr% B9057 + 0x3e18, SF cfg, (i5F addr% B9057 + 0x3e18 .rs).A, fun m mh => envF cfg m mh, bRs⟩
 def c5f6d8 : Cut Machine :=
-  ⟨0x8006f6d8, SSw 11 11 10 23, (i5F 0x8006f6d8 .rt).A, fun m mh => envSw 11 11 10 23 m mh, bRt⟩
+  ⟨addr% B9057 + 0x3e80, SSw 11 11 10 23, (i5F addr% B9057 + 0x3e80 .rt).A, fun m mh => envSw 11 11 10 23 m mh, bRt⟩
 
 /-- A rotation head in `SF`. -/
 theorem i5_cut {pc : Nat} {ph : P5} {m mh : Machine} (hA : (i5F pc ph).A m mh) :

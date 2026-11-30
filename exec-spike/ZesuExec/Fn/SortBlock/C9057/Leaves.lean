@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.Lemmas
 import ZesuExec.Vc.Tactics
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the short input's cut lemmas and leaves
@@ -10,7 +11,7 @@ propositions and use the shared step lemmas of `Fn/SortBlock/Cuts.lean` (`entry_
 `plain_step`, `epi_post`, the cut facts) and this copy's lemmas (`C9057/Lemmas.lean`: the
 comparator `call_pre`/`call_post`, `mem.swap` `swap_pre_body`/`swap_post`, the epilogue state
 `stepE_mem`, the tail call `tail_post`, the model `sp_*`). The entry's leaf 0 (`len ≥ 4`, to the
-network loop head `0x8006baa4`) belongs to the network loop's proof.
+network loop head `B9057+0x24c`) belongs to the network loop's proof.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -22,7 +23,7 @@ set_option maxRecDepth 4000
 
 /-! ## Cut points -/
 
-theorem B9057.cut_8006b858 : CutOK B9057.plan B9057.plan.cuts[0]! := by
+theorem B9057.cut_0 : CutOK B9057.plan B9057.plan.cuts[0]! := by
   cut_intro
   rintro g m hA
   have h : fE.A g m := hA
@@ -30,43 +31,43 @@ theorem B9057.cut_8006b858 : CutOK B9057.plan B9057.plan.cuts[0]! := by
   obtain ⟨rfl, hpc, hpre⟩ := h
   exact ⟨(cut0_facts hpre).1, (cut0_facts hpre).2, hpre.1, hpc⟩
 
-theorem B9057.cut_8006b8d8 : CutOK B9057.plan B9057.plan.cuts[1]! := by
+theorem B9057.cut_80 : CutOK B9057.plan B9057.plan.cuts[1]! := by
   cut_intro
   intro m mh h
   obtain ⟨-, hpc, -, hcom, -, -, -⟩ := retF_iff.1 h
   exact ⟨Rotate.cutO_facts.1, Rotate.cutO_facts.2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006b8f0 : CutOK B9057.plan B9057.plan.cuts[2]! := by
+theorem B9057.cut_98 : CutOK B9057.plan B9057.plan.cuts[2]! := by
   cut_intro
   intro m mh h
   obtain ⟨-, hpc, -, hcom, -, -⟩ := itF_iff.1 h
   exact ⟨Rotate.cutO_facts.1, Rotate.cutO_facts.2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006b904 : CutOK B9057.plan B9057.plan.cuts[3]! := by
+theorem B9057.cut_ac : CutOK B9057.plan B9057.plan.cuts[3]! := by
   cut_intro
   intro m mh h
   obtain ⟨-, hpc, -, hcom, -, -, -⟩ := retF_iff.1 h
   exact ⟨Rotate.cutO_facts.1, Rotate.cutO_facts.2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006b920 : CutOK B9057.plan B9057.plan.cuts[4]! := by
+theorem B9057.cut_c8 : CutOK B9057.plan B9057.plan.cuts[4]! := by
   cut_intro
   intro m mh h
   obtain ⟨-, hpc, -, hcom, -, -⟩ := itF_iff.1 h
   exact ⟨Rotate.cutO_facts.1, Rotate.cutO_facts.2, hcom.1, hpc⟩
 
-theorem B9057.cut_8006b930 : CutOK B9057.plan B9057.plan.cuts[5]! := by
+theorem B9057.cut_d8 : CutOK B9057.plan B9057.plan.cuts[5]! := by
   cut_intro
   intro m mh h
   obtain ⟨hpre, hpc, -, hcom, -, -, -⟩ := retF_iff.1 h
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B9057.cut_800740c8 : CutOK B9057.plan B9057.plan.cuts[6]! := by
+theorem B9057.cut_8870 : CutOK B9057.plan B9057.plan.cuts[6]! := by
   cut_intro
   intro m mh h
   obtain ⟨hpre, hpc, -, hcom, -, -, -⟩ := retF_iff.1 h
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem B9057.cut_80074124 : CutOK B9057.plan B9057.plan.cuts[7]! := by
+theorem B9057.cut_88cc : CutOK B9057.plan B9057.plan.cuts[7]! := by
   cut_intro
   intro g mh h
   obtain ⟨hpre, hpc, hcom, -⟩ := epiF_iff.1 h
@@ -74,7 +75,7 @@ theorem B9057.cut_80074124 : CutOK B9057.plan B9057.plan.cuts[7]! := by
 
 /-! ## Entry (`len = 3`, `len ≤ 1`, `len = 2`) -/
 
-theorem B9057.leaf_8006b858_1 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves 0x8006b858)[1]! := by
+theorem B9057.leaf_0_1 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves addr% B9057)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨rfl, hpc, hpre⟩ := fE_iff.mp hA
@@ -84,7 +85,7 @@ theorem B9057.leaf_8006b858_1 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
   dsimp only at hm' he hso
   simp only [ExitOk] at he
   have hst := entry_step hpre hm' hso rfl rfl rfl rfl
-  have r1 : m'.reg 1 = w 0x8006b8d8 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0x80 := (Rotate.reg_at hm' 1).trans rfl
   have r10 : m'.reg 10 = ptr mh + w (cfg.E * 1) := (Rotate.reg_at hm' 10).trans (by
     simp [SState.reg, Sym.eval, env0, entryEnv, Env.base, cfgE])
   have r11 : m'.reg 11 = ptr mh + w (cfg.E * 0) := (Rotate.reg_at hm' 11).trans (by
@@ -106,7 +107,7 @@ theorem B9057.leaf_8006b858_1 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
     exact ⟨(hq.2.2.2.2 9 (by decide)).trans r9, (hq.2.2.2.2 18 (by decide)).trans r18, trivial⟩
   · simp [ltC, AeLessThan.bound, bound]
 
-theorem B9057.leaf_8006b858_2 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves 0x8006b858)[2]! := by
+theorem B9057.leaf_0_2 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves addr% B9057)[2]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨rfl, hpc, hpre⟩ := fE_iff.mp hA
@@ -128,7 +129,7 @@ theorem B9057.leaf_8006b858_2 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
   · exact epiF_iff.mpr ⟨hpre, he, hst.1, G0 cfg mh, hst.2, sp_short hlen⟩
   · simp [bound]
 
-theorem B9057.leaf_8006b858_3 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves 0x8006b858)[3]! := by
+theorem B9057.leaf_0_3 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.leaves addr% B9057)[3]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨rfl, hpc, hpre⟩ := fE_iff.mp hA
@@ -138,7 +139,7 @@ theorem B9057.leaf_8006b858_3 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
   dsimp only at hm' he hso
   simp only [ExitOk] at he
   have hst := entry_step hpre hm' hso rfl rfl rfl rfl
-  have r1 : m'.reg 1 = w 0x800740c8 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0x8870 := (Rotate.reg_at hm' 1).trans rfl
   have r10 : m'.reg 10 = ptr mh + w (cfg.E * 1) := (Rotate.reg_at hm' 10).trans (by
     simp [SState.reg, Sym.eval, env0, entryEnv, Env.base, cfgE])
   have r11 : m'.reg 11 = ptr mh + w (cfg.E * 0) := (Rotate.reg_at hm' 11).trans (by
@@ -162,7 +163,7 @@ theorem B9057.leaf_8006b858_3 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.p
 
 /-! ## Three elements: after the first comparison (`if lt(x1, x0) swap(0, 1)`) -/
 
-theorem B9057.leaf_8006b8d8_0 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.plan.leaves 0x8006b8d8)[0]! := by
+theorem B9057.leaf_80_0 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.plan.leaves addr% B9057 + 0x80)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -183,7 +184,7 @@ theorem B9057.leaf_8006b8d8_0 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.p
     exact ⟨(hk 9 (by decide)).trans hR.1, (hk 18 (by decide)).trans hR.2.1, trivial⟩
   · decide
 
-theorem B9057.leaf_8006b8d8_1 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.plan.leaves 0x8006b8d8)[1]! := by
+theorem B9057.leaf_80_1 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.plan.leaves addr% B9057 + 0x80)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -196,7 +197,7 @@ theorem B9057.leaf_8006b8d8_1 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.p
   simp only [ExitOk] at he
   have hk := Rotate.keeps_of hm' (Rotate.entryEnv_vars_lt _ _) (l := [2, 8, 9, 18]) (by decide)
   have hst := plain_step hpre hcom hs hso (hk 2 (by decide)) (hk 8 (by decide))
-  have r1 : m'.reg 1 = w 0x8006b8f0 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0x98 := (Rotate.reg_at hm' 1).trans rfl
   have r9 : m'.reg (Fin.ofNat 32 9) = ptr m := (hk 9 (by decide)).trans hR.1
   have r18 : m'.reg (Fin.ofNat 32 18) = ptr m + w 24 := (hk 18 (by decide)).trans hR.2.1
   have r10 : m'.reg 10 = ptr m + w (cfg.E * 0) := (Rotate.reg_at hm' 10).trans (by
@@ -217,7 +218,7 @@ theorem B9057.leaf_8006b8d8_1 : LeafGoal B9057.plan B9057.plan.cuts[1]! (B9057.p
 
 /-! ## Three elements: the second comparison `lt(x2, x1)` -/
 
-theorem B9057.leaf_8006b8f0_0 : LeafGoal B9057.plan B9057.plan.cuts[2]! (B9057.plan.leaves 0x8006b8f0)[0]! := by
+theorem B9057.leaf_98_0 : LeafGoal B9057.plan B9057.plan.cuts[2]! (B9057.plan.leaves addr% B9057 + 0x98)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, hR⟩ := itF_iff.mp hA
@@ -227,7 +228,7 @@ theorem B9057.leaf_8006b8f0_0 : LeafGoal B9057.plan B9057.plan.cuts[2]! (B9057.p
   simp only [ExitOk] at he
   have hk := Rotate.keeps_of hm' (Rotate.entryEnv_vars_lt _ _) (l := [2, 8, 9, 18]) (by decide)
   have hst := plain_step hpre hcom hs hso (hk 2 (by decide)) (hk 8 (by decide))
-  have r1 : m'.reg 1 = w 0x8006b904 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0xac := (Rotate.reg_at hm' 1).trans rfl
   have r9 : m'.reg (Fin.ofNat 32 9) = ptr m := (hk 9 (by decide)).trans hR.1
   have r18 : m'.reg (Fin.ofNat 32 18) = ptr m + w 24 := (hk 18 (by decide)).trans hR.2.1
   have r10 : m'.reg 10 = ptr m + w (cfg.E * 2) := (Rotate.reg_at hm' 10).trans (by
@@ -252,7 +253,7 @@ theorem B9057.leaf_8006b8f0_0 : LeafGoal B9057.plan B9057.plan.cuts[2]! (B9057.p
 
 /-! ## Three elements: after the second comparison (`if lt(x2, x1) swap(1, 2)`) -/
 
-theorem B9057.leaf_8006b904_0 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.plan.leaves 0x8006b904)[0]! := by
+theorem B9057.leaf_ac_0 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.plan.leaves addr% B9057 + 0xac)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -265,7 +266,7 @@ theorem B9057.leaf_8006b904_0 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.p
   simp only [ExitOk] at he
   have hk := Rotate.keeps_of hm' (Rotate.entryEnv_vars_lt _ _) (l := [2, 8, 9, 18]) (by decide)
   have hst := plain_step hpre hcom hs hso (hk 2 (by decide)) (hk 8 (by decide))
-  have r1 : m'.reg 1 = w 0x8006b920 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0xc8 := (Rotate.reg_at hm' 1).trans rfl
   have r9 : m'.reg (Fin.ofNat 32 9) = ptr m := (hk 9 (by decide)).trans hR.1
   have r18 : m'.reg (Fin.ofNat 32 18) = ptr m + w 24 := (hk 18 (by decide)).trans hR.2.1
   have r10 : m'.reg 10 = ptr m + w (cfg.E * 1) := (Rotate.reg_at hm' 10).trans (by
@@ -284,7 +285,7 @@ theorem B9057.leaf_8006b904_0 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.p
     exact ⟨(hq.2.2.2 9 (by decide)).trans r9, (hq.2.2.2 18 (by decide)).trans r18, trivial⟩
   · simp [swapC, MemSwap.C9080.bound]
 
-theorem B9057.leaf_8006b904_1 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.plan.leaves 0x8006b904)[1]! := by
+theorem B9057.leaf_ac_1 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.plan.leaves addr% B9057 + 0xac)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -303,7 +304,7 @@ theorem B9057.leaf_8006b904_1 : LeafGoal B9057.plan B9057.plan.cuts[3]! (B9057.p
 
 /-! ## Three elements: the third comparison `lt(x1, x0)` -/
 
-theorem B9057.leaf_8006b920_0 : LeafGoal B9057.plan B9057.plan.cuts[4]! (B9057.plan.leaves 0x8006b920)[0]! := by
+theorem B9057.leaf_c8_0 : LeafGoal B9057.plan B9057.plan.cuts[4]! (B9057.plan.leaves addr% B9057 + 0xc8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, hR⟩ := itF_iff.mp hA
@@ -313,7 +314,7 @@ theorem B9057.leaf_8006b920_0 : LeafGoal B9057.plan B9057.plan.cuts[4]! (B9057.p
   simp only [ExitOk] at he
   have hk := Rotate.keeps_of hm' (Rotate.entryEnv_vars_lt _ _) (l := [2, 8, 9, 18]) (by decide)
   have hst := plain_step hpre hcom hs hso (hk 2 (by decide)) (hk 8 (by decide))
-  have r1 : m'.reg 1 = w 0x8006b930 := (Rotate.reg_at hm' 1).trans rfl
+  have r1 : m'.reg 1 = w addr% B9057 + 0xd8 := (Rotate.reg_at hm' 1).trans rfl
   have r9 : m'.reg (Fin.ofNat 32 9) = ptr m := (hk 9 (by decide)).trans hR.1
   have r18 : m'.reg (Fin.ofNat 32 18) = ptr m + w 24 := (hk 18 (by decide)).trans hR.2.1
   have r10 : m'.reg 10 = ptr m + w (cfg.E * 1) := (Rotate.reg_at hm' 10).trans (by
@@ -333,10 +334,10 @@ theorem B9057.leaf_8006b920_0 : LeafGoal B9057.plan B9057.plan.cuts[4]! (B9057.p
     exact ⟨(hq.2.2.2.2 9 (by decide)).trans r9, (hq.2.2.2.2 18 (by decide)).trans r18, trivial⟩
   · simp [ltC, AeLessThan.bound]
 
-/-! ## After the last comparison (three elements: `0x8006b930`; two: `0x800740c8`): the epilogue,
+/-! ## After the last comparison (three elements: `B9057+0xd8`; two: `B9057+0x8870`): the epilogue,
 or `swap(0, 1)` as a tail call after it -/
 
-theorem B9057.leaf_8006b930_0 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.plan.leaves 0x8006b930)[0]! := by
+theorem B9057.leaf_d8_0 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.plan.leaves addr% B9057 + 0xd8)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -358,7 +359,7 @@ theorem B9057.leaf_8006b930_0 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.p
       by rw [hlen]; exact sp3_keep2 hlt⟩
   · decide
 
-theorem B9057.leaf_8006b930_1 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.plan.leaves 0x8006b930)[1]! := by
+theorem B9057.leaf_d8_1 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.plan.leaves addr% B9057 + 0xd8)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -384,7 +385,7 @@ theorem B9057.leaf_8006b930_1 : LeafGoal B9057.plan B9057.plan.cuts[5]! (B9057.p
   · simp [swapC, MemSwap.C9080.bound]
   · rename_i m'' hpost; exact ht.2 m'' hpost
 
-theorem B9057.leaf_800740c8_0 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.plan.leaves 0x800740c8)[0]! := by
+theorem B9057.leaf_8870_0 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.plan.leaves addr% B9057 + 0x8870)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -406,7 +407,7 @@ theorem B9057.leaf_800740c8_0 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.p
       by rw [hlen]; exact sp2_keep hlt⟩
   · decide
 
-theorem B9057.leaf_800740c8_1 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.plan.leaves 0x800740c8)[1]! := by
+theorem B9057.leaf_8870_1 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.plan.leaves addr% B9057 + 0x8870)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hlen, hcom, hs, h10, hR⟩ := retF_iff.mp hA
@@ -434,7 +435,7 @@ theorem B9057.leaf_800740c8_1 : LeafGoal B9057.plan B9057.plan.cuts[6]! (B9057.p
 
 /-! ## The epilogue -/
 
-theorem B9057.leaf_80074124_0 : LeafGoal B9057.plan B9057.plan.cuts[7]! (B9057.plan.leaves 0x80074124)[0]! := by
+theorem B9057.leaf_88cc_0 : LeafGoal B9057.plan B9057.plan.cuts[7]! (B9057.plan.leaves addr% B9057 + 0x88cc)[0]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨hpre, hpc, hcom, G, hs, hsp⟩ := epiF_iff.mp hA

@@ -1,7 +1,8 @@
 import ZesuExec.Fn.Sha256.Pad
+import ZesuExec.Image.Names
 
 /-!
-# `zkvm_sha256`: the output (`0x800ea394` → return)
+# `zkvm_sha256`: the output (`zkvm_sha256+0x214` → return)
 
 One symbolic piece in shape `shapeO` (the frame at `sp`, `out` at `a2`): the eight state words
 loaded (`lw`), byte-reversed (`rev8`) and stored big-endian to `out`, `a0 = 0`, the saved
@@ -92,7 +93,7 @@ theorem segO {cuts : List Nat} {fuel pc : Nat} {ls : List Leaf}
   · exact Or.inl hin
   · exact Or.inr hin
 
-sym_run runO := run zesuImage [] 200 0x800ea394 SO
+sym_run runO := run zesuImage [] 200 addr% zkvm_sha256 + 0x214 SO
 
 /-- `ra` as the return reads it. -/
 def raSym : Sym := .bin .and (.init 0 216 8) (.lit 18446744073709551614)
@@ -182,7 +183,7 @@ theorem finish_length (msg : List Byte) (H : List Sha256.W32) : (Sha256.finish m
 
 theorem calleeSaved_saved : ∀ i ∈ calleeSaved, i = 2 ∨ ∃ p ∈ savedRegs, p.1 = i := by decide
 
-/-- `0x800ea394` → return, and `Post`. -/
+/-- `zkvm_sha256+0x214` → return, and `Post`. -/
 theorem out_post {m0 m : Machine} (hpre : Pre m0) (h : OAt m0 m) :
     ∃ m', RunsIn zesuImage 96 m m' ∧ Post m0 m' := by
   have hn := nums hpre
@@ -227,7 +228,7 @@ theorem out_post {m0 m : Machine} (hpre : Pre m0) (h : OAt m0 m) :
     rw [this, out_byte hH h.st i hi32]
   · intro i hi
     have hi16 : i < 16 := by simpa [bumpBytes] using hi
-    have hx : (BitVec.ofNat 64 bump + BitVec.ofNat 64 i).toNat = 0xa05340b8 + i := by
+    have hx : (BitVec.ofNat 64 bump + BitVec.ofNat 64 i).toNat = sym% ZISK_BUMP_HEAP_POS + 0x0 + i := by
       rw [BitVec.toNat_add]; simp [bump]; omega
     rw [hkeep _ (by unfold InRange; rw [hx]; omega) (by unfold InRange; rw [hx]; omega)]
     exact h.mid.bump i hi

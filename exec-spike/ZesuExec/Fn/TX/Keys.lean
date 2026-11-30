@@ -1,9 +1,10 @@
 import ZesuExec.Fn.TX.Entry
+import ZesuExec.Image.Names
 
 /-!
 # TX: error exits at the keys list and the keys (programme plan S6 step 6)
 
-`0x8000015c`: the item after the address is not a list; `0x800001a0`: a key is not a 32-byte
+`TX+0x15c`: the item after the address is not a list; `TX+0x1a0`: a key is not a 32-byte
 string. Either makes `entryWalk` of the entry `none`.
 -/
 
@@ -45,7 +46,7 @@ theorem aft_eq (σ : Sig) (o : Obs) (k : Kobs) (hk : k.eh + k.el ≤ o.p - o.i)
   have hc : itemConsumed k.ah 20 = k.ah + 20 := Nat.mod_eq_of_lt (by omega)
   simp only [aft, itemRest, ent_eq σ o k hk, List.drop_take, List.drop_drop, hc]
 
-/-! ## `0x8000015c`: after the keys list's `decodeItem` -/
+/-! ## `TX+0x15c`: after the keys list's `decodeItem` -/
 
 theorem ret15c {σ : Sig} {m : Machine} (h : ARet f2C (unit Site158) σ m) :
     Common σ m ∧ ∃ o k L, EntryState σ m o k L ∧ AddrOk σ m o k ∧ ∃ before : List Byte,
@@ -72,15 +73,15 @@ theorem ret15c {σ : Sig} {m : Machine} (h : ARet f2C (unit Site158) σ m) :
     ⟨had, hal, f2_bytes_keep hc hout (by decide) (by decide) hpost.2.1 (by decide)
       (by simp [itemPayload]; omega) (by simp [itemPayload]; omega) hab⟩, before, hb⟩
 
-/-- A keys-list rejection at `0x8000015c`. -/
+/-- A keys-list rejection at `TX+0x15c`. -/
 theorem keys_list_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word × Nat)}
     (hcm : Common σ m) (hs : EntryState σ m o k L) (had : AddrOk σ m o k)
     (hrej : ∀ kh kl, F2.decode (aft σ o k) ≠ .success true kh kl) : ErrOk σ m :=
   outer_err hcm hs.1.2.1 hs.1.2.2.2.2.2 (entries_none_entry (win_ne hs.1.2.1 hs.1.2.2.1.2.2.1 hcm.2.1)
     hs.2.1 (entry_none_keys had.1 hrej))
 
-theorem TX.leaf_8000015c_0 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves 0x8000015c)[0]!) := by
+theorem TX.leaf_15c_0 :
+    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[0]!) := by
   show LeafGoal TX.plan cut15c (run15c_leaves[0]!)
   have hcs : (run15c_leaves[0]!).conds = [SBool.ne (Sym.init 0 288 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A15c_common hA)) (by decide) (by decide)
@@ -95,8 +96,8 @@ theorem TX.leaf_8000015c_0 :
   have hdec := dec_err (by simpa [Sym.eval] using h1)
   exact keys_list_err hcm hs had fun kh kl h => by rw [hdec] at h; cases h
 
-theorem TX.leaf_8000015c_1 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves 0x8000015c)[1]!) := by
+theorem TX.leaf_15c_1 :
+    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[1]!) := by
   show LeafGoal TX.plan cut15c (run15c_leaves[1]!)
   have hcs : (run15c_leaves[1]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
@@ -121,7 +122,7 @@ theorem TX.leaf_8000015c_1 :
   · exact keys_list_err hcm hs had fun kh kl h => by rw [hd] at h; cases h
   · simp at h2
 
-/-! ## `0x800001a0`: after a key's `decodeItem` -/
+/-! ## `TX+0x1a0`: after a key's `decodeItem` -/
 
 /-- The keys window in input coordinates. -/
 theorem kwin_eq (σ : Sig) (o : Obs) (k : Kobs) (hk : k.eh + k.el ≤ o.p - o.i)
@@ -149,7 +150,7 @@ theorem entry_none_kw {e : List Byte} {ah kh kl : Nat} (hd : F2.decode e = .succ
   unfold entryWalk
   simp only [hd, hk, if_true, hn, Option.map_none]
 
-/-- The facts of `0x800001a0` the error exits use. -/
+/-- The facts of `TX+0x1a0` the error exits use. -/
 theorem ret1a0 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site19c) σ m) :
     Common σ m ∧ ∃ o k L, OuterOk σ m o ∧ o.i < o.p ∧ Live σ m L (EX o ++ KX k) ∧
       EntryOk σ m o k ∧ F2.decode (ent σ o k) = .success false k.ah 20 ∧ k.ah + 20 ≤ k.el ∧
@@ -181,7 +182,7 @@ theorem ret1a0 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site19c) σ m) :
     hi, live_keep hpre hlive hpost.2.1 hp hR, ⟨hd, hle, (hpost.1.2 26 (by decide)).trans r26⟩,
     had, hal, hkl, hkw, hj, (hpost.1.2 27 (by decide)).trans r27, before, hb⟩
 
-/-- A key rejection at `0x800001a0`. -/
+/-- A key rejection at `TX+0x1a0`. -/
 theorem key_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word × Nat)}
     (hcm : Common σ m) (hok : OuterOk σ m o) (hi : o.i < o.p) (hlive : Live σ m L (EX o ++ KX k))
     (he : EntryOk σ m o k) (had : F2.decode (ent σ o k) = .success false k.ah 20)
@@ -205,8 +206,8 @@ theorem key_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word ×
   exact outer_err hcm hok hlive (entries_none_entry (win_ne hok hi hpre) he.1
     (entry_none_kw had hkl.1 hkp))
 
-theorem TX.leaf_800001a0_0 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves 0x800001a0)[0]!) := by
+theorem TX.leaf_1a0_0 :
+    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[0]!) := by
   show LeafGoal TX.plan cut1a0 (run1a0_leaves[0]!)
   have hcs : (run1a0_leaves[0]!).conds = [SBool.ne (Sym.init 0 352 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envP_ok (A1a0_common hA) (by decide) (by decide))
@@ -222,8 +223,8 @@ theorem TX.leaf_800001a0_0 :
   have hdec := dec_err (by simpa [Sym.eval] using h1)
   exact key_err hcm hok hi hlive he had hal hkl hkw hj fun kh' h => by rw [hdec] at h; cases h
 
-theorem TX.leaf_800001a0_1 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves 0x800001a0)[1]!) := by
+theorem TX.leaf_1a0_1 :
+    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[1]!) := by
   show LeafGoal TX.plan cut1a0 (run1a0_leaves[1]!)
   have hcs : (run1a0_leaves[1]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
@@ -249,8 +250,8 @@ theorem TX.leaf_800001a0_1 :
   · simp at h2
   · exact key_err hcm hok hi hlive he had hal hkl hkw hj fun kh' h => by rw [hd] at h; cases h
 
-theorem TX.leaf_800001a0_2 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves 0x800001a0)[2]!) := by
+theorem TX.leaf_1a0_2 :
+    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[2]!) := by
   show LeafGoal TX.plan cut1a0 (run1a0_leaves[2]!)
   have hcs : (run1a0_leaves[2]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0),

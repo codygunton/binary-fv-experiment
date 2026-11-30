@@ -1,14 +1,15 @@
 import ZesuExec.Fn.DTF.AlOrigin
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the versioned hashes' buffer row originates at `toOwnedSlice`'s return (programme plan S7,
 stage B)
 
-At the F4 return site `0x80002180` (arm 3) the call leaf to item 11's `decodeItem` tests F4's
+At the F4 return site `DTF+0x1c74` (arm 3) the call leaf to item 11's `decodeItem` tests F4's
 error halfword zero and moves F4's result words (pointer, hash count) to the frame word `0xc0`
 and `s9`. `f4_hash_ret`: at the return machine F4's new block joins the result blocks and its
 result words are the row `.hashes 10`: at the call `HashDone` held, so F4's items were the
-list's payloads, which are the flattened hashes `hash_walk_ok` gives. `DTF.leaf_80002180_1` is
+list's payloads, which are the flattened hashes `hash_walk_ok` gives. `DTF.leaf_1c74_1` is
 the call leaf with that row proved (`leaf_call_xb`); the call site's other rows are carried.
 -/
 
@@ -62,7 +63,7 @@ theorem site_some {i : Nat} (h : (table[i]!).site.isSome = true) :
   | none => rw [hc] at h; cases h
   | some s => rfl
 
-/-- At the F4 return site `0x80002180` whose leaf tests F4's error halfword zero: a live list whose
+/-- At the F4 return site `DTF+0x1c74` whose leaf tests F4's error halfword zero: a live list whose
 result blocks `Xo` carry the source's rows and, with F4's new block `R`, the row `.hashes 10` at
 F4's result words (frame offsets `0x270`, `0x278`). -/
 theorem f4_hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[111]!)).A σ m)
@@ -83,7 +84,7 @@ theorem f4_hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[111]!)).A σ m)
   have hcm := hsite.2.1
   have hpre := hcm.2.1
   have h3 : σ.t = 3 := arm3 hsite.2.2.2.1 (by decide)
-  rw [show (table[111]!).pc = 0x80002180 by decide] at hsx
+  rw [show (table[111]!).pc = addr% DTF + 0x1c74 by decide] at hsx
   simp only [SiteX, Nat.reduceEqDiff, if_false, if_true] at hsx
   obtain ⟨c, h, p, N, hl, hsN, hok, hdr⟩ := hsx
   -- F4's items are the header's bytes: the list's payloads
@@ -181,18 +182,18 @@ def hashOrg (l : Leaf) (r : Nat) : Bool :=
   (siteBufs r).all fun b => !isHashes b || (b.loc.fine && b.len.fine && b.v == .hashes 10 &&
     b.loc.sym l.S == .init 0 624 8 && b.len.sym l.S == .init 0 632 8)
 
-/-- F4 returned without error (`0x80002180`, leaf 1): the hashes' row originates here
+/-- F4 returned without error (`DTF+0x1c74`, leaf 1): the hashes' row originates here
 (`f4_hash_ret`), the call site's other rows are carried; item 11's `decodeItem`. -/
-theorem DTF.leaf_80002180_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[111]! ((DTF.plan.leaves 0x80002180)[1]!) := by
-  show LeafGoal vcPlan (mkCut (table[111]!)) ((leavesAt 0x80002180)[1]!)
+theorem DTF.leaf_1c74_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[111]! ((DTF.plan.leaves addr% DTF + 0x1c74)[1]!) := by
+  show LeafGoal vcPlan (mkCut (table[111]!)) ((leavesAt addr% DTF + 0x1c74)[1]!)
   have hpc : (table[111]!).pc ≠ entry := by decide
   have hsrc : SrcOk (table[111]!) = true := by decide
   have hs' : (table[112]!).site = some (siteAt 112) := site_some (by decide)
   have hsrc' : SrcOk (table[112]!) = true := by decide
-  have horg : hashOrg ((leavesAt 0x80002180)[1]!) (table[112]!).pc = true := by decide
+  have horg : hashOrg ((leavesAt addr% DTF + 0x1c74)[1]!) (table[112]!).pc = true := by decide
   refine leaf_call_xb (fun b => !isHashes b) (table[111]!) (table[112]!) (siteAt 112)
-    ((leavesAt 0x80002180)[1]!) F2.entry hpc DTF.cut_80002180 hsrc (by decide) (by decide) rfl hs'
+    ((leavesAt addr% DTF + 0x1c74)[1]!) F2.entry hpc DTF.cut_1c74 hsrc (by decide) (by decide) rfl hs'
     (by decide) fun σ m m' hA hc C CF hcar => ?_
   have hz := hc _ (show SBool.eq (.init 0 640 2) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at hz
@@ -226,7 +227,7 @@ theorem DTF.leaf_80002180_1 :
   have hsite : SiteA (siteAt 112) (table[112]!).pc σ x0 m' :=
     ⟨CF.ra, CF.common, CF.shape, CF.arms, CF.rest, hidx, CF.fields, CF.chk⟩
   have hbud : budgetCall (table[111]!).pc (table[112]!).pc (siteAt 112).kind.bound
-      (((leavesAt 0x80002180)[1]!).S.steps - (table[111]!).shape.S.steps) = true := by decide
+      (((leavesAt addr% DTF + 0x1c74)[1]!).S.steps - (table[111]!).shape.S.steps) = true := by decide
   unfold budgetCall at hbud
   split at hbud
   · next hinner =>

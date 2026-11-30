@@ -1,10 +1,11 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves3
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's copy into the cache (programme plan S28)
 
 `lt(items[B.start], items[A.end - 1])`: `memcpy(cache, &items[A.start], A.length · 104)`
-(`0x8007a328` → `0x8007a35c`). The `memcpy` service writes its destination and the scratch word:
+(`B10553+0x3458` → `B10553+0x348c`). The `memcpy` service writes its destination and the scratch word:
 `common_cpy` keeps `Common` when the destination lies in the items or in the frame below the saved
 registers (`0xd5a8`).
 -/
@@ -124,7 +125,7 @@ end
 /-- `&cache` (`s0 - 0xd468`) as the run's frame pointer `ptr 0 424`. -/
 theorem cbase_eq {m mh : Machine} : (Sym.ptr 0 424).eval (envF cfg m mh) = cbase m := rfl
 
-theorem B10553.leaf_8007a328_1 : LeafGoal B10553.plan B10553.plan.cuts[206]! (B10553.plan.leaves 0x8007a328)[1]! := by
+theorem B10553.leaf_3458_1 : LeafGoal B10553.plan B10553.plan.cuts[206]! (B10553.plan.leaves addr% B10553 + 0x3458)[1]! := by
   leaf_intro
   intro m mh hA hc
   obtain ⟨g, D, j, ai, bi, t, hpre, hpc, hcom, hlv, h512, hsl, ⟨⟨Gc, hinv, hs, hlt1, h10⟩, hj⟩, hb, hr⟩ := pwF_iff.mp hA
@@ -155,7 +156,7 @@ theorem B10553.leaf_8007a328_1 : LeafGoal B10553.plan B10553.plan.cuts[206]! (B1
     frameU64_val hm' (by decide) (sv := eR2) rfl (by decide) (by
       simp only [eR2, Sym.eval_bin, Sym.eval_var, BinOp.eval, v 26 (by decide), v 24 (by decide), r26, r24]
       exact w_sub (by omega) (by omega))
-  have g1 : m'.reg (Fin.ofNat 32 1) = w 0x8007a35c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x348c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cbase m := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
     exact cbase_eq
@@ -191,7 +192,7 @@ theorem B10553.leaf_8007a328_1 : LeafGoal B10553.plan B10553.plan.cuts[206]! (B1
       ∃ j, 424 ≤ j ∧ j < cfg.fs ∧ x = frame cfg m + w j := fun x hx => by
     obtain ⟨i, hi, rfl⟩ := hdst x hx
     exact ⟨424 + i, by omega, by simp only [cfg_fs]; omega, rfl⟩
-  have post : ∀ m'', ziskMemcpy m' = some m'' → m''.pc.toNat = 0x8007a35c ∧
+  have post : ∀ m'', ziskMemcpy m' = some m'' → m''.pc.toNat = addr% B10553 + 0x348c ∧
       SlotsAre m'' (frame cfg m) (Pw.slots m g D j 0 .cp) := by
     intro m'' hpost
     refine ⟨?_, ?_⟩

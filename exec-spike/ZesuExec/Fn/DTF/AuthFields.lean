@@ -1,10 +1,11 @@
 import ZesuExec.Fn.DTF.AuthExit
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the tuple's fields (programme plan S7 step 4)
 
-The front half of the `txAuthList` loop: `decodeItem` on the list cursor (`0x800024d0`), the tuple a
-list (`0x800024ec`, `AuthTup 0 0`), then per field (chainId, address, nonce, yParity, r, s) the
+The front half of the `txAuthList` loop: `decodeItem` on the list cursor (`DTF+0x1fc4`), the tuple a
+list (`DTF+0x1fe0`, `AuthTup 0 0`), then per field (chainId, address, nonce, yParity, r, s) the
 return of its `decodeItem` on the field cursor `s6`/`s7`: the field passes `auth`'s check
 (`tupLen`, `TupOk`; not a list, the leaf's bound); an empty field moves the cursor by the consumed
 length and calls `decodeItem` on the next field; a nonempty one enters its byte loop (`CurOk` from
@@ -170,14 +171,14 @@ theorem fld_of {tp : List Byte} {f q h' p0 : Nat} (hs : skip f tp = some q)
 
 /-! ## The field return sites' `SiteX` -/
 
-theorem siteX_tup0 {pc : Nat} (hpc : pc = 0x8000252c ∨ pc = 0x80002600) {σ : Sig}
+theorem siteX_tup0 {pc : Nat} (hpc : pc = addr% DTF + 0x2020 ∨ pc = addr% DTF + 0x20f4) {σ : Sig}
     {m : Machine} {Xl : List (Word × Nat)} :
     SiteX pc σ m Xl ↔ AuthTup σ m Xl 0 (tupF pc) false ∧ m.reg 11 = m.reg 22 ∧
       m.reg 12 = m.reg 23 := by
   rcases hpc with rfl | rfl <;>
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_true, or_false]
 
-theorem siteX_tup21 {pc : Nat} (hpc : pc = 0x80002654 ∨ pc = 0x800026d4 ∨ pc = 0x80002754)
+theorem siteX_tup21 {pc : Nat} (hpc : pc = addr% DTF + 0x2148 ∨ pc = addr% DTF + 0x21c8 ∨ pc = addr% DTF + 0x2248)
     {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} :
     SiteX pc σ m Xl ↔ AuthTup σ m Xl 21 (tupF pc) false ∧ AddrOk σ m ∧ m.reg 11 = m.reg 22 ∧
       m.reg 12 = m.reg 23 := by
@@ -185,7 +186,7 @@ theorem siteX_tup21 {pc : Nat} (hpc : pc = 0x80002654 ∨ pc = 0x800026d4 ∨ pc
     simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_true, or_false]
 
 theorem siteX_end {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} :
-    SiteX 0x80002820 σ m Xl ↔ AuthEnd σ m Xl 5 true false := by
+    SiteX addr% DTF + 0x2314 σ m Xl ↔ AuthEnd σ m Xl 5 true false := by
   simp only [SiteX, AuthSite, Nat.reduceEqDiff, if_false, if_true, or_false]
 
 /-- After the tuple's fifth field, `decodeItem` on `s` at `q`: the tuple consumed `ht + pt ≥ 22`
@@ -460,17 +461,17 @@ theorem beL_budget {d d' : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : 
 
 /-! ## The tuple's `decodeItem` and the tuple a list -/
 
-/-- `decodeItem` on the list cursor (`0x800024d0`, leaf 0): the count to `S-0x320`. -/
-theorem DTF.leaf_800024d0_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[125]! ((DTF.plan.leaves 0x800024d0)[0]!) := by
-  refine leaf_call_x (table[125]!) (table[126]!) (siteAt 126) ((leavesAt 0x800024d0)[0]!)
-    F2.entry (by decide) DTF.cut_800024d0 (by decide) (by decide) (by decide) rfl rfl
+/-- `decodeItem` on the list cursor (`DTF+0x1fc4`, leaf 0): the count to `S-0x320`. -/
+theorem DTF.leaf_1fc4_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[125]! ((DTF.plan.leaves addr% DTF + 0x1fc4)[0]!) := by
+  refine leaf_call_x (table[125]!) (table[126]!) (siteAt 126) ((leavesAt addr% DTF + 0x1fc4)[0]!)
+    F2.entry (by decide) DTF.cut_1fc4 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[125]!).pc = 0x800024d0 by decide] at hx
+  rw [show (table[125]!).pc = addr% DTF + 0x1fc4 by decide] at hx
   obtain ⟨c, h, p, n, j, ho, l78, hb⟩ : AuthLoop σ m Xl := by simpa [Extra, AuthExtra] using hx
   obtain ⟨hjp, hcl, -⟩ := out_n hpre h4 ho
   have l50 : m'.load (σ.fr + w 0x50) 8 = some (w n) := by
@@ -478,11 +479,11 @@ theorem DTF.leaf_800024d0_0 :
       src_init C (by decide) (by decide), wordAt_of_load l78]
   have r11 : m'.reg 11 = σ.inp + w (c + h + j) := by
     rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800024d0)[0]!).S.reg 11 = .bin .add (.ptr 3 0) (.var 78) by decide,
+      show ((leavesAt addr% DTF + 0x1fc4)[0]!).S.reg 11 = .bin .add (.ptr 3 0) (.var 78) by decide,
       eval_ptr_var (by decide), show 8 * (78 - 64) = 0x70 from rfl, wordAt_of_load ho.2.2.2.1]
   have r12 : m'.reg 12 = w (p - j) := by
     rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800024d0)[0]!).S.reg 12 = .init 0 0x68 8 by decide,
+      show ((leavesAt addr% DTF + 0x1fc4)[0]!).S.reg 12 = .init 0 0x68 8 by decide,
       src_init C (by decide) (by decide), wordAt_of_load ho.2.2.2.2.1]
   have hpre' : AuthPre σ m' Xl :=
     ⟨c, h, p, n, j, authOut_mono (ctx_load C (by decide) (by decide))
@@ -491,7 +492,7 @@ theorem DTF.leaf_800024d0_0 :
         (ctx_blk C hlive) hb,
       r11, r12⟩
   have hsx : SiteX (table[126]!).pc σ m' Xl := by
-    rw [show (table[126]!).pc = 0x800024ec by decide]
+    rw [show (table[126]!).pc = addr% DTF + 0x1fe0 by decide]
     simpa [SiteX, AuthSite] using hpre'
   exact field_call C CF (ko := 0x2b8) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide)
@@ -509,12 +510,12 @@ theorem decode_list_head {b : List Byte} {h p : Nat} (hd : F2.decode b = .succes
     subst h128
     simp [F2.decode] at hd
 
-/-- The tuple a list (`0x800024ec`, leaf 0): the field cursor at its payload, `decodeItem` on
+/-- The tuple a list (`DTF+0x1fe0`, leaf 0): the field cursor at its payload, `decodeItem` on
 its first field (chainId). -/
-theorem DTF.leaf_800024ec_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves 0x800024ec)[0]!) := by
-  refine leaf_call_x (table[126]!) (table[127]!) (siteAt 127) ((leavesAt 0x800024ec)[0]!)
-    F2.entry (by decide) DTF.cut_800024ec (by decide) (by decide) (by decide) rfl rfl
+theorem DTF.leaf_1fe0_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[126]! ((DTF.plan.leaves addr% DTF + 0x1fe0)[0]!) := by
+  refine leaf_call_x (table[126]!) (table[127]!) (siteAt 127) ((leavesAt addr% DTF + 0x1fe0)[0]!)
+    F2.entry (by decide) DTF.cut_1fe0 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
@@ -524,7 +525,7 @@ theorem DTF.leaf_800024ec_0 :
   have hlen := payload_len hpre
   obtain ⟨mc, L, Xo, Xl, hsx', hlive, hsh, hX, -, -, hk, -, -, hout⟩ := f2_ret (i := 126) (ko := 0x2b8)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hA
-  rw [show (table[126]!).pc = 0x800024ec by decide] at hsx'
+  rw [show (table[126]!).pc = addr% DTF + 0x1fe0 by decide] at hsx'
   obtain ⟨c, h, p, n, j, ho, l50, hb, a11, a12⟩ : AuthPre σ mc Xl := by
     simpa [SiteX, AuthSite] using hsx'
   obtain ⟨hjp, hcl, -⟩ := out_n hpre h4 ho
@@ -568,18 +569,18 @@ theorem DTF.leaf_800024ec_0 :
       hd, by omega, l48⟩
   have r22 : m'.reg 22 = σ.inp + w (c + h + j + ht + 0) := by
     rw [show (22 : Fin 32) = Fin.ofNat 32 22 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800024ec)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 151) by decide,
+      show ((leavesAt addr% DTF + 0x1fe0)[0]!).S.reg 22 = .bin .add (.ptr 3 0) (.var 151) by decide,
       eval_ptr_var (by decide), show 8 * (151 - 64) = 0x2b8 from rfl, hW, Nat.add_zero]
     simp only [w]; rw [F1.add_add_ofNat]
   have r23 : m'.reg 23 = w (pt - 0) := by
     rw [show (23 : Fin 32) = Fin.ofNat 32 23 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800024ec)[0]!).S.reg 23 = .init 0 704 8 by decide, Nat.sub_zero]
+      show ((leavesAt addr% DTF + 0x1fe0)[0]!).S.reg 23 = .init 0 704 8 by decide, Nat.sub_zero]
     exact hP
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[127]!).pc σ m' Xl := by
-    rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
-      show tupF 0x8000252c = 0 by decide]
+    rw [show (table[127]!).pc = addr% DTF + 0x2020 by decide, siteX_tup0 (.inl rfl),
+      show tupF addr% DTF + 0x2020 = 0 by decide]
     exact ⟨tup_of hC (Nat.le_refl 0) (Nat.le_refl 0) (Nat.zero_le _) r22 r23 rfl (tupOk_zero _)
       (fun h => absurd h (by decide)) (tupV_zero _ _ _ _), e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
@@ -643,11 +644,11 @@ theorem p0_zero {e : Word} {p0 : Nat} (hP : e = w p0) (hz : e = 0) (hp : p0 < 2 
   simp only [w, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp] at this
   simpa using this
 
-/-- chainId empty (`0x8000252c`, leaf 0): the cursor past it, `decodeItem` on the address. -/
-theorem DTF.leaf_8000252c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves 0x8000252c)[0]!) := by
-  refine leaf_call_x (table[127]!) (table[129]!) (siteAt 129) ((leavesAt 0x8000252c)[0]!)
-    F2.entry (by decide) DTF.cut_8000252c (by decide) (by decide) (by decide) rfl rfl
+/-- chainId empty (`DTF+0x2020`, leaf 0): the cursor past it, `decodeItem` on the address. -/
+theorem DTF.leaf_2020_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves addr% DTF + 0x2020)[0]!) := by
+  refine leaf_call_x (table[127]!) (table[129]!) (siteAt 129) ((leavesAt addr% DTF + 0x2020)[0]!)
+    F2.entry (by decide) DTF.cut_2020 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -663,8 +664,8 @@ theorem DTF.leaf_8000252c_0 :
       (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
-          show tupF 0x8000252c = 0 by decide] at hs
+        rw [show (table[127]!).pc = addr% DTF + 0x2020 by decide, siteX_tup0 (.inl rfl),
+          show tupF addr% DTF + 0x2020 = 0 by decide] at hs
         exact ⟨hs.1, trivial, hs.2⟩)
       (fun _ _ _ => trivial) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -677,20 +678,20 @@ theorem DTF.leaf_8000252c_0 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[129]!).pc σ m' Xl := by
-    rw [show (table[129]!).pc = 0x80002600 by decide, siteX_tup0 (.inr rfl),
-      show tupF 0x80002600 = 0 + 1 by decide]
+    rw [show (table[129]!).pc = addr% DTF + 0x20f4 by decide, siteX_tup0 (.inr rfl),
+      show tupF addr% DTF + 0x20f4 = 0 + 1 by decide]
     exact ⟨ht', e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- The address (`0x80002600`, leaf 0): 20 bytes, its pointer to `S-0x2f8`, the cursor past it,
+/-- The address (`DTF+0x20f4`, leaf 0): 20 bytes, its pointer to `S-0x2f8`, the cursor past it,
 `decodeItem` on the nonce. -/
-theorem DTF.leaf_80002600_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves 0x80002600)[0]!) := by
-  refine leaf_call_x (table[129]!) (table[130]!) (siteAt 130) ((leavesAt 0x80002600)[0]!)
-    F2.entry (by decide) DTF.cut_80002600 (by decide) (by decide) (by decide) rfl rfl
+theorem DTF.leaf_20f4_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[129]! ((DTF.plan.leaves addr% DTF + 0x20f4)[0]!) := by
+  refine leaf_call_x (table[129]!) (table[130]!) (siteAt 130) ((leavesAt addr% DTF + 0x20f4)[0]!)
+    F2.entry (by decide) DTF.cut_20f4 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -705,8 +706,8 @@ theorem DTF.leaf_80002600_0 :
       (P := fun _ _ => True) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[129]!).pc = 0x80002600 by decide, siteX_tup0 (.inr rfl),
-          show tupF 0x80002600 = 1 by decide] at hs
+        rw [show (table[129]!).pc = addr% DTF + 0x20f4 by decide, siteX_tup0 (.inr rfl),
+          show tupF addr% DTF + 0x20f4 = 1 by decide] at hs
         exact ⟨hs.1, trivial, hs.2⟩)
       (fun _ _ _ => trivial) hA C.F.common.avail herr hnl
       (fun p0 hp e => by
@@ -735,8 +736,8 @@ theorem DTF.leaf_80002600_0 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[130]!).pc σ m' Xl := by
-    rw [show (table[130]!).pc = 0x80002654 by decide, siteX_tup21 (.inl rfl),
-      show tupF 0x80002654 = 1 + 1 by decide]
+    rw [show (table[130]!).pc = addr% DTF + 0x2148 by decide, siteX_tup21 (.inl rfl),
+      show tupF addr% DTF + 0x2148 = 1 + 1 by decide]
     exact ⟨ht', hadd, e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
@@ -750,11 +751,11 @@ theorem addr_low {σ : Sig} {m mc : Machine}
   obtain ⟨a, la, hle⟩ := ha
   exact ⟨a, (hk 0x78 (by decide)).trans la, hle⟩
 
-/-- nonce empty (`0x80002654`, leaf 0): the cursor past it, `decodeItem` on yParity. -/
-theorem DTF.leaf_80002654_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves 0x80002654)[0]!) := by
-  refine leaf_call_x (table[130]!) (table[132]!) (siteAt 132) ((leavesAt 0x80002654)[0]!)
-    F2.entry (by decide) DTF.cut_80002654 (by decide) (by decide) (by decide) rfl rfl
+/-- nonce empty (`DTF+0x2148`, leaf 0): the cursor past it, `decodeItem` on yParity. -/
+theorem DTF.leaf_2148_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves addr% DTF + 0x2148)[0]!) := by
+  refine leaf_call_x (table[130]!) (table[132]!) (siteAt 132) ((leavesAt addr% DTF + 0x2148)[0]!)
+    F2.entry (by decide) DTF.cut_2148 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -770,8 +771,8 @@ theorem DTF.leaf_80002654_0 :
       (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[130]!).pc = 0x80002654 by decide, siteX_tup21 (.inl rfl),
-          show tupF 0x80002654 = 2 by decide] at hs
+        rw [show (table[130]!).pc = addr% DTF + 0x2148 by decide, siteX_tup21 (.inl rfl),
+          show tupF addr% DTF + 0x2148 = 2 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -784,19 +785,19 @@ theorem DTF.leaf_80002654_0 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[132]!).pc σ m' Xl := by
-    rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
-      show tupF 0x800026d4 = 2 + 1 by decide]
+    rw [show (table[132]!).pc = addr% DTF + 0x21c8 by decide, siteX_tup21 (.inr (.inl rfl)),
+      show tupF addr% DTF + 0x21c8 = 2 + 1 by decide]
     exact ⟨ht', addr_keep C (regs := false) (by decide) hadd, e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- yParity empty (`0x800026d4`, leaf 0): the cursor past it, `decodeItem` on r. -/
-theorem DTF.leaf_800026d4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves 0x800026d4)[0]!) := by
-  refine leaf_call_x (table[132]!) (table[134]!) (siteAt 134) ((leavesAt 0x800026d4)[0]!)
-    F2.entry (by decide) DTF.cut_800026d4 (by decide) (by decide) (by decide) rfl rfl
+/-- yParity empty (`DTF+0x21c8`, leaf 0): the cursor past it, `decodeItem` on r. -/
+theorem DTF.leaf_21c8_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves addr% DTF + 0x21c8)[0]!) := by
+  refine leaf_call_x (table[132]!) (table[134]!) (siteAt 134) ((leavesAt addr% DTF + 0x21c8)[0]!)
+    F2.entry (by decide) DTF.cut_21c8 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -812,8 +813,8 @@ theorem DTF.leaf_800026d4_0 :
       (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
-          show tupF 0x800026d4 = 3 by decide] at hs
+        rw [show (table[132]!).pc = addr% DTF + 0x21c8 by decide, siteX_tup21 (.inr (.inl rfl)),
+          show tupF addr% DTF + 0x21c8 = 3 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -826,20 +827,20 @@ theorem DTF.leaf_800026d4_0 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[134]!).pc σ m' Xl := by
-    rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
-      show tupF 0x80002754 = 3 + 1 by decide]
+    rw [show (table[134]!).pc = addr% DTF + 0x2248 by decide, siteX_tup21 (.inr (.inr rfl)),
+      show tupF addr% DTF + 0x2248 = 3 + 1 by decide]
     exact ⟨ht', addr_keep C (regs := false) (by decide) hadd, e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- r empty (`0x80002754`, leaf 0): the tuple consumed (`AuthEnd`), `decodeItem` on s at the
+/-- r empty (`DTF+0x2248`, leaf 0): the tuple consumed (`AuthEnd`), `decodeItem` on s at the
 cursor past r. -/
-theorem DTF.leaf_80002754_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves 0x80002754)[0]!) := by
-  refine leaf_call_x (table[134]!) (table[136]!) (siteAt 136) ((leavesAt 0x80002754)[0]!)
-    F2.entry (by decide) DTF.cut_80002754 (by decide) (by decide) (by decide) rfl rfl
+theorem DTF.leaf_2248_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves addr% DTF + 0x2248)[0]!) := by
+  refine leaf_call_x (table[134]!) (table[136]!) (siteAt 136) ((leavesAt addr% DTF + 0x2248)[0]!)
+    F2.entry (by decide) DTF.cut_2248 (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -855,8 +856,8 @@ theorem DTF.leaf_80002754_0 :
       (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
-          show tupF 0x80002754 = 4 by decide] at hs
+        rw [show (table[134]!).pc = addr% DTF + 0x2248 by decide, siteX_tup21 (.inr (.inr rfl)),
+          show tupF addr% DTF + 0x2248 = 4 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -870,7 +871,7 @@ theorem DTF.leaf_80002754_0 :
     (by omega) hqk hsf hok hv' (by rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, a11,
       Nat.add_assoc]) (by rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, a12, Nat.sub_sub])
   have hsx : SiteX (table[136]!).pc σ m' Xl := by
-    rw [show (table[136]!).pc = 0x80002820 by decide, siteX_end]
+    rw [show (table[136]!).pc = addr% DTF + 0x2314 by decide, siteX_end]
     exact he
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
@@ -910,11 +911,11 @@ theorem loop_entry {d d' : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : 
   exact ⟨X + h', X + h' + p0, r10, r11, by omega, hle, by omega⟩
 
 
-/-- chainId nonempty (`0x8000252c`, leaf 1): into its byte loop (`0x80002574`). -/
-theorem DTF.leaf_8000252c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves 0x8000252c)[1]!) := by
-  refine leaf_at_x (table[127]!) (table[128]!) ((leavesAt 0x8000252c)[1]!) (by decide)
-    DTF.cut_8000252c (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- chainId nonempty (`DTF+0x2020`, leaf 1): into its byte loop (`DTF+0x2068`). -/
+theorem DTF.leaf_2020_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[127]! ((DTF.plan.leaves addr% DTF + 0x2020)[1]!) := by
+  refine leaf_at_x (table[127]!) (table[128]!) ((leavesAt addr% DTF + 0x2020)[1]!) (by decide)
+    DTF.cut_2020 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
@@ -928,8 +929,8 @@ theorem DTF.leaf_8000252c_1 :
       (P := fun _ _ => True) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[127]!).pc = 0x8000252c by decide, siteX_tup0 (.inl rfl),
-          show tupF 0x8000252c = 0 by decide] at hs
+        rw [show (table[127]!).pc = addr% DTF + 0x2020 by decide, siteX_tup0 (.inl rfl),
+          show tupF addr% DTF + 0x2020 = 0 by decide] at hs
         exact ⟨hs.1, trivial, hs.2⟩)
       (fun _ _ _ => trivial) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -951,14 +952,14 @@ theorem DTF.leaf_8000252c_1 :
     (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
     (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 0) (by decide)) hv) hacc)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
-  rw [show (table[128]!).pc = 0x80002574 by decide]
+  rw [show (table[128]!).pc = addr% DTF + 0x2068 by decide]
   simpa [Extra, AuthExtra] using ht'
 
-/-- nonce nonempty (`0x80002654`, leaf 1): into its byte loop (`0x80002690`). -/
-theorem DTF.leaf_80002654_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves 0x80002654)[1]!) := by
-  refine leaf_at_x (table[130]!) (table[131]!) ((leavesAt 0x80002654)[1]!) (by decide)
-    DTF.cut_80002654 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- nonce nonempty (`DTF+0x2148`, leaf 1): into its byte loop (`DTF+0x2184`). -/
+theorem DTF.leaf_2148_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[130]! ((DTF.plan.leaves addr% DTF + 0x2148)[1]!) := by
+  refine leaf_at_x (table[130]!) (table[131]!) ((leavesAt addr% DTF + 0x2148)[1]!) (by decide)
+    DTF.cut_2148 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
@@ -972,8 +973,8 @@ theorem DTF.leaf_80002654_1 :
       (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[130]!).pc = 0x80002654 by decide, siteX_tup21 (.inl rfl),
-          show tupF 0x80002654 = 2 by decide] at hs
+        rw [show (table[130]!).pc = addr% DTF + 0x2148 by decide, siteX_tup21 (.inl rfl),
+          show tupF addr% DTF + 0x2148 = 2 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -995,15 +996,15 @@ theorem DTF.leaf_80002654_1 :
     (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
     (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 2) (by decide)) hv) hacc)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
-  rw [show (table[131]!).pc = 0x80002690 by decide]
+  rw [show (table[131]!).pc = addr% DTF + 0x2184 by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 2 true ∧ AddrOk σ m')
 
-/-- yParity nonempty (`0x800026d4`, leaf 1): into its byte loop (`0x80002710`). -/
-theorem DTF.leaf_800026d4_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves 0x800026d4)[1]!) := by
-  refine leaf_at_x (table[132]!) (table[133]!) ((leavesAt 0x800026d4)[1]!) (by decide)
-    DTF.cut_800026d4 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- yParity nonempty (`DTF+0x21c8`, leaf 1): into its byte loop (`DTF+0x2204`). -/
+theorem DTF.leaf_21c8_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[132]! ((DTF.plan.leaves addr% DTF + 0x21c8)[1]!) := by
+  refine leaf_at_x (table[132]!) (table[133]!) ((leavesAt addr% DTF + 0x21c8)[1]!) (by decide)
+    DTF.cut_21c8 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
@@ -1017,8 +1018,8 @@ theorem DTF.leaf_800026d4_1 :
       (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
-          show tupF 0x800026d4 = 3 by decide] at hs
+        rw [show (table[132]!).pc = addr% DTF + 0x21c8 by decide, siteX_tup21 (.inr (.inl rfl)),
+          show tupF addr% DTF + 0x21c8 = 3 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -1040,15 +1041,15 @@ theorem DTF.leaf_800026d4_1 :
     (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
     (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 3) (by decide)) hv) hacc)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
-  rw [show (table[133]!).pc = 0x80002710 by decide]
+  rw [show (table[133]!).pc = addr% DTF + 0x2204 by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 3 true ∧ AddrOk σ m')
 
-/-- r nonempty (`0x80002754`, leaf 1): into its byte loop (`0x8000279c`). -/
-theorem DTF.leaf_80002754_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves 0x80002754)[1]!) := by
-  refine leaf_at_x (table[134]!) (table[135]!) ((leavesAt 0x80002754)[1]!) (by decide)
-    DTF.cut_80002754 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- r nonempty (`DTF+0x2248`, leaf 1): into its byte loop (`DTF+0x2290`). -/
+theorem DTF.leaf_2248_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[134]! ((DTF.plan.leaves addr% DTF + 0x2248)[1]!) := by
+  refine leaf_at_x (table[134]!) (table[135]!) ((leavesAt addr% DTF + 0x2248)[1]!) (by decide)
+    DTF.cut_2248 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
@@ -1062,8 +1063,8 @@ theorem DTF.leaf_80002754_1 :
       (P := AddrOk) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (fun mc Xl hs => by
-        rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
-          show tupF 0x80002754 = 4 by decide] at hs
+        rw [show (table[134]!).pc = addr% DTF + 0x2248 by decide, siteX_tup21 (.inr (.inr rfl)),
+          show tupF addr% DTF + 0x2248 = 4 by decide] at hs
         exact hs)
       (fun _ hk ha => addr_low hk ha) hA C.F.common.avail herr hnl
       (len_geu hge (by decide) fun p hp => by simp [tupLen]; omega)
@@ -1085,15 +1086,15 @@ theorem DTF.leaf_80002754_1 :
     (fun _ => ⟨hok, _, l2f8, hk1, hqk, hsf⟩)
     (tupV_acc (tupV_done (ctx_slotsSame C (os := vSlots 4) (by decide)) hv) hacc)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
-  rw [show (table[135]!).pc = 0x8000279c by decide]
+  rw [show (table[135]!).pc = addr% DTF + 0x2290 by decide]
   simpa [Extra, AuthExtra, tupF] using
     (⟨ht', addr_keep C (regs := false) (by decide) hadd⟩ : AuthTup σ m' Xl 21 4 true ∧ AddrOk σ m')
 
-/-- s nonempty (`0x80002820`, leaf 4): `s` checked, into its byte loop (`0x80002868`). -/
-theorem DTF.leaf_80002820_4 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves 0x80002820)[4]!) := by
-  refine leaf_at_x (table[136]!) (table[137]!) ((leavesAt 0x80002820)[4]!) (by decide)
-    DTF.cut_80002820 (by decide) (by decide) (by decide) rfl (by decide) ?_
+/-- s nonempty (`DTF+0x2314`, leaf 4): `s` checked, into its byte loop (`DTF+0x235c`). -/
+theorem DTF.leaf_2314_4 :
+    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[4]!) := by
+  refine leaf_at_x (table[136]!) (table[137]!) ((leavesAt addr% DTF + 0x2314)[4]!) (by decide)
+    DTF.cut_2314 (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have herr := hc _ (show SBool.eq (.init 0 768 2) (.lit 0) ∈ _ by decide)
   have hnl := hc _ (show SBool.eq (isL 0x2e0) (.lit 0) ∈ _ by decide)
@@ -1123,7 +1124,7 @@ theorem DTF.leaf_80002820_4 :
   obtain ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle', h5, hq, hs5', hok, hv⟩ :=
     endAt_mono (ctx_slotsSame C (os := endSlots) (by decide)) (ctx_blk C hlive) he6
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩, hcur, hbud⟩
-  rw [show (table[137]!).pc = 0x80002868 by decide]
+  rw [show (table[137]!).pc = addr% DTF + 0x235c by decide]
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true]
   exact ⟨c, hh, p, n, j, ht, pt, q, ⟨ho, l50, hb, hs, h22, l48, ha, hd, hle', h5, hq, hs5', hok,
     tupV_acc hv hacc⟩, fun h => absurd h (by decide)⟩
@@ -1148,16 +1149,16 @@ theorem tup_src {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d 
   exact ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23,
     by rw [src_init C (by decide) hi, wordAt_of_load lk], hk1, hqk, by omega, hsf, hok, hv⟩
 
-/-- chainId's loop done (`0x80002574`, leaf 1): the cursor past it, `decodeItem` on the address. -/
-theorem DTF.leaf_80002574_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves 0x80002574)[1]!) := by
-  refine leaf_call_xo (table[128]!) (table[129]!) (siteAt 129) ((leavesAt 0x80002574)[1]!)
-    F2.entry (by decide) DTF.cut_80002574 (by decide) (coreChkL_0 (by decide))
-    (coreChkL_obl (by decide) DTF.cut_80002574 (by decide)) (by decide) rfl rfl (by decide) ?_
+/-- chainId's loop done (`DTF+0x2068`, leaf 1): the cursor past it, `decodeItem` on the address. -/
+theorem DTF.leaf_2068_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves addr% DTF + 0x2068)[1]!) := by
+  refine leaf_call_xo (table[128]!) (table[129]!) (siteAt 129) ((leavesAt addr% DTF + 0x2068)[1]!)
+    F2.entry (by decide) DTF.cut_2068 (by decide) (coreChkL_0 (by decide))
+    (coreChkL_obl (by decide) DTF.cut_2068 (by decide)) (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[128]!).pc = 0x80002574 by decide] at hx
+  rw [show (table[128]!).pc = addr% DTF + 0x2068 by decide] at hx
   obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, -, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
     tup_src C (arm4 C.F.arms (by decide)) (by decide)
       (show AuthTup σ m Xl 0 0 true by simpa [Extra, AuthExtra] using hx)
@@ -1170,24 +1171,24 @@ theorem DTF.leaf_80002574_1 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[129]!).pc σ m' Xl := by
-    rw [show (table[129]!).pc = 0x80002600 by decide, siteX_tup0 (.inr rfl),
-      show tupF 0x80002600 = 0 + 1 by decide]
+    rw [show (table[129]!).pc = addr% DTF + 0x20f4 by decide, siteX_tup0 (.inr rfl),
+      show tupF addr% DTF + 0x20f4 = 0 + 1 by decide]
     exact ⟨ht', e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- nonce's loop done (`0x80002690`, leaf 1): the cursor past it, `decodeItem` on yParity. -/
-theorem DTF.leaf_80002690_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves 0x80002690)[1]!) := by
-  refine leaf_call_xo (table[131]!) (table[132]!) (siteAt 132) ((leavesAt 0x80002690)[1]!)
-    F2.entry (by decide) DTF.cut_80002690 (by decide) (coreChkL_0 (by decide))
-    (coreChkL_obl (by decide) DTF.cut_80002690 (by decide)) (by decide) rfl rfl (by decide) ?_
+/-- nonce's loop done (`DTF+0x2184`, leaf 1): the cursor past it, `decodeItem` on yParity. -/
+theorem DTF.leaf_2184_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves addr% DTF + 0x2184)[1]!) := by
+  refine leaf_call_xo (table[131]!) (table[132]!) (siteAt 132) ((leavesAt addr% DTF + 0x2184)[1]!)
+    F2.entry (by decide) DTF.cut_2184 (by decide) (coreChkL_0 (by decide))
+    (coreChkL_obl (by decide) DTF.cut_2184 (by decide)) (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[131]!).pc = 0x80002690 by decide] at hx
+  rw [show (table[131]!).pc = addr% DTF + 0x2184 by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 2 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
   obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
@@ -1201,24 +1202,24 @@ theorem DTF.leaf_80002690_1 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[132]!).pc σ m' Xl := by
-    rw [show (table[132]!).pc = 0x800026d4 by decide, siteX_tup21 (.inr (.inl rfl)),
-      show tupF 0x800026d4 = 2 + 1 by decide]
+    rw [show (table[132]!).pc = addr% DTF + 0x21c8 by decide, siteX_tup21 (.inr (.inl rfl)),
+      show tupF addr% DTF + 0x21c8 = 2 + 1 by decide]
     exact ⟨ht', addr_keep C (regs := false) (by decide) hadd, e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- yParity's loop done (`0x80002710`, leaf 1): the cursor past it, `decodeItem` on r. -/
-theorem DTF.leaf_80002710_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves 0x80002710)[1]!) := by
-  refine leaf_call_xo (table[133]!) (table[134]!) (siteAt 134) ((leavesAt 0x80002710)[1]!)
-    F2.entry (by decide) DTF.cut_80002710 (by decide) (coreChkL_0 (by decide))
-    (coreChkL_obl (by decide) DTF.cut_80002710 (by decide)) (by decide) rfl rfl (by decide) ?_
+/-- yParity's loop done (`DTF+0x2204`, leaf 1): the cursor past it, `decodeItem` on r. -/
+theorem DTF.leaf_2204_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves addr% DTF + 0x2204)[1]!) := by
+  refine leaf_call_xo (table[133]!) (table[134]!) (siteAt 134) ((leavesAt addr% DTF + 0x2204)[1]!)
+    F2.entry (by decide) DTF.cut_2204 (by decide) (coreChkL_0 (by decide))
+    (coreChkL_obl (by decide) DTF.cut_2204 (by decide)) (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[133]!).pc = 0x80002710 by decide] at hx
+  rw [show (table[133]!).pc = addr% DTF + 0x2204 by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 3 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
   obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
@@ -1232,26 +1233,26 @@ theorem DTF.leaf_80002710_1 :
   have e11 := ctx_same C (i := 11) (i' := 22) (by decide) (by decide) (by decide)
   have e12 := ctx_same C (i := 12) (i' := 23) (by decide) (by decide) (by decide)
   have hsx : SiteX (table[134]!).pc σ m' Xl := by
-    rw [show (table[134]!).pc = 0x80002754 by decide, siteX_tup21 (.inr (.inr rfl)),
-      show tupF 0x80002754 = 3 + 1 by decide]
+    rw [show (table[134]!).pc = addr% DTF + 0x2248 by decide, siteX_tup21 (.inr (.inr rfl)),
+      show tupF addr% DTF + 0x2248 = 3 + 1 by decide]
     exact ⟨ht', addr_keep C (regs := false) (by decide) hadd, e11, e12⟩
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)
     (by decide)
     (by decide) rfl rfl (by decide)
 
-/-- r's loop done (`0x8000279c`, leaf 1): the tuple consumed (`AuthEnd`), `decodeItem` on s at
+/-- r's loop done (`DTF+0x2290`, leaf 1): the tuple consumed (`AuthEnd`), `decodeItem` on s at
 the cursor past r. -/
-theorem DTF.leaf_8000279c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves 0x8000279c)[1]!) := by
-  refine leaf_call_xo (table[135]!) (table[136]!) (siteAt 136) ((leavesAt 0x8000279c)[1]!)
-    F2.entry (by decide) DTF.cut_8000279c (by decide) (coreChkL_0 (by decide))
-    (coreChkL_obl (by decide) DTF.cut_8000279c (by decide)) (by decide) rfl rfl (by decide) ?_
+theorem DTF.leaf_2290_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves addr% DTF + 0x2290)[1]!) := by
+  refine leaf_call_xo (table[135]!) (table[136]!) (siteAt 136) ((leavesAt addr% DTF + 0x2290)[1]!)
+    F2.entry (by decide) DTF.cut_2290 (by decide) (coreChkL_0 (by decide))
+    (coreChkL_obl (by decide) DTF.cut_2290 (by decide)) (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ := extra_heap C (by decide) (by decide) hA
-  rw [show (table[135]!).pc = 0x8000279c by decide] at hx
+  rw [show (table[135]!).pc = addr% DTF + 0x2290 by decide] at hx
   obtain ⟨htm, hadd⟩ : AuthTup σ m Xl 21 4 true ∧ AddrOk σ m := by
     simpa [Extra, AuthExtra, tupF] using hx
   obtain ⟨c, h, p, n, j, ht, pt, q, k, hC, hbq, hfq, r22, r23, hkv, hk1, hqk, hcl, hsf, hok, hv⟩ :=
@@ -1266,7 +1267,7 @@ theorem DTF.leaf_8000279c_1 :
     (by rw [show (11 : Fin 32) = Fin.ofNat 32 11 from rfl, a11, Nat.add_assoc])
     (by rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, a12, Nat.sub_sub])
   have hsx : SiteX (table[136]!).pc σ m' Xl := by
-    rw [show (table[136]!).pc = 0x80002820 by decide, siteX_end]
+    rw [show (table[136]!).pc = addr% DTF + 0x2314 by decide, siteX_end]
     exact he
   exact field_call C CF (ko := 0x2e0) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) a11 a12 (by omega) (heap_leaf C hlive).1 hsh hsx (by decide)

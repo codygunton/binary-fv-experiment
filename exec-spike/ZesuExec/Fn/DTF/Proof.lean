@@ -3,7 +3,7 @@ import ZesuExec.Fn.DTF.NonVacuous
 import ZesuExec.Fn.DTF.Snaps
 
 /-!
-# DTF assembled (programme plan S7): `dtf_spec : Spec zesuImage 0x8000050c bound Pre Post`
+# DTF assembled (programme plan S7): `dtf_spec : Spec zesuImage DTF+0x0 bound Pre Post`
 
 `DTF.reach` (`Reach.lean`, `zesu_assemble DTF` with no open item) at the entry cut: the assertion
 is `Pre` of the entry machine (`AEntry`), the budget `K + 256 · len` (`budgetOf`, the entry's

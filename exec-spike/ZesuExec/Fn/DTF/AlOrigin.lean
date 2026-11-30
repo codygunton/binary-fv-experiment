@@ -1,9 +1,10 @@
 import ZesuExec.Fn.DTF.AuthOwn
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the access list's buffer row originates at TX's return (programme plan S7, stage B)
 
-At each of the four TX return sites (`0x80001a70`, `0x80001c98`, `0x80001d54`, `0x80001ec4`) the
+At each of the four TX return sites (`DTF+0x1564`, `DTF+0x178c`, `DTF+0x1848`, `DTF+0x19b8`) the
 call leaf to the next item's `decodeItem` tests TX's error halfword zero and copies TX's result
 words (entries pointer, entry count) to the frame words `0x98`/`0x90`. `tx_al_ret`: at the return
 machine TX's returned blocks join the result blocks (`Xo ++ R`) and its result words are the row
@@ -299,34 +300,34 @@ theorem leaf_tx_al (d d' : CutData) (s s' : Site) (l : Leaf) (t ko ro k : Nat)
     exact call_keep_budget C hSF hsite hpost hlr hinner hbud
   · cases hbud
 
-theorem DTF.leaf_80001a70_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves 0x80001a70)[1]!) :=
-  leaf_tx_al (table[84]!) (table[85]!) (siteAt 84) (siteAt 85) ((leavesAt 0x80001a70)[1]!)
-    F2.entry 400 336 7 (by decide) DTF.cut_80001a70 (by decide) (by decide) rfl
+theorem DTF.leaf_1564_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves addr% DTF + 0x1564)[1]!) :=
+  leaf_tx_al (table[84]!) (table[85]!) (siteAt 84) (siteAt 85) ((leavesAt addr% DTF + 0x1564)[1]!)
+    F2.entry 400 336 7 (by decide) DTF.cut_1564 (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_80001c98_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves 0x80001c98)[1]!) :=
-  leaf_tx_al (table[92]!) (table[93]!) (siteAt 92) (siteAt 93) ((leavesAt 0x80001c98)[1]!)
-    F2.entry 544 336 8 (by decide) DTF.cut_80001c98 (by decide) (by decide) rfl
+theorem DTF.leaf_178c_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves addr% DTF + 0x178c)[1]!) :=
+  leaf_tx_al (table[92]!) (table[93]!) (siteAt 92) (siteAt 93) ((leavesAt addr% DTF + 0x178c)[1]!)
+    F2.entry 544 336 8 (by decide) DTF.cut_178c (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_80001d54_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves 0x80001d54)[1]!) :=
-  leaf_tx_al (table[95]!) (table[96]!) (siteAt 95) (siteAt 96) ((leavesAt 0x80001d54)[1]!)
-    F2.entry 448 336 8 (by decide) DTF.cut_80001d54 (by decide) (by decide) rfl
+theorem DTF.leaf_1848_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves addr% DTF + 0x1848)[1]!) :=
+  leaf_tx_al (table[95]!) (table[96]!) (siteAt 95) (siteAt 96) ((leavesAt addr% DTF + 0x1848)[1]!)
+    F2.entry 448 336 8 (by decide) DTF.cut_1848 (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_80001ec4_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves 0x80001ec4)[1]!) :=
-  leaf_tx_al (table[101]!) (table[102]!) (siteAt 101) (siteAt 102) ((leavesAt 0x80001ec4)[1]!)
-    F2.entry 496 336 8 (by decide) DTF.cut_80001ec4 (by decide) (by decide) rfl
+theorem DTF.leaf_19b8_1 :
+    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves addr% DTF + 0x19b8)[1]!) :=
+  leaf_tx_al (table[101]!) (table[102]!) (siteAt 101) (siteAt 102) ((leavesAt addr% DTF + 0x19b8)[1]!)
+    F2.entry 496 336 8 (by decide) DTF.cut_19b8 (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)

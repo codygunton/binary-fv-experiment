@@ -1,10 +1,11 @@
 import ZesuExec.Fn.DTF.AuthFront
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the byte loops inside the `txAuthList` loop (programme plan S7 step 4)
 
-The five field loops of a tuple (chainId `0x80002574`, nonce `0x80002690`, yParity `0x80002710`,
-r `0x8000279c`, s `0x80002868`) have the budget `.beL 10 11 (.slot 0x68)`: the cursor and end
+The five field loops of a tuple (chainId `DTF+0x2068`, nonce `DTF+0x2184`, yParity `DTF+0x2204`,
+r `DTF+0x2290`, s `DTF+0x235c`) have the budget `.beL 10 11 (.slot 0x68)`: the cursor and end
 registers and the list bytes left. Here:
 
 * `curOblL`/`curObl_holdsL`: a read at the cursor of such a loop is inside the payload (`CurOk`),
@@ -476,53 +477,53 @@ theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
   exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, hxk σ m m' Xl hc C (ctx_blk C hlive) hx, .inl hsh⟩,
     step_budgetL C hpc hA hc hl hst⟩
 
-theorem DTF.leaf_80002574_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves 0x80002574)[0]!) :=
-  leaf_beL (table[128]!) ((leavesAt 0x80002574)[0]!) (by decide) DTF.cut_80002574 (by decide)
+theorem DTF.leaf_2068_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves addr% DTF + 0x2068)[0]!) :=
+  leaf_beL (table[128]!) ((leavesAt addr% DTF + 0x2068)[0]!) (by decide) DTF.cut_2068 (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
-      rw [show (table[128]!).pc = 0x80002574 by decide] at hx ⊢
+      rw [show (table[128]!).pc = addr% DTF + 0x2068 by decide] at hx ⊢
       simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢
       exact tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 0) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx
 
-theorem DTF.leaf_80002690_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves 0x80002690)[0]!) :=
-  leaf_beL (table[131]!) ((leavesAt 0x80002690)[0]!) (by decide) DTF.cut_80002690 (by decide)
+theorem DTF.leaf_2184_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves addr% DTF + 0x2184)[0]!) :=
+  leaf_beL (table[131]!) ((leavesAt addr% DTF + 0x2184)[0]!) (by decide) DTF.cut_2184 (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
-      rw [show (table[131]!).pc = 0x80002690 by decide] at hx ⊢
+      rw [show (table[131]!).pc = addr% DTF + 0x2184 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
         true_or] at hx ⊢
       exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 2) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_80002710_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves 0x80002710)[0]!) :=
-  leaf_beL (table[133]!) ((leavesAt 0x80002710)[0]!) (by decide) DTF.cut_80002710 (by decide)
+theorem DTF.leaf_2204_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves addr% DTF + 0x2204)[0]!) :=
+  leaf_beL (table[133]!) ((leavesAt addr% DTF + 0x2204)[0]!) (by decide) DTF.cut_2204 (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
-      rw [show (table[133]!).pc = 0x80002710 by decide] at hx ⊢
+      rw [show (table[133]!).pc = addr% DTF + 0x2204 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
         true_or] at hx ⊢
       exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 3) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_8000279c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves 0x8000279c)[0]!) :=
-  leaf_beL (table[135]!) ((leavesAt 0x8000279c)[0]!) (by decide) DTF.cut_8000279c (by decide)
+theorem DTF.leaf_2290_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves addr% DTF + 0x2290)[0]!) :=
+  leaf_beL (table[135]!) ((leavesAt addr% DTF + 0x2290)[0]!) (by decide) DTF.cut_2290 (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
-      rw [show (table[135]!).pc = 0x8000279c by decide] at hx ⊢
+      rw [show (table[135]!).pc = addr% DTF + 0x2290 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
         true_or] at hx ⊢
       exact ⟨tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 4) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_80002868_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves 0x80002868)[0]!) :=
-  leaf_beL (table[137]!) ((leavesAt 0x80002868)[0]!) (by decide) DTF.cut_80002868 (by decide)
+theorem DTF.leaf_235c_0 :
+    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[0]!) :=
+  leaf_beL (table[137]!) ((leavesAt addr% DTF + 0x235c)[0]!) (by decide) DTF.cut_235c (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
-      rw [show (table[137]!).pc = 0x80002868 by decide] at hx ⊢
+      rw [show (table[137]!).pc = addr% DTF + 0x235c by decide] at hx ⊢
       simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢
       exact end_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 5) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx

@@ -1,9 +1,10 @@
 import ZesuExec.Fn.Scratch.FreeProof
+import ZesuExec.Image.Names
 
 /-!
-# `scratch_arena.remap` (`0x800db944`, 35 instructions) meets `RemapPre`/`RemapPost`
+# `scratch_arena.remap` (`RS+0x0`, 35 instructions) meets `RemapPre`/`RemapPost`
 
-Plan `RS`: the entry (budget 22) and `0x800db94c` after the null test (budget 20; region 0 the
+Plan `RS`: the entry (budget 22) and `RS+0x8` after the null test (budget 20; region 0 the
 newest chunk's `cap` and `used` words, region 1 the frame). Seven leaves. End theorems
 `RS.rs_spec` and `RS.rs_sail` (in the plan's namespace, named after it, where `zesu-status` looks).
 -/
@@ -18,23 +19,23 @@ def rsAJ (e m : Machine) : Prop :=
 
 def shapeRJ (m : Machine) : Shape := [((m.reg 13 + 8, 16), capR), ((m.reg 2 - 16, 16), frameR)]
 
-def rsE : Cut Machine := ⟨0x800db944, SE, rsAE, envS shapeE, fun _ _ => 22⟩
-def rsJ : Cut Machine := ⟨0x800db94c, SRJ, rsAJ, envS shapeRJ, fun _ _ => 20⟩
+def rsE : Cut Machine := ⟨addr% RS, SE, rsAE, envS shapeE, fun _ _ => 22⟩
+def rsJ : Cut Machine := ⟨addr% RS + 0x8, SRJ, rsAJ, envS shapeRJ, fun _ _ => 20⟩
 
 def rsPlan : Plan Machine allocImage where
   cuts := [rsE, rsJ]
   fuel := 48
-  leaves := fun pc => if pc = 0x800db944 then rsRunE_leaves else if pc = 0x800db94c then rsRunJ_leaves
+  leaves := fun pc => if pc = addr% RS then rsRunE_leaves else if pc = addr% RS + 0x8 then rsRunJ_leaves
     else []
   callee := fun _ => none
   Post := RemapPost
 
 zesu_plan RS := rsPlan
 
-theorem RS.cut_800db944 : CutOK RS.plan RS.plan.cuts[0]! :=
+theorem RS.cut_0 : CutOK RS.plan RS.plan.cuts[0]! :=
   cutE fun _ _ h => by obtain ⟨rfl, hpc, hpre⟩ := h; exact ⟨hpre.2.1, hpc⟩
 
-theorem RS.cut_800db94c : CutOK RS.plan RS.plan.cuts[1]! :=
+theorem RS.cut_8 : CutOK RS.plan RS.plan.cuts[1]! :=
   cutOK_S (sh := shapeRJ) (fun _ => rfl) fun e m h => by
     obtain ⟨hpre, hpc, hmem, hreg, h13, hne⟩ := h
     obtain ⟨hstk, hR, hP, hd⟩ := hpre.2.2 hne
@@ -70,11 +71,11 @@ theorem RS.cut_800db94c : CutOK RS.plan RS.plan.cuts[1]! :=
 
 /-! ## Entry leaves -/
 
-theorem RS.leaf_800db944_0 :
-    LeafGoal RS.plan RS.plan.cuts[0]! (RS.plan.leaves 0x800db944)[0]! := by
+theorem RS.leaf_0_0 :
+    LeafGoal RS.plan RS.plan.cuts[0]! (RS.plan.leaves addr% RS)[0]! := by
   leaf_intro
   intro e m hA hc
-  have hcut := RS.cut_800db944 e m hA
+  have hcut := RS.cut_0 e m hA
   obtain ⟨rfl, -, hpre⟩ := hA
   have hch := chunks_eval rfl hcut.1 hcut.2.1
   have hv := envS_var shapeE m m
@@ -90,11 +91,11 @@ theorem RS.leaf_800db944_0 :
     ?_, fun a _ => by rw [hmm], fun h => absurd h0 h⟩
   rw [Match.reg_of hm' 10 (.lit 0) rfl]; simp [remapOut, h0, Sym.eval_lit]
 
-theorem RS.leaf_800db944_1 :
-    LeafGoal RS.plan RS.plan.cuts[0]! (RS.plan.leaves 0x800db944)[1]! := by
+theorem RS.leaf_0_1 :
+    LeafGoal RS.plan RS.plan.cuts[0]! (RS.plan.leaves addr% RS)[1]! := by
   leaf_intro
   intro e m hA hc
-  have hcut := RS.cut_800db944 e m hA
+  have hcut := RS.cut_0 e m hA
   obtain ⟨rfl, -, hpre⟩ := hA
   have hch := chunks_eval rfl hcut.1 hcut.2.1
   have hv := envS_var shapeE m m
@@ -133,7 +134,7 @@ theorem rsLeafJ {l : Leaf}
       sU.eval (envS shapeRJ e m) = (remapOut e).2.getD (used e)) :
     LeafGoal rsPlan rsJ l := by
   intro e m hA hc
-  have hcut := RS.cut_800db94c e m hA
+  have hcut := RS.cut_8 e m hA
   have hwf : Env.WF (rsJ.env e m) rsJ.S := hcut.1
   have hm : Match (rsJ.env e m) rsJ.S m := hcut.2.1
   have hv := hval e m hA hc
@@ -184,7 +185,7 @@ theorem rsJ_facts {e m : Machine} (hA : rsAJ e m) :
     (envS shapeRJ e m).base 0 + BitVec.ofInt 64 (-8) = chunks e ∧
     (Sym.init 0 0 8).eval (envS shapeRJ e m) = cap e ∧
     (Sym.init 0 8 8).eval (envS shapeRJ e m) = used e := by
-  have hcut := RS.cut_800db94c e m hA
+  have hcut := RS.cut_8 e m hA
   have hwf : Env.WF (envS shapeRJ e m) SRJ := hcut.1
   have hm : Match (envS shapeRJ e m) SRJ m := hcut.2.1
   obtain ⟨-, -, hmem, hreg, h13, -⟩ := hA
@@ -216,38 +217,38 @@ macro "rs_sem" : tactic => `(tactic| (
   (try simp_all [BitVec.le_def, BitVec.add_comm])
   all_goals ((try split) <;> (try simp_all [BitVec.le_def, BitVec.add_comm]) <;> omega)))
 
-theorem RS.leaf_800db94c_0 :
-    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves 0x800db94c)[0]! := by
+theorem RS.leaf_8_0 :
+    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves addr% RS + 0x8)[0]! := by
   leaf_intro
   refine rsLeafJ (s10 := .var 11) (sU := .init 0 8 8) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) ?_
   rs_sem
 
-theorem RS.leaf_800db94c_1 :
-    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves 0x800db94c)[1]! := by
+theorem RS.leaf_8_1 :
+    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves addr% RS + 0x8)[1]! := by
   leaf_intro
   refine rsLeafJ (s10 := .lit 0) (sU := .init 0 8 8) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) ?_
   rs_sem
 
-theorem RS.leaf_800db94c_2 :
-    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves 0x800db94c)[2]! := by
+theorem RS.leaf_8_2 :
+    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves addr% RS + 0x8)[2]! := by
   leaf_intro
   refine rsLeafJ (s10 := .var 11) (sU := .bin .sub (.bin .add (.var 14) (.var 11)) (.ptr 0 (-8)))
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) ?_
   rs_sem
 
-theorem RS.leaf_800db94c_3 :
-    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves 0x800db94c)[3]! := by
+theorem RS.leaf_8_3 :
+    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves addr% RS + 0x8)[3]! := by
   leaf_intro
   refine rsLeafJ (s10 := .var 11) (sU := .bin .sub (.bin .add (.var 14) (.var 11)) (.ptr 0 (-8)))
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) ?_
   rs_sem
 
-theorem RS.leaf_800db94c_4 :
-    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves 0x800db94c)[4]! := by
+theorem RS.leaf_8_4 :
+    LeafGoal RS.plan RS.plan.cuts[1]! (RS.plan.leaves addr% RS + 0x8)[4]! := by
   leaf_intro
   refine rsLeafJ (s10 := .lit 0) (sU := .init 0 8 8) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) ?_

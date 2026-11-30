@@ -3,6 +3,7 @@ import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsFree
 import ZesuExec.Fn.Scratch.SnapsRemap
+import ZesuExec.Image.Names
 
 /-!
 # Non-vacuity and snapshots of the `scratch_arena.free` / `remap` contracts (programme plan S13)
@@ -23,8 +24,8 @@ namespace ZesuExec.Fn.Scratch
 open ZesuExec
 open ZesuExec.Fn.Alloc (sp0 ra0)
 
-def ctx0 : Nat := 0xa0600000
-def ch0 : Nat := 0xa0610000
+def ctx0 : Nat := sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP + 0xcbf38
+def ch0 : Nat := sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP + 0xdbf38
 
 /-- Byte `n` of the little-endian word `w` stored at `a`, if `n` is one of its bytes. -/
 def wordByte (a w n : Nat) : Option Byte :=

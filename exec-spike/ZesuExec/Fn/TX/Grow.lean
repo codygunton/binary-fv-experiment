@@ -1,11 +1,12 @@
 import ZesuExec.Fn.TX.Leaves3
+import ZesuExec.Image.Names
 
 /-!
 # TX: growing the entries list (programme plan S6 step 6, third hand)
 
-After `toOwnedSlice` of the keys (`0x8000025c`) a full entries list grows: `remap` (F0, always
-null), then `alloc` (`0x800003d4`), `memcpy` (`0x80000400`), `free` of the old buffer
-(`0x8000042c`), and the entry store `0x80000460`. The new block's bytes are the allocator's
+After `toOwnedSlice` of the keys (`TX+0x25c`) a full entries list grows: `remap` (F0, always
+null), then `alloc` (`TX+0x3d4`), `memcpy` (`TX+0x400`), `free` of the old buffer
+(`TX+0x42c`), and the entry store `TX+0x460`. The new block's bytes are the allocator's
 (`live_of_heap`: `arena_split` and the live list's disjointness).
 -/
 
@@ -109,13 +110,13 @@ theorem memcpy_pre {m : Machine} (hra : RetAligned m) (hscr : Present m scratch 
       · unfold Machine.present
         exact readBytes_isSome_of fun t ht => by rw [ofNat_toNat_add]; exact p0 t ht
 
-/-! ## `0x800003d4`: after `alloc`, `memcpy` of the old entries -/
+/-! ## `TX+0x3d4`: after `alloc`, `memcpy` of the old entries -/
 
 theorem w_40 (n : Nat) : w (32 * n) + w (8 * n) = w (entrySize * n) := by
   simp only [w, entrySize, ← BitVec.ofNat_add]; congr 1; omega
 
-theorem TX.leaf_800003d4_0 :
-    LeafGoal TX.plan TX.plan.cuts[12]! ((TX.plan.leaves 0x800003d4)[0]!) := by
+theorem TX.leaf_3d4_0 :
+    LeafGoal TX.plan TX.plan.cuts[12]! ((TX.plan.leaves addr% TX + 0x3d4)[0]!) := by
   show LeafGoal TX.plan cut3d4 (run3d4_leaves[0]!)
   have hcs : (run3d4_leaves[0]!).conds = [SBool.ne (Sym.var 10) (Sym.lit 0)] := by decide
   have hsteps : (run3d4_leaves[0]!).S.steps - cut3d4.S.steps = 9 := by decide
@@ -124,9 +125,9 @@ theorem TX.leaf_800003d4_0 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run3d4_leaves[0]!).exit = .call 0x800e06c0 0x80000400 := by decide
+  have hx : (run3d4_leaves[0]!).exit = .call addr% memcpy addr% TX + 0x400 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x800e06c0 at hex
+  change m'.pc.toNat = addr% memcpy at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨-, hm, -⟩ := body_cut hcm
@@ -136,7 +137,7 @@ theorem TX.leaf_800003d4_0 :
   have hr := regs_keep hm hm' _ hS
   have reg : ∀ (i : Fin 32) (s : Sym), (run3d4_leaves[0]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run3d4_leaves[0]!).S.reg 1 = .lit 0x80000400)
+  have r1 := reg 1 _ (by decide : (run3d4_leaves[0]!).S.reg 1 = .lit addr% TX + 0x400)
   have r11 := reg 11 _ (by decide : (run3d4_leaves[0]!).S.reg 11 = .var 22)
   have r12 := reg 12 _ (by decide : (run3d4_leaves[0]!).S.reg 12 =
     .bin .add (.init 0 64 8) (.init 0 72 8))
@@ -253,7 +254,7 @@ theorem TX.leaf_800003d4_0 :
     show 3 + bTail m'' 377 ≤ bTail m 389 - _
     rw [hsteps]; unfold bTail afterEntry; rw [h21, h26]; omega
 
-/-! ## `0x80000400`: after `memcpy`, `free` of the old buffer -/
+/-! ## `TX+0x400`: after `memcpy`, `free` of the old buffer -/
 
 /-- The 16 bytes below `sp` are stack, apart from the allocator's memory. -/
 theorem callee_frame {σ : Sig} {m : Machine} (hc : Common σ m) {L X : List (Word × Nat)}
@@ -379,8 +380,8 @@ theorem ret400_copied {σ : Sig} {m : Machine} (h : ARet memcpyC (unit Site3fc) 
   rw [← h10, memcpy_dst hmc (by rw [hlen]; exact hi) hne hdfit hsfit hsrc, h11]
   exact hbytes i (by rw [hl]; exact hi)
 
-theorem TX.leaf_80000400_1 :
-    LeafGoal TX.plan TX.plan.cuts[13]! ((TX.plan.leaves 0x80000400)[1]!) := by
+theorem TX.leaf_400_1 :
+    LeafGoal TX.plan TX.plan.cuts[13]! ((TX.plan.leaves addr% TX + 0x400)[1]!) := by
   show LeafGoal TX.plan cut400 (run400_leaves[1]!)
   have hcs : (run400_leaves[1]!).conds = [SBool.ne (Sym.var 27) (Sym.lit 0)] := by decide
   have hsteps : (run400_leaves[1]!).S.steps - cut400.S.steps = 11 := by decide
@@ -389,9 +390,9 @@ theorem TX.leaf_80000400_1 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run400_leaves[1]!).exit = .call 0x80041f38 0x8000042c := by decide
+  have hx : (run400_leaves[1]!).exit = .call addr% FreeF addr% TX + 0x42c := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80041f38 at hex
+  change m'.pc.toNat = addr% FreeF at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SSpill) m m' at hfr
   obtain ⟨-, hm, -⟩ := spill_cut hcm hsp
@@ -401,7 +402,7 @@ theorem TX.leaf_80000400_1 :
   have hr := regs_keep hm hm' _ hS
   have reg : ∀ (i : Fin 32) (s : Sym), (run400_leaves[1]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run400_leaves[1]!).S.reg 1 = .lit 0x8000042c)
+  have r1 := reg 1 _ (by decide : (run400_leaves[1]!).S.reg 1 = .lit addr% TX + 0x42c)
   have r10 := reg 10 _ (by decide : (run400_leaves[1]!).S.reg 10 = .init 0 40 8)
   have r11 := reg 11 _ (by decide : (run400_leaves[1]!).S.reg 11 = .var 22)
   have r12 := reg 12 _ (by decide : (run400_leaves[1]!).S.reg 12 =
@@ -594,7 +595,7 @@ theorem erase_perm {σ : Sig} {m : Machine} {L Y : List (Word × Nat)} {a : Word
   rw [show σ.g.L ++ (Y ++ [a]) = (σ.g.L ++ Y) ++ [a] by simp, List.erase_append_right _ hnot]
   simp
 
-/-- At `0x8000042c`: the grown list is in place but its header is the old one. -/
+/-- At `TX+0x42c`: the grown list is in place but its header is the old one. -/
 theorem at42c {σ : Sig} {m : Machine} (h : A42c σ m) :
     ∃ o k L kp' p'', Grown σ m { o with ep := p'', ec := w (grownCap o.done.length) } k L kp' [] ∧
       Growing σ m o k kp' ∧ m.reg 24 = p'' ∧
@@ -739,10 +740,10 @@ theorem aes_of {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word × 
   exact ⟨hpc, o, k, L, kp', hc, hok, hOR, hC, ⟨hH, hEL⟩, hroom, hlive, hEO, hAO, hKLO, hkw,
     hram, hkb, hkeys, hB, h10, h14, h15⟩
 
-/-! ## `0x8000042c`: the grown list's header, to the entry store -/
+/-! ## `TX+0x42c`: the grown list's header, to the entry store -/
 
-theorem TX.leaf_8000042c_0 :
-    LeafGoal TX.plan TX.plan.cuts[14]! ((TX.plan.leaves 0x8000042c)[0]!) := by
+theorem TX.leaf_42c_0 :
+    LeafGoal TX.plan TX.plan.cuts[14]! ((TX.plan.leaves addr% TX + 0x42c)[0]!) := by
   show LeafGoal TX.plan cut42c (run42c_leaves[0]!)
   have hsteps : (run42c_leaves[0]!).S.steps - cut42c.S.steps = 13 := by decide
   intro σ m hA _
@@ -750,9 +751,9 @@ theorem TX.leaf_8000042c_0 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run42c_leaves[0]!).exit = .at 0x80000460 := by decide
+  have hx : (run42c_leaves[0]!).exit = .at addr% TX + 0x460 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80000460 at hex
+  change m'.pc.toNat = addr% TX + 0x460 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨hwf, hm, -⟩ := body_cut hcm
@@ -845,7 +846,7 @@ theorem TX.leaf_8000042c_0 :
   · show bTail m' 311 ≤ bTail m 324 - _
     rw [hsteps]; unfold bTail afterEntry; rw [hr 21 (by simp), hr 26 (by simp)]; omega
 
-/-! ## `0x8000025c`: after `toOwnedSlice` of the keys -/
+/-! ## `TX+0x25c`: after `toOwnedSlice` of the keys -/
 
 /-- A stack range of `n` bytes at `S - k` that misses `EntryDone`'s slots. -/
 theorem slots_free {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word} (hk : k ≤ 704)
@@ -978,8 +979,8 @@ theorem leaf_copy {σ : Sig} {m m' : Machine} {S' : SState} (hc : Common σ m)
   rw [leaf_bytes (BaseEnv.ofB σ m) hwf hm' hS' hn hd u hu, hv u hu]
   exact frame_byte0 hc (by omega)
 
-theorem TX.leaf_8000025c_1 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves 0x8000025c)[1]!) := by
+theorem TX.leaf_25c_1 :
+    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[1]!) := by
   show LeafGoal TX.plan cut25c (run25c_leaves[1]!)
   have hcs : (run25c_leaves[1]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
       SBool.ltu (Sym.init 0 136 8) (Sym.init 0 144 8)] := by decide
@@ -989,9 +990,9 @@ theorem TX.leaf_8000025c_1 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run25c_leaves[1]!).exit = .at 0x80000460 := by decide
+  have hx : (run25c_leaves[1]!).exit = .at addr% TX + 0x460 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80000460 at hex
+  change m'.pc.toNat = addr% TX + 0x460 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   have h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 408 2) (Sym.lit 0)) = true :=
@@ -1149,7 +1150,7 @@ theorem TX.leaf_8000025c_1 :
   · show bTail m' 311 ≤ bTail m 539 - _
     rw [hsteps]; unfold bTail afterEntry; rw [hr 21 (by simp), hr 26 (by simp)]; omega
 
-/-! ## `0x8000025c`: a full list grows -/
+/-! ## `TX+0x25c`: a full list grows -/
 
 def nS : Sym := .bin .add (.init 0 136 8) (.lit 1)
 def xS : Sym := .bin .add (.bin .add (.bin .srl nS (.lit 1)) nS) (.lit 1)
@@ -1185,7 +1186,7 @@ theorem wr_miss {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {off n k len : Nat} {a : 
     (by unfold stackBytes; omega) (by omega)
     (fr_in hpre (by omega) (by omega) (by omega) (by omega) hw) ha
 
-/-- The leaves of `0x8000025c` that grow a full list: the finished entry (copy B written) and
+/-- The leaves of `TX+0x25c` that grow a full list: the finished entry (copy B written) and
 the growth spills. -/
 theorem grow25c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f4C Site258 σ m)
     (he : (Sym.init 0 408 2).eval (envB σ m) = 0)
@@ -1337,8 +1338,8 @@ theorem grow25c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f4C Site258
   exact ⟨o, k, _, kp', ⟨g1, g2, g3, ⟨hH', g4⟩, g5, g6, g7, g8, g9, g10, g11, g12, hB⟩, hG,
     (reg 27 _ h27).trans e144, e128, e144, hgr, hn32⟩
 
-theorem TX.leaf_8000025c_4 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves 0x8000025c)[4]!) := by
+theorem TX.leaf_25c_4 :
+    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[4]!) := by
   show LeafGoal TX.plan cut25c (run25c_leaves[4]!)
   have hsteps : (run25c_leaves[4]!).S.steps - cut25c.S.steps = 50 := by decide
   have hcs : (run25c_leaves[4]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
@@ -1351,9 +1352,9 @@ theorem TX.leaf_8000025c_4 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run25c_leaves[4]!).exit = .call 0x80042494 0x800003d4 := by decide
+  have hx : (run25c_leaves[4]!).exit = .call addr% AllocF addr% TX + 0x3d4 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80042494 at hex
+  change m'.pc.toNat = addr% AllocF at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   have h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 408 2) (Sym.lit 0)) = true :=
@@ -1375,7 +1376,7 @@ theorem TX.leaf_8000025c_4 :
     (run25c_leaves[4]!).S.reg i.val = SBody.reg i.val)
   have reg : ∀ (i : Fin 32) (s : Sym), (run25c_leaves[4]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run25c_leaves[4]!).S.reg 1 = .lit 0x800003d4)
+  have r1 := reg 1 _ (by decide : (run25c_leaves[4]!).S.reg 1 = .lit addr% TX + 0x3d4)
   have r10 := reg 10 _ (by decide : (run25c_leaves[4]!).S.reg 10 = .init 3 0 8)
   have r11 := reg 11 _ (by decide : (run25c_leaves[4]!).S.reg 11 =
     .bin .add (.bin .sll growS (.lit 5)) (.bin .sll growS (.lit 3)))
@@ -1414,8 +1415,8 @@ theorem TX.leaf_8000025c_4 :
     show 53 + bTail m'' 389 ≤ bTail m 539 - _
     rw [hsteps]; unfold bTail afterEntry; rw [h21, h26]; omega
 
-theorem TX.leaf_8000025c_5 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves 0x8000025c)[5]!) := by
+theorem TX.leaf_25c_5 :
+    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[5]!) := by
   show LeafGoal TX.plan cut25c (run25c_leaves[5]!)
   have hsteps : (run25c_leaves[5]!).S.steps - cut25c.S.steps = 52 := by decide
   have hcs : (run25c_leaves[5]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
@@ -1426,9 +1427,9 @@ theorem TX.leaf_8000025c_5 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run25c_leaves[5]!).exit = .call 0x8004218c 0x80000340 := by decide
+  have hx : (run25c_leaves[5]!).exit = .call addr% F0 addr% TX + 0x340 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x8004218c at hex
+  change m'.pc.toNat = addr% F0 at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   have h1 : SBool.eval (envB σ m) (SBool.eq (Sym.init 0 408 2) (Sym.lit 0)) = true :=
@@ -1454,7 +1455,7 @@ theorem TX.leaf_8000025c_5 :
     (run25c_leaves[5]!).S.reg i.val = SBody.reg i.val)
   have reg : ∀ (i : Fin 32) (s : Sym), (run25c_leaves[5]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run25c_leaves[5]!).S.reg 1 = .lit 0x80000340)
+  have r1 := reg 1 _ (by decide : (run25c_leaves[5]!).S.reg 1 = .lit addr% TX + 0x340)
   have r10 := reg 10 _ (by decide : (run25c_leaves[5]!).S.reg 10 = .init 3 0 8)
   have r11 := reg 11 _ (by decide : (run25c_leaves[5]!).S.reg 11 = .init 0 128 8)
   have r12 := reg 12 _ (by decide : (run25c_leaves[5]!).S.reg 12 =
@@ -1523,7 +1524,7 @@ theorem TX.leaf_8000025c_5 :
     show 9 + bTail m'' 478 ≤ bTail m 539 - _
     rw [hsteps]; unfold bTail afterEntry; rw [h21, h26]; omega
 
-/-! ## `0x80000340`: `remap` returned null, `alloc` -/
+/-! ## `TX+0x340`: `remap` returned null, `alloc` -/
 
 /-- A frame word survives a call that writes only its 16-byte callee frame. -/
 theorem cframe_keep {σ : Sig} {mc m : Machine} (hc : Common σ mc)
@@ -1563,8 +1564,8 @@ theorem edsame_frame {σ : Sig} {m m' : Machine} {S' : SState} {o : Obs} {k : Ko
   rcases hkn with rfl | rfl | rfl | rfl <;>
     exact wr_miss hpre (by omega) (by decide) (by dsimp only; omega) hin ha
 
-theorem TX.leaf_80000340_2 :
-    LeafGoal TX.plan TX.plan.cuts[11]! ((TX.plan.leaves 0x80000340)[2]!) := by
+theorem TX.leaf_340_2 :
+    LeafGoal TX.plan TX.plan.cuts[11]! ((TX.plan.leaves addr% TX + 0x340)[2]!) := by
   show LeafGoal TX.plan cut340 (run340_leaves[2]!)
   have hsteps : (run340_leaves[2]!).S.steps - cut340.S.steps = 29 := by decide
   intro σ m hA _
@@ -1572,9 +1573,9 @@ theorem TX.leaf_80000340_2 :
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run340_leaves[2]!).exit = .call 0x80042494 0x800003d4 := by decide
+  have hx : (run340_leaves[2]!).exit = .call addr% AllocF addr% TX + 0x3d4 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = 0x80042494 at hex
+  change m'.pc.toNat = addr% AllocF at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SSpill) m m' at hfr
   obtain ⟨hwf, hm, -⟩ := spill_cut hcm hsp
@@ -1599,7 +1600,7 @@ theorem TX.leaf_80000340_2 :
   have hr := regs_keep hm hm' _ hS
   have reg : ∀ (i : Fin 32) (s : Sym), (run340_leaves[2]!).S.reg i.val = s →
       m'.reg i = s.eval (envB σ m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
-  have r1 := reg 1 _ (by decide : (run340_leaves[2]!).S.reg 1 = .lit 0x800003d4)
+  have r1 := reg 1 _ (by decide : (run340_leaves[2]!).S.reg 1 = .lit addr% TX + 0x3d4)
   have r10 := reg 10 _ (by decide : (run340_leaves[2]!).S.reg 10 = .init 0 40 8)
   have r11 := reg 11 _ (by decide : (run340_leaves[2]!).S.reg 11 =
     .bin .add (.init 0 8 8) (.init 0 16 8))

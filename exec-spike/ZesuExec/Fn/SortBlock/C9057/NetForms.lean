@@ -1,22 +1,23 @@
 import ZesuExec.Fn.SortBlock.C9057.Lemmas
 import ZesuExec.Fn.SortBlock.NetCuts
+import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the sorting-network loop in the assertion form (programme plan S28)
 
 A copy of `C10553/NetForms.lean` for the second copy (copied, not parameterised: 10553's form is
-stated over its `cfg`, its table `0x80110418`, `BaLessThan.res` and a byte-loop swap phase, and
+stated over its `cfg`, its table `B10553.jt0+0x0`, `BaLessThan.res` and a byte-loop swap phase, and
 its 20k lines of generated leaves rest on that; a shared generic form would rebuild and re-check
 all of them for no gain). Differences: a network swap is a call of `mem.swap` (no byte loop and
-no `x 2` byte variable), the table is at `0x801103f0`, the comparator's result is
+no `x 2` byte variable), the table is at `B9057.jt0+0x0`, the comparator's result is
 `AeLessThan.res`, and the five networks share their last pair's second comparison, its swap call
-and the range's end (cuts `0x8006d144`, `0x8006d154`, `0x8006ba54`, `0x8006ba5c`): a form with
+and the range's end (cuts `B9057+0x18ec`, `B9057+0x18fc`, `B9057+0x1fc`, `B9057+0x204`): a form with
 `n = 0` and a non-`inv` phase has the range length existential (`x 2`, fixed by `RangeN`), its
 phase naming the last pair (`J.last`).
 
-The loop at `0x8006baa4` takes the ranges `[decAt k, decAt (k+1))` of `Iterator.init(len, 4)`
+The loop at `B9057+0x24c` takes the ranges `[decAt k, decAt (k+1))` of `Iterator.init(len, 4)`
 (`Fn/SortBlock/Iter.lean`) and sorts each with the network of its length (`network n`,
-`Fn/SortBlock/Net.lean`) through the jump table `0x801103f0`; the compiler keeps the order
+`Fn/SortBlock/Net.lean`) through the jump table `B9057.jt0+0x0`; the compiler keeps the order
 (`ord p`) in registers and frame slots and drops the second comparison of a swap where it knows
 the order bytes.
 
@@ -42,7 +43,7 @@ abbrev nc (m : Machine) (D k : Nat) : Bool := decide (num m D k + sR m D < D)
 abbrev sg (m : Machine) (D k n j : Nat) : Nat → Nat := sig cfg (G0 cfg m) (dec m D k) n j
 
 /-- The table base. -/
-def tblA : Nat := 0x801103f0
+def tblA : Nat := sym% B9057.jt0
 
 /-- A pair index: a number or the network's last pair. -/
 inductive J

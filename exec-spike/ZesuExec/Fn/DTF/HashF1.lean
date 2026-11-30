@@ -1,9 +1,10 @@
 import ZesuExec.Fn.DTF.Hash
+import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop's item and `ensureTotalCapacity` (programme plan S7 step 4)
 
-At `0x800020c0` `decodeItem` has run on the `p - j` list bytes left at the cursor (`SiteX`: its
+At `DTF+0x1bb4` `decodeItem` has run on the `p - j` list bytes left at the cursor (`SiteX`: its
 input `a1`/`a2` is `s7`/`s6`). Leaf 3 (a 32-byte string) reads the item's four words and calls
 `ensureTotalCapacity(S-0x118, ao, n + 1)` (F1); `f1_pre_dtf` is F1's precondition there.
 -/
@@ -99,7 +100,7 @@ theorem itemPayload_drop (b : List Byte) (c h p j : Nat) :
     (TX.itemPayload (b.drop c) h p).drop j = (b.drop (c + h + j)).take (p - j) := by
   simp only [TX.itemPayload, List.drop_take, List.drop_drop]
 
-/-! ## The return from `decodeItem` on the cursor (`0x800020c0`) -/
+/-! ## The return from `decodeItem` on the cursor (`DTF+0x1bb4`) -/
 
 /-- `Live` survives `decodeItem` (it writes its outcome and its stack only). -/
 theorem f2_live {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
@@ -131,7 +132,7 @@ theorem f2_live {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
       exact (stack_R hpre (by rw [e2]; unfold stackBytes TX.stackBytes; omega)
         (by rw [e2]; omega) h).2 hP
 
-/-- At `0x800020c0`: the loop state with its live list, and the outcome is `decodeItem`'s on the
+/-- At `DTF+0x1bb4`: the loop state with its live list, and the outcome is `decodeItem`'s on the
 `p - j` list bytes left at the cursor. -/
 theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
     ∃ L Xo Xl, Live σ m L (Xo ++ Xl) ∧ SrcHeap (table[108]!) σ m Xo ∧
@@ -162,7 +163,7 @@ theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
     obtain ⟨L', Xo', Xl', hl', hsb, hX⟩ := srcBufs_ret hs (by decide) hSF hsite hpost hlive hix hb
     obtain rfl : Xo' = Xo := hX (.inl (by rw [hkind]; decide))
     exact ⟨⟨L', Xl', hl'⟩, hsb⟩
-  rw [show (table[108]!).pc = 0x800020c0 by decide] at hsx
+  rw [show (table[108]!).pc = addr% DTF + 0x1bb4 by decide] at hsx
   simp only [SiteX, if_true] at hsx
   obtain ⟨⟨c, h, p, n, j, hl, hsk, hnj, r23, r22, r25, hdr, hok⟩, a11, a12⟩ := hsx
   -- the loop's blocks survive the call
@@ -315,7 +316,7 @@ theorem f1_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ho n : Nat}
   · exact hnot a (.inr (by simpa only [InRange, esp] using h)) hP'
   · exact hP a (.inr (.inr (.inr (.inr (by simpa only [InRange, hscr'] using h))))) hP'
 
-/-! ## The item (`0x800020c0`, leaf 3) -/
+/-! ## The item (`DTF+0x1bb4`, leaf 3) -/
 
 /-- The payload is below `2^32` bytes (it lies in the input area or in RAM). -/
 theorem len_lt32 {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 32 := by
@@ -325,7 +326,7 @@ theorem len_lt32 {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 32 := by
   unfold Layout.inputHi Layout.ramHi at hia'
   omega
 
-/-- At `0x800020c0` with the outcome a 32-byte string: the `n + 1`-th item decoded, `k` bytes,
+/-- At `DTF+0x1bb4` with the outcome a 32-byte string: the `n + 1`-th item decoded, `k` bytes,
 its payload at `inp + c + h + j + (k - 32)`, the item payloads' bytes extended by its 32. -/
 theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
     (herr : (Sym.init 0 (0x2e0 + 32) 2).eval (envOf (table[108]!).shape σ m) = 0)
@@ -389,7 +390,7 @@ theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
 
 /-- The leaf's conditions: no error, a string, 32 payload bytes. -/
 theorem hash_conds {σ : Sig} {m : Machine}
-    (hc : ∀ b ∈ ((leavesAt 0x800020c0)[3]!).conds, b.eval (envOf (table[108]!).shape σ m) = true) :
+    (hc : ∀ b ∈ ((leavesAt addr% DTF + 0x1bb4)[3]!).conds, b.eval (envOf (table[108]!).shape σ m) = true) :
     (Sym.init 0 (0x2e0 + 32) 2).eval (envOf (table[108]!).shape σ m) = 0 ∧
     (isL 0x2e0).eval (envOf (table[108]!).shape σ m) = 0 ∧
     (Sym.init 0 (0x2e0 + 8) 8).eval (envOf (table[108]!).shape σ m) = 32 := by
@@ -430,17 +431,17 @@ theorem frameCopy_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
     congr 2
     omega
 
-/-- A 32-byte item (`0x800020c0`, leaf 3): its four words read, `ensureTotalCapacity(n + 1)`. -/
-theorem DTF.leaf_800020c0_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves 0x800020c0)[3]!) := by
-  refine leaf_call_xo (table[108]!) (table[109]!) (siteAt 109) ((leavesAt 0x800020c0)[3]!)
-    F1.entry (by decide) DTF.cut_800020c0 (by decide) (by decide) ?_ (by decide) rfl rfl
+/-- A 32-byte item (`DTF+0x1bb4`, leaf 3): its four words read, `ensureTotalCapacity(n + 1)`. -/
+theorem DTF.leaf_1bb4_3 :
+    LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves addr% DTF + 0x1bb4)[3]!) := by
+  refine leaf_call_xo (table[108]!) (table[109]!) (siteAt 109) ((leavesAt addr% DTF + 0x1bb4)[3]!)
+    F1.entry (by decide) DTF.cut_1bb4 (by decide) (by decide) ?_ (by decide) rfl rfl
     (by decide) ?_
   · intro σ m hA hc
     obtain ⟨he, hli, hln⟩ := hash_conds hc
     obtain ⟨L, Xo, Xl, -, -, c, h, p, n, j, k, -, -, -, -, hk32, hjk, hle, -, -, -, -, -, -, hW, -⟩ :=
       hash_item hA he hli hln
-    have hob : ((leavesAt 0x800020c0)[3]!).obligs = [.inBounds 3 0 (.var 156) 1 8,
+    have hob : ((leavesAt addr% DTF + 0x1bb4)[3]!).obligs = [.inBounds 3 0 (.var 156) 1 8,
         .inBounds 3 8 (.var 156) 1 8, .inBounds 3 16 (.var 156) 1 8,
         .inBounds 3 24 (.var 156) 1 8] := by decide
     have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
@@ -466,10 +467,10 @@ theorem DTF.leaf_800020c0_3 :
   have e25 := ctx_reg C (i := 25) (i' := 25) (by decide) (by decide) (by decide)
   have e20 : m'.reg 20 = w k := by
     rw [show (20 : Fin 32) = Fin.ofNat 32 20 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800020c0)[3]!).S.reg 20 = .init 0 (0x2e0 + 24) 8 by decide, hK]
+      show ((leavesAt addr% DTF + 0x1bb4)[3]!).S.reg 20 = .init 0 (0x2e0 + 24) 8 by decide, hK]
   have e12 : m'.reg 12 = w (n + 1) := by
     rw [show (12 : Fin 32) = Fin.ofNat 32 12 from rfl, reg_eval C.hm' (by decide),
-      show ((leavesAt 0x800020c0)[3]!).S.reg 12 = .bin .add (.var 25) (.lit 1) by decide]
+      show ((leavesAt addr% DTF + 0x1bb4)[3]!).S.reg 12 = .bin .add (.var 25) (.lit 1) by decide]
     simp only [Sym.eval, BinOp.eval, envOf, show (25 : Nat) < 32 by decide, if_true]
     rw [show (Fin.ofNat 32 25 : Fin 32) = 25 from rfl, r25]
     simp only [w]; rw [BitVec.ofNat_add]
@@ -493,8 +494,8 @@ theorem DTF.leaf_800020c0_3 :
   generalize itemsBytes n (TX.itemPayload (σ.payload.drop c) h p) = items at hpre1
   have h25 : m'.reg 25 = w n := e25.trans r25
   have hsx : SiteX (table[109]!).pc σ m' Xl := by
-    rw [show (table[109]!).pc = 0x8000211c by decide]
-    simp only [SiteX, show (0x8000211c : Nat) ≠ 0x800020c0 by decide, if_false, if_true]
+    rw [show (table[109]!).pc = addr% DTF + 0x1c10 by decide]
+    simp only [SiteX, show (addr% DTF + 0x1c10 : Nat) ≠ addr% DTF + 0x1bb4 by decide, if_false, if_true]
     refine ⟨hitem, ?_⟩
     rw [e12, h25]; simp only [w]; rw [BitVec.ofNat_add]; rfl
   have hidxT : IdxT (table[108]!) σ m (siteAt 109).kind (table[109]!).pc (L, items, ⟨[], []⟩) m' := by
@@ -513,7 +514,7 @@ theorem DTF.leaf_800020c0_3 :
   unfold budgetOf
   rw [show budgetAt (table[109]!).pc = (2571, .list (.reg 22)) from rfl,
     show budgetAt (table[108]!).pc = (2791, .list (.reg 22)) from rfl,
-    show ((leavesAt 0x800020c0)[3]!).S.steps - (table[108]!).shape.S.steps = 23 by decide]
+    show ((leavesAt addr% DTF + 0x1bb4)[3]!).S.steps - (table[108]!).shape.S.steps = 23 by decide]
   simp only [innerOf, Loc.word]
   rw [show (Fin.ofNat 32 22 : Fin 32) = 22 from rfl, e22', show (22 : Fin 32) = Fin.ofNat 32 22
     from rfl, e22]

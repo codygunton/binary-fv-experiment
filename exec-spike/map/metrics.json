@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-11-30T05:13:41Z",
+ "generated": "2026-11-30T07:39:56Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 880,
@@ -178,8 +178,8 @@
      559,
      0,
      0,
-     4389,
-     4948
+     4352,
+     4911
     ]
    ]
   },
@@ -222,8 +222,8 @@
    ]
   },
   "trusted_lines": {
-   "contracts": 2740,
-   "service_definitions": 503,
+   "contracts": 2765,
+   "service_definitions": 505,
    "sail_patch_hunks": 19,
    "configured": 26
   },
@@ -1259,18 +1259,18 @@
  },
  "effort": {
   "total": {
-   "usd": 1864.16,
-   "totalTokens": 5473707690.15,
-   "requests": 22176.35,
-   "minutes": 8965.98,
-   "builds": 3150.84
+   "usd": 1887.49,
+   "totalTokens": 5548374316.15,
+   "requests": 22532.35,
+   "minutes": 9107.88,
+   "builds": 3181.84
   },
-  "session_usd": 2500.74,
-  "unattributed_usd": 633.88,
-  "unattributed_share": 0.2535,
+  "session_usd": 2555.12,
+  "unattributed_usd": 664.93,
+  "unattributed_share": 0.2602,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.1736,
+  "infrastructure_share": 0.1838,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1345,12 +1345,12 @@
     ],
     [
      "infra",
-     55,
-     323.53,
-     998775619.83,
-     3479.11,
-     1406.57,
-     422.5
+     57,
+     346.86,
+     1073442245.83,
+     3835.11,
+     1548.47,
+     453.5
     ],
     [
      "leaf",
@@ -1831,10 +1831,10 @@
    "rows": [
     [
      "coordinator",
-     169.56,
+     172.55,
      11.01,
-     158.55,
-     0.9351,
+     161.55,
+     0.9362,
      0
     ],
     [
@@ -2318,6 +2318,14 @@
      0
     ],
     [
+     "S31Names",
+     17.99,
+     17.45,
+     0.54,
+     0.0299,
+     0
+    ],
+    [
      "S28SortBlockG",
      17.86,
      17.14,
@@ -2662,6 +2670,14 @@
      0
     ],
     [
+     "S305Prep",
+     7.84,
+     0.0,
+     7.84,
+     1.0,
+     0
+    ],
+    [
      "S29Tracking",
      7.81,
      4.66,
@@ -2718,6 +2734,14 @@
      0
     ],
     [
+     "S304Review",
+     6.98,
+     0.0,
+     6.98,
+     1.0,
+     0
+    ],
+    [
      "TrackT.BfvRepair",
      6.92,
      0.0,
@@ -2731,6 +2755,14 @@
      6.49,
      0.13,
      0.0192,
+     0
+    ],
+    [
+     "S31Finish",
+     6.03,
+     5.88,
+     0.15,
+     0.0256,
      0
     ],
     [
@@ -2766,11 +2798,27 @@
      0
     ],
     [
+     "S32Upgrade",
+     4.65,
+     0.0,
+     4.65,
+     1.0,
+     0
+    ],
+    [
      "S28Copy2.M9098c",
      4.44,
      4.23,
      0.2,
      0.046,
+     0
+    ],
+    [
+     "S35Meaning",
+     4.33,
+     0.0,
+     4.33,
+     1.0,
      0
     ],
     [
@@ -2843,6 +2891,14 @@
      3.39,
      0.21,
      0.0574,
+     0
+    ],
+    [
+     "S302Snap",
+     3.57,
+     0.0,
+     3.57,
+     1.0,
      0
     ],
     [
@@ -7921,16 +7977,16 @@
     ],
     [
      "generic-copy",
-     29,
-     4948,
-     12855,
-     2.598,
+     23,
+     4911,
+     12743,
+     2.595,
      0.036,
      0.229,
-     2.242,
+     2.24,
      0.0,
      0.001,
-     0.018,
+     0.015,
      0.008
     ]
    ]
@@ -8095,174 +8151,13 @@
   }
  },
  "fragility": {
+  "names_check_literals": 0,
   "address_literals": {
    "columns": [
-    "fn",
-    "name",
+    "file",
     "literals"
    ],
-   "rows": [
-    [
-     "f_80000000",
-     "rlp_decode.txAccessList",
-     240
-    ],
-    [
-     "f_8000050c",
-     "rlp_decode.decodeTxFields",
-     2959
-    ],
-    [
-     "f_80041f38",
-     "alt_fl_alloc.free",
-     202
-    ],
-    [
-     "f_8004218c",
-     "alt_fl_alloc.remap",
-     4
-    ],
-    [
-     "f_80042494",
-     "alt_fl_alloc.alloc",
-     202
-    ],
-    [
-     "f_80042b2c",
-     "ssz_output.progressiveRootAt",
-     0
-    ],
-    [
-     "f_80042c0c",
-     "ssz_output.sparseRoot",
-     0
-    ],
-    [
-     "f_8004f388",
-     "sort.block.mergeInPlace__anon_7964",
-     0
-    ],
-    [
-     "f_8006464c",
-     "mem.rotate__anon_8330",
-     3
-    ],
-    [
-     "f_8006b858",
-     "sort.block.block__anon_9057",
-     1
-    ],
-    [
-     "f_8007416c",
-     "sort.block.mergeInPlace__anon_9098",
-     0
-    ],
-    [
-     "f_80074838",
-     "mem.swap__anon_9080",
-     0
-    ],
-    [
-     "f_80074980",
-     "main.buildAccessedEntries__struct_5732.lt",
-     108
-    ],
-    [
-     "f_80076ed0",
-     "sort.block.block__anon_10553",
-     1
-    ],
-    [
-     "f_8007cc68",
-     "mem.rotate__anon_10572",
-     3
-    ],
-    [
-     "f_8007cdbc",
-     "transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan",
-     106
-    ],
-    [
-     "f_8008a26c",
-     "sort.block.mergeInPlace__anon_10916",
-     0
-    ],
-    [
-     "f_80098ddc",
-     "sort.block.mergeInPlace__anon_11564",
-     0
-    ],
-    [
-     "f_800a8f30",
-     "mem.rotate__anon_12629",
-     3
-    ],
-    [
-     "f_800cb40c",
-     "array_list.Aligned([32]u8,null).ensureTotalCapacity",
-     50
-    ],
-    [
-     "f_800d5cb8",
-     "rlp_decode.decodeParentHeader",
-     179
-    ],
-    [
-     "f_800d6274",
-     "rlp_decode.nextUint64",
-     10
-    ],
-    [
-     "f_800d6554",
-     "array_list.Aligned(input.AccessListEntry,null).toOwnedSlice",
-     17
-    ],
-    [
-     "f_800d677c",
-     "array_list.Aligned([32]u8,null).toOwnedSlice",
-     19
-    ],
-    [
-     "f_800d6960",
-     "rlp.decodeItem",
-     26
-    ],
-    [
-     "f_800db7a4",
-     "scratch_arena.alloc",
-     81
-    ],
-    [
-     "f_800db904",
-     "scratch_arena.free",
-     81
-    ],
-    [
-     "f_800db944",
-     "scratch_arena.remap",
-     81
-    ],
-    [
-     "f_800e06d0",
-     "memmove",
-     0
-    ],
-    [
-     "f_800e06f0",
-     "memset",
-     0
-    ],
-    [
-     "f_800ea180",
-     "zkvm_sha256",
-     0
-    ],
-    [
-     "f_800f5b30",
-     "_start",
-     0
-    ]
-   ]
+   "rows": []
   }
  },
  "forecast": {
@@ -8682,16 +8577,16 @@
     ],
     [
      "generic-copy",
-     10860,
+     10748,
      7,
      0.827,
      2303181,
-     6027,
-     8981,
-     12505,
-     16532403370,
-     25012542523,
-     35049880207
+     5965,
+     8888,
+     12376,
+     16361903445,
+     24754586283,
+     34688408146
     ]
    ]
   },
@@ -8836,13 +8731,13 @@
     ],
     [
      2,
-     192,
+     194,
      134,
      75,
-     1361.37,
-     3839739169.0,
-     7.09,
-     19998642,
+     1384.7,
+     3914405795.0,
+     7.14,
+     20177349,
      19,
      777,
      1.17,
@@ -9834,7 +9729,7 @@
     ],
     [
      "f_80076d2c",
-     "array_list.Aligned([]const",
+     "array_list.Aligned([]const u8,null).ensureTotalCapacityPrecise",
      61,
      25,
      0.41
@@ -10058,7 +9953,7 @@
     ],
     [
      "f_800aa634",
-     "hash_map.HashMap(struct",
+     "hash_map.HashMap(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).put",
      224,
      168,
      0.75
@@ -10072,7 +9967,7 @@
     ],
     [
      "f_800aac3c",
-     "hash_map.HashMapUnmanaged(struct",
+     "hash_map.HashMapUnmanaged(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).getIndex__anon_12990",
      41,
      7,
      0.171
@@ -10275,14 +10170,14 @@
     ],
     [
      "f_800d5898",
-     "hash_map.HashMap([32]u8,[]const",
+     "hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).put",
      84,
      73,
      0.869
     ],
     [
      "f_800d5b24",
-     "hash_map.HashMapUnmanaged([32]u8,[]const",
+     "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).getOrPutAssumeCapacityAdapted__anon_18378",
      77,
      25,
      0.325
@@ -10303,7 +10198,7 @@
     ],
     [
      "f_800d6348",
-     "hash_map.HashMap([32]u8,[]const",
+     "hash_map.HashMap([32]u8,[]const u8,main.HashContext,80).deinit",
      22,
      4,
      0.182
@@ -10569,7 +10464,7 @@
     ],
     [
      "f_800dd98c",
-     "hash_map.HashMapUnmanaged(struct",
+     "hash_map.HashMapUnmanaged(struct { [20]u8, u256 },u256,hash_map.AutoContext(struct { [20]u8, u256 }),80).grow",
      101,
      60,
      0.594
@@ -10632,7 +10527,7 @@
     ],
     [
      "f_800dfe5c",
-     "hash_map.HashMapUnmanaged([32]u8,[]const",
+     "hash_map.HashMapUnmanaged([32]u8,[]const u8,main.HashContext,80).grow",
      68,
      44,
      0.647

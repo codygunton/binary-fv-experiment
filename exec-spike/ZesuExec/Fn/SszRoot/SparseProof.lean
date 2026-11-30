@@ -1,8 +1,10 @@
 import ZesuExec.Fn.SszRoot.SparseRec
 import ZesuExec.Fn.Sha256.Proof
+import ZesuExec.Image.Names
+import ZesuExec.Platform
 
 /-!
-# `sparseRoot` (`0x80042c0c`): the leaves after the left call, assembly, `sparseRoot_spec`
+# `sparseRoot` (`sparseRoot+0x0`): the leaves after the left call, assembly, `sparseRoot_spec`
 
 The leaves of `c70` (after the left recursive call): `ccK (depth - 1)` when no chunk reaches the
 right half (the right root is `ZERO_HASHES[depth - 1]`), else the right recursive call (a
@@ -79,7 +81,7 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
   have hc' : ∀ b ∈ l.conds, b.eval (entryEnv m []) = true := hc
   have v19 : (Sym.var 19).eval (entryEnv m []) = m.reg 19 := rfl
   have v21 : (Sym.var 21).eval (entryEnv m []) = m.reg 21 := rfl
-  have hlo' : Layout.ramLo = 0xa0000000 := rfl
+  have hlo' : Layout.ramLo = plat% ramAddr := rfl
   have hsp : 0x120 ≤ (g.reg 2).toNat := by have := F.spLo; have := need_ge g; omega
   have hcost := cost_split (g := g) hd
   rcases hl with rfl | rfl

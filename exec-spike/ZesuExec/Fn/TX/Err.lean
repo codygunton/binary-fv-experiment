@@ -1,4 +1,5 @@
 import ZesuExec.Fn.TX.Facts
+import ZesuExec.Image.Names
 
 /-!
 # TX: error-exit leaves (programme plan S6 step 6)
@@ -151,7 +152,7 @@ theorem f2_frame {σ : Sig} {mc : Machine} (hc : Common σ mc) {k : Nat} (hout :
   · exact sl_in_stack hpre (by unfold frameBytes stackBytes at *; omega) hk h
   · exact sl_in_stack hpre (by decide) (by decide) h
 
-/-- At `0x80000068`: the outer `decodeItem` returned its outcome for the whole input. -/
+/-- At `TX+0x68`: the outer `decodeItem` returned its outcome for the whole input. -/
 theorem ret068 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site064) σ m) :
     Common σ m ∧ (∃ L, Live σ m L []) ∧ m.load σ.rest 8 = some σ.inp ∧
       m.load (σ.rest + 8) 8 = some (w σ.len) ∧
@@ -200,8 +201,8 @@ theorem list_byte {p : Word} {input before : List Byte} {b : Bool} {h q : Nat}
 theorem len_word {σ : Sig} : wordAt σ.m (σ.rest + 8) - w 0 = w σ.len := by
   simp [w, Sig.len]
 
-theorem TX.leaf_80000068_0 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves 0x80000068)[0]!) := by
+theorem TX.leaf_68_0 :
+    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[0]!) := by
   show LeafGoal TX.plan cut068 (run068_leaves[0]!)
   have hcs : (run068_leaves[0]!).conds = [SBool.ne (Sym.init 0 120 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A068_common hA)) (by decide) (by decide)
@@ -223,8 +224,8 @@ theorem TX.leaf_80000068_0 :
     ⟨⟨none, by simp [candidate, walk, hdec]⟩, by simp [candidate, walk, hdec, candidateConsumed]⟩,
     by simpa [w] using hr0, by rw [len_word]; exact hr8⟩
 
-theorem TX.leaf_80000068_1 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves 0x80000068)[1]!) := by
+theorem TX.leaf_68_1 :
+    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[1]!) := by
   show LeafGoal TX.plan cut068 (run068_leaves[1]!)
   have hcs : (run068_leaves[1]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
