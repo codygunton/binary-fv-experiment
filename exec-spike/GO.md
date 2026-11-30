@@ -1817,3 +1817,9 @@ $300 step-4 cap's remainder (no sub-agent tool after the rate-limit restart, DEC
    `52b4_2`; IpH9 `.done` → S5 for `49bc_1/2`).
 2. One owner changes the S2/S3 forms of S33-18 and re-proves the affected leaves.
 3. `zesu_assemble B9057` (with a generated 9057 `RunAliases`), `b9057_spec`/`_sail`, guards.
+
+**S33 last (S33Last, 2026-11-30, ledger 910).** Step 2 above done: forms changed (S33-21…23),
+7 leaves proved; 12 of 19 remain (step 1), then step 3. Spend ≈ $240 + $21.8 = $262 of $300.
+For step 3, `RunAliases` first needs the in-place/`Lv`/`Pw`/`Qw` runs on `netStops` (S33-24).
+`55f8_3`/`4`, `5664_5`/`6`: `W2F`'s template plus writes 344/376/368 (`W2.u64Val`); the `w_sub'`
+terms need the slot rewrites applied before `exact`.

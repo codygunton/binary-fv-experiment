@@ -430,3 +430,39 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
 - **Question:** about $55 of the cap remained after wave 2. **Options:** a third share on the 19
   leaves; stop. **Choice:** stop: the resumed coordinator session had no sub-agent tool, and 7 of
   the 19 need form changes across owners (S33-18). **Rule:** stop rule; cheaper. **Undo:** n/a.
+
+### S33-21. `blockB.end ≤ B.end` carried through the drop (S33Last, 2026-11-30)
+
+- **Question:** `5cc4_0`, `621c_1`, `63f0_1` enter `S2Roll` (`dc8`), which needs `x 8 ≤ e`; the drop's
+  forms lose it (`BlkB`'s empty-`blockB` case leaves `x 8` free). **Options:** add the fact to
+  `S2Drop`/`XRoll`/`XDrop` (positional, ~100 proof sites); add it as a separate form fact; leave
+  open. **Choice:** a separate `"blockB"` fact: `S2.B8` (phases `f84`, `d0`–`d3`; `True` otherwise)
+  in `s2F`, `xB8` in every `s3F` phase; `s2F_A8`/`s3F_A8` expose it, `s2F_A`/`s3F_A` unchanged,
+  `s3F_of` takes it, `s2F_of`'s is an auto-param (`trivial`) outside the drop. **Rule:** the model
+  says what the code keeps (`S2Roll` already states it); fewer trusted lines. **Evidence:**
+  `IpS2Forms.lean` `S2Roll`, `IpRoll.lean` `BlkB`. **Changed:** `IpS2Forms`, `IpS3Forms`, 16 leaf
+  files (constructor sites pass `h8`), new `IpXDc8` (`X8.xdrop_roll`, `X8.dc8_of`). **Undo:** revert
+  `fe990895`'s hunks in those files.
+
+### S33-22. `S3.ih2`'s constant 2000 → 1940
+
+- **Question:** `578c_a1_1`/`a3_1` (227 steps into `ih2`) have `bE2`'s `2^11 + 128` spare, 51 short of
+  `2000 + 227`. **Options:** raise `bE2`'s 128; lower `ih2`'s constant. **Choice:** lower to 1940:
+  `ih2`'s only leaf (`65d4_0` → `im`, 1900) still closes; entries into `ih2` only get easier.
+  **Rule:** anything else, smaller scope (one form constant, no leaf into `d*` re-proved).
+  **Undo:** set 2000 back; `IpXIh2` reopens.
+
+### S33-23. `S3.bs2` keeps the drop's slots only
+
+- **Question:** `578c_a1_3`/`a3_3` reach `bs2` (`B9057+0x6a0c`) with `Y` empty and never store
+  `mergeInternal`'s slots 40/48/56/168/176/360. **Options:** an alt `bs2` cut; drop those slots from
+  `bs2`. **Choice:** drop them (`S3.slots .bs2 = pS ++ dS`): the `6a0c` runs read no frame slot
+  (dump of `runIp72264_leaves`), its exits need only `pS ++ dS`. **Rule:** fewer trusted lines than an
+  alt form and cut. **Changed:** `IpS3Forms`, `6648_5` (`W3.slots_dS`), `6a0c_0/1`. **Undo:** revert.
+
+### S33-24. No `RunAliases`/assembly for `B9057` at this stop
+
+- **Question:** 12 leaves stay open, so `zesu_assemble` gives only `reach_from`. Also 215 runs use
+  `cutPcs`, which lacks 6 plan pcs (`netExtra`), so `run_stops`/`plan_stops` cannot alias them as
+  for 10553 (needs the run generators to emit `netStops`). **Choice:** stop without; no sub-agent
+  tool in this session (as S33-20). **Rule:** stop rule. **Undo:** n/a.

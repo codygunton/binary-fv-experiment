@@ -2048,3 +2048,8 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
     on the pre-S33 plan), 0.71 s/leaf; B10553 6 of 987 (8 skipped; before 6 of 943), 1.29 s/leaf.
   - No end theorem (S33-19). Ledger ids: W1–W6 all got 909 from parallel starts (stop records carry
     the agent).
+- **S33 last (S33Last; ledger 910, stopped open; $21.8 by `zmap cost agents`).** S33-18 form changes
+  made (DECISIONS S33-21…23) and the 7 affected leaves proved: `5cc4_0`, `621c_1`, `63f0_1`
+  (`IpXDc8`), `578c_a1_1/a3_1` (`IpXIh2`), `578c_a1_3/a3_3` (`IpXBs2`); commit `fe990895`. Focused
+  `lake build +ZesuExec` 822 jobs OK. Open: the 12 time-only leaves; a draft of `55f8_3` did not
+  build and was deleted. No assembly (S33-24). No sub-agent tool, so no provers were dispatched.
