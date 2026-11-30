@@ -1816,3 +1816,26 @@ join leaves, so the marginal handler costs its head and body leaves only. Foreca
 the interpreter class is not cheap at tier 2 without a generic handler tactic; the 84 other
 handler heads share one state and one dispatch proof, which is the part to reuse.
 Next steps in the hand-off of LOG.md.
+
+## S34 step 2 (irreducible: `transition.BaTracker.detectAndRecord__anon_2554`)
+
+**Measured.** Four draft callee contracts (hash-map `put`, `getOrPut`, `getOrPutContext`,
+`getIndex`) over a Zig 0.16 hash-map memory model; a machine-only footprint contract for `BAD`;
+the plan of the multi-entry region (S17's 14 region cut points, the epilogue join, 7 hand cuts;
+47 leaves); 8 cut lemmas and 4 leaves proved; **3 cut points closed** (`BAD+0x25d0`, `+0x26d4`,
+`+0x26d8`), all closed-on-assumptions. The checkpoint (40) was not reached: the run stopped at
+its request budget.
+
+| | value |
+|---|---|
+| spend (`zmap cost agents`) | $28.32 (coordinator $25.45, two sub-agents $2.87) |
+| $ per closed cut point | $9.44 (above the $6 early-stop line) |
+| tokens per cut point | not measured (`zmap cost agents` reports dollars only) |
+| tier-1 share | 0% (no tier-1 items) |
+| automatic share | 0% (no `zesu_auto` run; every item hand-written) |
+| new draft contracts before the first closed cut point | 4 (contingency at > 10 not fired) |
+
+**Implication for the forecast.** Most of the spend is one-time infrastructure (hash-map model,
+framing lemmas, leaf engine) that the remaining 142 cut points reuse; the marginal leaf cost was
+not measured. The class stays **unsampled** under S34 step 5's rule (no function closed, fewer
+than 30 cut points closed with ledgered cost). Next: see the hand-off in `LOG.md`.

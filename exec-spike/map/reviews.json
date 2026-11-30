@@ -191,6 +191,36 @@
       "reviewer": "",
       "model": "ZesuExec.Fn.MergeInPlace.MergeOf",
       "source": "S28 sort.block.mergeInPlace__anon_9098: no zesislar contract; drafted from std/sort/block.zig mergeInPlace (Zig 0.16) and the binary; 24-byte local version of the shared contract (ZesuExec/Fn/MergeInPlace/C9098/Fam.lean: SortEntry elements, key AeLessThan.key = addr at offset 4, stack fs 0xf0 + the comparator's 208); STATEMENTS.md S28"
+    },
+    "f_800cbb74": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34.2 transition.BaTracker.detectAndRecord__anon_2554: drafted from transition.zig:145 and the binary; machine-only (footprint Fp: stack, self 0x88, arena minus evm_state memory E; Returns; some Heap); Fn/BaDetect/Spec.lean; closed-on-assumptions against the four hash-map drafts; STATEMENTS.md S34.2"
+    },
+    "f_800cf4a8": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34.2 committed.put ([20]u8 -> KnownAcct 0x50): drafted from Zig 0.16 std/hash_map.zig and the binary; Fn/BaDetect/Contracts.lean PutKASpec (MapPre/MapFoot/HeapStep, Wf after, bound 2^80, 512 bytes stack); assumed by BAD; STATEMENTS.md S34.2"
+    },
+    "f_800cea44": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34.2 committed_storage.getOrPut ([20]u8 -> SlotMapUnmanaged(u256)): Fn/BaDetect/Contracts.lean GopCSSpec (result slot, ValsFrom: used values preserved byte for byte, injective); assumed by BAD; STATEMENTS.md S34.2"
+    },
+    "f_80075460": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34.2 SlotMapUnmanaged(u256).getOrPutContext: Fn/BaDetect/Contracts.lean GopUSpec; assumed by BAD; STATEMENTS.md S34.2"
+    },
+    "f_8006b6e0": {
+      "contract": "draft",
+      "review": "unreviewed",
+      "reviewer": "",
+      "source": "S34.2 getIndex__anon_8640 on any [20]u8-keyed map (reads only): Fn/BaDetect/Contracts.lean IdxASpec; assumed by BAD; STATEMENTS.md S34.2"
     }
   },
   "assumed": [
@@ -257,6 +287,12 @@
       {
         "from": "f_8006b858",
         "note": "S28: sort.block.block__anon_9057's Pre (per-copy flag keysDistinct): the SortEntry values buildAccessedEntries (inlined in executeBlockStateless, main.zig:418) passes to std.mem.sort (main.zig:308) have pairwise distinct 20-byte addr fields; holds by construction (one entry per key of the hash map access_log.accounts, main.zig:152, plus keys of post_alloc, main.zig:259, skipping keys already in accounts, main.zig:262; AddressContext.eql is byte equality, evm/primitives/main.zig:63), to be proved from the hash maps' key-uniqueness invariant when executeBlockStateless is proved; STATEMENTS.md S28"
+      }
+    ],
+    "f_8001e8fc": [
+      {
+        "from": "f_800cbb74",
+        "note": "S34.2: BAD's Pre (Fn/BaDetect/Spec.lean): self.alloc is alt_fl_alloc's allocator object; evm_state (ctx+0x328) and every account's storage map Wf; committed/committed_storage (and inner maps) Wf, blocks live and pairwise disjoint, apart from evm_state memory; self and 0x820+512 bytes of stack outside the arena and evm_state; to be discharged when transitionWithContext is proved"
       }
     ]
   }
