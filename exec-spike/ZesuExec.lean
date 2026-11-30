@@ -277,3 +277,5 @@ import ZesuExec.Compliance.DTFSail
 import ZesuExec.Compliance.DTFEval
 import ZesuExec.Compliance.DTFAgree
 import ZesuExec.Compliance.DTF
+import ZesuExec.Fn.BaDetect.Outer
+import ZesuExec.Fn.BaDetect.Inner

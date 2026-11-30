@@ -235,3 +235,55 @@ S305Fix numbered D35–D43 as D26–D34 in its report; those numbers were taken 
   in both.
 - **Undo:** revert line 79 of `ZesuExec/Vc/Status.lean` and regenerate `map/status.json`.
 
+
+## S34b-1 … S34b-6. S34 step 2, irreducible probe (S34Irreducible; 2026-11-30, branch `s34b`)
+
+### S34b-1. Contingency S34: contracts counted before the first cut point closes, lazily
+
+- **Question:** `BAD` has 13 direct callees without a contract (plus allocator vtable calls inside
+  them). Does "more than 10 new draft contracts before its first cut point closes" stop the probe?
+- **Options:** (a) draft all 13 first, contingency fires, stop at contracts, class unsampled;
+  (b) draft only the contracts the cut points being proved need (multi-entry region first, as the
+  step says), count those.
+- **Choice:** (b). The region needs 4 new drafts (`HmPutKA`, `HmGopCS`, `HmGopU`, `HmIdxA`;
+  `memset` and `memcpy` exist); 4 ≤ 10, the contingency does not fire.
+- **Rule:** "Anything else": fewer trusted lines (4 drafted assumptions instead of 13).
+- **Evidence:** `map/map.json` `f_800cbb74.calls` (region calls `BAD+0x26d0`…`BAD+0x28b0`).
+- **What changed / undo:** nothing to undo; re-reading as (a) means stopping at the contracts.
+
+### S34b-2. `BAD`'s contract is machine-only (footprint), not a model of the BAL tracker
+
+- **Question:** what does `Post` state? **Options:** a model of the recorded changes (needs an
+  abstract hash-map semantics in every callee contract) or the footprint (`Returns`, memory outside
+  stack ∪ `self` ∪ (arena ∖ `evm_state` memory) unchanged, some `Heap`).
+- **Choice:** footprint (`Fn/BaDetect/Spec.lean`); meaning level `machine-only`.
+- **Rule:** strongest statement provable inside the stage's stop rule ($6 per cut point).
+- **Undo:** strengthen `Post` and the four drafts; record in `STATEMENTS.md`.
+
+### S34b-3. Seven hand-placed cuts and an epilogue join inside the region
+
+- **Question:** the executor needs region bases for the stride-0xc0/0x70 slots and for pointers
+  loaded from memory. **Choice:** cuts at `BAD+0x262c, 0x26e8, 0x275c, 0x278c, 0x27e4, 0x2884,
+  0x28a4` beside S17's 14 region cut points, plus S17's `BAD+0x28f4` (epilogue join).
+- **Rule:** smaller scope (no executor change). **Evidence:** `Fn/BaDetect/Runs.lean` header.
+- **Undo:** delete the seven pcs from `cutPcs` and the plan.
+
+### S34b-4. Callee bounds are constants (`hmBound = 2^80`)
+
+- **Choice:** every hash-map callee is bounded by `2^80` (capacity ≤ 2^31, probe loops bounded
+  by capacity), so budgets stay linear (`PA`, `PS`, `Ri`). **Rule:** cheaper. **Undo:** tighter
+  bounds in `Contracts.lean`.
+
+### S34b-5. Image and names extended
+
+- **Choice:** `tools/gen_image.sh` adds `BAD`'s code and rodata `0x80115680:32` (KECCAK_EMPTY),
+  `0x8010fdb0:8` (the `/100` magic); `tools/zmap/namespaces.json` registers `BAD`, `HmPutKA`,
+  `HmGopCS`, `HmGopU`, `HmIdxA`. Regenerated `Image/{Gen,Expected}.lean`, `Image/Names.lean`,
+  `Test/AddrGen.lean`. **Rule:** required for `addr%` (rule 19) and the executor. **Undo:** revert
+  the two tool files and regenerate.
+
+### S34b-6. Probe stopped at the request budget, before the checkpoint
+
+- **Question:** continue to 40 cut points? **Choice:** stop (run's request budget); report the
+  measured state and cost; precise hand-off in `LOG.md`. **Rule:** a gate not reached is reported
+  with its measured value. **Undo:** continue from the hand-off.

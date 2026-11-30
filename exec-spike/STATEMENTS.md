@@ -1081,3 +1081,14 @@ Fixed before the proof (plan S19, "the final theorem's statement, fixed early");
   re-rendered Lean data changed for DTF, B10553, B9057 and the emulator sets
   (`Memmove`/`Sha256` `SnapData`, `SszRoot` `ProgSnapData`/`SparseSnapData`); every
   `post_snapshot` rebuilt.
+
+## S34.2: `detectAndRecord` (`BAD`) and four hash-map callees, drafts (S34Irreducible; 2026-11-30)
+
+- New, draft, unreviewed (`map/reviews.json`): `BAD`'s `Pre`/`Post` (`Fn/BaDetect/Spec.lean`,
+  machine-only footprint, DECISIONS S34b-2) and `PutKASpec`, `GopCSSpec`, `GopUSpec`, `IdxASpec`
+  (`Fn/BaDetect/Contracts.lean`) over the hash-map memory model `Fn/BaDetect/HashMap.lean`
+  (Zig 0.16 `HashMapUnmanaged` layout: header `{metadata, size, available}`, block
+  `{values, keys, capacity}` 24 bytes before the metadata). The four are fields of `Sig`: every
+  `BAD` theorem is `closed-on-assumptions` against them (rule 11).
+- Caller obligations recorded on `f_8001e8fc` in `reviews.json`.
+- No existing statement changed.

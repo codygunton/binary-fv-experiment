@@ -12,11 +12,11 @@ cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesi
     ssz_output.sparseRoot ssz_output.progressiveRootAt _start _zisk_main root.main \
     sort.block.block__anon_10553 transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan \
     sort.block.block__anon_9057 main.buildAccessedEntries__struct_5732.lt mem.swap__anon_9080 \
-    sort.block.mergeInPlace__anon_9098 \
+    sort.block.mergeInPlace__anon_9098 transition.BaTracker.detectAndRecord__anon_2554 \
   --rodata 0x801136d8:32 0x80114fb8:80 0x801152b0:16 0x80110050:40 0x8010fe00:8 0x801153e0:32 \
     0x801154c0:32 0x80110418:40 0x801103f0:40 \
     0x80113728:32 0x80113748:32 0x80113768:32 0x80113788:32 0x801137a8:32 0x801137c8:32 \
     0x801137e8:32 0x80113808:32 0x80113828:32 0x80113848:32 0x80113868:32 0x80113888:32 \
     0x801138a8:32 0x801138c8:32 0x801138e8:32 0x80113908:32 0x80113928:32 0x80113948:32 \
     0x80113968:32 0x80113988:32 0x801139a8:32 0x801139c8:32 0x801139e8:32 0x80113a08:32 \
-    0x80113a28:32 0x80113a48:32 --out ZesuExec/Image/Gen.lean
+    0x80113a28:32 0x80113a48:32 0x80115680:32 0x8010fdb0:8 --out ZesuExec/Image/Gen.lean

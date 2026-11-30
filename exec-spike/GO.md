@@ -1735,3 +1735,26 @@ conditional past twice its original cost) was not used and no function changed s
 re-render snapshots (minutes), and a full rebuild (about 1.5 h in waves); proofs break only where a
 witness or bound spelled the old layout. Witnesses written relative to a platform name that only
 happened to equal their value are the main risk; the names check cannot see that.
+
+## S34 step 2 (irreducible: `transition.BaTracker.detectAndRecord__anon_2554`)
+
+**Measured.** Four draft callee contracts (hash-map `put`, `getOrPut`, `getOrPutContext`,
+`getIndex`) over a Zig 0.16 hash-map memory model; a machine-only footprint contract for `BAD`;
+the plan of the multi-entry region (S17's 14 region cut points, the epilogue join, 7 hand cuts;
+47 leaves); 8 cut lemmas and 4 leaves proved; **3 cut points closed** (`BAD+0x25d0`, `+0x26d4`,
+`+0x26d8`), all closed-on-assumptions. The checkpoint (40) was not reached: the run stopped at
+its request budget.
+
+| | value |
+|---|---|
+| spend (`zmap cost agents`) | $28.32 (coordinator $25.45, two sub-agents $2.87) |
+| $ per closed cut point | $9.44 (above the $6 early-stop line) |
+| tokens per cut point | not measured (`zmap cost agents` reports dollars only) |
+| tier-1 share | 0% (no tier-1 items) |
+| automatic share | 0% (no `zesu_auto` run; every item hand-written) |
+| new draft contracts before the first closed cut point | 4 (contingency at > 10 not fired) |
+
+**Implication for the forecast.** Most of the spend is one-time infrastructure (hash-map model,
+framing lemmas, leaf engine) that the remaining 142 cut points reuse; the marginal leaf cost was
+not measured. The class stays **unsampled** under S34 step 5's rule (no function closed, fewer
+than 30 cut points closed with ledgered cost). Next: see the hand-off in `LOG.md`.
