@@ -29,7 +29,7 @@ theorem ip_subw {a b : Nat} (h : b ≤ a) : ip m a - w b * w 24 = ip m (a - b) :
 
 theorem ip_addo (a o : Nat) : ip m a + w o - w o = ip m a := BitVec.add_sub_cancel _ _
 
-theorem w24 (b : Nat) : w b * w 24 = w (24 * b) := by
+theorem s4w24 (b : Nat) : w b * w 24 = w (24 * b) := by
   simp only [w, BitVec.ofNat_mul_ofNat, Nat.mul_comm]
 
 theorem ix_back {a b : Nat} (hb : b ≤ a) (h64 : b < 2 ^ 64) :
@@ -37,7 +37,7 @@ theorem ix_back {a b : Nat} (hb : b ≤ a) (h64 : b < 2 ^ 64) :
   have hb' : (w b).toNat = b := by simp only [w, BitVec.toNat_ofNat]; omega
   rw [hb', show ∀ y : Word, y + BitVec.ofInt 64 0 = y from fun y => BitVec.add_zero y]
   obtain ⟨c, rfl⟩ : ∃ c, a = c + b := ⟨a - b, by omega⟩
-  rw [Nat.add_sub_cancel, ← ip_addw c b, w24, BitVec.add_sub_cancel]
+  rw [Nat.add_sub_cancel, ← ip_addw c b, s4w24, BitVec.add_sub_cancel]
 
 theorem xor_ones {t : Nat} (h : t < 2 ^ 64) :
     (w t ^^^ 18446744073709551615#64).toNat = 2 ^ 64 - 1 - t := by
