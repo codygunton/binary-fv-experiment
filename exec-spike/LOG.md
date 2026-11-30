@@ -1895,3 +1895,7 @@ Spend baseline for rule 21: $2,499.01 by `zmap cost agents` (sum of session doll
   fields are missing; 9 s on 22 functions, all pass. Consequence: any edit of `snap.py` or
   `svc_test.py` fails the check until the snapshots are re-taken and their Lean data re-rendered
   and compared. Test: `tests/test_snapcheck.py`.
+
+## User ruling 2026-11-30: ZisK layout follows the pin
+
+Layout constants (memcpy staging 0xa0400f00, output 0xa0410000, SYS_ADDR 0xa0400000) follow the ELF's ZisK pin fbbc69bc, not /home/cody/zisk eed62f4d9; ziskemu rebuilt at the pin. Scheduled after S31 (rule 20). Evidence: REVIEW/memcpy-staging.md, LOG.md S30.2.
