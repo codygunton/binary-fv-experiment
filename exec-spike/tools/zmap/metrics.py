@@ -18,14 +18,13 @@ import statistics
 import subprocess
 from collections import Counter, defaultdict
 
-from .merge import CLASSES, CLOSED, MEANING, PROVED, STATES, alt_sfx
+from .merge import CLASSES, CLOSED, MEANING, PROVED, STATES
 
 UNITS = ('functions', 'instructions', 'cut_points', 'loops', 'call_sites')
 BUCKETS = ('closed', 'closed-on-assumptions', 'conditional', 'open')
 GROUPS = ('coverage', 'trust', 'contracts', 'meaning', 'automation', 'effort', 'build',
           'map_precision', 'census', 'fragility', 'forecast', 'tiers', 'replay', 'reuse',
           'varloc', 'fit')
-ADDR = re.compile(r'0x800[0-9a-fA-F]{2,}')
 PCTS = (25, 50, 75)
 
 
@@ -345,21 +344,13 @@ def map_precision(m, target):
 
 
 def fragility(m, package_dir):
-    rows = []
-    for f in m['functions']:
-        sid = f['status_id'] or ''
-        if not sid:
-            continue
-        ns = sid.split('.')[2] if sid.startswith('ZesuExec.Fn.') else sid
-        d = os.path.join(package_dir, 'ZesuExec', 'Fn', ns)
-        n = 0
-        for p in glob.glob(os.path.join(d, '*.lean')):
-            if os.path.basename(p) in ('Gen.lean',):  # generated
-                continue
-            with open(p) as fh:
-                n += len(ADDR.findall(fh.read()))
-        rows.append([f['id'], f['name'], n])
-    return {'address_literals': table(('fn', 'name', 'literals'), rows)}
+    """Plan S31 step 7: the address literals `zmap names check` rejects in the hand-written Lean
+    files under `ZesuExec/` (must be 0), per file."""
+    from . import names
+    bad = names.check_count(package_dir)
+    rows = [[rel, len(xs)] for rel, xs in sorted(bad.items())]
+    return {'names_check_literals': sum(len(xs) for xs in bad.values()),
+            'address_literals': table(('file', 'literals'), rows)}
 
 
 def ledger_by_fn(m, items):
@@ -909,13 +900,15 @@ def render_group(name, g):
 
 # ---------------------------------------------------------------------------------- brief
 
-def brief(m, fid_or_name, items, routing=None):
+def brief(m, fid_or_name, items, routing=None, renames=None):
     """At most 60 lines for a subagent (plan S10.7); each open item carries its starting tier
-    and attempts before escalation from `map/routing.json` (plan S26 step 6)."""
-    from . import workqueue
+    and attempts before escalation from `map/routing.json` (plan S26 step 6). Addresses carry
+    `NS+0x<off>`, open items their names, ledger items resolve through `renames` (plan S31)."""
+    from . import names, workqueue
     from .costmodel import residual_class as rc
     from .replay import route
     routing = routing or {}
+    renames = renames or {}
 
     def tier(kind, cls):
         t, k = route(routing, kind, cls)
@@ -936,18 +929,26 @@ def brief(m, fid_or_name, items, routing=None):
     for cid in (f['proof_callees'] or f['callees'])[:12]:
         g = by_id[cid]
         L.append(f'  {cid} {g["name"]} [{g["state"]}] {spec(g) or "-"}')
-    L.append(f'cuts ({len(f["cuts"])}): ' + ' '.join(f'{x["pc"]:#x}:{x["why"]}' for x in f['cuts'][:16])
+    res = names.Resolver(m)
+
+    def at(a):
+        """`0x<abs> (NS+0x<off>)` (plan S31 step 8)."""
+        r = res.rel(a)
+        return f'{a:#x} ({r})' if r else f'{a:#x}'
+    L.append(f'cuts ({len(f["cuts"])}): ' + ' '.join(f'{at(x["pc"])}:{x["why"]}' for x in f['cuts'][:16])
              + (' …' if len(f['cuts']) > 16 else ''))
     opens = []
     for cu in f['vc_cuts']:
+        off, alt = cu['pc'] - f['entry'], cu.get('alt', 0)
         if cu.get('cut_lemma') == 'open':
             k = rc(cu.get('residual'))
-            opens.append(f'  cut {cu["pc"]:#x}{alt_sfx(cu)}: {k}' + tier('cut_lemma', k))
+            opens.append(f'  {names.cut_name(off, alt)} at {at(cu["pc"])}: {k}' + tier('cut_lemma', k))
         for lf in cu['leaves']:
             if lf.get('state') == 'open':
                 k = rc(lf.get('residual'))
-                opens.append(f'  leaf {cu["pc"]:#x}{alt_sfx(cu)}_{lf["i"]} -> {lf.get("exit")} '
-                             f'{hex(lf["target"]) if lf.get("target") is not None else lf.get("target_sym")}: '
+                opens.append(f'  {names.leaf_name(off, lf["i"], alt)} at {at(cu["pc"])} -> '
+                             f'{lf.get("exit")} '
+                             f'{at(lf["target"]) if lf.get("target") is not None else lf.get("target_sym")}: '
                              f'{k}' + tier('leaf', k))
     L.append(f'open items ({len(opens)}):')
     L += opens[:20] + ([f'  … {len(opens) - 20} more (zmap show)'] if len(opens) > 20 else [])
@@ -964,7 +965,8 @@ def brief(m, fid_or_name, items, routing=None):
     cand.sort(key=lambda x: x[0])
     L.append('cheapest comparable closed items:')
     for usd, it, g in cand[:3]:
-        L.append(f'  ${usd:.2f} {it.get("minutes") or 0:.0f} min  {it["kind"]} {it["item"]} ({g["name"]})')
+        L.append(f'  ${usd:.2f} {it.get("minutes") or 0:.0f} min  {it["kind"]} '
+                 f'{names.resolve(it["item"] or "", renames)} ({g["name"]})')
     if not cand:
         L.append('  none')
     return '\n'.join(L[:60])
@@ -1055,7 +1057,15 @@ def check(package_dir, now=None):
         fails.append('map/metrics.json missing')
     elif os.path.getmtime(met) < os.path.getmtime(os.path.join(mp, 'map.json')):
         fails.append('map/metrics.json is older than map/map.json')
+    fails += names_failures(package_dir)
     return fails
+
+
+def names_failures(package_dir):
+    """Plan S31 step 7: one failure per address literal `zmap names check` rejects."""
+    from . import names
+    return [f'{rel}:{line}: address literal {lit} in a hand-written Lean file (zmap names check)'
+            for rel, xs in sorted(names.check_count(package_dir).items()) for line, lit in xs]
 
 
 def worktrees(package_dir):
@@ -1128,7 +1138,9 @@ def register(sub, package, load):
                                   cost.read_backfill(os.path.join(mp, 'backfill.jsonl')), agents)
         try:
             rp = os.path.join(mp, 'routing.json')
-            print(brief(m, a.fn, items, load(rp) if os.path.exists(rp) else None))
+            from . import names
+            print(brief(m, a.fn, items, load(rp) if os.path.exists(rp) else None,
+                        names.load_renames(package)))
         except KeyError as e:
             sys.exit(f'zmap: no function {e}')
         if a.vars:

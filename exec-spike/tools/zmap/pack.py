@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 
+from . import names
 from .costmodel import residual_class
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -164,7 +165,8 @@ def items(status, fn_stems=None, with_open=False):
         pcs = [c['pc'] for c in f.get('cuts') or []]
         for ci, c in enumerate(f.get('cuts') or []):
             alt = c.get('alt', 0)
-            sfx, ak = (f'_a{alt}', {'alt': alt, 'cut_index': ci}) if alt else ('', {})
+            off = c['pc'] - f['entry']
+            ak = {'alt': alt, 'cut_index': ci} if alt else {}
             t = c.get('thm') or {}
             if c.get('cut_lemma') == 'manual' and t.get('lines'):
                 out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
@@ -174,7 +176,8 @@ def items(status, fn_stems=None, with_open=False):
             elif c.get('cut_lemma') == 'open' and with_open:
                 out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'cut_lemma',
                             'cls': residual_class(c.get('residual')), 'open': True,
-                            'name': f'{f["fn"]}.cut_{c["pc"]:08x}{sfx}', 'plan': f['fn'],
+                            'name': f'{f["fn"]}.{names.cut_name(off, alt)}', 'plan': f['fn'],
+                            'off': off,
                             'cut_index': ci, 'file': _open_file(f),
                             'lines': None, 'pc': c['pc'], 'pcs': pcs, **ak})
             for lf in c.get('leaves') or []:
@@ -187,7 +190,8 @@ def items(status, fn_stems=None, with_open=False):
                 elif lf.get('state') == 'open' and with_open:
                     out.append({'fn': f['id'], 'fn_name': short, 'stem': stem, 'kind': 'leaf',
                                 'cls': residual_class(lf.get('residual')), 'open': True,
-                                'name': f'{f["fn"]}.leaf_{c["pc"]:08x}{sfx}_{lf["i"]}',
+                                'name': f'{f["fn"]}.{names.leaf_name(off, lf["i"], alt)}',
+                                'off': off,
                                 'plan': f['fn'], 'cut_index': ci, 'leaf': lf['i'],
                                 'file': _open_file(f), 'lines': None, 'pc': c['pc'],
                                 'target': lf.get('target'), 'pcs': pcs, **ak})
@@ -242,16 +246,17 @@ def resolve(all_items, fn, item):
 
 
 def open_statement(it):
-    """The statement of an open leaf or cut lemma, relative to the plan's namespace."""
+    """The statement of an open leaf or cut lemma, relative to the plan's namespace; the leaf
+    list is addressed `addr% NS + 0x<off>` (plan rule 19; the module imports
+    `ZesuExec.Image.Names`)."""
     r = it['plan'].split('.')[-1]
     alt = it.get('alt', 0)
-    sfx = f'_a{alt}' if alt else ''
     if it['kind'] == 'cut_lemma':
-        return (f'theorem {r}.cut_{it["pc"]:08x}{sfx} : CutOK {r}.plan '
+        return (f'theorem {r}.{names.cut_name(it["off"], alt)} : CutOK {r}.plan '
                 f'{r}.plan.cuts[{it["cut_index"]}]! := by')
-    leaves = (f'{r}.plan.leavesAlt {it["pc"]:#x} {alt}' if alt
-              else f'{r}.plan.leaves {it["pc"]:#x}')
-    return (f'theorem {r}.leaf_{it["pc"]:08x}{sfx}_{it["leaf"]} : LeafGoal {r}.plan '
+    pc = f'(addr% {r} + {it["off"]:#x})'
+    leaves = f'{r}.plan.leavesAlt {pc} {alt}' if alt else f'{r}.plan.leaves {pc}'
+    return (f'theorem {r}.{names.leaf_name(it["off"], it["leaf"], alt)} : LeafGoal {r}.plan '
             f'{r}.plan.cuts[{it["cut_index"]}]! ({leaves})[{it["leaf"]}]! := by')
 
 

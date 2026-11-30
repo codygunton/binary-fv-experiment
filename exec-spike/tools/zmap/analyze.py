@@ -712,7 +712,8 @@ def analyze_function(binary, cfg, noreturn, join_cuts=False):
                            'kind': 'loop_head' if s in heads else 'join' if s in join_set else 'plain',
                            'x': xy[s][0], 'y': xy[s][1], 'src': None})
     return {
-        'id': f.id, 'name': f.name, 'aliases': f.aliases, 'entry': f.entry, 'size': f.size,
+        'id': f.id, 'name': f.name, 'key': f.name, 'aliases': f.aliases, 'entry': f.entry,
+        'size': f.size,
         'n_instr': len(insns), 'set': 'other', 'recursive': False,
         'irreducible': bool(irreducible),
         'irreducible_regions': regions,
@@ -798,6 +799,10 @@ def build(elf, start_symbol='_start', join_cuts=True):
     """Analyse the ELF; return the static map dict (without hints)."""
     sections = elfread.sections(elf)
     functions = load_functions(elfread.func_symbols(elf))
+    keys = Counter(f.name for f in functions)
+    if any(n > 1 for n in keys.values()):
+        raise ValueError('functions share an ELF symbol name (the map key): '
+                         + ', '.join(sorted(k for k, n in keys.items() if n > 1)))
     insns = elfread.disassemble(elf)
     data = {name: elfread.section_bytes(elf, name) for name in ('.rodata', '.text')}
     binary = Binary(insns, functions, sections, data)
@@ -896,6 +901,7 @@ def build(elf, start_symbol='_start', join_cuts=True):
         'elf_sha256': None,
         'functions': fns,
         'tables': tables,
+        'data': elfread.data_symbols(elf),
         'csr_numbers': dict(sorted(csr.items())),
         'precision': precision.measures(fns),
     }
