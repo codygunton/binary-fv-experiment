@@ -2010,8 +2010,8 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   `misaligned-32` (`zkvm_log` 3 sites); census skips it; `static.json` rebuilt; new test.
 - `svc_test.py` check `fn-zkvm_abort` (noreturn harness): 100/100; `exit` 100/100. Emulator set
   `fn-zkvm_abort` taken; the other five sets re-taken (only `svc_test_blob` differs).
-- Checks run: focused builds of every changed module and `ZesuExec.Fn.Abort.Proof`/`Snap`;
-  `#print axioms` of the new theorems; `unittest discover tools/zmap/tests` 163 OK. The full wave
-  build was at 245 modules, 0 failed, when this was committed; `make map`, `verify.sh` not run
-  (handoff in the S34EcallB report).
+- Checks: full wave build 592/592 modules, 0 failed; `lake build` 747 jobs OK; `make -C tools/zmap
+  map test` OK (163 tests); `tools/verify.sh`: forbidden constructs, layering, image check, map
+  freshness, `zmap check` all PASS. `zkvm_abort` is `closed+sail` in the map. The first `make map`
+  exposed the namespace clash of D-S34.1h (fixed, rebuilt, checks re-run).
 - Ledger 908 (S34EcallB); 905 (S34Ecall) was already stopped `open`.

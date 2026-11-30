@@ -24,7 +24,7 @@
   "transition.BaTracker.computeHash__anon_5051": "transition.BaTracker.computeHash__anon_5051",
   "transition.transitionWithContext__anon_2321": "transition.transitionWithContext__anon_2321",
   "write_output": "write_output",
-  "zisk_host.zkvm_abort": "zisk_host.zkvm_abort",
+  "zisk_host.zkvm_abort": "zkvm_abort",
   "zkvm_bls12_map_fp_to_g1": "zkvm_bls12_map_fp_to_g1",
   "zkvm_ripemd160": "zkvm_ripemd160",
   "zkvm_secp256k1_ecrecover": "zkvm_secp256k1_ecrecover"

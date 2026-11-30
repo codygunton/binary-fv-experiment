@@ -3,7 +3,7 @@ import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
-# `zisk_host.zkvm_abort` (`zisk_host.zkvm_abort+0x0`, 7 instructions): contract
+# `zisk_host.zkvm_abort` (`zkvm_abort+0x0`, 7 instructions): contract
 
 `zkvm_abort` (`guest/zisk/src/zisk_host.zig:32-38`, the abort hook of zesu's panic handler) is
 `li a7, 93; li a0, 1; ecall`, the exit `ecall` ZisK's `_start` also uses
@@ -22,11 +22,11 @@ machine has no transition (`next = none`) and `ziskExit` publishes the output.
 namespace ZesuExec.Fn.Abort
 open ZesuExec ZesuExec.Fn
 
-def entry : Nat := addr% zisk_host.zkvm_abort
+def entry : Nat := addr% zkvm_abort
 /-- Six instructions run before the `ecall`. -/
 def bound : Nat := 6
 /-- The exit `ecall`. -/
-def ecallPc : Nat := addr% zisk_host.zkvm_abort + 0xe
+def ecallPc : Nat := addr% zkvm_abort + 0xe
 
 def Pre (m : Machine) : Prop := StackOk m 16
 

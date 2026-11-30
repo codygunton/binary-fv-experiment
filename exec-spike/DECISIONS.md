@@ -355,3 +355,11 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `zkvm_abort` contract and proof were a small part of 908. **Rule:** plan S34 "a probe stops above
   $6 per cut point" applies to the probe's proof cost. **Undo:** count 905+908 against the one
   cut point.
+
+### D-S34.1h. Namespace of `zisk_host.zkvm_abort`
+
+- **Question:** `addr% zisk_host.zkvm_abort` (the ELF key) or `addr% zkvm_abort`. **Choice:**
+  `zkvm_abort`: once `legacyFns` lists it, `zesu-status` reports `status_id` `zkvm_abort` and
+  `zmap names gen` names it so (`names.ns_of`); the key form broke `zesu-status` after
+  `make map`. `namespaces.json` maps the key to `zkvm_abort`. **Rule:** smaller scope.
+  **Undo:** rename the legacy entry's id and the two `addr%` uses together.
