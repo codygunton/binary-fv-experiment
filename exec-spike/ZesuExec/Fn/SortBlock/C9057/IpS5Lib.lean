@@ -177,6 +177,23 @@ theorem ip_next {x : Nat} (hx : 1 ≤ x) (hx' : x < 2 ^ 58) :
   simp only [BitVec.toNat_add, w, BitVec.toNat_ofNat]
   omega
 
+/-- `pull[0].range.end` (slot 12712) as a number. -/
+theorem sE_of {g D s : Nat} {L : List (Nat × Word)} (hs : SlotsAre mh (frame cfg m) (s5B m g D s ++ L)) :
+    sl9 m mh 12712 = (w (lS m D (2 * g))).toNat :=
+  sl9_w hs (by simp [s5B, ipPull])
+
+/-- A step's search budget from `s3 = 2·cnt`, `s4 = be`. -/
+theorem bSr5_of {g D s a b : Nat} {L : List (Nat × Word)} (hs : SlotsAre mh (frame cfg m) (s5B m g D s ++ L))
+    (hlv : LvOk m g D) (hl : len m < 2 ^ 28) (h19 : mh.reg (Fin.ofNat 32 19) = w (2 * b))
+    (h20 : mh.reg (Fin.ofNat 32 20) = w (a + b)) (hb : 2 * b < 2 ^ 64) (hab : a + b < 2 ^ 64) :
+    bSr5 m mh = 2 ^ 56 * (31 - Nat.log2 (lS m D g)) + 2 ^ 20 + 2 ^ 28 * (2 * b - 2) + 2 ^ 28 +
+      2 ^ 11 * ((w (lS m D (2 * g))).toNat - (a + b)) := by
+  unfold bSr5; rw [bE5_s5 hs hlv hl, rg9_of h19 hb, rg9_of h20 hab, sE_of hs]
+
+/-- The first pair's end as the slot holds it. -/
+theorem iE9_eq {m : Machine} {D g : Nat} : iE9 m D g = lS m D (2 * g) := by
+  simp [iE9, lv, Nat.one_mul]
+
 end
 
 end ZesuExec.Fn.SortBlock.C9057
