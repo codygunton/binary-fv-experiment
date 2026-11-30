@@ -306,4 +306,89 @@ theorem B9057.leaf_56f0_1 : LeafGoal B9057.plan B9057.plan.cuts[336]! (B9057.pla
       s2rN k23 (by omega), s2rN k24 (by omega), hd2]
     cases (x 7 != x 8) <;> simp only [Bool.false_eq_true, if_false, if_true] <;> omega
 
+/-! ## `B9057+0x56b8` → `B9057+0x5710`: `lastB` empty, `B_split = blockA.start` -/
+
+set_option maxHeartbeats 400000 in
+theorem B9057.leaf_56b8_0 : LeafGoal B9057.plan B9057.plan.cuts[334]! (B9057.plan.leaves addr% B9057 + 0x56b8)[0]! := by
+  leaf_intro
+  intro m mh hA hc
+  obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
+  obtain ⟨G1, Gp, Ch, G, hctx, hs, hC, hR, hB, h8e, hix, hD, hT⟩ := hP
+  obtain ⟨hel, hl28, h6e, h78, h8e', hlabs, hbs6, h54, hala⟩ := s2roll_nums hpre hlv hip hctx hR hB h8e
+  obtain ⟨hnK, hK2⟩ := s2n_le_K hlv hip
+  obtain ⟨hK0, -, hmAe, -⟩ := s2_pair hctx
+  have hKe := s2K_le hlv hip
+  obtain ⟨-, hixn, -, hlbK, -, -, hbs⟩ := hR.1
+  have hbs' : ybs m x + (yn m x - x 9) * yK m x = x 6 := hbs
+  have hbsd : ybs m x = yla m x + yll m x + x 4 := rfl
+  have hr' := hr
+  simp only [S2.regs, s2RollR, RegsAre, List.cons_append, List.nil_append] at hr'
+  obtain ⟨r9, r20, r21, r22, r18, r19, r23, r24, r25, r26, r27, -⟩ := hr'
+  have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
+  have hl0 : ylb0 m x ≤ ybs m x := by unfold ylb0; split <;> omega
+  have hl1 : ylb1 m x ≤ ybs m x := by unfold ylb1; split <;> omega
+  have c1 := hc _ List.mem_cons_self
+  simp only [S2.env, SBool.eval, Sym.eval_var, v 20 (by decide), v 26 (by decide), r20, r26] at c1
+  rw [C10553.w_ult (by omega) (by omega)] at c1
+  have hge : ylb1 m x ≤ ylb0 m x := by simp at c1; omega
+  have h04 : ¬ (x 9 = 0 ∧ x 4 = 0) := by
+    intro h04
+    have h6 : x 6 = ymA m x + x 4 := hR.2.2.2.2.2.2.2.2.2 h04.1
+    have hK0' : 0 < yK m x := hK0
+    have hmAe' : ymA m x < ye m x := hmAe
+    rcases hD with ⟨h0, -⟩ | hbb
+    · omega
+    · rcases hB with ⟨h1, h2⟩ | ⟨-, h2⟩
+      · have : x 8 = min (x 6 + yK m x) (ye m x) := h2
+        omega
+      · have : x 6 = ye m x := h2
+        omega
+  have e0 : ylb0 m x = ybs m x - x 5 := if_neg h04
+  have e1 : ylb1 m x = ybs m x := if_neg h04
+  have h50 : x 5 = 0 := by omega
+  have hSp : Split cfg.E cfg.key (s2P m x) G (x 4) (x 5) (x 6) (x 9) (ybs m x) := by
+    refine ⟨Nat.sub_le _ _, Nat.le_refl _, fun y hy => ?_, fun y hy => ?_⟩
+    · rw [show ybs m x - ((s2P m x).bs (x 4) (x 6) (x 9) - x 5) = 0 by simp only [ybs]; omega] at hy
+      simp [rowsAt] at hy
+    · rw [show (s2P m x).bs (x 4) (x 6) (x 9) - ybs m x = 0 by simp only [ybs]; omega] at hy
+      simp [rowsAt] at hy
+  have hbK : ybs m x + yK m x ≤ x 6 := by
+    have := Nat.mul_le_mul_right (yK m x) (show 1 ≤ yn m x - x 9 by omega); omega
+  have hq : (x 6 - (ybs m x + yK m x)) / yK m x ≤ yn m x := by
+    apply Nat.div_le_of_le_mul
+    have := Nat.mul_le_mul_right (yK m x) (Nat.sub_le (yn m x) (x 9))
+    rw [Nat.mul_comm (yK m x)]; omega
+  have hS := lvSlS hsl (by simp [s2Base, ip3S, i1B]) hlv hl28
+  refine ⟨by simp, by simp only [S2.bud]; omega, fun m' hm' he hso => ?_⟩
+  dsimp only [S2.env] at hm' he hso
+  simp only [ExitOk] at he
+  have hst := lvStepF hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
+  have hall := lvStepNil hpre hcom hm' hso rfl (by decide)
+  have hsl' : SlotsAre m' (frame cfg m) (s2Base m x ++ S2.slots m x .f68) := SlotsAre.same hall hsl
+  obtain ⟨k21, k22, k18, k19, k23, k24, k25, k26, k27, -⟩ := ip_regs_keep hm'
+    (l := [(21, ip m (x 9)), (22, w (ylb0 m x)), (18, w (8 * ybs m x)), (19, w (32 * ybs m x)),
+      (23, w (yK m x)), (24, w (x 6)), (25, w (ybs m x)), (26, w (ylb1 m x)), (27, ptr m)]) (by rfl)
+    ⟨r21, r22, r18, r19, r23, r24, r25, r26, r27, trivial⟩
+  rw [e0, h50, Nat.sub_zero] at k22
+  have hS' := lvSlS hsl' (by simp [s2Base, ip3S, i1B]) hlv hl28
+  exit_intro
+  all_goals dsimp only
+  · exact he
+  · exact s2F_of (ph := .f68) (s2vars (setCS x (ybs m x) 0)) (s2vars_tail _) hpre he
+      hst.1 hlv hip hsl'
+      ⟨G1, Gp, Ch, G, hctx, hs.keep hst.2, hC.keep fun _ _ _ _ => hall _, hR, hB, h8e, hix, hD, hSp⟩
+      ⟨k21, k22, k18, k19, k23, k24, k25, k26, k27, trivial⟩
+  · simp only [S2.bud, bF2, bI0, bD2, psi2]
+    rw [hS, hS', s2sN hsl (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl' (o := 184) (v := ye m x) (by simp [s2Base]) (by omega),
+      s2sN hsl (o := 328) (v := yla m x) (by simp [S2.slots, s2Head]) (by omega),
+      s2sN hsl' (o := 328) (v := yla m x) (by simp [S2.slots, s2Head]) (by omega),
+      s2sN hsl (o := 264) (v := x 7) (by simp [S2.slots, s2Loop]) (by omega),
+      s2sN hsl' (o := 264) (v := x 7) (by simp [S2.slots, s2Loop]) (by omega),
+      s2sN hsl (o := 272) (v := x 8) (by simp [S2.slots, s2Loop]) (by omega),
+      s2sN hsl' (o := 272) (v := x 8) (by simp [S2.slots, s2Loop]) (by omega),
+      s2rN r25 (by omega), s2rN k25 (by omega), s2rN r9 (by omega), s2rN k22 (by omega),
+      s2rN k23 (by omega), s2rN k24 (by omega), h50]
+    cases (x 7 != x 8) <;> simp only [Bool.false_eq_true, if_false, if_true] <;> omega
+
 end ZesuExec.Fn.SortBlock.C9057
