@@ -10,6 +10,8 @@
   "_RNvNtNtNtNtCs1r1jF4enR2T_6ziskos7zisklib3lib9secp256k15field17sqrt_fp_secp256k1": "ziskos.zisklib.lib.secp256k1.field.sqrt_fp_secp256k1",
   "_zisk_main": "_zisk_main",
   "array_list.Aligned(bal.BalEntry,null).toOwnedSlice": "array_list.Aligned(bal.BalEntry,null).toOwnedSlice",
+  "instruction_context.expandMemory": "ExpMem",
+  "interpreter.runDispatch__anon_13271": "RD",
   "builder.buildNode__anon_4877": "builder.buildNode__anon_4877",
   "journal.JournalInner.loadAccountMutOptionalCode__anon_3183": "journal.JournalInner.loadAccountMutOptionalCode__anon_3183",
   "main": "main",

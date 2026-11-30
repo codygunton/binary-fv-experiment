@@ -1798,3 +1798,21 @@ one wave rebuild (21 min), caused by editing `F0.Spec` and `F2.Spec`, which DTF 
 predicate is a tier-1 item at about a cent. A snapshot test for a function with an existing runner
 profile costs a short check definition over the shared window format; the per-function cost is
 writing `snapOk` against the contract, not the tooling.
+
+## S34.3 (interpreter dispatch probe)
+
+Branch `s34c` (S34Interp, tier 2). **Gate: checkpoint not reached; stopped at the request budget.**
+Closed (cut lemma and every leaf): 2 cut points, `ADD`'s join `RD+0x198` and `PUSH1`'s join
+`RD+0x1c0c` — the jump-table dispatch, proved once for every opcode (`D_leaf0..3`: halt →
+epilogue, `pending` impossible, computed goto through `RD.jt0` to `tgt op`, every one of the 256
+words a handler head, `tgt_mem` by `decide +kernel`). Cut lemmas proved without their leaves: the
+dispatch head `RD+0x84`, the epilogue `RD+0x54ac`, the `ADD` and `PUSH1` heads. Open: those leaves,
+the entry, the `ADD`/`PUSH1` bodies, all of `MLOAD` (runs computed; cuts not yet in the plan) and
+`expandMemory` (draft contract in STATEMENTS.md). Cost (`zmap cost agents`): $22.25 at the last
+reading, 0 tier-1 items, 0 automatic items: about **$11 per closed cut point**, above the $6 stop
+line. Most of it is one-off: the image, the frame model, the abstraction, the region and table
+lemmas and the dispatch; each further handler reuses `cutH_facts`, `inv_same`, `jump_goal` and the
+join leaves, so the marginal handler costs its head and body leaves only. Forecast implication:
+the interpreter class is not cheap at tier 2 without a generic handler tactic; the 84 other
+handler heads share one state and one dispatch proof, which is the part to reuse.
+Next steps in the hand-off of LOG.md.

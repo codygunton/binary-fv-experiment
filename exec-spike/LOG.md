@@ -2048,3 +2048,7 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regenerations equal). `zesu-difftest` on the eight sets: 120 of 120 agree
   (`s303/difftest.out`).
 - Cost (`zmap cost agents`): S303Backfill $15.42, the four provers $0.01 each (ledger 905–910).
+
+## S34 step 3, interpreter probe (S34Interp, 2026-11-30, branch `s34c`)
+
+Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym_run`s; every probed run succeeds), `Model` (frame model, D47–D50), `Spec` (`absF`, `Pre`, `Post`), `Vc` (plan `RD`, 94 cuts: entry, dispatch head, epilogue, 87 jump-table targets, `ADD`/`PUSH1` bodies and joins), `Lemmas` (table facts by `decide +kernel`, region facts, `cutH_facts`), `Exits` (`inv_same`, `epi_goal`, `jump_goal`, table-word evaluation), `LeavesD` (the four join leaves, generic in the join pc), `ItemsD` (items). Builds: `lake build +ZesuExec.Fn.Interp.ItemsD` ok; `forbidden.sh` ok; `zmap names check` 0 literals. Not run: locked full build, `make -C tools/zmap map test`, `tools/verify.sh`, `zmap check` (request budget). Hand-off: `ItemsD_wip` text for the dispatch-head leaves and the epilogue return is at `/home/cody/.cache/zesu-tmp/s34c/ItemsD_wip.lean` (three small errors listed in GO.md); then the `ADD`/`PUSH1` heads and bodies (the 256-bit add identity is proved in `/home/cody/.cache/zesu-tmp/s34c/add256b.lean`), the entry, then MLOAD (D53).
