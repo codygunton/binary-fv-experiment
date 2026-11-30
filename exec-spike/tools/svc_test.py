@@ -633,6 +633,9 @@ def emu_bytes(src: str, c: Case, work: Path, tag: str, ziskemu: str):
 # returns with another `sp` leaves it 0). The post image `save[0..256) ‖ window₀ ‖ window₁ …`
 # (windows = the case's regions) exceeds the 256 output bytes: run `k` of the same program
 # dumps bytes `[256 k, 256 k + 256)` of it.
+# Provenance after `case` (plan S30.2 step 4; `zmap check` regenerates case 0 of each closed
+# function from it and compares the bytes): `svc_test_blob`, the git blob id of this file;
+# `ziskemu` and `ziskemu_sha256`; `elf_sha256` of `ELF` (the code under test); `seed`.
 SNAP_SCHEMA = 'zesu-emusnap/1'
 ABI = {'sp': 2, 's0': 8, 's1': 9, **{f's{i}': 16 + i for i in range(2, 12)}}
 
@@ -702,6 +705,10 @@ def snap_case(name: str, i: int, c: Case, work: Path, ziskemu: str) -> dict:
             'mem0': [{'base': a, 'hex': bytes(bs).hex()} for a, bs in wins], 'mem1': mem1}
 
 
+def sha256_file(p) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
 def write_snaps(name, k, seed, ziskemu, jobs, out: Path):
     cases = gen_cases(name, k, seed)
     d = out / name
@@ -713,6 +720,12 @@ def write_snaps(name, k, seed, ziskemu, jobs, out: Path):
         with ThreadPoolExecutor(jobs) as ex:
             snaps = list(ex.map(lambda ic: snap_case(name, ic[0], ic[1], work, ziskemu),
                                 enumerate(cases)))
+    me = Path(__file__).read_bytes()
+    emu = Path(ziskemu).resolve()
+    head = {'svc_test_blob': hashlib.sha1(b'blob %d\0' % len(me) + me).hexdigest(),
+            'ziskemu': str(emu), 'ziskemu_sha256': sha256_file(emu), 'elf_sha256': sha256_file(ELF),
+            'seed': seed}
+    snaps = [{k_: s[k_] for k_ in ('schema', 'fn', 'check', 'case')} | head | s for s in snaps]
     for s in snaps:
         (d / f"{s['case']}.json").write_text(json.dumps(s, indent=1) + '\n')
     return snaps
