@@ -139,11 +139,13 @@ FORMS = {
 # the leaves into it stay open and no index moves when its form arrives.
 SEGS = ['ip9057_s%d' % k for k in range(1, 6)]
 SEG_IMPORTS = []
+CUT_IMPORTS = []  # modules with cut facts that need the plan (imported by `IpCuts.lean` only)
 for _s in SEGS:
     _m = importlib.import_module(_s)
     assert not set(_m.FORMS) & set(FORMS), _s
     FORMS.update(_m.FORMS)
     SEG_IMPORTS += _m.IMPORTS
+    CUT_IMPORTS += getattr(_m, 'CUT_IMPORTS', [])
 
 ENTRY = 0x8006b858
 
@@ -199,7 +201,8 @@ the other %d are placeholders (`ipX` with no leaves) until theirs is added.''' %
     tab.append('\ntheorem ipTable_length : ipTable.length = %d := rfl' % (53 + len(REACH)))
     tab.append(END)
     cuts = ['import ZesuExec.Fn.SortBlock.C9057.Plan', 'import ZesuExec.Fn.SortBlock.C9057.IpRotCuts',
-            'import ZesuExec.Vc.Tactics', 'import ZesuExec.Image.Names', '',
+            'import ZesuExec.Vc.Tactics', 'import ZesuExec.Image.Names'] + \
+           ['import %s' % m for m in CUT_IMPORTS] + ['',
             HEAD.format(what='the in-place branch\'s unreachable cuts: cut lemmas and leaves',
                         vc=' ZesuExec.Vc', more='''
 Plan indices 235–287: assertion `False` (`ipX`), so each cut lemma and each leaf of the cut's run
