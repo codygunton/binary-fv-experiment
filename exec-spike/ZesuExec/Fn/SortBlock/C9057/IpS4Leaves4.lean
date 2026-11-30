@@ -145,16 +145,18 @@ theorem B9057.leaf_759c_1 : LeafGoal B9057.plan B9057.plan.cuts[368]! (B9057.pla
   · exact he
   · have u : ∀ i, i < 13 → i ≠ 11 → setv x 11 (x 11 + 1) i = x i := fun i hi hk => setv_ne hi hk
     have hsl' := slots_frame hk (by simp [S4.slots, s4MI, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
-    have eS : S4.slots m (setv x 11 (x 11 + 1)) S4.i5 = S4.slots m x S4.i3 := by
+    have eS : S4.slots m (setv x 11 (x 11 + 1)) S4.i5 ++ [(376, w (yll m x))] = S4.slots m x S4.i3 := by
       simp only [S4.slots, s4MI, IpH9.slots, ye, yla, yll, ybs, yP, u 0 (by decide) (by decide),
         u 1 (by decide) (by decide), u 2 (by decide) (by decide), u 3 (by decide) (by decide),
-        u 4 (by decide) (by decide), u 6 (by decide) (by decide), u 9 (by decide) (by decide)]
+        u 4 (by decide) (by decide), u 6 (by decide) (by decide), u 9 (by decide) (by decide),
+        List.append_assoc, List.cons_append, List.nil_append]
     refine s4F_of (setv x 11 (x 11 + 1)) (vars13_tail _) hpre he hcom' ?_ ?_ ?_ ?_ ?_
     · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide)]; exact hlv
     · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 2 (by decide) (by decide),
         u 3 (by decide) (by decide)]; exact hip
-    · rw [eS, u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 3 (by decide) (by decide)]
-      exact hsl'
+    · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 3 (by decide) (by decide)]
+      refine SlotsAre.left (L' := [(376, w (yll m x))]) ?_
+      rw [List.append_assoc, eS]; exact hsl'
     · simp only [S4.P, YFin, YMi, yla, yll, yL, yYf, yb2s, yP, u 0 (by decide) (by decide),
         u 1 (by decide) (by decide), u 2 (by decide) (by decide), u 3 (by decide) (by decide),
         u 4 (by decide) (by decide), u 5 (by decide) (by decide), u 6 (by decide) (by decide),
@@ -285,16 +287,18 @@ theorem B9057.leaf_75c4_1 : LeafGoal B9057.plan B9057.plan.cuts[369]! (B9057.pla
   · exact he
   · have u : ∀ i, i < 13 → i ≠ 10 → setv x 10 (x 10 + 1) i = x i := fun i hi hk => setv_ne hi hk
     have hsl' := slots_frame hk (by simp [S4.slots, s4MI, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
-    have eS : S4.slots m (setv x 10 (x 10 + 1)) S4.i5 = S4.slots m x S4.i3 := by
+    have eS : S4.slots m (setv x 10 (x 10 + 1)) S4.i5 ++ [(376, w (yll m x))] = S4.slots m x S4.i3 := by
       simp only [S4.slots, s4MI, IpH9.slots, ye, yla, yll, ybs, yP, u 0 (by decide) (by decide),
         u 1 (by decide) (by decide), u 2 (by decide) (by decide), u 3 (by decide) (by decide),
-        u 4 (by decide) (by decide), u 6 (by decide) (by decide), u 9 (by decide) (by decide)]
+        u 4 (by decide) (by decide), u 6 (by decide) (by decide), u 9 (by decide) (by decide),
+        List.append_assoc, List.cons_append, List.nil_append]
     refine s4F_of (setv x 10 (x 10 + 1)) (vars13_tail _) hpre he hcom' ?_ ?_ ?_ ?_ ?_
     · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide)]; exact hlv
     · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 2 (by decide) (by decide),
         u 3 (by decide) (by decide)]; exact hip
-    · rw [eS, u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 3 (by decide) (by decide)]
-      exact hsl'
+    · rw [u 0 (by decide) (by decide), u 1 (by decide) (by decide), u 3 (by decide) (by decide)]
+      refine SlotsAre.left (L' := [(376, w (yll m x))]) ?_
+      rw [List.append_assoc, eS]; exact hsl'
     · simp only [S4.P, YFin, YMi, yla, yll, yL, yYf, yb2s, yP, u 0 (by decide) (by decide),
         u 1 (by decide) (by decide), u 2 (by decide) (by decide), u 3 (by decide) (by decide),
         u 4 (by decide) (by decide), u 5 (by decide) (by decide), u 6 (by decide) (by decide),

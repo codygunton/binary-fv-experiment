@@ -83,9 +83,11 @@ def s4RT : List (Nat × Word) :=
   [(360, w (x 8 - x 7)), (384, ip m (ybs m x)), (344, w (x 8 - ybs m x)), (376, w (8 * x 8)),
     (368, w (32 * x 8))]
 
-/-- `mergeInternal`'s slots. -/
+/-- `mergeInternal`'s slots from the merge's start on (`8·la`, `32·la`); `lastA`'s length (376) is
+stored only on the way into the merge loop (`B9057+0x752c`), not when `B` is empty at the start
+(`B9057+0x7390` → `B9057+0x75e4`), so the loop's phases `i0` … `i4` list it and `i5`, `i6` do not. -/
 def s4MI : List (Nat × Word) :=
-  [(376, w (yll m x)), (384, w (8 * yla m x)), (368, w (32 * yla m x))]
+  [(384, w (8 * yla m x)), (368, w (32 * yla m x))]
 
 /-- The phase's registers. -/
 def S4.regs : S4 → List (Nat × Word)
@@ -135,7 +137,8 @@ def S4.slots (ph : S4) : List (Nat × Word) :=
   | .r2 | .rj | .r3 | .rd => s4RS m x ++ s4RT m x
   | .bw => s4RS m x ++ [(384, ip m (ybs m x))]
   | .f0 | .e0 | .e1 | .e2 => []
-  | .i0 | .i1 | .i2 | .i3 | .i4 | .i5 | .i6 => s4MI m x
+  | .i0 | .i1 | .i2 | .i3 | .i4 => s4MI m x ++ [(376, w (yll m x))]
+  | .i5 | .i6 => s4MI m x
 
 end
 
