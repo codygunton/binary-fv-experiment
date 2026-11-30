@@ -19944,7 +19944,7 @@
      "cut_lemma": "manual"}],
    "assembled": true},
   {"theorems": {"spec": true, "sail": true, "reach": true, "compliance": true},
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F2.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.BytesAt",
@@ -19956,7 +19956,7 @@
     "ZesuExec.Sym.byteOf",
     "ZesuExec.Word"],
    "open": [],
-   "nonvacuity": null,
+   "nonvacuity": "ZesuExec.Fn.F2.pre_nonvacuous",
    "names":
    {"spec": "ZesuExec.Fn.F2.f2_spec",
     "sail": "ZesuExec.Fn.F2.f2_sail",
@@ -21475,7 +21475,7 @@
      "cut_lemma": "manual"}],
    "assembled": true},
   {"theorems": {"spec": true, "sail": true, "reach": true, "compliance": false},
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F1.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.BytesAt",
@@ -21768,7 +21768,7 @@
      "cut_lemma": "auto"}],
    "assembled": true},
   {"theorems": {"spec": true, "sail": true, "reach": true, "compliance": true},
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.TX.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.BytesAt",
@@ -31019,7 +31019,7 @@
      "cut_lemma": "manual"}],
    "assembled": true},
   {"theorems": {"spec": true, "sail": true, "reach": true, "compliance": true},
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F6.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.BytesAt",
@@ -31041,7 +31041,7 @@
     "ZesuExec.Sym.byteOf",
     "ZesuExec.Word"],
    "open": [],
-   "nonvacuity": null,
+   "nonvacuity": "ZesuExec.Fn.F6.pre_nonvacuous",
    "names":
    {"spec": "ZesuExec.Fn.F6.f6_spec",
     "sail": "ZesuExec.Fn.F6.f6_sail",
@@ -49709,7 +49709,7 @@
   {"theorems":
    {"spec": true, "sail": true, "reach": false, "compliance": false},
    "spec_callees": [],
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F0.post_snapshot",
    "post_consts":
    ["ZesuExec.Fn.InRange",
     "ZesuExec.Machine",
@@ -49718,7 +49718,7 @@
     "ZesuExec.SameOutside",
     "ZesuExec.Word"],
    "open": [],
-   "nonvacuity": null,
+   "nonvacuity": "ZesuExec.Fn.F0.pre_nonvacuous",
    "names":
    {"spec": "ZesuExec.Fn.F0.f0_spec",
     "sail": "ZesuExec.Fn.F0.f0_sail",
@@ -49737,7 +49737,7 @@
    "assembled": false},
   {"theorems": {"spec": true, "sail": true, "reach": false, "compliance": true},
    "spec_callees": [2148362592],
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F3.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.BytesAt",
@@ -49758,7 +49758,7 @@
     "ZesuExec.Sym.byteOf",
     "ZesuExec.Word"],
    "open": [],
-   "nonvacuity": null,
+   "nonvacuity": "ZesuExec.Fn.F3.pre_nonvacuous",
    "names":
    {"spec": "ZesuExec.Fn.F3.f3_spec",
     "sail": "ZesuExec.Fn.F3.f3_sail",
@@ -49778,7 +49778,7 @@
   {"theorems":
    {"spec": true, "sail": true, "reach": false, "compliance": false},
    "spec_callees": [2147753784, 2147754380, 2147755156],
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F4.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.Fn.Alloc.contract",
@@ -49807,7 +49807,7 @@
   {"theorems":
    {"spec": true, "sail": true, "reach": false, "compliance": false},
    "spec_callees": [2147753784, 2147754380, 2147755156],
-   "snapshot": null,
+   "snapshot": "ZesuExec.Fn.F5.post_snapshot",
    "post_consts":
    ["ZesuExec.Byte",
     "ZesuExec.Fn.Alloc.contract",
