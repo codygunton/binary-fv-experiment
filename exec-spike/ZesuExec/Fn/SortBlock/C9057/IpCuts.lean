@@ -579,6 +579,10 @@ theorem B9057.cut_49bc : CutOK B9057.plan B9057.plan.cuts[315]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
 theorem B9057.cut_4ab4 : CutOK B9057.plan B9057.plan.cuts[316]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
+theorem B9057.cut_496c : CutOK B9057.plan B9057.plan.cuts[317]! := by
+  cut_intro; intro m mh hA; exact W4.w4_cut hA
+theorem B9057.cut_49b0 : CutOK B9057.plan B9057.plan.cuts[318]! := by
+  cut_intro; intro m mh hA; exact W4.w4_cut hA
 theorem B9057.cut_4ae8 : CutOK B9057.plan B9057.plan.cuts[319]! := by
   cut_intro; intro m mh hA; exact i6_cut hA
 theorem B9057.cut_4b38 : CutOK B9057.plan B9057.plan.cuts[320]! := by

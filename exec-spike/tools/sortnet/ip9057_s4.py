@@ -37,5 +37,5 @@ FACT = {p: 'S4.s4%s_cut' % p for p in STATE}
 
 FORMS = {pc: ('S4.c4 .%s' % p, STATE.get(p, 'SF cfg'), FACT.get(p, 'S4.s4_cut rfl (fun _ _ => rfl)'))
          for pc, p in zip(CUTS, PH)}
-IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS4Forms']
+IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS4Forms', 'ZesuExec.Fn.SortBlock.C9057.IpW4Forms']
 CUT_IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS4Cuts']
