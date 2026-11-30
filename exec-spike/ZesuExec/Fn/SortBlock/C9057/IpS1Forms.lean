@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpP3Forms
 import ZesuExec.Fn.SortBlock.C9057.PwForms
+import ZesuExec.Fn.SortBlock.IpRoll
 import ZesuExec.Image.Names
 
 /-!
@@ -13,14 +14,18 @@ after `j` pairs, `IpPair`), `block.zig` 577–595:
 * `rA` `B9057+0x4bc8`, `rB` `B9057+0x4d88`, `rC` `B9057+0x4f34`: the inlined `mem.rotate` of
   `[A.start, B.end)` by `|A|` (three `mem.reverse` loops, two elements per iteration, as the 2-way
   branch's `rvA`/`rvB`/`rvC`, `PwForms.lean`), then the pair is done (`B9057+0x49bc`);
-* `k` at `B9057+0x50a0`: the first comparison false, after `lt(items[A.end], items[A.end - 1])`.
+* `k` at `B9057+0x50a0`: the first comparison false, after `lt(items[A.end], items[A.end - 1])`;
+* `tg` at `B9057+0x5118`: the tagging loop (`block.zig` 589–595), `t` swaps of `items[indexA = t]`
+  with `items[A.start + f + t·K]` done (`tagG`), start state `STg` (the element `items[index]`
+  addressed through `s11`, as segment 2's `SIx`).
 
 The frame slots: the pair loop's (`ip3S`, 232, 216) and the body's: 208 = `B.end` (`ra` saved),
-384 = `24·A.start`, from the rotation on 352 = `A.end`, 184 = `B.end`, 328 = `A.start`.
+384 = `24·A.start`, from the rotation on 352 = `A.end`, 184 = `B.end`, 328 = `A.start`; in the
+tagging loop 376 = `|A|`, 336 = `firstA.end`.
 
 Budgets: the pair's floor (`ihF`'s `done` at `B.end`, slot 208) plus `2^26` per element of the pair
-(`2^26·(B.end − A.start)`, room for the merge that follows `k`) and `2^7` per swap of the
-reversals still to do.
+(`2^26·(B.end − A.start)`, room for the merge that follows the tagging loop) and `2^7` per swap of
+the reversals, per element of the pair (`k`) or per element from `index` to `A.end` (`tg`) still to do.
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
@@ -38,8 +43,12 @@ def IpB9 (m mh : Machine) (g D s j : Nat) (Gt : (Nat → Nat → Byte) → Nat �
     SliceIs cfg.E (len m) (ptr m) mh (Gt Gc) ∧ F Gc
 
 inductive Ip9B
-  | c | rA | rB | rC | k
+  | c | rA | rB | rC | k | tg
   deriving DecidableEq, Repr
+
+/-- `block_size` and `firstA`'s length of pair `j`. -/
+abbrev iK9 (m : Machine) (g D s : Nat) : Nat := ipBlk (lS m D g) s
+abbrev if9 (m : Machine) (g D j s : Nat) : Nat := (pb m D g j - ia m D g s j) % iK9 m g D s
 
 section
 variable (m mh : Machine) (g D j s t : Nat)
@@ -56,6 +65,8 @@ def Ip9B.regs : Ip9B → List (Nat × Word) :=
   | .rC => [(1, w e), (10, ip m (a + t) + w 11), (11, ip m (a + (e - a) / 2) + w 11),
       (18, ip m (e - 1 - t) + w 12), (27, ptr m)]
   | .k => [(9, w e), (19, w a), (20, ip m a), (22, w b), (27, ptr m)]
+  | .tg => [(10, w (if9 m g D j s)), (11, ip m t + w 11), (12, w (a + if9 m g D j s + t * iK9 m g D s)),
+      (20, ip m a), (27, ptr m)]
 
 /-- The body's slots. -/
 def ip9BS : List (Nat × Word) :=
@@ -66,6 +77,9 @@ def Ip9B.slots : Ip9B → List (Nat × Word)
   | .k => ip9BS m g D j s ++ [(352, w (pb m D g j))]
   | .rA | .rB | .rC => ip9BS m g D j s ++ [(352, w (pb m D g j)), (184, w (pe m D g j)),
       (328, w (ia m D g s j))]
+  | .tg => ip9BS m g D j s ++ [(352, w (pb m D g j)), (184, w (pe m D g j)),
+      (376, w (pb m D g j - ia m D g s j)), (328, w (ia m D g s j)),
+      (336, w (ia m D g s j + if9 m g D j s))]
 
 /-- The level and the reversal loops' bounds. -/
 def Ip9B.L : Ip9B → Prop
@@ -73,6 +87,7 @@ def Ip9B.L : Ip9B → Prop
   | .rA => IpOk9 m g D s j ∧ 2 * t + 2 ≤ pb m D g j - ia m D g s j
   | .rB => IpOk9 m g D s j ∧ 2 * t + 2 ≤ pe m D g j - pb m D g j
   | .rC => IpOk9 m g D s j ∧ 2 * t + 2 ≤ pe m D g j - ia m D g s j
+  | .tg => IpOk9 m g D s j ∧ t < (pb m D g j - ia m D g s j) / iK9 m g D s
 
 /-- The phase's items. -/
 def Ip9B.P : Ip9B → Prop :=
@@ -85,6 +100,8 @@ def Ip9B.P : Ip9B → Prop :=
       fun Gc => ltR Gc (e - 1) a = true
   | .k => IpB9 m mh g D s j id fun Gc =>
       ltR Gc (e - 1) a = false ∧ mh.reg 10 = AeLessThan.res (ltR Gc b (b - 1))
+  | .tg => IpB9 m mh g D s j (fun G => tagG G (a + if9 m g D j s) (iK9 m g D s) t) fun Gc =>
+      ltR Gc (e - 1) a = false ∧ ltR Gc b (b - 1) = true
 
 end
 
@@ -140,7 +157,26 @@ def c7_7078c : Cut Machine :=
   ⟨addr% B9057 + 0x4f34, SSw 18 12 10 11, (ip9BF addr% B9057 + 0x4f34 .rC).A, fun m mh => envSw 18 12 10 11 m mh,
     bQ9 (wR 11 10 fun _ _ => 0) 300⟩
 def c7_708f8 : Cut Machine :=
-  ⟨addr% B9057 + 0x50a0, SF cfg, (ip9BF addr% B9057 + 0x50a0 .k).A, fun m mh => envF cfg m mh, bQ9 (fun _ _ => 0) (2 ^ 19)⟩
+  ⟨addr% B9057 + 0x50a0, SF cfg, (ip9BF addr% B9057 + 0x50a0 .k).A, fun m mh => envF cfg m mh, bQ9 wP (2 ^ 19)⟩
+
+/-- `24·a2` as the run computes it. -/
+def tgX : Sym := .bin .sub (.bin .sll (.var 12) (.lit 5)) (.bin .sll (.var 12) (.lit 3))
+
+/-- The tagging loop's start state: region 0 the element `items[index]` (`s11 = items.ptr` is its
+base less `24·a2`), region 1 the tag `items[indexA]` at `a1 − 11`, region 2 the frame. -/
+def STg : SState :=
+  entryState (fun i => if i = 27 then some (.bin .sub (.ptr 0 0) tgX) else if i = 11 then some (.ptr 1 11)
+    else if i = 2 then some (.ptr 2 0) else if i = 8 then some (.ptr 2 cfg.fs) else none)
+    [elemW, elemW, frameR cfg] []
+
+def envTg (m mh : Machine) : Env :=
+  entryEnv mh [(mh.reg (Fin.ofNat 32 27) + w (24 * (mh.reg (Fin.ofNat 32 12)).toNat), 24),
+    (mh.reg (Fin.ofNat 32 11) - w 11, 24), (frame cfg m, cfg.fs)]
+
+/-- The tagging loop (`block.zig` 595): `2^7` per element from `index` to `A.end` (slot 352). -/
+def c7_70970 : Cut Machine :=
+  ⟨addr% B9057 + 0x5118, STg, (ip9BF addr% B9057 + 0x5118 .tg).A, fun m mh => envTg m mh,
+    bQ9 (fun m mh => iS 352 m mh - iR 12 m mh) (2 ^ 18)⟩
 
 /-- A body cut in `SF`. -/
 theorem s1_cut {pc : Nat} {ph : Ip9B} {m mh : Machine} (hA : (ip9BF pc ph).A m mh) :

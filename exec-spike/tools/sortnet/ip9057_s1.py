@@ -9,6 +9,10 @@ modules (after `Plan`), imported by `IpCuts.lean`.
 Owned by one agent; `python3 tools/sortnet/ip9057.py` regenerates.
 """
 CUTS = [0x800701c4, 0x80070208, 0x80070340, 0x80070390, 0x80070420, 0x800705e0, 0x8007078c, 0x800708f8, 0x80070970]
+# `STg` (`C9057/IpS1Forms.lean`) written out for `Ip1Runs.lean`, which does not import the forms
+_STG = ('entryState (fun i => if i = 27 then some (.bin .sub (.ptr 0 0) (.bin .sub (.bin .sll (.var 12) (.lit 5)) '
+        '(.bin .sll (.var 12) (.lit 3)))) else if i = 11 then some (.ptr 1 11) else if i = 2 then some (.ptr 2 0) '
+        'else if i = 8 then some (.ptr 2 cfg.fs) else none) [elemW, elemW, frameR cfg] []')
 FORMS = {
     0x80070340: ('c7_70340', 'SF cfg', 'i6_cut'),
     0x80070390: ('c7_70390', 'SF cfg', 's1_cut'),
@@ -16,6 +20,7 @@ FORMS = {
     0x800705e0: ('c7_705e0', 'SSw 11 12 12 11', 's1rB_cut'),
     0x8007078c: ('c7_7078c', 'SSw 18 12 10 11', 's1rC_cut'),
     0x800708f8: ('c7_708f8', 'SF cfg', 's1_cut'),
+    0x80070970: ('c7_70970', _STG, 's1tg_cut'),
 }
 IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS1Forms']
-CUT_IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS1Cuts']
+CUT_IMPORTS = ['ZesuExec.Fn.SortBlock.C9057.IpS1Cuts', 'ZesuExec.Fn.SortBlock.C9057.IpS1TgCuts']
