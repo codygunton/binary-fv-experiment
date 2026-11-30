@@ -3754,3 +3754,4 @@
 {"schema": 2, "rec": "start", "id": 907, "ts": "2026-11-30T13:07:46Z", "fn": "f_8006b858", "item": "S33 step 4 segment 5: forms and leaves", "kind": "leaf", "agent": "S33LeafChain.Seg5", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 907, "agent": "S33LeafChain.Seg5", "ts": "2026-11-30T13:58:26Z", "outcome": "open", "note": "seg 5: 20 forms; 24 of 42 leaves (+2 S28) proved; open: 7b50_0/1, 7d38_0/1, 798c_0/1, 79e0_0/1, 7950_0..4, 781c_0..4, 49bc_1/2 (wait for Seg1 IpH9 s11 + merge)"}
 {"schema": 2, "rec": "start", "id": 908, "ts": "2026-11-30T14:18:33Z", "fn": "f_8006b858", "item": "S33 finish: integration, second wave, end theorems of __anon_9057, census, step 5", "kind": "leaf", "agent": "S33Finish", "tier": 2}
+{"schema": 2, "rec": "start", "id": 909, "ts": "2026-11-30T14:51:45Z", "fn": "f_8006b858", "item": "S33 wave 2 W6: open leaves", "kind": "leaf", "agent": "S33Finish.W6", "tier": 2}
