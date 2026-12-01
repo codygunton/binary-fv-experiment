@@ -165,8 +165,11 @@ import ZesuExec.Fn.AeLessThan.Proof
 import ZesuExec.Fn.MemSwap.C9080.Proof
 import ZesuExec.Fn.Preserve
 import ZesuExec.Fn.Rotate.C10572.Proof
+import ZesuExec.Fn.Rotate.C10572.SnapCheck
 import ZesuExec.Fn.Rotate.C12629.Proof
+import ZesuExec.Fn.Rotate.C12629.SnapCheck
 import ZesuExec.Fn.Rotate.C8330.Proof
+import ZesuExec.Fn.Rotate.C8330.SnapCheck
 import ZesuExec.Fn.Stage
 import ZesuExec.Image
 import ZesuExec.Image.Cfg

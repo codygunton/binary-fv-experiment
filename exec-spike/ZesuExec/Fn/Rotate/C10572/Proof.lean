@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Rotate.C10572.Leaves
-import ZesuExec.Fn.Rotate.C10572.Snaps
 import ZesuExec.Sail.Run
 
 /-!
@@ -22,9 +21,5 @@ theorem r10572_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage 
 
 /-- Contract rule (a): `Pre` holds of a concrete machine (two elements, rotated by one). -/
 theorem pre_nonvacuous : ∃ m, Pre cfg m := ⟨_, pre_witness cfg (n := 2) (a := 1) (by decide) (by decide) (by decide) (by decide)⟩
-
-/-- Contract rule (b): `Post` holds on the Unicorn snapshots `test/snapshots/R10572` (lengths 0–8,
-every amount class), evaluated by `decide`. -/
-theorem post_snapshot : snaps.all (SnapOk cfg) = true := by decide +kernel
 
 end ZesuExec.Fn.Rotate.C10572
