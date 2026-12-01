@@ -1,6 +1,6 @@
 {
  "schema": "zmap.build.v2",
- "generated": "2026-12-01T17:12:15Z",
+ "generated": "2026-12-01T23:17:48Z",
  "modules": [
   {
    "module": "BinaryFv.Binary.Address",
@@ -2170,19 +2170,25 @@
    "module": "ZesuExec.Fn.AeLessThan.Leaves",
    "file": "ZesuExec/Fn/AeLessThan/Leaves.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 6.01,
-   "cpu_s": 45.76,
-   "peak_gib": 2.32
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 5.6,
+   "cpu_s": 43.98,
+   "peak_gib": 2.301
   },
   {
    "module": "ZesuExec.Fn.AeLessThan.Lemmas",
    "file": "ZesuExec/Fn/AeLessThan/Lemmas.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 3.61,
-   "peak_gib": 1.63
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 1.2,
+   "cpu_s": 3.41,
+   "peak_gib": 1.584
   },
   {
    "module": "ZesuExec.Fn.AeLessThan.Proof",
@@ -2197,10 +2203,13 @@
    "module": "ZesuExec.Fn.AeLessThan.Runs",
    "file": "ZesuExec/Fn/AeLessThan/Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 129.09,
-   "cpu_s": 128.1,
-   "peak_gib": 10.385
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.498,
+   "cpu_s": 0.31,
+   "peak_gib": 1.231
   },
   {
    "module": "ZesuExec.Fn.AeLessThan.Snap",
@@ -2521,19 +2530,25 @@
    "module": "ZesuExec.Fn.BaDetect.Runs",
    "file": "ZesuExec/Fn/BaDetect/Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 272.15,
-   "cpu_s": 270.31,
-   "peak_gib": 14.535
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.534,
+   "cpu_s": 0.32,
+   "peak_gib": 1.341
   },
   {
    "module": "ZesuExec.Fn.BaDetect.Spec",
    "file": "ZesuExec/Fn/BaDetect/Spec.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.0,
-   "cpu_s": 0.98,
-   "peak_gib": 1.491
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.778,
+   "cpu_s": 0.53,
+   "peak_gib": 1.506
   },
   {
    "module": "ZesuExec.Fn.BaDetect.Step",
@@ -2755,10 +2770,13 @@
    "module": "ZesuExec.Fn.DTF.Cuts",
    "file": "ZesuExec/Fn/DTF/Cuts.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 2.5,
-   "cpu_s": 2.74,
-   "peak_gib": 1.687
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 2.2,
+   "cpu_s": 2.47,
+   "peak_gib": 1.715
   },
   {
    "module": "ZesuExec.Fn.DTF.Dc4",
@@ -2989,10 +3007,13 @@
    "module": "ZesuExec.Fn.DTF.Runs",
    "file": "ZesuExec/Fn/DTF/Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 221.12,
-   "cpu_s": 228.59,
-   "peak_gib": 4.012
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.567,
+   "cpu_s": 0.11,
+   "peak_gib": 0.364
   },
   {
    "module": "ZesuExec.Fn.DTF.Sail",
@@ -3664,19 +3685,25 @@
    "module": "ZesuExec.Fn.Interp.Runs",
    "file": "ZesuExec/Fn/Interp/Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 317.19,
-   "cpu_s": 315.17,
-   "peak_gib": 18.314
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.507,
+   "cpu_s": 0.31,
+   "peak_gib": 1.232
   },
   {
    "module": "ZesuExec.Fn.Interp.Spec",
    "file": "ZesuExec/Fn/Interp/Spec.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.0,
-   "cpu_s": 0.95,
-   "peak_gib": 1.423
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.755,
+   "cpu_s": 0.52,
+   "peak_gib": 1.427
   },
   {
    "module": "ZesuExec.Fn.Interp.Vc",
@@ -4132,10 +4159,13 @@
    "module": "ZesuExec.Fn.MergeInPlace.C9098.Runs",
    "file": "ZesuExec/Fn/MergeInPlace/C9098/Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 236.66,
-   "cpu_s": 234.73,
-   "peak_gib": 12.741
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.509,
+   "cpu_s": 0.0,
+   "peak_gib": 0.01
   },
   {
    "module": "ZesuExec.Fn.MergeInPlace.C9098.Snap",
@@ -4789,10 +4819,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip1Runs",
    "file": "ZesuExec/Fn/SortBlock/C10553/Ip1Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 310.17,
-   "cpu_s": 311.65,
-   "peak_gib": 8.584
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.494,
+   "cpu_s": 0.47,
+   "peak_gib": 1.416
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Cuts",
@@ -4816,10 +4849,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Forms",
    "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Forms.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 1.13,
-   "peak_gib": 1.533
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.809,
+   "cpu_s": 0.7,
+   "peak_gib": 1.535
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip3FormsB",
@@ -4915,10 +4951,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Runs",
    "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 605.84,
-   "cpu_s": 608.39,
-   "peak_gib": 8.737
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.506,
+   "cpu_s": 0.27,
+   "peak_gib": 1.235
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip3States",
@@ -5050,10 +5089,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.Ip4Runs",
    "file": "ZesuExec/Fn/SortBlock/C10553/Ip4Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 159.59,
-   "cpu_s": 159.7,
-   "peak_gib": 3.962
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.49,
+   "cpu_s": 0.44,
+   "peak_gib": 1.407
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.IpCutLemmas",
@@ -5275,19 +5317,25 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns7",
    "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns7.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 128.57,
-   "cpu_s": 130.18,
-   "peak_gib": 3.21
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.519,
+   "cpu_s": 0.49,
+   "peak_gib": 1.414
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns8",
    "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns8.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 158.08,
-   "cpu_s": 159.96,
-   "peak_gib": 3.215
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.498,
+   "cpu_s": 0.44,
+   "peak_gib": 1.405
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.NetVc",
@@ -5320,19 +5368,25 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.NetVc7",
    "file": "ZesuExec/Fn/SortBlock/C10553/NetVc7.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 2.0,
-   "cpu_s": 2.18,
-   "peak_gib": 1.55
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 1.6,
+   "cpu_s": 1.36,
+   "peak_gib": 1.507
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.NetVc8",
    "file": "ZesuExec/Fn/SortBlock/C10553/NetVc8.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 2.0,
-   "cpu_s": 2.21,
-   "peak_gib": 1.549
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 1.6,
+   "cpu_s": 1.33,
+   "peak_gib": 1.5
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.NonVac",
@@ -5455,10 +5509,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.QwForms",
    "file": "ZesuExec/Fn/SortBlock/C10553/QwForms.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 2.0,
-   "cpu_s": 1.96,
-   "peak_gib": 1.553
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 1.5,
+   "cpu_s": 1.28,
+   "peak_gib": 1.528
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.QwLeaves1",
@@ -5563,10 +5620,13 @@
    "module": "ZesuExec.Fn.SortBlock.C10553.QwRuns",
    "file": "ZesuExec/Fn/SortBlock/C10553/QwRuns.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 202.62,
-   "cpu_s": 203.38,
-   "peak_gib": 5.623
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.522,
+   "cpu_s": 0.22,
+   "peak_gib": 0.889
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C10553.RunAliases",
@@ -5617,19 +5677,25 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.Callees",
    "file": "ZesuExec/Fn/SortBlock/C9057/Callees.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 1.02,
-   "peak_gib": 1.51
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.753,
+   "cpu_s": 0.46,
+   "peak_gib": 1.474
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.Forms",
    "file": "ZesuExec/Fn/SortBlock/C9057/Forms.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 1.1,
-   "peak_gib": 1.529
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.743,
+   "cpu_s": 0.56,
+   "peak_gib": 1.522
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Forms",
@@ -5731,13 +5797,28 @@
    "peak_gib": 1.875
   },
   {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1RunDefs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1RunDefs.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.572,
+   "cpu_s": 0.55,
+   "peak_gib": 1.528
+  },
+  {
    "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Runs",
    "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Runs.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 275.15,
-   "cpu_s": 274.45,
-   "peak_gib": 8.784
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.564,
+   "cpu_s": 0.36,
+   "peak_gib": 1.345
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.Ip2Forms",
@@ -5770,10 +5851,13 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.IpLib",
    "file": "ZesuExec/Fn/SortBlock/C9057/IpLib.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.0,
-   "cpu_s": 0.86,
-   "peak_gib": 1.501
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.659,
+   "cpu_s": 0.2,
+   "peak_gib": 0.854
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.IpP2Forms",
@@ -5821,13 +5905,28 @@
    "peak_gib": 1.558
   },
   {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpRunDefs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpRunDefs.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.566,
+   "cpu_s": 0.31,
+   "peak_gib": 1.323
+  },
+  {
    "module": "ZesuExec.Fn.SortBlock.C9057.IpRuns",
    "file": "ZesuExec/Fn/SortBlock/C9057/IpRuns.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 738.41,
-   "cpu_s": 736.1,
-   "peak_gib": 16.73
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.71,
+   "cpu_s": 0.32,
+   "peak_gib": 1.287
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.IpStates",
@@ -5914,10 +6013,13 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.LvForms",
    "file": "ZesuExec/Fn/SortBlock/C9057/LvForms.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 1.07,
-   "peak_gib": 1.544
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.771,
+   "cpu_s": 0.32,
+   "peak_gib": 1.335
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.LvHead",
@@ -6064,6 +6166,18 @@
    "peak_gib": 1.997
   },
   {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRunDefs8",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRunDefs8.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T20:18:28Z",
+   "threads": 1,
+   "wall_s": 0.495,
+   "cpu_s": 0.19,
+   "peak_gib": 0.857
+  },
+  {
    "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns",
    "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns.lean",
    "ok": true,
@@ -6112,10 +6226,13 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns8",
    "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns8.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 131.58,
-   "cpu_s": 133.86,
-   "peak_gib": 3.306
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.495,
+   "cpu_s": 0.13,
+   "peak_gib": 0.417
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.NetTable",
@@ -6211,10 +6328,13 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.PwForms",
    "file": "ZesuExec/Fn/SortBlock/C9057/PwForms.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.5,
-   "cpu_s": 1.41,
-   "peak_gib": 1.561
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 1.0,
+   "cpu_s": 0.55,
+   "peak_gib": 1.526
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves1",
@@ -6253,13 +6373,28 @@
    "peak_gib": 2.752
   },
   {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwRunDefs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwRunDefs.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T20:18:28Z",
+   "threads": 1,
+   "wall_s": 0.499,
+   "cpu_s": 0.29,
+   "peak_gib": 1.231
+  },
+  {
    "module": "ZesuExec.Fn.SortBlock.C9057.PwRuns",
    "file": "ZesuExec/Fn/SortBlock/C9057/PwRuns.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 166.1,
-   "cpu_s": 165.08,
-   "peak_gib": 9.919
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.499,
+   "cpu_s": 0.4,
+   "peak_gib": 1.358
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.QwCpy",
@@ -6361,13 +6496,28 @@
    "peak_gib": 1.958
   },
   {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwRunDefs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwRunDefs.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T20:18:28Z",
+   "threads": 1,
+   "wall_s": 0.517,
+   "cpu_s": 0.2,
+   "peak_gib": 0.813
+  },
+  {
    "module": "ZesuExec.Fn.SortBlock.C9057.QwRuns",
    "file": "ZesuExec/Fn/SortBlock/C9057/QwRuns.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 193.11,
-   "cpu_s": 193.28,
-   "peak_gib": 5.5
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:15:04Z",
+   "threads": 1,
+   "wall_s": 0.503,
+   "cpu_s": 0.45,
+   "peak_gib": 1.405
   },
   {
    "module": "ZesuExec.Fn.SortBlock.C9057.Runs",
@@ -6400,10 +6550,13 @@
    "module": "ZesuExec.Fn.SortBlock.C9057.Vc",
    "file": "ZesuExec/Fn/SortBlock/C9057/Vc.lean",
    "ok": true,
-   "source": "s37",
-   "wall_s": 1.0,
-   "cpu_s": 0.92,
-   "peak_gib": 1.493
+   "source": "build.py",
+   "commit": "0a441984ef15ca62eaa47ee15d0a41c4b16575f7",
+   "measured": "2026-12-01T23:17:48Z",
+   "threads": 64,
+   "wall_s": 0.663,
+   "cpu_s": 0.32,
+   "peak_gib": 1.324
   },
   {
    "module": "ZesuExec.Fn.SortBlock.Cache",
