@@ -298,18 +298,19 @@ def effort(m, items, per_agent):
 
 
 def build(m, b):
+    """Per-module measurements of `map/build.json` (written by `tools/build.py`)."""
     if not b:
-        return {'note': 'no data: run tools/buildstat.py after a full lake build'}
+        return {'note': 'no data: map/build.json is missing (tools/build.py writes it)'}
     mods = b.get('modules', [])
-    cpu = sum(x.get('user_s') or 0 for x in mods)
+    cpu = sum(x.get('cpu_s') or 0 for x in mods)
     instr = sum(f['n_instr'] for f in m['functions'] if f['state'] in PROVED)
-    return {'commit': b.get('commit'),
+    return {'generated': b.get('generated'),
             'total': {'wall_s': round(sum(x.get('wall_s') or 0 for x in mods), 1),
                       'cpu_s': round(cpu, 1),
-                      'peak_rss_mb_max': max((x.get('peak_rss_mb') or 0 for x in mods), default=0)},
+                      'peak_gib_max': max((x.get('peak_gib') or 0 for x in mods), default=0)},
             'cpu_s_per_proved_instruction': _r(cpu / instr) if instr else None,
-            'modules': table(('module', 'wall s', 'cpu s', 'peak MB', 'ok'),
-                             [[x['module'], x.get('wall_s'), x.get('user_s'), x.get('peak_rss_mb'),
+            'modules': table(('module', 'wall s', 'cpu s', 'peak GiB', 'ok'),
+                             [[x['module'], x.get('wall_s'), x.get('cpu_s'), x.get('peak_gib'),
                                x.get('ok')] for x in mods])}
 
 

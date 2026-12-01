@@ -1,936 +1,7673 @@
 {
- "schema": "zmap.build.v1",
- "commit": "999d00e9a6768152347d4de1717c4aac9c47c23e",
- "jobs": 16,
- "generated": "2026-11-28T06:00:50Z",
+ "schema": "zmap.build.v2",
+ "generated": "2026-12-01T15:48:57Z",
  "modules": [
   {
-   "module": "ZesuExec/Compliance/F2.lean",
+   "module": "BinaryFv.Binary.Address",
+   "file": "bfv/BinaryFv/Binary/Address.lean",
    "ok": true,
-   "user_s": 1.61,
-   "sys_s": 0.33,
-   "peak_rss_mb": 1538.5,
-   "wall_s": 1.65
+   "source": "s37",
+   "wall_s": 0.176
   },
   {
-   "module": "ZesuExec/Compliance/F3.lean",
+   "module": "BinaryFv.Binary.ProgramImage",
+   "file": "bfv/BinaryFv/Binary/ProgramImage.lean",
    "ok": true,
-   "user_s": 1.59,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1535.8,
-   "wall_s": 1.7
+   "source": "s37",
+   "wall_s": 0.255,
+   "peak_gib": 0.45
   },
   {
-   "module": "ZesuExec/Compliance/F6.lean",
+   "module": "BinaryFv.RiscV.Analysis.StackFlow",
+   "file": "bfv/BinaryFv/RiscV/Analysis/StackFlow.lean",
    "ok": true,
-   "user_s": 1.59,
-   "sys_s": 0.35,
-   "peak_rss_mb": 1573.6,
-   "wall_s": 1.88
+   "source": "s37",
+   "wall_s": 0.715,
+   "peak_gib": 1.2
   },
   {
-   "module": "ZesuExec/Compliance/KnownBugs.lean",
+   "module": "BinaryFv.RiscV.ELF.Decode",
+   "file": "bfv/BinaryFv/RiscV/ELF/Decode.lean",
    "ok": true,
-   "user_s": 0.29,
-   "sys_s": 0.16,
-   "peak_rss_mb": 721.0,
-   "wall_s": 0.43
+   "source": "s37",
+   "wall_s": 0.739,
+   "peak_gib": 1.4
   },
   {
-   "module": "ZesuExec/Compliance/ParentHeaderAgree.lean",
+   "module": "BinaryFv.RiscV.ELF.Elf64",
+   "file": "bfv/BinaryFv/RiscV/ELF/Elf64.lean",
    "ok": true,
-   "user_s": 3.47,
-   "sys_s": 0.35,
-   "peak_rss_mb": 1598.8,
-   "wall_s": 1.92
+   "source": "s37",
+   "wall_s": 0.666,
+   "peak_gib": 0.44
   },
   {
-   "module": "ZesuExec/Compliance/ParentHeaderSail.lean",
+   "module": "BinaryFv.RiscV.Execution.Runner",
+   "file": "bfv/BinaryFv/RiscV/Execution/Runner.lean",
    "ok": true,
-   "user_s": 2.44,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1456.4,
-   "wall_s": 2.18
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Compliance/RlpItem.lean",
+   "module": "BinaryFv.RiscV.Instruction.Decode",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Decode.lean",
    "ok": true,
-   "user_s": 2.09,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1443.2,
-   "wall_s": 1.61
+   "source": "s37",
+   "wall_s": 0.63,
+   "peak_gib": 0.69
   },
   {
-   "module": "ZesuExec/Compliance/RlpUint.lean",
+   "module": "BinaryFv.RiscV.Instruction.DecodeTactic",
+   "file": "bfv/BinaryFv/RiscV/Instruction/DecodeTactic.lean",
    "ok": true,
-   "user_s": 2.4,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1461.1,
-   "wall_s": 1.93
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Compliance/SailRun.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.Arithmetic",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/Arithmetic.lean",
    "ok": true,
-   "user_s": 0.55,
-   "sys_s": 0.28,
-   "peak_rss_mb": 1384.8,
-   "wall_s": 0.81
+   "source": "s37",
+   "wall_s": 0.832,
+   "peak_gib": 1.447
   },
   {
-   "module": "ZesuExec/Compliance/TX.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.ControlFlow",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/ControlFlow.lean",
    "ok": true,
-   "user_s": 3.34,
-   "sys_s": 0.37,
-   "peak_rss_mb": 1610.6,
-   "wall_s": 2.47
+   "source": "s37",
+   "wall_s": 0.716,
+   "peak_gib": 1.42
   },
   {
-   "module": "ZesuExec/Compliance/TXSail.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.DataAddress",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/DataAddress.lean",
    "ok": true,
-   "user_s": 1.89,
-   "sys_s": 0.35,
-   "peak_rss_mb": 1505.6,
-   "wall_s": 1.58
+   "source": "s37",
+   "wall_s": 0.947,
+   "peak_gib": 1.436
   },
   {
-   "module": "ZesuExec/Fn/Assumed.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.Load",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/Load.lean",
    "ok": true,
-   "user_s": 0.55,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1365.4,
-   "wall_s": 0.87
+   "source": "s37",
+   "wall_s": 0.922,
+   "peak_gib": 1.4
   },
   {
-   "module": "ZesuExec/Fn/Common.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.Memory",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/Memory.lean",
    "ok": true,
-   "user_s": 0.99,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1389.9,
-   "wall_s": 1.11
+   "source": "s37",
+   "wall_s": 0.589,
+   "peak_gib": 1.422
   },
   {
-   "module": "ZesuExec/Fn/DTF/AuthFront.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.RegisterOp",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/RegisterOp.lean",
    "ok": true,
-   "user_s": 1.75,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1500.8,
-   "wall_s": 2.04
+   "source": "s37",
+   "wall_s": 0.614,
+   "peak_gib": 1.37
   },
   {
-   "module": "ZesuExec/Fn/DTF/AuthLib.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.ShiftOr",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/ShiftOr.lean",
    "ok": true,
-   "user_s": 1.87,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1482.3,
-   "wall_s": 1.82
+   "source": "s37",
+   "wall_s": 0.633,
+   "peak_gib": 1.381
   },
   {
-   "module": "ZesuExec/Fn/DTF/AuthStep.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.StackAddi",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/StackAddi.lean",
    "ok": true,
-   "user_s": 3.96,
-   "sys_s": 0.39,
-   "peak_rss_mb": 1660.3,
-   "wall_s": 1.74
+   "source": "s37",
+   "wall_s": 1.5,
+   "peak_gib": 1.47
   },
   {
-   "module": "ZesuExec/Fn/DTF/Cuts.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.StackAddiDispatch",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/StackAddiDispatch.lean",
    "ok": true,
-   "user_s": 1.91,
-   "sys_s": 0.4,
-   "peak_rss_mb": 1555.2,
-   "wall_s": 1.85
+   "source": "s37",
+   "wall_s": 0.614,
+   "peak_gib": 1.364
   },
   {
-   "module": "ZesuExec/Fn/DTF/Entry.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.Store",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/Store.lean",
    "ok": true,
-   "user_s": 1.25,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1544.9,
-   "wall_s": 1.44
+   "source": "s37",
+   "wall_s": 0.784,
+   "peak_gib": 1.23
   },
   {
-   "module": "ZesuExec/Fn/DTF/Exit.lean",
+   "module": "BinaryFv.RiscV.Instruction.Execute.StoreByte",
+   "file": "bfv/BinaryFv/RiscV/Instruction/Execute/StoreByte.lean",
    "ok": true,
-   "user_s": 1.44,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1545.7,
-   "wall_s": 1.57
+   "source": "s37",
+   "wall_s": 0.697,
+   "peak_gib": 0.44
   },
   {
-   "module": "ZesuExec/Fn/DTF/Gen.lean",
+   "module": "BinaryFv.RiscV.Instruction.RegisterRuns",
+   "file": "bfv/BinaryFv/RiscV/Instruction/RegisterRuns.lean",
    "ok": true,
-   "user_s": 20.75,
-   "sys_s": 0.53,
-   "peak_rss_mb": 2049.5,
-   "wall_s": 9.31
+   "source": "s37",
+   "wall_s": 3.6,
+   "peak_gib": 1.7
   },
   {
-   "module": "ZesuExec/Fn/DTF/Hand.lean",
+   "module": "BinaryFv.RiscV.Logic.BlockStep",
+   "file": "bfv/BinaryFv/RiscV/Logic/BlockStep.lean",
    "ok": true,
-   "user_s": 0.91,
-   "sys_s": 0.3,
-   "peak_rss_mb": 1529.4,
-   "wall_s": 1.05
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/DTF/Hash.lean",
+   "module": "BinaryFv.RiscV.Logic.Framing",
+   "file": "bfv/BinaryFv/RiscV/Logic/Framing.lean",
    "ok": true,
-   "user_s": 10.77,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1919.9,
-   "wall_s": 5.28
+   "source": "s37",
+   "wall_s": 0.725,
+   "peak_gib": 1.21
   },
   {
-   "module": "ZesuExec/Fn/DTF/HashF1.lean",
+   "module": "BinaryFv.RiscV.Logic.LoadedImage",
+   "file": "bfv/BinaryFv/RiscV/Logic/LoadedImage.lean",
    "ok": true,
-   "user_s": 6.73,
-   "sys_s": 0.4,
-   "peak_rss_mb": 1726.5,
-   "wall_s": 3.58
+   "source": "s37",
+   "wall_s": 0.607,
+   "peak_gib": 1.34
   },
   {
-   "module": "ZesuExec/Fn/DTF/HashSlot.lean",
+   "module": "BinaryFv.RiscV.Logic.RegisterAgree",
+   "file": "bfv/BinaryFv/RiscV/Logic/RegisterAgree.lean",
    "ok": true,
-   "user_s": 2.35,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1556.0,
-   "wall_s": 1.87
+   "source": "s37",
+   "wall_s": 0.728,
+   "peak_gib": 0.82
   },
   {
-   "module": "ZesuExec/Fn/DTF/HashStore.lean",
+   "module": "BinaryFv.RiscV.Logic.SepLogic",
+   "file": "bfv/BinaryFv/RiscV/Logic/SepLogic.lean",
    "ok": true,
-   "user_s": 3.84,
-   "sys_s": 0.37,
-   "peak_rss_mb": 1592.0,
-   "wall_s": 2.19
+   "source": "s37",
+   "wall_s": 1.1,
+   "peak_gib": 1.43
   },
   {
-   "module": "ZesuExec/Fn/DTF/Head.lean",
+   "module": "BinaryFv.RiscV.Logic.Trace",
+   "file": "bfv/BinaryFv/RiscV/Logic/Trace.lean",
    "ok": true,
-   "user_s": 1.21,
-   "sys_s": 0.33,
-   "peak_rss_mb": 1560.2,
-   "wall_s": 1.09
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/DTF/Jump.lean",
+   "module": "BinaryFv.RiscV.Model.Abi",
+   "file": "bfv/BinaryFv/RiscV/Model/Abi.lean",
    "ok": true,
-   "user_s": 2.0,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1563.2,
-   "wall_s": 1.86
+   "source": "s37",
+   "wall_s": 0.578,
+   "peak_gib": 0.69
   },
   {
-   "module": "ZesuExec/Fn/DTF/Keep.lean",
+   "module": "BinaryFv.RiscV.Model.Address",
+   "file": "bfv/BinaryFv/RiscV/Model/Address.lean",
    "ok": true,
-   "user_s": 1.49,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1551.5,
-   "wall_s": 1.34
+   "source": "s37",
+   "wall_s": 0.178
   },
   {
-   "module": "ZesuExec/Fn/DTF/Leaves.lean",
+   "module": "BinaryFv.RiscV.Model.SailEnumAux",
+   "file": "bfv/BinaryFv/RiscV/Model/SailEnumAux.lean",
    "ok": true,
-   "user_s": 14.8,
-   "sys_s": 0.56,
-   "peak_rss_mb": 1718.5,
-   "wall_s": 3.12
+   "source": "s37",
+   "wall_s": 5.8,
+   "peak_gib": 1.88
   },
   {
-   "module": "ZesuExec/Fn/DTF/LeavesGen.lean",
+   "module": "BinaryFv.RiscV.Model.State",
+   "file": "bfv/BinaryFv/RiscV/Model/State.lean",
    "ok": true,
-   "user_s": 96.37,
-   "sys_s": 4.25,
-   "peak_rss_mb": 2261.6,
-   "wall_s": 21.48
+   "source": "s37",
+   "wall_s": 0.585,
+   "peak_gib": 1.37
   },
   {
-   "module": "ZesuExec/Fn/DTF/Lemmas.lean",
+   "module": "BinaryFv.RiscV.Platform.ExecutionContext",
+   "file": "bfv/BinaryFv/RiscV/Platform/ExecutionContext.lean",
    "ok": true,
-   "user_s": 6.21,
-   "sys_s": 0.48,
-   "peak_rss_mb": 1666.6,
-   "wall_s": 3.21
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/DTF/Reach.lean",
+   "module": "BinaryFv.RiscV.Platform.Fetch",
+   "file": "bfv/BinaryFv/RiscV/Platform/Fetch.lean",
    "ok": true,
-   "user_s": 11.81,
-   "sys_s": 0.42,
-   "peak_rss_mb": 2448.9,
-   "wall_s": 11.98
+   "source": "s37",
+   "wall_s": 3.4,
+   "peak_gib": 1.57
   },
   {
-   "module": "ZesuExec/Fn/DTF/Regions.lean",
+   "module": "BinaryFv.RiscV.Platform.FetchMemory",
+   "file": "bfv/BinaryFv/RiscV/Platform/FetchMemory.lean",
    "ok": true,
-   "user_s": 3.42,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1544.3,
-   "wall_s": 3.66
+   "source": "s37",
+   "wall_s": 0.742,
+   "peak_gib": 0.96
   },
   {
-   "module": "ZesuExec/Fn/DTF/Ret.lean",
+   "module": "BinaryFv.RiscV.Platform.FetchMmio",
+   "file": "bfv/BinaryFv/RiscV/Platform/FetchMmio.lean",
    "ok": true,
-   "user_s": 8.74,
-   "sys_s": 0.39,
-   "peak_rss_mb": 1861.1,
-   "wall_s": 4.53
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/DTF/Runs.lean",
+   "module": "BinaryFv.RiscV.Platform.NormalState",
+   "file": "bfv/BinaryFv/RiscV/Platform/NormalState.lean",
    "ok": true,
-   "user_s": 245.73,
-   "sys_s": 22.6,
-   "peak_rss_mb": 4299.1,
-   "wall_s": 269.49
+   "source": "s37",
+   "wall_s": 0.749,
+   "peak_gib": 1.37
   },
   {
-   "module": "ZesuExec/Fn/DTF/Slot.lean",
+   "module": "BinaryFv.RiscV.Platform.PhysicalAccess",
+   "file": "bfv/BinaryFv/RiscV/Platform/PhysicalAccess.lean",
    "ok": true,
-   "user_s": 1.16,
-   "sys_s": 0.4,
-   "peak_rss_mb": 1534.5,
-   "wall_s": 1.37
+   "source": "s37",
+   "wall_s": 0.653,
+   "peak_gib": 1.23
   },
   {
-   "module": "ZesuExec/Fn/DTF/Spec.lean",
+   "module": "BinaryFv.RiscV.Platform.Pmp",
+   "file": "bfv/BinaryFv/RiscV/Platform/Pmp.lean",
    "ok": true,
-   "user_s": 1.4,
-   "sys_s": 0.37,
-   "peak_rss_mb": 1429.0,
-   "wall_s": 1.6
+   "source": "s37",
+   "wall_s": 0.561,
+   "peak_gib": 1.3
   },
   {
-   "module": "ZesuExec/Fn/DTF/Vc.lean",
+   "module": "BinaryFv.RiscV.Platform.StoreMemoryWrite",
+   "file": "bfv/BinaryFv/RiscV/Platform/StoreMemoryWrite.lean",
    "ok": true,
-   "user_s": 308.96,
-   "sys_s": 3.04,
-   "peak_rss_mb": 1836.8,
-   "wall_s": 304.31
+   "source": "s37",
+   "wall_s": 0.667,
+   "peak_gib": 1.355
   },
   {
-   "module": "ZesuExec/Fn/F0/Proof.lean",
+   "module": "BinaryFv.RiscV.Platform.StoreTranslation",
+   "file": "bfv/BinaryFv/RiscV/Platform/StoreTranslation.lean",
    "ok": true,
-   "user_s": 1.27,
-   "sys_s": 0.43,
-   "peak_rss_mb": 1438.3,
-   "wall_s": 1.55
+   "source": "s37",
+   "wall_s": 0.582,
+   "peak_gib": 1.29
   },
   {
-   "module": "ZesuExec/Fn/F0/Regions.lean",
+   "module": "BinaryFv.RiscV.Platform.Translation",
+   "file": "bfv/BinaryFv/RiscV/Platform/Translation.lean",
    "ok": true,
-   "user_s": 0.78,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1394.4,
-   "wall_s": 1.15
+   "source": "s37",
+   "wall_s": 0.586,
+   "peak_gib": 1.29
   },
   {
-   "module": "ZesuExec/Fn/F0/Sail.lean",
+   "module": "BinaryFv.RiscV.Proof.ImageFetch",
+   "file": "bfv/BinaryFv/RiscV/Proof/ImageFetch.lean",
    "ok": true,
-   "user_s": 0.7,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1465.1,
-   "wall_s": 1.03
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F0/Spec.lean",
+   "module": "BinaryFv.RiscV.Step.AbstractPremise",
+   "file": "bfv/BinaryFv/RiscV/Step/AbstractPremise.lean",
    "ok": true,
-   "user_s": 0.86,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1412.3,
-   "wall_s": 1.17
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F0/Summary.lean",
+   "module": "BinaryFv.RiscV.Step.Call",
+   "file": "bfv/BinaryFv/RiscV/Step/Call.lean",
    "ok": true,
-   "user_s": 0.88,
-   "sys_s": 0.43,
-   "peak_rss_mb": 1420.4,
-   "wall_s": 1.3
+   "source": "s37",
+   "wall_s": 0.755,
+   "peak_gib": 1.22
   },
   {
-   "module": "ZesuExec/Fn/F1/Lemmas.lean",
+   "module": "BinaryFv.RiscV.Step.ConfiguredMachine",
+   "file": "bfv/BinaryFv/RiscV/Step/ConfiguredMachine.lean",
    "ok": true,
-   "user_s": 7.03,
-   "sys_s": 0.41,
-   "peak_rss_mb": 1630.5,
-   "wall_s": 3.48
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F1/Proof.lean",
+   "module": "BinaryFv.RiscV.Step.Context",
+   "file": "bfv/BinaryFv/RiscV/Step/Context.lean",
    "ok": true,
-   "user_s": 0.83,
-   "sys_s": 0.4,
-   "peak_rss_mb": 1423.0,
-   "wall_s": 1.24
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F1/Regions.lean",
+   "module": "BinaryFv.RiscV.Step.ControlFlow",
+   "file": "bfv/BinaryFv/RiscV/Step/ControlFlow.lean",
    "ok": true,
-   "user_s": 0.64,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1401.0,
-   "wall_s": 1.01
+   "source": "s37",
+   "wall_s": 0.857,
+   "peak_gib": 1.43
   },
   {
-   "module": "ZesuExec/Fn/F1/Sail.lean",
+   "module": "BinaryFv.RiscV.Step.FallThrough",
+   "file": "bfv/BinaryFv/RiscV/Step/FallThrough.lean",
    "ok": true,
-   "user_s": 0.69,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1465.2,
-   "wall_s": 1.02
+   "source": "s37",
+   "wall_s": 0.697,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Fn/F1/Spec.lean",
+   "module": "BinaryFv.RiscV.Step.GenericRetire",
+   "file": "bfv/BinaryFv/RiscV/Step/GenericRetire.lean",
    "ok": true,
-   "user_s": 1.68,
-   "sys_s": 0.39,
-   "peak_rss_mb": 1501.8,
-   "wall_s": 1.94
+   "source": "s37",
+   "wall_s": 0.687,
+   "peak_gib": 0.52
   },
   {
-   "module": "ZesuExec/Fn/F1/Vc.lean",
+   "module": "BinaryFv.RiscV.Step.Hart",
+   "file": "bfv/BinaryFv/RiscV/Step/Hart.lean",
    "ok": true,
-   "user_s": 48.63,
-   "sys_s": 14.87,
-   "peak_rss_mb": 2243.6,
-   "wall_s": 63.1
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Fn/F2/Lemmas.lean",
+   "module": "BinaryFv.RiscV.Step.LandingPad",
+   "file": "bfv/BinaryFv/RiscV/Step/LandingPad.lean",
    "ok": true,
-   "user_s": 2.12,
-   "sys_s": 0.41,
-   "peak_rss_mb": 1517.1,
-   "wall_s": 1.58
+   "source": "s37",
+   "wall_s": 3.3,
+   "peak_gib": 1.49
   },
   {
-   "module": "ZesuExec/Fn/F2/Proof.lean",
+   "module": "BinaryFv.RiscV.Step.Postlude",
+   "file": "bfv/BinaryFv/RiscV/Step/Postlude.lean",
    "ok": true,
-   "user_s": 0.69,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1421.6,
-   "wall_s": 1.02
+   "source": "s37",
+   "wall_s": 0.665,
+   "peak_gib": 1.38
   },
   {
-   "module": "ZesuExec/Fn/F2/Regions.lean",
+   "module": "BinaryFv.RiscV.Step.StackAddi",
+   "file": "bfv/BinaryFv/RiscV/Step/StackAddi.lean",
    "ok": true,
-   "user_s": 0.53,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1399.2,
-   "wall_s": 0.84
+   "source": "s37",
+   "wall_s": 0.609,
+   "peak_gib": 1.31
   },
   {
-   "module": "ZesuExec/Fn/F2/Sail.lean",
+   "module": "BinaryFv.RiscV.Step.Store",
+   "file": "bfv/BinaryFv/RiscV/Step/Store.lean",
    "ok": true,
-   "user_s": 0.55,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1479.6,
-   "wall_s": 0.88
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F2/Spec.lean",
+   "module": "BinaryFv.RiscV.Step.TryStep",
+   "file": "bfv/BinaryFv/RiscV/Step/TryStep.lean",
    "ok": true,
-   "user_s": 0.81,
-   "sys_s": 0.28,
-   "peak_rss_mb": 1425.3,
-   "wall_s": 0.95
+   "source": "s37",
+   "wall_s": 0.685,
+   "peak_gib": 1.346
   },
   {
-   "module": "ZesuExec/Fn/F2/Vc.lean",
+   "module": "BinaryFv.RiscV.Step.TryStepStackAddi",
+   "file": "bfv/BinaryFv/RiscV/Step/TryStepStackAddi.lean",
    "ok": true,
-   "user_s": 42.27,
-   "sys_s": 6.68,
-   "peak_rss_mb": 2100.2,
-   "wall_s": 42.04
+   "source": "s37",
+   "wall_s": 0.931,
+   "peak_gib": 1.45
   },
   {
-   "module": "ZesuExec/Fn/F3/Lemmas.lean",
+   "module": "Evm",
+   "file": "vendor/evm-sail-lean/Evm.lean",
    "ok": true,
-   "user_s": 0.86,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1448.3,
-   "wall_s": 1.02
+   "source": "s37",
+   "wall_s": 0.619,
+   "peak_gib": 1.35
   },
   {
-   "module": "ZesuExec/Fn/F3/Proof.lean",
+   "module": "Evm.Arith",
+   "file": "vendor/evm-sail-lean/Evm/Arith.lean",
    "ok": true,
-   "user_s": 14.45,
-   "sys_s": 0.5,
-   "peak_rss_mb": 1786.6,
-   "wall_s": 6.97
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/F3/Regions.lean",
+   "module": "Evm.Defs",
+   "file": "vendor/evm-sail-lean/Evm/Defs.lean",
    "ok": true,
-   "user_s": 0.57,
-   "sys_s": 0.26,
-   "peak_rss_mb": 1397.9,
-   "wall_s": 0.82
+   "source": "s37",
+   "wall_s": 8.9,
+   "peak_gib": 1.834
   },
   {
-   "module": "ZesuExec/Fn/F3/Sail.lean",
+   "module": "Evm.Evm.Execute",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Execute.lean",
    "ok": true,
-   "user_s": 0.6,
-   "sys_s": 0.21,
-   "peak_rss_mb": 1484.0,
-   "wall_s": 0.81
+   "source": "s37",
+   "wall_s": 5.8,
+   "peak_gib": 1.58
   },
   {
-   "module": "ZesuExec/Fn/F3/Spec.lean",
+   "module": "Evm.Evm.Gas",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Gas.lean",
    "ok": true,
-   "user_s": 1.07,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1437.4,
-   "wall_s": 1.08
+   "source": "s37",
+   "wall_s": 2.2,
+   "peak_gib": 1.45
   },
   {
-   "module": "ZesuExec/Fn/F4/Lemmas.lean",
+   "module": "Evm.Evm.Instructions",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Instructions.lean",
    "ok": true,
-   "user_s": 9.04,
-   "sys_s": 0.35,
-   "peak_rss_mb": 1668.0,
-   "wall_s": 3.25
+   "source": "s37",
+   "wall_s": 0.603,
+   "peak_gib": 1.22
   },
   {
-   "module": "ZesuExec/Fn/F4/Proof.lean",
+   "module": "Evm.Evm.Interpreter",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Interpreter.lean",
    "ok": true,
-   "user_s": 2.35,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1474.4,
-   "wall_s": 2.02
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Fn/F4/Regions.lean",
+   "module": "Evm.Evm.Machine",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Machine.lean",
    "ok": true,
-   "user_s": 0.58,
-   "sys_s": 0.25,
-   "peak_rss_mb": 1401.2,
-   "wall_s": 0.82
+   "source": "s37",
+   "wall_s": 0.957,
+   "peak_gib": 1.4
   },
   {
-   "module": "ZesuExec/Fn/F4/Runs.lean",
+   "module": "Evm.Evm.Precompiles",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Precompiles.lean",
    "ok": true,
-   "user_s": 3.46,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1734.6,
-   "wall_s": 3.79
+   "source": "s37",
+   "wall_s": 0.903,
+   "peak_gib": 1.33
   },
   {
-   "module": "ZesuExec/Fn/F4/Sail.lean",
+   "module": "Evm.Evm.Transaction",
+   "file": "vendor/evm-sail-lean/Evm/Evm/Transaction.lean",
    "ok": true,
-   "user_s": 0.57,
-   "sys_s": 0.26,
-   "peak_rss_mb": 1468.1,
-   "wall_s": 0.83
+   "source": "s37",
+   "wall_s": 2.4,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Fn/F4/Spec.lean",
+   "module": "Evm.Exceptions",
+   "file": "vendor/evm-sail-lean/Evm/Exceptions.lean",
    "ok": true,
-   "user_s": 0.65,
-   "sys_s": 0.27,
-   "peak_rss_mb": 1403.1,
-   "wall_s": 0.9
+   "source": "s37",
+   "wall_s": 0.639,
+   "peak_gib": 1.24
   },
   {
-   "module": "ZesuExec/Fn/F4/Witness.lean",
+   "module": "Evm.Executor.Block",
+   "file": "vendor/evm-sail-lean/Evm/Executor/Block.lean",
    "ok": true,
-   "user_s": 0.85,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1442.1,
-   "wall_s": 1.11
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.44
   },
   {
-   "module": "ZesuExec/Fn/F5/Proof.lean",
+   "module": "Evm.Executor.BlockAccessList",
+   "file": "vendor/evm-sail-lean/Evm/Executor/BlockAccessList.lean",
    "ok": true,
-   "user_s": 2.45,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1488.5,
-   "wall_s": 2.09
+   "source": "s37",
+   "wall_s": 2.2,
+   "peak_gib": 1.49
   },
   {
-   "module": "ZesuExec/Fn/F5/Runs.lean",
+   "module": "Evm.Executor.Payload",
+   "file": "vendor/evm-sail-lean/Evm/Executor/Payload.lean",
    "ok": true,
-   "user_s": 3.77,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1845.6,
-   "wall_s": 4.13
+   "source": "s37",
+   "wall_s": 0.785,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Fn/F5/Sail.lean",
+   "module": "Evm.Executor.Receipts",
+   "file": "vendor/evm-sail-lean/Evm/Executor/Receipts.lean",
    "ok": true,
-   "user_s": 0.59,
-   "sys_s": 0.26,
-   "peak_rss_mb": 1474.6,
-   "wall_s": 0.86
+   "source": "s37",
+   "wall_s": 0.858,
+   "peak_gib": 1.392
   },
   {
-   "module": "ZesuExec/Fn/F5/Spec.lean",
+   "module": "Evm.Executor.Result",
+   "file": "vendor/evm-sail-lean/Evm/Executor/Result.lean",
    "ok": true,
-   "user_s": 0.55,
-   "sys_s": 0.26,
-   "peak_rss_mb": 1397.3,
-   "wall_s": 0.82
+   "source": "s37",
+   "wall_s": 0.611,
+   "peak_gib": 1.09
   },
   {
-   "module": "ZesuExec/Fn/F6/Lemmas.lean",
+   "module": "Evm.Executor.Stateless",
+   "file": "vendor/evm-sail-lean/Evm/Executor/Stateless.lean",
    "ok": true,
-   "user_s": 9.86,
-   "sys_s": 0.39,
-   "peak_rss_mb": 1930.9,
-   "wall_s": 5.04
+   "source": "s37",
+   "wall_s": 0.637,
+   "peak_gib": 1.34
   },
   {
-   "module": "ZesuExec/Fn/F6/Proof.lean",
+   "module": "Evm.Executor.SystemCalls",
+   "file": "vendor/evm-sail-lean/Evm/Executor/SystemCalls.lean",
    "ok": true,
-   "user_s": 0.78,
-   "sys_s": 0.31,
-   "peak_rss_mb": 1448.8,
-   "wall_s": 1.1
+   "source": "s37",
+   "wall_s": 0.962,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Fn/F6/Regions.lean",
+   "module": "Evm.FakeReal",
+   "file": "vendor/evm-sail-lean/Evm/FakeReal.lean",
    "ok": true,
-   "user_s": 0.59,
-   "sys_s": 0.27,
-   "peak_rss_mb": 1399.7,
-   "wall_s": 0.83
+   "source": "s37",
+   "wall_s": 0.556,
+   "peak_gib": 0.23
   },
   {
-   "module": "ZesuExec/Fn/F6/Runs.lean",
+   "module": "Evm.Flow",
+   "file": "vendor/evm-sail-lean/Evm/Flow.lean",
    "ok": true,
-   "user_s": 13.09,
-   "sys_s": 6.18,
-   "peak_rss_mb": 2022.0,
-   "wall_s": 19.33
+   "source": "s37",
+   "wall_s": 0.521,
+   "peak_gib": 1.27
   },
   {
-   "module": "ZesuExec/Fn/F6/Sail.lean",
+   "module": "Evm.Host.Code",
+   "file": "vendor/evm-sail-lean/Evm/Host/Code.lean",
    "ok": true,
-   "user_s": 0.57,
-   "sys_s": 0.25,
-   "peak_rss_mb": 1502.0,
-   "wall_s": 0.83
+   "source": "s37",
+   "wall_s": 0.731,
+   "peak_gib": 1.38
   },
   {
-   "module": "ZesuExec/Fn/F6/Spec.lean",
+   "module": "Evm.Host.DebugDisabled",
+   "file": "vendor/evm-sail-lean/Evm/Host/DebugDisabled.lean",
    "ok": true,
-   "user_s": 0.92,
-   "sys_s": 0.29,
-   "peak_rss_mb": 1430.2,
-   "wall_s": 1.06
+   "source": "s37",
+   "wall_s": 0.564,
+   "peak_gib": 1.15
   },
   {
-   "module": "ZesuExec/Fn/F6/Vc.lean",
+   "module": "Evm.Host.Journal",
+   "file": "vendor/evm-sail-lean/Evm/Host/Journal.lean",
    "ok": true,
-   "user_s": 146.46,
-   "sys_s": 1.85,
-   "peak_rss_mb": 3900.3,
-   "wall_s": 129.9
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/Preserve.lean",
+   "module": "Evm.Host.Output",
+   "file": "vendor/evm-sail-lean/Evm/Host/Output.lean",
    "ok": true,
-   "user_s": 0.86,
-   "sys_s": 0.18,
-   "peak_rss_mb": 752.1,
-   "wall_s": 0.74
+   "source": "s37",
+   "wall_s": 0.64,
+   "peak_gib": 1.13
   },
   {
-   "module": "ZesuExec/Fn/Stage.lean",
+   "module": "Evm.Host.RegionAccess",
+   "file": "vendor/evm-sail-lean/Evm/Host/RegionAccess.lean",
    "ok": true,
-   "user_s": 1.54,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1480.0,
-   "wall_s": 1.21
+   "source": "s37",
+   "wall_s": 0.838,
+   "peak_gib": 1.3
   },
   {
-   "module": "ZesuExec/Fn/TX/Calls.lean",
+   "module": "Evm.Host.State",
+   "file": "vendor/evm-sail-lean/Evm/Host/State.lean",
    "ok": true,
-   "user_s": 1.99,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1570.0,
-   "wall_s": 1.55
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Fn/TX/Cuts.lean",
+   "module": "Evm.HostAxioms",
+   "file": "vendor/evm-sail-lean/Evm/HostAxioms.lean",
    "ok": true,
-   "user_s": 274.88,
-   "sys_s": 0.95,
-   "peak_rss_mb": 1723.0,
-   "wall_s": 275.07
+   "source": "s37",
+   "wall_s": 2.0,
+   "peak_gib": 1.4
   },
   {
-   "module": "ZesuExec/Fn/TX/Done.lean",
+   "module": "Evm.Kernel.Accounts",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Accounts.lean",
    "ok": true,
-   "user_s": 1.42,
-   "sys_s": 0.31,
-   "peak_rss_mb": 1553.3,
-   "wall_s": 1.48
+   "source": "s37",
+   "wall_s": 0.739,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Fn/TX/Entry.lean",
+   "module": "Evm.Kernel.Code",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Code.lean",
    "ok": true,
-   "user_s": 1.48,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1531.1,
-   "wall_s": 1.29
+   "source": "s37",
+   "wall_s": 0.746,
+   "peak_gib": 1.19
   },
   {
-   "module": "ZesuExec/Fn/TX/Err.lean",
+   "module": "Evm.Kernel.Environment",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Environment.lean",
    "ok": true,
-   "user_s": 2.06,
-   "sys_s": 0.32,
-   "peak_rss_mb": 1547.2,
-   "wall_s": 1.53
+   "source": "s37",
+   "wall_s": 0.669,
+   "peak_gib": 0.51
   },
   {
-   "module": "ZesuExec/Fn/TX/Facts.lean",
+   "module": "Evm.Kernel.Lifecycle",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Lifecycle.lean",
    "ok": true,
-   "user_s": 1.95,
-   "sys_s": 0.34,
-   "peak_rss_mb": 1534.8,
-   "wall_s": 1.48
+   "source": "s37",
+   "wall_s": 0.861,
+   "peak_gib": 1.19
   },
   {
-   "module": "ZesuExec/Fn/TX/Finish.lean",
+   "module": "Evm.Kernel.Logs",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Logs.lean",
    "ok": true,
-   "user_s": 5.49,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1732.8,
-   "wall_s": 3.54
+   "source": "s37",
+   "wall_s": 0.844,
+   "peak_gib": 1.36
   },
   {
-   "module": "ZesuExec/Fn/TX/Grow.lean",
+   "module": "Evm.Kernel.Scratch",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Scratch.lean",
    "ok": true,
-   "user_s": 20.92,
-   "sys_s": 3.91,
-   "peak_rss_mb": 2084.3,
-   "wall_s": 10.97
+   "source": "s37",
+   "wall_s": 0.733,
+   "peak_gib": 1.13
   },
   {
-   "module": "ZesuExec/Fn/TX/Keys.lean",
+   "module": "Evm.Kernel.Selfdestruct",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Selfdestruct.lean",
    "ok": true,
-   "user_s": 3.09,
-   "sys_s": 0.37,
-   "peak_rss_mb": 1652.1,
-   "wall_s": 2.02
+   "source": "s37",
+   "wall_s": 0.646,
+   "peak_gib": 1.19
   },
   {
-   "module": "ZesuExec/Fn/TX/Leaves2.lean",
+   "module": "Evm.Kernel.Storage",
+   "file": "vendor/evm-sail-lean/Evm/Kernel/Storage.lean",
    "ok": true,
-   "user_s": 4.14,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1599.4,
-   "wall_s": 2.23
+   "source": "s37",
+   "wall_s": 1.5,
+   "peak_gib": 1.42
   },
   {
-   "module": "ZesuExec/Fn/TX/Leaves3.lean",
+   "module": "Evm.Lib.Address",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Address.lean",
    "ok": true,
-   "user_s": 37.15,
-   "sys_s": 10.27,
-   "peak_rss_mb": 2720.1,
-   "wall_s": 21.75
+   "source": "s37",
+   "wall_s": 0.596,
+   "peak_gib": 1.31
   },
   {
-   "module": "ZesuExec/Fn/TX/Outer.lean",
+   "module": "Evm.Lib.Htr",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Htr.lean",
    "ok": true,
-   "user_s": 1.99,
-   "sys_s": 0.33,
-   "peak_rss_mb": 1549.5,
-   "wall_s": 1.4
+   "source": "s37",
+   "wall_s": 1.7,
+   "peak_gib": 1.437
   },
   {
-   "module": "ZesuExec/Fn/TX/Proof.lean",
+   "module": "Evm.Lib.Mpt.Codec",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Codec.lean",
    "ok": true,
-   "user_s": 18.16,
-   "sys_s": 4.63,
-   "peak_rss_mb": 2545.0,
-   "wall_s": 21.81
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Fn/TX/Regions.lean",
+   "module": "Evm.Lib.Mpt.Indexed",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Indexed.lean",
    "ok": true,
-   "user_s": 0.63,
-   "sys_s": 0.33,
-   "peak_rss_mb": 1405.2,
-   "wall_s": 0.93
+   "source": "s37",
+   "wall_s": 0.732,
+   "peak_gib": 0.75
   },
   {
-   "module": "ZesuExec/Fn/TX/Ret.lean",
+   "module": "Evm.Lib.Mpt.Nodes",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Nodes.lean",
    "ok": true,
-   "user_s": 1.78,
-   "sys_s": 0.37,
-   "peak_rss_mb": 1544.5,
-   "wall_s": 1.27
+   "source": "s37",
+   "wall_s": 0.678,
+   "peak_gib": 1.38
   },
   {
-   "module": "ZesuExec/Fn/TX/Room.lean",
+   "module": "Evm.Lib.Mpt.Primitives",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Primitives.lean",
    "ok": true,
-   "user_s": 4.44,
-   "sys_s": 1.01,
-   "peak_rss_mb": 1638.0,
-   "wall_s": 3.11
+   "source": "s37",
+   "wall_s": 0.891,
+   "peak_gib": 1.38
   },
   {
-   "module": "ZesuExec/Fn/TX/Runs.lean",
+   "module": "Evm.Lib.Mpt.Trie",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Trie.lean",
    "ok": true,
-   "user_s": 7.46,
-   "sys_s": 6.22,
-   "peak_rss_mb": 1891.8,
-   "wall_s": 13.75
+   "source": "s37",
+   "wall_s": 0.583,
+   "peak_gib": 1.19
   },
   {
-   "module": "ZesuExec/Fn/TX/Sail.lean",
+   "module": "Evm.Lib.Mpt.Updates",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Mpt/Updates.lean",
    "ok": true,
-   "user_s": 0.55,
-   "sys_s": 0.29,
-   "peak_rss_mb": 1532.9,
-   "wall_s": 0.85
+   "source": "s37",
+   "wall_s": 3.3,
+   "peak_gib": 1.568
   },
   {
-   "module": "ZesuExec/Fn/TX/Spec.lean",
+   "module": "Evm.Lib.Rlp.Codecs.Address",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Address.lean",
    "ok": true,
-   "user_s": 1.92,
-   "sys_s": 1.09,
-   "peak_rss_mb": 1511.1,
-   "wall_s": 2.38
+   "source": "s37",
+   "wall_s": 0.571,
+   "peak_gib": 0.91
   },
   {
-   "module": "ZesuExec/Fn/TX/Store.lean",
+   "module": "Evm.Lib.Rlp.Codecs.BlockAccessList",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/BlockAccessList.lean",
    "ok": true,
-   "user_s": 1.59,
-   "sys_s": 0.36,
-   "peak_rss_mb": 1518.1,
-   "wall_s": 1.23
+   "source": "s37",
+   "wall_s": 0.608,
+   "peak_gib": 0.16
   },
   {
-   "module": "ZesuExec/Fn/TX/Vc.lean",
+   "module": "Evm.Lib.Rlp.Codecs.BlockHeader",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/BlockHeader.lean",
    "ok": true,
-   "user_s": 24.77,
-   "sys_s": 13.16,
-   "peak_rss_mb": 2523.8,
-   "wall_s": 22.06
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.38
   },
   {
-   "module": "ZesuExec/Sail/Axioms.lean",
+   "module": "Evm.Lib.Rlp.Codecs.Receipts",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Receipts.lean",
    "ok": true,
-   "user_s": 1.25,
-   "sys_s": 1.34,
-   "peak_rss_mb": 1459.8,
-   "wall_s": 2.6
+   "source": "s37",
+   "wall_s": 0.921,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Sail/Decode.lean",
+   "module": "Evm.Lib.Rlp.Codecs.TransactionSigning",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/TransactionSigning.lean",
    "ok": true,
-   "user_s": 68.67,
-   "sys_s": 33.5,
-   "peak_rss_mb": 2199.6,
-   "wall_s": 12.18
+   "source": "s37",
+   "wall_s": 0.642,
+   "peak_gib": 0.93
   },
   {
-   "module": "ZesuExec/Sail/Forms/Branch.lean",
+   "module": "Evm.Lib.Rlp.Codecs.Transactions",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Transactions.lean",
    "ok": true,
-   "user_s": 0.73,
-   "sys_s": 11.04,
-   "peak_rss_mb": 1447.8,
-   "wall_s": 4.89
+   "source": "s37",
+   "wall_s": 15.0,
+   "peak_gib": 3.02
   },
   {
-   "module": "ZesuExec/Sail/Forms/Common.lean",
+   "module": "Evm.Lib.Rlp.Codecs.Withdrawals",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Codecs/Withdrawals.lean",
    "ok": true,
-   "user_s": 13.91,
-   "sys_s": 6.64,
-   "peak_rss_mb": 1741.7,
-   "wall_s": 15.27
+   "source": "s37",
+   "wall_s": 0.569,
+   "peak_gib": 1.3
   },
   {
-   "module": "ZesuExec/Sail/Forms/Jump.lean",
+   "module": "Evm.Lib.Rlp.Decoding",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Decoding.lean",
    "ok": true,
-   "user_s": 1.23,
-   "sys_s": 0.38,
-   "peak_rss_mb": 1469.5,
-   "wall_s": 1.45
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.34
   },
   {
-   "module": "ZesuExec/Sail/Forms/Load.lean",
+   "module": "Evm.Lib.Rlp.Encoding",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Rlp/Encoding.lean",
    "ok": true,
-   "user_s": 2.09,
-   "sys_s": 0.4,
-   "peak_rss_mb": 1582.5,
-   "wall_s": 1.48
+   "source": "s37",
+   "wall_s": 0.902,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Sail/Forms/Mem.lean",
+   "module": "Evm.Lib.Ssz.Ssz",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Ssz/Ssz.lean",
    "ok": true,
-   "user_s": 1.46,
-   "sys_s": 0.67,
-   "peak_rss_mb": 1553.5,
-   "wall_s": 1.29
+   "source": "s37",
+   "wall_s": 0.761,
+   "peak_gib": 1.39
   },
   {
-   "module": "ZesuExec/Sail/Forms/Misaligned.lean",
+   "module": "Evm.Lib.Ssz.StatelessInput",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Ssz/StatelessInput.lean",
    "ok": true,
-   "user_s": 4.3,
-   "sys_s": 5.56,
-   "peak_rss_mb": 1598.6,
-   "wall_s": 4.07
+   "source": "s37",
+   "wall_s": 3.3,
+   "peak_gib": 1.56
   },
   {
-   "module": "ZesuExec/Sail/Forms/RegWrite.lean",
+   "module": "Evm.Lib.StateTrie",
+   "file": "vendor/evm-sail-lean/Evm/Lib/StateTrie.lean",
    "ok": true,
-   "user_s": 1.97,
-   "sys_s": 14.87,
-   "peak_rss_mb": 1513.1,
-   "wall_s": 3.09
+   "source": "s37",
+   "wall_s": 0.57,
+   "peak_gib": 0.95
   },
   {
-   "module": "ZesuExec/Sail/Forms/Store.lean",
+   "module": "Evm.Lib.Tx",
+   "file": "vendor/evm-sail-lean/Evm/Lib/Tx.lean",
    "ok": true,
-   "user_s": 1.55,
-   "sys_s": 10.93,
-   "peak_rss_mb": 1523.7,
-   "wall_s": 3.5
+   "source": "s37",
+   "wall_s": 0.607,
+   "peak_gib": 0.28
   },
   {
-   "module": "ZesuExec/Sail/InitCheck.lean",
+   "module": "Evm.Main",
+   "file": "vendor/evm-sail-lean/Evm/Main.lean",
    "ok": true,
-   "user_s": 0.54,
-   "sys_s": 0.64,
-   "peak_rss_mb": 1415.6,
-   "wall_s": 1.19
+   "source": "s37",
+   "wall_s": 0.547,
+   "peak_gib": 1.2
   },
   {
-   "module": "ZesuExec/Sail/ModelInit.lean",
+   "module": "Evm.Option",
+   "file": "vendor/evm-sail-lean/Evm/Option.lean",
    "ok": true,
-   "user_s": 0.8,
-   "sys_s": 0.48,
-   "peak_rss_mb": 1444.4,
-   "wall_s": 1.29
+   "source": "s37",
+   "wall_s": null
   },
   {
-   "module": "ZesuExec/Sail/Rel.lean",
+   "module": "Evm.Prelude",
+   "file": "vendor/evm-sail-lean/Evm/Prelude.lean",
    "ok": true,
-   "user_s": 1.63,
-   "sys_s": 0.44,
-   "peak_rss_mb": 1480.9,
-   "wall_s": 1.68
+   "source": "s37",
+   "wall_s": 0.976,
+   "peak_gib": 1.41
   },
   {
-   "module": "ZesuExec/Sail/Run.lean",
+   "module": "Evm.Primitives.Account",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Account.lean",
    "ok": true,
-   "user_s": 0.91,
-   "sys_s": 0.35,
-   "peak_rss_mb": 1506.3,
-   "wall_s": 1.01
+   "source": "s37",
+   "wall_s": 0.653,
+   "peak_gib": 1.15
   },
   {
-   "module": "ZesuExec/Sail/Step.lean",
+   "module": "Evm.Primitives.Block",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Block.lean",
    "ok": true,
-   "user_s": 0.59,
-   "sys_s": 0.23,
-   "peak_rss_mb": 1466.8,
-   "wall_s": 0.82
+   "source": "s37",
+   "wall_s": 0.614,
+   "peak_gib": 0.3
+  },
+  {
+   "module": "Evm.Primitives.Bytes",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Bytes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.639,
+   "peak_gib": 1.3
+  },
+  {
+   "module": "Evm.Primitives.ChainConfig",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/ChainConfig.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.81,
+   "peak_gib": 1.18
+  },
+  {
+   "module": "Evm.Primitives.Code",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Code.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.605,
+   "peak_gib": 1.13
+  },
+  {
+   "module": "Evm.Primitives.Crypto",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Crypto.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.603,
+   "peak_gib": 1.32
+  },
+  {
+   "module": "Evm.Primitives.Evm",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Evm.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.63,
+   "peak_gib": 1.32
+  },
+  {
+   "module": "Evm.Primitives.Fork",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Fork.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.613,
+   "peak_gib": 1.22
+  },
+  {
+   "module": "Evm.Primitives.Gas",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Gas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.583,
+   "peak_gib": 1.25
+  },
+  {
+   "module": "Evm.Primitives.Quantities",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Quantities.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.603,
+   "peak_gib": 1.3
+  },
+  {
+   "module": "Evm.Primitives.System",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/System.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.569,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "Evm.Primitives.Tx",
+   "file": "vendor/evm-sail-lean/Evm/Primitives/Tx.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.658,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "Evm.Specialization",
+   "file": "vendor/evm-sail-lean/Evm/Specialization.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.694,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "Evm.String",
+   "file": "vendor/evm-sail-lean/Evm/String.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "Evm.Vector",
+   "file": "vendor/evm-sail-lean/Evm/Vector.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable",
+   "file": "sail-riscv-lean/LeanRV64DExecutable.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.806,
+   "peak_gib": 1.382
+  },
+  {
+   "module": "LeanRV64DExecutable.AddrChecks",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/AddrChecks.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.586,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.AextTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/AextTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.915,
+   "peak_gib": 1.17
+  },
+  {
+   "module": "LeanRV64DExecutable.Arith",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Arith.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.772,
+   "peak_gib": 1.15
+  },
+  {
+   "module": "LeanRV64DExecutable.ArithInternal",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ArithInternal.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Arithmetic",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Arithmetic.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.85,
+   "peak_gib": 1.3
+  },
+  {
+   "module": "LeanRV64DExecutable.BaseInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/BaseInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.42
+  },
+  {
+   "module": "LeanRV64DExecutable.BaseTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/BaseTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.BextTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/BextTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Callbacks",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Callbacks.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.1,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "LeanRV64DExecutable.Callbacks0",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Callbacks0.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.682,
+   "peak_gib": 1.18
+  },
+  {
+   "module": "LeanRV64DExecutable.CfiTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/CfiTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.716,
+   "peak_gib": 1.16
+  },
+  {
+   "module": "LeanRV64DExecutable.Classify",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Classify.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Common",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Common.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.76,
+   "peak_gib": 1.2
+  },
+  {
+   "module": "LeanRV64DExecutable.Common0",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Common0.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.677,
+   "peak_gib": 1.17
+  },
+  {
+   "module": "LeanRV64DExecutable.CsrEnd",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/CsrEnd.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.DecBits",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/DecBits.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.DecodeExt",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/DecodeExt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.536,
+   "peak_gib": 0.18
+  },
+  {
+   "module": "LeanRV64DExecutable.Defs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Defs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 17.0,
+   "peak_gib": 1.83
+  },
+  {
+   "module": "LeanRV64DExecutable.DeviceTree",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/DeviceTree.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Eq",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Eq.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Errors",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Errors.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.704,
+   "peak_gib": 0.9
+  },
+  {
+   "module": "LeanRV64DExecutable.ExtRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ExtRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.693,
+   "peak_gib": 1.11
+  },
+  {
+   "module": "LeanRV64DExecutable.Extensions",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Extensions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.FakeReal",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/FakeReal.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.62,
+   "peak_gib": 0.16
+  },
+  {
+   "module": "LeanRV64DExecutable.FdextRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/FdextRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Fetch",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Fetch.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.852,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "LeanRV64DExecutable.FetchRvfi",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/FetchRvfi.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.857,
+   "peak_gib": 1.395
+  },
+  {
+   "module": "LeanRV64DExecutable.Flen",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Flen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.62,
+   "peak_gib": 1.06
+  },
+  {
+   "module": "LeanRV64DExecutable.FloatClassify",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/FloatClassify.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Flow",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Flow.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.74,
+   "peak_gib": 0.96
+  },
+  {
+   "module": "LeanRV64DExecutable.FregType",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/FregType.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Ge",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Ge.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.GeQuiet",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/GeQuiet.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Gt",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Gt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.GtQuiet",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/GtQuiet.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.HexBits",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/HexBits.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.4,
+   "peak_gib": 1.422
+  },
+  {
+   "module": "LeanRV64DExecutable.HexBitsSigned",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/HexBitsSigned.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.4,
+   "peak_gib": 1.425
+  },
+  {
+   "module": "LeanRV64DExecutable.Inf",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Inf.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.InstsBegin",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/InstsBegin.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.581,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "LeanRV64DExecutable.InstsEnd",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/InstsEnd.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 82.0,
+   "peak_gib": 1.85
+  },
+  {
+   "module": "LeanRV64DExecutable.InterruptRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/InterruptRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.3,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "LeanRV64DExecutable.Le",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Le.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.LeQuiet",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/LeQuiet.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Lt",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Lt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.LtQuiet",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/LtQuiet.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Main",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Main.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.577,
+   "peak_gib": 0.24
+  },
+  {
+   "module": "LeanRV64DExecutable.Mapping",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Mapping.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.706,
+   "peak_gib": 0.97
+  },
+  {
+   "module": "LeanRV64DExecutable.Mem",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Mem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "peak_gib": 1.416
+  },
+  {
+   "module": "LeanRV64DExecutable.MemAddrtype",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MemAddrtype.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.645,
+   "peak_gib": 1.16
+  },
+  {
+   "module": "LeanRV64DExecutable.MemMetadata",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MemMetadata.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.669,
+   "peak_gib": 1.18
+  },
+  {
+   "module": "LeanRV64DExecutable.MemTypeUtils",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MemTypeUtils.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.861,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.MemUtils",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MemUtils.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.643,
+   "peak_gib": 1.31
+  },
+  {
+   "module": "LeanRV64DExecutable.MextInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MextInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.787,
+   "peak_gib": 1.18
+  },
+  {
+   "module": "LeanRV64DExecutable.MextTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/MextTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Model",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.589,
+   "peak_gib": 0.57
+  },
+  {
+   "module": "LeanRV64DExecutable.Nan",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Nan.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Ne",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Ne.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Normal",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Normal.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Option",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Option.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.PcAccess",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PcAccess.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.599,
+   "peak_gib": 1.34
+  },
+  {
+   "module": "LeanRV64DExecutable.PhysMemInterface",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PhysMemInterface.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.938,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.Platform",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Platform.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.8,
+   "peak_gib": 1.444
+  },
+  {
+   "module": "LeanRV64DExecutable.PlatformConfig",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PlatformConfig.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 16.0,
+   "peak_gib": 1.76
+  },
+  {
+   "module": "LeanRV64DExecutable.PmTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PmTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.792,
+   "peak_gib": 1.08
+  },
+  {
+   "module": "LeanRV64DExecutable.PmUtils",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PmUtils.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.721,
+   "peak_gib": 1.13
+  },
+  {
+   "module": "LeanRV64DExecutable.Pma",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Pma.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.867,
+   "peak_gib": 1.4
+  },
+  {
+   "module": "LeanRV64DExecutable.PmpControl",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PmpControl.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.904,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "LeanRV64DExecutable.PmpRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/PmpRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "LeanRV64DExecutable.Prelude",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Prelude.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.905,
+   "peak_gib": 1.2
+  },
+  {
+   "module": "LeanRV64DExecutable.RangeUtil",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RangeUtil.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.731,
+   "peak_gib": 1.34
+  },
+  {
+   "module": "LeanRV64DExecutable.ReadWriteV1",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ReadWriteV1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.787,
+   "peak_gib": 1.18
+  },
+  {
+   "module": "LeanRV64DExecutable.RegType",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RegType.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.61,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.Regs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Regs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.4,
+   "peak_gib": 1.35
+  },
+  {
+   "module": "LeanRV64DExecutable.Result",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Result.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.RiscvExtrasExecutable",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RiscvExtrasExecutable.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.728,
+   "peak_gib": 1.38
+  },
+  {
+   "module": "LeanRV64DExecutable.Rounding",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Rounding.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.RvfiDii",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RvfiDii.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.6,
+   "peak_gib": 1.43
+  },
+  {
+   "module": "LeanRV64DExecutable.RvfiDiiV1",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RvfiDiiV1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.RvfiDiiV2",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/RvfiDiiV2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Sign",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Sign.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.SimpleInterruptGenerator",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/SimpleInterruptGenerator.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.747,
+   "peak_gib": 0.84
+  },
+  {
+   "module": "LeanRV64DExecutable.Smcntrpmf",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Smcntrpmf.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.706,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.Specialization",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Specialization.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.729,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "LeanRV64DExecutable.StateenAccessChecks",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/StateenAccessChecks.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.682,
+   "peak_gib": 1.33
+  },
+  {
+   "module": "LeanRV64DExecutable.StateenRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/StateenRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.3,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "LeanRV64DExecutable.Step",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Step.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.4,
+   "peak_gib": 1.44
+  },
+  {
+   "module": "LeanRV64DExecutable.StepCommon",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/StepCommon.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.645,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "LeanRV64DExecutable.StepExt",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/StepExt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.634,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "LeanRV64DExecutable.String",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/String.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.SysControl",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/SysControl.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.7,
+   "peak_gib": 1.463
+  },
+  {
+   "module": "LeanRV64DExecutable.SysExceptions",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/SysExceptions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.787,
+   "peak_gib": 1.19
+  },
+  {
+   "module": "LeanRV64DExecutable.SysRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/SysRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.8,
+   "peak_gib": 1.446
+  },
+  {
+   "module": "LeanRV64DExecutable.Types",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Types.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.1,
+   "peak_gib": 1.38
+  },
+  {
+   "module": "LeanRV64DExecutable.TypesExt",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/TypesExt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.669,
+   "peak_gib": 1.06
+  },
+  {
+   "module": "LeanRV64DExecutable.ValidateConfig",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ValidateConfig.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.6,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "LeanRV64DExecutable.Vector",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Vector.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.693,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "LeanRV64DExecutable.VextControl",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VextControl.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.VextRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VextRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "LeanRV64DExecutable.Vlen",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Vlen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.669,
+   "peak_gib": 1.11
+  },
+  {
+   "module": "LeanRV64DExecutable.Vmem",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Vmem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.6,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "LeanRV64DExecutable.VmemPte",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VmemPte.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.1,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "LeanRV64DExecutable.VmemPtw",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VmemPtw.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.1,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "LeanRV64DExecutable.VmemTlb",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VmemTlb.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.932,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "LeanRV64DExecutable.VmemTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VmemTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.962,
+   "peak_gib": 1.38
+  },
+  {
+   "module": "LeanRV64DExecutable.VmemUtils",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VmemUtils.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.2,
+   "peak_gib": 1.414
+  },
+  {
+   "module": "LeanRV64DExecutable.VregType",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/VregType.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Xlen",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Xlen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.673,
+   "peak_gib": 0.91
+  },
+  {
+   "module": "LeanRV64DExecutable.ZbaInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZbaInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZbbInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZbbInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZbkbInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZbkbInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZbsInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZbsInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.Zero",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/Zero.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZicbomTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZicbomTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZicbopTypes",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZicbopTypes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": null
+  },
+  {
+   "module": "LeanRV64DExecutable.ZicfilpInsts",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZicfilpInsts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.568,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "LeanRV64DExecutable.ZicfilpRegs",
+   "file": "sail-riscv-lean/LeanRV64DExecutable/ZicfilpRegs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.803,
+   "peak_gib": 1.14
+  },
+  {
+   "module": "Sail",
+   "file": "sail-riscv-lean/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.479,
+   "peak_gib": 0.91
+  },
+  {
+   "module": "Sail.Attr",
+   "file": "sail-riscv-lean/Sail/Attr.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.52,
+   "peak_gib": 0.97
+  },
+  {
+   "module": "Sail.BitVec",
+   "file": "sail-riscv-lean/Sail/BitVec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.966,
+   "peak_gib": 0.78
+  },
+  {
+   "module": "Sail.IntRange",
+   "file": "sail-riscv-lean/Sail/IntRange.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.475,
+   "peak_gib": 0.45
+  },
+  {
+   "module": "Sail.Sail",
+   "file": "sail-riscv-lean/Sail/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.1,
+   "peak_gib": 1.453
+  },
+  {
+   "module": "ZesuExec",
+   "file": "ZesuExec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.16,
+   "peak_gib": 2.325
+  },
+  {
+   "module": "ZesuExec.Axioms",
+   "file": "ZesuExec/Axioms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 50.53,
+   "cpu_s": 49.99,
+   "peak_gib": 2.592
+  },
+  {
+   "module": "ZesuExec.Census.Exec",
+   "file": "ZesuExec/Census/Exec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.17,
+   "peak_gib": 1.386
+  },
+  {
+   "module": "ZesuExec.Census.Main",
+   "file": "ZesuExec/Census/Main.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.04,
+   "peak_gib": 1.352
+  },
+  {
+   "module": "ZesuExec.Compliance.DTF",
+   "file": "ZesuExec/Compliance/DTF.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.4,
+   "peak_gib": 1.816
+  },
+  {
+   "module": "ZesuExec.Compliance.DTFAgree",
+   "file": "ZesuExec/Compliance/DTFAgree.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 6.25,
+   "peak_gib": 1.943
+  },
+  {
+   "module": "ZesuExec.Compliance.DTFEval",
+   "file": "ZesuExec/Compliance/DTFEval.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 28.91,
+   "peak_gib": 2.461
+  },
+  {
+   "module": "ZesuExec.Compliance.DTFSail",
+   "file": "ZesuExec/Compliance/DTFSail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 4.04,
+   "peak_gib": 1.689
+  },
+  {
+   "module": "ZesuExec.Compliance.F2",
+   "file": "ZesuExec/Compliance/F2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.18,
+   "peak_gib": 1.594
+  },
+  {
+   "module": "ZesuExec.Compliance.F3",
+   "file": "ZesuExec/Compliance/F3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.15,
+   "peak_gib": 1.61
+  },
+  {
+   "module": "ZesuExec.Compliance.F6",
+   "file": "ZesuExec/Compliance/F6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.2,
+   "peak_gib": 1.617
+  },
+  {
+   "module": "ZesuExec.Compliance.KnownBugs",
+   "file": "ZesuExec/Compliance/KnownBugs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 0.5,
+   "cpu_s": 0.47,
+   "peak_gib": 0.744
+  },
+  {
+   "module": "ZesuExec.Compliance.ParentHeaderAgree",
+   "file": "ZesuExec/Compliance/ParentHeaderAgree.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.5,
+   "peak_gib": 1.653
+  },
+  {
+   "module": "ZesuExec.Compliance.ParentHeaderSail",
+   "file": "ZesuExec/Compliance/ParentHeaderSail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.64,
+   "peak_gib": 1.503
+  },
+  {
+   "module": "ZesuExec.Compliance.RlpItem",
+   "file": "ZesuExec/Compliance/RlpItem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.3,
+   "peak_gib": 1.483
+  },
+  {
+   "module": "ZesuExec.Compliance.RlpUint",
+   "file": "ZesuExec/Compliance/RlpUint.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.52,
+   "peak_gib": 1.47
+  },
+  {
+   "module": "ZesuExec.Compliance.SailRun",
+   "file": "ZesuExec/Compliance/SailRun.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.389
+  },
+  {
+   "module": "ZesuExec.Compliance.TX",
+   "file": "ZesuExec/Compliance/TX.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.38,
+   "peak_gib": 1.691
+  },
+  {
+   "module": "ZesuExec.Compliance.TXSail",
+   "file": "ZesuExec/Compliance/TXSail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.08,
+   "peak_gib": 1.53
+  },
+  {
+   "module": "ZesuExec.Decode",
+   "file": "ZesuExec/Decode.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.14,
+   "peak_gib": 1.422
+  },
+  {
+   "module": "ZesuExec.Fn.Abort.Proof",
+   "file": "ZesuExec/Fn/Abort/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 24.52,
+   "cpu_s": 24.07,
+   "peak_gib": 2.439
+  },
+  {
+   "module": "ZesuExec.Fn.Abort.Snap",
+   "file": "ZesuExec/Fn/Abort/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.26,
+   "peak_gib": 1.474
+  },
+  {
+   "module": "ZesuExec.Fn.Abort.SnapData",
+   "file": "ZesuExec/Fn/Abort/SnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.389
+  },
+  {
+   "module": "ZesuExec.Fn.Abort.Spec",
+   "file": "ZesuExec/Fn/Abort/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.356
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Leaves",
+   "file": "ZesuExec/Fn/AeLessThan/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.01,
+   "cpu_s": 45.76,
+   "peak_gib": 2.32
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Lemmas",
+   "file": "ZesuExec/Fn/AeLessThan/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 3.61,
+   "peak_gib": 1.63
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Proof",
+   "file": "ZesuExec/Fn/AeLessThan/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 105.57,
+   "cpu_s": 104.79,
+   "peak_gib": 26.392
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Runs",
+   "file": "ZesuExec/Fn/AeLessThan/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 129.09,
+   "cpu_s": 128.1,
+   "peak_gib": 10.385
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Snap",
+   "file": "ZesuExec/Fn/AeLessThan/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Snaps",
+   "file": "ZesuExec/Fn/AeLessThan/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.6,
+   "peak_gib": 1.416
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Spec",
+   "file": "ZesuExec/Fn/AeLessThan/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.82,
+   "peak_gib": 1.344
+  },
+  {
+   "module": "ZesuExec.Fn.AeLessThan.Vc",
+   "file": "ZesuExec/Fn/AeLessThan/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.41
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocBump",
+   "file": "ZesuExec/Fn/Alloc/AllocBump.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.67,
+   "peak_gib": 1.457
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocCuts",
+   "file": "ZesuExec/Fn/Alloc/AllocCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.17,
+   "peak_gib": 1.508
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocE",
+   "file": "ZesuExec/Fn/Alloc/AllocE.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 17.01,
+   "cpu_s": 282.72,
+   "peak_gib": 2.081
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocJ",
+   "file": "ZesuExec/Fn/Alloc/AllocJ.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.74,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocLeaves",
+   "file": "ZesuExec/Fn/Alloc/AllocLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.62,
+   "peak_gib": 1.441
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocP",
+   "file": "ZesuExec/Fn/Alloc/AllocP.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.23,
+   "peak_gib": 1.429
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocPop",
+   "file": "ZesuExec/Fn/Alloc/AllocPop.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.59,
+   "peak_gib": 1.439
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocPost",
+   "file": "ZesuExec/Fn/Alloc/AllocPost.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocProof",
+   "file": "ZesuExec/Fn/Alloc/AllocProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 20.51,
+   "cpu_s": 20.1,
+   "peak_gib": 6.212
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.AllocVc",
+   "file": "ZesuExec/Fn/Alloc/AllocVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.39,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Contract",
+   "file": "ZesuExec/Fn/Alloc/Contract.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.98,
+   "peak_gib": 1.532
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.FreeLeaves",
+   "file": "ZesuExec/Fn/Alloc/FreeLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.88,
+   "peak_gib": 1.455
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.FreeProof",
+   "file": "ZesuExec/Fn/Alloc/FreeProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 176.61,
+   "cpu_s": 183.12,
+   "peak_gib": 5.75
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.FreeRuns",
+   "file": "ZesuExec/Fn/Alloc/FreeRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 16.01,
+   "cpu_s": 15.53,
+   "peak_gib": 4.551
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.FreeVc",
+   "file": "ZesuExec/Fn/Alloc/FreeVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.35,
+   "peak_gib": 1.521
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Inv",
+   "file": "ZesuExec/Fn/Alloc/Inv.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 5.46,
+   "peak_gib": 1.521
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Lemmas",
+   "file": "ZesuExec/Fn/Alloc/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.53,
+   "peak_gib": 1.429
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.NonVacuous",
+   "file": "ZesuExec/Fn/Alloc/NonVacuous.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.99,
+   "peak_gib": 1.72
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Runs",
+   "file": "ZesuExec/Fn/Alloc/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 20.01,
+   "cpu_s": 19.83,
+   "peak_gib": 4.461
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Snap",
+   "file": "ZesuExec/Fn/Alloc/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.99,
+   "peak_gib": 1.399
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.SnapsAlloc",
+   "file": "ZesuExec/Fn/Alloc/SnapsAlloc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.21,
+   "peak_gib": 1.38
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.SnapsFree",
+   "file": "ZesuExec/Fn/Alloc/SnapsFree.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.07,
+   "peak_gib": 1.357
+  },
+  {
+   "module": "ZesuExec.Fn.Alloc.Spec",
+   "file": "ZesuExec/Fn/Alloc/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.361
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Contracts",
+   "file": "ZesuExec/Fn/BaDetect/Contracts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.513
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.CutOk",
+   "file": "ZesuExec/Fn/BaDetect/CutOk.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.2,
+   "peak_gib": 1.565
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.HashMap",
+   "file": "ZesuExec/Fn/BaDetect/HashMap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.526
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Inner",
+   "file": "ZesuExec/Fn/BaDetect/Inner.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.22,
+   "peak_gib": 1.513
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Lemmas",
+   "file": "ZesuExec/Fn/BaDetect/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.2,
+   "peak_gib": 1.628
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Outer",
+   "file": "ZesuExec/Fn/BaDetect/Outer.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.47,
+   "peak_gib": 1.552
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Plan",
+   "file": "ZesuExec/Fn/BaDetect/Plan.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.39,
+   "peak_gib": 1.53
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Proof",
+   "file": "ZesuExec/Fn/BaDetect/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.36,
+   "peak_gib": 1.588
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Runs",
+   "file": "ZesuExec/Fn/BaDetect/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 272.15,
+   "cpu_s": 270.31,
+   "peak_gib": 14.535
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Spec",
+   "file": "ZesuExec/Fn/BaDetect/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.98,
+   "peak_gib": 1.491
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Step",
+   "file": "ZesuExec/Fn/BaDetect/Step.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.42,
+   "peak_gib": 1.577
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Leaves",
+   "file": "ZesuExec/Fn/BaLessThan/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 44.38,
+   "peak_gib": 2.285
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Lemmas",
+   "file": "ZesuExec/Fn/BaLessThan/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 3.94,
+   "peak_gib": 1.617
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Proof",
+   "file": "ZesuExec/Fn/BaLessThan/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 88.05,
+   "cpu_s": 87.48,
+   "peak_gib": 21.459
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Runs",
+   "file": "ZesuExec/Fn/BaLessThan/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 100.56,
+   "cpu_s": 99.74,
+   "peak_gib": 8.453
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Snap",
+   "file": "ZesuExec/Fn/BaLessThan/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.362
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Snaps",
+   "file": "ZesuExec/Fn/BaLessThan/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.66,
+   "peak_gib": 1.426
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Spec",
+   "file": "ZesuExec/Fn/BaLessThan/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.387
+  },
+  {
+   "module": "ZesuExec.Fn.BaLessThan.Vc",
+   "file": "ZesuExec/Fn/BaLessThan/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.371
+  },
+  {
+   "module": "ZesuExec.Fn.Common",
+   "file": "ZesuExec/Fn/Common.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.33,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AlOrigin",
+   "file": "ZesuExec/Fn/DTF/AlOrigin.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.15,
+   "peak_gib": 1.83
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthBack",
+   "file": "ZesuExec/Fn/DTF/AuthBack.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.39,
+   "peak_gib": 1.76
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthExit",
+   "file": "ZesuExec/Fn/DTF/AuthExit.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 10.85,
+   "peak_gib": 2.23
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthFields",
+   "file": "ZesuExec/Fn/DTF/AuthFields.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.51,
+   "cpu_s": 33.61,
+   "peak_gib": 2.36
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthFront",
+   "file": "ZesuExec/Fn/DTF/AuthFront.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.35,
+   "peak_gib": 1.728
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthGrow",
+   "file": "ZesuExec/Fn/DTF/AuthGrow.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 19.88,
+   "peak_gib": 2.316
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthLib",
+   "file": "ZesuExec/Fn/DTF/AuthLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 5.66,
+   "peak_gib": 1.79
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthOrigin",
+   "file": "ZesuExec/Fn/DTF/AuthOrigin.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 4.28,
+   "peak_gib": 1.819
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthOwn",
+   "file": "ZesuExec/Fn/DTF/AuthOwn.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 9.23,
+   "peak_gib": 1.94
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthStep",
+   "file": "ZesuExec/Fn/DTF/AuthStep.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 7.93,
+   "peak_gib": 1.957
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.AuthStore",
+   "file": "ZesuExec/Fn/DTF/AuthStore.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 6.59,
+   "peak_gib": 1.967
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Bridge",
+   "file": "ZesuExec/Fn/DTF/Bridge.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.1,
+   "peak_gib": 1.648
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.BufRows",
+   "file": "ZesuExec/Fn/DTF/BufRows.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.506
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Bufs",
+   "file": "ZesuExec/Fn/DTF/Bufs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.03,
+   "peak_gib": 1.614
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Cuts",
+   "file": "ZesuExec/Fn/DTF/Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.74,
+   "peak_gib": 1.687
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Dc4",
+   "file": "ZesuExec/Fn/DTF/Dc4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.75,
+   "peak_gib": 1.7
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Entry",
+   "file": "ZesuExec/Fn/DTF/Entry.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.63,
+   "peak_gib": 1.664
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.ErrWrite",
+   "file": "ZesuExec/Fn/DTF/ErrWrite.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.19,
+   "peak_gib": 1.734
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Exit",
+   "file": "ZesuExec/Fn/DTF/Exit.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.6,
+   "peak_gib": 1.673
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Field",
+   "file": "ZesuExec/Fn/DTF/Field.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.2,
+   "peak_gib": 1.491
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Fields",
+   "file": "ZesuExec/Fn/DTF/Fields.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 4.61,
+   "peak_gib": 1.762
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Gen",
+   "file": "ZesuExec/Fn/DTF/Gen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 11.01,
+   "cpu_s": 24.23,
+   "peak_gib": 2.367
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Hand",
+   "file": "ZesuExec/Fn/DTF/Hand.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.96,
+   "peak_gib": 1.66
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Hash",
+   "file": "ZesuExec/Fn/DTF/Hash.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 12.07,
+   "peak_gib": 2.174
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.HashF1",
+   "file": "ZesuExec/Fn/DTF/HashF1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 7.0,
+   "peak_gib": 1.933
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.HashOrigin",
+   "file": "ZesuExec/Fn/DTF/HashOrigin.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.34,
+   "peak_gib": 1.691
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.HashSlot",
+   "file": "ZesuExec/Fn/DTF/HashSlot.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.07,
+   "peak_gib": 1.7
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.HashStore",
+   "file": "ZesuExec/Fn/DTF/HashStore.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.56,
+   "peak_gib": 1.803
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Head",
+   "file": "ZesuExec/Fn/DTF/Head.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.45,
+   "peak_gib": 1.699
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Jump",
+   "file": "ZesuExec/Fn/DTF/Jump.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.16,
+   "peak_gib": 1.681
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Keep",
+   "file": "ZesuExec/Fn/DTF/Keep.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.82,
+   "peak_gib": 1.673
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Leaves",
+   "file": "ZesuExec/Fn/DTF/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 14.29,
+   "peak_gib": 1.845
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.LeavesGen",
+   "file": "ZesuExec/Fn/DTF/LeavesGen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 35.02,
+   "cpu_s": 180.42,
+   "peak_gib": 4.37
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Lemmas",
+   "file": "ZesuExec/Fn/DTF/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 5.59,
+   "peak_gib": 1.815
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.NonVacuous",
+   "file": "ZesuExec/Fn/DTF/NonVacuous.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 5.16,
+   "peak_gib": 2.0
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Proof",
+   "file": "ZesuExec/Fn/DTF/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 3.82,
+   "peak_gib": 2.266
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Reach",
+   "file": "ZesuExec/Fn/DTF/Reach.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.51,
+   "cpu_s": 12.41,
+   "peak_gib": 2.575
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Regions",
+   "file": "ZesuExec/Fn/DTF/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 3.42,
+   "peak_gib": 1.664
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Ret",
+   "file": "ZesuExec/Fn/DTF/Ret.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 8.11,
+   "peak_gib": 2.052
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Rows",
+   "file": "ZesuExec/Fn/DTF/Rows.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 3.33,
+   "peak_gib": 1.654
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Runs",
+   "file": "ZesuExec/Fn/DTF/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 221.12,
+   "cpu_s": 228.59,
+   "peak_gib": 4.012
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Sail",
+   "file": "ZesuExec/Fn/DTF/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.89,
+   "peak_gib": 1.629
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Slot",
+   "file": "ZesuExec/Fn/DTF/Slot.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.27,
+   "peak_gib": 1.649
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Snap",
+   "file": "ZesuExec/Fn/DTF/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.08,
+   "peak_gib": 1.524
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Snaps",
+   "file": "ZesuExec/Fn/DTF/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 7.13,
+   "peak_gib": 1.811
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Spec",
+   "file": "ZesuExec/Fn/DTF/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.4,
+   "peak_gib": 1.534
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Success",
+   "file": "ZesuExec/Fn/DTF/Success.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.0,
+   "cpu_s": 11.53,
+   "peak_gib": 2.052
+  },
+  {
+   "module": "ZesuExec.Fn.DTF.Vc",
+   "file": "ZesuExec/Fn/DTF/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 325.17,
+   "cpu_s": 329.82,
+   "peak_gib": 2.832
+  },
+  {
+   "module": "ZesuExec.Fn.EmuSnap",
+   "file": "ZesuExec/Fn/EmuSnap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.395
+  },
+  {
+   "module": "ZesuExec.Fn.Entry.GuestPre",
+   "file": "ZesuExec/Fn/Entry/GuestPre.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.44,
+   "peak_gib": 1.593
+  },
+  {
+   "module": "ZesuExec.Fn.Entry.Proof",
+   "file": "ZesuExec/Fn/Entry/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 17.01,
+   "cpu_s": 17.41,
+   "peak_gib": 3.113
+  },
+  {
+   "module": "ZesuExec.Fn.Entry.Sail",
+   "file": "ZesuExec/Fn/Entry/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.97,
+   "peak_gib": 1.482
+  },
+  {
+   "module": "ZesuExec.Fn.Entry.Spec",
+   "file": "ZesuExec/Fn/Entry/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.355
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Proof",
+   "file": "ZesuExec/Fn/F0/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.34,
+   "peak_gib": 1.412
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Regions",
+   "file": "ZesuExec/Fn/F0/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.79,
+   "peak_gib": 1.389
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Sail",
+   "file": "ZesuExec/Fn/F0/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.462
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Snap",
+   "file": "ZesuExec/Fn/F0/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Snaps",
+   "file": "ZesuExec/Fn/F0/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.81,
+   "peak_gib": 1.351
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Spec",
+   "file": "ZesuExec/Fn/F0/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.4,
+   "peak_gib": 1.828
+  },
+  {
+   "module": "ZesuExec.Fn.F0.Summary",
+   "file": "ZesuExec/Fn/F0/Summary.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.93,
+   "peak_gib": 1.381
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Lemmas",
+   "file": "ZesuExec/Fn/F1/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 7.39,
+   "peak_gib": 1.778
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Proof",
+   "file": "ZesuExec/Fn/F1/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.16,
+   "peak_gib": 1.531
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Regions",
+   "file": "ZesuExec/Fn/F1/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.493
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Sail",
+   "file": "ZesuExec/Fn/F1/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.515
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Snap",
+   "file": "ZesuExec/Fn/F1/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.06,
+   "peak_gib": 1.742
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Snaps",
+   "file": "ZesuExec/Fn/F1/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.24,
+   "peak_gib": 1.421
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Spec",
+   "file": "ZesuExec/Fn/F1/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 12.66,
+   "peak_gib": 2.533
+  },
+  {
+   "module": "ZesuExec.Fn.F1.Vc",
+   "file": "ZesuExec/Fn/F1/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.51,
+   "cpu_s": 24.66,
+   "peak_gib": 2.155
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Lemmas",
+   "file": "ZesuExec/Fn/F2/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.33,
+   "peak_gib": 1.467
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Proof",
+   "file": "ZesuExec/Fn/F2/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.93,
+   "peak_gib": 1.374
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Regions",
+   "file": "ZesuExec/Fn/F2/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.82,
+   "peak_gib": 1.351
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Sail",
+   "file": "ZesuExec/Fn/F2/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.482
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Snap",
+   "file": "ZesuExec/Fn/F2/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.84,
+   "peak_gib": 1.598
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Snaps",
+   "file": "ZesuExec/Fn/F2/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.17,
+   "peak_gib": 1.392
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Spec",
+   "file": "ZesuExec/Fn/F2/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.5,
+   "cpu_s": 6.25,
+   "peak_gib": 2.379
+  },
+  {
+   "module": "ZesuExec.Fn.F2.Vc",
+   "file": "ZesuExec/Fn/F2/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 19.51,
+   "cpu_s": 26.59,
+   "peak_gib": 2.16
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Lemmas",
+   "file": "ZesuExec/Fn/F3/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.15,
+   "peak_gib": 1.411
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Proof",
+   "file": "ZesuExec/Fn/F3/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.01,
+   "cpu_s": 14.9,
+   "peak_gib": 1.874
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Regions",
+   "file": "ZesuExec/Fn/F3/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.35
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Sail",
+   "file": "ZesuExec/Fn/F3/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.8,
+   "peak_gib": 1.488
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Snap",
+   "file": "ZesuExec/Fn/F3/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.41,
+   "peak_gib": 1.494
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Snaps",
+   "file": "ZesuExec/Fn/F3/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.357
+  },
+  {
+   "module": "ZesuExec.Fn.F3.Spec",
+   "file": "ZesuExec/Fn/F3/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 24.51,
+   "cpu_s": 24.17,
+   "peak_gib": 3.56
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Lemmas",
+   "file": "ZesuExec/Fn/F4/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 9.46,
+   "peak_gib": 1.796
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Proof",
+   "file": "ZesuExec/Fn/F4/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.85,
+   "peak_gib": 1.627
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Regions",
+   "file": "ZesuExec/Fn/F4/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.469
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Runs",
+   "file": "ZesuExec/Fn/F4/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 4.28,
+   "peak_gib": 1.848
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Sail",
+   "file": "ZesuExec/Fn/F4/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.505
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Snap",
+   "file": "ZesuExec/Fn/F4/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.53,
+   "peak_gib": 1.631
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Snaps",
+   "file": "ZesuExec/Fn/F4/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.357
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Spec",
+   "file": "ZesuExec/Fn/F4/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.463
+  },
+  {
+   "module": "ZesuExec.Fn.F4.Witness",
+   "file": "ZesuExec/Fn/F4/Witness.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.24,
+   "peak_gib": 1.554
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Proof",
+   "file": "ZesuExec/Fn/F5/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.94,
+   "peak_gib": 1.634
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Runs",
+   "file": "ZesuExec/Fn/F5/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 4.57,
+   "peak_gib": 1.912
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Sail",
+   "file": "ZesuExec/Fn/F5/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.506
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Snap",
+   "file": "ZesuExec/Fn/F5/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.52,
+   "peak_gib": 1.631
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Snaps",
+   "file": "ZesuExec/Fn/F5/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.97,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Fn.F5.Spec",
+   "file": "ZesuExec/Fn/F5/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.77,
+   "peak_gib": 1.508
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Lemmas",
+   "file": "ZesuExec/Fn/F6/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 11.04,
+   "peak_gib": 1.98
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Proof",
+   "file": "ZesuExec/Fn/F6/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.12,
+   "peak_gib": 1.441
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Regions",
+   "file": "ZesuExec/Fn/F6/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.89,
+   "peak_gib": 1.387
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Runs",
+   "file": "ZesuExec/Fn/F6/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.01,
+   "cpu_s": 13.58,
+   "peak_gib": 2.106
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Sail",
+   "file": "ZesuExec/Fn/F6/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.502
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Snap",
+   "file": "ZesuExec/Fn/F6/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.0,
+   "cpu_s": 6.82,
+   "peak_gib": 2.495
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Snaps",
+   "file": "ZesuExec/Fn/F6/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.42,
+   "peak_gib": 1.48
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Spec",
+   "file": "ZesuExec/Fn/F6/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.34,
+   "peak_gib": 1.464
+  },
+  {
+   "module": "ZesuExec.Fn.F6.Vc",
+   "file": "ZesuExec/Fn/F6/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 63.54,
+   "cpu_s": 80.88,
+   "peak_gib": 4.442
+  },
+  {
+   "module": "ZesuExec.Fn.GuestMain.EvmInit",
+   "file": "ZesuExec/Fn/GuestMain/EvmInit.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.93,
+   "peak_gib": 1.412
+  },
+  {
+   "module": "ZesuExec.Fn.GuestMain.Model",
+   "file": "ZesuExec/Fn/GuestMain/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.408
+  },
+  {
+   "module": "ZesuExec.Fn.GuestMain.Spec",
+   "file": "ZesuExec/Fn/GuestMain/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.433
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Exits",
+   "file": "ZesuExec/Fn/Interp/Exits.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.22,
+   "peak_gib": 1.474
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.ItemsD",
+   "file": "ZesuExec/Fn/Interp/ItemsD.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.34,
+   "peak_gib": 1.51
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.LeavesD",
+   "file": "ZesuExec/Fn/Interp/LeavesD.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.57,
+   "peak_gib": 1.497
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Lemmas",
+   "file": "ZesuExec/Fn/Interp/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 106.06,
+   "cpu_s": 105.48,
+   "peak_gib": 11.92
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Model",
+   "file": "ZesuExec/Fn/Interp/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.408
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Runs",
+   "file": "ZesuExec/Fn/Interp/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 317.19,
+   "cpu_s": 315.17,
+   "peak_gib": 18.314
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Spec",
+   "file": "ZesuExec/Fn/Interp/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.423
+  },
+  {
+   "module": "ZesuExec.Fn.Interp.Vc",
+   "file": "ZesuExec/Fn/Interp/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.07,
+   "peak_gib": 1.434
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Leaves",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.24,
+   "peak_gib": 1.422
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Lemmas",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.67,
+   "peak_gib": 1.45
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Proof",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 38.03,
+   "cpu_s": 37.47,
+   "peak_gib": 9.872
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Runs",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 74.05,
+   "cpu_s": 73.16,
+   "peak_gib": 9.815
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Snap",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.346
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Snaps",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.13,
+   "peak_gib": 1.355
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Spec",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.346
+  },
+  {
+   "module": "ZesuExec.Fn.MemSwap.C9080.Vc",
+   "file": "ZesuExec/Fn/MemSwap/C9080/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.82,
+   "peak_gib": 1.364
+  },
+  {
+   "module": "ZesuExec.Fn.Memmove.Proof",
+   "file": "ZesuExec/Fn/Memmove/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.4,
+   "peak_gib": 1.677
+  },
+  {
+   "module": "ZesuExec.Fn.Memmove.Sail",
+   "file": "ZesuExec/Fn/Memmove/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.482
+  },
+  {
+   "module": "ZesuExec.Fn.Memmove.Snap",
+   "file": "ZesuExec/Fn/Memmove/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.48,
+   "peak_gib": 1.501
+  },
+  {
+   "module": "ZesuExec.Fn.Memmove.SnapData",
+   "file": "ZesuExec/Fn/Memmove/SnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.343
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.Proof",
+   "file": "ZesuExec/Fn/Memset/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.95,
+   "peak_gib": 1.439
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.Sail",
+   "file": "ZesuExec/Fn/Memset/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.476
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.Snap",
+   "file": "ZesuExec/Fn/Memset/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.02,
+   "peak_gib": 1.464
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.SnapData",
+   "file": "ZesuExec/Fn/Memset/SnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.394
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.Spec",
+   "file": "ZesuExec/Fn/Memset/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.74,
+   "peak_gib": 1.385
+  },
+  {
+   "module": "ZesuExec.Fn.Memset.Table",
+   "file": "ZesuExec/Fn/Memset/Table.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 179.09,
+   "cpu_s": 177.69,
+   "peak_gib": 41.4
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Bytes",
+   "file": "ZesuExec/Fn/MergeInPlace/Bytes.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.08,
+   "peak_gib": 1.386
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Cfg",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Cfg.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.358
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Gen",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Gen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.357
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Key",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Key.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.83,
+   "peak_gib": 1.497
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Leaves",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 155.09,
+   "cpu_s": 259.06,
+   "peak_gib": 23.77
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Proof",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.28,
+   "peak_gib": 1.574
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Runs",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 93.55,
+   "cpu_s": 92.5,
+   "peak_gib": 6.735
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.SnapCheck",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.01,
+   "cpu_s": 9.71,
+   "peak_gib": 3.679
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Snaps",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.55,
+   "peak_gib": 1.44
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C10916.Vc",
+   "file": "ZesuExec/Fn/MergeInPlace/C10916/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 18.01,
+   "cpu_s": 18.45,
+   "peak_gib": 1.562
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Cfg",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Cfg.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.82,
+   "peak_gib": 1.406
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Leaves",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 142.59,
+   "cpu_s": 289.04,
+   "peak_gib": 24.525
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Proof",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.43,
+   "peak_gib": 1.568
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Runs",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 96.56,
+   "cpu_s": 95.82,
+   "peak_gib": 6.8
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.SnapCheck",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 11.01,
+   "cpu_s": 10.53,
+   "peak_gib": 3.87
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Snaps",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 2.9,
+   "peak_gib": 1.505
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C11564.Vc",
+   "file": "ZesuExec/Fn/MergeInPlace/C11564/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 20.01,
+   "cpu_s": 20.85,
+   "peak_gib": 1.574
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.Leaves",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 94.05,
+   "cpu_s": 164.34,
+   "peak_gib": 18.063
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.Proof",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.29,
+   "peak_gib": 1.561
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.Runs",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 65.54,
+   "cpu_s": 64.73,
+   "peak_gib": 5.237
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.SnapCheck",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.01,
+   "cpu_s": 9.72,
+   "peak_gib": 3.73
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.Snaps",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.34,
+   "peak_gib": 1.446
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C7964.Vc",
+   "file": "ZesuExec/Fn/MergeInPlace/C7964/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.01,
+   "cpu_s": 13.39,
+   "peak_gib": 1.52
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Cfg",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Cfg.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.362
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Fam",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Fam.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.74,
+   "peak_gib": 1.464
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.FamCuts",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/FamCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 6.37,
+   "peak_gib": 1.644
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Leaves",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 231.11,
+   "cpu_s": 226.68,
+   "peak_gib": 45.623
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.LeavesR",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/LeavesR.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 50.03,
+   "cpu_s": 99.76,
+   "peak_gib": 3.377
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.LeavesS",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/LeavesS.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.01,
+   "cpu_s": 21.85,
+   "peak_gib": 2.226
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Lib",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Lib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 3.64,
+   "peak_gib": 1.67
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Proof",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.27,
+   "peak_gib": 1.55
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Runs",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 236.66,
+   "cpu_s": 234.73,
+   "peak_gib": 12.741
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Snap",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.79,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.SnapCheck",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.5,
+   "cpu_s": 5.99,
+   "peak_gib": 2.683
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Snaps",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.25,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.C9098.Vc",
+   "file": "ZesuExec/Fn/MergeInPlace/C9098/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.01,
+   "cpu_s": 13.21,
+   "peak_gib": 1.623
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Cuts",
+   "file": "ZesuExec/Fn/MergeInPlace/Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.55,
+   "peak_gib": 1.462
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Lemmas",
+   "file": "ZesuExec/Fn/MergeInPlace/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.88,
+   "peak_gib": 1.56
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Model",
+   "file": "ZesuExec/Fn/MergeInPlace/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.07,
+   "peak_gib": 1.368
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Slice",
+   "file": "ZesuExec/Fn/MergeInPlace/Slice.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.81,
+   "peak_gib": 1.48
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Snap",
+   "file": "ZesuExec/Fn/MergeInPlace/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.352
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Spec",
+   "file": "ZesuExec/Fn/MergeInPlace/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.351
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Spill",
+   "file": "ZesuExec/Fn/MergeInPlace/Spill.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.01,
+   "peak_gib": 1.472
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Steps",
+   "file": "ZesuExec/Fn/MergeInPlace/Steps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.62,
+   "peak_gib": 1.416
+  },
+  {
+   "module": "ZesuExec.Fn.MergeInPlace.Win",
+   "file": "ZesuExec/Fn/MergeInPlace/Win.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.05,
+   "peak_gib": 1.502
+  },
+  {
+   "module": "ZesuExec.Fn.Preserve",
+   "file": "ZesuExec/Fn/Preserve.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.08,
+   "peak_gib": 1.5
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Attr",
+   "file": "ZesuExec/Fn/Rotate/Attr.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.81,
+   "peak_gib": 1.349
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C10572.Leaves",
+   "file": "ZesuExec/Fn/Rotate/C10572/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 22.51,
+   "cpu_s": 42.93,
+   "peak_gib": 4.548
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C10572.Proof",
+   "file": "ZesuExec/Fn/Rotate/C10572/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 61.53,
+   "cpu_s": 61.05,
+   "peak_gib": 17.103
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C10572.Runs",
+   "file": "ZesuExec/Fn/Rotate/C10572/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.51,
+   "cpu_s": 14.06,
+   "peak_gib": 2.455
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C10572.Snaps",
+   "file": "ZesuExec/Fn/Rotate/C10572/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 5.92,
+   "peak_gib": 1.662
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C10572.Vc",
+   "file": "ZesuExec/Fn/Rotate/C10572/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.51,
+   "cpu_s": 7.75,
+   "peak_gib": 1.463
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C12629.Leaves",
+   "file": "ZesuExec/Fn/Rotate/C12629/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.52,
+   "cpu_s": 43.92,
+   "peak_gib": 4.377
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C12629.Proof",
+   "file": "ZesuExec/Fn/Rotate/C12629/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.51,
+   "cpu_s": 23.04,
+   "peak_gib": 7.33
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C12629.Runs",
+   "file": "ZesuExec/Fn/Rotate/C12629/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.01,
+   "cpu_s": 12.52,
+   "peak_gib": 2.369
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C12629.Snaps",
+   "file": "ZesuExec/Fn/Rotate/C12629/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 3.75,
+   "peak_gib": 1.55
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C12629.Vc",
+   "file": "ZesuExec/Fn/Rotate/C12629/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.51,
+   "cpu_s": 8.41,
+   "peak_gib": 1.531
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Forms",
+   "file": "ZesuExec/Fn/Rotate/C8330/Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.17,
+   "peak_gib": 1.417
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Leaves",
+   "file": "ZesuExec/Fn/Rotate/C8330/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.01,
+   "cpu_s": 45.68,
+   "peak_gib": 4.6
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Proof",
+   "file": "ZesuExec/Fn/Rotate/C8330/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.51,
+   "cpu_s": 13.32,
+   "peak_gib": 4.895
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Runs",
+   "file": "ZesuExec/Fn/Rotate/C8330/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.51,
+   "cpu_s": 14.23,
+   "peak_gib": 2.478
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Snaps",
+   "file": "ZesuExec/Fn/Rotate/C8330/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 3.01,
+   "peak_gib": 1.52
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.C8330.Vc",
+   "file": "ZesuExec/Fn/Rotate/C8330/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.01,
+   "peak_gib": 1.415
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Cuts",
+   "file": "ZesuExec/Fn/Rotate/Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.65,
+   "peak_gib": 1.551
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Model",
+   "file": "ZesuExec/Fn/Rotate/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.16,
+   "peak_gib": 1.462
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Snap",
+   "file": "ZesuExec/Fn/Rotate/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.349
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Spec",
+   "file": "ZesuExec/Fn/Rotate/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.43,
+   "peak_gib": 1.455
+  },
+  {
+   "module": "ZesuExec.Fn.Rotate.Tac",
+   "file": "ZesuExec/Fn/Rotate/Tac.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.6,
+   "peak_gib": 1.44
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.AllocNonVacuous",
+   "file": "ZesuExec/Fn/Scratch/AllocNonVacuous.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 4.78,
+   "peak_gib": 2.023
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.AllocProof",
+   "file": "ZesuExec/Fn/Scratch/AllocProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 22.51,
+   "cpu_s": 28.26,
+   "peak_gib": 6.24
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.AllocRuns",
+   "file": "ZesuExec/Fn/Scratch/AllocRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 25.52,
+   "cpu_s": 24.87,
+   "peak_gib": 3.3
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.AllocSpec",
+   "file": "ZesuExec/Fn/Scratch/AllocSpec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.481
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.AllocVc",
+   "file": "ZesuExec/Fn/Scratch/AllocVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.26,
+   "peak_gib": 1.659
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.FreeProof",
+   "file": "ZesuExec/Fn/Scratch/FreeProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 4.79,
+   "peak_gib": 2.41
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.NonVacuous",
+   "file": "ZesuExec/Fn/Scratch/NonVacuous.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.54
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.RemapProof",
+   "file": "ZesuExec/Fn/Scratch/RemapProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.51,
+   "cpu_s": 10.77,
+   "peak_gib": 3.406
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.Runs",
+   "file": "ZesuExec/Fn/Scratch/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 11.83,
+   "peak_gib": 3.164
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.Snap",
+   "file": "ZesuExec/Fn/Scratch/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.11,
+   "peak_gib": 1.522
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.SnapsAlloc",
+   "file": "ZesuExec/Fn/Scratch/SnapsAlloc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.2,
+   "peak_gib": 1.412
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.SnapsFree",
+   "file": "ZesuExec/Fn/Scratch/SnapsFree.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.35
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.SnapsRemap",
+   "file": "ZesuExec/Fn/Scratch/SnapsRemap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.97,
+   "peak_gib": 1.354
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.Spec",
+   "file": "ZesuExec/Fn/Scratch/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.347
+  },
+  {
+   "module": "ZesuExec.Fn.Scratch.Vc",
+   "file": "ZesuExec/Fn/Scratch/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.16,
+   "peak_gib": 1.394
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Body",
+   "file": "ZesuExec/Fn/Sha256/Body.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.79,
+   "peak_gib": 1.474
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Facts",
+   "file": "ZesuExec/Fn/Sha256/Facts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.15,
+   "peak_gib": 1.429
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Loop",
+   "file": "ZesuExec/Fn/Sha256/Loop.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 17.51,
+   "cpu_s": 19.37,
+   "peak_gib": 2.971
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Mid",
+   "file": "ZesuExec/Fn/Sha256/Mid.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.85,
+   "peak_gib": 1.475
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Model",
+   "file": "ZesuExec/Fn/Sha256/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.6,
+   "peak_gib": 1.449
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Out",
+   "file": "ZesuExec/Fn/Sha256/Out.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.51,
+   "cpu_s": 24.84,
+   "peak_gib": 7.214
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Pad",
+   "file": "ZesuExec/Fn/Sha256/Pad.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 19.51,
+   "cpu_s": 20.32,
+   "peak_gib": 3.58
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Pro",
+   "file": "ZesuExec/Fn/Sha256/Pro.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.01,
+   "cpu_s": 14.07,
+   "peak_gib": 2.554
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Proof",
+   "file": "ZesuExec/Fn/Sha256/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.412
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Sail",
+   "file": "ZesuExec/Fn/Sha256/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.03,
+   "peak_gib": 1.498
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Seg",
+   "file": "ZesuExec/Fn/Sha256/Seg.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.365
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Snap",
+   "file": "ZesuExec/Fn/Sha256/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 11.85,
+   "peak_gib": 3.201
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.SnapData",
+   "file": "ZesuExec/Fn/Sha256/SnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 0.97,
+   "peak_gib": 1.352
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Spec",
+   "file": "ZesuExec/Fn/Sha256/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.35
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Svc",
+   "file": "ZesuExec/Fn/Sha256/Svc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.06,
+   "peak_gib": 1.366
+  },
+  {
+   "module": "ZesuExec.Fn.Sha256.Tail",
+   "file": "ZesuExec/Fn/Sha256/Tail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 9.51,
+   "cpu_s": 10.96,
+   "peak_gib": 2.02
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Forms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.06,
+   "peak_gib": 1.385
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip1Forms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip1Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.98,
+   "peak_gib": 1.563
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesA",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip1LeavesA.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 11.51,
+   "cpu_s": 58.99,
+   "peak_gib": 2.826
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesB",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip1LeavesB.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 17.51,
+   "cpu_s": 171.51,
+   "peak_gib": 3.395
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip1Lib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip1Lib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.45,
+   "peak_gib": 1.664
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip1Runs",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip1Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 310.17,
+   "cpu_s": 311.65,
+   "peak_gib": 8.584
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Cuts",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.535
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3CutsBK",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3CutsBK.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 10.63,
+   "peak_gib": 2.213
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Forms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.13,
+   "peak_gib": 1.533
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3FormsB",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3FormsB.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 27.52,
+   "cpu_s": 29.65,
+   "peak_gib": 1.833
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Items",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Items.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.99,
+   "peak_gib": 1.483
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesA.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 15.01,
+   "cpu_s": 86.44,
+   "peak_gib": 2.996
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesA2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.01,
+   "cpu_s": 68.41,
+   "peak_gib": 3.075
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesB.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 46.53,
+   "cpu_s": 160.53,
+   "peak_gib": 6.314
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesB2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.01,
+   "cpu_s": 88.45,
+   "peak_gib": 4.054
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesC.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 34.02,
+   "cpu_s": 215.39,
+   "peak_gib": 5.196
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesD.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 31.02,
+   "cpu_s": 206.09,
+   "peak_gib": 4.968
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesD2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 19.51,
+   "cpu_s": 79.89,
+   "peak_gib": 3.636
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3LeavesE.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 31.02,
+   "cpu_s": 191.76,
+   "peak_gib": 4.688
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3Runs",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 605.84,
+   "cpu_s": 608.39,
+   "peak_gib": 8.737
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip3States",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip3States.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.98,
+   "peak_gib": 1.509
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4Cuts",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.47,
+   "peak_gib": 1.682
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4Forms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.22,
+   "peak_gib": 1.538
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesA.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 14.02,
+   "peak_gib": 2.237
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesA2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 9.49,
+   "peak_gib": 1.98
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesB",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesB.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 16.77,
+   "peak_gib": 2.029
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesC.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 6.45,
+   "peak_gib": 1.848
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesC2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 12.63,
+   "peak_gib": 1.992
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC3",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesC3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.01,
+   "cpu_s": 17.12,
+   "peak_gib": 2.147
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesD.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 10.36,
+   "peak_gib": 1.849
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesD2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 9.4,
+   "peak_gib": 1.92
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4LeavesE.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.01,
+   "cpu_s": 44.79,
+   "peak_gib": 2.647
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4Lib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4Lib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 4.22,
+   "peak_gib": 1.723
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4List",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4List.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.48
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Ip4Runs",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Ip4Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 159.59,
+   "cpu_s": 159.7,
+   "peak_gib": 3.962
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.IpCutLemmas",
+   "file": "ZesuExec/Fn/SortBlock/C10553/IpCutLemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.3,
+   "peak_gib": 1.744
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.IpCutsGen",
+   "file": "ZesuExec/Fn/SortBlock/C10553/IpCutsGen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.01,
+   "cpu_s": 25.91,
+   "peak_gib": 2.152
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.IpLeafLib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/IpLeafLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.48,
+   "peak_gib": 1.703
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.IpMergeLib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/IpMergeLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.03,
+   "peak_gib": 1.818
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.IpPairOk",
+   "file": "ZesuExec/Fn/SortBlock/C10553/IpPairOk.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.93,
+   "peak_gib": 1.66
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Leaves",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1486.35,
+   "cpu_s": 1571.41,
+   "peak_gib": 4.36
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Lemmas",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.91,
+   "peak_gib": 1.566
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.LoopLeaves",
+   "file": "ZesuExec/Fn/SortBlock/C10553/LoopLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 19.89,
+   "peak_gib": 1.944
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.LvForms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/LvForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.99,
+   "peak_gib": 1.537
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.LvLeaves",
+   "file": "ZesuExec/Fn/SortBlock/C10553/LvLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.87,
+   "peak_gib": 1.743
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.LvRuns",
+   "file": "ZesuExec/Fn/SortBlock/C10553/LvRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 11.54,
+   "peak_gib": 3.313
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetCheck",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.03,
+   "peak_gib": 1.693
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetForms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.37,
+   "peak_gib": 1.53
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeafLib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeafLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.7,
+   "peak_gib": 1.551
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves4",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.01,
+   "cpu_s": 116.82,
+   "peak_gib": 2.326
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves5",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeaves5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 26.52,
+   "cpu_s": 563.18,
+   "peak_gib": 3.137
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves6",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeaves6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 35.02,
+   "cpu_s": 772.39,
+   "peak_gib": 3.45
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves7",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeaves7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 42.02,
+   "cpu_s": 986.04,
+   "peak_gib": 3.721
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves8",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLeaves8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 45.53,
+   "cpu_s": 896.36,
+   "peak_gib": 3.98
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLemmas",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.81,
+   "peak_gib": 1.596
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetLoop",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetLoop.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.02,
+   "peak_gib": 1.584
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 47.53,
+   "cpu_s": 46.9,
+   "peak_gib": 3.736
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns5",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 79.04,
+   "cpu_s": 79.86,
+   "peak_gib": 3.216
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns6",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 112.06,
+   "cpu_s": 113.33,
+   "peak_gib": 3.169
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns7",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 128.57,
+   "cpu_s": 130.18,
+   "peak_gib": 3.21
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetRuns8",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetRuns8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 158.08,
+   "cpu_s": 159.96,
+   "peak_gib": 3.215
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetVc",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.2,
+   "peak_gib": 1.522
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetVc5",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetVc5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.54,
+   "peak_gib": 1.537
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetVc6",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetVc6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.87,
+   "peak_gib": 1.532
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetVc7",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetVc7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.18,
+   "peak_gib": 1.55
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NetVc8",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NetVc8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.21,
+   "peak_gib": 1.549
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.NonVac",
+   "file": "ZesuExec/Fn/SortBlock/C10553/NonVac.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.16,
+   "peak_gib": 1.45
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Plan",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Plan.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 46.53,
+   "cpu_s": 46.11,
+   "peak_gib": 1.613
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Pow2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Pow2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.437
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Proof",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 82.55,
+   "cpu_s": 82.77,
+   "peak_gib": 16.328
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwForms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.54,
+   "peak_gib": 1.505
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 7.99,
+   "peak_gib": 1.968
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 5.24,
+   "peak_gib": 1.73
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves3",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.28,
+   "peak_gib": 1.81
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves4",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 4.33,
+   "peak_gib": 1.787
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves5",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.0,
+   "cpu_s": 14.59,
+   "peak_gib": 2.028
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves6",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwLeaves6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 9.01,
+   "cpu_s": 19.01,
+   "peak_gib": 2.47
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.PwRuns",
+   "file": "ZesuExec/Fn/SortBlock/C10553/PwRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 51.03,
+   "cpu_s": 50.77,
+   "peak_gib": 3.946
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwCuts",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.89,
+   "peak_gib": 1.782
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwForms",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.96,
+   "peak_gib": 1.553
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeaves1",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeaves1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 4.49,
+   "peak_gib": 1.804
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeaves2",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 6.82,
+   "peak_gib": 1.811
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesA",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesA.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.5,
+   "cpu_s": 24.14,
+   "peak_gib": 2.175
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesB",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesB.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.51,
+   "cpu_s": 41.45,
+   "peak_gib": 2.81
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesC",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesC.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.01,
+   "cpu_s": 33.15,
+   "peak_gib": 2.438
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesD",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesD.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.01,
+   "cpu_s": 38.32,
+   "peak_gib": 3.02
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesE",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesE.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.5,
+   "cpu_s": 20.04,
+   "peak_gib": 2.225
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesF",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesF.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.51,
+   "cpu_s": 36.06,
+   "peak_gib": 3.14
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesG",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLeavesG.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.0,
+   "cpu_s": 27.8,
+   "peak_gib": 2.229
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwLib",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.11,
+   "peak_gib": 1.809
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwModel",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwModel.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.5,
+   "peak_gib": 1.625
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.QwRuns",
+   "file": "ZesuExec/Fn/SortBlock/C10553/QwRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 202.62,
+   "cpu_s": 203.38,
+   "peak_gib": 5.623
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.RunAliases",
+   "file": "ZesuExec/Fn/SortBlock/C10553/RunAliases.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 13.51,
+   "cpu_s": 14.3,
+   "peak_gib": 2.896
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Runs",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 41.52,
+   "cpu_s": 41.2,
+   "peak_gib": 6.786
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.SnapCheck",
+   "file": "ZesuExec/Fn/SortBlock/C10553/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 60.03,
+   "cpu_s": 59.62,
+   "peak_gib": 5.379
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Snaps",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.01,
+   "cpu_s": 7.21,
+   "peak_gib": 1.664
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C10553.Vc",
+   "file": "ZesuExec/Fn/SortBlock/C10553/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.494
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Callees",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Callees.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.02,
+   "peak_gib": 1.51
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Forms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.1,
+   "peak_gib": 1.529
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Forms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.92,
+   "peak_gib": 1.62
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 9.44,
+   "peak_gib": 1.872
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves10",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves10.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.97,
+   "peak_gib": 1.838
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 17.17,
+   "peak_gib": 2.103
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 9.26,
+   "peak_gib": 1.892
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 10.91,
+   "peak_gib": 1.997
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves5",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 5.14,
+   "peak_gib": 1.783
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves6",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.76,
+   "peak_gib": 1.69
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 8.04,
+   "peak_gib": 1.867
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 7.5,
+   "peak_gib": 1.91
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Leaves9.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.96,
+   "peak_gib": 1.875
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip1Runs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip1Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 275.15,
+   "cpu_s": 274.45,
+   "peak_gib": 8.784
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip2Forms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip2Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.31,
+   "peak_gib": 1.578
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Ip2Lib",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Ip2Lib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.18,
+   "peak_gib": 1.726
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpCuts",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.0,
+   "cpu_s": 14.55,
+   "peak_gib": 1.92
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpLib",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.501
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpP2Forms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpP2Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.62,
+   "peak_gib": 1.612
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpP3Forms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpP3Forms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.11,
+   "peak_gib": 1.553
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpPlForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpPlForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.87,
+   "peak_gib": 1.619
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpRotCuts",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpRotCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.637
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpRotForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpRotForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.2,
+   "peak_gib": 1.558
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpRuns",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 738.41,
+   "cpu_s": 736.1,
+   "peak_gib": 16.73
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpStates",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpStates.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.371
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.IpTable",
+   "file": "ZesuExec/Fn/SortBlock/C9057/IpTable.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.01,
+   "peak_gib": 1.549
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Leaves",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Leaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 9.22,
+   "peak_gib": 1.77
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Lemmas",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 4.64,
+   "peak_gib": 1.787
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvAll",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvAll.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.636
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvCuts",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.84,
+   "peak_gib": 1.803
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvElem",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvElem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.364
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvElemCuts",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvElemCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 9.32,
+   "peak_gib": 2.155
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvElemFacts",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvElemFacts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.74,
+   "peak_gib": 1.638
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.07,
+   "peak_gib": 1.544
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvHead",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvHead.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.82,
+   "peak_gib": 1.672
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvLeaves",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.03,
+   "peak_gib": 1.736
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvLib",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.34,
+   "peak_gib": 1.633
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvNet",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvNet.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.84,
+   "peak_gib": 1.667
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvRuns",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.01,
+   "cpu_s": 13.91,
+   "peak_gib": 3.11
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.LvTable",
+   "file": "ZesuExec/Fn/SortBlock/C9057/LvTable.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.87,
+   "peak_gib": 1.495
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetCheck",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.28,
+   "peak_gib": 1.655
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.54,
+   "peak_gib": 1.57
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.79,
+   "peak_gib": 1.539
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.5,
+   "cpu_s": 19.32,
+   "peak_gib": 2.082
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves5",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.5,
+   "cpu_s": 80.79,
+   "peak_gib": 2.62
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves6",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 11.51,
+   "cpu_s": 146.62,
+   "peak_gib": 3.037
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves7",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.01,
+   "cpu_s": 172.52,
+   "peak_gib": 3.17
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves8",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLeaves8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 23.01,
+   "cpu_s": 212.75,
+   "peak_gib": 3.351
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLemmas",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.15,
+   "peak_gib": 1.682
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetLoop",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetLoop.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 10.15,
+   "peak_gib": 1.997
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 24.52,
+   "cpu_s": 24.02,
+   "peak_gib": 4.109
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 18.51,
+   "cpu_s": 18.76,
+   "peak_gib": 2.2
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns5",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 49.03,
+   "cpu_s": 49.81,
+   "peak_gib": 2.909
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns6",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 80.54,
+   "cpu_s": 81.42,
+   "peak_gib": 2.97
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns7",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 112.56,
+   "cpu_s": 113.27,
+   "peak_gib": 3.202
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetRuns8",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetRuns8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 131.58,
+   "cpu_s": 133.86,
+   "peak_gib": 3.306
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetTable",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetTable.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.523
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.0,
+   "peak_gib": 1.517
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.01,
+   "peak_gib": 1.518
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc5",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.24,
+   "peak_gib": 1.536
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc6",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.61,
+   "peak_gib": 1.535
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc7",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.78,
+   "peak_gib": 1.555
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NetVc8",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NetVc8.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.94,
+   "peak_gib": 1.544
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.NonVac",
+   "file": "ZesuExec/Fn/SortBlock/C9057/NonVac.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.12,
+   "peak_gib": 1.408
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Plan",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Plan.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 7.01,
+   "cpu_s": 6.8,
+   "peak_gib": 1.558
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Pow2",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Pow2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.2,
+   "peak_gib": 1.405
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.41,
+   "peak_gib": 1.561
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves1",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwLeaves1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.86,
+   "peak_gib": 1.723
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves2",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwLeaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.1,
+   "peak_gib": 1.682
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves3",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwLeaves3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.82,
+   "peak_gib": 1.723
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwLeaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.01,
+   "cpu_s": 41.58,
+   "peak_gib": 2.752
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.PwRuns",
+   "file": "ZesuExec/Fn/SortBlock/C9057/PwRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 166.1,
+   "cpu_s": 165.08,
+   "peak_gib": 9.919
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwCpy",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwCpy.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.98,
+   "peak_gib": 1.784
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwElem",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwElem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.35,
+   "peak_gib": 1.712
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwForms",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwForms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.85,
+   "peak_gib": 1.569
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves1",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves1.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.8,
+   "peak_gib": 1.711
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves2",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.65,
+   "peak_gib": 1.889
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves3",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 6.41,
+   "peak_gib": 1.881
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves4",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves4.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 4.81,
+   "peak_gib": 1.877
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves5",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves5.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 6.11,
+   "peak_gib": 1.96
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves6",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves6.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 16.01,
+   "cpu_s": 78.57,
+   "peak_gib": 3.34
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves7",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLeaves7.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 10.51,
+   "cpu_s": 54.85,
+   "peak_gib": 2.79
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwLib",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwLib.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 5.0,
+   "peak_gib": 1.958
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.QwRuns",
+   "file": "ZesuExec/Fn/SortBlock/C9057/QwRuns.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 193.11,
+   "cpu_s": 193.28,
+   "peak_gib": 5.5
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Runs",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 54.53,
+   "cpu_s": 54.09,
+   "peak_gib": 5.964
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.SnapCheck",
+   "file": "ZesuExec/Fn/SortBlock/C9057/SnapCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 15.51,
+   "cpu_s": 15.14,
+   "peak_gib": 3.554
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Snaps",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 6.35,
+   "peak_gib": 1.65
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.C9057.Vc",
+   "file": "ZesuExec/Fn/SortBlock/C9057/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.92,
+   "peak_gib": 1.493
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Cache",
+   "file": "ZesuExec/Fn/SortBlock/Cache.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.08,
+   "peak_gib": 1.432
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Cuts",
+   "file": "ZesuExec/Fn/SortBlock/Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.65,
+   "peak_gib": 1.526
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.InPlace",
+   "file": "ZesuExec/Fn/SortBlock/InPlace.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.97,
+   "peak_gib": 1.446
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Ip1Model",
+   "file": "ZesuExec/Fn/SortBlock/Ip1Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.96,
+   "peak_gib": 1.569
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRedist",
+   "file": "ZesuExec/Fn/SortBlock/IpRedist.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.66,
+   "peak_gib": 1.637
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRoll",
+   "file": "ZesuExec/Fn/SortBlock/IpRoll.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.05,
+   "peak_gib": 1.418
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollDrop",
+   "file": "ZesuExec/Fn/SortBlock/IpRollDrop.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 14.51,
+   "cpu_s": 23.11,
+   "peak_gib": 2.781
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollLem",
+   "file": "ZesuExec/Fn/SortBlock/IpRollLem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.55,
+   "peak_gib": 1.53
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollMerge",
+   "file": "ZesuExec/Fn/SortBlock/IpRollMerge.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.7,
+   "peak_gib": 1.486
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollMergeStep",
+   "file": "ZesuExec/Fn/SortBlock/IpRollMergeStep.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.1,
+   "peak_gib": 1.559
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollPair",
+   "file": "ZesuExec/Fn/SortBlock/IpRollPair.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.87,
+   "peak_gib": 1.524
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.IpRollStep",
+   "file": "ZesuExec/Fn/SortBlock/IpRollStep.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 9.51,
+   "cpu_s": 15.87,
+   "peak_gib": 2.269
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Iter",
+   "file": "ZesuExec/Fn/SortBlock/Iter.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.02,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Level",
+   "file": "ZesuExec/Fn/SortBlock/Level.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.77,
+   "peak_gib": 1.49
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Model",
+   "file": "ZesuExec/Fn/SortBlock/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.384
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Net",
+   "file": "ZesuExec/Fn/SortBlock/Net.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 6.5,
+   "cpu_s": 6.87,
+   "peak_gib": 2.486
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.NetCuts",
+   "file": "ZesuExec/Fn/SortBlock/NetCuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.29,
+   "peak_gib": 1.551
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Pow2",
+   "file": "ZesuExec/Fn/SortBlock/Pow2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.33,
+   "peak_gib": 1.431
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Quad",
+   "file": "ZesuExec/Fn/SortBlock/Quad.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.33,
+   "peak_gib": 1.458
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Snap",
+   "file": "ZesuExec/Fn/SortBlock/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.14,
+   "peak_gib": 1.389
+  },
+  {
+   "module": "ZesuExec.Fn.SortBlock.Spec",
+   "file": "ZesuExec/Fn/SortBlock/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.344
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.Lemmas",
+   "file": "ZesuExec/Fn/SszRoot/Lemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 3.97,
+   "peak_gib": 1.605
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.Model",
+   "file": "ZesuExec/Fn/SszRoot/Model.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 79.56,
+   "cpu_s": 78.92,
+   "peak_gib": 13.866
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgCall",
+   "file": "ZesuExec/Fn/SszRoot/ProgCall.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 4.98,
+   "peak_gib": 1.695
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgDefs",
+   "file": "ZesuExec/Fn/SszRoot/ProgDefs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.5,
+   "cpu_s": 8.3,
+   "peak_gib": 2.448
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgLeaf",
+   "file": "ZesuExec/Fn/SszRoot/ProgLeaf.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.25,
+   "peak_gib": 1.47
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgProof",
+   "file": "ZesuExec/Fn/SszRoot/ProgProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.14,
+   "peak_gib": 1.779
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgRec",
+   "file": "ZesuExec/Fn/SszRoot/ProgRec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 6.42,
+   "peak_gib": 1.764
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgSnapData",
+   "file": "ZesuExec/Fn/SszRoot/ProgSnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.03,
+   "peak_gib": 1.356
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.ProgVc",
+   "file": "ZesuExec/Fn/SszRoot/ProgVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.29,
+   "peak_gib": 1.509
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.Snap",
+   "file": "ZesuExec/Fn/SszRoot/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 36.02,
+   "cpu_s": 35.75,
+   "peak_gib": 5.399
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseDefs",
+   "file": "ZesuExec/Fn/SszRoot/SparseDefs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 146.08,
+   "cpu_s": 145.21,
+   "peak_gib": 3.144
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseProof",
+   "file": "ZesuExec/Fn/SszRoot/SparseProof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.43,
+   "peak_gib": 1.516
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseRec",
+   "file": "ZesuExec/Fn/SszRoot/SparseRec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.59,
+   "peak_gib": 1.495
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseSail",
+   "file": "ZesuExec/Fn/SszRoot/SparseSail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.75,
+   "peak_gib": 1.667
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseSnapData",
+   "file": "ZesuExec/Fn/SszRoot/SparseSnapData.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.02,
+   "peak_gib": 1.397
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.SparseVc",
+   "file": "ZesuExec/Fn/SszRoot/SparseVc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 32.52,
+   "cpu_s": 40.24,
+   "peak_gib": 7.213
+  },
+  {
+   "module": "ZesuExec.Fn.SszRoot.Spec",
+   "file": "ZesuExec/Fn/SszRoot/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.01,
+   "peak_gib": 1.363
+  },
+  {
+   "module": "ZesuExec.Fn.Stage",
+   "file": "ZesuExec/Fn/Stage.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.95,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "ZesuExec.Fn.SvcSteps",
+   "file": "ZesuExec/Fn/SvcSteps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.53,
+   "peak_gib": 1.39
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Calls",
+   "file": "ZesuExec/Fn/TX/Calls.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.44,
+   "peak_gib": 1.704
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Cuts",
+   "file": "ZesuExec/Fn/TX/Cuts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.5,
+   "cpu_s": 3.96,
+   "peak_gib": 1.671
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Done",
+   "file": "ZesuExec/Fn/TX/Done.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.77,
+   "peak_gib": 1.663
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Entry",
+   "file": "ZesuExec/Fn/TX/Entry.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.84,
+   "peak_gib": 1.651
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Err",
+   "file": "ZesuExec/Fn/TX/Err.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.3,
+   "peak_gib": 1.661
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Facts",
+   "file": "ZesuExec/Fn/TX/Facts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 19.51,
+   "cpu_s": 20.95,
+   "peak_gib": 1.765
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Finish",
+   "file": "ZesuExec/Fn/TX/Finish.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 5.83,
+   "peak_gib": 1.881
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Grow",
+   "file": "ZesuExec/Fn/TX/Grow.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.01,
+   "cpu_s": 20.5,
+   "peak_gib": 2.288
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Keys",
+   "file": "ZesuExec/Fn/TX/Keys.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.44,
+   "peak_gib": 1.763
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Leaves2",
+   "file": "ZesuExec/Fn/TX/Leaves2.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.26,
+   "peak_gib": 1.73
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Leaves3",
+   "file": "ZesuExec/Fn/TX/Leaves3.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 16.51,
+   "cpu_s": 36.46,
+   "peak_gib": 3.105
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Outer",
+   "file": "ZesuExec/Fn/TX/Outer.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.02,
+   "peak_gib": 1.649
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Proof",
+   "file": "ZesuExec/Fn/TX/Proof.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.0,
+   "cpu_s": 7.86,
+   "peak_gib": 2.65
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Regions",
+   "file": "ZesuExec/Fn/TX/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.515
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Ret",
+   "file": "ZesuExec/Fn/TX/Ret.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.99,
+   "peak_gib": 1.645
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Room",
+   "file": "ZesuExec/Fn/TX/Room.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 4.77,
+   "peak_gib": 1.772
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Runs",
+   "file": "ZesuExec/Fn/TX/Runs.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.01,
+   "cpu_s": 8.7,
+   "peak_gib": 2.088
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Sail",
+   "file": "ZesuExec/Fn/TX/Sail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.57
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Snap",
+   "file": "ZesuExec/Fn/TX/Snap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 5.5,
+   "cpu_s": 5.35,
+   "peak_gib": 2.288
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Snaps",
+   "file": "ZesuExec/Fn/TX/Snaps.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.39,
+   "peak_gib": 1.483
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Spec",
+   "file": "ZesuExec/Fn/TX/Spec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.51,
+   "cpu_s": 8.3,
+   "peak_gib": 2.277
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Store",
+   "file": "ZesuExec/Fn/TX/Store.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.96,
+   "peak_gib": 1.628
+  },
+  {
+   "module": "ZesuExec.Fn.TX.Vc",
+   "file": "ZesuExec/Fn/TX/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 15.51,
+   "cpu_s": 25.38,
+   "peak_gib": 2.712
+  },
+  {
+   "module": "ZesuExec.Fn.WinSnap",
+   "file": "ZesuExec/Fn/WinSnap.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.78,
+   "peak_gib": 1.343
+  },
+  {
+   "module": "ZesuExec.Image",
+   "file": "ZesuExec/Image.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.08,
+   "peak_gib": 1.348
+  },
+  {
+   "module": "ZesuExec.Image.Cfg",
+   "file": "ZesuExec/Image/Cfg.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.97,
+   "peak_gib": 0.716
+  },
+  {
+   "module": "ZesuExec.Image.Expected",
+   "file": "ZesuExec/Image/Expected.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 33.02,
+   "cpu_s": 43.38,
+   "peak_gib": 2.522
+  },
+  {
+   "module": "ZesuExec.Image.Gen",
+   "file": "ZesuExec/Image/Gen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 19.51,
+   "cpu_s": 23.04,
+   "peak_gib": 2.237
+  },
+  {
+   "module": "ZesuExec.Image.Names",
+   "file": "ZesuExec/Image/Names.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "2d53c3d218c27316c54bf3a2a243c240a503a4f9",
+   "measured": "2026-12-01T15:48:49Z",
+   "threads": 3,
+   "wall_s": 1.0,
+   "cpu_s": 0.54,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Logic",
+   "file": "ZesuExec/Logic.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.89,
+   "peak_gib": 1.36
+  },
+  {
+   "module": "ZesuExec.Machine",
+   "file": "ZesuExec/Machine.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "2d53c3d218c27316c54bf3a2a243c240a503a4f9",
+   "measured": "2026-12-01T15:48:57Z",
+   "threads": 1,
+   "wall_s": 0.564,
+   "cpu_s": 0.44,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "ZesuExec.Platform",
+   "file": "ZesuExec/Platform.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "2d53c3d218c27316c54bf3a2a243c240a503a4f9",
+   "measured": "2026-12-01T15:48:49Z",
+   "threads": 3,
+   "wall_s": 0.134,
+   "cpu_s": 0.41,
+   "peak_gib": 0.743
+  },
+  {
+   "module": "ZesuExec.Sail.Axioms",
+   "file": "ZesuExec/Sail/Axioms.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.09,
+   "peak_gib": 1.49
+  },
+  {
+   "module": "ZesuExec.Sail.Decode",
+   "file": "ZesuExec/Sail/Decode.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 18.51,
+   "cpu_s": 284.44,
+   "peak_gib": 3.262
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Bitmanip",
+   "file": "ZesuExec/Sail/Forms/Bitmanip.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 8.01,
+   "cpu_s": 10.21,
+   "peak_gib": 1.81
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Branch",
+   "file": "ZesuExec/Sail/Forms/Branch.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.0,
+   "peak_gib": 1.462
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Common",
+   "file": "ZesuExec/Sail/Forms/Common.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 9.51,
+   "cpu_s": 14.54,
+   "peak_gib": 1.75
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Compressed",
+   "file": "ZesuExec/Sail/Forms/Compressed.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 31.52,
+   "cpu_s": 123.26,
+   "peak_gib": 2.4
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Jump",
+   "file": "ZesuExec/Sail/Forms/Jump.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.59,
+   "peak_gib": 1.58
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Load",
+   "file": "ZesuExec/Sail/Forms/Load.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.24,
+   "peak_gib": 1.651
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Mem",
+   "file": "ZesuExec/Sail/Forms/Mem.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.64,
+   "peak_gib": 1.517
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Misaligned",
+   "file": "ZesuExec/Sail/Forms/Misaligned.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 3.67,
+   "peak_gib": 1.568
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.RegWrite",
+   "file": "ZesuExec/Sail/Forms/RegWrite.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 3.82,
+   "peak_gib": 1.68
+  },
+  {
+   "module": "ZesuExec.Sail.Forms.Store",
+   "file": "ZesuExec/Sail/Forms/Store.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.44,
+   "peak_gib": 1.579
+  },
+  {
+   "module": "ZesuExec.Sail.InitCheck",
+   "file": "ZesuExec/Sail/InitCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.79,
+   "peak_gib": 1.38
+  },
+  {
+   "module": "ZesuExec.Sail.ModelInit",
+   "file": "ZesuExec/Sail/ModelInit.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.1,
+   "peak_gib": 1.435
+  },
+  {
+   "module": "ZesuExec.Sail.Rel",
+   "file": "ZesuExec/Sail/Rel.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.04,
+   "peak_gib": 1.475
+  },
+  {
+   "module": "ZesuExec.Sail.Run",
+   "file": "ZesuExec/Sail/Run.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.58,
+   "peak_gib": 1.521
+  },
+  {
+   "module": "ZesuExec.Sail.Step",
+   "file": "ZesuExec/Sail/Step.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.46
+  },
+  {
+   "module": "ZesuExec.Service",
+   "file": "ZesuExec/Service.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.74,
+   "peak_gib": 1.331
+  },
+  {
+   "module": "ZesuExec.Service.Arch",
+   "file": "ZesuExec/Service/Arch.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.84,
+   "peak_gib": 1.328
+  },
+  {
+   "module": "ZesuExec.Service.Basic",
+   "file": "ZesuExec/Service/Basic.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.9,
+   "peak_gib": 1.348
+  },
+  {
+   "module": "ZesuExec.Service.Memcpy",
+   "file": "ZesuExec/Service/Memcpy.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.93,
+   "peak_gib": 1.37
+  },
+  {
+   "module": "ZesuExec.Service.Memset",
+   "file": "ZesuExec/Service/Memset.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.81,
+   "peak_gib": 1.328
+  },
+  {
+   "module": "ZesuExec.Service.Sha256f",
+   "file": "ZesuExec/Service/Sha256f.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.388
+  },
+  {
+   "module": "ZesuExec.Sym.Compose",
+   "file": "ZesuExec/Sym/Compose.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.42,
+   "peak_gib": 1.403
+  },
+  {
+   "module": "ZesuExec.Sym.Env",
+   "file": "ZesuExec/Sym/Env.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.02,
+   "peak_gib": 1.387
+  },
+  {
+   "module": "ZesuExec.Sym.Exec",
+   "file": "ZesuExec/Sym/Exec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.25,
+   "peak_gib": 1.406
+  },
+  {
+   "module": "ZesuExec.Sym.Join",
+   "file": "ZesuExec/Sym/Join.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.31,
+   "peak_gib": 1.451
+  },
+  {
+   "module": "ZesuExec.Sym.LoadStore",
+   "file": "ZesuExec/Sym/LoadStore.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.67,
+   "peak_gib": 1.454
+  },
+  {
+   "module": "ZesuExec.Sym.MemLemmas",
+   "file": "ZesuExec/Sym/MemLemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.26,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Sym.Pretty",
+   "file": "ZesuExec/Sym/Pretty.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.96,
+   "peak_gib": 1.338
+  },
+  {
+   "module": "ZesuExec.Sym.Smart",
+   "file": "ZesuExec/Sym/Smart.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.89,
+   "peak_gib": 1.368
+  },
+  {
+   "module": "ZesuExec.Sym.SmartLemmas",
+   "file": "ZesuExec/Sym/SmartLemmas.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 2.47,
+   "peak_gib": 1.495
+  },
+  {
+   "module": "ZesuExec.Sym.Sound",
+   "file": "ZesuExec/Sym/Sound.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 4.01,
+   "peak_gib": 1.54
+  },
+  {
+   "module": "ZesuExec.Sym.Summary",
+   "file": "ZesuExec/Sym/Summary.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 3.34,
+   "peak_gib": 1.615
+  },
+  {
+   "module": "ZesuExec.Sym.Tactic",
+   "file": "ZesuExec/Sym/Tactic.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 0.99,
+   "peak_gib": 1.397
+  },
+  {
+   "module": "ZesuExec.Sym.Types",
+   "file": "ZesuExec/Sym/Types.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.01,
+   "peak_gib": 1.43
+  },
+  {
+   "module": "ZesuExec.Test.AddrGen",
+   "file": "ZesuExec/Test/AddrGen.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.88,
+   "peak_gib": 1.348
+  },
+  {
+   "module": "ZesuExec.Test.Auto",
+   "file": "ZesuExec/Test/Auto.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 12.51,
+   "cpu_s": 12.49,
+   "peak_gib": 2.369
+  },
+  {
+   "module": "ZesuExec.Test.Budget",
+   "file": "ZesuExec/Test/Budget.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.85,
+   "peak_gib": 1.488
+  },
+  {
+   "module": "ZesuExec.Test.Census",
+   "file": "ZesuExec/Test/Census.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.95,
+   "peak_gib": 1.378
+  },
+  {
+   "module": "ZesuExec.Test.Decode",
+   "file": "ZesuExec/Test/Decode.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 35.52,
+   "cpu_s": 35.3,
+   "peak_gib": 4.677
+  },
+  {
+   "module": "ZesuExec.Test.Difftest",
+   "file": "ZesuExec/Test/Difftest.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.3,
+   "peak_gib": 1.513
+  },
+  {
+   "module": "ZesuExec.Test.DifftestSail",
+   "file": "ZesuExec/Test/DifftestSail.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.05,
+   "peak_gib": 1.5
+  },
+  {
+   "module": "ZesuExec.Test.EvmInitCheck",
+   "file": "ZesuExec/Test/EvmInitCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.74,
+   "peak_gib": 1.395
+  },
+  {
+   "module": "ZesuExec.Test.Sym",
+   "file": "ZesuExec/Test/Sym.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 2.58,
+   "peak_gib": 1.684
+  },
+  {
+   "module": "ZesuExec.Test.Vc",
+   "file": "ZesuExec/Test/Vc.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 3.18,
+   "peak_gib": 2.281
+  },
+  {
+   "module": "ZesuExec.Test.VcAlt",
+   "file": "ZesuExec/Test/VcAlt.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 3.18,
+   "peak_gib": 1.441
+  },
+  {
+   "module": "ZesuExec.Top.Statement",
+   "file": "ZesuExec/Top/Statement.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.83,
+   "peak_gib": 1.507
+  },
+  {
+   "module": "ZesuExec.Vc.Addr",
+   "file": "ZesuExec/Vc/Addr.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "2d53c3d218c27316c54bf3a2a243c240a503a4f9",
+   "measured": "2026-12-01T15:48:49Z",
+   "threads": 3,
+   "wall_s": 0.719,
+   "cpu_s": 0.24,
+   "peak_gib": 0.972
+  },
+  {
+   "module": "ZesuExec.Vc.Assemble",
+   "file": "ZesuExec/Vc/Assemble.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 2.08,
+   "peak_gib": 1.456
+  },
+  {
+   "module": "ZesuExec.Vc.AssembleW",
+   "file": "ZesuExec/Vc/AssembleW.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.5,
+   "cpu_s": 2.08,
+   "peak_gib": 1.43
+  },
+  {
+   "module": "ZesuExec.Vc.AssertTest",
+   "file": "ZesuExec/Vc/AssertTest.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.07,
+   "peak_gib": 1.357
+  },
+  {
+   "module": "ZesuExec.Vc.CensusPlan",
+   "file": "ZesuExec/Vc/CensusPlan.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 2.0,
+   "cpu_s": 1.67,
+   "peak_gib": 1.438
+  },
+  {
+   "module": "ZesuExec.Vc.Facts",
+   "file": "ZesuExec/Vc/Facts.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.31,
+   "peak_gib": 1.418
+  },
+  {
+   "module": "ZesuExec.Vc.Form",
+   "file": "ZesuExec/Vc/Form.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.13,
+   "peak_gib": 1.389
+  },
+  {
+   "module": "ZesuExec.Vc.Goals",
+   "file": "ZesuExec/Vc/Goals.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.89,
+   "peak_gib": 1.342
+  },
+  {
+   "module": "ZesuExec.Vc.LeafCheck",
+   "file": "ZesuExec/Vc/LeafCheck.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 3.0,
+   "cpu_s": 3.82,
+   "peak_gib": 1.49
+  },
+  {
+   "module": "ZesuExec.Vc.Legacy",
+   "file": "ZesuExec/Vc/Legacy.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.8,
+   "peak_gib": 1.369
+  },
+  {
+   "module": "ZesuExec.Vc.Regions",
+   "file": "ZesuExec/Vc/Regions.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.57,
+   "peak_gib": 1.392
+  },
+  {
+   "module": "ZesuExec.Vc.RunWith",
+   "file": "ZesuExec/Vc/RunWith.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.91,
+   "peak_gib": 1.388
+  },
+  {
+   "module": "ZesuExec.Vc.SimpAttr",
+   "file": "ZesuExec/Vc/SimpAttr.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.77,
+   "peak_gib": 1.366
+  },
+  {
+   "module": "ZesuExec.Vc.Sound",
+   "file": "ZesuExec/Vc/Sound.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 1.03,
+   "peak_gib": 1.396
+  },
+  {
+   "module": "ZesuExec.Vc.SoundRec",
+   "file": "ZesuExec/Vc/SoundRec.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.19,
+   "peak_gib": 1.421
+  },
+  {
+   "module": "ZesuExec.Vc.SoundW",
+   "file": "ZesuExec/Vc/SoundW.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.06,
+   "peak_gib": 1.371
+  },
+  {
+   "module": "ZesuExec.Vc.Status",
+   "file": "ZesuExec/Vc/Status.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.5,
+   "cpu_s": 1.74,
+   "peak_gib": 1.435
+  },
+  {
+   "module": "ZesuExec.Vc.Tactics",
+   "file": "ZesuExec/Vc/Tactics.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 4.0,
+   "cpu_s": 3.73,
+   "peak_gib": 1.51
+  },
+  {
+   "module": "ZesuExec.Vc.Types",
+   "file": "ZesuExec/Vc/Types.lean",
+   "ok": true,
+   "source": "s37",
+   "wall_s": 1.0,
+   "cpu_s": 0.86,
+   "peak_gib": 1.375
   }
- ]
+ ],
+ "events": []
 }

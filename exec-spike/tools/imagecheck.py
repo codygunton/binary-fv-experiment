@@ -4,8 +4,8 @@
 Checks first that every read-only range in `tools/gen_image.sh` is at most 32 bytes (except the
 `legacy_rodata` ranges of `map/image_sensitive.json`, which predate the rule) and that the
 decode-table count in `ZesuExec/Test/Decode.lean` equals the table in `Image/Expected.lean`; then
-builds each module of `map/image_sensitive.json` one at a time, each under the fence
-(`systemd-run ... MemoryMax=48G`). Exits 0 iff every check and build passes.
+builds the modules of `map/image_sensitive.json` with one `tools/build.py` run (rule 13). Exits 0
+iff every check and the build pass.
 """
 import json
 import os
@@ -14,10 +14,6 @@ import subprocess
 import sys
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# One module per job; lake still builds that module's stale imports in parallel, so each job runs
-# under the full-build lock at rule 13's 64 GiB (a 48 GiB fence killed C10553/Plan's rebuild).
-FENCE = ['/usr/bin/flock', '/home/cody/.cache/zesu-tmp/fullbuild.lock', 'systemd-run', '--user',
-         '--scope', '--slice=zesuworkloads.slice', '-p', 'MemoryMax=64G', '-q', '--']
 MAX_RODATA = 32
 
 
@@ -44,15 +40,10 @@ def main():
         m = re.search(r'decode_table_size : Expected\.table\.length = (\d+)', f.read())
     if not m or int(m.group(1)) != count:
         fails.append(f'decode_table_size is {m and m.group(1)}, Expected.lean has {count}')
-    for mod in cfg['modules']:
-        r = subprocess.run(FENCE + ['lake', 'build', '+' + mod], cwd=P, capture_output=True,
-                           text=True)
-        ok = r.returncode == 0
-        print(f'{"PASS" if ok else "FAIL"} {mod}', flush=True)
-        if not ok:
-            errs = [ln for ln in r.stdout.splitlines() if ln.startswith('error')]
-            print('\n'.join(errs[:5]))
-            fails.append(f'{mod} does not build')
+    r = subprocess.run([sys.executable, os.path.join(P, 'tools', 'build.py')]
+                       + ['+' + m for m in cfg['modules']], cwd=P)
+    if r.returncode != 0:
+        fails.append(f'tools/build.py of {len(cfg["modules"])} modules failed (rc {r.returncode})')
     for x in fails:
         print('FAIL', x)
     print('imagecheck:', 'PASS' if not fails else f'FAIL ({len(fails)})')

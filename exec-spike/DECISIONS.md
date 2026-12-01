@@ -938,3 +938,58 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Choice:** stop. The remaining work (12 leaves at the observed ~$3.6 per closed cut point, plus regenerating four run families on `netStops` and assembly) does not fit in $38; a partial sitting would leave the same open items. **Rule:** S33 gate ("closed, or the stop report with what remains"); a gate's stop is recorded and the next stage starts.
 - **What remains:** the 12 leaves listed in GO § S33 finish; run generators on `netStops`; `RunAliases`; `zesu_assemble B9057`; `b9057_spec`/`_sail` and guards.
 - **Undo:** dispatch a sitting with a new cap.
+
+## D-S38.3a–f. S38.3 build tool (S38Build, 2026-12-01, branch `s383`)
+
+### D-S38.3a. Which peak a module is admitted with
+
+- **Options:** S37's alone-run max RSS, its cgroup `memory.peak`, the wave-build sample, or the
+  largest of them. **Choice:** the largest of alone max RSS, wave-build and parallel peaks; new
+  measurements are `VmHWM` (max RSS). RSS counts shared `.olean` pages in every process, so the
+  sum over-estimates (a 4-module build with 1.4 GiB RSS each ran inside a 0.5 GiB fence).
+  Unmeasured modules: 6 GiB (S37: 602 of 634 below 6 GiB); Lake: 1 GiB. **Rule:** "anything
+  else": smaller scope (no kills to diagnose). **Evidence:** `map/buildprofile/modules.json`,
+  `BUILDPROFILE.md` § S37.4.3. **Undo:** `build.seed`, `DEFAULT_PEAK_GIB`, `LAKE_GIB`.
+
+### D-S38.3b. How much memory a build asks for
+
+- **Options:** a fixed grant; the grant of a chosen `N`; any grant between "largest module
+  alone" and "every module at once (at most one per CPU)". **Choice:** the last, first come
+  first served: earlier waiters' least needs are set aside before a later build is admitted, so
+  a large build is not starved. A build whose largest module exceeds 150 GiB runs alone.
+  **Rule:** plan S38.3 ("picks the largest N whose worst case fits the memory it is granted";
+  "waits for memory, not for a lock"). **Undo:** `build.grant_of`, `build.request`.
+
+### D-S38.3c. How the rebuild set is found
+
+- **Options:** reproduce Lake's source hash (it is not Lean's `String.hash`; tried, no match),
+  ask Lake (`--no-build` stops at the first stale job), or source mtime against the `.trace`
+  plus a SHA-1 record of the last successful `build.py` build. **Choice:** the last. A file
+  touched by a checkout but unchanged is fresh; an unrecorded newer file counts as changed (it
+  can only lower `N`). **Rule:** "anything else": smaller scope. **Undo:** `build.stale`.
+
+### D-S38.3d. A memory kill at `N=1`
+
+- **Question:** "retry once with `N` halved" when `N` is already 1. **Choice:** no retry (the
+  same run again); the event is recorded with `retry_threads: null` and the build fails.
+  **Rule:** "anything else": cheaper. A Lake process killed by SIGKILL (rc −9/137) also counts as
+  a memory kill: the scope can die before the first 0.5 s sample. **Undo:** `build.build_cmd`.
+
+### D-S38.3e. `imagecheck.py` and `verify.sh`
+
+- **Choice:** `imagecheck.py` builds the image-sensitive modules in one `build.py` run (it sizes
+  `N`), not one by one under a 64 GiB fence; it reports the build's exit, not a line per module.
+  `verify.sh`'s map-freshness check builds `zesu-status` with `build.py` before `lake exe` (which
+  would otherwise build outside the ledger). `pack.py`/`prove_item.py`'s fenced `lake env lean`
+  of one scratch file is a check, not a build of package modules, and is left as it is.
+  **Rule:** rule 13 (builds only through `build.py`); smaller scope. **Undo:** revert the two
+  files.
+
+### D-S38.3f. `map/build.json` schema
+
+- **Choice:** `zmap.build.v2`: one row per module (`module`, `file`, `wall_s`, `cpu_s`,
+  `peak_gib`, `ok`, `source`, `commit`, `measured`, `threads`) and `events`; the latest
+  measurement replaces the row, a failed module keeps the larger peak. The v1 rows of
+  `buildstat.py` (2026-11-28, 116 modules) are replaced by S37's 885. `zmap metrics`' `build` group
+  reads the new fields. **Rule:** plan S38.3 ("seed from S37"); smaller scope. **Undo:**
+  `git checkout 2d53c3d2 -- map/build.json tools/zmap/metrics.py`.

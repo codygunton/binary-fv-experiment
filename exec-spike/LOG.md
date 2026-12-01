@@ -2164,3 +2164,44 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   (`IpXDc8`), `578c_a1_1/a3_1` (`IpXIh2`), `578c_a1_3/a3_3` (`IpXBs2`); commit `fe990895`. Focused
   `lake build +ZesuExec` 822 jobs OK. Open: the 12 time-only leaves; a draft of `55f8_3` did not
   build and was deleted. No assembly (S33-24). No sub-agent tool, so no provers were dispatched.
+
+## S38.3 One build tool, no lock, no waves (S38Build, 2026-12-01, branch `s383`)
+
+- **How to build from now on (rule 13):** `tools/build.py [targets…]` is the only way to build.
+  Targets as for `lake build` (`+Module`, a library or executable, nothing for the defaults), or a
+  `.lean` file or a directory (its modules). `tools/build.py --cone FILE` prints what an edit to
+  FILE rebuilds and the estimated time; `--dry-run` prints the rebuild set, grant and `N`;
+  `--profile` stores a lakeprof log and report in `map/buildprofile/<commit>/`; `--mem GIB` asks
+  for less. There is no `fullbuild.lock` and no wave build any more.
+- `tools/build.py`: rebuild set from the import graph (`lakefile.lean`'s libraries, header
+  imports) and the changed sources (no `.olean`/`.trace`, or newer than the `.trace` with a
+  SHA-1 other than the one recorded at the last successful build in `.lake/build.py-sources.json`);
+  peaks from `map/build.json`; `N` = the largest count whose `N` largest peaks plus 1 GiB fit the
+  grant; `LEAN_NUM_THREADS=N lake build` in a `systemd-run --user --scope` with `MemoryMax` = grant
+  and no swap; one retry at `N/2` after a memory kill, recorded under `events` in
+  `map/build.json`; per rebuilt module wall (Lake's log), CPU and peak RSS (`VmHWM` of the scope's
+  `lean` processes, sampled every 0.5 s) merged into `map/build.json`. Admission ledger
+  `/home/cody/.cache/zesu-tmp/buildbudget.json` (file lock held for milliseconds; 150 GiB for all
+  worktrees; first come first served; dead builds dropped by pid and start time).
+- `map/build.json` is schema `zmap.build.v2`, seeded from S37's `map/buildprofile/modules.json`
+  (copied from `exec-spike` `d17d0b56`): 885 modules, 825 with a peak. `zmap metrics` reads
+  `cpu_s` and `peak_gib`. Deleted: `tools/wavebuild.py`, `tools/buildstat.py` (and its test).
+  `tools/imagecheck.py` builds `map/image_sensitive.json`'s modules in one `build.py` run;
+  `tools/verify.sh --build` and its map-freshness check and `make -C tools/zmap status` build
+  through `build.py`.
+- **Unverified item confirmed** (toy package, two git worktrees, 4 modules of `IO.sleep 4000`,
+  Lean 4.29.0): `LEAN_NUM_THREADS` bounds Lake's concurrent `lean` processes (`N=1` 17.1 s, `N=4`
+  4.5 s). Two `lake build` runs in different worktrees do not block each other (together 4.7 s).
+  Two `lake build` runs in one worktree do not serialise either: both built all four modules at
+  once. `build.py` in one worktree: the second run printed "another build.py runs in this
+  worktree; waiting for it", started after the first ended and found 0 of 4 modules to rebuild.
+- Real build (this worktree, `.lake` empty, `--mem 20`): `+ZesuExec.Machine`, 4 modules, fence
+  5.9 GiB, `N=4`, peaks 1.36 to 1.40 GiB measured and merged; rerun 0 of 4; a touched but
+  unchanged `Platform.lean` 0 of 4; an edited one 2 of 4. Memory kill forced with test peaks of
+  0.03 GiB (fence 0.1 GiB, `N=2`): killed, retried at `N=1`, killed, event recorded, exit 137.
+  `--profile`: lakeprof log and report written.
+- What the seeded peaks imply: a full build asks for 150 GiB and runs at `N=4` (the four largest
+  peaks, `MergeInPlace/C9098/Leaves` 45.6, `Memset/Table` 41.4, `AeLessThan/Proof` 26.4,
+  `MergeInPlace/C11564/Leaves` 24.5 GiB, sum 139 GiB); estimate 3,045 s, critical path
+  2,444 s. 23 modules peak above 8 GiB; S38.2 lowers them and raises `N`.
+- Decisions D-S38.3a to D-S38.3f. Ledger 913 (S38Build).
