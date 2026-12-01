@@ -1043,3 +1043,110 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   agents' checks (S38.5 adds files). A run file over budget is S38.8's per-module budget check
   on `map/build.json` to catch. **Rule:** "anything else": smaller scope. **Undo:**
   add the call to `zmap check`.
+
+## D-S38.2.4a–e, D-S38.2.5a–b. S38.2 items 4 and 5: tables, snapshots, axiom guards (S38Tables, 2026-12-01, branch `s38-hot4`)
+
+### D-S38.2.4a. How `Memset/Table.table_words` is split
+
+- **Question:** "per segment of at most 256 words": what each part evaluates. **Options:** (1) the
+  same `decide +kernel` over `zesuImage` on 4 ranges of 64 entries; (2) look up, once per block,
+  the one code segment meeting the block's bytes (`segCheck`: `zesuImage.text.filter segHits`
+  is a single segment) and check the block's words in that segment only, with a general lemma
+  (`segCheck_spec`) that `zesuImage.word? pc` is that segment's word for every `pc` of the block.
+  **Choice:** (2): blocks of 64, 64, 64, 61 entries in `fn_memset_p0` and 3 in `fn_memset_p1`
+  (each at most 256 words); the `addi` decoding facts by one image-free `decide` over the 256
+  entries; `table_words` (statement unchanged) combines them. Option (1) still scans the image
+  for each of the 768 words. **Rule:** rule 26 (look up the one segment the proof needs); plan
+  S38.2.4. **Evidence:** `Image/Gen.lean` (`fn_memset_p0` base `0x800e06f0`, 1,024 words;
+  `fn_memset_p1` base `0x800e16f0`); S37 `Fn.Memset.Table` 41.4 GiB, `table_words` 229 s.
+  **Undo:** `git checkout 0a441984 -- ZesuExec/Fn/Memset/Table.lean`.
+
+### D-S38.2.4b. `table_words`' axioms
+
+- **Question:** `table_words` depended on `[propext]`; the split proof (`omega`, `simp`, list
+  lemmas) depends on `[propext, Classical.choice, Quot.sound]`. **Options:** keep the old list by
+  avoiding those tactics, or accept it. **Choice:** accept: `table_words` is not an end theorem
+  and has no guard; `memset_spec` and `memset_sail` already list all three, so no guarded list
+  changes (checked: every `#guard_msgs` of the tree passes). **Rule:** rule 3 (only the three
+  standard axioms); smaller scope. **Undo:** as D-S38.2.4a.
+
+### D-S38.2.4c. Which `post_snapshot` theorems are "above 4 GiB"
+
+- **Question:** S37 measured per-command memory for one `post_snapshot` (`Rotate.C10572`, 17 GiB).
+  **Choice:** every module whose S37 peak is above 4 GiB and whose largest cost is a
+  `post_snapshot`: `Rotate.C10572.Proof` (17.1 GiB), `Rotate.C12629.Proof` (7.3),
+  `Rotate.C8330.Proof` (4.9), `SszRoot.Snap` (5.4; `Sparse.` and `Prog.post_snapshot`). Not
+  changed: `AeLessThan.Proof`, `BaLessThan.Proof` and `MemSwap.C9080.Proof` (their peaks are the
+  `zesu_assemble` command, item 3; `post_snapshot` 0.2 s there), `SortBlock.C10553.SnapCheck`
+  (5.4 GiB, already one theorem per snapshot). **Rule:** "anything else": smaller scope.
+  **Evidence:** `map/buildprofile/decls_top10.json`, `map/build.json`. **Undo:** revert the files
+  of D-S38.2.4d.
+
+### D-S38.2.4d. Where the per-snapshot theorems live
+
+- **Choice:** the `Rotate` copies' `post_snapshot` moves out of `Proof.lean` into a new
+  `C<k>/SnapCheck.lean` (the `MergeInPlace`/`SortBlock` layout): `snap<i>_ok` per snapshot,
+  `post_snapshot` by `simp only [snaps, List.all_cons, …]`; same name and statement, so
+  `zesu-status` still finds it; `ZesuExec.lean` imports the three files. `SszRoot` keeps its file:
+  `Sparse.snap<i>_ok`/`Prog.snap<i>_ok` over `snaps[i]` and `all_of_getElem` (snapshots are one
+  generated list, not named). Axioms unchanged: Rotate `[propext]`, SszRoot `[propext,
+  Quot.sound]`. **Rule:** plan S38.2.4; S38.8 (checks off the proof chain). **Cost:** the
+  `C10572/Proof.lean` edit rebuilds its 168-module cone once; later snapshot edits rebuild only
+  `SnapCheck`. **Undo:** `git checkout 0a441984 -- ZesuExec/Fn/Rotate ZesuExec/Fn/SszRoot/Snap.lean
+  ZesuExec.lean` and delete the three `SnapCheck.lean`.
+
+### D-S38.2.4e. Branch above the 100-module merge limit
+
+- **Question:** S38.8 splits a branch whose targeted check rebuilds more than 100 modules; the
+  `Memset/Table.lean` edit alone rebuilds 223 (`build.py --cone`), the `Rotate/C10572/Proof.lean`
+  edit 168. **Options:** skip the items, or land them as separate commits. **Choice:** one commit
+  per item (Table; snapshots; axiom guards), each mergeable alone; neither file can be split
+  further (the cones are their importers'). **Rule:** plan S38.2 names the items; "anything
+  else": smaller scope. **Undo:** revert the commit.
+
+### D-S38.2.5a. Which directory owns a guard
+
+- **Choice:** the directory of the module declaring the theorem: a family copy's own directory
+  (`Fn/Rotate/C8330/Axioms.lean`, `Fn/MergeInPlace/C9098/…`, `Fn/SortBlock/C10553/…`,
+  `Fn/MemSwap/C9080/…`); a directory holding several functions keeps one file (`Fn/Alloc`,
+  `Fn/Scratch`, `Fn/SszRoot`); `Compliance/<F>.lean` theorems go to `Fn/<F>/Axioms.lean`
+  (`Compliance/DTFAgree.decode_rel` to `Fn/DTF`). The root `Axioms.lean` keeps 13 framework
+  guards (`Sym`, `Sail`, `Vc`, `Fn/Preserve.svc_framed`). 145 guards moved to 30 files, text
+  unchanged; each file imports only the modules declaring its theorems. The root `Axioms.lean`
+  imports the 30 files (not `ZesuExec.lean`): `Test/Vc.lean` imports the root file and its
+  `legacyFns` check and `zesu_auto Toy` need every function's modules, as before. **Rule:** plan
+  S38.2.5; S38.5's per-function layout. **Undo:** `git checkout 0a441984 -- ZesuExec/Axioms.lean`
+  and delete `ZesuExec/Fn/**/Axioms.lean`.
+
+### D-S38.2.5b. Guards already inside function modules
+
+- **Question:** 27 `#print axioms` guards sit in `Fn/*/Proof.lean`, `Compliance/*.lean`,
+  `Sail/Axioms.lean`, `Test/*.lean`. **Choice:** left where they are: item 5 names the root file,
+  and moving them edits modules with large cones (`F1/Proof.lean` …). **Rule:** smaller scope.
+  **Undo:** —
+
+## D-S38.3g–h. `build.py` fix: rebuild set, memory kill (S38Build, 2026-12-01, branch `s38-buildfix`)
+
+### D-S38.3g. The rebuild set is Lake's own (replaces D-S38.3c)
+
+- **Question:** how to see the modules Lake must rebuild because an import was rebuilt.
+  **Options:** (a) the coordinator's proposal: a module is stale when its `.olean`/`.trace` is
+  older than an import's; (b) records of import `.olean` hashes kept by `build.py`; (c) read
+  Lake's `.trace` files and recompute Lake's hashes. **Choice:** (c). (a) fails in every
+  worktree made by `tools/new_worktree.sh`: `cp -r` gives `.lake` files copy-order times, and
+  in `wt-bfix` it counted 844 of 935 modules with no change. (b) cannot judge modules built
+  before the records existed (it missed 4 of the 7 modules Lake reports). (c) matches
+  `lake build --no-build` exactly here. **Rule:** evidence first (Lake's own record), then
+  "anything else": fewer moving parts (no state file). **Evidence:** Lake
+  `Build/Module.lean:441-475` (`importAllArts` = `mix nil olean`), `:282-305` (legacy
+  transitive trace), `Build/Trace.lean:107,169-177`, `lean.h:1952` (`lean_uint64_mix_hash`).
+  **Limit:** for files using the module system (`module` header) the artifact hash mixes four
+  artifacts; their importers then count as stale (more rebuilt, never fewer).
+  **Undo:** revert `tools/build.py` to `4a6aba31`.
+
+### D-S38.3h. SIGTERM counts as a memory kill
+
+- **Choice:** rc 143/−15 of the scope counts as a memory kill (retry at `N/2`, event recorded),
+  beside the sampler's `oom_kill` count and rc 137/−9. `OOMPolicy` stays `stop`: the build fails
+  fast and the retry starts sooner. A user's SIGTERM is also retried once (harmless).
+  **Rule:** the coordinator's bug report; cheaper. **Undo:** `memory_killed`.
