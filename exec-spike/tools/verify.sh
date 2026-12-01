@@ -11,17 +11,14 @@ for a in "$@"; do
     *) echo "usage: tools/verify.sh [--build]" >&2; exit 2 ;;
   esac
 done
-GTIME=/home/cody/.cache/zesu-tmp/exec-spike/gtime/bin/time
-[ -x "$GTIME" ] || GTIME=/usr/bin/time
-
 declare -a RESULTS
 FAIL=0
 record() { RESULTS+=("$1: $2"); [ "$2" = PASS ] || FAIL=1; }
 
 if [ "$BUILD" = 1 ]; then
-  echo "== 1. clean build"
+  echo "== 1. clean build (tools/build.py, rule 13)"
   rm -rf .lake/build
-  if "$GTIME" -v lake build; then record "1 clean build" PASS; else record "1 clean build" FAIL; fi
+  if tools/build.py; then record "1 clean build" PASS; else record "1 clean build" FAIL; fi
 fi
 
 echo "== 2. forbidden constructs"
@@ -53,8 +50,8 @@ fresh=""
 if [ ! -f map/map.json ] || [ ! -f map/status.json ]; then fresh="map/map.json or map/status.json missing"
 elif [ map/map.json -ot map/static.json ] || [ map/map.json -ot map/status.json ]; then
   fresh="map/map.json is older than map/static.json or map/status.json"
-elif ! lake exe zesu-status 2>/dev/null | cmp -s - map/status.json; then
-  fresh="map/status.json differs from the current lake exe zesu-status output"
+elif ! tools/build.py zesu-status >&2 || ! lake exe zesu-status 2>/dev/null | cmp -s - map/status.json; then
+  fresh="map/status.json differs from the current zesu-status output (built by tools/build.py)"
 fi
 if [ -z "$fresh" ]; then record "map freshness" PASS
 else echo "$fresh; run make -C tools/zmap map"; record "map freshness" FAIL; fi

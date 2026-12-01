@@ -2,7 +2,6 @@
 state rule, classes, metrics, history, brief, check, cost model, build measurements."""
 import copy
 import datetime
-import importlib.util
 import json
 import os
 import sys
@@ -690,22 +689,6 @@ class HooksPath(unittest.TestCase):
             shutil.rmtree(wtb)  # a worktree whose directory is gone is not checked
             self.assertEqual(metrics.hook_failures(metrics.worktrees(pkg)), [])
             self.assertEqual([p for p, _ in metrics.worktrees(pkg)], [w, wta])
-
-
-class BuildStat(unittest.TestCase):
-    def test_parse_time(self):
-        spec = importlib.util.spec_from_file_location(
-            'buildstat', os.path.join(PACKAGE, 'tools', 'buildstat.py'))
-        bs = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(bs)
-        text = ('\tUser time (seconds): 12.50\n\tSystem time (seconds): 1.25\n'
-                '\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:02:03.5\n'
-                '\tMaximum resident set size (kbytes): 2097152\n')
-        self.assertEqual(bs.parse_time(text), {'user_s': 12.5, 'sys_s': 1.25,
-                                               'peak_rss_mb': 2048.0, 'wall_s': 3723.5})
-        self.assertEqual(bs.wall_seconds('0:07.25'), 7.25)
-        mods = bs.modules()
-        self.assertTrue(mods and all(m.startswith(bs.DIRS) for m in mods))
 
 
 if __name__ == '__main__':

@@ -32,7 +32,7 @@ static:
 
 # The status JSON is the output of `lake exe zesu-status` (the fixture in tests/ is for tests only).
 status:
-	cd $(P) && lake build zesu-status >&2
+	cd $(P) && tools/build.py zesu-status >&2
 	cd $(P) && lake exe zesu-status > $(MAP)/status.json.tmp && mv $(MAP)/status.json.tmp $(MAP)/status.json
 
 test:
