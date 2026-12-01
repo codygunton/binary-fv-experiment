@@ -521,7 +521,8 @@ def release(eid, path=BUDGET):
 
 # ------------------------------------------------------------------------ running Lake
 
-BUILT = re.compile(r'([✔⚠✖]) \[\d+/\d+\] (Built|Building|Replayed) (\S+)'
+# Lake marks a module that built with info messages `ℹ`, with warnings `⚠`, failed `✖`.
+BUILT = re.compile(r'([✔⚠✖ℹ]) \[\d+/\d+\] (Built|Building|Replayed) (\S+)'
                    r'(?: \((\d+(?:\.\d+)?)(ms|s)\))?')
 
 

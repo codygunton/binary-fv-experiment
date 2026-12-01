@@ -266,11 +266,12 @@ class Measure(unittest.TestCase):
                 '⚠ [3/9] Built ZesuExec.A (12s)\n'
                 '✔ [4/9] Built ZesuExec.B\n'
                 '⚠ [5/9] Replayed ZesuExec.C\n'
-                '✖ [6/9] Building ZesuExec.D (3.5s)\n'
+                'ℹ [6/9] Built ZesuExec.E (7.5s)\n'
+                '✖ [7/9] Building ZesuExec.D (3.5s)\n'
                 'error: ZesuExec/D.lean:3:0: unknown\n')
         built, failed = bp.lake_log(text)
         self.assertEqual(built, {'ZesuExec.Platform': 0.145, 'ZesuExec.A': 12.0,
-                                 'ZesuExec.B': None})
+                                 'ZesuExec.B': None, 'ZesuExec.E': 7.5})
         self.assertEqual(failed, {'ZesuExec.D'})
 
     def test_merge(self):
