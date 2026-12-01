@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-12-01T16:31:33Z",
+ "generated": "2026-12-01T17:06:16Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 881,
@@ -481,7 +481,7 @@
      "unreviewed",
      "ZesuExec.Fn.TX.pre_nonvacuous",
      "ZesuExec.Fn.TX.post_snapshot",
-     25
+     27
     ],
     [
      "f_8000050c",
@@ -490,7 +490,7 @@
      "unreviewed",
      "ZesuExec.Fn.DTF.pre_nonvacuous",
      "ZesuExec.Fn.DTF.post_snapshot",
-     4
+     6
     ],
     [
      "f_80041f38",
@@ -499,7 +499,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.FreeF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.FreeF.post_snapshot",
-     18
+     20
     ],
     [
      "f_8004218c",
@@ -508,7 +508,7 @@
      "unreviewed",
      "ZesuExec.Fn.F0.pre_nonvacuous",
      "ZesuExec.Fn.F0.post_snapshot",
-     1
+     3
     ],
     [
      "f_80042494",
@@ -517,7 +517,7 @@
      "unreviewed",
      "ZesuExec.Fn.Alloc.AllocF.pre_nonvacuous",
      "ZesuExec.Fn.Alloc.AllocF.post_snapshot",
-     18
+     20
     ],
     [
      "f_80042b2c",
@@ -544,7 +544,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C7964.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C7964.post_snapshot",
-     14
+     16
     ],
     [
      "f_8006464c",
@@ -553,7 +553,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     13
+     15
     ],
     [
      "f_8006b6e0",
@@ -580,7 +580,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C9098.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C9098.post_snapshot",
-     1
+     3
     ],
     [
      "f_80074838",
@@ -589,7 +589,7 @@
      "-",
      "ZesuExec.Fn.MemSwap.C9080.pre_nonvacuous",
      "ZesuExec.Fn.MemSwap.C9080.post_snapshot",
-     1
+     3
     ],
     [
      "f_80074980",
@@ -598,7 +598,7 @@
      "-",
      "ZesuExec.Fn.AeLessThan.pre_nonvacuous",
      "ZesuExec.Fn.AeLessThan.post_snapshot",
-     1
+     3
     ],
     [
      "f_80075460",
@@ -616,7 +616,7 @@
      "unreviewed",
      "ZesuExec.Fn.SortBlock.C10553.pre_nonvacuous",
      "ZesuExec.Fn.SortBlock.C10553.post_snapshot",
-     1
+     3
     ],
     [
      "f_8007cc68",
@@ -625,7 +625,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     13
+     15
     ],
     [
      "f_8007cdbc",
@@ -634,7 +634,7 @@
      "unreviewed",
      "ZesuExec.Fn.BaLessThan.pre_nonvacuous",
      "ZesuExec.Fn.BaLessThan.post_snapshot",
-     5
+     7
     ],
     [
      "f_8008a26c",
@@ -643,7 +643,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C10916.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C10916.post_snapshot",
-     10
+     12
     ],
     [
      "f_80098ddc",
@@ -652,7 +652,7 @@
      "unreviewed",
      "ZesuExec.Fn.MergeInPlace.C11564.pre_nonvacuous",
      "ZesuExec.Fn.MergeInPlace.C11564.post_snapshot",
-     14
+     16
     ],
     [
      "f_800a8f30",
@@ -661,7 +661,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     13
+     15
     ],
     [
      "f_800ab11c",
@@ -679,7 +679,7 @@
      "unreviewed",
      "ZesuExec.Fn.F1.pre_nonvacuous",
      "ZesuExec.Fn.F1.post_snapshot",
-     31
+     33
     ],
     [
      "f_800cbb74",
@@ -715,7 +715,7 @@
      "unreviewed",
      "ZesuExec.Fn.F6.pre_nonvacuous",
      "ZesuExec.Fn.F6.post_snapshot",
-     25
+     27
     ],
     [
      "f_800d6274",
@@ -724,7 +724,7 @@
      "unreviewed",
      "ZesuExec.Fn.F3.pre_nonvacuous",
      "ZesuExec.Fn.F3.post_snapshot",
-     1
+     3
     ],
     [
      "f_800d6554",
@@ -733,7 +733,7 @@
      "unreviewed",
      "ZesuExec.Fn.F5.pre_nonvacuous",
      "ZesuExec.Fn.F5.post_snapshot",
-     2
+     4
     ],
     [
      "f_800d677c",
@@ -742,7 +742,7 @@
      "unreviewed",
      "ZesuExec.Fn.F4.pre_nonvacuous",
      "ZesuExec.Fn.F4.post_snapshot",
-     2
+     4
     ],
     [
      "f_800d6960",
@@ -751,7 +751,7 @@
      "unreviewed",
      "ZesuExec.Fn.F2.pre_nonvacuous",
      "ZesuExec.Fn.F2.post_snapshot",
-     24
+     26
     ],
     [
      "f_800db7a4",
@@ -760,7 +760,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.SA.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.SA.post_snapshot",
-     14
+     16
     ],
     [
      "f_800db904",
@@ -769,7 +769,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.FS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.FS.post_snapshot",
-     18
+     20
     ],
     [
      "f_800db944",
@@ -778,7 +778,7 @@
      "unreviewed",
      "ZesuExec.Fn.Scratch.RS.pre_nonvacuous",
      "ZesuExec.Fn.Scratch.RS.post_snapshot",
-     18
+     20
     ],
     [
      "f_800e0680",
@@ -814,7 +814,7 @@
      "unreviewed",
      "ZesuExec.Fn.Sha256.pre_nonvacuous",
      "ZesuExec.Fn.Sha256.post_snapshot",
-     1
+     3
     ],
     [
      "f_800f5b30",
@@ -823,7 +823,7 @@
      "unreviewed",
      "ZesuExec.Fn.Entry.pre_nonvacuous",
      "-",
-     2
+     4
     ]
    ]
   },
@@ -1066,17 +1066,17 @@
   }
  },
  "automation": {
-  "auto_share": 0.086,
+  "auto_share": 0.0826,
   "leaves": {
-   "manual": 2514,
-   "auto": 243,
-   "open": 68
+   "manual": 2702,
+   "auto": 250,
+   "open": 76
   },
-  "auto_share_after_revision": 0.1036,
+  "auto_share_after_revision": 0.0977,
   "leaves_after_revision": {
-   "auto": 226,
-   "manual": 1888,
-   "open": 68
+   "auto": 233,
+   "manual": 2076,
+   "open": 76
   },
   "by_residual_class": {
    "columns": [
@@ -1100,7 +1100,7 @@
     ],
     [
      "auto",
-     243,
+     250,
      0,
      0
     ],
@@ -1125,14 +1125,14 @@
     [
      "none",
      0,
-     887,
+     1075,
      0
     ],
     [
      "not attempted",
      0,
      0,
-     68
+     76
     ],
     [
      "oblig",
@@ -1207,17 +1207,17 @@
     [
      "f_8006464c",
      "mem.rotate__anon_8330",
-     7,
-     13,
+     14,
+     6,
      0,
-     0.35
+     0.7
     ],
     [
      "f_8006b858",
      "sort.block.block__anon_9057",
      0,
-     607,
-     4,
+     802,
+     12,
      0.0
     ],
     [
@@ -1360,27 +1360,27 @@
   },
   "rule_hits": {
    "auto:infeasible+facts": 13,
-   "auto:path+facts": 34,
+   "auto:path+facts": 41,
    "auto:path": 189,
    "auto:infeasible": 7,
    "auto:cut": 3
   },
-  "hand_lines_per_manual_leaf": 30.11
+  "hand_lines_per_manual_leaf": 31.91
  },
  "effort": {
   "total": {
-   "usd": 2097.13,
-   "totalTokens": 6191096190.15,
-   "requests": 25398.35,
-   "minutes": 12261.24,
-   "builds": 3413.84
+   "usd": 2359.6,
+   "totalTokens": 6923506404.15,
+   "requests": 27912.35,
+   "minutes": 13930.28,
+   "builds": 3935.84
   },
-  "session_usd": 3067.21,
-  "unattributed_usd": 967.37,
-  "unattributed_share": 0.3154,
+  "session_usd": 3068.29,
+  "unattributed_usd": 705.99,
+  "unattributed_share": 0.2301,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2085,
+  "infrastructure_share": 0.1889,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1455,21 +1455,21 @@
     ],
     [
      "infra",
-     69,
-     437.19,
-     1341219985.83,
-     5489.11,
-     4347.26,
-     519.5
+     70,
+     445.68,
+     1377009961.83,
+     5587.11,
+     4419.54,
+     523.5
     ],
     [
      "leaf",
-     1114,
-     887.72,
-     2430634324.58,
-     8825.28,
-     3656.2,
-     1439.97
+     1127,
+     1133.97,
+     3104795128.58,
+     11144.28,
+     5231.33,
+     1933.97
     ],
     [
      "replay",
@@ -1491,12 +1491,12 @@
     ],
     [
      "rule",
-     26,
-     70.65,
-     228454764.94,
-     569.66,
-     164.32,
-     101.2
+     27,
+     78.38,
+     250914198.94,
+     666.66,
+     185.95,
+     125.2
     ],
     [
      "run",
@@ -1667,14 +1667,14 @@
      "f_8006b858",
      "sort.block.block__anon_9057",
      "in-proof",
-     17,
-     183.45,
-     510540261.0,
-     1841.0,
-     661.83,
-     268.0,
-     0.48,
-     0.0209
+     31,
+     438.18,
+     1220491041.0,
+     4258.0,
+     2309.24,
+     766.0,
+     1.14,
+     0.0499
     ],
     [
      "f_8007416c",
@@ -2002,10 +2002,10 @@
    "rows": [
     [
      "coordinator",
-     198.59,
+     199.67,
      34.42,
-     164.17,
-     0.8267,
+     165.25,
+     0.8276,
      0
     ],
     [
@@ -2243,9 +2243,9 @@
     [
      "S33Finish.W4",
      23.96,
-     0.0,
-     23.96,
-     1.0,
+     23.48,
+     0.48,
+     0.0201,
      0
     ],
     [
@@ -2259,9 +2259,9 @@
     [
      "S33Finish.W3",
      23.81,
-     0.0,
-     23.81,
-     1.0,
+     23.49,
+     0.33,
+     0.0137,
      0
     ],
     [
@@ -2307,9 +2307,9 @@
     [
      "S33Last",
      22.62,
-     0.0,
-     22.62,
-     1.0,
+     21.48,
+     1.14,
+     0.0503,
      0
     ],
     [
@@ -2347,9 +2347,9 @@
     [
      "S33Finish.W1",
      22.03,
-     0.0,
-     22.03,
-     1.0,
+     21.55,
+     0.48,
+     0.0216,
      0
     ],
     [
@@ -2411,17 +2411,17 @@
     [
      "S33LeafChain.Seg4",
      20.77,
-     0.0,
-     20.77,
-     1.0,
+     20.18,
+     0.6,
+     0.0288,
      0
     ],
     [
      "S33LeafChain.Seg1",
      20.47,
-     0.0,
-     20.47,
-     1.0,
+     20.08,
+     0.39,
+     0.0189,
      0
     ],
     [
@@ -2475,9 +2475,9 @@
     [
      "S33LeafChain.Seg3",
      19.33,
-     0.0,
-     19.33,
-     1.0,
+     18.98,
+     0.35,
+     0.0183,
      0
     ],
     [
@@ -2491,9 +2491,9 @@
     [
      "S33LeafChain.Seg5",
      19.26,
-     0.0,
-     19.26,
-     1.0,
+     19.02,
+     0.24,
+     0.0126,
      0
     ],
     [
@@ -2515,9 +2515,9 @@
     [
      "S33Finish.W6",
      19.04,
-     0.0,
-     19.04,
-     1.0,
+     18.58,
+     0.46,
+     0.0242,
      0
     ],
     [
@@ -2579,9 +2579,9 @@
     [
      "S33LeafChain",
      18.19,
-     0.0,
-     18.19,
-     1.0,
+     16.22,
+     1.97,
+     0.1084,
      0
     ],
     [
@@ -2619,9 +2619,9 @@
     [
      "S33LeafChain.Seg2",
      17.62,
-     0.0,
-     17.62,
-     1.0,
+     17.26,
+     0.35,
+     0.02,
      0
     ],
     [
@@ -2683,9 +2683,9 @@
     [
      "S33Finish.W5",
      16.25,
-     0.0,
-     16.25,
-     1.0,
+     15.79,
+     0.46,
+     0.0286,
      0
     ],
     [
@@ -2699,9 +2699,9 @@
     [
      "S33Finish.W2",
      15.83,
-     0.0,
-     15.83,
-     1.0,
+     15.26,
+     0.57,
+     0.0362,
      0
     ],
     [
@@ -2859,9 +2859,9 @@
     [
      "S33Finish",
      12.66,
-     0.0,
-     12.66,
-     1.0,
+     11.1,
+     1.56,
+     0.1233,
      0
     ],
     [
@@ -8624,17 +8624,17 @@
    "f_800d6960"
   ],
   "totals_usd": {
-   "p25": 11933,
-   "p50": 14253,
-   "p75": 16758
+   "p25": 11944,
+   "p50": 14264,
+   "p75": 16769
   },
   "totals_tokens": {
-   "p25": 33112735250,
-   "p50": 39255081878,
-   "p75": 45365383049
+   "p25": 33141529056,
+   "p50": 39283875684,
+   "p75": 45394176855
   },
-  "open_leaves": 25192,
-  "unsampled_share": 0.4748,
+  "open_leaves": 25211,
+  "unsampled_share": 0.4744,
   "sample": {
    "columns": [
     "fn",
@@ -8940,11 +8940,11 @@
      "sort.block.block__anon_9057",
      "first copy",
      "leaf",
-     9,
+     28,
      0.558,
      1515463,
-     5.02,
-     13639171
+     15.62,
+     42432977
     ],
     [
      "f_8007d198",
@@ -9059,16 +9059,16 @@
     ],
     [
      "size:>3000",
-     18815,
+     18834,
      1,
      0.558,
      1515463,
-     10496,
-     10496,
-     10496,
-     28513388036,
-     28513388036,
-     28513388036
+     10506,
+     10506,
+     10506,
+     28542181842,
+     28542181842,
+     28542181842
     ],
     [
      "loops:0",
@@ -9098,16 +9098,16 @@
     ],
     [
      "loops:>3",
-     21179,
+     21198,
      7,
      0.633,
      2033586,
-     11754,
-     13409,
-     20900,
-     32241453327,
-     43069613400,
-     58422688924
+     11764,
+     13422,
+     20919,
+     32270377422,
+     43108251533,
+     58475100437
     ],
     [
      "recursive",
@@ -9137,16 +9137,16 @@
     ],
     [
      "jump-table",
-     17791,
+     17810,
      2,
      0.595,
      1774525,
-     10259,
-     10594,
-     10929,
-     29266027707,
-     31570501984,
-     33874976260
+     10270,
+     10606,
+     10941,
+     29297282595,
+     31604217953,
+     33911153311
     ],
     [
      "indirect-call",
@@ -9189,20 +9189,20 @@
     ],
     [
      "generic-copy",
-     10748,
+     10767,
      7,
      0.827,
      2303181,
-     5965,
-     8888,
-     12376,
-     16361903445,
-     24754586283,
-     34688408146
+     5975,
+     8904,
+     12398,
+     16390827540,
+     24798346717,
+     34749729299
     ]
    ]
   },
-  "open_cut_points": 9013,
+  "open_cut_points": 9018,
   "census_leaves_per_cut": 2.741,
   "open_leaves_from_cuts": 121,
   "excluded": [
@@ -9210,16 +9210,16 @@
   ],
   "per_cut": {
    "totals_usd": {
-    "p25": 10568,
-    "p50": 12604,
-    "p75": 14224
+    "p25": 10574,
+    "p50": 12610,
+    "p75": 14230
    },
    "totals_tokens": {
-    "p25": 29329033551,
-    "p50": 33958757132,
-    "p75": 39818013643
+    "p25": 29345117019,
+    "p50": 33974840599,
+    "p75": 39834097110
    },
-   "unsampled_share": 0.4636,
+   "unsampled_share": 0.4633,
    "sample_functions": [
     "f_80000000",
     "f_8000050c",
@@ -9311,8 +9311,8 @@
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.6219,
-  "closed_items": 402,
+  "tier1_closed_share": 0.6188,
+  "closed_items": 404,
   "escalations": 25,
   "tier1_invalid_items": 137,
   "by_tier": {
@@ -9347,13 +9347,13 @@
     ],
     [
      2,
-     218,
-     152,
+     233,
+     154,
      75,
-     1594.32,
-     4556442778.0,
-     7.31,
-     20901114,
+     1856.78,
+     5288852992.0,
+     7.97,
+     22698940,
      19,
      777,
      1.17,
@@ -9635,7 +9635,7 @@
      5,
      0.012,
      307935,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9646,7 +9646,7 @@
      5,
      0.018,
      438034,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9657,7 +9657,7 @@
      4.87,
      0.019,
      541332,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9668,7 +9668,7 @@
      5,
      0.016,
      420164,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9679,7 +9679,7 @@
      4.33,
      0.016,
      369319,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9690,7 +9690,7 @@
      5,
      0.019,
      558719,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9701,7 +9701,7 @@
      3.25,
      0.014,
      321686,
-     0.81
+     0.83
     ],
     [
      "leaf",
@@ -9712,7 +9712,7 @@
      5,
      0.017,
      430257,
-     0.81
+     0.83
     ],
     [
      "nonvacuity",
@@ -9767,9 +9767,9 @@
      "f_8006b858",
      "in-proof",
      550.59,
-     183.45,
-     0.33,
-     0.34
+     438.18,
+     0.8,
+     0.82
     ],
     [
      "sort.block.mergeInPlace",
