@@ -79,25 +79,102 @@ theorem progStackF_eq : ∀ k n d, n < k → progStackF k n d = progStack n d
     · have := Nat.two_pow_pos d
       rw [progStackF_eq k _ _ (by omega)]
 
+/-- `l.all p` from `p` on each element, by index. -/
+theorem all_of_getElem {α : Type} {p : α → Bool} {l : List α}
+    (h : ∀ i (hi : i < l.length), p l[i] = true) : l.all p = true :=
+  List.all_eq_true.mpr fun x hx => by
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
+    exact h i hi
+
+theorem progFits_eq : progFits = fun n d => progFitsF (n + 1) n d :=
+  funext fun n => funext fun _ => (progFitsF_eq _ _ _ (Nat.lt_succ_self n)).symm
+
+theorem progStack_eq : progStack = fun n d => progStackF (n + 1) n d :=
+  funext fun n => funext fun _ => (progStackF_eq _ _ _ (Nat.lt_succ_self n)).symm
+
+theorem progressiveRootAt_eq : progressiveRootAt = fun ls d => progRootF (ls.length + 1) ls d :=
+  funext fun _ => funext fun _ => (progRootF_eq _ _ _ (Nat.lt_succ_self _)).symm
+
+/-! One `decide +kernel` per snapshot; each `post_snapshot` is their conjunction. -/
+
+theorem Sparse.snap0_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[0]'(by decide)) = true := by
+  decide +kernel
+
+theorem Sparse.snap1_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[1]'(by decide)) = true := by
+  decide +kernel
+
+theorem Sparse.snap2_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[2]'(by decide)) = true := by
+  decide +kernel
+
+theorem Sparse.snap3_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[3]'(by decide)) = true := by
+  decide +kernel
+
+theorem Sparse.snap4_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[4]'(by decide)) = true := by
+  decide +kernel
+
+theorem Sparse.snap5_ok :
+    rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot (Sparse.snaps[5]'(by decide)) = true := by
+  decide +kernel
+
+theorem Prog.snap0_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[0]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
+theorem Prog.snap1_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[1]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
+theorem Prog.snap2_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[2]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
+theorem Prog.snap3_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[3]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
+theorem Prog.snap4_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[4]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
+theorem Prog.snap5_ok : rootOk progFits progStack progressiveRootAt (Prog.snaps[5]'(by decide)) = true := by
+  rw [progFits_eq, progStack_eq, progressiveRootAt_eq]
+  decide +kernel
+
 /-- Contract rule (b): `SparsePre` and `SparsePost` hold on the emulator snapshots
 `test/snapshots/emu/fn-sparseRoot` (`tools/svc_test.py --snap-out`), evaluated by `decide`. -/
 theorem Sparse.post_snapshot :
     Sparse.snaps.all (rootOk (fun _ d => decide (d ≤ 26)) (fun _ d => sparseStack d) sparseRoot) =
-      true := by
-  decide +kernel
+      true :=
+  all_of_getElem fun i hi => by
+    rw [show Sparse.snaps.length = 6 by decide] at hi
+    match i, hi with
+    | 0, _ => exact Sparse.snap0_ok
+    | 1, _ => exact Sparse.snap1_ok
+    | 2, _ => exact Sparse.snap2_ok
+    | 3, _ => exact Sparse.snap3_ok
+    | 4, _ => exact Sparse.snap4_ok
+    | 5, _ => exact Sparse.snap5_ok
+    | n + 6, h => exact absurd h (Nat.not_lt.mpr (Nat.le_add_left 6 n))
 
 /-- Contract rule (b): `ProgPre` and `ProgPost` hold on the emulator snapshots
 `test/snapshots/emu/fn-progressiveRootAt` (`tools/svc_test.py --snap-out`), evaluated by
 `decide`. -/
 theorem Prog.post_snapshot :
-    Prog.snaps.all (rootOk progFits progStack progressiveRootAt) = true := by
-  have hf : progFits = fun n d => progFitsF (n + 1) n d :=
-    funext fun n => funext fun d => (progFitsF_eq _ _ _ (Nat.lt_succ_self n)).symm
-  have hs : progStack = fun n d => progStackF (n + 1) n d :=
-    funext fun n => funext fun d => (progStackF_eq _ _ _ (Nat.lt_succ_self n)).symm
-  have hr : progressiveRootAt = fun ls d => progRootF (ls.length + 1) ls d :=
-    funext fun ls => funext fun d => (progRootF_eq _ _ _ (Nat.lt_succ_self _)).symm
-  rw [hf, hs, hr]
-  decide +kernel
+    Prog.snaps.all (rootOk progFits progStack progressiveRootAt) = true :=
+  all_of_getElem fun i hi => by
+    rw [show Prog.snaps.length = 6 by decide] at hi
+    match i, hi with
+    | 0, _ => exact Prog.snap0_ok
+    | 1, _ => exact Prog.snap1_ok
+    | 2, _ => exact Prog.snap2_ok
+    | 3, _ => exact Prog.snap3_ok
+    | 4, _ => exact Prog.snap4_ok
+    | 5, _ => exact Prog.snap5_ok
+    | n + 6, h => exact absurd h (Nat.not_lt.mpr (Nat.le_add_left 6 n))
 
 end ZesuExec.Fn.SszRoot
