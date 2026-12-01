@@ -24,7 +24,8 @@ fi
 cd "$WT/exec-spike"
 rm -rf .lake/build
 start=$(date +%s)
-if python3 tools/build.py > "$CI/log-$SHA.txt" 2>&1; then r=PASS; else r=FAIL; fi
+# A fixed grant just above the largest module's peak, so work never waits for this build.
+if python3 tools/build.py --mem "${CI_MEM:-50}" > "$CI/log-$SHA.txt" 2>&1; then r=PASS; else r=FAIL; fi
 end=$(date +%s)
 { echo "$r $SHA $((end - start)) s"; tail -20 "$CI/log-$SHA.txt"; } > "$CI/result-$SHA.txt"
 head -1 "$CI/result-$SHA.txt"
