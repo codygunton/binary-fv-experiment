@@ -2233,3 +2233,24 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
 - **Cones** (`build.py --cone`): `Memset/Table.lean` 223 modules, `Rotate/C10572/Proof.lean`
   168: above the 100-module merge limit, committed separately (D-S38.2.4e).
 - Decisions D-S38.2.4a–e, D-S38.2.5a–b. Ledger 914 (S38Tables).
+
+## S38.3 fix: `build.py` rebuild set and memory-kill detection (S38Build, 2026-12-01, branch `s38-buildfix`)
+
+- Bug (S38ProbeMod): after a targeted build, a whole-tree `build.py` counted 4 of 902 modules
+  (fence 11.2 GiB), Lake started 337 jobs, and the scope died at 26 s with rc 143; no retry, no
+  event. Two causes: the rebuild set saw only modules whose own source changed, not importers of
+  a module a targeted build had rebuilt; and systemd's `OOMPolicy=stop` ends the scope with
+  SIGTERM, which was not counted as a memory kill.
+- Fix: the rebuild set is now read from Lake's own `.trace` files. `build.py` reproduces Lake's
+  hashes (Lean's `mixHash` and `String.hash`, checked against a toy `lake build`). A module is
+  stale when an output is missing, its source hash differs from the trace's, or an import's
+  `importAllArts` or transitive-imports hash differs from the import's current one; then its
+  cone. No file times, no `.lake/build.py-sources.json`. rc 143/−15 counts as a memory kill.
+- Checks in `wt-bfix`: whole-tree dry run 215 of 935 modules: exactly the cone of the 7 modules
+  `lake build --no-build` reports as needing a build (the tree is behind `exec-spike`: new
+  `Axioms` modules, `C9057/Ip1Runs` and their importers), where the old code said 139 and missed
+  4 of the 7. `+ZesuExec.Fn.TX.Spec`: 0 of 202; with `Decode.olean` moved away 74 of 202 (its
+  cone in that closure; whole tree 719), 0 again after it was put back. Runtime 1.0 s for the
+  whole tree (22.8 MB of sources hashed). Unit tests: Lake hash values, targeted-build importers,
+  early cutoff, a change two levels down, missing `.olean`, rc 143/−15.
+- Decisions D-S38.3g, D-S38.3h.

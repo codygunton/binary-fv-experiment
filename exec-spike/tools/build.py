@@ -8,10 +8,13 @@
 A target is what `lake build` takes (`+Module`, a library or executable name, nothing for the
 default targets), a `.lean` file or a directory (every module under it).
 
-1. Rebuild set: the modules of the targets' import closure whose source changed since Lake last
-   built them (no `.olean`/`.trace`, or a source newer than its `.trace` whose SHA-1 differs from
-   the one recorded at this worktree's last successful build in `.lake/build.py-sources.json`),
-   plus everything in the closure that imports one of them.
+1. Rebuild set: what Lake will rebuild in the targets' import closure, read from Lake's own
+   `.trace` files with Lake's hashes (`lake_hash`, `mix`). A module is stale when its `.olean`,
+   `.olean.hash` or `.trace` is missing, when its source's hash differs from the one its
+   `.trace` recorded, or when the `.trace` recorded for an import of this package an artifact
+   hash (`<import>:importAllArts`) or a transitive-imports hash other than the import's current
+   one; the set is the stale modules and everything in the closure importing one. No file
+   times: a `.lake` copied by `tools/new_worktree.sh` has them in copy order.
 2. Memory: each module's peak from `map/build.json` (unmeasured: `DEFAULT_PEAK_GIB`). A build of
    `n` concurrent modules needs `LAKE_GIB` plus the sum of the `n` largest peaks. The build asks
    the admission ledger (`BUDGET`, one file-locked JSON for all worktrees, `TOTAL_GIB` in all) for
@@ -20,8 +23,10 @@ default targets), a `.lean` file or a directory (every module under it).
    while waiting. `N` is the largest `n` that fits the grant.
 3. Runs `LEAN_NUM_THREADS=N lake build <targets>` in a systemd scope with `MemoryMax` = the grant
    and no swap. Lake starts at most `LEAN_NUM_THREADS` `lean` processes at once. If the scope
-   kills a process for memory, the build is retried once with `N` halved; both are recorded in
-   `map/build.json` under `events`.
+   kills a process for memory (the sampler saw `oom_kill`, or Lake or a `lean` died of SIGKILL,
+   or the scope was stopped with SIGTERM, as systemd's `OOMPolicy=stop` does after an OOM kill),
+   the build is retried once with `N` halved; both are recorded in `map/build.json` under
+   `events`.
 4. Passive measurement: for every module Lake reports as built, the wall time from Lake's log and
    CPU seconds and peak RSS from a sampler over the scope's `lean` processes are merged into
    `map/build.json` (latest measurement wins; a failed module keeps the larger peak).
@@ -38,11 +43,11 @@ import argparse
 import contextlib
 import datetime
 import fcntl
-import hashlib
 import heapq
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import threading
@@ -60,7 +65,7 @@ SLICE = 'zesuworkloads.slice'
 LAKEPROF = ['uvx', '--from',
             'git+https://github.com/Kha/lakeprof@4b456daea316fae73974c468e52b9b1807f6007d',
             'lakeprof']
-SOURCES = os.path.join('.lake', 'build.py-sources.json')
+NIL = 1723  # Lake's `Hash.nil`
 OLEAN_DIR = os.path.join('.lake', 'build', 'lib', 'lean')
 GIB = 2 ** 30
 
@@ -234,55 +239,116 @@ class Graph:
 
 # --------------------------------------------------------------------------- rebuild set
 
-def sha1(path):
-    with open(path, 'rb') as f:
-        return hashlib.sha1(f.read()).hexdigest()
+M64 = 0xc6a4a7935bd1e995
+MASK = (1 << 64) - 1
 
 
-def load_sources(pkg=P):
+def mix(h, k):
+    """Lean's `mixHash` (`lean_uint64_mix_hash`)."""
+    k = (k * M64) & MASK
+    k ^= k >> 47
+    k ^= M64
+    return ((h ^ k) * M64) & MASK
+
+
+def murmur(b, seed=11):
+    """Lean's `String.hash` / `ByteArray.hash` (MurmurHash64A, seed 11) of bytes `b`."""
+    n = len(b)
+    h = (seed ^ (n * M64)) & MASK
+    for (k,) in struct.iter_unpack('<Q', b[:n - n % 8]):
+        k = (k * M64) & MASK
+        k ^= k >> 47
+        h ^= (k * M64) & MASK
+        h = (h * M64) & MASK
+    t = b[n - n % 8:]
+    if t:
+        h ^= int.from_bytes(t, 'little')
+        h = (h * M64) & MASK
+    h ^= h >> 47
+    h = (h * M64) & MASK
+    return h ^ (h >> 47)
+
+
+def lake_hash(text):
+    """Lake's `Hash.ofText` of a source file's bytes."""
+    return mix(NIL, murmur(text.replace(b'\r\n', b'\n')))
+
+
+def trace_inputs(path):
+    """A Lake `.trace` file -> (source hash, [(import name, legacy transitive hash, artifacts
+    hash)] in import order); None if it is missing or unreadable."""
     try:
-        with open(os.path.join(pkg, SOURCES)) as f:
-            return json.load(f)
+        with open(path) as f:
+            t = json.load(f)
     except (OSError, ValueError):
-        return {}
+        return None
+    src, imps, last = None, [], {}
+    todo = [t.get('inputs', [])]
+    while todo:
+        x = todo.pop()
+        if not isinstance(x, list):
+            continue
+        if len(x) == 2 and isinstance(x[0], str) and isinstance(x[1], str):
+            k, v = x
+            if k.endswith('.lean'):
+                src = int(v, 16)
+            elif k.endswith(' transitive imports (legacy)'):
+                last = {'name': k[:-len(' transitive imports (legacy)')], 'L': int(v, 16)}
+            elif k.endswith(':importAllArts') and last.get('name') == k[:-len(':importAllArts')]:
+                imps.append((last['name'], last['L'], int(v, 16)))
+            continue
+        if len(x) == 2 and x[0] == 'imports':
+            todo.append(x[1])
+            continue
+        todo += reversed(x)  # depth first, in order
+    return src, imps
 
 
-def stale(g, mods, recorded):
-    """Modules of `mods` whose own source Lake would see as changed, and the SHA-1 of every
-    source that was hashed."""
-    out, hashes = set(), {}
+def stale(g, mods):
+    """Modules of `mods` (closed under imports) that Lake would rebuild by themselves; their
+    importers follow by the cone."""
+    info, olean = {}, {}
     for m in mods:
-        src = os.path.join(g.pkg, g.file[m])
         base = os.path.join(g.pkg, OLEAN_DIR, *m.split('.'))
         try:
-            t = os.stat(base + '.trace').st_mtime
             os.stat(base + '.olean')
-        except OSError:
+            with open(base + '.olean.hash') as f:
+                olean[m] = int(f.read().strip(), 16)
+        except (OSError, ValueError):
+            olean[m] = None
+        info[m] = trace_inputs(base + '.trace')
+
+    def legacy(m):
+        """The transitive-imports hash an importer of `m` records, from `m`'s own trace."""
+        h = NIL
+        for _, lh, ah in info[m][1]:
+            h = mix(mix(h, lh), ah)
+        return h
+
+    out = set()
+    for m in mods:
+        if olean[m] is None or info[m] is None:
             out.add(m)
             continue
-        if os.stat(src).st_mtime > t:
-            h = hashes[g.file[m]] = sha1(src)
-            if recorded.get(g.file[m]) != h:
+        src, imps = info[m]
+        with open(os.path.join(g.pkg, g.file[m]), 'rb') as f:
+            if src != lake_hash(f.read()):
                 out.add(m)
-    return out, hashes
+                continue
+        for x, lh, ah in imps:
+            if x not in mods:
+                continue  # Lean's own libraries: fixed by the toolchain
+            if (olean[x] is None or info[x] is None or ah != mix(NIL, olean[x])
+                    or lh != legacy(x)):
+                out.add(m)
+                break
+    return out
 
 
-def rebuild_set(g, roots, pkg=P):
+def rebuild_set(g, roots):
+    """(modules Lake will rebuild, import closure of `roots`)."""
     closure = g.closure(roots)
-    changed, hashes = stale(g, closure, load_sources(pkg))
-    return g.cone(changed) & closure, closure, hashes
-
-
-def record_sources(g, closure, hashes, pkg=P):
-    """After a successful build: remember the hash of every source in the closure."""
-    rec = load_sources(pkg)
-    for m in closure:
-        f = g.file[m]
-        rec[f] = hashes.get(f) or sha1(os.path.join(pkg, f))
-    path = os.path.join(pkg, SOURCES)
-    with open(path + '.tmp', 'w') as fh:
-        json.dump(rec, fh, indent=0, sort_keys=True)
-    os.replace(path + '.tmp', path)
+    return g.cone(stale(g, closure)) & closure, closure
 
 
 # ----------------------------------------------------------------------------- estimates
@@ -455,7 +521,8 @@ def release(eid, path=BUDGET):
 
 # ------------------------------------------------------------------------ running Lake
 
-BUILT = re.compile(r'([✔⚠✖]) \[\d+/\d+\] (Built|Building|Replayed) (\S+)'
+# Lake marks a module that built with info messages `ℹ`, with warnings `⚠`, failed `✖`.
+BUILT = re.compile(r'([✔⚠✖ℹ]) \[\d+/\d+\] (Built|Building|Replayed) (\S+)'
                    r'(?: \((\d+(?:\.\d+)?)(ms|s)\))?')
 
 
@@ -575,8 +642,10 @@ def run_lake(lake_args, n, grant, profile_log=None, say=print):
 
 def memory_killed(rc, text, smp):
     """The scope's OOM killer struck: seen by the sampler, or as a SIGKILL of Lake (which can
-    die before the first sample) or of a `lean` it ran."""
-    return smp.oom_kills > 0 or rc in (-9, 137) or 'exited with code 137' in text
+    die before the first sample) or of a `lean` it ran, or as the SIGTERM with which systemd
+    (`OOMPolicy=stop`) stops the whole scope after an OOM kill."""
+    return (smp.oom_kills > 0 or rc in (-9, 137, -15, 143)
+            or 'exited with code 137' in text)
 
 
 # ------------------------------------------------------------------------- build.json
@@ -680,7 +749,7 @@ def build_cmd(g, a, cpus):
               'assuming every module may rebuild')
         roots = list(g.file)
     with worktree_lock():
-        mods, closure, hashes = rebuild_set(g, roots)
+        mods, closure = rebuild_set(g, roots)
         b = load_build()
         rows = by_module(b)
         pk = peaks(mods, rows)
@@ -731,8 +800,6 @@ def build_cmd(g, a, cpus):
                 built, failed = lake_log(text_i)
                 merge_measurements(b, g, built, failed, smp_i.by_file(), commit, n_i)
             write_build(b)
-            if rc == 0:
-                record_sources(g, closure, hashes)
             if prof:
                 rep = subprocess.run(LAKEPROF + ['report', '-i', os.path.join(prof, 'lakeprof.log'),
                                                  '-p'], cwd=P, capture_output=True, text=True)
