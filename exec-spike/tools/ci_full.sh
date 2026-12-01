@@ -19,7 +19,8 @@ if [ ! -d "$WT" ]; then
   git worktree add -q --detach "$WT" "$SHA"
   git -C "$WT" config --worktree core.hooksPath "$WT/exec-spike/tools/hooks"
 else
-  git -C "$WT" checkout -q --detach "$SHA"
+  # build.py records measurements into map/build.json here; the CI tree keeps none of them
+  git -C "$WT" checkout -q -f --detach "$SHA"
 fi
 cd "$WT/exec-spike"
 rm -rf .lake/build
