@@ -1,0 +1,31 @@
+{
+ "name": "s6b_leafcheck_code",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 127,
+ "plain_rebuilt_zesu": 127,
+ "plain_wall_s": 804.0,
+ "plain_maxrss_gib": 14.58,
+ "plain_scope_peak_gib": 22.2,
+ "plain_max_lean": 10,
+ "plain_critical_path_s": 799.5,
+ "plain_critical_path_top": [
+  [
+   299.0,
+   "ZesuExec.Fn.DTF.Vc"
+  ],
+  [
+   210.0,
+   "ZesuExec.Fn.DTF.Runs"
+  ],
+  [
+   156.0,
+   "ZesuExec.Fn.Alloc.FreeProof"
+  ]
+ ]
+}

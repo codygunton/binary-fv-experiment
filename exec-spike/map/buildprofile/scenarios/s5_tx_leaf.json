@@ -1,0 +1,31 @@
+{
+ "name": "s5_tx_leaf",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 54,
+ "plain_rebuilt_zesu": 54,
+ "plain_wall_s": 463.8,
+ "plain_maxrss_gib": 4.02,
+ "plain_scope_peak_gib": 5.42,
+ "plain_max_lean": 5,
+ "plain_critical_path_s": 459.7,
+ "plain_critical_path_top": [
+  [
+   300.0,
+   "ZesuExec.Fn.DTF.Vc"
+  ],
+  [
+   49.0,
+   "ZesuExec.Axioms"
+  ],
+  [
+   13.0,
+   "ZesuExec.Fn.TX.Leaves3"
+  ]
+ ]
+}

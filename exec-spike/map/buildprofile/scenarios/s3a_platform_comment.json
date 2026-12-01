@@ -1,0 +1,31 @@
+{
+ "name": "s3a_platform_comment",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 613,
+ "plain_rebuilt_zesu": 613,
+ "plain_wall_s": 2458.9,
+ "plain_maxrss_gib": 45.67,
+ "plain_scope_peak_gib": 140.0,
+ "plain_max_lean": 33,
+ "plain_critical_path_s": 2453.1,
+ "plain_critical_path_top": [
+  [
+   1442.0,
+   "ZesuExec.Fn.SortBlock.C10553.Leaves"
+  ],
+  [
+   660.0,
+   "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+  ],
+  [
+   78.0,
+   "ZesuExec.Fn.SortBlock.C10553.Proof"
+  ]
+ ]
+}

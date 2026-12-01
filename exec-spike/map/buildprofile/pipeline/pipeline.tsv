@@ -1,0 +1,24 @@
+lake_build_noop	0	0.45 0.37 0.15 850648	lake build
+verify_2_forbidden	0	0.16 0.08 0.17 6008	find ZesuExec bfv -type f -print0 | xargs -0 tools/forbidden.sh
+verify_3_layering	0	0.00 0.00 0.00 5436	shopt -s nullglob; files=(ZesuExec/Machine.lean ZesuExec/Decode.lean ZesuExec/Image.lean ZesuExec/Service.lean ZesuExec/Logic.lean ZesuExec/Sym/*.lean ZesuExec/Fn/*/Spec.lean ZesuExec/Fn/*/Regions.lean ZesuExec/Fn/*/Proof.lean); ! grep -lE "^import (Sail|LeanRV64DExecutable|BinaryFv|Evm)" "${files[@]}"
+verify_9_image	0	2.00 1.49 0.47 37992	tools/check_image.sh
+verify_fresh_build_exe	0	14.25 25.25 2.06 1156228	lake build zesu-status
+verify_fresh_run_exe	1	12.41 11.88 0.36 2335016	lake exe zesu-status > /tmp/s37_status.json && cmp -s /tmp/s37_status.json map/status.json
+verify_zmap_check_cprofile	0	9.69 31.40 5.76 772212	cd tools && python3 -m cProfile -o /home/cody/.cache/zesu-tmp/profile/out/pipe/zmap_check.prof -m zmap check
+verify_sh_whole	1	8.45 29.79 6.44 772340	tools/verify.sh
+imagecheck	0	2.46 1.24 0.74 818564	python3 -c 'import sys; sys.path.insert(0, "tools"); import imagecheck as m; m.FENCE = m.FENCE[2:]; sys.exit(m.main())'
+zmap_test	0	110.99 104.05 9.20 998568	python3 -m unittest discover -s tools/zmap/tests
+map_static	0	0.20 0.15 0.04 98340	make -C tools/zmap static
+buildstat	143	281.93 2910.28 502.39 27677940	systemd-run --user --scope --slice=zesuworkloads.slice -p MemoryMax=140G -p MemorySwapMax=0 -q -- python3 tools/buildstat.py --no-build
+map_status_build	0	0.33 0.16 0.08 811764	lake build zesu-status
+map_status_run	0	14.80 12.76 0.60 2221328	lake exe zesu-status > map/status.json.tmp && mv map/status.json.tmp map/status.json
+map_cost_backfill	0	1.50 1.05 0.16 62260	cd tools && python3 -m zmap cost backfill
+map_merge	0	3.28 3.03 0.15 162412	cd tools && python3 -m zmap merge --static ../map/static.json --status ../map/status.json --reviews ../map/reviews.json --ledger ../map/ledger.jsonl --out ../map/map.json
+map_names_gen	0	0.28 0.22 0.05 127076	cd tools && python3 -m zmap names gen --map ../map/map.json
+map_queue	0	0.29 0.23 0.05 123600	cd tools && python3 -m zmap queue --map ../map/map.json --out ../map/QUEUE.md --json ../map/queue.json
+map_varloc_build	0	0.28 0.22 0.05 127024	cd tools && python3 -m zmap varloc build --map ../map/map.json --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf --debug-object /home/cody/zesislar-archive/stock-inputs/dcd4b1bec1b02f94d7c4bca3d8323c386cfc7b780995235d6947790bb68d1afe-zesu.o --out ../map/varloc
+map_varloc_validate	0	11.04 7.41 3.56 382840	cd tools && python3 -m zmap varloc validate --map ../map/map.json --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf --debug-object /home/cody/zesislar-archive/stock-inputs/dcd4b1bec1b02f94d7c4bca3d8323c386cfc7b780995235d6947790bb68d1afe-zesu.o --out ../map/varloc/validation.json
+map_site	0	23.78 19.93 3.89 488884	cd tools && python3 -m zmap site --map ../map/map.json --queue ../map/queue.json --reviews ../map/reviews.json --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf --debug-object /home/cody/zesislar-archive/stock-inputs/dcd4b1bec1b02f94d7c4bca3d8323c386cfc7b780995235d6947790bb68d1afe-zesu.o --varloc ../map/varloc --out ../map/site
+map_costmodel	0	1.30 1.16 0.13 160380	cd tools && python3 -m zmap costmodel --map ../map/map.json --ledger ../map/ledger.jsonl --out ../map/COSTMODEL.md
+map_report	0	2.57 2.33 0.19 258512	cd tools && python3 -m zmap report --metrics ../map/metrics.json --map ../map/map.json --go ../GO.md
+build_after_map	1	319.42 350.08 14.93 18766400	systemd-run --user --scope --slice=zesuworkloads.slice -p MemoryMax=140G -p MemorySwapMax=0 -q -- lake build +ZesuExec.Fn.Interp.Spec

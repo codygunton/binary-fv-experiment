@@ -1,0 +1,35 @@
+Tue Dec  1 06:30:19 2026    /home/cody/.cache/zesu-tmp/profile/out/pipe/zmap_check.prof
+
+         23708598 function calls (23704271 primitive calls) in 9.648 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1713 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       31    0.000    0.000   14.045    0.453 /usr/lib/python3.14/concurrent/futures/_base.py:632(result_iterator)
+       53    0.000    0.000   14.044    0.265 /usr/lib/python3.14/threading.py:337(wait)
+       30    0.000    0.000   14.044    0.468 /usr/lib/python3.14/concurrent/futures/_base.py:309(_result_or_cancel)
+       30    0.000    0.000   14.044    0.468 /usr/lib/python3.14/concurrent/futures/_base.py:424(result)
+    174/1    0.002    0.000    9.648    9.648 {built-in method builtins.exec}
+        1    0.000    0.000    9.648    9.648 <string>:1(<module>)
+        1    0.000    0.000    9.648    9.648 <frozen runpy>:206(run_module)
+        1    0.000    0.000    9.646    9.646 <frozen runpy>:65(_run_code)
+        1    0.000    0.000    9.646    9.646 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/__main__.py:1(<module>)
+        8    0.000    0.000    9.614    1.202 /usr/lib/python3.14/threading.py:1098(join)
+        8    0.000    0.000    9.614    1.202 {method 'join' of '_thread._ThreadHandle' objects}
+        1    0.000    0.000    9.477    9.477 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/__main__.py:89(main)
+        1    0.055    0.055    9.466    9.466 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/metrics.py:1238(go_check)
+        1    0.000    0.000    4.880    4.880 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/snapcheck.py:113(failures)
+        1    0.000    0.000    4.807    4.807 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/snapcheck.py:94(run)
+        1    0.000    0.000    4.807    4.807 /usr/lib/python3.14/concurrent/futures/_base.py:672(__exit__)
+        1    0.000    0.000    4.807    4.807 /usr/lib/python3.14/concurrent/futures/thread.py:254(shutdown)
+      8/1    0.000    0.000    4.807    4.807 /usr/lib/python3.14/threading.py:1031(_bootstrap)
+      8/1    0.000    0.000    4.807    4.807 /usr/lib/python3.14/threading.py:1066(_bootstrap_inner)
+      8/1    0.000    0.000    4.807    4.807 {method 'run' of '_contextvars.Context' objects}
+      8/1    0.000    0.000    4.807    4.807 /usr/lib/python3.14/threading.py:1014(run)
+     30/1    0.000    0.000    4.805    4.805 /usr/lib/python3.14/concurrent/futures/thread.py:81(run)
+     30/1    0.000    0.000    4.804    4.804 /usr/lib/python3.14/concurrent/futures/thread.py:71(run)
+     30/1    0.001    0.000    4.804    4.804 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/snapcheck.py:96(one)
+        1    0.001    0.001    3.922    3.922 /home/cody/.cache/zesu-tmp/profile/wt/exec-spike/tools/zmap/metrics.py:1097(check)
+
+

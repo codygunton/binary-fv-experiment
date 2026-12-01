@@ -1,0 +1,31 @@
+{
+ "name": "s1_gen_comment",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 549,
+ "plain_rebuilt_zesu": 549,
+ "plain_wall_s": 2565.6,
+ "plain_maxrss_gib": 45.66,
+ "plain_scope_peak_gib": 160.0,
+ "plain_max_lean": 33,
+ "plain_critical_path_s": 2560.8,
+ "plain_critical_path_top": [
+  [
+   1501.0,
+   "ZesuExec.Fn.SortBlock.C10553.Leaves"
+  ],
+  [
+   684.0,
+   "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+  ],
+  [
+   77.0,
+   "ZesuExec.Fn.SortBlock.C10553.Proof"
+  ]
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "name": "s8_new_fn",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 2,
+ "plain_rebuilt_zesu": 2,
+ "plain_wall_s": 5.2,
+ "plain_maxrss_gib": 2.56,
+ "plain_scope_peak_gib": 1.32,
+ "plain_max_lean": 1,
+ "plain_critical_path_s": 3.6,
+ "plain_critical_path_top": [
+  [
+   3.0,
+   "ZesuExec.Fn.S37Free.Proof"
+  ],
+  [
+   0.6,
+   "ZesuExec"
+  ]
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "s4_names_comment",
+ "rc": [
+  "rc",
+  "143",
+  "wave",
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 299,
+ "plain_rebuilt_zesu": 299,
+ "plain_wall_s": 300.9,
+ "plain_maxrss_gib": null,
+ "plain_scope_peak_gib": 140.0,
+ "plain_max_lean": 32,
+ "plain_critical_path_s": 287.9,
+ "plain_critical_path_top": [
+  [
+   110.0,
+   "ZesuExec.Fn.SortBlock.C10553.NetRuns5"
+  ],
+  [
+   83.0,
+   "ZesuExec.Fn.SortBlock.C10553.Runs"
+  ],
+  [
+   62.0,
+   "ZesuExec.Fn.SortBlock.C10553.NetRuns"
+  ]
+ ],
+ "wave_wall_s": 5109.5,
+ "wave_n": 83,
+ "wave_rebuilt_zesu": 322,
+ "wave_scope_peak_gib": 90.89,
+ "wave_failed": [],
+ "plain_running_at_end": []
+}

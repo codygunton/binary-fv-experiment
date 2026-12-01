@@ -1,0 +1,23 @@
+{
+ "name": "s6_leafcheck",
+ "rc": [
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 1,
+ "plain_rebuilt_zesu": 1,
+ "plain_wall_s": 2.9,
+ "plain_maxrss_gib": 1.55,
+ "plain_scope_peak_gib": 0.45,
+ "plain_max_lean": 1,
+ "plain_critical_path_s": 2.4,
+ "plain_critical_path_top": [
+  [
+   2.4,
+   "ZesuExec.Vc.LeafCheck"
+  ]
+ ]
+}

@@ -1,10 +1,8 @@
 # Build profile (S37)
-
-Measured 2026-11-30 on the profile tree (branch `profile`, 2d53c3d2, the combined S34 merge; never merged).
+Measured 2026-11-30 (clean build, S37.4-S37.5) and 2026-12-01 (S37.6, S37.7.1, DeclTime, s33) on the profile tree (branch `profile`, 2d53c3d2, the combined S34 merge; never merged).
 Raw data: `map/buildprofile/`. Measurements only; no recommendation. Times in seconds unless marked.
 
 ## Summary
-
 **Full build: 89.6 min wall** (memory-bounded wave build, 84 `lake build` invocations, 634/634 ZesuExec modules + 193 dependency modules; CPU 16,510 s = 4.6 h; mean 3.1 of 64 hardware threads busy). Why:
 
 - *Memory limit.* A plain parallel `lake build` from clean was killed by the 112 GiB slice cap after 283 s (482 of 824 jobs; 20 `lean` processes running, scope at 111 GiB). Lake has no job-count flag; it starts every ready module at once.
@@ -12,37 +10,33 @@ Raw data: `map/buildprofile/`. Measurements only; no recommendation. Times in se
 - *Parallel work.* Summed module time is 3.1 h; above 8 processors the simulated time stays within 25% of the critical path.
 - *Harness.* The wave build took 54 min more than the critical path: waves end at their slowest module (wave barrier) and each wave is a separate `lake` run under the lock; per-wave overhead and idle threads in § S37.7.3.
 
-Ten most expensive modules by CPU (run alone) and by peak memory:
+| top 10 by CPU (alone run) | CPU s (user+sys) | wall s | peak GiB | .olean MiB | importers direct/transitive | cause |
+|---|---|---|---|---|---|---|
+| Fn.SortBlock.C10553.Leaves | 1,571 | 1,486 | 4.2 | 3.2 | 2/5 | tactic execution 879 s, interpretation 508 s; largest command `zesuAutoCmd` (line 723) 1,250 s; tactic omega 683 s |
+| Fn.SortBlock.C10553.NetLeaves7 | 986 | 42 | 3.7 | 12.4 | 2/5 | tactic execution 52 s, type checking 20 s; largest command `B10553.leaf_1ce0_0` (line 3133) 1 s |
+| Fn.SortBlock.C10553.NetLeaves8 | 896 | 46 | 3.9 | 13.6 | 2/5 | tactic execution 60 s, type checking 24 s; largest command `B10553.leaf_1340_1` (line 2213) 1 s; tactic decide 7 s |
+| Fn.SortBlock.C10553.NetLeaves6 | 772 | 35 | 3.3 | 9.9 | 2/5 | tactic execution 39 s, type checking 15 s; largest command `B10553.leaf_ad4_0` (line 1094) 1 s |
+| Fn.SortBlock.C9057.IpRuns | 736 | 738 | 16.4 | 5.4 | 1/52 | type checking 736 s, interpretation 3 s; largest command `symRunCmd` (line 51) 66 s |
+| Fn.SortBlock.C10553.Ip3Runs | 608 | 606 | 8.7 | 7.0 | 2/97 | type checking 603 s, interpretation 7 s; largest command `symRunCmd` (line 42) 32 s |
+| Fn.SortBlock.C10553.NetLeaves5 | 563 | 27 | 3.1 | 7.4 | 2/5 | interpretation 847 s, tactic execution 26 s; largest command `B10553.leaf_1054_2` (line 679) 2 s |
+| Fn.DTF.Vc | 330 | 325 | 2.8 | 0.3 | 2/33 | simp 152 s, tactic execution 109 s; largest command `in` (line 182) 364 s; tactic omega 40 s |
+| Fn.Interp.Runs | 315 | 317 | 18.3 | 1.7 | 1/7 | type checking 315 s; largest command `symRunCmd` (line 156) 76 s |
+| Fn.SortBlock.C10553.Ip1Runs | 312 | 310 | 8.6 | 4.5 | 2/97 | type checking 308 s, interpretation 4 s; largest command `symRunCmd` (line 81) 29 s |
 
-| module | CPU s | wall s | peak GiB | cause |
-|---|---|---|---|---|
-| Fn.SortBlock.C10553.Leaves | 1,571 | 1,486 | 4.2 | tactic execution 879 s, interpretation 508 s; tactic omega 683 s |
-| Fn.SortBlock.C10553.NetLeaves7 | 986 | 42 | 3.7 | tactic execution 52 s, type checking 20 s |
-| Fn.SortBlock.C10553.NetLeaves8 | 896 | 46 | 3.9 | tactic execution 60 s, type checking 24 s; tactic decide 7 s |
-| Fn.SortBlock.C10553.NetLeaves6 | 772 | 35 | 3.3 | tactic execution 39 s, type checking 15 s |
-| Fn.SortBlock.C9057.IpRuns | 736 | 738 | 16.4 | type checking 736 s, interpretation 3 s |
-| Fn.SortBlock.C10553.Ip3Runs | 608 | 606 | 8.7 | type checking 603 s, interpretation 7 s |
-| Fn.SortBlock.C10553.NetLeaves5 | 563 | 27 | 3.1 | interpretation 847 s, tactic execution 26 s |
-| Fn.DTF.Vc | 330 | 325 | 2.8 | simp 152 s, tactic execution 109 s; tactic omega 40 s |
-| Fn.Interp.Runs | 315 | 317 | 18.3 | type checking 315 s |
-| Fn.SortBlock.C10553.Ip1Runs | 312 | 310 | 8.6 | type checking 308 s, interpretation 4 s |
-
-| module | peak GiB | CPU s | cause |
+| top 10 by peak memory (alone run) | peak GiB | CPU s | cause |
 |---|---|---|---|
-| Fn.MergeInPlace.C9098.Leaves | 45.6 | 227 | type checking 230 s |
-| Fn.Memset.Table | 41.4 | 178 | type checking 178 s |
-| Fn.AeLessThan.Proof | 26.4 | 105 | type checking 104 s |
-| Fn.MergeInPlace.C11564.Leaves | 24.5 | 289 | type checking 130 s, tactic execution 115 s; tactic decide 34 s |
-| Fn.MergeInPlace.C10916.Leaves | 23.8 | 259 | type checking 131 s, tactic execution 85 s; tactic decide 32 s |
-| Fn.BaLessThan.Proof | 21.5 | 87 | type checking 87 s |
-| Fn.Interp.Runs | 18.3 | 315 | type checking 315 s |
-| Fn.MergeInPlace.C7964.Leaves | 18.1 | 164 | type checking 85 s, tactic execution 47 s; tactic omega 9 s |
-| Fn.Rotate.C10572.Proof | 17.1 | 61 | type checking 60 s |
-| Fn.SortBlock.C9057.IpRuns | 16.4 | 736 | type checking 736 s, interpretation 3 s |
+| Fn.MergeInPlace.C9098.Leaves | 45.6 | 227 | type checking 230 s; largest command `zesuAssembleCmd` (line 135) 265 s |
+| Fn.Memset.Table | 41.4 | 178 | type checking 178 s; largest command `table_words` (line 12) 229 s |
+| Fn.AeLessThan.Proof | 26.4 | 105 | type checking 104 s; largest command `zesuAssembleCmd` (line 18) 104 s |
+| Fn.MergeInPlace.C11564.Leaves | 24.5 | 289 | type checking 130 s, tactic execution 115 s; largest command `zesuAssembleCmd` (line 1754) 177 s; tactic decide 34 s |
+| Fn.MergeInPlace.C10916.Leaves | 23.8 | 259 | type checking 131 s, tactic execution 85 s; largest command `zesuAssembleCmd` (line 1573) 89 s; tactic decide 32 s |
+| Fn.BaLessThan.Proof | 21.5 | 87 | type checking 87 s; largest command `zesuAssembleCmd` (line 18) 86 s |
+| Fn.Interp.Runs | 18.3 | 315 | type checking 315 s; largest command `symRunCmd` (line 156) 76 s |
+| Fn.MergeInPlace.C7964.Leaves | 18.1 | 164 | type checking 85 s, tactic execution 47 s; largest command `zesuAssembleCmd` (line 1148) 59 s; tactic omega 9 s |
+| Fn.Rotate.C10572.Proof | 17.1 | 61 | type checking 60 s; largest command `post_snapshot` (line 26) 59 s |
+| Fn.SortBlock.C9057.IpRuns | 16.4 | 736 | type checking 736 s, interpretation 3 s; largest command `symRunCmd` (line 51) 66 s |
 
-Five most expensive rebuild cones (module and every transitive importer):
-
-| module | cone modules | cone CPU s | cone critical path s |
+| 5 most expensive rebuild cones (module + transitive importers) | cone modules | cone CPU s | cone critical path s |
 |---|---|---|---|
 | Vc.Addr | 621 | 18,880 | 2,120 |
 | Image.Names | 620 | 18,879 | 2,119 |
@@ -50,34 +44,42 @@ Five most expensive rebuild cones (module and every transitive importer):
 | Machine | 617 | 18,876 | 2,118 |
 | Decode | 611 | 18,864 | 2,118 |
 
-Rebuild scenarios (each from a fully built tree):
-
-Only scenario 9 measured (nothing changed: 0.43 s, 824 jobs replayed, 0.8 GiB); scenarios 1-8 not measured (§ S37.6).
+| scenario (from a fully built tree; fences, kills, overlap: § S37.6) | change | modules rebuilt | wall s | peak GiB | critical path s |
+|---|---|---|---|---|---|
+| 1 | comment line added after the import of `Image/Gen.lean` | 549 | 2,566 | 160 | 2,561 |
+| 2 | one function added to the image (`gen_image.py` + 1 function) | 548 | 2,423 | 140 | 2,415 |
+| 3a | comment line added before `namespace` in `Platform.lean` | 613 | 2,459 | 140 | 2,453 |
+| 3b | doc comment of `causeExit` changed in `Platform.lean` | 619 | 5,651 | 140 | 2,118 |
+| 4 | comment line added after the import of `Image/Names.lean` | 621 | 5,410 | 140 | 2,119 |
+| 5 | one leaf proof edited in `Fn/TX/Leaves2.lean` (`common_keep`, +1 line) | 54 | 464 | 5 | 460 |
+| 6 | one line changed in `Vc/LeafCheck.lean` | 1 | 3 | 0 | 2 |
+| 6b | one code line changed in `Vc/LeafCheck.lean` (an error-message string) | 127 | 804 | 22 | 800 |
+| 7 | one lemma added to `Fn/Rotate/Model.lean` | 297 | 2,271 | 129 | 2,265 |
+| 8 | new directory `Fn/S37Free/` (copy of `Scratch/FreeProof`) + root import | 2 | 5 | 1 | 4 |
+| 9 | `lake build` with nothing changed | 0 | 0 | 1 | 0 |
 
 ## S37.2 Trees
-
 | tree | commit | use | state |
 |---|---|---|---|
 | `/home/cody/.cache/zesu-tmp/profile/wt` (branch `profile`) | 2d53c3d2 | every measurement | `.lake` empty at start; wave build 634/634 OK; `make map` breaks it (§ S37.7.1) |
 | `/home/cody/.cache/zesu-tmp/zmap/wt-s33` (branch `s33`) | b9b413ba | `SortBlock/C9057` modules alone (S37.4.3) | fully built (`lake build --no-build`: 823 jobs up to date) |
 
 ## S37.3 Machine and tools
-
 | fact | value |
 |---|---|
 | CPU | AMD Ryzen Threadripper PRO 7975WX, 32 cores, 64 hardware threads |
 | RAM / swap | 251 GiB / 7 GiB |
 | `user-1000.slice` MemoryMax | 243.2 GiB (261,109,075,968 B) |
-| `zesuworkloads.slice` MemoryMax | **112.0 GiB** (120,259,084,288 B); it caps every scope in it, so the 200 GiB scope of S37.4 ran at 112 GiB |
+| `zesuworkloads.slice` MemoryMax | **112.0 GiB** (120,259,084,288 B) on 2026-11-30: it caps every scope in it, so the 200 GiB scope of S37.4 ran at 112 GiB; raised by the coordinator on 2026-12-01 to 200, then 180 GiB (S37.6, S37.7.1) |
 | load average (1 min) at start | 5.95 (5 min 6.85, 15 min 6.40) |
-| load average (1 min), 38 samples every 5 min during the measured runs | min 2.4, median 6.5, max 22.6 |
+| load average (1 min), 120 samples every 5 min during the measured runs | min 1.2, median 5.2, max 65.4 |
 
 Processes of others above 1 core or 4 GiB in the 5-minute samples (none stopped):
 
 | owner | process-samples | max RSS GiB | max cores |
 |---|---|---|---|
+| another project: clifv (Lean 4.34.1) | 35 | 11.1 | 1.00 |
 | this project: coordinator builds in W | 19 | 42.8 | 0.99 |
-| another project: clifv (Lean 4.34.1) | 2 | 7.2 | 0.99 |
 
 Toolchain (run on Lean 4.29.0; newest release Lean 4.36.0 of 2026-11-16: its release notes and the installed 4.36.0 toolchain):
 
@@ -93,53 +95,36 @@ Toolchain (run on Lean 4.29.0; newest release Lean 4.36.0 of 2026-11-16: its rel
 Tools: lakeprof `4b456daea316fae73974c468e52b9b1807f6007d` (uvx). `perf record -g` cannot run here (`perf_event_paranoid` = 2, no sudo: every call-graph mode fails with "Failure to open any events"); flat `perf record -e cpu-clock:u -p <pid>` was used. `trace.profiler` output (threshold 50 ms) names trace classes and syntax kinds only, not declarations, and with it on `MergeInPlace/C11564/Leaves` and `C10916/Leaves` hit `maxHeartbeats 200000` (they build without it). Per-declaration seconds therefore come from `DeclTime.lean` (in `/home/cody/.cache/zesu-tmp/profile/`, not committed: a Lean file): a frontend loop that elaborates a file command by command with `Elab.async false` and records wall time, RSS and peak RSS after each command.
 
 ## S37.4 Clean build
-
 ### S37.4.1 Clean parallel build, then the wave build
-
 `lakeprof record lake build` in one scope (112 GiB, no swap), `.lake` empty: **killed for memory at 283 s**, 482 of 824 jobs built. Running at the last sample (111 GiB, 20 `lean`): `Fn/Interp/Runs`, `Fn/Memset/Table`, `Fn/MergeInPlace/C10916/Leaves`, `Fn/MergeInPlace/C11564/Leaves`, `Fn/MergeInPlace/C7964/Leaves`, `Fn/MergeInPlace/C9098/Runs`, `Fn/SortBlock/C10553/Ip1Runs`, `Fn/SortBlock/C10553/Ip3Runs`, `Fn/SortBlock/C10553/Ip4Runs`, `Fn/SortBlock/C10553/NetRuns5`, `Fn/SortBlock/C10553/NetRuns6`, `Fn/SortBlock/C10553/NetRuns7`, `Fn/SortBlock/C10553/NetRuns8`, `Fn/SortBlock/C10553/QwRuns`, `Fn/SortBlock/C9057/NetRuns7`, `Fn/SortBlock/C9057/NetRuns8`, `Fn/SortBlock/C9057/PwRuns`, `Fn/SortBlock/C9057/QwRuns`, `Fn/SszRoot/SparseDefs`, `Sail/Forms/Compressed`.
 
-Then the wave build (a copy of `tools/wavebuild.py`: budget 100 GiB of estimated peaks under the 112 GiB cap, one lock for the whole run): 84 waves, 5,375 s, 0 failures, highest scope peak 62.7 GiB. Waves of ≥ 200 s (every wave in `waves.json`):
+Then the wave build (a copy of `tools/wavebuild.py`: budget 100 GiB of estimated peaks under the 112 GiB cap, one lock for the whole run): 84 waves, 5,375 s, 0 failures, highest scope peak 62.7 GiB. Waves of ≥ 500 s (every wave in `waves.json`):
 
 | wave | wall s | modules | scope peak GiB | busy threads (CPU alone ÷ wall) | slowest module |
 |---|---|---|---|---|---|
-| 23 | 300 | 16 | 42.9 | 3.7 | Fn.Interp.Runs |
-| 29 | 236 | 21 | 46.5 | 6.4 | Fn.MergeInPlace.C9098.Runs |
 | 32 | 552 | 12 | 56.6 | 2.8 | Fn.SortBlock.C10553.Ip3Runs |
 | 34 | 678 | 18 | 41.4 | 2.2 | Fn.SortBlock.C9057.IpRuns |
-| 35 | 207 | 13 | 47.9 | 2.6 | Fn.DTF.Runs |
 | 44 | 1,273 | 11 | 10.7 | 3.9 | Fn.SortBlock.C10553.Leaves |
-| 55 | 286 | 14 | 8.4 | 2.1 | Fn.DTF.Vc |
 
-These 13 waves take 4,373 of 5,375 s. Mean busy threads over the whole build 3.5 of 64 (idle 60.5).
+These 3 waves take 2,503 of 5,375 s. Mean busy threads over the whole build 3.5 of 64 (idle 60.5).
 
 ### S37.4.2 lakeprof report (wave-build durations)
-
 | critical path module | s | cumulative s |
 |---|---|---|
-| Fn.SortBlock.C10553.Runs | 42.0 | 69.0 |
-| Fn.SortBlock.C10553.NetRuns | 45.0 | 114.0 |
 | Fn.SortBlock.C10553.Ip3Runs | 551.0 | 666.2 |
-| Fn.SortBlock.C10553.Ip3FormsB | 23.0 | 689.2 |
-| Fn.SortBlock.C10553.Plan | 30.0 | 719.8 |
 | Fn.SortBlock.C10553.Leaves | 1272.0 | 1991.8 |
-| Fn.SortBlock.C10553.Proof | 72.0 | 2063.8 |
-| Axioms | 43.0 | 2106.8 |
 
-(16 more modules under 20 s each on the path.)
+(22 more modules under 100 s each on the path.)
 
 | average contribution to critical paths | s | share |
 |---|---|---|
 | Fn.SortBlock.C10553.Leaves | 395.3 | 61.3% |
 | Fn.SortBlock.C10553.Ip3Runs | 36.6 | 5.7% |
 | Axioms | 33.4 | 5.2% |
-| Fn.SortBlock.C10553.Proof | 27.9 | 4.3% |
-| Fn.DTF.Vc | 26.2 | 4.1% |
-| Fn.SortBlock.C9057.IpRuns | 15.6 | 2.4% |
 
 | processors | simulated s | min | mean CPU% |
 |---|---|---|---|
 | 1 | 11,239 | 187.3 | 100% |
-| 2 | 5,763 | 96.0 | 195% |
 | 4 | 3,574 | 59.6 | 314% |
 | 8 | 2,650 | 44.2 | 424% |
 | 16 | 2,298 | 38.3 | 489% |
@@ -149,23 +134,9 @@ These 13 waves take 4,373 of 5,375 s. Mean busy threads over the whole build 3.5
 Chrome traces: `lakeprof.trace_event` (actual) and `lakeprof.trace_event.<n>` (simulated, n processors).
 
 ### S37.4.3 Every module alone
-
 Each ZesuExec module compiled again by itself on the built tree (`lake env lean --tstack=4000000 --profile`, `-o/-i/-c` to scratch, own scope, `/usr/bin/time -v`), 8 at a time within 40 GiB of estimated peaks; the two modules above 30 GiB alone under the lock. Every column per module is in `modules.json` (with Lake duration, wave, .olean/.ilean size, importers, profile categories). Peak = max RSS (cgroup `memory.peak` also recorded; it is lower because shared `.olean` pages are charged elsewhere).
 
 Totals over 634 modules: CPU 18,932 s, wall 11,852 s; import median 0.50 s, max 0.84 s, sum 319 s; .olean 1.59 GiB, .ilean 36 MiB.
-
-| top 10 by CPU | wall | user | sys | peak GiB | olean MiB | ilean MiB | import s | direct importers | transitive |
-|---|---|---|---|---|---|---|---|---|---|
-| Fn.SortBlock.C10553.Leaves | 1,486 | 1,522 | 49 | 4.2 | 3.2 | 0.11 | 0.55 | 2 | 5 |
-| Fn.SortBlock.C10553.NetLeaves7 | 42 | 200 | 786 | 3.7 | 12.4 | 0.98 | 0.56 | 2 | 5 |
-| Fn.SortBlock.C10553.NetLeaves8 | 46 | 215 | 681 | 3.9 | 13.6 | 1.04 | 0.54 | 2 | 5 |
-| Fn.SortBlock.C10553.NetLeaves6 | 35 | 157 | 616 | 3.3 | 9.9 | 0.81 | 0.53 | 2 | 5 |
-| Fn.SortBlock.C9057.IpRuns | 738 | 711 | 25 | 16.4 | 5.4 | 0.00 | 0.51 | 1 | 52 |
-| Fn.SortBlock.C10553.Ip3Runs | 606 | 600 | 8 | 8.7 | 7.0 | 0.01 | 0.48 | 2 | 97 |
-| Fn.SortBlock.C10553.NetLeaves5 | 27 | 111 | 452 | 3.1 | 7.4 | 0.57 | 0.52 | 2 | 5 |
-| Fn.DTF.Vc | 325 | 329 | 1 | 2.8 | 0.3 | 0.11 | 0.53 | 2 | 33 |
-| Fn.Interp.Runs | 317 | 307 | 8 | 18.3 | 1.7 | 0.02 | 0.46 | 1 | 7 |
-| Fn.SortBlock.C10553.Ip1Runs | 310 | 308 | 4 | 8.6 | 4.5 | 0.01 | 0.50 | 2 | 97 |
 
 | dependency library (wave build; not run alone) | modules built | Lake s (sum) | max module s | peak GiB (sampled) | .olean MiB |
 |---|---|---|---|---|---|
@@ -174,63 +145,66 @@ Totals over 634 modules: CPU 18,932 s, wall 11,852 s; import median 0.50 s, max 
 | LeanRV64DExecutable | 76 | 192 | 82 | 1.9 | 63 |
 | Sail | 5 | 5 | 2 | 1.4 | 5 |
 
-### S37.4.4 Inside the heaviest modules
+Branch `s33` (b9b413ba), `SortBlock/C9057`: 168 modules alone, CPU 5,921 s, max peak 25.0 GiB, failures 0. Heaviest: `Fn.SortBlock.C9057.Ip1Runs` 2,029 s / 25.0 GiB, `Fn.SortBlock.C9057.IpRuns` 841 s / 16.4 GiB, `Fn.SortBlock.C9057.NetLeaves8` 278 s / 3.3 GiB, `Fn.SortBlock.C9057.QwRuns` 263 s / 5.4 GiB, `Fn.SortBlock.C9057.NetLeaves7` 233 s / 3.2 GiB. Rows: `s33_c9057.json`. (The profile tree has 88 `C9057` modules; `s33` has 168.) Run 2026-12-01, 6 at a time in a 40 GiB lane overlapping scenarios 5 and 1; `Ip1Runs` (killed at the lane cap) rerun alone.
 
-The 37 modules in the union of the 30 with most CPU and the 15 with highest peak. Categories: `--profile` cumulative times of the alone run (main thread; for modules whose proofs run on many threads, e.g. `NetLeaves*`, they cover a fraction of CPU). Commands: `DeclTime` run (`Elab.async false`, so one thread; its total is the single-thread cost). Ten most expensive commands per module with seconds: `decls_top10.json` (DeclTime pass not finished at the stop: columns marked – are not measured); trace-profiler files (Firefox format) in `profiles/`.
+### S37.4.4 Inside the heaviest modules
+The 37 modules in the union of the 30 with most CPU and the 15 with highest peak. Categories: `--profile` cumulative times of the alone run (main thread; for modules whose proofs run on many threads, e.g. `NetLeaves*`, they cover a fraction of CPU). Commands: `DeclTime` run (`Elab.async false`, so one thread; its total is the single-thread cost). Ten most expensive commands per module with seconds: `decls_top10.json` (DeclTime runs of 35 modules overlapped the scenario builds in a 40/30 GiB lane; the two above 40 GiB ran alone under the lock); trace-profiler files (Firefox format) in `profiles/`.
 
 | module | CPU | import | elab | tactic | simp | kernel type check | compile | one-thread total | top 3 commands (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| Fn.SortBlock.C10553.Leaves | 1,571 | 0.6 | 1 | 879 | 148 | 26 | 15.4 | – | – |
-| Fn.SortBlock.C10553.NetLeaves7 | 986 | 0.6 | 1 | 52 | 17 | 20 | 0.9 | – | – |
-| Fn.SortBlock.C10553.NetLeaves8 | 896 | 0.5 | 1 | 60 | 20 | 24 | 0.9 | – | – |
-| Fn.SortBlock.C10553.NetLeaves6 | 772 | 0.5 | 0 | 39 | 14 | 15 | 0.7 | – | – |
-| Fn.SortBlock.C9057.IpRuns | 736 | 0.5 | 0 | – | – | 736 | 0.5 | – | – |
-| Fn.SortBlock.C10553.Ip3Runs | 608 | 0.5 | 0 | – | – | 603 | 0.7 | – | – |
-| Fn.SortBlock.C10553.NetLeaves5 | 563 | 0.5 | 0 | 26 | 10 | 9 | 0.5 | – | – |
-| Fn.DTF.Vc | 330 | 0.5 | 1 | 109 | 152 | 4 | 9.3 | – | – |
-| Fn.Interp.Runs | 315 | 0.5 | 0 | – | – | 315 | 0.2 | – | – |
-| Fn.SortBlock.C10553.Ip1Runs | 312 | 0.5 | 0 | – | – | 308 | 0.5 | – | – |
-| Fn.MergeInPlace.C11564.Leaves | 289 | 0.4 | 1 | 115 | 25 | 130 | 1.1 | – | – |
-| Sail.Decode | 284 | 0.5 | 1 | 121 | 114 | 5 | 0.3 | – | – |
-| Fn.Alloc.AllocE | 283 | 0.5 | 0 | 18 | 259 | 3 | 0.1 | – | – |
-| Fn.SortBlock.C9057.Ip1Runs | 274 | 0.5 | 0 | – | – | 273 | 0.2 | – | – |
-| Fn.BaDetect.Runs | 270 | 0.5 | 1 | – | – | 268 | 0.2 | – | – |
-| Fn.MergeInPlace.C10916.Leaves | 259 | 0.5 | 1 | 85 | 25 | 131 | 0.7 | – | – |
-| Fn.MergeInPlace.C9098.Runs | 235 | 0.5 | 0 | – | – | 234 | 0.1 | – | – |
-| Fn.DTF.Runs | 229 | 0.5 | 0 | – | – | 217 | 1.3 | – | – |
-| Fn.MergeInPlace.C9098.Leaves | 227 | 0.5 | 0 | 1 | 0 | 230 | 0.0 | – | – |
-| Fn.SortBlock.C10553.Ip3LeavesC | 215 | 0.5 | 1 | 70 | 26 | 20 | 0.2 | – | – |
-| Fn.SortBlock.C9057.NetLeaves8 | 213 | 0.6 | 1 | 56 | 7 | 17 | 0.9 | – | – |
-| Fn.SortBlock.C10553.Ip3LeavesD | 206 | 0.6 | 0 | 62 | 18 | 18 | 0.3 | – | – |
-| Fn.SortBlock.C10553.QwRuns | 203 | 0.5 | 0 | – | – | 201 | 0.2 | – | – |
-| Fn.SortBlock.C9057.QwRuns | 193 | 0.5 | 0 | – | – | 192 | 0.2 | – | – |
-| Fn.SortBlock.C10553.Ip3LeavesE | 192 | 0.5 | 0 | 60 | 18 | 19 | 0.3 | – | – |
-| Fn.Alloc.FreeProof | 183 | 0.5 | 0 | 44 | 99 | 23 | 1.9 | – | – |
-| Fn.DTF.LeavesGen | 180 | 0.5 | 40 | 110 | – | 33 | 0.0 | – | – |
-| Fn.Memset.Table | 178 | 0.5 | 0 | 0 | – | 178 | 0.0 | – | – |
-| Fn.SortBlock.C9057.NetLeaves7 | 173 | 0.5 | 0 | 38 | 5 | 10 | 0.7 | – | – |
-| Fn.SortBlock.C10553.Ip1LeavesB | 172 | 0.5 | 0 | 21 | 7 | 10 | 0.2 | – | – |
-| Fn.AeLessThan.Proof | 105 | 0.5 | 0 | 0 | 0 | 104 | 0.0 | – | – |
-| Fn.BaLessThan.Proof | 87 | 0.5 | 0 | 0 | 0 | 87 | 0.0 | – | – |
-| Fn.MergeInPlace.C7964.Leaves | 164 | 0.6 | 1 | 47 | 24 | 85 | 1.0 | – | – |
-| Fn.Rotate.C10572.Proof | 61 | 0.5 | 0 | 0 | 0 | 60 | 0.0 | – | – |
-| Fn.SortBlock.C10553.Proof | 83 | 0.6 | 0 | 0 | – | 64 | 0.0 | – | – |
-| Fn.SszRoot.Model | 79 | 0.5 | 0 | 0 | 0 | 78 | 0.0 | – | – |
-| Fn.Interp.Lemmas | 105 | 0.5 | 0 | 0 | 0 | 105 | 0.0 | – | – |
+| Fn.SortBlock.C10553.Leaves | 1,571 | 0.6 | 1 | 879 | 148 | 26 | 15.4 | 1,263 | `zesuAutoCmd` 1,250; `end` 1; `B10553.leaf_c8_0` 1 |
+| Fn.SortBlock.C10553.NetLeaves7 | 986 | 0.6 | 1 | 52 | 17 | 20 | 0.9 | 108 | `B10553.leaf_1ce0_0` 1; `B10553.leaf_d9c_0` 1; `B10553.leaf_1c04_0` 1 |
+| Fn.SortBlock.C10553.NetLeaves8 | 896 | 0.5 | 1 | 60 | 20 | 24 | 0.9 | 127 | `B10553.leaf_1340_1` 1; `B10553.leaf_860_0` 1; `B10553.leaf_7e0_0` 1 |
+| Fn.SortBlock.C10553.NetLeaves6 | 772 | 0.5 | 0 | 39 | 14 | 15 | 0.7 | 80 | `B10553.leaf_ad4_0` 1; `B10553.leaf_18ac_0` 1; `B10553.leaf_1854_0` 1 |
+| Fn.SortBlock.C9057.IpRuns | 736 | 0.5 | 0 | – | – | 736 | 0.5 | 710 | `symRunCmd` 66; `symRunCmd` 42; `symRunCmd` 40 |
+| Fn.SortBlock.C10553.Ip3Runs | 608 | 0.5 | 0 | – | – | 603 | 0.7 | 628 | `symRunCmd` 32; `symRunCmd` 32; `symRunCmd` 28 |
+| Fn.SortBlock.C10553.NetLeaves5 | 563 | 0.5 | 0 | 26 | 10 | 9 | 0.5 | 69 | `B10553.leaf_1054_2` 2; `B10553.leaf_116c_0` 2; `B10553.leaf_1188_0` 2 |
+| Fn.DTF.Vc | 330 | 0.5 | 1 | 109 | 152 | 4 | 9.3 | 367 | `in` 364; `zesuPlanCmd` 2; `end` 1 |
+| Fn.Interp.Runs | 315 | 0.5 | 0 | – | – | 315 | 0.2 | 309 | `symRunCmd` 76; `symRunCmd` 26; `symRunCmd` 26 |
+| Fn.SortBlock.C10553.Ip1Runs | 312 | 0.5 | 0 | – | – | 308 | 0.5 | 311 | `symRunCmd` 29; `symRunCmd` 29; `symRunCmd` 28 |
+| Fn.MergeInPlace.C11564.Leaves | 289 | 0.4 | 1 | 115 | 25 | 130 | 1.1 | 306 | `zesuAssembleCmd` 177; `R11564.leaf_3fc_1` 12; `R11564.leaf_3fc_0` 11 |
+| Sail.Decode | 284 | 0.5 | 1 | 121 | 114 | 5 | 0.3 | 70 | `dec_lui` 4; `decode_sound` 4; `dec_remu` 4 |
+| Fn.Alloc.AllocE | 283 | 0.5 | 0 | 18 | 259 | 3 | 0.1 | 81 | `AllocF.leaf_0_19` 4; `AllocF.leaf_0_13` 4; `AllocF.leaf_0_11` 4 |
+| Fn.SortBlock.C9057.Ip1Runs | 274 | 0.5 | 0 | – | – | 273 | 0.2 | 271 | `symRunCmd` 30; `symRunCmd` 27; `symRunCmd` 26 |
+| Fn.BaDetect.Runs | 270 | 0.5 | 1 | – | – | 268 | 0.2 | 268 | `symRunCmd` 60; `symRunCmd` 44; `symRunCmd` 18 |
+| Fn.MergeInPlace.C10916.Leaves | 259 | 0.5 | 1 | 85 | 25 | 131 | 0.7 | 229 | `zesuAssembleCmd` 89; `in R10916.leaf_890_1` 17; `R10916.leaf_188_0` 15 |
+| Fn.MergeInPlace.C9098.Runs | 235 | 0.5 | 0 | – | – | 234 | 0.1 | 242 | `symRunCmd` 50; `symRunCmd` 41; `symRunCmd` 40 |
+| Fn.DTF.Runs | 229 | 0.5 | 0 | – | – | 217 | 1.3 | 232 | `symRunCmd` 8; `symRunCmd` 7; `symRunCmd` 7 |
+| Fn.MergeInPlace.C9098.Leaves | 227 | 0.5 | 0 | 1 | 0 | 230 | 0.0 | 266 | `zesuAssembleCmd` 265; `R9098.leaf_0_2` 1; `R9098.leaf_690_0` 0 |
+| Fn.SortBlock.C10553.Ip3LeavesC | 215 | 0.5 | 1 | 70 | 26 | 20 | 0.2 | 93 | `B10553.leaf_4684_0` 8; `B10553.leaf_4684_1` 5; `B10553.leaf_4774_1` 5 |
+| Fn.SortBlock.C9057.NetLeaves8 | 213 | 0.6 | 1 | 56 | 7 | 17 | 0.9 | 60 | `B9057.leaf_710_0` 1; `B9057.leaf_788_1` 1; `B9057.leaf_750_1` 1 |
+| Fn.SortBlock.C10553.Ip3LeavesD | 206 | 0.6 | 0 | 62 | 18 | 18 | 0.3 | 81 | `B10553.leaf_4ddc_3` 6; `B10553.leaf_4f94_2` 5; `B10553.leaf_4e58_1` 5 |
+| Fn.SortBlock.C10553.QwRuns | 203 | 0.5 | 0 | – | – | 201 | 0.2 | 206 | `symRunCmd` 17; `symRunCmd` 14; `symRunCmd` 13 |
+| Fn.SortBlock.C9057.QwRuns | 193 | 0.5 | 0 | – | – | 192 | 0.2 | 198 | `symRunCmd` 16; `symRunCmd` 15; `symRunCmd` 12 |
+| Fn.SortBlock.C10553.Ip3LeavesE | 192 | 0.5 | 0 | 60 | 18 | 19 | 0.3 | 78 | `B10553.leaf_5384_0` 5; `B10553.leaf_54cc_2` 4; `B10553.leaf_5560_1` 4 |
+| Fn.Alloc.FreeProof | 183 | 0.5 | 0 | 44 | 99 | 23 | 1.9 | 157 | `in` 142; `zesuAssembleCmd` 15; `guardMsgsCmd` 0 |
+| Fn.DTF.LeavesGen | 180 | 0.5 | 40 | 110 | – | 33 | 0.0 | 114 | `DTF.leaf_28b0_0` 3; `DTF.leaf_1aa0_4` 1; `DTF.leaf_1aa0_3` 1 |
+| Fn.Memset.Table | 178 | 0.5 | 0 | 0 | – | 178 | 0.0 | 233 | `table_words` 229; `fetch_jr` 0; `fetch_addi` 0 |
+| Fn.SortBlock.C9057.NetLeaves7 | 173 | 0.5 | 0 | 38 | 5 | 10 | 0.7 | 47 | `B9057.leaf_1468_1` 1; `B9057.leaf_14bc_0` 1; `B9057.leaf_1468_2` 1 |
+| Fn.SortBlock.C10553.Ip1LeavesB | 172 | 0.5 | 0 | 21 | 7 | 10 | 0.2 | 48 | `in B10553.leaf_3788_0` 6; `in B10553.leaf_39d8_0` 2; `in B10553.leaf_39d8_1` 2 |
+| Fn.AeLessThan.Proof | 105 | 0.5 | 0 | 0 | 0 | 104 | 0.0 | 104 | `zesuAssembleCmd` 104; `post_snapshot` 0; `pre_nonvacuous` 0 |
+| Fn.BaLessThan.Proof | 87 | 0.5 | 0 | 0 | 0 | 87 | 0.0 | 86 | `zesuAssembleCmd` 86; `post_snapshot` 0; `pre_nonvacuous` 0 |
+| Fn.MergeInPlace.C7964.Leaves | 164 | 0.6 | 1 | 47 | 24 | 85 | 1.0 | 132 | `zesuAssembleCmd` 59; `R7964.leaf_148_1` 9; `R7964.leaf_148_0` 8 |
+| Fn.Rotate.C10572.Proof | 61 | 0.5 | 0 | 0 | 0 | 60 | 0.0 | 59 | `post_snapshot` 59; `r10572_spec` 0; `r10572_sail` 0 |
+| Fn.SortBlock.C10553.Proof | 83 | 0.6 | 0 | 0 | – | 64 | 0.0 | 74 | `in` 74; `cE_mem` 0; `b10553_spec` 0 |
+| Fn.SszRoot.Model | 79 | 0.5 | 0 | 0 | 0 | 78 | 0.0 | 78 | `tableEntry_succ` 55; `tableEntry_present` 22; `tableEntry_zero` 0 |
+| Fn.Interp.Lemmas | 105 | 0.5 | 0 | 0 | 0 | 105 | 0.0 | 105 | `tbl_present` 58; `in tgt_mem` 46; `lay_regionOk` 0 |
 
-| tactic by name (`--profile` lines ≥ 100 ms, heavy modules) | s |
-|---|---|
-| omega | 811 |
-| decide | 175 |
-| simp | 135 |
-| other: refine | 17 |
-| leaf_check | 13 |
-| other: exact | 10 |
+| heavy modules: DeclTime command kind / `--profile` tactic (lines ≥ 100 ms) | s | share |
+|---|---|---|
+| command: sym_run | 3,373 | 42.7% |
+| command: theorem/def/… declarations | 1,785 | 22.6% |
+| command: zesu_auto | 1,250 | 15.8% |
+| command: zesu_assemble | 794 | 10.1% |
+| command: in | 682 | 8.6% |
+| tactic: omega | 811 |  |
+| tactic: decide | 175 |  |
+| tactic: simp | 135 |  |
+| tactic: other: refine | 17 |  |
 
 `decide +kernel` occurrences in these modules: 20 (Fn.Memset.Table 12, Fn.SszRoot.Model 3, Fn.Interp.Lemmas 2, Fn.AeLessThan.Proof 1, Fn.BaLessThan.Proof 1, Fn.Rotate.C10572.Proof 1); its time is inside `decide` tactic time and kernel type checking above.
 
 ### S37.4.5 Memory: the three highest-peak modules
-
 `perf record -e cpu-clock:u -F 199 -p <lean pid>` for the whole run (no call graphs, see S37.3). `libleanshared.so` has no symbol table: hidden C++ functions show as the nearest exported symbol plus offset.
 
 | # | Fn.MergeInPlace.C9098.Leaves | Fn.Memset.Table | Fn.AeLessThan.Proof |
@@ -240,13 +214,12 @@ The 37 modules in the union of the 30 with most CPU and the 15 with highest peak
 | 3 | 6.1% lean_smap_foreach_test +0xd9bd | 6.1% lean_smap_foreach_test +0xd9bd | 6.6% lean_smap_foreach_test +0xd9bd |
 | 4 | 4.8% mi_reserve_huge_os_pages +0x627 | 4.4% mi_reserve_huge_os_pages +0x627 | 4.0% lean_smap_foreach_test +0xd9c5 |
 | 5 | 4.0% lean_smap_foreach_test +0xd9c5 | 4.3% lean_smap_foreach_test +0xe14f | 3.5% lean_smap_foreach_test +0xe14f |
-| 6 | 3.9% lean_smap_foreach_test +0xe14f | 3.9% lean_smap_foreach_test +0xd9c5 | 3.3% mi_free |
-| 7 | 3.1% mi_free | 3.4% mi_free | 2.7% mi_reserve_huge_os_pages +0x627 |
-| 8 | 1.9% lean_smap_foreach_test +0xd8b7 | 2.1% lean_smap_foreach_test +0xd8b7 | 1.9% lean_smap_foreach_test +0xd8b7 |
 
+- `Fn.MergeInPlace.C9098.Leaves`: peak RSS 47.3 GiB (DeclTime run); the command running at the peak is `zesuAssembleCmd` (line 135), 265 s, which raised the peak by 43.9 GiB; import alone 3.3 GiB.
+- `Fn.Memset.Table`: peak RSS 43.1 GiB (DeclTime run); the command running at the peak is `table_words` (line 12), 229 s, which raised the peak by 40.0 GiB; import alone 3.2 GiB.
+- `Fn.AeLessThan.Proof`: peak RSS 28.2 GiB (DeclTime run); the command running at the peak is `zesuAssembleCmd` (line 18), 104 s, which raised the peak by 24.9 GiB; import alone 3.3 GiB.
 
 ### S37.4.6 By kind
-
 | directory | modules | CPU s | share | max peak GiB | sum peak GiB |
 |---|---|---|---|---|---|
 | Fn/* | 539 | 18,161 | 95.9% | 45.6 | 1,443 |
@@ -276,17 +249,11 @@ The 37 modules in the union of the 30 with most CPU and the 15 with highest peak
 | Fn/DTF | 48 | 1,009 | 161 | 6.3 | DTF |
 | Fn/MergeInPlace/C9098 | 13 | 619 | 13 | 47.6 | R9098 |
 | Fn/Alloc | 23 | 552 | 13 | 42.5 | AllocF,FreeF |
-| Fn/Interp | 8 | 428 | – | – |  |
-| Fn/MergeInPlace/C11564 | 7 | 421 | 22 | 19.2 | R11564 |
-| Fn/MergeInPlace/C10916 | 9 | 387 | 18 | 21.5 | R10916 |
-| Fn/SszRoot | 17 | 342 | – | – |  |
-| Fn/AeLessThan | 8 | 286 | 20 | 14.3 | Ae |
 
-(25 smaller function directories in `modules.json`.)
+(30 smaller function directories in `modules.json`.)
 
 ## S37.5 Dependency graph
-
-885 modules, 3174 import edges inside the package (`graph.json`: imports and importers per module; cone size, cone CPU and cone critical path per module in `modules.json`). ZesuExec modules: median cone 20 modules; 26 modules have a cone of ≥ 500 modules.
+885 modules, 3174 import edges inside the package (`graph.json`: imports and importers per module; cone size, cone CPU and cone critical path per module in `modules.json`). ZesuExec modules: median cone 20 modules; 26 modules have a cone of ≥ 500 modules. Names used: matched as words in importer sources (`git grep` level; a short name may overcount).
 
 | module (20 most expensive cones) | cone | cone CPU s | cone crit. path s | decls | used by direct importers | used in cone | most used (modules) |
 |---|---|---|---|---|---|---|---|
@@ -311,8 +278,6 @@ The 37 modules in the union of the 30 with most CPU and the 15 with highest peak
 | Sym.MemLemmas | 568 | 18,240 | 2,104 | 12 | 5 | 9 | toNat_add_ofNat 94, ofNat_toNat_add 25, readBytes_isSome_of 20 |
 | Sym.Exec | 568 | 18,237 | 2,104 | 21 | 11 | 20 | run 94, readConst 28, neg 22 |
 
-Names are matched as words in importer sources (`git grep`-level), so a short name may overcount.
-
 Who imports the infrastructure modules and why (rows with a cone of ≥ 600 modules plus Image.Gen and the root; all listed modules in `infra_usage.json`; `Layout` is a namespace in `Machine`):
 
 | module | direct importers | cone | decls | used in cone | most used names | importer directories |
@@ -335,17 +300,58 @@ Who imports the infrastructure modules and why (rows with a cone of ≥ 600 modu
 Import cost before the first declaration (`--profile` "import", warm page cache).
 
 ## S37.6 Rebuild scenarios
+Each from the fully built profile tree (`.lake/build` restored from a snapshot and the edit reverted between scenarios; a `lake build` replay of 0.43-0.48 s confirmed the restore each time). Runner: `lakeprof record lake build` in one scope (`MemoryMax` below, no swap; slice `zesuworkloads.slice` at 180-200 GiB during these runs); if that scope was killed for memory, the wave build (`wavebuild.py` copy, budget 140 GiB, fence 140 GiB) finished the rebuild. "rebuilt" = ZesuExec modules Lake rebuilt (both phases). Peak = scope `memory.peak` (page cache included, so a run at its fence reads the fence).
 
-**Not measured** (run stopped at its request budget before the scenarios). Measured so far: scenario 9, `lake build` with nothing changed on the built tree: 0.43 s wall, 0.34 s user, 0.8 GiB (824 jobs replayed; three runs 0.43–0.47 s); `lake build +ZesuExec.Fn.TX.Proof` 0.37 s (247 jobs). Scenarios 1–8 remain; the runner `scen.sh` (lakeprof record in a 112 GiB scope, sampler) is in the scratch directory.
+Numbers per scenario: the summary table and `scenarios.json`. Scenarios not listed below ran as one plain `lake build` at a 140 GiB fence with nothing beside them.
+
+| # | critical path s | how | fence GiB | overlapped |
+|---|---|---|---|---|
+| 1 | 2,561 | plain `lake build` | 160, lowered to 140 at ~400 s | lane 1, lane 2 |
+| 2 | 2,415 | plain `lake build`; failed: `Test.Decode` (maximum recursion depth) | 140 | – |
+| 3a | 2,453 | plain `lake build` | 140 | lane 2 |
+| 3b | 2,118 (cone) | plain killed at 328 s after 297 modules, then 83 waves 5322 s | 140 | lane 2 |
+| 4 | 2,119 (cone) | plain killed at 301 s after 299 modules, then 83 waves 5110 s | 140 | – |
+| 5 | 460 | plain `lake build` | 112 | lane 1 |
+
+- Critical path, largest modules (lakeprof of the plain run): 1: `Fn.SortBlock.C10553.Leaves` 1,501, `Fn.SortBlock.C10553.Ip3Runs` 684; 2: `Fn.SortBlock.C10553.Leaves` 1,397, `Fn.SortBlock.C10553.Ip3Runs` 670; 3a: `Fn.SortBlock.C10553.Leaves` 1,442, `Fn.SortBlock.C10553.Ip3Runs` 660; 3b: `Fn.SortBlock.C10553.NetRuns5` 114, `Fn.SortBlock.C10553.Runs` 89; 4: `Fn.SortBlock.C10553.NetRuns5` 110, `Fn.SortBlock.C10553.Runs` 83; 5: `Fn.DTF.Vc` 300, `Axioms` 49; 6: `Vc.LeafCheck` 2; 6b: `Fn.DTF.Vc` 299, `Fn.DTF.Runs` 210; 7: `Fn.SortBlock.C10553.Leaves` 1,317, `Fn.SortBlock.C10553.Ip3Runs` 631; 8: `Fn.S37Free.Proof` 3, `ZesuExec` 1.
+- Early cutoff on this tree: scenario 6 changes a comment without moving any line, so `LeafCheck.olean` is unchanged and Lake replays its 126-module cone (1 module rebuilt). Every other edit (moved lines shift declaration ranges; a changed message changes compiled code) changes the `.olean` and rebuilds the whole cone.
+- Overlap: lane 1/2 = the s33 `C9057` alone runs and the DeclTime pass (§ S37.4.3/4) ran at the same time in `zesuworkloads-s37lane.slice` (40 GiB, then 30 GiB) without the build lock.
 
 ## S37.7 Merge pipeline
-
 ### S37.7.1 Per-step timings
+One run of each step on the built profile tree under the build lock, in this order (`pipeline.sh`; `make map` steps last); 2026-12-01, nothing else of this project running. peak = largest process of the step (GNU time).
 
-**Not measured** (budget); script `pipeline.sh` prepared. Known state, not run: `make map` regenerates `Image/Names.lean` (`RD.jt0`) while `Fn/Interp/Spec.lean:104` uses `sym% interpreter.runDispatch__anon_13271.jt0`.
+| step | rc | wall s | user s | sys s | peak GiB |
+|---|---|---|---|---|---|
+| `lake_build_noop` | 0 | 0.45 | 0.4 | 0.1 | 0.81 |
+| `verify_2_forbidden` | 0 | 0.16 | 0.1 | 0.2 | 0.01 |
+| `verify_3_layering` | 0 | 0.00 | 0.0 | 0.0 | 0.01 |
+| `verify_9_image` | 0 | 2.00 | 1.5 | 0.5 | 0.04 |
+| `verify_fresh_build_exe` | 0 | 14.25 | 25.2 | 2.1 | 1.10 |
+| `verify_fresh_run_exe` | 1 | 12.41 | 11.9 | 0.4 | 2.23 |
+| `verify_zmap_check_cprofile` | 0 | 9.69 | 31.4 | 5.8 | 0.74 |
+| `verify_sh_whole` | 1 | 8.45 | 29.8 | 6.4 | 0.74 |
+| `imagecheck` | 0 | 2.46 | 1.2 | 0.7 | 0.78 |
+| `zmap_test` | 0 | 110.99 | 104.0 | 9.2 | 0.95 |
+| `map_static / map_names_gen / map_queue / map_varloc_build (each)` | 0 | 0.29 | 0.2 | 0.1 | 0.12 |
+| `buildstat` | 143 | 281.93 | 2,910.3 | 502.4 | 26.40 |
+| `buildstat_j8 (rerun, -j 8)` | 0 | 2,054.83 | 14,825.1 | 3,265.3 | 45.66 |
+| `map_status_build` | 0 | 0.33 | 0.2 | 0.1 | 0.77 |
+| `map_status_run` | 0 | 14.80 | 12.8 | 0.6 | 2.12 |
+| `map_cost_backfill` | 0 | 1.50 | 1.1 | 0.2 | 0.06 |
+| `map_merge` | 0 | 3.28 | 3.0 | 0.1 | 0.15 |
+| `map_varloc_validate` | 0 | 11.04 | 7.4 | 3.6 | 0.36 |
+| `map_site` | 0 | 23.78 | 19.9 | 3.9 | 0.47 |
+| `map_costmodel` | 0 | 1.30 | 1.2 | 0.1 | 0.15 |
+| `map_report` | 0 | 2.57 | 2.3 | 0.2 | 0.25 |
+| `build_after_map` | 1 | 319.42 | 350.1 | 14.9 | 17.90 |
+
+- `verify.sh` total 8.4 s here: forbidden, layering and image check are under 2 s each; its freshness item stopped at the mtime test in this tree; when it gets past it, it builds and runs `zesu-status` (14 + 12 s, rows above). `zmap check` takes 10 s; by item (cProfile cumulative): `metrics.py:go_check` 9.5 s, `snapcheck.py:failures` 4.9 s, `snapcheck.py:run` 4.8 s, `snapcheck.py:one` 4.8 s, `metrics.py:check` 3.9 s.
+- rc 1 of freshness/`verify.sh`/`zmap check` on the profile tree: `map/map.json` is older than `status.json` (the profile tree is not the map's tree) and the profile tree's ledger has item 901 open for more than 24 hours.
+- `buildstat.py` (16 `lake env lean` at a time over Fn/Compliance/Sail) was killed by the 140 GiB fence after 282 s; rerun at `-j 8` in the next row (571 modules, 0 failed, largest process 45.7 GiB; a 77 s DeclTime check of one module ran beside its last minutes).
+- `make map`: `names gen` regenerates `Image/Names.lean` and `Test/AddrGen.lean`; the next `lake build +ZesuExec.Fn.Interp.Spec` fails: `Fn/Interp/Spec.lean:104:22: sym%: no entry interpreter.runDispatch__anon_13271.jt0 in the names table` (reproduced; 319 s spent rebuilding the importers of `Names` up to the error).
 
 ### S37.7.2 Timeline of the last five merges (UTC)
-
 | merge | window | min | build | checks | agent work | coordinator other | idle | wave lock wait |
 |---|---|---|---|---|---|---|---|---|
 | s32 (52ac7887) | 05:00–05:37 | 37.6 | 0.0 | 5.0 | 22.9 | 1.1 | 8.6 | 0.0 |
@@ -358,14 +364,12 @@ Import cost before the first declaration (`--profile` "import", warm page cache)
 Sources: coordinator and subagent session logs (bash calls classified by command; backgrounded jobs end at their completion notice), wave logs under `zesu-tmp/*/` (interval = log mtime − wave seconds from that run's `status.json`; includes the flock wait). "build" = minutes with at least one build running anywhere; "wave lock wait" = summed overlap of wave intervals of different builds (one of them waits on `fullbuild.lock`); it can exceed the window when several builds wait. Last row: the S34 merge check stopped by the pause.
 
 ### S37.7.3 `tools/wavebuild.py`
-
 - One `lake build` per wave: 84 invocations for a full build. Lake start-up on the built tree 0.37–0.47 s per invocation (above). Per-wave overhead (wave wall − slowest module's Lake time; covers start-up, replay of the dependency closure, scope creation): median 0.4 s, max 111.5 s, sum 158 s.
 - Idle hardware threads: mean busy 3.5 of 64 (S37.4.1).
 - Memory estimate (its `estimate()`: S31 peak × 1.3, else 20/7/3 GiB by name) against the measured alone peak: 3 of 634 modules above their estimate (largest: `Fn.Interp.Lemmas` 11.9 vs 3.0, `Fn.F3.Spec` 3.5 vs 2.5, `Fn.F1.Spec` 2.5 vs 2.5); summed estimate 2,340 GiB vs measured 1,593 GiB.
 - Its RSS sampler only records processes whose path contains `wt-s305b`, so in any other tree it records no peaks (`tools/wavebuild.py` line 42).
 
 ### S37.7.4 Seconds per check
-
 | check | n | p10 | p50 | p90 | max | total h |
 |---|---|---|---|---|---|---|
 | tier 1 `prove_item.py` (attempt logs) | 1580 | 1.2 | 4.4 | 39.0 | 900.1 | 6.15 |
@@ -376,7 +380,6 @@ Sources: coordinator and subagent session logs (bash calls classified by command
 Tier-2 rows: calls that returned within the tool deadline, plus backgrounded ones whose completion arrived via `wait`; commands that only read wave logs also match the pattern, hence p50 0 in the last row.
 
 ## S37.8 GitHub (read only)
-
 | fact | value |
 |---|---|
 | `codygunton/binary-fv-experiment` | PUBLIC (owner is a user account) |
@@ -389,12 +392,8 @@ Tier-2 rows: calls that returned within the tool deadline, plus backgrounded one
 | simulated full build at 4 processors | 3,574 s (60 min) |
 
 ## Decisions (rule 23)
-
-- Slice cap 112 GiB < 200 GiB: every measured scope used 112 GiB (assignment rule).
-- Clean `lake build` OOM → wave build with budget 100 GiB (not 150: above the cap); one lock for the whole run.
-- Dependency libraries: one row each from wave-build durations, not run alone.
-- "Imports ZesuExec.Vc": no such module; used all 19 `ZesuExec.Vc.*`. "A whole function": `Fn/TX/Proof` and `Fn/SortBlock/C10553/Proof`.
-- perf call graphs impossible (paranoid 2): flat profiles; addresses mapped to the nearest exported symbol.
-- trace.profiler has no declaration names: per-command times from `DeclTime.lean` (frontend loop, async off).
-- Alone pass ran unlocked with a 40 GiB budget beside coordinator waves; >30 GiB modules under the lock.
-- Stopped at the request budget: S37.6 (1–8), S37.7.1 and the DeclTime pass not measured; reported as such.
+- Memory: 2026-11-30 runs at the 112 GiB slice cap (wave budget 100 GiB); 2026-12-01 scenario 5 at a 112 GiB fence, scenario 1 at 160 lowered to 140 GiB mid-run, all later scopes and the wave completion budget 140 GiB; second lane 40 then 30 GiB. Plain `lake build` first in each scenario; the wave build only after a memory kill.
+- Dependency libraries one row each from wave-build durations. "Imports ZesuExec.Vc": all 19 `ZesuExec.Vc.*`. "A whole function": `Fn/TX/Proof`, `Fn/SortBlock/C10553/Proof`. perf without call graphs (paranoid 2).
+- Per-command times from `DeclTime.lean` (trace.profiler names no declarations): frontend loop, async off, initializers enabled; five lane results whose commands took 0 s (imports rebuilt by a scenario at the time) rerun alone.
+- Scenario edits: own-line comments for 1, 3a, 4; a same-line comment (6) and a message string (6b) in LeafCheck; scenario 2 adds the 32-instruction `HashMap([20]u8,…).deinit` via `gen_image.py`; 8 copies `Scratch/FreeProof` to `Fn/S37Free/Proof.lean` (namespace `Scratch.S37Free`) imported from the root.
+- Pipeline: `imagecheck.py` with its fence minus its own `flock` (the run held the lock); `buildstat.py` killed at 140 GiB with 16 jobs, rerun at `-j 8`.

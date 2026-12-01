@@ -1,1 +1,374 @@
-[{"id": 9, "change": "lake build, nothing changed", "rebuilt": 0, "replayed_jobs": 824, "wall_s": 0.43, "user_s": 0.34, "peak_gib": 0.8, "critical_path_s": 0}, {"id": "1-8", "change": "not measured (run stopped at its request budget)"}]
+[
+ {
+  "id": "1",
+  "name": "s1_gen_comment",
+  "change": "comment line added after the import of `Image/Gen.lean`",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 549,
+  "plain_wall_s": 2565.6,
+  "plain_scope_peak_gib": 160.0,
+  "plain_max_lean": 33,
+  "plain_critical_path_s": 2560.8,
+  "plain_critical_path_top": [
+   [
+    1501.0,
+    "ZesuExec.Fn.SortBlock.C10553.Leaves"
+   ],
+   [
+    684.0,
+    "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+   ],
+   [
+    77.0,
+    "ZesuExec.Fn.SortBlock.C10553.Proof"
+   ]
+  ],
+  "cap_gib": "160, lowered to 140 at ~400 s",
+  "wave_budget_gib": 140,
+  "overlapped": [
+   "lane 1 (s33 alone + DeclTime)",
+   "lane 2 (DeclTime reruns + s33 Ip1Runs)"
+  ],
+  "rebuilt": 549,
+  "wall_s": 2565.6,
+  "peak_gib": 160.0,
+  "critical_path_s": 2560.8,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 551
+ },
+ {
+  "id": "2",
+  "name": "s2_image_fn",
+  "change": "one function added to the image (`gen_image.py` + 1 function)",
+  "measured": true,
+  "plain_rc": 1,
+  "plain_rebuilt": 548,
+  "plain_wall_s": 2423.2,
+  "plain_scope_peak_gib": 140.0,
+  "plain_max_lean": 33,
+  "plain_critical_path_s": 2415.3,
+  "plain_critical_path_top": [
+   [
+    1397.0,
+    "ZesuExec.Fn.SortBlock.C10553.Leaves"
+   ],
+   [
+    670.0,
+    "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+   ],
+   [
+    74.0,
+    "ZesuExec.Fn.SortBlock.C10553.Proof"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "rebuilt": 548,
+  "wall_s": 2423.2,
+  "peak_gib": 140.0,
+  "critical_path_s": 2415.3,
+  "critical_path_source": "lakeprof of this build",
+  "note": "plain build ended with a Lean error (see failed)",
+  "failed": [
+   "ZesuExec.Test.Decode"
+  ],
+  "cone_modules": 551
+ },
+ {
+  "id": "3a",
+  "name": "s3a_platform_comment",
+  "change": "comment line added before `namespace` in `Platform.lean`",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 613,
+  "plain_wall_s": 2458.9,
+  "plain_scope_peak_gib": 140.0,
+  "plain_max_lean": 33,
+  "plain_critical_path_s": 2453.1,
+  "plain_critical_path_top": [
+   [
+    1442.0,
+    "ZesuExec.Fn.SortBlock.C10553.Leaves"
+   ],
+   [
+    660.0,
+    "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+   ],
+   [
+    78.0,
+    "ZesuExec.Fn.SortBlock.C10553.Proof"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [
+   "lane 2 (DeclTime reruns + s33 Ip1Runs)"
+  ],
+  "rebuilt": 613,
+  "wall_s": 2458.9,
+  "peak_gib": 140.0,
+  "critical_path_s": 2453.1,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 618
+ },
+ {
+  "id": "3b",
+  "name": "s3b_platform_doc",
+  "change": "doc comment of `causeExit` changed in `Platform.lean`",
+  "measured": true,
+  "plain_rc": 143,
+  "plain_rebuilt": 297,
+  "plain_wall_s": 328.2,
+  "plain_scope_peak_gib": 140.0,
+  "plain_max_lean": 34,
+  "plain_critical_path_s": 310.8,
+  "plain_critical_path_top": [
+   [
+    114.0,
+    "ZesuExec.Fn.SortBlock.C10553.NetRuns5"
+   ],
+   [
+    89.0,
+    "ZesuExec.Fn.SortBlock.C10553.Runs"
+   ],
+   [
+    77.0,
+    "ZesuExec.Fn.SortBlock.C10553.NetRuns"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [
+   "lane 2 (DeclTime reruns + s33 Ip1Runs)"
+  ],
+  "wave_wall_s": 5322.4,
+  "wave_n": 83,
+  "wave_rebuilt": 322,
+  "wave_scope_peak_gib": 89.61,
+  "wave_failed": [],
+  "rebuilt": 619,
+  "wall_s": 5650.6,
+  "peak_gib": 140.0,
+  "critical_path_s": 2118.4,
+  "critical_path_source": "cone critical path from wave-build module times (S37.5)",
+  "cone_modules": 618
+ },
+ {
+  "id": "4",
+  "name": "s4_names_comment",
+  "change": "comment line added after the import of `Image/Names.lean`",
+  "measured": true,
+  "plain_rc": 143,
+  "plain_rebuilt": 299,
+  "plain_wall_s": 300.9,
+  "plain_scope_peak_gib": 140.0,
+  "plain_max_lean": 32,
+  "plain_critical_path_s": 287.9,
+  "plain_critical_path_top": [
+   [
+    110.0,
+    "ZesuExec.Fn.SortBlock.C10553.NetRuns5"
+   ],
+   [
+    83.0,
+    "ZesuExec.Fn.SortBlock.C10553.Runs"
+   ],
+   [
+    62.0,
+    "ZesuExec.Fn.SortBlock.C10553.NetRuns"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "wave_wall_s": 5109.5,
+  "wave_n": 83,
+  "wave_rebuilt": 322,
+  "wave_scope_peak_gib": 90.89,
+  "wave_failed": [],
+  "rebuilt": 621,
+  "wall_s": 5410.4,
+  "peak_gib": 140.0,
+  "critical_path_s": 2119.2,
+  "critical_path_source": "cone critical path from wave-build module times (S37.5)",
+  "cone_modules": 620
+ },
+ {
+  "id": "5",
+  "name": "s5_tx_leaf",
+  "change": "one leaf proof edited in `Fn/TX/Leaves2.lean` (`common_keep`, +1 line)",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 54,
+  "plain_wall_s": 463.8,
+  "plain_scope_peak_gib": 5.42,
+  "plain_max_lean": 5,
+  "plain_critical_path_s": 459.7,
+  "plain_critical_path_top": [
+   [
+    300.0,
+    "ZesuExec.Fn.DTF.Vc"
+   ],
+   [
+    49.0,
+    "ZesuExec.Axioms"
+   ],
+   [
+    13.0,
+    "ZesuExec.Fn.TX.Leaves3"
+   ]
+  ],
+  "cap_gib": "112",
+  "wave_budget_gib": 140,
+  "overlapped": [
+   "lane 1 (s33 alone + DeclTime)"
+  ],
+  "rebuilt": 54,
+  "wall_s": 463.8,
+  "peak_gib": 5.42,
+  "critical_path_s": 459.7,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 53
+ },
+ {
+  "id": "6",
+  "name": "s6_leafcheck",
+  "change": "one line changed in `Vc/LeafCheck.lean`",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 1,
+  "plain_wall_s": 2.9,
+  "plain_scope_peak_gib": 0.45,
+  "plain_max_lean": 1,
+  "plain_critical_path_s": 2.4,
+  "plain_critical_path_top": [
+   [
+    2.4,
+    "ZesuExec.Vc.LeafCheck"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "rebuilt": 1,
+  "wall_s": 2.9,
+  "peak_gib": 0.45,
+  "critical_path_s": 2.4,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 126
+ },
+ {
+  "id": "6b",
+  "name": "s6b_leafcheck_code",
+  "change": "one code line changed in `Vc/LeafCheck.lean` (an error-message string)",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 127,
+  "plain_wall_s": 804.0,
+  "plain_scope_peak_gib": 22.2,
+  "plain_max_lean": 10,
+  "plain_critical_path_s": 799.5,
+  "plain_critical_path_top": [
+   [
+    299.0,
+    "ZesuExec.Fn.DTF.Vc"
+   ],
+   [
+    210.0,
+    "ZesuExec.Fn.DTF.Runs"
+   ],
+   [
+    156.0,
+    "ZesuExec.Fn.Alloc.FreeProof"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "rebuilt": 127,
+  "wall_s": 804.0,
+  "peak_gib": 22.2,
+  "critical_path_s": 799.5,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 126
+ },
+ {
+  "id": "7",
+  "name": "s7_rotate_lemma",
+  "change": "one lemma added to `Fn/Rotate/Model.lean`",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 297,
+  "plain_wall_s": 2271.1,
+  "plain_scope_peak_gib": 129.08,
+  "plain_max_lean": 28,
+  "plain_critical_path_s": 2264.6,
+  "plain_critical_path_top": [
+   [
+    1317.0,
+    "ZesuExec.Fn.SortBlock.C10553.Leaves"
+   ],
+   [
+    631.0,
+    "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+   ],
+   [
+    72.0,
+    "ZesuExec.Fn.SortBlock.C10553.Proof"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "rebuilt": 297,
+  "wall_s": 2271.1,
+  "peak_gib": 129.08,
+  "critical_path_s": 2264.6,
+  "critical_path_source": "lakeprof of this build",
+  "cone_modules": 296
+ },
+ {
+  "id": "8",
+  "name": "s8_new_fn",
+  "change": "new directory `Fn/S37Free/` (copy of `Scratch/FreeProof`) + root import",
+  "measured": true,
+  "plain_rc": 0,
+  "plain_rebuilt": 2,
+  "plain_wall_s": 5.2,
+  "plain_scope_peak_gib": 1.32,
+  "plain_max_lean": 1,
+  "plain_critical_path_s": 3.6,
+  "plain_critical_path_top": [
+   [
+    3.0,
+    "ZesuExec.Fn.S37Free.Proof"
+   ],
+   [
+    0.6,
+    "ZesuExec"
+   ]
+  ],
+  "cap_gib": "140",
+  "wave_budget_gib": 140,
+  "overlapped": [],
+  "rebuilt": 2,
+  "wall_s": 5.2,
+  "peak_gib": 1.32,
+  "critical_path_s": 3.6,
+  "critical_path_source": "lakeprof of this build"
+ },
+ {
+  "id": "9",
+  "name": "s9_noop",
+  "change": "`lake build` with nothing changed",
+  "measured": true,
+  "rebuilt": 0,
+  "wall_s": 0.44,
+  "peak_gib": 0.8,
+  "critical_path_s": 0,
+  "replayed_jobs": 824,
+  "note": "four runs 0.43-0.47 s (before and after scenarios)"
+ }
+]

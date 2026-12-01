@@ -1,0 +1,5 @@
+Critical path
+  time [s]            [cum]          drv
+----------  ------  -------  ------  ---------------------
+       2.4  100.0%      2.4  100.0%  ZesuExec.Vc.LeafCheck
+

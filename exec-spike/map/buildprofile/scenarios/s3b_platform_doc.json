@@ -1,0 +1,40 @@
+{
+ "name": "s3b_platform_doc",
+ "rc": [
+  "rc",
+  "143",
+  "wave",
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "0"
+ ],
+ "plain_rebuilt": 297,
+ "plain_rebuilt_zesu": 297,
+ "plain_wall_s": 328.2,
+ "plain_maxrss_gib": null,
+ "plain_scope_peak_gib": 140.0,
+ "plain_max_lean": 34,
+ "plain_critical_path_s": 310.8,
+ "plain_critical_path_top": [
+  [
+   114.0,
+   "ZesuExec.Fn.SortBlock.C10553.NetRuns5"
+  ],
+  [
+   89.0,
+   "ZesuExec.Fn.SortBlock.C10553.Runs"
+  ],
+  [
+   77.0,
+   "ZesuExec.Fn.SortBlock.C10553.NetRuns"
+  ]
+ ],
+ "wave_wall_s": 5322.4,
+ "wave_n": 83,
+ "wave_rebuilt_zesu": 322,
+ "wave_scope_peak_gib": 89.61,
+ "wave_failed": [],
+ "plain_running_at_end": []
+}

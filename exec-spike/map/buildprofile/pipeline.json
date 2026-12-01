@@ -1,0 +1,208 @@
+{
+ "steps": [
+  {
+   "step": "lake_build_noop",
+   "rc": 0,
+   "wall_s": 0.45,
+   "user_s": 0.37,
+   "sys_s": 0.15,
+   "peak_gib": 0.811,
+   "command": "lake build"
+  },
+  {
+   "step": "verify_2_forbidden",
+   "rc": 0,
+   "wall_s": 0.16,
+   "user_s": 0.08,
+   "sys_s": 0.17,
+   "peak_gib": 0.006,
+   "command": "find ZesuExec bfv -type f -print0 | xargs -0 tools/forbidden.sh"
+  },
+  {
+   "step": "verify_3_layering",
+   "rc": 0,
+   "wall_s": 0.0,
+   "user_s": 0.0,
+   "sys_s": 0.0,
+   "peak_gib": 0.005,
+   "command": "shopt -s nullglob; files=(ZesuExec/Machine.lean ZesuExec/Decode.lean ZesuExec/Image.lean ZesuExec/Service.lean ZesuExec/Logic.lean ZesuExec/Sym/*.lean ZesuExec/Fn/*/Spec.lean ZesuExec/Fn/*/Regions.lean ZesuExec/Fn/*/Proof.lean); ! grep -lE \"^import (Sail|LeanRV64DExecutable|BinaryFv|Evm)\" \"${files[@]}\""
+  },
+  {
+   "step": "verify_9_image",
+   "rc": 0,
+   "wall_s": 2.0,
+   "user_s": 1.49,
+   "sys_s": 0.47,
+   "peak_gib": 0.036,
+   "command": "tools/check_image.sh"
+  },
+  {
+   "step": "verify_fresh_build_exe",
+   "rc": 0,
+   "wall_s": 14.25,
+   "user_s": 25.25,
+   "sys_s": 2.06,
+   "peak_gib": 1.103,
+   "command": "lake build zesu-status"
+  },
+  {
+   "step": "verify_fresh_run_exe",
+   "rc": 1,
+   "wall_s": 12.41,
+   "user_s": 11.88,
+   "sys_s": 0.36,
+   "peak_gib": 2.227,
+   "command": "lake exe zesu-status > /tmp/s37_status.json && cmp -s /tmp/s37_status.json map/status.json"
+  },
+  {
+   "step": "verify_zmap_check_cprofile",
+   "rc": 0,
+   "wall_s": 9.69,
+   "user_s": 31.4,
+   "sys_s": 5.76,
+   "peak_gib": 0.736,
+   "command": "cd tools && python3 -m cProfile -o /home/cody/.cache/zesu-tmp/profile/out/pipe/zmap_check.prof -m zmap check"
+  },
+  {
+   "step": "verify_sh_whole",
+   "rc": 1,
+   "wall_s": 8.45,
+   "user_s": 29.79,
+   "sys_s": 6.44,
+   "peak_gib": 0.737,
+   "command": "tools/verify.sh"
+  },
+  {
+   "step": "imagecheck",
+   "rc": 0,
+   "wall_s": 2.46,
+   "user_s": 1.24,
+   "sys_s": 0.74,
+   "peak_gib": 0.781,
+   "command": "python3 -c 'import sys; sys.path.insert(0, \"tools\"); import imagecheck as m; m.FENCE = m.FENCE[2:]; sys.exit(m.main())'"
+  },
+  {
+   "step": "zmap_test",
+   "rc": 0,
+   "wall_s": 110.99,
+   "user_s": 104.05,
+   "sys_s": 9.2,
+   "peak_gib": 0.952,
+   "command": "python3 -m unittest discover -s tools/zmap/tests"
+  },
+  {
+   "step": "map_static / map_names_gen / map_queue / map_varloc_build (each)",
+   "rc": 0,
+   "wall_s": 0.29,
+   "user_s": 0.23,
+   "sys_s": 0.05,
+   "peak_gib": 0.121,
+   "command": "max of the four"
+  },
+  {
+   "step": "buildstat",
+   "rc": 143,
+   "wall_s": 281.93,
+   "user_s": 2910.28,
+   "sys_s": 502.39,
+   "peak_gib": 26.396,
+   "command": "systemd-run --user --scope --slice=zesuworkloads.slice -p MemoryMax=140G -p MemorySwapMax=0 -q -- python3 tools/buildstat.py --no-build"
+  },
+  {
+   "step": "buildstat_j8 (rerun, -j 8)",
+   "rc": 0,
+   "wall_s": 2054.83,
+   "user_s": 14825.14,
+   "sys_s": 3265.27,
+   "peak_gib": 45.661,
+   "command": "buildstat.py --no-build -j 8 (140G scope)"
+  },
+  {
+   "step": "map_status_build",
+   "rc": 0,
+   "wall_s": 0.33,
+   "user_s": 0.16,
+   "sys_s": 0.08,
+   "peak_gib": 0.774,
+   "command": "lake build zesu-status"
+  },
+  {
+   "step": "map_status_run",
+   "rc": 0,
+   "wall_s": 14.8,
+   "user_s": 12.76,
+   "sys_s": 0.6,
+   "peak_gib": 2.118,
+   "command": "lake exe zesu-status > map/status.json.tmp && mv map/status.json.tmp map/status.json"
+  },
+  {
+   "step": "map_cost_backfill",
+   "rc": 0,
+   "wall_s": 1.5,
+   "user_s": 1.05,
+   "sys_s": 0.16,
+   "peak_gib": 0.059,
+   "command": "cd tools && python3 -m zmap cost backfill"
+  },
+  {
+   "step": "map_merge",
+   "rc": 0,
+   "wall_s": 3.28,
+   "user_s": 3.03,
+   "sys_s": 0.15,
+   "peak_gib": 0.155,
+   "command": "cd tools && python3 -m zmap merge --static ../map/static.json --status ../map/status.json --reviews ../map/reviews.json --ledger ../map/ledger.jsonl --out ../map/map.json"
+  },
+  {
+   "step": "map_varloc_validate",
+   "rc": 0,
+   "wall_s": 11.04,
+   "user_s": 7.41,
+   "sys_s": 3.56,
+   "peak_gib": 0.365,
+   "command": "cd tools && python3 -m zmap varloc validate --map ../map/map.json --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf --debug-object /home/cody/zesislar-archive/stock-inputs/dcd4b1bec1b02f94d7c4bca3d8323c386cfc7b780995235d6947790bb68d1afe-zesu.o --out ../map/varloc/validation.json"
+  },
+  {
+   "step": "map_site",
+   "rc": 0,
+   "wall_s": 23.78,
+   "user_s": 19.93,
+   "sys_s": 3.89,
+   "peak_gib": 0.466,
+   "command": "cd tools && python3 -m zmap site --map ../map/map.json --queue ../map/queue.json --reviews ../map/reviews.json --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf --debug-object /home/cody/zesislar-archive/stock-inputs/dcd4b1bec1b02f94d7c4bca3d8323c386cfc7b780995235d6947790bb68d1afe-zesu.o --varloc ../map/varloc --out ../map/site"
+  },
+  {
+   "step": "map_costmodel",
+   "rc": 0,
+   "wall_s": 1.3,
+   "user_s": 1.16,
+   "sys_s": 0.13,
+   "peak_gib": 0.153,
+   "command": "cd tools && python3 -m zmap costmodel --map ../map/map.json --ledger ../map/ledger.jsonl --out ../map/COSTMODEL.md"
+  },
+  {
+   "step": "map_report",
+   "rc": 0,
+   "wall_s": 2.57,
+   "user_s": 2.33,
+   "sys_s": 0.19,
+   "peak_gib": 0.247,
+   "command": "cd tools && python3 -m zmap report --metrics ../map/metrics.json --map ../map/map.json --go ../GO.md"
+  },
+  {
+   "step": "build_after_map",
+   "rc": 1,
+   "wall_s": 319.42,
+   "user_s": 350.08,
+   "sys_s": 14.93,
+   "peak_gib": 17.897,
+   "command": "systemd-run --user --scope --slice=zesuworkloads.slice -p MemoryMax=140G -p MemorySwapMax=0 -q -- lake build +ZesuExec.Fn.Interp.Spec"
+  }
+ ],
+ "notes": [
+  "`verify.sh` total 8.4 s here: forbidden, layering and image check are under 2 s each; its freshness item stopped at the mtime test in this tree; when it gets past it, it builds and runs `zesu-status` (14 + 12 s, rows above). `zmap check` takes 10 s; by item (cProfile cumulative): `metrics.py:go_check` 9.5 s, `snapcheck.py:failures` 4.9 s, `snapcheck.py:run` 4.8 s, `snapcheck.py:one` 4.8 s, `metrics.py:check` 3.9 s.",
+  "rc 1 of freshness/`verify.sh`/`zmap check` on the profile tree: `map/map.json` is older than `status.json` (the profile tree is not the map's tree) and the profile tree's ledger has item 901 open for more than 24 hours.",
+  "`buildstat.py` (16 `lake env lean` at a time over Fn/Compliance/Sail) was killed by the 140 GiB fence after 282 s; rerun at `-j 8` in the next row (571 modules, 0 failed, largest process 45.7 GiB; a 77 s DeclTime check of one module ran beside its last minutes).",
+  "`make map`: `names gen` regenerates `Image/Names.lean` and `Test/AddrGen.lean`; the next `lake build +ZesuExec.Fn.Interp.Spec` fails: `Fn/Interp/Spec.lean:104:22: sym%: no entry interpreter.runDispatch__anon_13271.jt0 in the names table` (reproduced; 319 s spent rebuilding the importers of `Names` up to the error)."
+ ]
+}

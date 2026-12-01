@@ -1,0 +1,23 @@
+Critical path
+  time [s]           [cum]          drv
+----------  -----  -------  ------  --------------------------------------
+      19.0   0.7%     19.0    0.7%  ZesuExec.Image.Gen
+       0.9   0.0%     19.9    0.8%  ZesuExec.Fn.Common
+       1.7   0.1%     21.6    0.8%  ZesuExec.Fn.Rotate.Model
+       1.1   0.0%     22.7    0.9%  ZesuExec.Fn.Rotate.Spec
+       1.9   0.1%     24.6    1.0%  ZesuExec.Fn.Rotate.Cuts
+       2.1   0.1%     26.7    1.0%  ZesuExec.Fn.SortBlock.Cuts
+      67.0   2.6%     93.7    3.7%  ZesuExec.Fn.SortBlock.C10553.Runs
+      65.0   2.5%    158.7    6.2%  ZesuExec.Fn.SortBlock.C10553.NetRuns
+       2.0   0.1%    160.7    6.3%  ZesuExec.Fn.SortBlock.C10553.Ip3States
+     684.0  26.7%    844.7   33.0%  ZesuExec.Fn.SortBlock.C10553.Ip3Runs
+      25.0   1.0%    869.7   34.0%  ZesuExec.Fn.SortBlock.C10553.Ip3FormsB
+       0.7   0.0%    870.4   34.0%  ZesuExec.Fn.SortBlock.C10553.Ip3Cuts
+      50.0   2.0%    920.4   35.9%  ZesuExec.Fn.SortBlock.C10553.Plan
+    1501.0  58.6%   2421.4   94.6%  ZesuExec.Fn.SortBlock.C10553.Leaves
+      77.0   3.0%   2498.4   97.6%  ZesuExec.Fn.SortBlock.C10553.Proof
+      48.0   1.9%   2546.4   99.4%  ZesuExec.Axioms
+       2.6   0.1%   2549.0   99.5%  ZesuExec.Test.Vc
+      11.0   0.4%   2560.0  100.0%  ZesuExec.Test.Auto
+       0.8   0.0%   2560.8  100.0%  ZesuExec
+

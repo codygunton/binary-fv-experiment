@@ -1,0 +1,42 @@
+{
+ "name": "s2_image_fn",
+ "rc": [
+  "rc",
+  "1",
+  "wave",
+  "rc",
+  "0",
+  "after",
+  "rc",
+  "1"
+ ],
+ "plain_rebuilt": 548,
+ "plain_rebuilt_zesu": 548,
+ "plain_wall_s": 2423.2,
+ "plain_maxrss_gib": 45.64,
+ "plain_scope_peak_gib": 140.0,
+ "plain_max_lean": 33,
+ "plain_critical_path_s": 2415.3,
+ "plain_critical_path_top": [
+  [
+   1397.0,
+   "ZesuExec.Fn.SortBlock.C10553.Leaves"
+  ],
+  [
+   670.0,
+   "ZesuExec.Fn.SortBlock.C10553.Ip3Runs"
+  ],
+  [
+   74.0,
+   "ZesuExec.Fn.SortBlock.C10553.Proof"
+  ]
+ ],
+ "wave_wall_s": 71.4,
+ "wave_n": 92,
+ "wave_rebuilt_zesu": 3,
+ "wave_scope_peak_gib": 3.64,
+ "wave_failed": [
+  "ZesuExec.Test.Decode"
+ ],
+ "plain_running_at_end": []
+}
