@@ -1950,3 +1950,28 @@ $300 step-4 cap's remainder (no sub-agent tool after the rate-limit restart, DEC
 For step 3, `RunAliases` first needs the in-place/`Lv`/`Pw`/`Qw` runs on `netStops` (S33-24).
 `55f8_3`/`4`, `5664_5`/`6`: `W2F`'s template plus writes 344/376/368 (`W2.u64Val`); the `w_sub'`
 terms need the slot rewrites applied before `exact`.
+
+## S38.2 items 4 and 5: tables, snapshots, axiom guards (S38Tables, 2026-12-01, branch `s38-hot4`)
+
+**Measured.** `Memset/Table` (the second-highest peak of S37) falls from 41.4 GiB / 178 s to
+3.56 GiB / 27 s: its table is checked in five blocks of at most 256 words, each against the one
+code segment that holds it, instead of scanning the image for each of 768 words. The `post_snapshot`
+theorems above 4 GiB become one theorem per snapshot: `Rotate.C10572` 17.1 → 7.06 GiB, `C12629`
+7.3 → 3.84, `C8330` 4.9 → 2.94, `SszRoot.Snap` 5.4 → 3.40 GiB; the Rotate checks now sit in leaf
+modules (`C<k>/SnapCheck.lean`) off the proof chain, so a snapshot edit rebuilds one module
+instead of the 168-module cone of `C10572/Proof`. The 145 function guards of `Axioms.lean` live in
+30 per-function `Axioms.lean` files of 0.6–8.8 s each. Statement hashes (140) and every axiom
+guard are unchanged.
+
+**Implication.** With S37's peaks, `build.py` ran a full build at `N=2`–`4` because of the
+41 GiB `Memset/Table`; after this branch the highest peaks left are the `zesu_assemble` modules
+(item 3) and the `Runs` files (item 2). `Rotate.C10572.SnapCheck` (7.06 GiB, 65 s) is under the
+8 GiB / 300 s module budget but is the largest snapshot module left; its cost is the quadratic
+`getD` of `SnapOk` on the 8-element snapshot, not the image.
+
+**Cost.** Ledger 914 (S38Tables, tier 2); dollars from `zmap cost agents`.
+
+Modules rebuilt: 257 (`ZesuExec`, first whole-tree build of the branch) + 4 (axiom-import fix).
+Build minutes: 46.5 (257 modules at `N=2`, fence 68.8 GiB, admitted with S37's 42.4 GiB
+`Memset/Table` peak) + 0.3. Slowest new module: `Fn.Rotate.C10572.SnapCheck` 65 s. Hungriest new
+module: `Fn.Rotate.C10572.SnapCheck` 7.06 GiB.

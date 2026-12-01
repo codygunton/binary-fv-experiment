@@ -2205,3 +2205,31 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   `MergeInPlace/C11564/Leaves` 24.5 GiB, sum 139 GiB); estimate 3,045 s, critical path
   2,444 s. 23 modules peak above 8 GiB; S38.2 lowers them and raises `N`.
 - Decisions D-S38.3a to D-S38.3f. Ledger 913 (S38Build).
+
+## S38.2 items 4 and 5: tables, snapshots, axiom guards (S38Tables, 2026-12-01, branch `s38-hot4`)
+
+- **Item 4, `Memset/Table.table_words`** (statement unchanged): five blocks of at most 64 entries
+  (≤ 256 words), each `blockOk b0 n` one `decide +kernel` that finds the one code segment meeting
+  the block's bytes (`segCheck`) and checks its words there; `segCheck_spec` (general, proved)
+  turns that into `zesuImage.word? pc` for every `pc` of the block; an image-free `decide` gives
+  the `addi` decoding facts. Module: 41.4 GiB / 178 s (S37) → **3.56 GiB / 27 s**.
+- **Item 4, `post_snapshot` above 4 GiB:** the three `Rotate` copies move `post_snapshot` from
+  `Proof.lean` to a new `C<k>/SnapCheck.lean` (`snap<i>_ok` per snapshot, combined by
+  `List.all_cons`); `SszRoot.Snap` gets `Sparse.`/`Prog.snap<i>_ok` combined by
+  `all_of_getElem`. Names, statements and axioms unchanged. `Rotate.C10572.Proof` 17.1 GiB / 61 s
+  → `SnapCheck` **7.06 GiB / 65 s** (`Proof` 1.5 GiB / 0.6 s); `C12629` 7.3 → 3.84 GiB;
+  `C8330` 4.9 → 2.94 GiB; `SszRoot.Snap` 5.4 → 3.40 GiB (36 s). Not changed (D-S38.2.4c):
+  `AeLessThan`/`BaLessThan`/`MemSwap.C9080` (assembly, item 3), `SortBlock.C10553.SnapCheck`
+  (already per snapshot).
+- **Item 5:** 145 guards moved out of the root `Axioms.lean` into 30 `Fn/<F>/Axioms.lean` (per
+  copy for families, text unchanged); the root keeps the 13 framework guards and imports the 30
+  files (`Test/Vc` needs every end theorem through it). Each file builds in 0.6–8.8 s, 1.4–2.0 GiB.
+- **Checks:** `tools/build.py` (whole tree) passes; `zesu-status` before/after: 35 functions,
+  140 statement hashes and every other field identical; all `#guard_msgs` axiom texts in the
+  tree identical (185); Rotate `post_snapshot` `[propext]`, SszRoot `[propext, Quot.sound]` as
+  before; `table_words` (no guard, not an end theorem) now `[propext, Classical.choice,
+  Quot.sound]` (D-S38.2.4b). `make -C tools/zmap map test` 179 tests OK; `tools/verify.sh`:
+  forbidden, layering, image check, map freshness, `zmap check` PASS.
+- **Cones** (`build.py --cone`): `Memset/Table.lean` 223 modules, `Rotate/C10572/Proof.lean`
+  168: above the 100-module merge limit, committed separately (D-S38.2.4e).
+- Decisions D-S38.2.4a–e, D-S38.2.5a–b. Ledger 914 (S38Tables).
