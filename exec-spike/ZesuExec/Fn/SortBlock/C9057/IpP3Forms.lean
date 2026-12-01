@@ -55,12 +55,13 @@ inductive IpH9
 /-- The start of pair `j`'s `A` after the buffer is removed. -/
 abbrev ia (m : Machine) (D g s j : Nat) : Nat := if j = 0 then iF m D g s else pa m D g j
 
-/-- The phase's registers (`x`: g, D, j, s). -/
+/-- The phase's registers (`x`: g, D, j, s); `s11 = items.ptr` throughout (the body's comparisons
+address the items through it). -/
 def IpH9.regs (m : Machine) (g D j s : Nat) : IpH9 → List (Nat × Word)
-  | .head => [(1, w (pa m D g j)), (11, w (pn0 m D g j)), (15, w D)]
-  | .done => [(1, w (pe m D g j))]
+  | .head => [(1, w (pa m D g j)), (11, w (pn0 m D g j)), (15, w D), (27, ptr m)]
+  | .done => [(1, w (pe m D g j)), (27, ptr m)]
   | .b0 => [(1, w (pe m D g j)), (9, w (pe m D g j)), (10, w (pa m D g j)), (19, w (ia m D g s j)),
-      (22, w (pb m D g j))]
+      (22, w (pb m D g j)), (27, ptr m)]
 
 /-- The phase's frame slots beyond `ip3S`. -/
 def IpH9.slots (m : Machine) (g D j : Nat) : IpH9 → List (Nat × Word)

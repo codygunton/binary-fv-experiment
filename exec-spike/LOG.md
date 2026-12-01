@@ -2103,3 +2103,64 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   freshness, `zmap check` all PASS. `zkvm_abort` is `closed+sail` in the map. The first `make map`
   exposed the namespace clash of D-S34.1h (fixed, rebuilt, checks re-run).
 - Ledger 908 (S34EcallB); 905 (S34Ecall) was already stopped `open`.
+
+## S33 leaf-check chain, then `__anon_9057` (S33LeafChain + Seg1–Seg5; 2026-11-30, branch `s33`)
+
+- Step 1. `Vc/LeafCheck.lean`: `leaf_check` (depth 2) / `leaf_check n`. An atom premise of a step
+  lemma no hypothesis closes may be closed by one more tagged lemma (declaration order, first
+  that closes). Arithmetic premises left open are deferred to the arithmetic stage (S33-2). Two
+  S25 defects fixed (S33-3): conclusion conjuncts join the known facts one by one; the lemma's
+  telescope stops at its own binders.
+- Step 2. `Fn/Rotate/Steps.lean`: `slice_revAt_zero`, `slice_rev_short`, `slice_next_k`,
+  `slice_end_k` tagged (S33-1). `C8330/Leaves.lean`: 7 hand leaves deleted; `zesu_auto R8330`
+  closes 14 of 14 (was 7). `FreeF` unchanged 29 of 29. `Test/Auto.lean` item 7: `TA` closes only
+  through two chained lemmas (`leaf_check`), `leaf_check 1` fails, the false leaf `TC` fails.
+- Step 3 (census `s33/LcCensus.lean`, `s33/cen_*.jsonl`; before = W `098d8eb7`):
+  - the 13 rotate leaves S25 missed: 7 close (`50_1`, `c0_1`, `120_1`, `50_4`, `c0_2`, `c0_3`,
+    `120_2`); `0_2`, `0_3` chain but their register equations defeat the arithmetic stage; `0_0`,
+    `0_1`, `50_2`, `50_3` need three lemmas in sequence.
+  - automatic leaves before → depth 1 → depth 2: R8330 7 → 11 → 14 of 20; FreeF 29 → 29 → 29 of
+    32; B9057 2 of 606 tried (before; d2 run disturbed by the step-4 rebuild, 1 of 562); B10553
+    6 of 897 / 6 of 917 so far (run unfinished at hand-off). SortBlock forms have no tagged step
+    lemma, so chaining cannot add there.
+  - seconds per leaf (one process, no import): R8330 1.17 → 1.41 → 1.91; FreeF 4.92 → 4.94 → 5.30;
+    SortBlock ≈ 0.5–1.2 (fast failures). Below 10 s: contingency not taken, depth 2 default.
+- Step 4. Generator `tools/sortnet/ip9057.py`: S31 names, `addr%` in `IpTable`, placeholders for
+  formless `REACH` cuts (S33-6), segment modules `ip9057_s1..5.py` (`FORMS`, `IMPORTS`,
+  `CUT_IMPORTS`, `ALT_FORMS`), `ALTS` (3 alt cuts at `0x80070fe4`, indices 392–394). Five
+  segment provers in worktrees `wt-s33-s1..5`, branches `s33-s1..5`:
+  - forms: 73 of the 75 cuts (all but `0x800701c4`, `0x80070208`, Seg1), plus the 3 alts.
+  - leaves proved: Seg1 27 (incl. S28's `4ab4_0/1`), Seg2 3, Seg3 8, Seg4 13, Seg5 24 = 75.
+  - open: Seg1 `5118_1/2`; Seg2 ~40 (b0c, b98, ce8, dc8_1, f10, f18, f48, f68, f84, e50, ebc, fe4
+    and alts); Seg3 26; Seg4 the rotation exits, `mergeExternal` loop, f0, i1/i2, `75e4_1`,
+    `7664_1`; Seg5 16 + S28's `49bc_1/2`. Lists in each report (history://S33LeafChain.SegN).
+  - condition 4: infeasible by arithmetic Seg1 8 (`4b38_1..3`, `4bc8_1/2`, `4d88_1`, `50a0_1/2`),
+    Seg3 `5c7c_0/1`; by distinct keys none.
+  - rule breaches reported by provers: `sorry` in a draft for one edit (Seg2, Seg3, Seg4), a
+    Python string replace on `IpS3Leaves1.lean` (Seg3). None committed with `sorry`.
+- Cost (`zmap cost agents`): S33LeafChain 17.15 (ledger 905 steps 1–3, 906 step 4), Seg1 20.47,
+  Seg2 17.62, Seg3 19.33, Seg4 20.77, Seg5 19.26: step 4 ≈ $106 so far (cap $300).
+- Hand-off: see GO.md § S33.
+- **S33 finish (S33Finish + W1–W6; ledger 908, provers 909).**
+  - Integration `50268de8`: S2/S4 forms into `C9057.S2`/`C9057.S4` (S33-12), segment heads
+    merged, `Ip1Runs`/`IpTable`/`IpCuts` regenerated (`IpCuts` build 32 min, `Ip1Runs` ≈ 20 GB),
+    segment leaf modules root-imported. Rule-18 audit of `IpS3Leaves1.lean`: correct (S33-11).
+  - Wave 2 (six shares; rate limit stopped all at once, resumed ≤ 3 concurrent): W4 forms for
+    `0x800701c4`/`0x80070208` (`IpW4Forms`, S33-15), so every cut of the plan has a form and a cut
+    lemma; leaves proved W1 18, W2 11, W3 23, W4 21, W5 18 (share closed), W6 28 = 119.
+  - Open: 19 leaves, 0 cuts (`missing_B9057.txt`): `49bc_1/2`, `52b4_2` (memcpy), `55f8_3/4`,
+    `5664_5/6`, `6bd4_1/2`, `70d8_0`, `7180_1/2` (no blocker named, budget), `5cc4_0`, `621c_1`,
+    `63f0_1`, `578c_a1_1/_3`, `578c_a3_1/_3` (need form changes across owners, S33-18).
+  - Of the 75 cut points: 66 closed (form, cut lemma, every leaf); open 52b4, 55f8, 5664, 5cc4,
+    621c, 63f0, 6bd4, 70d8, 7180; alts 392/394 open, 393 closed.
+  - Condition 4 (`__anon_9057`, both waves): 38 leaves infeasible by arithmetic only (Seg1 8,
+    Seg3 2, W1 1, W2 3, W3 2, W4 1, W5 3, W6 18), none by distinct keys only.
+  - Census at depth 2 on the final plans: B9057 4 of 809 tried (5 hung, skipped; before 2 of 606
+    on the pre-S33 plan), 0.71 s/leaf; B10553 6 of 987 (8 skipped; before 6 of 943), 1.29 s/leaf.
+  - No end theorem (S33-19). Ledger ids: W1–W6 all got 909 from parallel starts (stop records carry
+    the agent).
+- **S33 last (S33Last; ledger 910, stopped open; $21.8 by `zmap cost agents`).** S33-18 form changes
+  made (DECISIONS S33-21…23) and the 7 affected leaves proved: `5cc4_0`, `621c_1`, `63f0_1`
+  (`IpXDc8`), `578c_a1_1/a3_1` (`IpXIh2`), `578c_a1_3/a3_3` (`IpXBs2`); commit `fe990895`. Focused
+  `lake build +ZesuExec` 822 jobs OK. Open: the 12 time-only leaves; a draft of `55f8_3` did not
+  build and was deleted. No assembly (S33-24). No sub-agent tool, so no provers were dispatched.

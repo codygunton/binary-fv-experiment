@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Rotate.C8330.Vc
+import ZesuExec.Fn.Rotate.Steps
 import ZesuExec.Image.Names
 
 /-!
@@ -7,10 +8,14 @@ import ZesuExec.Image.Names
 Every item by the shared lemmas of `Fn/Rotate/Cuts.lean` and tactics of `Fn/Rotate/Tac.lean`;
 what is this copy's: the cut indices, the inner loops' byte registers, the new loop counters.
 The assertions are forms (`C8330/Forms.lean`); the hand-written leaves below go through the
-`_iff` lemmas. `zesu_auto R8330` closes the other 7 by `leaf_check` (programme plan S25): the
-three outer loop heads to their inner loop, the three inner back edges (one `inner_step`) and
-the epilogue (`epi_post`). The 13 below need a slice lemma after the step lemma (`revAt_zero`,
-`rev_short`, `slice_next`, `slice_end`), which `leaf_check` does not chain.
+`_iff` lemmas. `zesu_auto R8330` closes the other 14 by `leaf_check` (programme plan S25, S33):
+the three outer loop heads to their inner loop, the three inner back edges (one `inner_step`),
+the epilogue (`epi_post`), and through the slice step lemmas of `Fn/Rotate/Steps.lean` the next
+element pair (`slice_next_k`) and four reversal ends (`slice_end_k`, `slice_rev_short`,
+`slice_revAt_zero`). Of the 6 below, the entry leaves `0_2`, `0_3` chain but their register
+equations (`a5 = ptr + 48·(amt − 1)` after shifts) are beyond the arithmetic stage; `0_0`,
+`0_1`, `50_2`, `50_3` need three step lemmas in sequence (`rev_short` twice), deeper than
+`leaf_check`'s two.
 -/
 
 namespace ZesuExec.Fn.Rotate.C8330
@@ -106,47 +111,6 @@ theorem R8330.leaf_0_3 : LeafGoal R8330.plan R8330.plan.cuts[0]! (R8330.plan.lea
     exact hst.2
   · bud
 
-/-! ## Inner loops: the next element pair -/
-
-theorem R8330.leaf_50_1 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[1]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · exact outer_iff.mpr ⟨hpre, he, hst.1, i + 1, by simp [Ph.L]; omega, slice_next hst.2 hi2,
-      by regs_tac⟩
-  · bud
-
-theorem R8330.leaf_c0_1 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[1]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · exact outer_iff.mpr ⟨hpre, he, hst.1, i + 1, by simp [Ph.L]; omega, slice_next hst.2 hi2,
-      by regs_tac⟩
-  · bud
-
-theorem R8330.leaf_120_1 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves addr% R8330 + 0x120)[1]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · exact outer_iff.mpr ⟨hpre, he, hst.1, i + 1, by simp [Ph.L]; omega, slice_next hst.2 hi2,
-      by regs_tac⟩
-  · bud
-
 /-! ## Inner loops: a reversal ends -/
 
 theorem R8330.leaf_50_2 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[2]! := by
@@ -179,64 +143,6 @@ theorem R8330.leaf_50_3 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.le
     show SliceIs _ _ _ _ (G2 cfg m)
     rw [G2, rev_short _ (by omega)]
     exact hend
-  · bud
-
-theorem R8330.leaf_50_4 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.leaves addr% R8330 + 0x50)[4]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  have hend := slice_end hst.2 hi2 (by simp [Ph.L]; omega)
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · refine outer_iff.mpr ⟨hpre, he, hst.1, 0, by simp [Ph.L]; omega, ?_, by regs_tac⟩
-    rw [revAt_zero]
-    exact hend
-  · bud
-
-theorem R8330.leaf_c0_2 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[2]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  have hend := slice_end hst.2 hi2 (by simp [Ph.L]; omega)
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · refine epi_iff.mpr ⟨hpre, he, hst.1, ?_⟩
-    rw [G3, rev_short _ (by omega)]
-    exact hend
-  · bud
-
-theorem R8330.leaf_c0_3 : LeafGoal R8330.plan R8330.plan.cuts[4]! (R8330.plan.leaves addr% R8330 + 0xc0)[3]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  have hend := slice_end hst.2 hi2 (by simp [Ph.L]; omega)
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · refine outer_iff.mpr ⟨hpre, he, hst.1, 0, by simp [Ph.L]; omega, ?_, by regs_tac⟩
-    rw [revAt_zero]
-    exact hend
-  · bud
-
-theorem R8330.leaf_120_2 : LeafGoal R8330.plan R8330.plan.cuts[6]! (R8330.plan.leaves addr% R8330 + 0x120)[2]! := by
-  iprep via inner_iff
-  refine ⟨by simp, by bud, fun m' hm' he hso => ?_⟩
-  istep
-  have hkE : k + 1 = cfg.E := by simp [cfg]; omega
-  rw [hkE] at hst
-  have hend := slice_end hst.2 hi2 (by simp [Ph.L]; omega)
-  exit_intro
-  all_goals dsimp only
-  · exact he
-  · exact epi_iff.mpr ⟨hpre, he, hst.1, hend⟩
   · bud
 
 zesu_auto R8330
