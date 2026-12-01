@@ -1,0 +1,248 @@
+{
+"ZesuExec_Fn_MergeInPlace_C9098_Leaves": [
+[
+23.0,
+"lean_dec_ref_cold"
+],
+[
+7.82,
+"lean_smap_foreach_test +0xda3c (nearest exported symbol)"
+],
+[
+6.07,
+"lean_smap_foreach_test +0xd9bd (nearest exported symbol)"
+],
+[
+4.84,
+"mi_reserve_huge_os_pages +0x627 (nearest exported symbol)"
+],
+[
+4.04,
+"lean_smap_foreach_test +0xd9c5 (nearest exported symbol)"
+],
+[
+3.94,
+"lean_smap_foreach_test +0xe14f (nearest exported symbol)"
+],
+[
+3.09,
+"mi_free"
+],
+[
+1.95,
+"lean_smap_foreach_test +0xd8b7 (nearest exported symbol)"
+],
+[
+1.39,
+"mi_new_n"
+],
+[
+1.26,
+"lean_smap_foreach_test +0xe100 (nearest exported symbol)"
+],
+[
+1.23,
+"lean_smap_foreach_test +0xd8d8 (nearest exported symbol)"
+],
+[
+1.22,
+"lean_expr_mk_app_data"
+],
+[
+1.22,
+"lean_find_ext_expr +0x1796 (nearest exported symbol)"
+],
+[
+1.19,
+"lean_smap_foreach_test +0xd8c3 (nearest exported symbol)"
+],
+[
+1.18,
+"lean_find_ext_expr +0xe43 (nearest exported symbol)"
+],
+[
+1.11,
+"lean_find_ext_expr +0x1966 (nearest exported symbol)"
+],
+[
+1.02,
+"lean_uv_getrusage +0x8b (nearest exported symbol)"
+],
+[
+0.91,
+"mi_malloc_small"
+],
+[
+0.8,
+"lean_expr_mk_app"
+],
+[
+0.8,
+"lean_find_ext_expr +0x16df (nearest exported symbol)"
+]
+],
+"ZesuExec_Fn_Memset_Table": [
+[
+23.48,
+"lean_dec_ref_cold"
+],
+[
+8.03,
+"lean_smap_foreach_test +0xda3c (nearest exported symbol)"
+],
+[
+6.14,
+"lean_smap_foreach_test +0xd9bd (nearest exported symbol)"
+],
+[
+4.42,
+"mi_reserve_huge_os_pages +0x627 (nearest exported symbol)"
+],
+[
+4.31,
+"lean_smap_foreach_test +0xe14f (nearest exported symbol)"
+],
+[
+3.91,
+"lean_smap_foreach_test +0xd9c5 (nearest exported symbol)"
+],
+[
+3.44,
+"mi_free"
+],
+[
+2.11,
+"lean_smap_foreach_test +0xd8b7 (nearest exported symbol)"
+],
+[
+1.41,
+"lean_find_ext_expr +0x1796 (nearest exported symbol)"
+],
+[
+1.36,
+"lean_expr_mk_app_data"
+],
+[
+1.36,
+"mi_new_n"
+],
+[
+1.34,
+"lean_smap_foreach_test +0xe100 (nearest exported symbol)"
+],
+[
+1.3,
+"lean_smap_foreach_test +0xd8c3 (nearest exported symbol)"
+],
+[
+1.22,
+"lean_find_ext_expr +0xe43 (nearest exported symbol)"
+],
+[
+1.22,
+"lean_find_ext_expr +0x1966 (nearest exported symbol)"
+],
+[
+1.15,
+"lean_smap_foreach_test +0xd8d8 (nearest exported symbol)"
+],
+[
+0.98,
+"lean_uv_getrusage +0x8b (nearest exported symbol)"
+],
+[
+0.8,
+"lean_find_ext_expr +0x16df (nearest exported symbol)"
+],
+[
+0.8,
+"lean_expr_mk_app"
+],
+[
+0.78,
+"lean_smap_foreach_test +0xe129 (nearest exported symbol)"
+]
+],
+"ZesuExec_Fn_AeLessThan_Proof": [
+[
+23.02,
+"lean_dec_ref_cold"
+],
+[
+8.26,
+"lean_smap_foreach_test +0xda3c (nearest exported symbol)"
+],
+[
+6.62,
+"lean_smap_foreach_test +0xd9bd (nearest exported symbol)"
+],
+[
+4.01,
+"lean_smap_foreach_test +0xd9c5 (nearest exported symbol)"
+],
+[
+3.46,
+"lean_smap_foreach_test +0xe14f (nearest exported symbol)"
+],
+[
+3.31,
+"mi_free"
+],
+[
+2.73,
+"mi_reserve_huge_os_pages +0x627 (nearest exported symbol)"
+],
+[
+1.91,
+"lean_smap_foreach_test +0xd8b7 (nearest exported symbol)"
+],
+[
+1.42,
+"lean_smap_foreach_test +0xd8c3 (nearest exported symbol)"
+],
+[
+1.35,
+"mi_new_n"
+],
+[
+1.27,
+"lean_expr_mk_app_data"
+],
+[
+1.26,
+"lean_find_ext_expr +0xe43 (nearest exported symbol)"
+],
+[
+1.21,
+"lean_smap_foreach_test +0xe100 (nearest exported symbol)"
+],
+[
+1.16,
+"lean_find_ext_expr +0x1796 (nearest exported symbol)"
+],
+[
+1.11,
+"lean_level_eq +0x574a (nearest exported symbol)"
+],
+[
+1.1,
+"lean_find_ext_expr +0x1966 (nearest exported symbol)"
+],
+[
+1.0,
+"lean_smap_foreach_test +0xd8d8 (nearest exported symbol)"
+],
+[
+0.92,
+"mi_malloc_small"
+],
+[
+0.82,
+"lean_expr_mk_app"
+],
+[
+0.8,
+"lean_find_ext_expr +0x16df (nearest exported symbol)"
+]
+]
+}

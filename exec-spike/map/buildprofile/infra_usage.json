@@ -1,0 +1,1736 @@
+[
+{
+"module": "ZesuExec.Image.Gen",
+"direct_importers": 9,
+"cone_modules": 551,
+"decls": 166,
+"decl_kinds": {
+"def": 166
+},
+"used_by_direct": 28,
+"used_in_cone": 28,
+"top_used": [
+[
+"zesuImage",
+208
+],
+[
+"TX",
+65
+],
+[
+"F2",
+61
+],
+[
+"F1",
+39
+],
+[
+"memcpy",
+33
+],
+[
+"F0",
+27
+],
+[
+"F4",
+27
+],
+[
+"F5",
+15
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Common",
+"ZesuExec.Fn.Memmove",
+"ZesuExec.Fn.Memset",
+"ZesuExec.Fn.SszRoot",
+"ZesuExec.Test.Census",
+"ZesuExec.Test.Decode",
+"ZesuExec.Test.Difftest",
+"ZesuExec.Test.DifftestSail"
+]
+},
+{
+"module": "ZesuExec.Image.Names",
+"direct_importers": 298,
+"cone_modules": 620,
+"decls": 2,
+"decl_kinds": {
+"def": 2
+},
+"used_by_direct": 1,
+"used_in_cone": 1,
+"top_used": [
+[
+"fns",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Abort",
+"ZesuExec.Fn.AeLessThan",
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.BaLessThan",
+"ZesuExec.Fn.DTF",
+"ZesuExec.Fn.Entry",
+"ZesuExec.Fn.F0",
+"ZesuExec.Fn.F1",
+"ZesuExec.Fn.F2",
+"ZesuExec.Fn.F3",
+"ZesuExec.Fn.F4",
+"ZesuExec.Fn.F5",
+"ZesuExec.Fn.F6",
+"ZesuExec.Fn.Interp",
+"ZesuExec.Fn.MemSwap",
+"ZesuExec.Fn.Memmove",
+"ZesuExec.Fn.Memset",
+"ZesuExec.Fn.MergeInPlace",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Fn.Scratch",
+"ZesuExec.Fn.Sha256",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Fn.SszRoot",
+"ZesuExec.Fn.TX",
+"ZesuExec.Machine",
+"ZesuExec.Sail.Forms",
+"ZesuExec.Sail.Rel",
+"ZesuExec.Service.Basic",
+"ZesuExec.Test.AddrGen",
+"ZesuExec.Test.Auto",
+"ZesuExec.Test.Census",
+"ZesuExec.Test.Decode",
+"ZesuExec.Test.Sym",
+"ZesuExec.Test.Vc",
+"ZesuExec.Test.VcAlt",
+"ZesuExec.Vc.Legacy"
+]
+},
+{
+"module": "ZesuExec.Platform",
+"direct_importers": 44,
+"cone_modules": 618,
+"decls": 12,
+"decl_kinds": {
+"def": 12
+},
+"used_by_direct": 11,
+"used_in_cone": 11,
+"top_used": [
+[
+"ramHi",
+131
+],
+[
+"ramAddr",
+37
+],
+[
+"inputHi",
+34
+],
+[
+"romAddr",
+30
+],
+[
+"extraParamsAddr",
+12
+],
+[
+"outputAddr",
+7
+],
+[
+"inputAddr",
+5
+],
+[
+"causeExit",
+4
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Abort",
+"ZesuExec.Fn.AeLessThan",
+"ZesuExec.Fn.BaLessThan",
+"ZesuExec.Fn.DTF",
+"ZesuExec.Fn.Entry",
+"ZesuExec.Fn.F0",
+"ZesuExec.Fn.F1",
+"ZesuExec.Fn.F2",
+"ZesuExec.Fn.F3",
+"ZesuExec.Fn.F4",
+"ZesuExec.Fn.F6",
+"ZesuExec.Fn.MemSwap",
+"ZesuExec.Fn.Memmove",
+"ZesuExec.Fn.Memset",
+"ZesuExec.Fn.MergeInPlace",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Fn.Sha256",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Fn.SszRoot",
+"ZesuExec.Fn.TX",
+"ZesuExec.Machine",
+"ZesuExec.Sail.Forms",
+"ZesuExec.Sail.Rel",
+"ZesuExec.Service.Basic",
+"ZesuExec.Test.Auto",
+"ZesuExec.Test.Sym",
+"ZesuExec.Test.Vc",
+"ZesuExec.Test.VcAlt"
+]
+},
+{
+"module": "ZesuExec.Machine",
+"direct_importers": 4,
+"cone_modules": 617,
+"decls": 23,
+"decl_kinds": {
+"abbrev": 2,
+"def": 20,
+"structure": 1
+},
+"used_by_direct": 3,
+"used_in_cone": 23,
+"top_used": [
+[
+"Machine",
+421
+],
+[
+"reg",
+357
+],
+[
+"Word",
+297
+],
+[
+"Byte",
+240
+],
+[
+"ramHi",
+130
+],
+[
+"ramLo",
+123
+],
+[
+"writable",
+83
+],
+[
+"inRange",
+75
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Decode",
+"ZesuExec.Fn.GuestMain",
+"ZesuExec.Fn.MergeInPlace"
+]
+},
+{
+"module": "ZesuExec.Service.Arch",
+"direct_importers": 1,
+"cone_modules": 588,
+"decls": 7,
+"decl_kinds": {
+"def": 7
+},
+"used_by_direct": 1,
+"used_in_cone": 6,
+"top_used": [
+[
+"csrF12",
+3
+],
+[
+"marchidAddr",
+3
+],
+[
+"ziskExit",
+3
+],
+[
+"ZiskRam",
+2
+],
+[
+"ZiskBoot",
+1
+],
+[
+"isMarchidRead",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec.Service"
+]
+},
+{
+"module": "ZesuExec.Service.Basic",
+"direct_importers": 4,
+"cone_modules": 594,
+"decls": 27,
+"decl_kinds": {
+"def": 19,
+"structure": 1,
+"abbrev": 7
+},
+"used_by_direct": 22,
+"used_in_cone": 25,
+"top_used": [
+[
+"apply",
+169
+],
+[
+"dstOk",
+21
+],
+[
+"present",
+21
+],
+[
+"srcOk",
+14
+],
+[
+"f3",
+13
+],
+[
+"SvcEffect",
+11
+],
+[
+"fetch",
+11
+],
+[
+"fillMem",
+8
+]
+],
+"importer_dirs": [
+"ZesuExec.Service.Arch",
+"ZesuExec.Service.Memcpy",
+"ZesuExec.Service.Memset",
+"ZesuExec.Service.Sha256f"
+]
+},
+{
+"module": "ZesuExec.Service.Memcpy",
+"direct_importers": 1,
+"cone_modules": 588,
+"decls": 7,
+"decl_kinds": {
+"def": 6,
+"theorem": 1
+},
+"used_by_direct": 2,
+"used_in_cone": 7,
+"top_used": [
+[
+"ziskMemcpy",
+38
+],
+[
+"ziskMemcpyDomain",
+12
+],
+[
+"csr813",
+6
+],
+[
+"dmaMemcpyDomain",
+4
+],
+[
+"dmaMemcpyMem",
+4
+],
+[
+"ziskMemcpyMem",
+4
+],
+[
+"ziskMemcpyMem_eq",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec.Service"
+]
+},
+{
+"module": "ZesuExec.Service.Memset",
+"direct_importers": 1,
+"cone_modules": 588,
+"decls": 4,
+"decl_kinds": {
+"def": 4
+},
+"used_by_direct": 1,
+"used_in_cone": 4,
+"top_used": [
+[
+"csr816",
+5
+],
+[
+"byteImm?",
+3
+],
+[
+"isCsrsi816",
+3
+],
+[
+"memsetEffect",
+3
+]
+],
+"importer_dirs": [
+"ZesuExec.Service"
+]
+},
+{
+"module": "ZesuExec.Service.Sha256f",
+"direct_importers": 3,
+"cone_modules": 590,
+"decls": 15,
+"decl_kinds": {
+"abbrev": 1,
+"def": 15
+},
+"used_by_direct": 6,
+"used_in_cone": 9,
+"top_used": [
+[
+"leBytes",
+13
+],
+[
+"hash",
+12
+],
+[
+"leWord",
+7
+],
+[
+"sha256Compress",
+6
+],
+[
+"H0",
+5
+],
+[
+"W32",
+5
+],
+[
+"pad",
+5
+],
+[
+"csr805",
+4
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Sha256",
+"ZesuExec.Fn.SszRoot",
+"ZesuExec.Service"
+]
+},
+{
+"module": "ZesuExec.Sym.Compose",
+"direct_importers": 5,
+"cone_modules": 454,
+"decls": 14,
+"decl_kinds": {
+"def": 7,
+"structure": 1,
+"theorem": 13
+},
+"used_by_direct": 7,
+"used_in_cone": 8,
+"top_used": [
+[
+"ext",
+51
+],
+[
+"setVars",
+39
+],
+[
+"override",
+6
+],
+[
+"wfB",
+4
+],
+[
+"Ext",
+3
+],
+[
+"override_reg",
+1
+],
+[
+"run_reaches",
+1
+],
+[
+"setVars_ext",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.F2",
+"ZesuExec.Fn.Stage",
+"ZesuExec.Sym.Join",
+"ZesuExec.Sym.Summary"
+]
+},
+{
+"module": "ZesuExec.Sym.Env",
+"direct_importers": 6,
+"cone_modules": 583,
+"decls": 20,
+"decl_kinds": {
+"def": 13,
+"abbrev": 1,
+"structure": 3,
+"theorem": 5
+},
+"used_by_direct": 10,
+"used_in_cone": 20,
+"top_used": [
+[
+"eval",
+235
+],
+[
+"Env",
+203
+],
+[
+"base",
+175
+],
+[
+"Match",
+142
+],
+[
+"size",
+139
+],
+[
+"eval_bin",
+113
+],
+[
+"ExitOk",
+110
+],
+[
+"eval_lit",
+108
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Sha256",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Sym.Smart",
+"ZesuExec.Vc.Regions",
+"ZesuExec.Vc.Types"
+]
+},
+{
+"module": "ZesuExec.Sym.Exec",
+"direct_importers": 5,
+"cone_modules": 568,
+"decls": 21,
+"decl_kinds": {
+"inductive": 1,
+"def": 19,
+"abbrev": 1
+},
+"used_by_direct": 11,
+"used_in_cone": 20,
+"top_used": [
+[
+"run",
+94
+],
+[
+"readConst",
+28
+],
+[
+"neg",
+22
+],
+[
+"fetchI",
+8
+],
+[
+"stepI",
+4
+],
+[
+"go",
+3
+],
+[
+"cstCheck",
+2
+],
+[
+"loadSym",
+2
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Census.Exec",
+"ZesuExec.Sym.LoadStore",
+"ZesuExec.Sym.Tactic",
+"ZesuExec.Test.Sym"
+]
+},
+{
+"module": "ZesuExec.Sym.Join",
+"direct_importers": 3,
+"cone_modules": 343,
+"decls": 16,
+"decl_kinds": {
+"def": 8,
+"theorem": 9,
+"structure": 1
+},
+"used_by_direct": 7,
+"used_in_cone": 8,
+"top_used": [
+[
+"ok",
+19
+],
+[
+"JoinIn",
+2
+],
+[
+"generalise",
+2
+],
+[
+"Agrees",
+1
+],
+[
+"dirtyB",
+1
+],
+[
+"generalise_to",
+1
+],
+[
+"joinEnv",
+1
+],
+[
+"joinEnv_fresh",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.F1",
+"ZesuExec.Vc.Tactics"
+]
+},
+{
+"module": "ZesuExec.Sym.LoadStore",
+"direct_importers": 2,
+"cone_modules": 562,
+"decls": 20,
+"decl_kinds": {
+"theorem": 20
+},
+"used_by_direct": 10,
+"used_in_cone": 10,
+"top_used": [
+[
+"load_cst",
+18
+],
+[
+"fits",
+6
+],
+[
+"memByte_cons",
+5
+],
+[
+"addr_inj",
+1
+],
+[
+"addr_toNat",
+1
+],
+[
+"cstCheck_spec",
+1
+],
+[
+"load_idx",
+1
+],
+[
+"roValue_spec",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Sym.Sound"
+]
+},
+{
+"module": "ZesuExec.Sym.MemLemmas",
+"direct_importers": 3,
+"cone_modules": 568,
+"decls": 12,
+"decl_kinds": {
+"theorem": 12
+},
+"used_by_direct": 5,
+"used_in_cone": 9,
+"top_used": [
+[
+"toNat_add_ofNat",
+94
+],
+[
+"ofNat_toNat_add",
+25
+],
+[
+"readBytes_isSome_of",
+20
+],
+[
+"byteList_congr",
+15
+],
+[
+"ofNat_add_ofNat",
+12
+],
+[
+"byteList_length",
+8
+],
+[
+"readBytes_of",
+7
+],
+[
+"writeBytes_apply",
+7
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Preserve",
+"ZesuExec.Sym.LoadStore"
+]
+},
+{
+"module": "ZesuExec.Sym.Pretty",
+"direct_importers": 3,
+"cone_modules": 546,
+"decls": 9,
+"decl_kinds": {
+"def": 14
+},
+"used_by_direct": 1,
+"used_in_cone": 2,
+"top_used": [
+[
+"sym",
+58
+],
+[
+"pp",
+5
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Sym.Tactic",
+"ZesuExec.Vc.RunWith"
+]
+},
+{
+"module": "ZesuExec.Sym.Smart",
+"direct_importers": 3,
+"cone_modules": 576,
+"decls": 11,
+"decl_kinds": {
+"def": 11
+},
+"used_by_direct": 11,
+"used_in_cone": 11,
+"top_used": [
+[
+"mkAdd",
+4
+],
+[
+"joinBytes",
+3
+],
+[
+"mkBin",
+3
+],
+[
+"mkBytes",
+2
+],
+[
+"mkSext",
+2
+],
+[
+"mkSub",
+2
+],
+[
+"addConst",
+1
+],
+[
+"addFold",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Sym.Exec",
+"ZesuExec.Sym.SmartLemmas"
+]
+},
+{
+"module": "ZesuExec.Sym.SmartLemmas",
+"direct_importers": 3,
+"cone_modules": 569,
+"decls": 16,
+"decl_kinds": {
+"theorem": 16
+},
+"used_by_direct": 1,
+"used_in_cone": 5,
+"top_used": [
+[
+"ofBytesLE_bytes8",
+15
+],
+[
+"mkAdd_eval",
+1
+],
+[
+"mkBytes_eval",
+1
+],
+[
+"ofNat_toNat64",
+1
+],
+[
+"zeroExtend_and_255",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Entry",
+"ZesuExec.Sym.MemLemmas"
+]
+},
+{
+"module": "ZesuExec.Sym.Sound",
+"direct_importers": 7,
+"cone_modules": 561,
+"decls": 43,
+"decl_kinds": {
+"theorem": 43,
+"def": 2,
+"structure": 1
+},
+"used_by_direct": 4,
+"used_in_cone": 13,
+"top_used": [
+[
+"trans",
+162
+],
+[
+"frame",
+150
+],
+[
+"congr",
+132
+],
+[
+"setReg",
+8
+],
+[
+"run_sound",
+7
+],
+[
+"setReg_mem",
+3
+],
+[
+"setReg_pc",
+3
+],
+[
+"StepOk",
+2
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Axioms",
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.Common",
+"ZesuExec.Fn.SvcSteps",
+"ZesuExec.Sym.Compose",
+"ZesuExec.Vc.Sound"
+]
+},
+{
+"module": "ZesuExec.Sym.Summary",
+"direct_importers": 7,
+"cone_modules": 400,
+"decls": 49,
+"decl_kinds": {
+"structure": 5,
+"def": 21,
+"abbrev": 1,
+"theorem": 29
+},
+"used_by_direct": 24,
+"used_in_cone": 31,
+"top_used": [
+[
+"trans",
+139
+],
+[
+"base",
+137
+],
+[
+"size",
+101
+],
+[
+"symm",
+89
+],
+[
+"covers",
+32
+],
+[
+"ov",
+24
+],
+[
+"refl",
+22
+],
+[
+"mono",
+20
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Axioms",
+"ZesuExec.Fn.DTF",
+"ZesuExec.Fn.F0",
+"ZesuExec.Vc.Facts",
+"ZesuExec.Vc.RunWith",
+"ZesuExec.Vc.SoundW"
+]
+},
+{
+"module": "ZesuExec.Sym.Tactic",
+"direct_importers": 10,
+"cone_modules": 544,
+"decls": 3,
+"decl_kinds": {
+"syntax": 1,
+"def": 1,
+"macro": 2
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.Common",
+"ZesuExec.Fn.DTF",
+"ZesuExec.Fn.SszRoot",
+"ZesuExec.Fn.TX",
+"ZesuExec.Test.Vc",
+"ZesuExec.Test.VcAlt",
+"ZesuExec.Vc.Tactics"
+]
+},
+{
+"module": "ZesuExec.Sym.Types",
+"direct_importers": 3,
+"cone_modules": 585,
+"decls": 13,
+"decl_kinds": {
+"inductive": 6,
+"structure": 4,
+"def": 3
+},
+"used_by_direct": 9,
+"used_in_cone": 13,
+"top_used": [
+[
+"Sym",
+429
+],
+[
+"reg",
+340
+],
+[
+"BinOp",
+163
+],
+[
+"SState",
+161
+],
+[
+"SBool",
+138
+],
+[
+"Write",
+75
+],
+[
+"Leaf",
+68
+],
+[
+"Region",
+51
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Sym.Env",
+"ZesuExec.Sym.Pretty"
+]
+},
+{
+"module": "ZesuExec.Vc.Addr",
+"direct_importers": 1,
+"cone_modules": 621,
+"decls": 3,
+"decl_kinds": {
+"def": 3
+},
+"used_by_direct": 1,
+"used_in_cone": 1,
+"top_used": [
+[
+"addrLit",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec.Image.Names"
+]
+},
+{
+"module": "ZesuExec.Vc.Assemble",
+"direct_importers": 12,
+"cone_modules": 351,
+"decls": 33,
+"decl_kinds": {
+"structure": 2,
+"inductive": 1,
+"def": 23,
+"syntax": 7
+},
+"used_by_direct": 18,
+"used_in_cone": 19,
+"top_used": [
+[
+"Entry",
+16
+],
+[
+"hexNat",
+3
+],
+[
+"leafItem",
+3
+],
+[
+"CutInfo",
+2
+],
+[
+"cutItem",
+2
+],
+[
+"parseTxt",
+2
+],
+[
+"rootTxt",
+2
+],
+[
+"tryItem",
+2
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.AeLessThan",
+"ZesuExec.Fn.BaDetect",
+"ZesuExec.Fn.BaLessThan",
+"ZesuExec.Fn.Interp",
+"ZesuExec.Fn.MemSwap",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Test.Vc",
+"ZesuExec.Vc.AssembleW",
+"ZesuExec.Vc.Status",
+"ZesuExec.Vc.Tactics"
+]
+},
+{
+"module": "ZesuExec.Vc.AssembleW",
+"direct_importers": 3,
+"cone_modules": 69,
+"decls": 19,
+"decl_kinds": {
+"def": 12,
+"structure": 1,
+"syntax": 6
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.F1",
+"ZesuExec.Test.VcAlt"
+]
+},
+{
+"module": "ZesuExec.Vc.AssertTest",
+"direct_importers": 0,
+"cone_modules": 0,
+"decls": 12,
+"decl_kinds": {
+"def": 12,
+"structure": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": []
+},
+{
+"module": "ZesuExec.Vc.CensusPlan",
+"direct_importers": 0,
+"cone_modules": 0,
+"decls": 9,
+"decl_kinds": {
+"def": 7,
+"abbrev": 1,
+"syntax": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": []
+},
+{
+"module": "ZesuExec.Vc.Facts",
+"direct_importers": 5,
+"cone_modules": 396,
+"decls": 12,
+"decl_kinds": {
+"def": 9,
+"syntax": 2,
+"theorem": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 1,
+"top_used": [
+[
+"conds_agree",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Vc.Status",
+"ZesuExec.Vc.Tactics"
+]
+},
+{
+"module": "ZesuExec.Vc.Form",
+"direct_importers": 8,
+"cone_modules": 387,
+"decls": 21,
+"decl_kinds": {
+"abbrev": 1,
+"def": 14,
+"theorem": 3,
+"inductive": 2,
+"structure": 2
+},
+"used_by_direct": 11,
+"used_in_cone": 13,
+"top_used": [
+[
+"get",
+62
+],
+[
+"cons",
+39
+],
+[
+"Form",
+38
+],
+[
+"Facts",
+25
+],
+[
+"body",
+22
+],
+[
+"dec",
+21
+],
+[
+"Slots",
+20
+],
+[
+"Exs",
+19
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Vc.AssertTest",
+"ZesuExec.Vc.LeafCheck"
+]
+},
+{
+"module": "ZesuExec.Vc.Goals",
+"direct_importers": 4,
+"cone_modules": 437,
+"decls": 5,
+"decl_kinds": {
+"def": 3,
+"theorem": 2
+},
+"used_by_direct": 3,
+"used_in_cone": 5,
+"top_used": [
+[
+"LeafGoal",
+150
+],
+[
+"CutOK",
+75
+],
+[
+"ExitGoal",
+32
+],
+[
+"at_cut",
+23
+],
+[
+"at_tail",
+3
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.MergeInPlace",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Vc.Sound"
+]
+},
+{
+"module": "ZesuExec.Vc.LeafCheck",
+"direct_importers": 3,
+"cone_modules": 126,
+"decls": 45,
+"decl_kinds": {
+"def": 40,
+"structure": 1,
+"theorem": 3,
+"syntax": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 1,
+"top_used": [
+[
+"headOf",
+2
+]
+],
+"importer_dirs": [
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Test.Auto"
+]
+},
+{
+"module": "ZesuExec.Vc.Legacy",
+"direct_importers": 3,
+"cone_modules": 4,
+"decls": 2,
+"decl_kinds": {
+"structure": 1,
+"def": 1
+},
+"used_by_direct": 2,
+"used_in_cone": 2,
+"top_used": [
+[
+"legacyFns",
+2
+],
+[
+"LegacyFn",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Test.Vc",
+"ZesuExec.Vc.Status"
+]
+},
+{
+"module": "ZesuExec.Vc.Regions",
+"direct_importers": 2,
+"cone_modules": 343,
+"decls": 19,
+"decl_kinds": {
+"def": 3,
+"structure": 1,
+"theorem": 13,
+"syntax": 2
+},
+"used_by_direct": 2,
+"used_in_cone": 5,
+"top_used": [
+[
+"base",
+129
+],
+[
+"Layout",
+115
+],
+[
+"size",
+94
+],
+[
+"wf",
+20
+],
+[
+"Ok",
+7
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Vc.Tactics"
+]
+},
+{
+"module": "ZesuExec.Vc.RunWith",
+"direct_importers": 3,
+"cone_modules": 76,
+"decls": 2,
+"decl_kinds": {
+"syntax": 1,
+"def": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.F1",
+"ZesuExec.Fn.F3"
+]
+},
+{
+"module": "ZesuExec.Vc.SimpAttr",
+"direct_importers": 4,
+"cone_modules": 545,
+"decls": 1,
+"decl_kinds": {
+"register_simp_attr": 1
+},
+"used_by_direct": 1,
+"used_in_cone": 1,
+"top_used": [
+[
+"zesu_simp",
+10
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.Common",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Vc.Regions"
+]
+},
+{
+"module": "ZesuExec.Vc.Sound",
+"direct_importers": 5,
+"cone_modules": 363,
+"decls": 6,
+"decl_kinds": {
+"theorem": 4,
+"def": 2
+},
+"used_by_direct": 4,
+"used_in_cone": 6,
+"top_used": [
+[
+"getElem!_mem",
+4
+],
+[
+"AllL",
+2
+],
+[
+"vc_sound",
+2
+],
+[
+"forall",
+1
+],
+[
+"forall_mem_of_idx",
+1
+],
+[
+"idxQ",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Axioms",
+"ZesuExec.Vc.Assemble",
+"ZesuExec.Vc.SoundRec",
+"ZesuExec.Vc.SoundW"
+]
+},
+{
+"module": "ZesuExec.Vc.SoundRec",
+"direct_importers": 4,
+"cone_modules": 13,
+"decls": 10,
+"decl_kinds": {
+"structure": 2,
+"def": 4,
+"theorem": 4
+},
+"used_by_direct": 4,
+"used_in_cone": 9,
+"top_used": [
+[
+"LeafGoalR",
+5
+],
+[
+"ExitGoalR",
+4
+],
+[
+"self",
+3
+],
+[
+"vc_sound_rec",
+3
+],
+[
+"PlanR",
+2
+],
+[
+"CalleeD",
+1
+],
+[
+"DGoal",
+1
+],
+[
+"SelfGoal",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Axioms",
+"ZesuExec.Fn.SszRoot"
+]
+},
+{
+"module": "ZesuExec.Vc.SoundW",
+"direct_importers": 3,
+"cone_modules": 70,
+"decls": 8,
+"decl_kinds": {
+"structure": 1,
+"def": 4,
+"theorem": 3
+},
+"used_by_direct": 8,
+"used_in_cone": 8,
+"top_used": [
+[
+"PlanW",
+3
+],
+[
+"CallGoal",
+2
+],
+[
+"LeafGoalC",
+2
+],
+[
+"callsAt",
+2
+],
+[
+"vc_soundW",
+2
+],
+[
+"LeafGoalW",
+1
+],
+[
+"of_calls",
+1
+],
+[
+"of_plain",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Axioms",
+"ZesuExec.Vc.AssembleW"
+]
+},
+{
+"module": "ZesuExec.Vc.Status",
+"direct_importers": 0,
+"cone_modules": 0,
+"decls": 27,
+"decl_kinds": {
+"def": 26,
+"abbrev": 1
+},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": []
+},
+{
+"module": "ZesuExec.Vc.Tactics",
+"direct_importers": 39,
+"cone_modules": 342,
+"decls": 43,
+"decl_kinds": {
+"theorem": 4,
+"def": 24,
+"syntax": 15
+},
+"used_by_direct": 4,
+"used_in_cone": 4,
+"top_used": [
+[
+"reg_of",
+8
+],
+[
+"getElem!_mem",
+3
+],
+[
+"evalClosed",
+1
+],
+[
+"unfoldCut",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Fn.AeLessThan",
+"ZesuExec.Fn.Alloc",
+"ZesuExec.Fn.BaDetect",
+"ZesuExec.Fn.BaLessThan",
+"ZesuExec.Fn.DTF",
+"ZesuExec.Fn.F1",
+"ZesuExec.Fn.F2",
+"ZesuExec.Fn.F3",
+"ZesuExec.Fn.F6",
+"ZesuExec.Fn.Interp",
+"ZesuExec.Fn.MemSwap",
+"ZesuExec.Fn.MergeInPlace",
+"ZesuExec.Fn.Rotate",
+"ZesuExec.Fn.SortBlock",
+"ZesuExec.Fn.TX",
+"ZesuExec.Test.Auto",
+"ZesuExec.Vc.AssembleW",
+"ZesuExec.Vc.CensusPlan",
+"ZesuExec.Vc.LeafCheck"
+]
+},
+{
+"module": "ZesuExec.Vc.Types",
+"direct_importers": 3,
+"cone_modules": 457,
+"decls": 7,
+"decl_kinds": {
+"structure": 3,
+"class": 1,
+"instance": 1,
+"def": 2
+},
+"used_by_direct": 3,
+"used_in_cone": 6,
+"top_used": [
+[
+"Cut",
+76
+],
+[
+"Plan",
+57
+],
+[
+"Callee",
+34
+],
+[
+"memcpy",
+32
+],
+[
+"zero",
+16
+],
+[
+"leavesOf",
+1
+]
+],
+"importer_dirs": [
+"ZesuExec",
+"ZesuExec.Vc.Form",
+"ZesuExec.Vc.Goals"
+]
+},
+{
+"module": "ZesuExec",
+"direct_importers": 0,
+"cone_modules": 0,
+"decls": 0,
+"decl_kinds": {},
+"used_by_direct": 0,
+"used_in_cone": 0,
+"top_used": [],
+"importer_dirs": []
+}
+]

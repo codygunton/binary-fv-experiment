@@ -1,0 +1,33 @@
+{
+ "killed_at_t": 283.4,
+ "last_sample": {
+  "t": 278.3,
+  "mem": 119136751616,
+  "peak": 119153618944,
+  "nlean": 20,
+  "running": [
+   "ZesuExec/Fn/Interp/Runs.lean",
+   "ZesuExec/Fn/Memset/Table.lean",
+   "ZesuExec/Fn/MergeInPlace/C10916/Leaves.lean",
+   "ZesuExec/Fn/MergeInPlace/C11564/Leaves.lean",
+   "ZesuExec/Fn/MergeInPlace/C7964/Leaves.lean",
+   "ZesuExec/Fn/MergeInPlace/C9098/Runs.lean",
+   "ZesuExec/Fn/SortBlock/C10553/Ip1Runs.lean",
+   "ZesuExec/Fn/SortBlock/C10553/Ip3Runs.lean",
+   "ZesuExec/Fn/SortBlock/C10553/Ip4Runs.lean",
+   "ZesuExec/Fn/SortBlock/C10553/NetRuns5.lean",
+   "ZesuExec/Fn/SortBlock/C10553/NetRuns6.lean",
+   "ZesuExec/Fn/SortBlock/C10553/NetRuns7.lean",
+   "ZesuExec/Fn/SortBlock/C10553/NetRuns8.lean",
+   "ZesuExec/Fn/SortBlock/C10553/QwRuns.lean",
+   "ZesuExec/Fn/SortBlock/C9057/NetRuns7.lean",
+   "ZesuExec/Fn/SortBlock/C9057/NetRuns8.lean",
+   "ZesuExec/Fn/SortBlock/C9057/PwRuns.lean",
+   "ZesuExec/Fn/SortBlock/C9057/QwRuns.lean",
+   "ZesuExec/Fn/SszRoot/SparseDefs.lean",
+   "ZesuExec/Sail/Forms/Compressed.lean"
+  ]
+ },
+ "built": 482,
+ "total_jobs": 824
+}

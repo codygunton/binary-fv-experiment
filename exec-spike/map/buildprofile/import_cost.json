@@ -1,0 +1,7 @@
+{"note":"lake env lean --tstack=4000000 --profile on a file with the import(s) and one `theorem : True := trivial`; warm page cache; 2026-11-30 ~19:50 beside the alone pass",
+ "rows":[
+ {"file":"import ZesuExec.Image.Gen","import_s":0.471,"wall_s":0.75,"user_s":0.52,"maxrss_gib":1.36},
+ {"file":"import every ZesuExec.Vc.* (19 modules)","import_s":0.311,"wall_s":0.62,"user_s":0.36,"maxrss_gib":1.01},
+ {"file":"import ZesuExec.Fn.TX.Proof","import_s":0.509,"wall_s":0.79,"user_s":0.54,"maxrss_gib":1.55},
+ {"file":"import ZesuExec.Fn.SortBlock.C10553.Proof","import_s":0.544,"wall_s":0.83,"user_s":0.54,"maxrss_gib":1.77},
+ {"file":"import ZesuExec (root)","import_s":0.660,"wall_s":0.95,"user_s":0.63,"maxrss_gib":2.32}]}
