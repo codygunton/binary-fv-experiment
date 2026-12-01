@@ -128,11 +128,11 @@ Dollars per cut point in proved functions with the class, against proved functio
 
 ## Unattributed cost per agent
 
-Session dollars 3068.29, inside ledger items 2359.60, unattributed 705.99 (23%). Requests without usage (unknown cost): 0.
+Session dollars 3068.61, inside ledger items 2359.60, unattributed 706.31 (23%). Requests without usage (unknown cost): 0.
 
 | agent | session $ | in items $ | unattributed $ | share |
 |---|---:|---:|---:|---:|
-| coordinator | 199.67 | 34.42 | 165.25 | 83% |
+| coordinator | 199.99 | 34.42 | 165.57 | 83% |
 | P2Summaries | 85.24 | 84.82 | 0.41 | 0% |
 | S1StaticMap | 69.67 | 69.57 | 0.10 | 0% |
 | S9Viewer | 60.56 | 57.35 | 3.21 | 5% |
