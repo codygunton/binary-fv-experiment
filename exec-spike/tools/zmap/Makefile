@@ -15,7 +15,7 @@ map: static status
 	$(ZMAP) cost backfill
 	$(ZMAP) merge --static $(MAP)/static.json --status $(MAP)/status.json \
 	  --reviews $(MAP)/reviews.json --ledger $(MAP)/ledger.jsonl --out $(MAP)/map.json
-	$(ZMAP) names gen --map $(MAP)/map.json
+	$(ZMAP) names gen --check --map $(MAP)/map.json
 	$(ZMAP) queue --map $(MAP)/map.json --out $(MAP)/QUEUE.md --json $(MAP)/queue.json
 	$(ZMAP) varloc build --map $(MAP)/map.json --elf $(ELF) --debug-object $(OBJ) --out $(MAP)/varloc
 	$(ZMAP) varloc validate --map $(MAP)/map.json --elf $(ELF) --debug-object $(OBJ) --out $(MAP)/varloc/validation.json

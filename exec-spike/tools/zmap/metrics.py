@@ -1145,10 +1145,15 @@ def check(package_dir, now=None):
 
 
 def names_failures(package_dir):
-    """Plan S31 step 7: one failure per address literal `zmap names check` rejects."""
+    """Plan S31 step 7: one failure per address literal `zmap names check` rejects; plan S38.1:
+    one per generated names file that `zmap names gen` would change."""
     from . import names
-    return [f'{rel}:{line}: address literal {lit} in a hand-written Lean file (zmap names check)'
-            for rel, xs in sorted(names.check_count(package_dir).items()) for line, lit in xs]
+    fails = [f'{rel}:{line}: address literal {lit} in a hand-written Lean file (zmap names check)'
+             for rel, xs in sorted(names.check_count(package_dir).items()) for line, lit in xs]
+    if os.path.exists(os.path.join(package_dir, names.NAMES_LEAN)):
+        fails += [f'{rel} is stale (zmap names gen --check)'
+                  for rel in names.write_gen(package_dir, check=True)]
+    return fails
 
 
 def worktrees(package_dir):

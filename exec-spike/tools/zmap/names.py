@@ -231,11 +231,13 @@ def call_name(off, k):
 
 # ---------------------------------------------------------------------------------- resolver
 
-def data_entries(m):
+def data_entries(m, registered=None):
     """(entries, dropped): the data names of the table, each `{name, addr, size, kind}`
     (`kind` `object`, `marker`, `section` from the ELF, `jump` for a jump table of the map, named
-    `<plan ns or key>.jt<k>` in address order per function); `dropped`: names that occur at several
+    `<ns>.jt<k>` in address order per function, `ns` the function's namespace `ns_of`: its plan
+    namespace, else its registered one, else its ELF symbol); `dropped`: names that occur at several
     addresses (no entry; a literal there is named by another entry or left unclassified)."""
+    registered = load_registered() if registered is None else registered
     out = [dict(d) for d in m.get('data', [])]
     by_id = {f['id']: f for f in m['functions']}
     seen = {}
@@ -246,8 +248,9 @@ def data_entries(m):
         f = by_id[t['function']]
         k = sum(1 for (fid, _) in seen if fid == t['function'])
         seen[(t['function'], t['addr'])] = k
-        # the plan namespace or the ELF symbol: registrations do not rename data
-        base = f['status_id'].split('.')[-1] if f.get('status_id') else f.get('key') or f['name']
+        # the namespace `addr%` uses for the function, so the name does not change when the
+        # function's plan first appears in `zesu-status` (plan S38.1)
+        base = ns_of(f, registered) or f.get('key') or f['name']
         out.append({'name': f'{base}.jt{k}', 'addr': t['addr'],
                     'size': t['entries'] * t['entry_size'], 'kind': 'jump'})
     addrs = {}
@@ -270,7 +273,7 @@ class Resolver:
         self.registered = load_registered() if registered is None else registered
         self.fns = sorted((f['entry'], f['entry'] + f['size'], f) for f in m['functions'])
         self.starts = [x[0] for x in self.fns]
-        self.data, self.dropped = data_entries(m)
+        self.data, self.dropped = data_entries(m, self.registered)
 
     def function(self, a):
         """The map function whose code contains `a`, or None."""
@@ -393,8 +396,9 @@ def gen_names(m, registered):
     return names_text, '\n'.join(T)
 
 
-def write_gen(package, m=None, registered=None):
-    """Write the generated files whose text changed; their package-relative paths."""
+def write_gen(package, m=None, registered=None, check=False):
+    """Write the generated files whose text changed; their package-relative paths. With `check`
+    nothing is written: the paths returned are the files that would change."""
     m = load_map(package) if m is None else m
     registered = load_registered() if registered is None else registered
     names_text, test_text = gen_names(m, registered)
@@ -405,8 +409,9 @@ def write_gen(package, m=None, registered=None):
             with open(p, encoding='utf-8') as f:
                 if f.read() == text:
                     continue
-        with open(p, 'w', encoding='utf-8') as f:
-            f.write(text)
+        if not check:
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(text)
         out.append(rel)
     return out
 
@@ -493,12 +498,17 @@ def register(sub, package):
 
     g = s.add_parser('gen', help='write ZesuExec/Image/Names.lean and ZesuExec/Test/AddrGen.lean')
     g.add_argument('--map', default=os.path.join(package, 'map', 'map.json'))
+    g.add_argument('--check', action='store_true',
+                   help='write nothing; fail when a generated file would change')
 
     def go_gen(a):
         with open(a.map) as f:
             m = json.load(f)
-        for rel in write_gen(package, m):
-            print(f'zmap: -> {rel}')
+        changed = write_gen(package, m, check=a.check)
+        for rel in changed:
+            print(f'zmap: {"stale" if a.check else "->"} {rel}')
+        if a.check and changed:
+            sys.exit(1)
     g.set_defaults(func=go_gen)
 
     c = s.add_parser('check', help='fail on an address literal in a hand-written Lean file that '

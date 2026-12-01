@@ -694,3 +694,8 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `zmap names gen` names it so (`names.ns_of`); the key form broke `zesu-status` after
   `make map`. `namespaces.json` maps the key to `zkvm_abort`. **Rule:** smaller scope.
   **Undo:** rename the legacy entry's id and the two `addr%` uses together.
+
+## D58. `zmap names gen` is a no-op on a clean tree (S38.1)
+
+- **Question:** jump tables were named by plan namespace only, so `interpreter.runDispatch__anon_13271.jt0` became `RD.jt0` once `RD`'s plan reached `zesu-status`, and a `make map` changed `Image/Names.lean` and broke `Fn/Interp/Spec.lean`; the build needed for `zesu-status` needed the names table first (a cycle).
+- **Choice:** jump tables are named by the function's `addr%` namespace (`ns_of`: plan namespace, else the registered one in `namespaces.json`); `Fn/Interp/Spec.lean` uses `sym% RD.jt0`; `zmap names gen --check` writes nothing and fails on a difference; `make map` runs it instead of writing; `zmap check` fails on a stale names file. Only `RD.jt0` changed in the table. **Rule:** S38.1. **Undo:** revert `names.py`, `metrics.py`, the Makefile line, `Fn/Interp/Spec.lean`; regenerate.

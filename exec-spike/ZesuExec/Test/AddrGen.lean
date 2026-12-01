@@ -152,6 +152,7 @@ example : (addr% TX + 0xc4 : Nat) = 0x800000c4 := rfl
 #guard_expr (sym% B9057.jt0 + 0x27 : Nat) =ₛ (0x80110417 : Nat)
 #guard_expr (sym% B10553.jt0 + 0x27 : Nat) =ₛ (0x8011043f : Nat)
 #guard_expr (sym% alt_fl_alloc.vtable + 0x1f : Nat) =ₛ (0x801136f7 : Nat)
+#guard_expr (sym% RD.jt0 + 0x7ff : Nat) =ₛ (0x8011451f : Nat)
 #guard_expr (sym% alt_fl_alloc.state + 0x0 : Nat) =ₛ (0xa0534000 : Nat)
 #guard_expr (sym% alt_fl_alloc.free_lists + 0xaf : Nat) =ₛ (0xa05340b7 : Nat)
 #guard_expr (sym% ZISK_BUMP_HEAP_POS + 0x7 : Nat) =ₛ (0xa05340bf : Nat)

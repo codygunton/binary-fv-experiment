@@ -101,7 +101,7 @@ def frame : Word := σ.m.reg 2 - w fs
 end Sig
 
 /-- The dispatch table `RD.jt0`. -/
-def tbl : Nat := sym% interpreter.runDispatch__anon_13271.jt0
+def tbl : Nat := sym% RD.jt0
 
 /-- The table word for opcode `op`: the handler `continue :sw` jumps to. -/
 def tgt (op : Nat) : Nat :=

@@ -171,7 +171,7 @@ def syms : List (String × Nat × Nat) := [
   ("__anon_3299", 0x80113cd8, 0x14),
   ("__anon_11505", 0x80113cf0, 0x18),
   ("__anon_12215", 0x80113d08, 0x18),
-  ("interpreter.runDispatch__anon_13271.jt0", 0x80113d20, 0x800),
+  ("RD.jt0", 0x80113d20, 0x800),
   ("__jmptab_15951", 0x80113d20, 0x800),
   ("__anon_14891", 0x80114520, 0x38),
   ("__anon_15521", 0x80114560, 0x90),
