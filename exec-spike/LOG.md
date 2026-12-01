@@ -2048,3 +2048,58 @@ Rule 21 now stops at revision-4 spend $3,500: total $5,999.01 by `zmap cost agen
   snapshot regenerations equal). `zesu-difftest` on the eight sets: 120 of 120 agree
   (`s303/difftest.out`).
 - Cost (`zmap cost agents`): S303Backfill $15.42, the four provers $0.01 each (ledger 905–910).
+
+## S34 step 3, interpreter probe (S34Interp, 2026-11-30, branch `s34c`)
+
+Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym_run`s; every probed run succeeds), `Model` (frame model, D47–D50), `Spec` (`absF`, `Pre`, `Post`), `Vc` (plan `RD`, 94 cuts: entry, dispatch head, epilogue, 87 jump-table targets, `ADD`/`PUSH1` bodies and joins), `Lemmas` (table facts by `decide +kernel`, region facts, `cutH_facts`), `Exits` (`inv_same`, `epi_goal`, `jump_goal`, table-word evaluation), `LeavesD` (the four join leaves, generic in the join pc), `ItemsD` (items). Builds: `lake build +ZesuExec.Fn.Interp.ItemsD` ok; `forbidden.sh` ok; `zmap names check` 0 literals. Not run: locked full build, `make -C tools/zmap map test`, `tools/verify.sh`, `zmap check` (request budget). Hand-off: `ItemsD_wip` text for the dispatch-head leaves and the epilogue return is at `/home/cody/.cache/zesu-tmp/s34c/ItemsD_wip.lean` (three small errors listed in GO.md); then the `ADD`/`PUSH1` heads and bodies (the 256-bit add identity is proved in `/home/cody/.cache/zesu-tmp/s34c/add256b.lean`), the entry, then MLOAD (D53).
+
+## S34 step 2 Irreducible probe `BAD` (S34Irreducible, sub-agents S34bOuter, S34bInner; 2026-11-30, branch `s34b`)
+
+- Contracts (ledger 905): 4 new drafts for the multi-entry region's callees in
+  `ZesuExec/Fn/BaDetect/Contracts.lean` over the hash-map model `HashMap.lean`; contingency S34
+  not fired (4 ≤ 10, DECISIONS S34b-1). `reviews.json`: 5 drafts, caller obligation on `f_8001e8fc`.
+- Plan (ledger 906): `Spec.lean` (machine-only footprint contract, `Sig` carries the four
+  assumed specs), `Runs.lean` (S17's 145 pcs + 7 hand cuts; 24 runs, 47 region leaves),
+  `Plan.lean` (`zesu_plan BAD`, 23 cuts: entry, 14 S17 region cuts, epilogue join `+0x28f4`, 7
+  hand cuts; the other 129 cut points not in the plan yet). Lemmas: `Lemmas.lean` (hash-map
+  framing `map_same`, `trackOk_frame`), `Step.lean` (`step_frame`, `leaf_frame`, `E_same`),
+  `CutOk.lean` (`cutF`). Image/names extended (DECISIONS S34b-5).
+- Proved (all compile with `lake env lean --tstack=4000000`, no sorry): cut lemmas of the 8
+  frame-only cuts (`Proof.lean`); leaves `26d4_0` (Proof), `25d0_0` (Outer), `26d8_0`, `287c_0`
+  (Inner). Closed cut points: `BAD+0x25d0`, `0x26d4`, `0x26d8` (3).
+- Not run (stopped at the run's request budget, DECISIONS S34b-6): locked full build (the image
+  changed: near-full rebuild, use the wave scheduler), `make -C tools/zmap map test`,
+  `tools/verify.sh`, `zmap check`, `zesu_assemble BAD`, `Axioms.lean` entries (no end theorem yet).
+  Module builds note: `lake build` of these modules in parallel hit the 48G OOM once; build them
+  one at a time.
+- Hand-off, in order: (1) multi-region cut lemmas (`entry_wf`/`entry_match`; a `setVars` variant
+  of `entry_match` for `c16c`/`c2a4`; a lemma `Sym.init 0 off n` ↦ `rd m σ.fb off n` for frame
+  reads); (2) remaining at-leaves listed in `/home/cody/.cache/zesu-tmp/s34b/GUIDE.md` (outer:
+  Outer.lean, inner: Inner.lean; infeasible ones: `25b8_1/2`, `26dc_1/2`, `28b4_0`); (3) call
+  leaves `262c_2/3`, `275c_1`, `278c_0/1`, `2858_0`, `28a4_0` need framing lemmas per callee
+  (Post ⇒ `Core`/`Heaped` at the return; for `GopCS` a two-header `Same` across the rehash using
+  `ValsFrom`); store leaves `27e4_0`, `28b4_1` via `trackOk_frame` (values area is not read).
+- Cost (`zmap cost agents`): S34Irreducible $25.45, S34bOuter $1.42, S34bInner $1.45: $28.32.
+
+## S34 step 1: compressed forms and `zkvm_abort` (S34Ecall, S34EcallB; 2026-11-30, branch `s34a`)
+
+- Sail model regenerated with `Zca`; `Configured.misa` requires `misa.C`; machine model `decodeC`,
+  `execC`, `stepC` (in `next` after the services); `ziskExit` fetches at any 2-aligned `pc`.
+- `Sail/Forms/Compressed.lean`: 2-byte fetch, `F_RVC` fetch at 4-aligned and `≡ 2 mod 4` `pc`,
+  the `F_RVC` arm, nine decode and nine redirect lemmas, `decC_sound`, `fetchedC`, seven
+  `simC_*`, `sail_stepC_sim`. `Forms/Common` etc. generalised (`Fetched`, `sim_of_run`, `*_at`).
+  `Sail/Run.sail_runsIn` and `Fn/Preserve.next_preserved` cover `stepC`.
+- `Fn/SvcSteps`: `cStep`, `next_cStep`, `cStop`, `next_cStop`. `Fn/Abort`: `abort_spec`,
+  `abort_sail`, `pre_nonvacuous`, `post_snapshot`; `legacyFns` entry; `Axioms.lean` guards for
+  `decC_sound`, `sail_stepC_sim` and the four `Abort` theorems.
+- `Test/Decode`: table size 23804, `decode_ctable` (8 instructions of `zkvm_abort`).
+  `tools/check_image.sh` reads compressed encodings (0 mismatches, 23804 words).
+- `namespaces.json` registers `zisk_host.zkvm_abort`; `names gen`. `analyze.py`: blocker
+  `misaligned-32` (`zkvm_log` 3 sites); census skips it; `static.json` rebuilt; new test.
+- `svc_test.py` check `fn-zkvm_abort` (noreturn harness): 100/100; `exit` 100/100. Emulator set
+  `fn-zkvm_abort` taken; the other five sets re-taken (only `svc_test_blob` differs).
+- Checks: full wave build 592/592 modules, 0 failed; `lake build` 747 jobs OK; `make -C tools/zmap
+  map test` OK (163 tests); `tools/verify.sh`: forbidden constructs, layering, image check, map
+  freshness, `zmap check` all PASS. `zkvm_abort` is `closed+sail` in the map. The first `make map`
+  exposed the namespace clash of D-S34.1h (fixed, rebuilt, checks re-run).
+- Ledger 908 (S34EcallB); 905 (S34Ecall) was already stopped `open`.

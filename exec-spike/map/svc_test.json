@@ -393,5 +393,20 @@
   },
   "emulator_errors": {},
   "pass": true
+ },
+ {
+  "check": "fn-zkvm_abort",
+  "definition": "zisk_host.zkvm_abort (0x800e0680) run by ziskemu vs the machine (six steps, four of them compressed) and ziskExit: the output published at the exit ecall, the frame inside it in even cases",
+  "cases": 100,
+  "lean_none": 0,
+  "parts": {
+   "output": {
+    "agree": 100,
+    "disagree": 0,
+    "first": null
+   }
+  },
+  "emulator_errors": {},
+  "pass": true
  }
 ]

@@ -192,10 +192,6 @@ open AmocasOddRegisterReservedBehavior
 
 def pagesize_bits := 12
 
-def base_E_enabled := false
-
-def regidx_bit_width := 5
-
 def regidx_bits (app_0 : regidx) : (BitVec (if ( false  : Bool) then 4 else 5)) :=
   let .Regidx b := app_0
   b

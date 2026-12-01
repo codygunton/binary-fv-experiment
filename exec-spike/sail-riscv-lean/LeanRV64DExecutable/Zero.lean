@@ -188,8 +188,8 @@ open AtomicSupport
 open Architecture
 open AmocasOddRegisterReservedBehavior
 
-/-- Type quantifiers: k_ex268002_ : Nat, k_ex268002_ ∈ {16, 32, 64, 128} -/
-def float_is_zero (op : (BitVec k_ex268002_)) : Bool :=
+/-- Type quantifiers: k_ex279434_ : Nat, k_ex279434_ ∈ {16, 32, 64, 128} -/
+def float_is_zero (op : (BitVec k_ex279434_)) : Bool :=
   let { exp := exp, mantissa := mantissa, sign := _ } := (float_decompose op)
   ((is_all_zeros exp) && (is_all_zeros mantissa))
 

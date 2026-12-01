@@ -177,7 +177,9 @@ unsafe def elabZesuPlan : CommandElab := fun stx => do
         if pc < e then
           throwError "zesu_plan: the cut at 0x{hexNat pc} lies before the entry cut 0x{hexNat e} \
             (item names are offsets from the first cut)"
-      let ls ← evalExpr (List Leaf) leafTy (← elabClosed (leavesTxt fn pc alt) leafTy)
+      -- each cut's leaf list gets its own heartbeat budget (rule 2's limit, not the plan's total)
+      let ls ← withCurrHeartbeats do
+        evalExpr (List Leaf) leafTy (← elabClosed (leavesTxt fn pc alt) leafTy)
       let infos := ls.toArray.map fun l =>
         let (e, t, ts) := exitInfo l.exit
         { exit := e, target := t, targetSym := ts, steps := l.S.steps - s0,

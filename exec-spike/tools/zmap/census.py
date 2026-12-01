@@ -29,13 +29,14 @@ import time
 from . import elfread
 
 SLICE = 'zesuworkloads.slice'
-FORM_BLOCKERS = ('unsupported-form', 'compressed', 'ecall')
+FORM_BLOCKERS = ('unsupported-form', 'compressed', 'misaligned-32', 'ecall')
 TEXT_LO = 0x80000000
 RODATA_LO = 0x8010FD80
 
 
 def census_fns(m):
-    """Target functions the census runs: forms supported (no form, compressed or ecall blocker)."""
+    """Target functions the census runs: forms supported (no form, compressed, misaligned or ecall
+    blocker)."""
     out, skipped = [], []
     for f in m['functions']:
         if f['set'] != 'target':

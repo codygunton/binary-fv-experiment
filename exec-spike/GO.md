@@ -1798,3 +1798,69 @@ one wave rebuild (21 min), caused by editing `F0.Spec` and `F2.Spec`, which DTF 
 predicate is a tier-1 item at about a cent. A snapshot test for a function with an existing runner
 profile costs a short check definition over the shared window format; the per-function cost is
 writing `snapOk` against the contract, not the tooling.
+
+## S34.3 (interpreter dispatch probe)
+
+Branch `s34c` (S34Interp, tier 2). **Gate: checkpoint not reached; stopped at the request budget.**
+Closed (cut lemma and every leaf): 2 cut points, `ADD`'s join `RD+0x198` and `PUSH1`'s join
+`RD+0x1c0c` — the jump-table dispatch, proved once for every opcode (`D_leaf0..3`: halt →
+epilogue, `pending` impossible, computed goto through `RD.jt0` to `tgt op`, every one of the 256
+words a handler head, `tgt_mem` by `decide +kernel`). Cut lemmas proved without their leaves: the
+dispatch head `RD+0x84`, the epilogue `RD+0x54ac`, the `ADD` and `PUSH1` heads. Open: those leaves,
+the entry, the `ADD`/`PUSH1` bodies, all of `MLOAD` (runs computed; cuts not yet in the plan) and
+`expandMemory` (draft contract in STATEMENTS.md). Cost (`zmap cost agents`): $22.25 at the last
+reading, 0 tier-1 items, 0 automatic items: about **$11 per closed cut point**, above the $6 stop
+line. Most of it is one-off: the image, the frame model, the abstraction, the region and table
+lemmas and the dispatch; each further handler reuses `cutH_facts`, `inv_same`, `jump_goal` and the
+join leaves, so the marginal handler costs its head and body leaves only. Forecast implication:
+the interpreter class is not cheap at tier 2 without a generic handler tactic; the 84 other
+handler heads share one state and one dispatch proof, which is the part to reuse.
+Next steps in the hand-off of LOG.md.
+
+## S34 step 2 (irreducible: `transition.BaTracker.detectAndRecord__anon_2554`)
+
+**Measured.** Four draft callee contracts (hash-map `put`, `getOrPut`, `getOrPutContext`,
+`getIndex`) over a Zig 0.16 hash-map memory model; a machine-only footprint contract for `BAD`;
+the plan of the multi-entry region (S17's 14 region cut points, the epilogue join, 7 hand cuts;
+47 leaves); 8 cut lemmas and 4 leaves proved; **3 cut points closed** (`BAD+0x25d0`, `+0x26d4`,
+`+0x26d8`), all closed-on-assumptions. The checkpoint (40) was not reached: the run stopped at
+its request budget.
+
+| | value |
+|---|---|
+| spend (`zmap cost agents`) | $28.32 (coordinator $25.45, two sub-agents $2.87) |
+| $ per closed cut point | $9.44 (above the $6 early-stop line) |
+| tokens per cut point | not measured (`zmap cost agents` reports dollars only) |
+| tier-1 share | 0% (no tier-1 items) |
+| automatic share | 0% (no `zesu_auto` run; every item hand-written) |
+| new draft contracts before the first closed cut point | 4 (contingency at > 10 not fired) |
+
+**Implication for the forecast.** Most of the spend is one-time infrastructure (hash-map model,
+framing lemmas, leaf engine) that the remaining 142 cut points reuse; the marginal leaf cost was
+not measured. The class stays **unsampled** under S34 step 5's rule (no function closed, fewer
+than 30 cut points closed with ledgered cost). Next: see the hand-off in `LOG.md`.
+
+## S34 step 1 (compressed forms, `zkvm_abort`)
+
+**Tier 2, S34Ecall then S34EcallB, 2026-11-30, branch `s34a`.** The Sail model compiles `Zca`; the
+machine model decodes the nine compressed forms `zkvm_abort` and `zkvm_log` use (`decodeC`,
+`stepC`), each with its Sail simulation: `decC_sound` (decoder) and `sail_stepC_sim` (every
+compressed step is a retiring `try_step`), so `sail_reaches` covers compressed code. The shared
+simulation lemmas were generalised over the execute state (`Fetched`, `sim_of_run`, `*_at`); the 55
+4-byte form proofs are unchanged. `zisk_host.zkvm_abort` is closed by hand (`Fn/Abort`: six `next`
+steps to the exit `ecall`, `abort_sail`, `pre_nonvacuous`, `post_snapshot` on the emulator set
+`fn-zkvm_abort`); `svc_test` `fn-zkvm_abort` 100/100 against the pinned unpatched `ziskemu`,
+`exit` 100/100. The exit `ecall` was already a registered service (S19); its fetch now accepts
+`pc ≡ 2 mod 4`. `Configured` requires `misa.C` (`STATEMENTS.md` § S34).
+
+**Not closed by this step.** `zkvm_log` is not named for proof (rule 22) and has three 4-byte
+instructions at `pc ≡ 2 mod 4`, now a map blocker (`misaligned-32`). The symbolic executor still
+reads only 4-aligned words, so `compressed` stays a blocker for plan proofs and the census.
+
+**Cost.** Ledger items 905 (S34Ecall, open) and 908 (S34EcallB). The `zkvm_abort` contract,
+proof and snapshot were a small share of 908; the rest is the model, the Sail proofs and the
+tooling (D-S34.1g).
+
+**Forecast implication.** The `ecall` class is sampled by a closed function. Compressed code
+outside `zisk_host` is absent from the target set, so the forms cost nothing further unless the
+symbolic executor is taught `stepC` (needed only for a compressed function with loops).

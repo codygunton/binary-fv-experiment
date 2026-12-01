@@ -479,3 +479,223 @@ Numbered by stage so that stages running beside each other do not collide.
 - **Rule:** S30.2's drift rule.
 - **Undo:** revert `snap.py` and the snapshot files together.
 
+
+## D46–D53. S34 step 3, interpreter probe (S34Interp; 2026-11-30, branch `s34c`)
+
+- **D46 Image.** Q: how to fetch `runDispatch`? Options: extend `tools/gen_image.sh` (shared `Gen.lean`, full rebuild) / a second image module (new generator code). Choice: extend (existing convention, no new trusted tool). Rule: fewer trusted lines. Evidence: `tools/gen_image.sh`; `tools/check_image.sh` 0 mismatches. Changed: `gen_image.sh` (+`interpreter.runDispatch__anon_13271`, `instruction_context.expandMemory`, rodata `0x80113d20:2048`), regenerated `Image/{Gen,Expected}.lean`; `tools/zmap/namespaces.json` `RD`, `ExpMem`; `Image/Names.lean`, `Test/AddrGen.lean` (`zmap names gen`). Merge rule: union of the generator argument lists, rerun the generator. Undo: revert those files.
+- **D47 Contract target.** Q: handler postconditions against EVM-Sail's monadic `execute_*` (needs M7) or a frame model? Choice: a pure `Frame` model (`Fn/Interp/Model.lean`) whose steps transcribe `execute` = `validate_stack` then `execute_opcode`, using EVM-Sail's own `alu_add`, `G_verylow`, `mem_cost`, `memory_word_count`, `memory_required_size`. Rule: anything else (fewer trusted lines than M7). Evidence: `vendor/evm-sail-lean/Evm/Evm/Execute.lean:162,1142,1581,3809`, `Interpreter.lean:250,496`. Undo: delete `ZesuExec/Fn/Interp/`.
+- **D48 Exception kind dropped.** Zesu charges static gas before its stack check; EVM-Sail checks the stack first (`Execute.lean:3817-3818`). Both halt exceptionally with gas 0; only the kind differs, and the kind is unobservable (`frame_succeeded`, `Interpreter.lean:323-328`, its only use). The model keeps no kind; `Sim` compares only `running` and `gas` after an exceptional halt (PUSH's pc on OOG differs too: Zesu `pc+1`, Sail `pc+2`; also unobservable). Not a divergence.
+- **D49 Memory words.** EVM-Sail keeps the exact byte high-water mark, Zesu a 32-byte-rounded length; every cost and `MSIZE` read only the word count, so the model keeps `memWords`. Rule: anything else.
+- **D50 Possible Zesu divergence (resource exhaustion).** `expandWithGas` (`memory.zig:303-317`) charges gas, then a failed `buffer.resize` returns false and `opMload` halts `out_of_gas`; EVM-Sail continues. Kept as `ZStep.mloadExhaust` in the model and listed under possible Zesu bugs; no Lean witness (needs allocator exhaustion).
+- **D51 EIP-7702 inline code not assumed away.** Q: add "bytecode is legacy-analyzed" to `Pre`? `mainnet_builder.zig:523-556` and `host.zig:775-786` follow one delegation hop, so a delegation designator can itself be executed. Rule: a precondition some caller does not establish → leave the path open (the entry leaf into the dispatch head with union tag bit 0).
+- **D52 Stop rule.** The probe ended at the request budget, before the named set closed; the measured rate is reported in GO.md S34.3 and is above $6 per cut point.
+- **D53 Phase split.** MLOAD's internal cut pcs are in `cutPcs` (runs computed) but not yet in `vcPlan.cuts`; `expandMemory`'s draft contract is in GO.md, not yet in Lean. Next: append the four MLOAD cuts at the end of `vcPlan.cuts`.
+
+## S34b-1 … S34b-6. S34 step 2, irreducible probe (S34Irreducible; 2026-11-30, branch `s34b`)
+
+### S34b-1. Contingency S34: contracts counted before the first cut point closes, lazily
+
+- **Question:** `BAD` has 13 direct callees without a contract (plus allocator vtable calls inside
+  them). Does "more than 10 new draft contracts before its first cut point closes" stop the probe?
+- **Options:** (a) draft all 13 first, contingency fires, stop at contracts, class unsampled;
+  (b) draft only the contracts the cut points being proved need (multi-entry region first, as the
+  step says), count those.
+- **Choice:** (b). The region needs 4 new drafts (`HmPutKA`, `HmGopCS`, `HmGopU`, `HmIdxA`;
+  `memset` and `memcpy` exist); 4 ≤ 10, the contingency does not fire.
+- **Rule:** "Anything else": fewer trusted lines (4 drafted assumptions instead of 13).
+- **Evidence:** `map/map.json` `f_800cbb74.calls` (region calls `BAD+0x26d0`…`BAD+0x28b0`).
+- **What changed / undo:** nothing to undo; re-reading as (a) means stopping at the contracts.
+
+### S34b-2. `BAD`'s contract is machine-only (footprint), not a model of the BAL tracker
+
+- **Question:** what does `Post` state? **Options:** a model of the recorded changes (needs an
+  abstract hash-map semantics in every callee contract) or the footprint (`Returns`, memory outside
+  stack ∪ `self` ∪ (arena ∖ `evm_state` memory) unchanged, some `Heap`).
+- **Choice:** footprint (`Fn/BaDetect/Spec.lean`); meaning level `machine-only`.
+- **Rule:** strongest statement provable inside the stage's stop rule ($6 per cut point).
+- **Undo:** strengthen `Post` and the four drafts; record in `STATEMENTS.md`.
+
+### S34b-3. Seven hand-placed cuts and an epilogue join inside the region
+
+- **Question:** the executor needs region bases for the stride-0xc0/0x70 slots and for pointers
+  loaded from memory. **Choice:** cuts at `BAD+0x262c, 0x26e8, 0x275c, 0x278c, 0x27e4, 0x2884,
+  0x28a4` beside S17's 14 region cut points, plus S17's `BAD+0x28f4` (epilogue join).
+- **Rule:** smaller scope (no executor change). **Evidence:** `Fn/BaDetect/Runs.lean` header.
+- **Undo:** delete the seven pcs from `cutPcs` and the plan.
+
+### S34b-4. Callee bounds are constants (`hmBound = 2^80`)
+
+- **Choice:** every hash-map callee is bounded by `2^80` (capacity ≤ 2^31, probe loops bounded
+  by capacity), so budgets stay linear (`PA`, `PS`, `Ri`). **Rule:** cheaper. **Undo:** tighter
+  bounds in `Contracts.lean`.
+
+### S34b-5. Image and names extended
+
+- **Choice:** `tools/gen_image.sh` adds `BAD`'s code and rodata `0x80115680:32` (KECCAK_EMPTY),
+  `0x8010fdb0:8` (the `/100` magic); `tools/zmap/namespaces.json` registers `BAD`, `HmPutKA`,
+  `HmGopCS`, `HmGopU`, `HmIdxA`. Regenerated `Image/{Gen,Expected}.lean`, `Image/Names.lean`,
+  `Test/AddrGen.lean`. **Rule:** required for `addr%` (rule 19) and the executor. **Undo:** revert
+  the two tool files and regenerate.
+
+### S34b-6. Probe stopped at the request budget, before the checkpoint
+
+- **Question:** continue to 40 cut points? **Choice:** stop (run's request budget); report the
+  measured state and cost; precise hand-off in `LOG.md`. **Rule:** a gate not reached is reported
+  with its measured value. **Undo:** continue from the hand-off.
+
+## D54. Dispatch-table rodata split into 32-byte segments (2026-11-30, merge of s34c/s34b)
+
+- **Question:** after merging S34's interpreter image (one 2048-byte rodata segment at `0x80113d20`), `decide` over image rodata hit "maximum recursion depth" in `F1/Spec`, `F3/Spec`, `TX/Spec`, `Scratch/AllocNonVacuous`, `Test/Decode`, and `C10553/Plan` timed out; neither probe had run the full build.
+- **Options:** drop the interpreter from the shared image; split the segment like every other rodata range (32 bytes each).
+- **Choice:** split into 64 segments of 32 bytes in `tools/gen_image.sh`; regenerate. Same bytes (`check_image`: 0 mismatches). Also `decode_table_size` 34256 (both probes left it at 23799). **Rule:** fewer trusted lines, smaller scope.
+- **Undo:** restore `0x80113d20:2048` and regenerate.
+
+## D55. Rule 24's 32-byte limit and the four older rodata ranges (2026-11-30)
+
+- **Question:** `gen_image.py` does not split rodata; four ranges above 32 bytes predate rule 24 (`0x80114fb8:80`, `0x80110050:40`, `0x80110418:40`, `0x801103f0:40`) and never caused a failure.
+- **Options:** split them now (changes segments every existing proof was built against); allow them by name.
+- **Choice:** listed as `legacy_rodata` in `map/image_sensitive.json`; `tools/imagecheck.py` refuses any other range above 32 bytes. **Rule:** fewer trusted lines changed. **Undo:** empty the list and split the ranges.
+
+## D56. `F6/Spec` non-vacuity stops evaluating the image (rule 26)
+
+- **Question:** after the image grew, `F6.pre_nonvacuous` timed out: its `decide +kernel` goals evaluated `witness.mem`, which looked up every address in the whole rodata list.
+- **Choice:** `witnessMem` is a separate irreducible definition; `witnessMem_ram` proves (from `zesu_rodata_range`) that above `Layout.rodataHi` it is `witnessRam`, so the 600 RAM bytes are decided without the image; the proof is split into per-conjunct lemmas. Statement of `pre_nonvacuous` unchanged. **Rule:** rule 26. **Undo:** revert `Fn/F6/Spec.lean`.
+
+## D57. `zesu_plan` gives each cut its own heartbeat budget (rule 26)
+
+- **Question:** `C10553/Plan` (472 cuts) timed out at the default 200,000 heartbeats after the image grew; its source did not change. The whole command shared one budget across 472 leaf-list elaborations.
+- **Options:** `set_option maxHeartbeats 400000` (within rule 2, but rule 26 asks for the evaluation fix); give each cut's leaf-list evaluation its own budget.
+- **Choice:** `withCurrHeartbeats` around each cut's leaf-list evaluation in `Vc/Assemble.lean` `elabZesuPlan`; the limit per evaluation stays rule 2's default. `C10553/Plan` builds in 148 s. **Rule:** rule 26 (no limit raised). **Undo:** remove the wrapper.
+
+## D-S34.5a–g. S34 step 5, forecast corrections (S34Forecast, 2026-11-30, branch `s34a`)
+
+Code: `tools/zmap/metrics.py` (`ledgered`, `families`, `sampled_classes`, constants
+`DUP_KEYS_REF`/`DUP_KEYS_REF_CUTS`/`REUSE_DISCOUNT_BELOW`/`SAMPLED_MIN_CLOSED_CUTS`, `forecast`
+`copy_rates` and table `by_copy`, `reuse` on `families`, `compute` passes
+`reviews.json` `distinct_keys`); tests `tools/zmap/tests/test_forecast_s34.py`. Undo for all:
+revert those two files and the `distinct_keys` key of `map/reviews.json`, regenerate the map.
+
+### D-S34.5a. Keccak-keyed sorts count as "may contain duplicates"
+
+- **Question:** `__anon_8316` (`output.zig:152`, `:218`) and `__anon_11541` (`builder.zig:43`,
+  callers with keys `keccak256(addr)`/`keccak256(slot)`, `output.zig:178`, `:239`) sort keccak
+  images of distinct preimages: distinct or not?
+- **Options:** (a) distinct (preimages are hash-map keys); (b) not established.
+- **Choice:** (b), `distinct: false`. **Rule:** "a proof needs a precondition": add it only when
+  every caller's source establishes it; distinct images need keccak collision-freeness, which no
+  source line establishes and no proof can.
+- **Evidence:** `map/reviews.json` `distinct_keys` `f_8005a564`, `f_8008baec`.
+- **Changed:** both copies costed at the duplicate-key rate. **Undo:** set `distinct: true`.
+
+### D-S34.5b. One copy, several source sites: the verdict must hold at every site
+
+- **Question:** `__anon_7840` (`main.zig:237` distinct; `bal.zig:288` decoded BAL, no dedup) and
+  `__anon_8211` (`main.zig:232`, `:285` distinct; `bal.zig:257` decoded BAL, no dedup) are each
+  called from distinct and non-distinct sites (map call sites in `f_800308b0`).
+- **Options:** (a) per site; (b) per copy, false if any site may sort duplicates.
+- **Choice:** (b): the copy's code (and its cost) is shared. **Rule:** precondition rule ("never
+  put into a shared … contract a precondition that one copy's caller fails").
+- **Evidence:** `bal.zig:203-262`, `:268-293`, `block_validation.zig:181`; reviews records
+  `f_80042f84`, `f_8004fd6c`. **Undo:** set `distinct: true` in those records.
+
+### D-S34.5c. `__anon_12614` distinct (vacuously)
+
+- **Question:** `emitBurnLogs` sorts `pending_burns`; can addresses repeat?
+- **Choice:** distinct: the only append (`addPendingBurn`, `journal.zig:1033-1034`) has no caller
+  in the pinned sources; the list is always empty and the sort is not reached (`:1058`).
+  **Rule:** evidence order 2 (pinned source). **Evidence:** record `f_8009f348`. **Undo:** set
+  `distinct: false`.
+
+### D-S34.5d. Where the verdicts live
+
+- **Options:** (a) `obligations` (used for copies whose contract carries the flag); (b) a new
+  top-level `distinct_keys` keyed by copy. **Choice:** (b): none of the six has a contract, and
+  `metrics.py` reads one flag per copy. **Rule:** "anything else": fewer trusted lines.
+
+### D-S34.5e. Measured later-copy ratio: mean over proved later copies
+
+- **Question:** which later copies measure a family's ratio, and how they combine.
+- **Options:** (a) every ledgered later copy (the `reuse` table, including `__anon_9057` in proof
+  at 0.33); (b) proved later copies only; aggregate: mean or max.
+- **Choice:** (b), mean (dollars for the dollar rate, tokens for the token rate); a family under
+  0.4 costs copies at first-copy rate x that mean. **Rule:** the plan's own list of measured
+  ratios (`mem.rotate` 0.10, 0.04; `mergeInPlace` 0.94, 1.57, 1.45, plan "Status at revision 4")
+  leaves out the unfinished 9057; an unfinished copy's partial cost is not a reuse ratio.
+- **Changed:** `copy_rates` `later`. **Undo:** take `later` from `fs[1:]` unfiltered.
+
+### D-S34.5f. Duplicate-key rate is per open cut point in both units
+
+- **Question:** the headline unit is leaves; 377 counts cut points.
+- **Choice:** cost = open cut points x (`__anon_10553` ledgered $ / 377), same value for p25/p50/p75
+  (one measured copy). **Rule:** plan S34 step 5 states the rate per cut point; smaller scope.
+
+### D-S34.5g. "Closed" in the sampled-class rule
+
+- **Choice:** states `closed`, `closed+sail`, `closed+compliance` (`merge.CLOSED`), not
+  `closed-on-assumptions`; otherwise at least 30 map cut points with `closed` and ledgered
+  dollars > 0 for the function. **Rule:** literal plan text; smaller scope. **Undo:** use `PROVED`.
+
+### D-S34.1a. Compressed forms in the Sail model (2026-11-30, S34 step 1)
+
+- **Question:** keep the Sail model without `Zca`, or regenerate with it. **Choice:** regenerate.
+  **Rule:** the model disagrees with the binary or the pinned sources. **Evidence:** generated
+  `encdec_compressed_backwards` returned `C_ILLEGAL`; ELF `zkvm_abort` (`addr% zisk_host.zkvm_abort`)
+  is compressed code; ZisK `riscv2zisk_context.rs:319-386`. **Changed:** `nix/proof.nix`,
+  `sail-riscv-lean/` (generator output installed as in S12b), `Configured.misa` requires
+  `misa.C`. **Undo:** drop `Zca`, regenerate, revert the `Rel.lean` hunk.
+
+### D-S34.1b. Where compressed steps live
+
+- **Options:** inside `step`, or a separate `stepC` after the service steps in `next`.
+  **Choice:** `stepC`. **Rule:** "anything else": fewer trusted lines (the 55 `step` proofs stay).
+  **Undo:** revert `Image.lean`, `Service.lean`.
+
+### D-S34.1c. Reusing the 4-byte form proofs for compressed steps
+
+- **Options:** duplicate the execute proofs of `addi slli add ld sd beq jalr` from `T s (pc-2)`,
+  or generalise the shared simulation lemmas over the execute state `T s q`. **Choice:** generalise
+  (`Fetched`, `sim_of_run`, `*_at`), the old names kept as specialisations. **Rule:** "anything
+  else": fewer lines. **Undo:** revert `Forms/Common`, `Mem`, `Misaligned`, `Load`, `Store`.
+
+### D-S34.1d. The `ecall` exit service
+
+- **Question:** register the exit `ecall` as a service. **Choice:** not again: S19 registered it
+  (`ziskExit`, svc_test check `exit`); only its fetch is widened to 2-aligned `pc`
+  (`Svc.fetchAny`, ZisK `elf_extraction.rs:19-21`). `exit` re-run 100/100.
+
+### D-S34.1e. `zkvm_abort` proof route and snapshot
+
+- **Options:** the symbolic executor (no compressed support) or a hand proof over `next`.
+  **Choice:** hand proof (`next_cStep`, `next_cStop`, six steps). Snapshot: emulator
+  (`svc_test.py --snap-out`, check `fn-zkvm_abort`), the output window at the exit `ecall`;
+  Unicorn's `snap.py` stops only at a return. **Rule:** smaller scope. Changing `svc_test.py`
+  changed its blob, so the five other emulator sets were re-taken (only `svc_test_blob` differs,
+  checked field by field). **Undo:** drop `Fn/Abort`, the check and the set; re-take the five.
+
+### D-S34.1f. Blockers in `analyze.py`
+
+- **Question:** do compressed forms stop being a blocker. **Choice:** no: `compressed` stays (the
+  symbolic executor, used by every plan proof and the census, reads 4-aligned words); new kind
+  `misaligned-32` for a 4-byte instruction at `pc ≡ 2 mod 4` other than the exit `ecall`
+  (`zkvm_log`: three, not four as the S34Ecall handoff said; ELF). Census skips it.
+  **Rule:** the model disagrees with the binary → record truthfully; smaller scope.
+
+### D-S34.1g. Stop rule accounting
+
+- **Choice:** the forms, model change and Sail proofs are infrastructure (ledger 905, 908); the
+  `zkvm_abort` contract and proof were a small part of 908. **Rule:** plan S34 "a probe stops above
+  $6 per cut point" applies to the probe's proof cost. **Undo:** count 905+908 against the one
+  cut point.
+
+### D-S34.1h. Namespace of `zisk_host.zkvm_abort`
+
+- **Question:** `addr% zisk_host.zkvm_abort` (the ELF key) or `addr% zkvm_abort`. **Choice:**
+  `zkvm_abort`: once `legacyFns` lists it, `zesu-status` reports `status_id` `zkvm_abort` and
+  `zmap names gen` names it so (`names.ns_of`); the key form broke `zesu-status` after
+  `make map`. `namespaces.json` maps the key to `zkvm_abort`. **Rule:** smaller scope.
+  **Undo:** rename the legacy entry's id and the two `addr%` uses together.
+
+## D58. `zmap names gen` is a no-op on a clean tree (S38.1)
+
+- **Question:** jump tables were named by plan namespace only, so `interpreter.runDispatch__anon_13271.jt0` became `RD.jt0` once `RD`'s plan reached `zesu-status`, and a `make map` changed `Image/Names.lean` and broke `Fn/Interp/Spec.lean`; the build needed for `zesu-status` needed the names table first (a cycle).
+- **Choice:** jump tables are named by the function's `addr%` namespace (`ns_of`: plan namespace, else the registered one in `namespaces.json`); `Fn/Interp/Spec.lean` uses `sym% RD.jt0`; `zmap names gen --check` writes nothing and fails on a difference; `make map` runs it instead of writing; `zmap check` fails on a stale names file. Only `RD.jt0` changed in the table. **Rule:** S38.1. **Undo:** revert `names.py`, `metrics.py`, the Makefile line, `Fn/Interp/Spec.lean`; regenerate.

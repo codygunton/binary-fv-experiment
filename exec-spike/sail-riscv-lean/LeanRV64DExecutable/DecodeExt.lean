@@ -188,7 +188,7 @@ open AtomicSupport
 open Architecture
 open AmocasOddRegisterReservedBehavior
 
-def ext_decode_compressed (bv : (BitVec 16)) : instruction :=
+def ext_decode_compressed (bv : (BitVec 16)) : SailM instruction := do
   (encdec_compressed_backwards bv)
 
 def ext_decode (bv : (BitVec 32)) : SailM instruction := do

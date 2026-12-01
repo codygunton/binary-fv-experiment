@@ -3,7 +3,6 @@ import LeanRV64DExecutable.Arith
 import LeanRV64DExecutable.Prelude
 import LeanRV64DExecutable.Xlen
 import LeanRV64DExecutable.PlatformConfig
-import LeanRV64DExecutable.Types
 import LeanRV64DExecutable.Callbacks
 import LeanRV64DExecutable.RegType
 
@@ -194,15 +193,6 @@ open CSRAccessType
 open AtomicSupport
 open Architecture
 open AmocasOddRegisterReservedBehavior
-
-def encdec_reg_backwards (arg_ : (BitVec 5)) : SailM regidx := do
-  let r := arg_
-  if (((not base_E_enabled) || ((BitVec.access r 4) == 0#1)) : Bool)
-  then (pure (Regidx (Sail.BitVec.extractLsb r (regidx_bit_width -i 1) 0)))
-  else
-    (do
-      assert false "Pattern match failure at unknown location"
-      throw Error.Exit)
 
 def encdec_reg_backwards_matches (arg_ : (BitVec 5)) : Bool :=
   let r := arg_
@@ -529,21 +519,6 @@ def reg_name_backwards_matches (arg_ : String) : SailM Bool := do
         (match head_exp_ with
         | _ => (pure false)))
 
-def sp_reg_name_forwards (arg_ : Unit) : SailM String := do
-  match arg_ with
-  | () =>
-    (do
-      if ((get_config_use_abi_names ()) : Bool)
-      then (pure "sp")
-      else
-        (do
-          if ((not (get_config_use_abi_names ())) : Bool)
-          then (pure "x2")
-          else
-            (do
-              assert false "Pattern match failure at unknown location"
-              throw Error.Exit)))
-
 def sp_reg_name_backwards (arg_ : String) : SailM Unit := do
   match arg_ with
   | "sp" => (pure ())
@@ -568,10 +543,6 @@ def sp_reg_name_backwards_matches (arg_ : String) : Bool :=
   | "sp" => true
   | "x2" => true
   | _ => false
-
-def creg_name_forwards (arg_ : cregidx) : SailM String := do
-  match arg_ with
-  | .Cregidx i => (reg_name_forwards (← (encdec_reg_backwards (0b01#2 ++ (i : (BitVec 3))))))
 
 def creg_name_backwards (arg_ : String) : SailM cregidx := do
   let head_exp_ := arg_

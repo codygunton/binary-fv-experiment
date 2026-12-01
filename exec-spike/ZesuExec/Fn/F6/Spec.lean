@@ -137,6 +137,13 @@ def witnessRam (n : Nat) : Bool :=
   (plat% ramAddr + 0x1600 ≤ n && n < plat% ramAddr + 0x1800) || (plat% ramAddr + 0x2000 ≤ n && n < plat% ramAddr + 0x2050) ||
     (Layout.extraParams ≤ n && n < Layout.extraParams + 8)
 
+/-- The witness's memory: rodata from the image, `witnessRam` bytes zero. Irreducible so that
+deciding register facts about `witness` never evaluates the image (plan rule 26). -/
+@[irreducible] def witnessMem (a : BitVec 64) : Option (BitVec 8) :=
+  match zesuImage.rodataByte? a.toNat with
+  | some b => some (BitVec.ofNat 8 b)
+  | none => if witnessRam a.toNat then some 0 else none
+
 /-- `a0 = ramAddr+0x2000` (result), `a1 = 0x40000000`, `a2 = 0` (empty input), `sp = ramAddr+0x1800`,
 `ra = romAddr+0x0`, rodata loaded. -/
 def witness : Machine where
@@ -144,32 +151,63 @@ def witness : Machine where
     if i.val = 2 then plat% ramAddr + 0x1800 else if i.val = 1 then plat% romAddr
     else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then 0x40000000 else 0
   pc := BitVec.ofNat 64 entry
-  mem := fun a =>
-    match zesuImage.rodataByte? a.toNat with
-    | some b => some (BitVec.ofNat 8 b)
-    | none => if witnessRam a.toNat then some 0 else none
+  mem := witnessMem
 
 theorem witness_rodata : RodataLoaded zesuImage witness := by
   intro a b h
   have ha : a < 2 ^ 64 := by
     have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
-  simp [witness, Nat.mod_eq_of_lt ha, h]
+  simp [witness, witnessMem, Nat.mod_eq_of_lt ha, h]
+
+/-- Above the rodata range the witness's memory is `witnessRam`; no image lookup (rule 26). -/
+theorem witnessMem_ram (a : BitVec 64) (h : Layout.rodataHi ≤ a.toNat) :
+    witnessMem a = if witnessRam a.toNat then some 0 else none := by
+  unfold witnessMem
+  cases hr : zesuImage.rodataByte? a.toNat with
+  | none => rfl
+  | some b => have := zesu_rodata_range hr; omega
+
+theorem witness_present (base : Word) (n : Nat)
+    (hb : ∀ j < n, Layout.rodataHi ≤ (base + BitVec.ofNat 64 j).toNat ∧
+      witnessRam (base + BitVec.ofNat 64 j).toNat = true) :
+    ∀ j < n, (witness.mem (base + BitVec.ofNat 64 j)).isSome := by
+  intro j hj
+  obtain ⟨h1, h2⟩ := hb j hj
+  show (witnessMem _).isSome
+  rw [witnessMem_ram _ h1, h2]; rfl
+
+theorem witness_stack : StackOk witness 512 := by
+  unfold StackOk
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel,
+    witness_present _ _ (by decide +kernel)⟩
+
+theorem witness_regs : RetAligned witness ∧
+    Layout.inputLo ≤ (witness.reg 11).toNat ∧
+    (witness.reg 11).toNat + (witness.reg 12).toNat ≤ Layout.inputHi ∧
+    Machine.writable (witness.reg 10).toNat 80 = true ∧ (witness.reg 10).toNat % 8 = 0 := by
+  unfold RetAligned; exact ⟨by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
+
+theorem witness_disjoint :
+    Disjoint (witness.reg 10, 80) (witness.reg 2 - 512, 512) ∧
+    Disjoint (BitVec.ofNat 64 Layout.extraParams, 8) (witness.reg 10, 80) ∧
+    Disjoint (BitVec.ofNat 64 Layout.extraParams, 8) (witness.reg 2 - 512, 512) := by
+  unfold Disjoint; exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Contract rule (a): `witness` satisfies `Pre`. -/
 theorem pre_nonvacuous : ∃ m, Pre m := by
   refine ⟨witness, ?_⟩
+  have hr := witness_regs
+  have hd := witness_disjoint
+  have h12 : (witness.reg 12).toNat = 0 := by decide +kernel
   unfold Pre
-  exact ⟨witness_rodata, by unfold StackOk; decide +kernel, by unfold RetAligned; decide +kernel,
-    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel, by decide +kernel,
-    by unfold Disjoint; decide +kernel, by unfold Disjoint; decide +kernel,
-    by unfold Disjoint; decide +kernel, by
-      intro input _ h2
-      cases input with
-      | nil => trivial
-      | cons a l =>
-        simp only [List.length_cons] at h2
-        have h0 : (witness.reg 12).toNat = 0 := by decide +kernel
-        omega⟩
+  refine ⟨witness_rodata, witness_stack, hr.1, hr.2.1, hr.2.2.1, ?_, hr.2.2.2.1, hr.2.2.2.2,
+    witness_present _ _ (by decide +kernel), witness_present _ _ (by decide +kernel),
+    hd.1, hd.2.1, hd.2.2, ?_⟩
+  · intro j hj; omega
+  · intro input _ h2
+    cases input with
+    | nil => trivial
+    | cons a l => simp only [List.length_cons] at h2; omega
 
 end ZesuExec.Fn.F6

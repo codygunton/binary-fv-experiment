@@ -1149,3 +1149,39 @@ No statement changes. New theorems (contract rules (a) and (b)), each with a `#g
   `snapOk` evaluates `Pre`'s numeric clauses and `Post`'s clauses; `Heap`, `L` membership and
   presence are not tested (D303.5). `F6.headerFitsB_iff`, `TX.headerFitsB_iff` tie the tests to
   `headerFits` / `HeaderFits`.
+
+## S34 step 3: `runDispatch` (draft, unreviewed; S34Interp, branch `s34c`)
+
+New draft contract, no end theorem yet. `ZesuExec/Fn/Interp/Spec.lean`: `Pre σ` (frame, `Interpreter`, context, code, stack buffer of 1024 slots and memory buffer in RAM, present, pairwise disjoint; `ctx.interpreter = self`; union tag bit 0 set; `stack.length ≤ 1024`; memory length a multiple of 32 within capacity; allocator `Heap σ.L`); `Post σ m'`: `Returns`, memory changed only in frame ∪ `Interpreter` ∪ stack buffer ∪ memory buffer ∪ `Priv σ.L`, and `∃ F, Steps (absF entry) F ∧ Sim F (absF m')` with the frame halted or a sub-call pending. `Steps` is over `ZStep` (`Fn/Interp/Model.lean`: EVM-Sail's `ADD`, `PUSH1`, `MLOAD` plus Zesu's allocation-failure halt, D50). Draft gaps: the cold handlers' host footprint (M7) is not in `Writes`; other opcodes have no `ZStep` constructor yet.
+`instruction_context.expandMemory` (compiled ABI: `a0` = `*Interpreter`, `a1` = new size) draft contract, not yet in Lean: `Pre`: `Heap L`, 256 bytes of stack, `memLen < n`, the buffer a live block of `L` or capacity 0; `Post`: `Returns`, writes only `Priv L` ∪ the stack below `sp` ∪ `gas.remaining` ∪ the `memory` fields ∪ the old buffer; `a0 = 1` → gas reduced by `mem_cost(⌈n/32⌉) − mem_cost(len/32)`, length `32⌈n/32⌉`, old bytes kept and the new ones zero, buffer a live block of the new `L'`; `a0 = 0` → cost above gas (gas unchanged) or allocation failure (gas reduced).
+
+## S34.2: `detectAndRecord` (`BAD`) and four hash-map callees, drafts (S34Irreducible; 2026-11-30)
+
+- New, draft, unreviewed (`map/reviews.json`): `BAD`'s `Pre`/`Post` (`Fn/BaDetect/Spec.lean`,
+  machine-only footprint, DECISIONS S34b-2) and `PutKASpec`, `GopCSSpec`, `GopUSpec`, `IdxASpec`
+  (`Fn/BaDetect/Contracts.lean`) over the hash-map memory model `Fn/BaDetect/HashMap.lean`
+  (Zig 0.16 `HashMapUnmanaged` layout: header `{metadata, size, available}`, block
+  `{values, keys, capacity}` 24 bytes before the metadata). The four are fields of `Sig`: every
+  `BAD` theorem is `closed-on-assumptions` against them (rule 11).
+- Caller obligations recorded on `f_8001e8fc` in `reviews.json`.
+- No existing statement changed.
+
+## S34 (compressed forms, `zisk_host.zkvm_abort`)
+
+- **Sail model:** regenerated with `Zca` (`nix/proof.nix`); it decoded every compressed parcel as
+  illegal, unlike the ELF and the pinned ZisK (`riscv2zisk_context.rs:319-386`, `decode_16`).
+- **`Configured.misa` adds `_get_Misa_C v = 1#1`** (the `F_RVC` fetch and arm gate on
+  `currentlyEnabled Ext_Zca`). A precondition added to every Sail-level end theorem through `Rel`;
+  `configuredB` checks it.
+- **Machine model:** `decodeC` (nine forms), `Machine.execC`, `stepC` (after the service steps in
+  `next`); `ziskExit` accepts the exit `ecall` at any 2-aligned `pc` (`Svc.fetchAny`). No existing
+  end theorem's statement changes; `next` gains transitions only where it had none.
+- **New soundness theorems:** `SailLink.decC_sound`, `SailLink.sail_stepC_sim`; `sail_runsIn`
+  covers the compressed steps.
+- **Refactor, statements kept:** `sim_of_exec`, `sim_wreg`, `sim_ctl`, `sim_store_of_exec(')`,
+  `sim_ld`, `sim_sd` are now specialisations of `sim_of_run`, `sim_wreg_at`, `sim_ctl_at`,
+  `sim_store_at(')`, `sim_ld_at`, `sim_sd_at` (execute state `T s q`, any `q`).
+- **New contract `Fn/Abort` (draft, unreviewed):** `Pre` = `StackOk m 16`; `Post` = at the exit
+  `ecall` (`zisk_host.zkvm_abort+0xe`), `next = none`, `a7 = 93`, `a0 = 1`, memory changed only
+  in `[sp-16, sp)`, `ziskExit` = the 256 output bytes. `abort_spec`, `abort_sail`,
+  `pre_nonvacuous`, `post_snapshot` (emulator set `fn-zkvm_abort`).
