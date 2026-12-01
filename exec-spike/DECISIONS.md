@@ -1074,3 +1074,29 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `Sail/Axioms.lean`, `Test/*.lean`. **Choice:** left where they are: item 5 names the root file,
   and moving them edits modules with large cones (`F1/Proof.lean` …). **Rule:** smaller scope.
   **Undo:** —
+
+## D-S38.3g–h. `build.py` fix: rebuild set, memory kill (S38Build, 2026-12-01, branch `s38-buildfix`)
+
+### D-S38.3g. The rebuild set is Lake's own (replaces D-S38.3c)
+
+- **Question:** how to see the modules Lake must rebuild because an import was rebuilt.
+  **Options:** (a) the coordinator's proposal: a module is stale when its `.olean`/`.trace` is
+  older than an import's; (b) records of import `.olean` hashes kept by `build.py`; (c) read
+  Lake's `.trace` files and recompute Lake's hashes. **Choice:** (c). (a) fails in every
+  worktree made by `tools/new_worktree.sh`: `cp -r` gives `.lake` files copy-order times, and
+  in `wt-bfix` it counted 844 of 935 modules with no change. (b) cannot judge modules built
+  before the records existed (it missed 4 of the 7 modules Lake reports). (c) matches
+  `lake build --no-build` exactly here. **Rule:** evidence first (Lake's own record), then
+  "anything else": fewer moving parts (no state file). **Evidence:** Lake
+  `Build/Module.lean:441-475` (`importAllArts` = `mix nil olean`), `:282-305` (legacy
+  transitive trace), `Build/Trace.lean:107,169-177`, `lean.h:1952` (`lean_uint64_mix_hash`).
+  **Limit:** for files using the module system (`module` header) the artifact hash mixes four
+  artifacts; their importers then count as stale (more rebuilt, never fewer).
+  **Undo:** revert `tools/build.py` to `4a6aba31`.
+
+### D-S38.3h. SIGTERM counts as a memory kill
+
+- **Choice:** rc 143/−15 of the scope counts as a memory kill (retry at `N/2`, event recorded),
+  beside the sampler's `oom_kill` count and rc 137/−9. `OOMPolicy` stays `stop`: the build fails
+  fast and the retry starts sooner. A user's SIGTERM is also retried once (harmless).
+  **Rule:** the coordinator's bug report; cheaper. **Undo:** `memory_killed`.

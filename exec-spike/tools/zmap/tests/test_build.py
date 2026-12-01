@@ -164,34 +164,88 @@ class Graph(unittest.TestCase):
         self.assertEqual(roots, ['Toy.Sub.E', 'Toy.B', 'Toy.Main', 'Toy.D'])
         self.assertEqual(g.lake_targets(['Nope'])[2], ['Nope'])
 
-    def built(self, mod, t):
+    def lake(self, mod, art):
+        """Do what Lake's build of `mod` leaves on disk: an `.olean` with hash `art` and a
+        `.trace` recording the source hash and each import's artifact and transitive hashes."""
+        g = self.g
         base = os.path.join(self.p, bp.OLEAN_DIR, *mod.split('.'))
         os.makedirs(os.path.dirname(base), exist_ok=True)
-        for ext in ('.olean', '.trace'):
-            open(base + ext, 'w').close()
-            os.utime(base + ext, (t, t))
+        with open(base + '.olean', 'w') as f:
+            f.write(str(art))
+        with open(base + '.olean.hash', 'w') as f:
+            f.write(f'{art:016x}')
+        imps = []
+        for i in g.imports[mod]:
+            ib = os.path.join(self.p, bp.OLEAN_DIR, *i.split('.'))
+            with open(ib + '.olean.hash') as f:
+                a = bp.mix(bp.NIL, int(f.read(), 16))
+            h = bp.NIL
+            for _, lh, ah in bp.trace_inputs(ib + '.trace')[1]:
+                h = bp.mix(bp.mix(h, lh), ah)
+            imps += [[f'{i} transitive imports (legacy)', f'{h:016x}'],
+                     [f'{i}:importAllArts', f'{a:016x}']]
+        with open(os.path.join(self.p, g.file[mod]), 'rb') as f:
+            src = bp.lake_hash(f.read())
+        trace = {'inputs': [[f'{mod}:deps', [['deps', [['imports', imps or '00000000000006bb']]]]],
+                            [os.path.join(self.p, g.file[mod]), f'{src:016x}']]}
+        with open(base + '.trace', 'w') as f:
+            json.dump(trace, f)
+
+    def lake_all(self):
+        for k, m in enumerate(['Dep', 'Toy.A', 'Toy.B', 'Toy.C', 'Toy.D', 'Toy', 'Toy.Extra',
+                               'Toy.Sub.E', 'Toy.Main']):
+            self.lake(m, 100 + k)
+
+    def test_hashes_are_lakes(self):
+        # values from a `lake build` of a toy package with Lean 4.29.0
+        self.assertEqual(bp.lake_hash(b'theorem a : True := trivial\n'), 0x4bfab6d6e889f1fe)
+        self.assertEqual(bp.lake_hash(b'import Toy.A\ntheorem b : True := a\n'),
+                         0xcbbd86e5c163c788)
+        self.assertEqual(bp.mix(bp.NIL, 0x16316a5421c2e1a0), 0x51422e6ecc90a946)  # importAllArts
+        self.assertEqual(bp.mix(bp.mix(bp.NIL, bp.NIL), 0x51422e6ecc90a946),
+                         0x2b20fb65434a9e7d)  # transitive imports (legacy)
 
     def test_rebuild_set(self):
         g = self.g
-        t0 = time.time() - 100
-        for m in g.file:
-            os.utime(os.path.join(self.p, g.file[m]), (t0, t0))
-            self.built(m, t0 + 10)
-        mods, closure, _ = bp.rebuild_set(g, ['Toy'], self.p)
+        self.lake_all()
+        mods, closure = bp.rebuild_set(g, ['Toy'])
         self.assertEqual(mods, set())
         self.assertEqual(closure, {'Toy', 'Toy.A', 'Toy.B', 'Toy.C', 'Toy.D', 'Dep'})
+        # file times do not matter (a copied `.lake` has them in copy order)
+        for m in g.file:
+            os.utime(os.path.join(self.p, g.file[m]))
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], set())
         # an edited source: it and its importers inside the closure (not Toy.Extra, Toy.Sub.E)
         a = os.path.join(self.p, 'Toy', 'A.lean')
         with open(a, 'a') as f:
             f.write('-- edit\n')
-        mods, closure, hashes = bp.rebuild_set(g, ['Toy'], self.p)
-        self.assertEqual(mods, {'Toy.A', 'Toy.B', 'Toy.C', 'Toy'})
-        # after a successful build the record makes a touched but unchanged file fresh
-        bp.record_sources(g, closure, hashes, self.p)
-        self.assertEqual(bp.rebuild_set(g, ['Toy'], self.p)[0], set())
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], {'Toy.A', 'Toy.B', 'Toy.C', 'Toy'})
+        # a targeted build of Toy.A alone: its importers are stale though their sources are not
+        self.lake('Toy.A', 200)
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], {'Toy.B', 'Toy.C', 'Toy'})
+        self.assertEqual(bp.rebuild_set(g, ['Toy.Extra'])[0], {'Toy.Extra'})
+        self.lake_all()
+        # early cutoff: Toy.A rebuilt to the same .olean leaves its importers up to date
+        self.lake('Toy.A', 101)
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], set())
+        # a changed .olean two levels down reaches Toy.B through the transitive-imports hash
+        self.lake('Dep', 300)
+        self.lake('Toy.A', 101)
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], {'Toy.B', 'Toy.C', 'Toy'})
+        self.lake_all()
         # a missing .olean
         os.remove(os.path.join(self.p, bp.OLEAN_DIR, 'Toy', 'D.olean'))
-        self.assertEqual(bp.rebuild_set(g, ['Toy'], self.p)[0], {'Toy.D', 'Toy'})
+        self.assertEqual(bp.rebuild_set(g, ['Toy'])[0], {'Toy.D', 'Toy'})
+
+    def test_memory_killed(self):
+        class S:
+            oom_kills = 0
+        for rc in (-9, 137, -15, 143):
+            self.assertTrue(bp.memory_killed(rc, '', S), rc)
+        self.assertFalse(bp.memory_killed(1, 'error: ZesuExec/X.lean:1:0: unknown', S))
+        self.assertTrue(bp.memory_killed(1, "error: 'lean' exited with code 137", S))
+        S.oom_kills = 1
+        self.assertTrue(bp.memory_killed(1, '', S))
 
     def test_estimate(self):
         g = self.g
