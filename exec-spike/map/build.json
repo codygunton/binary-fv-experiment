@@ -1,6 +1,6 @@
 {
  "schema": "zmap.build.v2",
- "generated": "2026-12-02T16:20:42Z",
+ "generated": "2026-12-02T17:01:07Z",
  "modules": [
   {
    "module": "BinaryFv.Binary.Address",
@@ -1955,12 +1955,12 @@
    "file": "ZesuExec.lean",
    "ok": true,
    "source": "build.py",
-   "commit": "c9195c4875c81847c84d270ab122791a5728f4d1",
-   "measured": "2026-12-02T16:04:45Z",
-   "threads": 6,
-   "wall_s": 0.745,
-   "cpu_s": 0.63,
-   "peak_gib": 2.498
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 3.2,
+   "cpu_s": 0.88,
+   "peak_gib": 2.192
   },
   {
    "module": "ZesuExec.Axioms",
@@ -2977,6 +2977,18 @@
    "peak_gib": 0.99
   },
   {
+   "module": "ZesuExec.Fn.BaDetect.Acct",
+   "file": "ZesuExec/Fn/BaDetect/Acct.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 0.986,
+   "cpu_s": 0.62,
+   "peak_gib": 1.405
+  },
+  {
    "module": "ZesuExec.Fn.BaDetect.Addr",
    "file": "ZesuExec/Fn/BaDetect/Addr.lean",
    "ok": true,
@@ -2999,6 +3011,18 @@
    "wall_s": 0.628,
    "cpu_s": 0.12,
    "peak_gib": 0.378
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Ctx",
+   "file": "ZesuExec/Fn/BaDetect/Ctx.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 0.939,
+   "cpu_s": 0.73,
+   "peak_gib": 1.414
   },
   {
    "module": "ZesuExec.Fn.BaDetect.CutOk",
@@ -3157,6 +3181,18 @@
    "peak_gib": 1.433
   },
   {
+   "module": "ZesuExec.Fn.BaDetect.Leaf",
+   "file": "ZesuExec/Fn/BaDetect/Leaf.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 1.5,
+   "cpu_s": 1.31,
+   "peak_gib": 1.484
+  },
+  {
    "module": "ZesuExec.Fn.BaDetect.Lemmas",
    "file": "ZesuExec/Fn/BaDetect/Lemmas.lean",
    "ok": true,
@@ -3167,6 +3203,18 @@
    "wall_s": 1.4,
    "cpu_s": 1.84,
    "peak_gib": 1.522
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Loop",
+   "file": "ZesuExec/Fn/BaDetect/Loop.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 1.3,
+   "cpu_s": 3.03,
+   "peak_gib": 1.565
   },
   {
    "module": "ZesuExec.Fn.BaDetect.Outer",
@@ -3265,6 +3313,18 @@
    "peak_gib": 1.221
   },
   {
+   "module": "ZesuExec.Fn.BaDetect.Slot",
+   "file": "ZesuExec/Fn/BaDetect/Slot.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 1.1,
+   "cpu_s": 0.59,
+   "peak_gib": 1.436
+  },
+  {
    "module": "ZesuExec.Fn.BaDetect.Spec",
    "file": "ZesuExec/Fn/BaDetect/Spec.lean",
    "ok": true,
@@ -3287,6 +3347,18 @@
    "wall_s": 0.916,
    "cpu_s": 0.48,
    "peak_gib": 1.387
+  },
+  {
+   "module": "ZesuExec.Fn.BaDetect.Sto",
+   "file": "ZesuExec/Fn/BaDetect/Sto.lean",
+   "ok": true,
+   "source": "build.py",
+   "commit": "39a150ddbb7dc68db276c6dda7854604d69f1473",
+   "measured": "2026-12-02T16:57:19Z",
+   "threads": 7,
+   "wall_s": 1.2,
+   "cpu_s": 1.59,
+   "peak_gib": 1.492
   },
   {
    "module": "ZesuExec.Fn.BaLessThan.Addr",
