@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS2Leaves2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: runs from segment 2's `SIx` (S33 wave 2, W2)
@@ -13,8 +12,9 @@ the frame only: `ixRun` gives `Common` and the items kept; `fkeep` a frame byte 
 
 namespace ZesuExec.Fn.SortBlock.C9057.W2
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 section
 variable {m mh m' : Machine} {lS : SState} {rest : List (Word × Nat)}

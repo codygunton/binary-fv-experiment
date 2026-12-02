@@ -11,8 +11,9 @@ slice holding the destination then is `cpyG` of one element (`slice_el`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (cpyG)
 
 theorem byteOf_init8 {env : Env} {r off t : Nat} (ht : t < 8) :

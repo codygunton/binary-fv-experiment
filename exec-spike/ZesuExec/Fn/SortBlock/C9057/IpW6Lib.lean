@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves1
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: a run that permutes whole items (S33 wave 2, W6)
@@ -14,8 +13,9 @@ the frame.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 

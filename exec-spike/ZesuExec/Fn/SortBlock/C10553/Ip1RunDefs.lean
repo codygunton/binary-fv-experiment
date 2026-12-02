@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip3States
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: runs of the in-place branch's buffer search and pull-out (S28)

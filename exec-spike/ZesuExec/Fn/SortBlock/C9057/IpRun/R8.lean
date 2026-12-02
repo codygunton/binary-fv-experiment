@@ -10,12 +10,12 @@ open ZesuExec ZesuExec.Sym
 
 -- (runs)
 -- 0x8007cb38/0x8007cb4c
-sym_run runIp73d88 := run zesuImage cutPcs 400 0x80073d88 (SX [13, 14] [] [])
+sym_run runIp73d88 := run imageC cutPcs 400 0x80073d88 (SX [13, 14] [] [])
 -- 0x8007cb78
-sym_run runIp73ed4 := run zesuImage cutPcs 400 0x80073ed4 (SF cfg)
+sym_run runIp73ed4 := run imageC cutPcs 400 0x80073ed4 (SF cfg)
 -- 0x8007cb88/0x8007cb9c
-sym_run runIp73f38 := run zesuImage cutPcs 400 0x80073f38 (SX [23, 11] [] [])
+sym_run runIp73f38 := run imageC cutPcs 400 0x80073f38 (SX [23, 11] [] [])
 -- 0x8007cbe4
-sym_run runIp740ac := run zesuImage cutPcs 400 0x800740ac (SF cfg)
+sym_run runIp740ac := run imageC cutPcs 400 0x800740ac (SF cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

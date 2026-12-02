@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.NetRuns
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: runs of the 4-way cache branch (programme plan S28)

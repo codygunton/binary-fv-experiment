@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.LvLib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the level head's leaves into the cache branches (programme plan S28)
@@ -16,8 +15,9 @@ The level head `B9057+0x1a18` (`decimal_step` in `s8`):
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 set_option maxRecDepth 4000

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW6Lib
 import ZesuExec.Fn.SortBlock.IpRollLem
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's `blockSwap(blockA.start, minA, K)` loop, one more element (S33 wave 2, W6)
@@ -13,8 +12,9 @@ alt 1 (`d1`), alt 2 (`d2`) in alt 3 (`d3`); alts 1 and 3 stay. The budget drops 
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS)
 open ZesuExec.Fn.SortBlock.C9057.S2
 
@@ -22,7 +22,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 set_option maxHeartbeats 400000 in

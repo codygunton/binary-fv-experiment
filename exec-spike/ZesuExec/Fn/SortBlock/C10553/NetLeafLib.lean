@@ -13,8 +13,10 @@ The leaves of the network cuts (`C10553/NetLeaves*.lean`) are generated per kind
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy lexLt SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 section
 variable {m mh m' : Machine} {k D n j : Nat}
@@ -120,7 +122,7 @@ theorem swp_reg_next {env : Env} {lS : SState} {lo off c x kb : Nat} (hm : Match
     (henv : env.base 0 = mh.reg (Fin.ofNat 32 lo) - w off)
     (hr1 : mh.reg (Fin.ofNat 32 lo) = ptr m + w (cfg.E * (dec m D k + x) + off + kb)) (hc : c = off + 1) :
     m'.reg (Fin.ofNat 32 lo) = ptr m + w (cfg.E * (dec m D k + x) + off + (kb + 1)) := by
-  rw [ZesuExec.Fn.Rotate.reg_at hm lo hr32, hl, Sym.eval_ptr, henv, hr1, sub_off, hc]
+  rw [SortBlock.Rotate.reg_at hm lo hr32, hl, Sym.eval_ptr, henv, hr1, sub_off, hc]
   rw [BitVec.ofInt_natCast, add_w_add]; congr 2; omega
 
 /-- Position `b ≤ n` of the range (`b = n`: one past its end) is at most `len`. -/

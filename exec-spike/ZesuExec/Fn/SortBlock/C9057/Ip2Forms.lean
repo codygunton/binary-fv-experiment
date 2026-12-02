@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Forms
 import ZesuExec.Fn.SortBlock.C9057.IpLib
 import ZesuExec.Fn.SortBlock.C9057.PwForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's buffer search (S28, P1)
@@ -26,8 +25,9 @@ Every phase keeps the frame slots of `.fc`. A form `i2F pc ph` has the five vari
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 /-- `findLastForward`'s `skip` at `count = c`: `(L - c) / (F - c)` (`≥ 1`). -/
@@ -130,14 +130,14 @@ def c2e014 : Cut Machine :=
 /-- A search cut in `SF`: the facts its cut lemma needs. -/
 theorem i2_cut {pc : Nat} {ph : I2} {m mh : Machine} (hA : (i2F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, hp, hpc, hc, -⟩ := i2F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
 /-- `B9057+0x27bc` in `SX [] [] [] [376]`: slot 376 (`pull_index`) is zero. -/
 theorem i2z_cut {pc : Nat} {m mh : Machine} (hA : (i2F pc .fe).A m mh) :
     Env.WF (envF cfg m mh) (SX [] [] [] [376]) ∧ Match (envF cfg m mh) (SX [] [] [] [376]) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, hp, hpc, hc, -, -, hsl, -, -⟩ := i2F_iff.mp hA
   have h376 : FrameU64 mh (frame cfg m) 376 (w 0) := hsl.get (by simp [I1.slots])
   have hfs := cfg.fs_le

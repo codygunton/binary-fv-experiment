@@ -13,7 +13,7 @@ set_option maxRecDepth 8000
 
 theorem qw_cut {pc : Nat} {ph : Qw} {m mh : Machine} (hA : (qwF pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, _, hpre, hpc, hcom, -⟩ := qwF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 

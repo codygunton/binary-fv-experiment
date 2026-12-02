@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW3Scan
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the `minA` scan's last block, a new minimum (S33 wave 2, W3)
@@ -10,8 +9,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S3
 
@@ -73,7 +74,7 @@ theorem B9057.leaf_5b84_0 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' := SlotsAre.same hall hsl
   have g9 : m'.reg (Fin.ofNat 32 9) = w (xbs m x + x 12 * xK m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 9]
+    rw [SortBlock.Rotate.reg_at hm' 9]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20]
   have g18 := (Rotate.reg_at hm' 18).trans r18

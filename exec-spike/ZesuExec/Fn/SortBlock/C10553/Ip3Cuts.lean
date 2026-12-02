@@ -16,18 +16,19 @@ The facts `CutOK` needs, once per form family (the plan indices are assigned at 
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 theorem ih_cut {pc : Nat} {ph : IpH} {m mh : Machine} (hA : (ihF pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, hpre, hpc, hcom, -⟩ := ihF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
 theorem i3_cut {ph : I3} {m mh : Machine} (hS : ph.S = SF cfg) (hE : ph.env m mh = envF cfg m mh)
     (hA : (i3F ph).A m mh) :
     Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = ph.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = ph.pc := by
   obtain ⟨_, hpre, hpc, hcom, -⟩ := i3F_A hA
   rw [hS, hE]
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
@@ -43,7 +44,7 @@ theorem i3_cut_bk {ph : I3} {m mh : Machine} {r0 r1 : Nat} {k0 k1 : Option Nat}
         bkAddr mh r0 k0 = ptr m + w qx ∧ bkAddr mh r1 k1 = ptr m + w qy)
     (hA : (i3F ph).A m mh) :
     Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = ph.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = ph.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hR⟩ := i3F_A hA
   obtain ⟨qx, qy, G, hx, hy, hxy, hs, hbx, hby⟩ := hbytes x hpre hcom hlv hip hP hR
   rw [hS, hE]
@@ -60,7 +61,7 @@ theorem i3_cut_b1 {ph : I3} {m mh : Machine} {r0 r1 : Nat} {k0 : Option Nat}
         bkAddr mh r0 k0 = ptr m + w qx ∧ mh.reg (Fin.ofNat 32 r1) = ptr m + w qx)
     (hA : (i3F ph).A m mh) :
     Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = ph.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = ph.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hR⟩ := i3F_A hA
   obtain ⟨qx, G, hx, hs, hbx, hby⟩ := hbyte x hpre hcom hlv hip hP hR
   rw [hS, hE]

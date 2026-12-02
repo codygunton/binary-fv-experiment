@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.Lemmas
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the short input's cut lemmas and leaves
@@ -17,7 +16,8 @@ network loop head `B9057+0x24c`) belongs to the network loop's proof.
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev)
+open ZesuExec.Fn.Rotate (SliceIs rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 

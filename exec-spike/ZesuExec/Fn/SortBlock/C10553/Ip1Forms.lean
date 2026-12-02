@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip3Forms
 import ZesuExec.Fn.SortBlock.C10553.Ip1Runs
 import ZesuExec.Fn.SortBlock.Ip1Model
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's buffer search and pull-out (S28, P1/P2)
@@ -38,8 +37,10 @@ Budgets: on top of P3's head (`bI0 + 2^29·len + 2^21`), the square root `2^53 +
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Sizes -/
 

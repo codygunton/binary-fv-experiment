@@ -2556,6 +2556,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `Table.lean`, `Proof.lean` over `image`: `memset_spec_image`, `memset_spec_of`; `Final.lean`:
   `memset_spec := memset_spec_of zesuImage image_sub`, `nvMachine`, `pre_nonvacuous`. Callers
   `BaDetect/Plan`, `C10553/Ip1Lib`, `C9057/Callees`, `ZesuExec.lean` import `Memset.Final`.
+## S38.5 MergeInPlace (CvMIP, 2026-12-02, branch `cv-mip`)
+- R7964, R10916, R11564 converted (family library over `img`, per-copy Spec/Proof/Final, `Words.lean`); spec/pre/post hashes and axiom lists unchanged. R9098 not converted (WIP patch, D-S38.5-MIP-d); `zmap check` fails on C9098 files until it is. Ledger 917 (open).
+
+## S38.5 Ae (CvAe, 2026-12-02, branch `cv-ae`)
+- `main.buildAccessedEntries__struct_5732.lt` converted (`map/convert.json` `converted: true`,
+  `zmap gen`); D-S38.5-Ae a–g; details in `GO.md` § S38.5 Ae.
 - Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
   functions unchanged (memset `3441b0952bab8e7b`/`f88371003e3ed891`/`c1002285e1c75410`); axiom
   guards unchanged plus `memset_spec_of`; `make -C tools/zmap map test` rc 0 (181 OK);
@@ -2618,3 +2624,94 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
 - Checks: `python3 tools/build.py` whole tree rc 0 (new modules only); `make -C tools/zmap map
   test` under the systemd scope rc 0 (181 OK; regenerated outputs restored); `tools/verify.sh`
   rc 0 (forbidden, layering, image check, map freshness, `zmap check` PASS).
+## S38.5 MergeInPlace R9098 (CvMIP2, 2026-12-02, branch `cv-mip`)
+- R9098 converted (plan over `img`, D-S38.5-MIP-e…i); `cv-ae` (dd18f7f5) merged into `cv-mip`.
+- Checks: `tools/build.py` whole tree rc 0 (1094 jobs); `zesu-status` spec/pre/post hashes of all
+  35 functions equal to 8cbbc61a (cuts/callees changed: Ae and the four MergeInPlace copies);
+  `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering,
+  image, map freshness, `zmap check` PASS); `zmap convert status`: 10 of 35 converted, R7964,
+  R9098, R10916, R11564 converted. Ledger 918 (CvMIP2).
+
+## S38.5 L5392 converted (CvL5392, 2026-12-02, branch `cv-l5392`)
+- `map/convert.json` item `BaLessThan` (`ns L5392`, symbol
+  `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan`, no rodata), `converted:
+  true`; `zmap gen`: `Fn/BaLessThan/Addr.lean`, `Image.lean`, `Image/All.lean` (`image_sub`).
+  `Spec.lean` imports `Addr`, `Fn/Base`, `MergeInPlace/Spec`; `PreAt img`, `Contract img`.
+  `Lib.lean` restates the `mergeInPlace` lemmas the proof used (D-S38.5-L5392-a); runs, plan,
+  lemmas over `image`; `Leaves.lean` split into `Leaves`/`LeavesB`/`LeavesC` (D-S38.5-L5392-c);
+  `Proof.lean`: `l5392_spec_image`, `l5392_spec_of`, `post_snapshot`; `Final.lean`: `Pre` (Fin
+  literals pinned to `frame._proof_1`, D-S38.5-L5392-b), `pre_iff`, `l5392_spec`, `l5392_sail`,
+  witness, `pre_nonvacuous`. `C10553/Vc.lean`, `ZesuExec.lean` import `BaLessThan.Final`
+  (D-S38.5-L5392-d); `Axioms.lean` guards `l5392_spec_of`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post of all 35 unchanged
+  (L5392 `d93f6838907dc3de`/`9f40f1a26bf1a5f5`/`09853ff3f7f60da5`; cuts/callees changed);
+  axiom guards unchanged plus `l5392_spec_of` (all three); `make -C tools/zmap map test` rc 0
+  (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: L5392 converted. Ledger 917.
+## S38.5 Memmove (CvMemmove, 2026-12-02, branch `cv-memmove`)
+- `Fn/Memmove` converted (`map/convert.json`); `zmap gen` wrote `Addr`, `Image`, `Image/All`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` output equal to `map/status.json`;
+  `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
+  layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: memmove
+  converted (6 of 35).
+
+## S38.5 Memset converted (CvMemset, 2026-12-02, branch `cv-memset`)
+- `map/convert.json` item `Memset` (`ns memset`, symbol `memset`, no rodata), `converted: true`;
+  `zmap gen`: `Fn/Memset/Addr.lean`, `Image.lean` (two segments), `Image/All.lean`
+  (`Memset.image_sub`). `Spec.lean` imports `Addr`, `Fn/Base`; `Contract img` (D-S38.5-Memset-a).
+  `Table.lean`, `Proof.lean` over `image`: `memset_spec_image`, `memset_spec_of`; `Final.lean`:
+  `memset_spec := memset_spec_of zesuImage image_sub`, `nvMachine`, `pre_nonvacuous`. Callers
+  `BaDetect/Plan`, `C10553/Ip1Lib`, `C9057/Callees`, `ZesuExec.lean` import `Memset.Final`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions unchanged (memset `3441b0952bab8e7b`/`f88371003e3ed891`/`c1002285e1c75410`); axiom
+  guards unchanged plus `memset_spec_of`; `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: memset converted. Ledger 917.
+
+## S38.5 Swap9080 converted (CvSwap9080, 2026-12-02, branch `cv-swap9080`)
+- `map/convert.json` item `MemSwap` (`ns Swap9080`, symbol `mem.swap__anon_9080`, no rodata),
+  `converted: true`; `zmap gen`: `Fn/MemSwap/C9080/Addr.lean`, `Image.lean`, `Image/All.lean`
+  (`image_sub`). `Spec.lean` imports `Addr`, `Fn/Base`; `PreAt img`, `Contract img`. `Lib.lean`
+  restates the `mergeInPlace` lemmas the proof used (D-S38.5-Swap9080-a); runs, plan over `image`,
+  lemmas generic in `img` (D-S38.5-Swap9080-c); `Proof.lean`: `swap9080_spec_image`,
+  `swap9080_spec_of`, `post_snapshot`; `Final.lean`: `Pre` (Fin literals pinned to
+  `frame._proof_1`, as D-S38.5-L5392-b), `pre_iff`, `swap9080_spec`, `swap9080_sail`, witness,
+  `pre_nonvacuous`. `SortBlock/C9057/Callees.lean` imports `MemSwap.C9080.Final`
+  (D-S38.5-Swap9080-b); `Axioms.lean` guards `swap9080_spec_of`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post of all 35 unchanged
+  (Swap9080 `802d86ca00d645aa`/`d916bdd933792ebb`/`ff3913f2c17d69b1`; its cuts/callees changed);
+  axiom guards unchanged plus `swap9080_spec_of` (all three); `make -C tools/zmap map test` rc 0
+  (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: Swap9080 converted.
+  Ledger 917 (CvSwap9080).
+
+## S38.5 SortBlock integration base (CvSortBlock, 2026-12-02, branch `cv-sortblock`)
+- From `cv-mip` (aabac5fd, with `cv-ae`), merged `cv-l5392`, `cv-memmove`, `cv-memset`,
+  `cv-swap9080`: `map/convert.json` the union, `Image/All.lean` by `zmap gen`, `DECISIONS`/`LOG`/
+  `GO` and `ZesuExec.lean` imports the union; `C9057/Callees.lean` imports both callees' `Final`;
+  regenerated `map/` outputs (`build.json`, `metrics.json`, `map.json`, `COSTMODEL.md`) kept from
+  `cv-mip`; `map/autoleaves/R9098.json` (the `∀ img` query result `cv-mip` left uncommitted) so
+  that `zmap gen` keeps `C9098/Auto1.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1112 jobs); `zesu-status` B10553 spec/pre/post
+  `072f3db2f8549b44`/`78de45794af7f810`/`8d11026a115e832f` (= `map/status.json`); `zmap check`
+  pass. Cones: `SortBlock/Spec.lean` 365 modules, `C10553/NetLeaves4.lean` 7. Ledger 919.
+
+## S38.5 SortBlock converted (CvSortBlock, CvSortBlock2, 2026-12-02, branch `cv-sortblock`)
+- `map/convert.json` item `SortBlock` (B10553, B9057, jump tables `B10553.jt0`, `B9057.jt0`),
+  `converted: true`; `zmap gen`: both copies' `Addr.lean`, `Image.lean`, `Image/All.lean`.
+  Family: `Spec.lean` (`PreAt c img`), `Ctx.lean` (`imageC`, `Ctx`), `RotCuts.lean`, `Slots.lean`
+  (D-S38.5-SortBlock-f, -g), `Cuts`/`NetCuts` with `PreI`, `Final.lean` (`Pre`, `imageC_sub`,
+  `ctx_holds`). Copies: `Spec.lean` (`Contract`), plans and runs over `imageC`
+  (D-S38.5-SortBlock-a, -b), `abbrev Pre := PreI` (-c); `C10553/Proof.lean`
+  `b10553_spec_image`, `b10553_spec_of`; `C10553/Final.lean`, `C9057/Final.lean` (were
+  `NonVac.lean`). Memmove and Ae forward modules removed (-e).
+- Fixes after the WIP commit `90477183` (CvSortBlock2): 87 files' `ZesuExec.Fn.Rotate.*` names
+  repointed (-f); `pre_hfit` restated as a `@[zesu_fact]` (-g); `Ctx` at three `memmoveC` call
+  sites and six doubled wraps removed (-h); `Ip3States` uses `PreI`; `C9057/Runs.lean` imports
+  `MemSwap/C9080/Addr` (-i).
+- Checks: `tools/build.py ZesuExec/Fn/SortBlock` rc 0 (633 jobs; `B10553: 1467 items, 183 auto,
+  1284 manual, 0 open`); whole tree rc 0 (1120 jobs); `zesu-status` against the base: spec/pre/post
+  of all 35 functions unchanged (B10553 `072f3db2f8549b44`/`78de45794af7f810`/
+  `8d11026a115e832f`), only B10553's and B9057's `cuts`/`callees` hashes changed; axiom guards
+  unchanged, new guard `b10553_spec_of` `[propext, Classical.choice, Quot.sound]` (checked by
+  `#print axioms` under `#guard_msgs`); `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: B10553, B9057 converted (16 of 35).
+  Cones: `SortBlock/Spec.lean` 365 → 368, `C10553/NetLeaves4.lean` 7 → 8. Ledger 919
+  (CvSortBlock), 920 (CvSortBlock2), closed.

@@ -11,8 +11,10 @@ Lemmas the P1–P3 leaves share (`Ip1Leaves*`, `Ip3Leaves*` import this file):
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64 Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -223,7 +225,7 @@ theorem fr_keep {off lo hi : Nat} (hoff : off + 104 ≤ cfg.fs) (hd : off + 104 
 theorem callFV_pre {off : Nat} (hoff : off + 104 ≤ cfg.fs) (h : Pre cfg m) (hc : Common cfg m mh)
     {G : Nat → Nat → Byte} (hI : ItIs m mh G) {e : Nat} (he : e < len m)
     (ha0 : mh.reg 10 = frame cfg m + w off) (ha1 : mh.reg 11 = ip m e)
-    (hra : RetAligned mh) : BaLessThan.Pre mh := by
+    (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfit := pre_hfit h
   have hfs := cfg.fs_le

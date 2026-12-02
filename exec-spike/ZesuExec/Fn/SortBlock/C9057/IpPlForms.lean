@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpP2Forms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop of `pull[0]` (S28, P2)
@@ -25,8 +24,9 @@ pull-out head with the flag (80), `pull[0].count` (184), `&pull[0]` (192) and `-
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 section
@@ -139,14 +139,14 @@ def c4f004 : Cut Machine := i4C addr% B9057 + 0x37ac .pq (bPl 700)
 /-- A pull-loop cut in `SF`. -/
 theorem i4_cut {pc : Nat} {ph : P3} {m mh : Machine} (hA : (i4F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, hp, hpc, hc, -⟩ := i4F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
 /-- `B9057+0x362c` in `SPd`: slot 192 is `&pull[0]`. -/
 theorem i4d_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pd).A m mh) :
     Env.WF (envF cfg m mh) SPd ∧ Match (envF cfg m mh) SPd mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, hp, hpc, hc, -, -, hsl, -, -⟩ := i4F_iff.mp hA
   have h192 : FrameU64 mh (frame cfg m) 192 (frame cfg m + w 12680) :=
     hsl.get (by simp [P3.slots, i3L])
@@ -181,7 +181,7 @@ theorem i4d_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pd).A m mh) :
 /-- `B9057+0x36a0` in `SEj`: the element `items[find - a - 1]` and the frame. -/
 theorem i4e_cut {pc : Nat} {m mh : Machine} (hA : (i4F pc .pe).A m mh) :
     Env.WF (envEj m mh) SEj ∧ Match (envEj m mh) SEj mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, hp, hpc, hc, hlv, hL, hsl, hit, hr⟩ := i4F_iff.mp hA
   have r11 : mh.reg (Fin.ofNat 32 11) = w (iF m D g s - a) := hr.1
   have r12 : mh.reg (Fin.ofNat 32 12) = frame cfg m + w 12680 := hr.2.1

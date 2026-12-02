@@ -20,8 +20,10 @@ pair exchanged, `netItems_swap`):
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy lexLt SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 section
 variable {m mh m' : Machine} {k D n j : Nat}
@@ -161,7 +163,7 @@ theorem net_call_pre (h : Pre cfg m) (hc : Common cfg m mh) (hlo : LoopOk m k D)
     (hn : RangeN m k D n) (hi : NetItems m mh k D n j) {x y : Nat} (hx : x < n) (hy : y < n)
     (hxy : x ≠ y) (ha0 : mh.reg 10 = ptr m + w (cfg.E * (dec m D k + y)))
     (ha1 : mh.reg 11 = ptr m + w (cfg.E * (dec m D k + x))) (hra : RetAligned mh) :
-    AeLessThan.Pre mh := by
+    AeLessThan.PreAt imageC mh ∧ Ctx := by
   obtain ⟨Gc, -, hs⟩ := hi
   exact call_pre h hc hs (pos_lt_len hlo hn hy) (pos_lt_len hlo hn hx) (by omega) ha0 ha1 hra
 
@@ -188,7 +190,8 @@ variable {m mh : Machine}
 theorem swap_pre_ab (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {a b : Nat} (hab : a < b) (hb : b < len m)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * a)) (ha1 : mh.reg 11 = ptr m + w (cfg.E * b))
-    (hra : RetAligned mh) : MemSwap.C9080.Pre mh := by
+    (hra : RetAligned mh) : MemSwap.C9080.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, hal'⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)
   have hsN := lowN h (j := 448) (by decide)
@@ -335,7 +338,7 @@ theorem net_swap_pre (h : Pre cfg m) (hc : Common cfg m mh) (hlo : LoopOk m k D)
     (hxy : (network n)[j]! = (x, y))
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * (dec m D k + x)))
     (ha1 : mh.reg 11 = ptr m + w (cfg.E * (dec m D k + y))) (hra : RetAligned mh) :
-    MemSwap.C9080.Pre mh := by
+    MemSwap.C9080.PreAt imageC mh ∧ Ctx := by
   obtain ⟨Gc, -, hs⟩ := hi
   have hb := network_bounds n (network n)[j] (List.getElem_mem hj)
   have hlt := network_lt n (network n)[j] (List.getElem_mem hj)
@@ -347,7 +350,7 @@ theorem net_swap_pre (h : Pre cfg m) (hc : Common cfg m mh) (hlo : LoopOk m k D)
 theorem cutF_of_net {pc n : Nat} {ph : Ph} {rs ss : List (Nat × NT)}
     (hA : (netF pc n ph rs ss).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨k, D, kb, hpre, hpc, hcom, -⟩ := netF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 

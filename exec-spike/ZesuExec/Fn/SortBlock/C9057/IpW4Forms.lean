@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS4Forms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the end of the last merge (S33 wave 2, W4)
@@ -21,8 +20,9 @@ state `x 4` … `x 9`, `x 10 = ai`, `x 11 = bi`). Frame slots: `ip3S`, the pair 
 
 namespace ZesuExec.Fn.SortBlock.C9057.W4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk)
 open ZesuExec.Fn.SortBlock.C9057.S4
 
@@ -101,7 +101,7 @@ def c4w (ph : Ph) : Cut Machine :=
 
 /-- The cut fact (state `SF`). -/
 theorem w4_cut {ph : Ph} {m mh : Machine} (hA : (w4F ph).A m mh) :
-    Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = ph.pc := by
   obtain ⟨x, hp, hpc, hc, -⟩ := w4F_A hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩

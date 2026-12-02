@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip2Forms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's pull-out head (S28, P2)
@@ -21,8 +20,9 @@ duplicate-key cuts `B9057+0x2a88`/`B9057+0x2aa8` (`B9057+0x2ae4`, `B9057+0x2b94`
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 section
@@ -120,14 +120,14 @@ def c3ee2c : Cut Machine := ⟨addr% B9057 + 0x35d4, SPl, (i3F addr% B9057 + 0x3
 /-- A pull-head cut in `SF`: the facts its cut lemma needs. -/
 theorem i3_cut {pc : Nat} {ph : P2} {m mh : Machine} (hA : (i3F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, hp, hpc, hc, -⟩ := i3F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
 /-- `B9057+0x35d4` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
 theorem i3p_cut {pc : Nat} {m mh : Machine} (hA : (i3F pc .ph).A m mh) :
     Env.WF (envPl m mh) SPl ∧ Match (envPl m mh) SPl mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, hp, hpc, hc, -, hL, -, -, hr⟩ := i3F_iff.mp hA
   have h12 : mh.reg 12 = frame cfg m + w (12680 + 40 * a) := hr.2.1
   have ha : a ≤ 1 := hL.2.2

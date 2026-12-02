@@ -75,7 +75,7 @@ theorem bkReg_eval (mh : Machine) (L : List (Word × Nat)) (i r : Nat) (k : Opti
 
 /-- The cut facts of a byte loop: the two current bytes are distinct item bytes `qx`, `qy`. -/
 theorem cutBK_facts {r0 r1 : Nat} {k0 k1 : Option Nat} {qx qy : Nat} {G : Nat → Nat → Byte}
-    (h : Pre c m) (hc : Common c m mh)
+    (h : PreI c m) (hc : Common c m mh)
     (h0 : r0 < 32) (h1 : r1 < 32) (h01 : r0 ≠ r1) (h02 : r0 ≠ 2) (h08 : r0 ≠ 8)
     (h12 : r1 ≠ 2) (h18 : r1 ≠ 8) (hx : qx < c.E * len m) (hy : qy < c.E * len m) (hxy : qx ≠ qy)
     (hs : SliceIs c.E (len m) (ptr m) mh G)
@@ -148,7 +148,7 @@ theorem cutBK_facts {r0 r1 : Nat} {k0 k1 : Option Nat} {qx qy : Nat} {G : Nat �
 
 /-- The cut facts of a one-byte loop (`SB1`): `r0` (counter `k0`) and `r1` both at item byte `qx`. -/
 theorem cutB1_facts {r0 r1 : Nat} {k0 : Option Nat} {qx : Nat} {G : Nat → Nat → Byte}
-    (h : Pre c m) (hc : Common c m mh)
+    (h : PreI c m) (hc : Common c m mh)
     (h0 : r0 < 32) (h1 : r1 < 32) (h01 : r0 ≠ r1) (h02 : r0 ≠ 2) (h08 : r0 ≠ 8)
     (h12 : r1 ≠ 2) (h18 : r1 ≠ 8) (hx : qx < c.E * len m)
     (hs : SliceIs c.E (len m) (ptr m) mh G)

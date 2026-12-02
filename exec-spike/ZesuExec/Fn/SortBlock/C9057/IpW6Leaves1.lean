@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS2Leaves2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's `blockSwap(blockA.start, minA, K)` loop, infeasible exits (S33 wave 2, W6)
@@ -14,8 +13,8 @@ gives `buffer2` nonempty (`PairOk`; arithmetic on buffer2's slots 88/96).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4List
 import ZesuExec.Fn.SortBlock.C10553.LvForms
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -16,7 +15,8 @@ import ZesuExec.Platform
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -38,7 +38,7 @@ end
 
 theorem ip4_cut {pc : Nat} {ph : Ip4} {m mh : Machine} (hA : (ip4F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, _, _, _, hpre, hpc, hcom, -⟩ := ip4F_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
@@ -106,7 +106,7 @@ theorem cutSI_facts {lo hi el eh k : Nat} {m mh : Machine} {G : Nat → Nat → 
 /-- The first reversal's byte loop (`B10553+0x59b4`: a6, a7). -/
 theorem ip4_cutI1 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x59b4 .r1i).A m mh) :
     Env.WF (Rotate.envI 16 17 mh) (Rotate.SI 16 17) ∧ Match (Rotate.envI 16 17 mh) (Rotate.SI 16 17) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x59b4 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = addr% B10553 + 0x59b4 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -121,7 +121,7 @@ theorem ip4_cutI1 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x59b4 .r1i).A m m
 /-- The second reversal's byte loop (`B10553+0x5a14`: a7, t0). -/
 theorem ip4_cutI2 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a14 .r2i).A m mh) :
     Env.WF (Rotate.envI 17 5 mh) (Rotate.SI 17 5) ∧ Match (Rotate.envI 17 5 mh) (Rotate.SI 17 5) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x5a14 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = addr% B10553 + 0x5a14 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -136,7 +136,7 @@ theorem ip4_cutI2 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a14 .r2i).A m m
 /-- The third reversal's byte loop (`B10553+0x5a64`: a5, a6). -/
 theorem ip4_cutI3 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a64 .r3i).A m mh) :
     Env.WF (Rotate.envI 15 16 mh) (Rotate.SI 15 16) ∧ Match (Rotate.envI 15 16 mh) (Rotate.SI 15 16) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x5a64 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = addr% B10553 + 0x5a64 := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨Gs, Gi, ⟨⟨hb, -⟩, -, -, -, hbc, hcE⟩, hsl, h2d, hk⟩ := hP
@@ -151,7 +151,7 @@ theorem ip4_cutI3 {m mh : Machine} (hA : (ip4F addr% B10553 + 0x5a64 .r3i).A m m
 /-- The insertion sort's swap (`B10553+0x575c`, `SWd cfg 11 0 1`: elements `bs+j-1`, `bs+j`). -/
 theorem ip4_cutWd {m mh : Machine} (hA : (ip4F addr% B10553 + 0x575c .isw).A m mh) :
     Env.WF (envWd cfg 11 0 1 m mh) (SWd cfg 11 0 1) ∧ Match (envWd cfg 11 0 1 m mh) (SWd cfg 11 0 1) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x575c := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = addr% B10553 + 0x575c := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, hl, hip, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   obtain ⟨G1, Gc, Gi, -, ⟨-, -, -, -, hji, hin⟩, hb1, -, hsl, hk⟩ := hP
@@ -170,7 +170,7 @@ theorem ip4_cutWd {m mh : Machine} (hA : (ip4F addr% B10553 + 0x575c .isw).A m m
 /-- The `pull` loop's head (`B10553+0x57bc`, `SPull`). -/
 theorem ip4_cutPull {m mh : Machine} (hA : (ip4F addr% B10553 + 0x57bc .pl).A m mh) :
     Env.WF (envPull m mh) SPull ∧ Match (envPull m mh) SPull mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = addr% B10553 + 0x57bc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = addr% B10553 + 0x57bc := by
   obtain ⟨g, D, s, a, b, c, d, k, hpre, hpc, hcom, -, -, -, hP, -, hr⟩ := ip4F_iff.mp hA
   simp only [Ip4.P] at hP
   have ha : a ≤ 1 := by rcases hP with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega

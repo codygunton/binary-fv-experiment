@@ -19,17 +19,17 @@ def netExtra : List Nat := [0x8006bae8, 0x8006bb0c, 0x8006bc00, 0x8006bb88, 0x80
 
 def netStops : List Nat := cutPcs ++ netExtra
 
-sym_run run8006ba54 := run zesuImage netStops 400 0x8006ba54 (SF cfg)
-sym_run run8006ba5c := run zesuImage netStops 400 0x8006ba5c (SF cfg)
-sym_run run8006ba64 := run zesuImage netStops 400 0x8006ba64 (SF cfg)
-sym_run run8006baa4 := run zesuImage netStops 400 0x8006baa4 (SF cfg)
-sym_run run8006bae8 := run zesuImage netStops 400 0x8006bae8 (ST cfg)
-sym_run run8006bb0c := run zesuImage netStops 400 0x8006bb0c (SF cfg)
-sym_run run8006bb44 := run zesuImage netStops 400 0x8006bb44 (SF cfg)
-sym_run run8006bb88 := run zesuImage netStops 400 0x8006bb88 (SF cfg)
-sym_run run8006bbc4 := run zesuImage netStops 400 0x8006bbc4 (SF cfg)
-sym_run run8006bc00 := run zesuImage netStops 400 0x8006bc00 (SF cfg)
-sym_run run8006d144 := run zesuImage netStops 400 0x8006d144 (SF cfg)
-sym_run run8006d154 := run zesuImage netStops 400 0x8006d154 (SF cfg)
+sym_run run8006ba54 := run imageC netStops 400 0x8006ba54 (SF cfg)
+sym_run run8006ba5c := run imageC netStops 400 0x8006ba5c (SF cfg)
+sym_run run8006ba64 := run imageC netStops 400 0x8006ba64 (SF cfg)
+sym_run run8006baa4 := run imageC netStops 400 0x8006baa4 (SF cfg)
+sym_run run8006bae8 := run imageC netStops 400 0x8006bae8 (ST cfg)
+sym_run run8006bb0c := run imageC netStops 400 0x8006bb0c (SF cfg)
+sym_run run8006bb44 := run imageC netStops 400 0x8006bb44 (SF cfg)
+sym_run run8006bb88 := run imageC netStops 400 0x8006bb88 (SF cfg)
+sym_run run8006bbc4 := run imageC netStops 400 0x8006bbc4 (SF cfg)
+sym_run run8006bc00 := run imageC netStops 400 0x8006bc00 (SF cfg)
+sym_run run8006d144 := run imageC netStops 400 0x8006d144 (SF cfg)
+sym_run run8006d154 := run imageC netStops 400 0x8006d154 (SF cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

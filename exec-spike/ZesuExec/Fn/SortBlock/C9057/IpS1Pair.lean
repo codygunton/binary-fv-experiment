@@ -23,7 +23,7 @@ private theorem s1_nodup_perm_G0 {m : Machine} {D : Nat} {G : Nat → Nat → By
     (h : (rowsAt cfg.E G 0 (D * (len m / D) + len m % D)).Perm
       (rowsAt cfg.E (G0 cfg m) 0 (D * (len m / D) + len m % D))) :
     ((rowsAt cfg.E G 0 (len m)).map cfg.key).Nodup := by
-  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2 rfl
+  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2.1 rfl
   have hlen : D * (len m / D) + len m % D = len m := Nat.div_add_mod _ _
   rw [hlen] at h
   refine nodup_keys_perm h ?_

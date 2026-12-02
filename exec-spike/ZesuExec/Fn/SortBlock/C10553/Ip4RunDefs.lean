@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.NetRuns
-import ZesuExec.Fn.Rotate.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SortBlock.RotCuts
 
 /-!
 # `sort.block.block__anon_10553`: runs of the in-place level's last phase (programme plan S28)

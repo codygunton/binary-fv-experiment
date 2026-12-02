@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.NetForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: a reflective checker for the network cuts' registers and slots
@@ -23,8 +22,8 @@ positions whose source order is a known number (`hred`).
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (FrameU64 SlotsAre byteList_shift)
-open ZesuExec.Fn.Rotate (RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (FrameU64 SlotsAre byteList_shift)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Atoms and linear forms -/
 
@@ -428,7 +427,7 @@ theorem regs_of_chk {fr : Nat} {lS : SState} {regs slots tgt : List (Nat × NT)}
     refine ⟨?_, ih hc⟩
     split at hf
     · next f htr =>
-      rw [ZesuExec.Fn.Rotate.reg_at hm r hr32, trSym_eval hregs hslots hred hl hlen htr,
+      rw [SortBlock.Rotate.reg_at hm r hr32, trSym_eval hregs hslots hred hl hlen htr,
         Lin.eval_of_norm (of_decide_eq_true hf), NT.lin_eval hsub hred hl]
     · cases hf
 

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.NetForms
 import ZesuExec.Fn.SortBlock.C9057.NetRuns
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: network loop cuts, the loop, its entries and the shared tail (programme plan S28)

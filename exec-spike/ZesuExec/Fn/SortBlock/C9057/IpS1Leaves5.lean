@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS1Pair
 import ZesuExec.Fn.SortBlock.C9057.IpS1TgCuts
 import ZesuExec.Fn.SortBlock.IpRollLem
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the tagging loop (S33 segment 1; plan 324, 325)
@@ -13,8 +12,10 @@ loop `B9057+0x5118` (`tg`, `t = 0`, `tagG_zero`); one iteration exchanges the ta
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 Sorted ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.MergeInPlace (Sorted ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pb pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000

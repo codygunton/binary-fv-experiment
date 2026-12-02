@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpPlForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop's rotation (S28, P2)
@@ -22,8 +21,9 @@ Every phase keeps `P3.slots .pd` (count `a`, `index`) and the rotation's slots 2
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 section
@@ -123,7 +123,7 @@ def c5f6d8 : Cut Machine :=
 /-- A rotation head in `SF`. -/
 theorem i5_cut {pc : Nat} {ph : P5} {m mh : Machine} (hA : (i5F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, hp, hpc, hc, -⟩ := i5F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW5A
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: a redistribution step done (S33 wave 2, W5; plan 378)
@@ -11,15 +10,17 @@ the next step's head `B9057+0x79e0`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 namespace W5
@@ -150,7 +151,7 @@ theorem B9057.leaf_798c_1 : LeafGoal B9057.plan B9057.plan.cuts[378]! (B9057.pla
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s384]
     exact W5.w_next2 (by omega)
   have g23 : m'.reg (Fin.ofNat 32 23) = w (a + (c - (a + b)) + 1 + (b - 1)) := by
-    rw [(ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23]; congr 1; omega
+    rw [(SortBlock.Rotate.reg_at hm' 23).trans r23]; congr 1; omega
   have g26 : m'.reg (Fin.ofNat 32 26) = w (b - 1) := by
     rd hm' 26
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s376, s328]

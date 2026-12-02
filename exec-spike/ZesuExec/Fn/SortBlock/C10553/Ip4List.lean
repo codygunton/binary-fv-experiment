@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4Forms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase, its cuts for the plan (S28)

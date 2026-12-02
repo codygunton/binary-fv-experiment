@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW1Lib
 import ZesuExec.Fn.SortBlock.C9057.IpS1Leaves5
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the tagging loop's last swap into segment 2 (S33 wave 2, W1)
@@ -11,8 +10,9 @@ min(K, B.length)` by either arm of the `min`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl)
 open ZesuExec.Fn.SortBlock.C9057.S2
 open W1
@@ -98,10 +98,10 @@ theorem B9057.leaf_5118_1 : LeafGoal B9057.plan B9057.plan.cuts[325]! (B9057.pla
         SlotsAre.get hsl1 (off := 376) (v := w (pb m D g j - ia m D g s j)) (by simp [Ip9B.slots]),
         SlotsAre.get hsl1 (off := 336) (v := w (ia m D g s j + if9 m g D j s)) (by simp [Ip9B.slots]),
         SlotsAre.get hsl1 (off := 384) (v := w (24 * ia m D g s j)) (by simp [Ip9B.slots, ip9BS]), trivial⟩
-  have g10 := (ZesuExec.Fn.Rotate.reg_at hm' 10).trans r10
-  have g20 := (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20
+  have g10 := (SortBlock.Rotate.reg_at hm' 10).trans r10
+  have g20 := (SortBlock.Rotate.reg_at hm' 20).trans r20
   have g19 : m'.reg (Fin.ofNat 32 19) = w (min (iK9 m g D s) (pe m D g j - pb m D g j)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 19]
+    rw [SortBlock.Rotate.reg_at hm' 19]
     first
       | (simp only [SState.reg, Nat.reduceEqDiff, if_false, List.getD_cons_succ, List.getD_cons_zero,
           s312]; congr 1; omega)
@@ -196,10 +196,10 @@ theorem B9057.leaf_5118_2 : LeafGoal B9057.plan B9057.plan.cuts[325]! (B9057.pla
         SlotsAre.get hsl1 (off := 376) (v := w (pb m D g j - ia m D g s j)) (by simp [Ip9B.slots]),
         SlotsAre.get hsl1 (off := 336) (v := w (ia m D g s j + if9 m g D j s)) (by simp [Ip9B.slots]),
         SlotsAre.get hsl1 (off := 384) (v := w (24 * ia m D g s j)) (by simp [Ip9B.slots, ip9BS]), trivial⟩
-  have g10 := (ZesuExec.Fn.Rotate.reg_at hm' 10).trans r10
-  have g20 := (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20
+  have g10 := (SortBlock.Rotate.reg_at hm' 10).trans r10
+  have g20 := (SortBlock.Rotate.reg_at hm' 20).trans r20
   have g19 : m'.reg (Fin.ofNat 32 19) = w (min (iK9 m g D s) (pe m D g j - pb m D g j)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 19]
+    rw [SortBlock.Rotate.reg_at hm' 19]
     first
       | (simp only [SState.reg, Nat.reduceEqDiff, if_false, List.getD_cons_succ, List.getD_cons_zero,
           s312]; congr 1; omega)

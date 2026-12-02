@@ -2,7 +2,6 @@ import ZesuExec.Fn.SortBlock.C9057.IpP3Forms
 import ZesuExec.Fn.SortBlock.C9057.IpStates
 import ZesuExec.Fn.SortBlock.C9057.QwForms
 import ZesuExec.Fn.SortBlock.IpRoll
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pair's tagging end and rolling loop (S33 segment 2)
@@ -45,8 +44,10 @@ alternative cut per `a0 = 0` / `minA = blockA.start` would be needed).
 
 namespace ZesuExec.Fn.SortBlock.C9057.S2
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl)
 
 /-! ## The pair and its rolling state -/
@@ -460,7 +461,7 @@ def cs2d3 : Cut Machine := { cs2 .d3 with alt := 3 }
 /-- A segment-2 cut in `SF`. -/
 theorem s2_cut {ph : S2} {m mh : Machine} (hA : (s2F ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = ph.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = ph.pc := by
   obtain ⟨_, hp, hpc, hc, -⟩ := s2F_A hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 

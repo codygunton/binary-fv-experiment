@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW3Bw
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into the drop's last `blockSwap` (S33 wave 2, W3)
@@ -11,8 +10,10 @@ element of `blockSwap(bs, buffer2.start, K)` (`B9057+0x621c`, `b2`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S3
 

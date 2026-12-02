@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.NetForms
 import ZesuExec.Fn.SortBlock.C10553.NetRuns
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the network loop's cuts (programme plan S28)

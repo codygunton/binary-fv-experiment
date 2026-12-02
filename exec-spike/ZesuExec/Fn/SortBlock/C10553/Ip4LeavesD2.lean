@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the first reversal's byte loop `B10553+0x59b4` (S28)
@@ -7,8 +6,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -62,11 +63,11 @@ theorem B10553.leaf_59b4_0 : LeafGoal B10553.plan B10553.plan.cuts[271]! (B10553
     (by rw [r16]) (by rw [r17, show a + (b - 1 - d) = a + b - 1 - d by omega]) hm' rfl rfl hso rfl rfl hsl (by rfl)
   have hkr : ∀ r ∈ [9, 10, 11, 12, 13, 14, 15, 18, 19, 21, 22, 23, 24, 25, 27],
       m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) :=
-    ZesuExec.Fn.Rotate.keeps_of hm' (ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _) (by decide)
+    SortBlock.Rotate.keeps_of hm' (SortBlock.Rotate.entryEnv_vars_lt _ _) (by decide)
   have g16 : m'.reg (Fin.ofNat 32 16) = ptr m + w (104 * (a + d) + (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 16]; show (Sym.ptr 0 1).eval _ = _; rw [rev_ptr0 r16, Nat.add_assoc]
+    rw [SortBlock.Rotate.reg_at hm' 16]; show (Sym.ptr 0 1).eval _ = _; rw [rev_ptr0 r16, Nat.add_assoc]
   have g17 : m'.reg (Fin.ofNat 32 17) = ptr m + w (104 * (a + b - 1 - d) + (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 17]; show (Sym.ptr 1 1).eval _ = _; rw [rev_ptr1 r17, Nat.add_assoc]
+    rw [SortBlock.Rotate.reg_at hm' 17]; show (Sym.ptr 1 1).eval _ = _; rw [rev_ptr1 r17, Nat.add_assoc]
   have hR' : RegsAre m' (pwBase m ++ Ip4.regs m g D s a b c d (k + 1) .r1i) := by
     have := hr
     have hb' := hb
@@ -138,17 +139,17 @@ theorem B10553.leaf_59b4_1 : LeafGoal B10553.plan B10553.plan.cuts[271]! (B10553
     (by rw [r16]) (by rw [r17, show a + (b - 1 - d) = a + b - 1 - d by omega]) hm' rfl rfl hso rfl rfl hsl (by rfl)
   have hkr : ∀ r ∈ [9, 10, 11, 18, 19, 21, 22, 23, 24, 25, 27],
       m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) :=
-    ZesuExec.Fn.Rotate.keeps_of hm' (ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _) (by decide)
+    SortBlock.Rotate.keeps_of hm' (SortBlock.Rotate.entryEnv_vars_lt _ _) (by decide)
   have g12 : m'.reg (Fin.ofNat 32 12) = w (d + 1) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 12]; show (Sym.bin .add (.var 12) (.lit 1)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 12]; show (Sym.bin .add (.var 12) (.lit 1)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 12 (by decide), r12]
     rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add]
   have g13 : m'.reg (Fin.ofNat 32 13) = ip m (a + b - 1 - (d + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 13]; show (Sym.bin .add (.var 13) (.lit 18446744073709551512)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 13]; show (Sym.bin .add (.var 13) (.lit 18446744073709551512)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 13 (by decide), r13, ip]
     rw [ip_pred _ (by omega), show a + b - 1 - d - 1 = a + b - 1 - (d + 1) by omega]
   have g14 : m'.reg (Fin.ofNat 32 14) = ip m (a + (d + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 14]; show (Sym.bin .add (.var 14) (.lit 104)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 14]; show (Sym.bin .add (.var 14) (.lit 104)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 14 (by decide), r14]
     rw [ip_succ, Nat.add_assoc]
   have hs'' : ItIs m m' (revAt a b (d + 1) 0 Gi) := by
@@ -218,7 +219,7 @@ theorem B10553.leaf_59b4_2 : LeafGoal B10553.plan B10553.plan.cuts[271]! (B10553
     (by rw [r16]) (by rw [r17, show a + (b - 1 - d) = a + b - 1 - d by omega]) hm' rfl rfl hso rfl rfl hsl (by rfl)
   have hkr : ∀ r ∈ [9, 11, 18, 19, 21, 22, 23, 24, 25, 27],
       m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r) :=
-    ZesuExec.Fn.Rotate.keeps_of hm' (ZesuExec.Fn.Rotate.entryEnv_vars_lt _ _) (by decide)
+    SortBlock.Rotate.keeps_of hm' (SortBlock.Rotate.entryEnv_vars_lt _ _) (by decide)
   have hs'' : ItIs m m' (rev a b Gi) := by
     rw [hk3] at hs'; exact Rotate.slice_end (E := cfg.E) hs' hd2 hd1
   have hR' : RegsAre m' (pwBase m ++ Ip4.regs m g D s a b c d 0 .r2s) := by

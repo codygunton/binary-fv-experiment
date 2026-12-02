@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Forms
 import ZesuExec.Fn.SortBlock.C9057.LvRuns
 import ZesuExec.Fn.SortBlock.C10553.LvForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the merge levels in the assertion form (programme plan S28)
@@ -29,8 +28,9 @@ Budgets: `2^56` per level, read off `decimal_step` (`log2` grows by one per leve
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 /-- `items.ptr - k`. -/

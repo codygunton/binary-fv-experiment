@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.QwModel
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's stage 1 `mergeInto` (programme plan S28)
@@ -16,8 +15,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv MergeOf inv_done)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv MergeOf inv_done)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -152,34 +153,34 @@ theorem B10553.leaf_246c_0 : LeafGoal B10553.plan B10553.plan.cuts[221]! (B10553
     refine slots_sub (SlotsAre.append (slotsAre_keep hm' (by decide) (by rfl) hsl)
       (L' := [(304, w (ai + bi))]) ⟨?_, trivial⟩) (by mem_sub)
     exact frameU64_val hm' (by decide) (sv := .var 12) rfl (by decide) (by rw [Sym.eval_var, v 12 (by decide), r12])
-  have g24 : m'.reg (Fin.ofNat 32 24) = w 0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 24]; rfl
+  have g24 : m'.reg (Fin.ofNat 32 24) = w 0 := by rw [SortBlock.Rotate.reg_at hm' 24]; rfl
   exit_intro
   all_goals dsimp only
   · exact he
   · refine qwF_iff.mpr ⟨g, D, j, ai, bi, 0, hpre, he, hst.1, hlv, ⟨hq, hj⟩, hsl'',
       ⟨Gc, Ch, ⟨⟨hinv, hs'⟩, hC'⟩, hM, hai, hbi⟩, ?_, ?_⟩
     · simp only [pwBase, RegsAre]
-      exact ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-        (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, trivial⟩
+      exact ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+        (SortBlock.Rotate.reg_at hm' 27).trans r27, trivial⟩
     · simp only [Qw.regs, RegsAre, Nat.add_zero]
-      refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19, ?_, ?_, ?_, g24, ?_, ?_, trivial⟩
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 20]
+      refine ⟨(SortBlock.Rotate.reg_at hm' 19).trans r19, ?_, ?_, ?_, g24, ?_, ?_, trivial⟩
+      · rw [SortBlock.Rotate.reg_at hm' 20]
         show (Sym.bin .add (.var 9) (.bin .mul (.var 19) (.var 27))).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), v 19 (by decide), v 27 (by decide),
           r9, r19, r27, ptr_mul, BitVec.add_zero]
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 22]
+      · rw [SortBlock.Rotate.reg_at hm' 22]
         show (Sym.bin .add (.var 9) (.bin .mul (.var 22) (.var 27))).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), v 22 (by decide), v 27 (by decide),
           r9, r22, r27, ptr_mul, BitVec.add_zero]
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 23]
+      · rw [SortBlock.Rotate.reg_at hm' 23]
         show (Sym.bin .add (.ptr 0 424) (.bin .mul (.var 12) (.var 27))).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 12 (by decide), v 27 (by decide), r12, r27,
           cbase_eq, ptr_mul]
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 25]
+      · rw [SortBlock.Rotate.reg_at hm' 25]
         show (Sym.bin .sub (.var 10) (.var 19)).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 10 (by decide), v 19 (by decide), r10, r19]
         exact w_sub (by omega) (by omega)
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 26]
+      · rw [SortBlock.Rotate.reg_at hm' 26]
         show (Sym.var 22).eval _ = _
         rw [Sym.eval_var, v 22 (by decide), r22]
   · have hb1 := bQ_eq (W := 3) (K := 2900) (pr := prSR 304 24 0) (e := qv m D g j 4) hsl''
@@ -215,13 +216,13 @@ theorem B10553.leaf_24a8_0 : LeafGoal B10553.plan B10553.plan.cuts[222]! (B10553
   have hC' := cacheQ_keep hm' (by decide) (by rfl) hcom hpre hC
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24b8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24b8 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 1 + bi + t)) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20, cfgE]
   have g11 : m'.reg 11 = ptr m + w (cfg.E * (qv m D g j 0 + ai)) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]
     show (Sym.var 22).eval _ = _
     rw [Sym.eval_var, v 22 (by decide), r22, cfgE]
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j ai bi t .m1r) := by
@@ -229,11 +230,11 @@ theorem B10553.leaf_24a8_0 : LeafGoal B10553.plan B10553.plan.cuts[222]! (B10553
     simp only [pwBase, RegsAre] at hb'
     obtain ⟨r9, r18, r27, -⟩ := hb'
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    exact ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19,
-      (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20, (ZesuExec.Fn.Rotate.reg_at hm' 22).trans r22,
-      (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23, (ZesuExec.Fn.Rotate.reg_at hm' 24).trans r24,
-      (ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25, (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26, trivial⟩
+    exact ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, (SortBlock.Rotate.reg_at hm' 19).trans r19,
+      (SortBlock.Rotate.reg_at hm' 20).trans r20, (SortBlock.Rotate.reg_at hm' 22).trans r22,
+      (SortBlock.Rotate.reg_at hm' 23).trans r23, (SortBlock.Rotate.reg_at hm' 24).trans r24,
+      (SortBlock.Rotate.reg_at hm' 25).trans r25, (SortBlock.Rotate.reg_at hm' 26).trans r26, trivial⟩
   exit_intro
   all_goals dsimp only
   · exact he
@@ -281,28 +282,28 @@ theorem B10553.leaf_24b8_1 : LeafGoal B10553.plan B10553.plan.cuts[223]! (B10553
   have hC' := cacheQ_keep hm' (by decide) (by rfl) hcom hpre hC
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24d8 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24d8 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m (ai + bi + t) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.var 23).eval _ = _
     rw [Sym.eval_var, v 23 (by decide), r23]
   have g11 : m'.reg 11 = ip m (qv m D g j 1 + bi + t) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20]
   have g12 : m'.reg 12 = w (104 * 1) := by
-    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 12]; rfl
+    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, SortBlock.Rotate.reg_at hm' 12]; rfl
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j ai bi t .m1b) := by
     have hb' := hb
     simp only [pwBase, RegsAre] at hb'
     obtain ⟨r9, r18, r27, -⟩ := hb'
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19,
-      (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20, ?_, (ZesuExec.Fn.Rotate.reg_at hm' 22).trans r22,
-      (ZesuExec.Fn.Rotate.reg_at hm' 24).trans r24,
-      (ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25, (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26, trivial⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 21]
+    refine ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, (SortBlock.Rotate.reg_at hm' 19).trans r19,
+      (SortBlock.Rotate.reg_at hm' 20).trans r20, ?_, (SortBlock.Rotate.reg_at hm' 22).trans r22,
+      (SortBlock.Rotate.reg_at hm' 24).trans r24,
+      (SortBlock.Rotate.reg_at hm' 25).trans r25, (SortBlock.Rotate.reg_at hm' 26).trans r26, trivial⟩
+    rw [SortBlock.Rotate.reg_at hm' 21]
     show (Sym.bin .add (.var 23) (.lit 104)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 23 (by decide), r23]
     rw [add_w_add]; congr 2
@@ -353,28 +354,28 @@ theorem B10553.leaf_24b8_0 : LeafGoal B10553.plan B10553.plan.cuts[223]! (B10553
   have hC' := cacheQ_keep hm' (by decide) (by rfl) hcom hpre hC
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24fc := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x24fc := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m (ai + bi + t) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.var 23).eval _ = _
     rw [Sym.eval_var, v 23 (by decide), r23]
   have g11 : m'.reg 11 = ip m (qv m D g j 0 + ai) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]
     show (Sym.var 22).eval _ = _
     rw [Sym.eval_var, v 22 (by decide), r22]
   have g12 : m'.reg 12 = w (104 * 1) := by
-    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 12]; rfl
+    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, SortBlock.Rotate.reg_at hm' 12]; rfl
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j ai bi t .m1a) := by
     have hb' := hb
     simp only [pwBase, RegsAre] at hb'
     obtain ⟨r9, r18, r27, -⟩ := hb'
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19,
-      (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20, ?_, (ZesuExec.Fn.Rotate.reg_at hm' 22).trans r22,
-      (ZesuExec.Fn.Rotate.reg_at hm' 24).trans r24,
-      (ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25, (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26, trivial⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 21]
+    refine ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, (SortBlock.Rotate.reg_at hm' 19).trans r19,
+      (SortBlock.Rotate.reg_at hm' 20).trans r20, ?_, (SortBlock.Rotate.reg_at hm' 22).trans r22,
+      (SortBlock.Rotate.reg_at hm' 24).trans r24,
+      (SortBlock.Rotate.reg_at hm' 25).trans r25, (SortBlock.Rotate.reg_at hm' 26).trans r26, trivial⟩
+    rw [SortBlock.Rotate.reg_at hm' 21]
     show (Sym.bin .add (.var 23) (.lit 104)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 23 (by decide), r23]
     rw [add_w_add]; congr 2
@@ -435,7 +436,7 @@ theorem B10553.leaf_24d8_0 : LeafGoal B10553.plan B10553.plan.cuts[224]! (B10553
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have g24 : m'.reg (Fin.ofNat 32 24) = w (t + 1) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 24]
+    rw [SortBlock.Rotate.reg_at hm' 24]
     show (Sym.bin .add (.var 24) (.lit 1)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 24 (by decide), r24, w_add_one]
   exit_intro
@@ -446,16 +447,16 @@ theorem B10553.leaf_24d8_0 : LeafGoal B10553.plan B10553.plan.cuts[224]! (B10553
     · have hb' := hb
       simp only [pwBase, RegsAre] at hb' ⊢
       obtain ⟨r9, r18, r27, -⟩ := hb'
-      exact ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-        (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, trivial⟩
+      exact ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+        (SortBlock.Rotate.reg_at hm' 27).trans r27, trivial⟩
     · simp only [Qw.regs, RegsAre]
-      refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19, ?_, (ZesuExec.Fn.Rotate.reg_at hm' 22).trans r22, ?_,
-        g24, (ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25, (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26, trivial⟩
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 20]
+      refine ⟨(SortBlock.Rotate.reg_at hm' 19).trans r19, ?_, (SortBlock.Rotate.reg_at hm' 22).trans r22, ?_,
+        g24, (SortBlock.Rotate.reg_at hm' 25).trans r25, (SortBlock.Rotate.reg_at hm' 26).trans r26, trivial⟩
+      · rw [SortBlock.Rotate.reg_at hm' 20]
         show (Sym.bin .add (.var 20) (.lit 104)).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 20 (by decide), r20]
         rw [add_w_add]; congr 2
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 23]
+      · rw [SortBlock.Rotate.reg_at hm' 23]
         show (Sym.var 21).eval _ = _
         rw [Sym.eval_var, v 21 (by decide), r21]; simp only [Nat.add_assoc]
   · have hb1 := bQ_eq (W := 3) (K := 2900) (pr := prSR 304 24 0) (e := qv m D g j 4) hsl'
@@ -496,26 +497,26 @@ theorem B10553.leaf_24d8_1 : LeafGoal B10553.plan B10553.plan.cuts[224]! (B10553
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j 0 0 .s1m) :=
     slots_sub (slotsAre_keep hm' (by decide) (by rfl) hsl) (by mem_sub)
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2620 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2620 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m (ai + bi + t + 1) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.var 21).eval _ = _
     rw [Sym.eval_var, v 21 (by decide), r21]
   have g11 : m'.reg 11 = ip m (qv m D g j 0 + ai) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]
     show (Sym.var 22).eval _ = _
     rw [Sym.eval_var, v 22 (by decide), r22]
   have g12 : m'.reg 12 = w (104 * (qv m D g j 1 - (qv m D g j 0 + ai))) := by
-    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 12]
+    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, SortBlock.Rotate.reg_at hm' 12]
     show (Sym.bin .mul (.bin .sub (.init 0 288 8) (.var 26)) (.var 27)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 26 (by decide), v 27 (by decide), r26, r27,
       slot_init hsl (off := 288) (v := w (qv m D g j 1)) (by simp [Qw.slots])]
     rw [w_sub (by omega) (by omega), w_mul, Nat.mul_comm]
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j 0 0 0 .s1m) := by
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, ?_, trivial⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 25]
+    refine ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, ?_, trivial⟩
+    rw [SortBlock.Rotate.reg_at hm' 25]
     exact slot_init hsl (by simp [Qw.slots, qBase, lvSlots])
   exit_intro
   all_goals dsimp only
@@ -574,7 +575,7 @@ theorem B10553.leaf_24fc_0 : LeafGoal B10553.plan B10553.plan.cuts[225]! (B10553
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j (ai + 1) (bi + t) .m1o) :=
     slots_sub (slotsAre_keep hm' (by decide) (by rfl) hsl) (by mem_sub)
   have g12 : m'.reg (Fin.ofNat 32 12) = w (ai + 1 + (bi + t)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 12]
+    rw [SortBlock.Rotate.reg_at hm' 12]
     show (Sym.bin .add (.bin .add (.init 0 304 8) (.var 24)) (.lit 1)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 24 (by decide), r24,
       slot_init hsl (off := 304) (v := w (ai + bi)) (by simp [Qw.slots]), w_add]
@@ -587,16 +588,16 @@ theorem B10553.leaf_24fc_0 : LeafGoal B10553.plan B10553.plan.cuts[225]! (B10553
     · have hb' := hb
       simp only [pwBase, RegsAre] at hb' ⊢
       obtain ⟨r9, r18, r27, -⟩ := hb'
-      exact ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-        (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, trivial⟩
+      exact ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+        (SortBlock.Rotate.reg_at hm' 27).trans r27, trivial⟩
     · simp only [Qw.regs, RegsAre]
       refine ⟨?_, g12, ?_, ?_, trivial⟩
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; exact slot_init hsl (by simp [Qw.slots])
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 19]
+      · rw [SortBlock.Rotate.reg_at hm' 10]; exact slot_init hsl (by simp [Qw.slots])
+      · rw [SortBlock.Rotate.reg_at hm' 19]
         show (Sym.bin .add (.var 19) (.var 24)).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 19 (by decide), v 24 (by decide), r19, r24, w_add,
           Nat.add_assoc]
-      · rw [ZesuExec.Fn.Rotate.reg_at hm' 22]
+      · rw [SortBlock.Rotate.reg_at hm' 22]
         show (Sym.bin .add (.var 26) (.lit 1)).eval _ = _
         simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 26 (by decide), r26, w_add_one,
           Nat.add_assoc]
@@ -639,26 +640,26 @@ theorem B10553.leaf_24fc_1 : LeafGoal B10553.plan B10553.plan.cuts[225]! (B10553
   have v : ∀ i < 32, (envF cfg m mh).vars i = mh.reg (Fin.ofNat 32 i) := envF_vars cfg m mh
   have hsl' : SlotsAre m' (frame cfg m) (Qw.slots m g D j 0 0 .s1m) :=
     slots_sub (slotsAre_keep hm' (by decide) (by rfl) hsl) (by mem_sub)
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2620 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2620 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = cp m (ai + bi + t + 1) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.var 21).eval _ = _
     rw [Sym.eval_var, v 21 (by decide), r21]
   have g11 : m'.reg 11 = ip m (qv m D g j 1 + bi + t) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20]
   have g12 : m'.reg 12 = w (104 * (qv m D g j 2 - (qv m D g j 1 + bi) - t)) := by
-    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 12]
+    rw [show m'.reg 12 = m'.reg (Fin.ofNat 32 12) from rfl, SortBlock.Rotate.reg_at hm' 12]
     show (Sym.bin .mul (.bin .sub (.var 25) (.var 24)) (.var 27)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 24 (by decide), v 25 (by decide), v 27 (by decide),
       r24, r25, r27]
     rw [w_sub (by omega) (by omega), w_mul, Nat.mul_comm]
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j 0 0 0 .s1m) := by
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, ?_, trivial⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 25]
+    refine ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, ?_, trivial⟩
+    rw [SortBlock.Rotate.reg_at hm' 25]
     exact slot_init hsl (by simp [Qw.slots, qBase, lvSlots])
   exit_intro
   all_goals dsimp only
@@ -711,26 +712,26 @@ theorem B10553.leaf_2620_0 : LeafGoal B10553.plan B10553.plan.cuts[230]! (B10553
     slots_sub (slotsAre_keep hm' (by decide) (by rfl) hsl) (by mem_sub)
   have s408 := slot_init hsl (off := 408) (v := w (qv m D g j 4)) (by simp [Qw.slots, qGeo])
   have s392 := slot_init hsl (off := 392) (v := w (104 * qv m D g j 2)) (by simp [Qw.slots])
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2674 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B10553 + 0x2674 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have eC : (Sym.bin .add (.var 9) (.init 0 392 8)).eval (envF cfg m mh) = ptr m + w (cfg.E * qv m D g j 2) := by
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 9 (by decide), r9, s392, BitVec.add_zero, cfgE]
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (qv m D g j 4 - 1)) := by
-    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl, SortBlock.Rotate.reg_at hm' 10]
     show (Sym.bin .add (.var 25) (.bin .mul (.init 0 408 8) (.var 27))).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 25 (by decide), v 27 (by decide), r25, r27, s408, pm]
     rw [pm_mul _ (by omega), cfgE]
   have g11 : m'.reg 11 = ptr m + w (cfg.E * qv m D g j 2) := by
-    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, ZesuExec.Fn.Rotate.reg_at hm' 11]; exact eC
+    rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl, SortBlock.Rotate.reg_at hm' 11]; exact eC
   have hR : RegsAre m' (pwBase m ++ Qw.regs m g D j 0 0 0 .r5) := by
     simp only [pwBase, Qw.regs, List.cons_append, List.nil_append, RegsAre]
-    refine ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, ?_, ?_, ?_, ?_, ?_,
-      (ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25, trivial⟩
-    · rw [ZesuExec.Fn.Rotate.reg_at hm' 19]; exact slot_init hsl (by simp [Qw.slots])
-    · rw [ZesuExec.Fn.Rotate.reg_at hm' 20]; exact eC
-    · rw [ZesuExec.Fn.Rotate.reg_at hm' 21]; exact slot_init hsl (by simp [Qw.slots])
-    · rw [ZesuExec.Fn.Rotate.reg_at hm' 22]; exact slot_init hsl (by simp [Qw.slots])
-    · rw [ZesuExec.Fn.Rotate.reg_at hm' 24]; exact s408
+    refine ⟨(SortBlock.Rotate.reg_at hm' 9).trans r9, (SortBlock.Rotate.reg_at hm' 18).trans r18,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, ?_, ?_, ?_, ?_, ?_,
+      (SortBlock.Rotate.reg_at hm' 25).trans r25, trivial⟩
+    · rw [SortBlock.Rotate.reg_at hm' 19]; exact slot_init hsl (by simp [Qw.slots])
+    · rw [SortBlock.Rotate.reg_at hm' 20]; exact eC
+    · rw [SortBlock.Rotate.reg_at hm' 21]; exact slot_init hsl (by simp [Qw.slots])
+    · rw [SortBlock.Rotate.reg_at hm' 22]; exact slot_init hsl (by simp [Qw.slots])
+    · rw [SortBlock.Rotate.reg_at hm' 24]; exact s408
   exit_intro
   all_goals dsimp only
   · exact he

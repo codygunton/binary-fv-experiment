@@ -1,6 +1,5 @@
+import ZesuExec.Fn.SortBlock.C10553.Spec
 import ZesuExec.Fn.SortBlock.Cuts
-import ZesuExec.Fn.BaLessThan.Spec
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553` (`B10553+0x0`, 5,990 instructions, 465 cut points): copy data and runs
@@ -24,20 +23,10 @@ swap); the epilogue join `B10553+0x5d50`. States (`Fn/SortBlock/Cuts`): `S0 cfg`
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym
 
-def cfg : Cfg where
-  entry := addr% B10553
-  E := 104
-  fs := 54800
-  stack := 55008
-  saved := [(0xd608, 1), (0xd600, 8), (0xd5f8, 9), (0xd5f0, 18), (0xd5e8, 19), (0xd5e0, 20), (0xd5d8, 21), (0xd5d0, 22), (0xd5c8, 23), (0xd5c0, 24), (0xd5b8, 25), (0xd5b0, 26), (0xd5a8, 27)]
-  key := BaLessThan.key
-  /- Per-copy distinct keys (`STATEMENTS.md` S28): the one caller, `BaTracker.computeHash`, builds
-  the entries one per key of the address set `all_addrs` (`transition.zig:399`
-  `all_addrs.keyIterator()`) and sorts them by address (`:474`). An obligation on `computeHash`.
-  Not for the shared contract: other copies sort duplicates (`:432`, `:319`). -/
-  keysDistinct := true
-
-def entry : Nat := addr% B10553
+/-- The precondition the plan's assertions carry: `PreI cfg` (`PreAt cfg imageC` and the
+callees' contracts, `Fn/SortBlock/Cuts.lean`). The end theorems' `Pre` is `SortBlock.Pre`
+(`Fn/SortBlock/Final.lean`). -/
+abbrev Pre (c : Cfg) (m : Machine) : Prop := PreI c m
 
 /-- The map's cut points of `__anon_10553`. -/
 def cutPcs : List Nat := [
@@ -103,15 +92,15 @@ def cutPcs : List Nat := [
 
 /-! ## Short input (`items.len < 4`) -/
 
-sym_run runE := run zesuImage cutPcs 400 entry (S0 cfg)
-sym_run run50 := run zesuImage cutPcs 400 addr% B10553 + 0x80 Rotate.SO
-sym_run run5c := run zesuImage cutPcs 400 addr% B10553 + 0x8c (SW cfg 10 0)
-sym_run run88 := run zesuImage cutPcs 400 addr% B10553 + 0xb8 Rotate.SO
-sym_run run98 := run zesuImage cutPcs 400 addr% B10553 + 0xc8 (SW cfg 19 104)
-sym_run runc0 := run zesuImage cutPcs 400 addr% B10553 + 0xf0 Rotate.SO
-sym_run runcc := run zesuImage cutPcs 400 addr% B10553 + 0xfc (SW cfg 9 0)
-sym_run runcc00 := run zesuImage cutPcs 400 addr% B10553 + 0x5d30 Rotate.SO
-sym_run runcc08 := run zesuImage cutPcs 400 addr% B10553 + 0x5d38 (SW cfg 9 0)
-sym_run runEp := run zesuImage cutPcs 400 addr% B10553 + 0x5d50 (SE cfg)
+sym_run runE := run imageC cutPcs 400 entry (S0 cfg)
+sym_run run50 := run imageC cutPcs 400 addr% B10553 + 0x80 Rotate.SO
+sym_run run5c := run imageC cutPcs 400 addr% B10553 + 0x8c (SW cfg 10 0)
+sym_run run88 := run imageC cutPcs 400 addr% B10553 + 0xb8 Rotate.SO
+sym_run run98 := run imageC cutPcs 400 addr% B10553 + 0xc8 (SW cfg 19 104)
+sym_run runc0 := run imageC cutPcs 400 addr% B10553 + 0xf0 Rotate.SO
+sym_run runcc := run imageC cutPcs 400 addr% B10553 + 0xfc (SW cfg 9 0)
+sym_run runcc00 := run imageC cutPcs 400 addr% B10553 + 0x5d30 Rotate.SO
+sym_run runcc08 := run imageC cutPcs 400 addr% B10553 + 0x5d38 (SW cfg 9 0)
+sym_run runEp := run imageC cutPcs 400 addr% B10553 + 0x5d50 (SE cfg)
 
 end ZesuExec.Fn.SortBlock.C10553

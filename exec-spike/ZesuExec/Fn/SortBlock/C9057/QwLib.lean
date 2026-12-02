@@ -11,8 +11,10 @@ import ZesuExec.Fn.SortBlock.C9057.PwLeaves3
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 /-! ## Registers across a run and a call -/
 
 section
@@ -26,7 +28,7 @@ theorem qRegsRun {ss : SState} (hm : Match (envF cfg m mh) ss m') :
   | (r, v) :: l, hk, ⟨h1, h2⟩ => by
     simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hk
     refine ⟨?_, qRegsRun hm hk.2 h2⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
+    rw [SortBlock.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
 
 /-- Callee-saved registers across a call. -/
 theorem qRegsSaved (hcs : ∀ i ∈ calleeSaved, m''.reg i = m'.reg i) :
@@ -136,7 +138,8 @@ theorem EAt.field (h : Pre cfg m) {p : Word} {G : Nat → Nat → Byte} {e : Nat
 /-- The comparator's `Pre` at a call on two distinct elements, each in the items or the cache. -/
 theorem callE_pre (h : Pre cfg m) (hc : Common cfg m mh) {G1 G0 : Nat → Nat → Byte} {e1 e0 : Nat}
     (h1 : EAt m mh (mh.reg 10) G1 e1) (h0 : EAt m mh (mh.reg 11) G0 e0)
-    (hne : mh.reg 10 ≠ mh.reg 11) (hra : RetAligned mh) : AeLessThan.Pre mh := by
+    (hne : mh.reg 10 ≠ mh.reg 11) (hra : RetAligned mh) : AeLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   have hfr := lt_frame h hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)

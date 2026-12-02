@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.LvForms
 import ZesuExec.Fn.SortBlock.C10553.PwRuns
 import ZesuExec.Fn.SortBlock.Cache
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch in the assertion form (programme plan S28)
@@ -30,8 +29,10 @@ Budgets: `bLe` (the level's end) plus `2^30` per element from the pair's start (
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## The pair -/
 

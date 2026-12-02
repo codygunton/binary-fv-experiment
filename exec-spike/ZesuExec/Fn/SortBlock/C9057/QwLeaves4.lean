@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.QwLib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way branch's `mergeInto` loop heads (programme plan S28)
@@ -10,8 +9,9 @@ counters of the inner loop (`t = 0`) into `m1i`, `m2i`, `m3i`; no memory written
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk)
 
 set_option maxRecDepth 8000

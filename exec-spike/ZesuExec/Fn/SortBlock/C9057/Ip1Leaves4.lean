@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3
 import ZesuExec.Fn.SortBlock.C9057.IpPlForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop's search leaves (S28, P2; plan 303–309)
@@ -13,15 +12,17 @@ frame copy (offset 12808) in `a1` (`callX_pre`, `callX_post`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-! ## The comparator on an item (`a0`) and the frame copy at 12808 (`a1`) -/
@@ -53,7 +54,8 @@ theorem vcq_field (h : Pre cfg m) {G : Nat → Nat → Byte} {x : Nat} (hv : VCq
 theorem callX_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte} {e x : Nat}
     (hI : SliceIs cfg.E (len m) (ptr m) mh G) (he : e < len m) (hv : VCq m mh G x)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * e)) (ha1 : mh.reg 11 = frame cfg m + w 12808)
-    (hra : RetAligned mh) : AeLessThan.Pre mh := by
+    (hra : RetAligned mh) : AeLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   have hfr := lt_frame h hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)
@@ -225,7 +227,7 @@ theorem B9057.leaf_36f0_1 : LeafGoal B9057.plan B9057.plan.cuts[306]! (B9057.pla
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G1 := hs.keep fun _ _ _ _ => hall _
   have hv' : VCq m m' G1 (iF m D g s - a - 1) := hv.keep fun _ _ _ _ => hall _
   have hsl' := SlotsAre.same hall hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x3714 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x3714 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12808 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]
@@ -358,7 +360,7 @@ theorem B9057.leaf_377c_0 : LeafGoal B9057.plan B9057.plan.cuts[308]! (B9057.pla
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G1 := hs.keep fun _ _ _ _ => hall _
   have hv' : VCq m m' G1 (iF m D g s - a - 1) := hv.keep fun _ _ _ _ => hall _
   have hsl' := SlotsAre.same hall hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x37ac := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x37ac := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12808 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]

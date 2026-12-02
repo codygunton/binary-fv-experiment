@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.Plan
 import ZesuExec.Fn.SortBlock.C10553.NetLeafLib
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: network-of-7 leaves (programme plan S28)
@@ -13,7 +12,8 @@ template per leaf kind; `C10553/NetLeafLib.lean`). Do not edit by hand: regenera
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 -- `exit_intro` walks the plan's cut list (150 cuts)
 set_option maxRecDepth 4000
@@ -2402,7 +2402,7 @@ theorem B10553.leaf_1b9c_0 : LeafGoal B10553.plan B10553.plan.cuts[123]! (B10553
     hm' (envF_vars cfg m mh) hr2 hsl (fun _ => rfl) (by decide) (by simp [envF, entryEnv, Env.size, cfg_fs])
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   have hlo' : m'.reg (Fin.ofNat 32 10) = ptr m + w (cfg.E * (dec m D k + 4) + 104 + kb) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10 (by decide)]; exact hr1.1
+    rw [SortBlock.Rotate.reg_at hm' 10 (by decide)]; exact hr1.1
   exit_intro
   all_goals dsimp only
   · exact he

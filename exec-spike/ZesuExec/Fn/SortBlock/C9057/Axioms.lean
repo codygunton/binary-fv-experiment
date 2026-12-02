@@ -1,4 +1,4 @@
-import ZesuExec.Fn.SortBlock.C9057.NonVac
+import ZesuExec.Fn.SortBlock.C9057.Final
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 
 /-! Axiom guards for the end theorems of `Fn/SortBlock/C9057` (plan Verification item 4). -/

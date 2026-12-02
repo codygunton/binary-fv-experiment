@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.LoopLeaves
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the merge levels' head and end (programme plan S28)
@@ -16,8 +15,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 
@@ -203,18 +204,18 @@ theorem B10553.leaf_21d0_0 : LeafGoal B10553.plan B10553.plan.cuts[203]! (B10553
   have hs2 := sp_s0_kept hcom hm' (by simp [envF, entryEnv, Env.base]) rfl rfl
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have r14 : m'.reg (Fin.ofNat 32 14) = w (lR m D (2 * g)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 14]; exact hR2
+    rw [SortBlock.Rotate.reg_at hm' 14]; exact hR2
   have r15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 15]; exact hS2
+    rw [SortBlock.Rotate.reg_at hm' 15]; exact hS2
   exit_intro
   all_goals dsimp only
   · exact he
   · refine lvF_iff.mpr ⟨2 * g, D, hpre, he, hcom', hlv', SlotsAre.same hall hsl,
       by simpa using lvItems_same hall hit, ?_⟩
     simp only [lvRegs, RegsAre]
-    exact ⟨(ZesuExec.Fn.Rotate.reg_at hm' 9).trans g9, r14, r15, (ZesuExec.Fn.Rotate.reg_at hm' 18).trans g18,
-      (ZesuExec.Fn.Rotate.reg_at hm' 20).trans g20, (ZesuExec.Fn.Rotate.reg_at hm' 25).trans g25,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans g27, trivial⟩
+    exact ⟨(SortBlock.Rotate.reg_at hm' 9).trans g9, r14, r15, (SortBlock.Rotate.reg_at hm' 18).trans g18,
+      (SortBlock.Rotate.reg_at hm' 20).trans g20, (SortBlock.Rotate.reg_at hm' 25).trans g25,
+      (SortBlock.Rotate.reg_at hm' 27).trans g27, trivial⟩
   · unfold bLv bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, r15, lv_reg15 hlv' hl26,
       show mh.reg 15 = mh.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 hlv hl26]

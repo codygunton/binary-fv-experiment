@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW1Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 2's leaves, `binaryFirst` over `lastB` (S33 wave 2, W1)
@@ -7,15 +6,16 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl)
 open ZesuExec.Fn.SortBlock.C9057.S2
 
 set_option maxRecDepth 8000
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 namespace W1
@@ -119,7 +119,7 @@ theorem B9057.leaf_56c0_0 : LeafGoal B9057.plan B9057.plan.cuts[335]! (B9057.pla
   have hs' := hs.keep hst.2
   have hsl' := SlotsAre.same hall hsl
   have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x56f0 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12856 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]

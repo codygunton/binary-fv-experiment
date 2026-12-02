@@ -1,6 +1,6 @@
+import ZesuExec.Fn.SortBlock.C9057.Spec
 import ZesuExec.Fn.SortBlock.NetCuts
-import ZesuExec.Fn.AeLessThan.Spec
-import ZesuExec.Image.Names
+import ZesuExec.Fn.MemSwap.C9080.Addr
 
 /-!
 # `sort.block.block__anon_9057` (`B9057+0x0`, 8,773 instructions, 386 cut points): copy data and runs
@@ -28,23 +28,10 @@ a tail call of `mem.swap` (`B9057+0x88c4`); the epilogue join `B9057+0x88cc`.
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym
 
-def cfg : Cfg where
-  entry := addr% B9057
-  E := 24
-  fs := 0x3330
-  stack := 0x3330 + 448
-  saved := [(0x3328, 1), (0x3320, 8), (0x3318, 9), (0x3310, 18), (0x3308, 19), (0x3300, 20),
-    (0x32f8, 21), (0x32f0, 22), (0x32e8, 23), (0x32e0, 24), (0x32d8, 25), (0x32d0, 26),
-    (0x32c8, 27)]
-  key := AeLessThan.key
-  /- Per-copy distinct keys (`STATEMENTS.md` S28): the one caller, `buildAccessedEntries`
-  (inlined in `executeBlockStateless`), builds one `SortEntry` per key of the hash map
-  `access_log.accounts` (`main.zig:152`) plus the keys of `post_alloc` (`:259`) not already in
-  it (`:262`), and sorts them by `addr` (`:308`). An obligation on `buildAccessedEntries`
-  (`map/reviews.json` `obligations`, `f_800308b0`). -/
-  keysDistinct := true
-
-def entry : Nat := addr% B9057
+/-- The precondition the plan's assertions carry: `PreI cfg` (`PreAt cfg imageC` and the
+callees' contracts, `Fn/SortBlock/Cuts.lean`). The contract's `Pre` at `zesuImage` is
+`SortBlock.Pre` (`Fn/SortBlock/Final.lean`). -/
+abbrev Pre (c : Cfg) (m : Machine) : Prop := PreI c m
 
 /-- The map's cut points of `__anon_9057`. -/
 def cutPcs : List Nat := [
@@ -100,17 +87,17 @@ def cutPcs : List Nat := [
 
 /-! ## Short input (`items.len < 4`) -/
 
-sym_run runE := run zesuImage cutPcs 400 entry (S0 cfg)
-sym_run runD8 := run zesuImage cutPcs 400 addr% B9057 + 0x80 Rotate.SO
-sym_run runF0 := run zesuImage cutPcs 400 addr% B9057 + 0x98 Rotate.SO
-sym_run run904 := run zesuImage cutPcs 400 addr% B9057 + 0xac Rotate.SO
-sym_run run920 := run zesuImage cutPcs 400 addr% B9057 + 0xc8 Rotate.SO
+sym_run runE := run imageC cutPcs 400 entry (S0 cfg)
+sym_run runD8 := run imageC cutPcs 400 addr% B9057 + 0x80 Rotate.SO
+sym_run runF0 := run imageC cutPcs 400 addr% B9057 + 0x98 Rotate.SO
+sym_run run904 := run imageC cutPcs 400 addr% B9057 + 0xac Rotate.SO
+sym_run run920 := run imageC cutPcs 400 addr% B9057 + 0xc8 Rotate.SO
 /-- `cutPcs` and `mem.swap`'s entry: the final `swap(0, 1)` of the short arms jumps there after
 the epilogue (a tail call, `Plan.tail`). -/
 def tailStops : List Nat := cutPcs ++ [addr% Swap9080]
 
-sym_run run930 := run zesuImage tailStops 400 addr% B9057 + 0xd8 (SE cfg)
-sym_run run40c8 := run zesuImage tailStops 400 addr% B9057 + 0x8870 (SE cfg)
-sym_run runEp := run zesuImage cutPcs 400 addr% B9057 + 0x88cc (SE cfg)
+sym_run run930 := run imageC tailStops 400 addr% B9057 + 0xd8 (SE cfg)
+sym_run run40c8 := run imageC tailStops 400 addr% B9057 + 0x8870 (SE cfg)
+sym_run runEp := run imageC cutPcs 400 addr% B9057 + 0x88cc (SE cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

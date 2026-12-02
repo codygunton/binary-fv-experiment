@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pair loop's head into the pair's body (S28, P3; plan 314, 316)
@@ -12,15 +11,16 @@ At `B9057+0x4ab4`, `pull[1]`'s arms with `pull[1].from ≠ pull[1].to` are infea
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pb pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-- The head's symbolic words (`ra = pa`, `a1 = pn0`, `a5 = D`, slots 128/112): `numerator +
@@ -134,7 +134,7 @@ theorem B9057.leaf_4a00_0 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.pla
   have g19 : m'.reg (Fin.ofNat 32 19) = w (ia m D g s j) := by
     rd hm' 19; simp only [Sym.eval_var, envF_vars cfg m mh 1 (by decide), r1, ia, if_neg hj0]
   have g22 : m'.reg (Fin.ofNat 32 22) = w (pb m D g j) := by rd hm' 22; exact w10
-  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (SortBlock.Rotate.reg_at hm' 27).trans r27
   have hS' := lvSlS hsl' (by simp [ip3S, i1B, IpH9.slots]) hlv hl28
   obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
   exit_intro
@@ -187,7 +187,7 @@ theorem B9057.leaf_4a00_5 : LeafGoal B9057.plan B9057.plan.cuts[314]! (B9057.pla
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, envF_vars cfg m mh 1 (by decide), r1, s12696, q_pa0]
     rw [w_add, Nat.add_zero]
   have g22 : m'.reg (Fin.ofNat 32 22) = w (pb m D g 0) := by rd hm' 22; exact w10
-  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (SortBlock.Rotate.reg_at hm' 27).trans r27
   have hS' := lvSlS hsl' (by simp [ip3S, i1B, IpH9.slots]) hlv hl28
   obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
   exit_intro

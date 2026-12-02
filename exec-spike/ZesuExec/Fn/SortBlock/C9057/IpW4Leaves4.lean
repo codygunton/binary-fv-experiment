@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW4Leaves3
 import ZesuExec.Fn.SortBlock.C9057.NetLemmas
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `mergeInternal`'s calls (S33 wave 2, W4)
@@ -13,8 +12,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg cpyG)
 open ZesuExec.Fn.SortBlock.C9057.S4 ZesuExec.Fn.SortBlock.C9057.W4
 
@@ -28,7 +29,8 @@ variable {m mh : Machine}
 theorem swap_pre_ne (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {a b : Nat} (hab : a ≠ b) (ha : a < len m) (hb : b < len m)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * a)) (ha1 : mh.reg 11 = ptr m + w (cfg.E * b))
-    (hra : RetAligned mh) : MemSwap.C9080.Pre mh := by
+    (hra : RetAligned mh) : MemSwap.C9080.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, hal'⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)
   have hsN := lowN h (j := 448) (by decide)

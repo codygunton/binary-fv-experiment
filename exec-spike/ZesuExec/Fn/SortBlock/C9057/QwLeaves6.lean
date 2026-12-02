@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.QwCpy
 import ZesuExec.Fn.SortBlock.C10553.QwModel
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way and 2-way branches' `memcpy` calls (programme plan S28)
@@ -11,8 +10,10 @@ The leaves that call `memcpy` between the items and the cache (`cpyIC9`, `cpyCI9
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 Inv MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (Inv MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk cpyG pa pb pe pnn pfl)
 
 set_option maxRecDepth 8000

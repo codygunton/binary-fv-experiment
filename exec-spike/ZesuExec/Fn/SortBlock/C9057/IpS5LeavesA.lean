@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS5Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 5's insertion-sort and `pull`-loop leaves (S33; plan 372–377)
@@ -12,15 +11,17 @@ level's end `B9057+0x19c0` (`endB`, `MInv (2g)`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-! ## The insertion sort's heads -/
@@ -84,7 +85,7 @@ theorem B9057.leaf_780c_0 : LeafGoal B9057.plan B9057.plan.cuts[373]! (B9057.pla
   have hsl' := SlotsAre.same hall hsl
   have hit' : ItIs9 m m' Gi := hit.keep fun _ _ _ _ => hall _
   have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x781c := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10 : m'.reg 10 = ptr m + w (cfg.E * (iB m D g s + b)) := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]
     rd hm' 10

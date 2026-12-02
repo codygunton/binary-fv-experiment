@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves1
 import ZesuExec.Fn.SortBlock.C10553.QwLeavesG
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way cache branch's quad ends (programme plan S28)
@@ -13,8 +12,9 @@ half: `decimal_step`, `numerator_step` of `2g`, 10553's `qwG_r14_*`, `qwG_r15_*`
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk)
 
 set_option maxRecDepth 8000

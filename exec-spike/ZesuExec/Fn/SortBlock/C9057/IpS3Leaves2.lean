@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS3Leaves1
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 3's comparator calls (S33)
@@ -10,8 +9,9 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S3
 
@@ -20,7 +20,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 set_option maxHeartbeats 400000 in
 theorem B9057.leaf_5ad0_0 : LeafGoal B9057.plan B9057.plan.cuts[341]! (B9057.plan.leaves addr% B9057 + 0x5ad0)[0]! := by

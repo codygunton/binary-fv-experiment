@@ -10,14 +10,15 @@ the elements `bs+j-1`, `bs+j` at `s3`) and `SSw` (the reversal loops, `sw_facts`
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR)
 
 /-- `B9057+0x7950` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
 theorem s5l_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .pl).A m mh) :
     Env.WF (envPl m mh) SPl ∧ Match (envPl m mh) SPl mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hp, hpc, hc, -, -, -, hP, hr⟩ := s5F_iff.mp hA
   have h12 : mh.reg 12 = frame cfg m + w (12680 + 40 * a) := hr.2.1
   have ha : a ≤ 1 := by rcases hP with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
@@ -91,7 +92,7 @@ theorem s5_Elen {m : Machine} {g D s : Nat} {Gs : Nat → Nat → Byte} (hlv : L
 the element `items[bS]`. -/
 theorem s5r_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .rl).A m mh) :
     Env.WF (envRl m mh) SRl ∧ Match (envRl m mh) SRl mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hp, hpc, hc, hlv, -, -, hit, hr⟩ := s5F_iff.mp hA
   obtain ⟨Gs, Gi, ⟨hB, ⟨-, -, hbe⟩, -⟩, hs, hb0⟩ := hit
   have hEn : a + b ≤ len m := Nat.le_trans hbe (s5_Elen hlv hB)
@@ -182,7 +183,7 @@ theorem s5r_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .rl).A m mh) :
 /-- `B9057+0x781c` in `SIs`: the elements `bs+j-1`, `bs+j` at `s3` (48 bytes) and the frame. -/
 theorem s5i_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .ir).A m mh) :
     Env.WF (envIs m mh) SIs ∧ Match (envIs m mh) SIs mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hpre, hpc, hcom, hlv, ⟨hL5, hsq⟩, -, hP, hr⟩ := s5F_iff.mp hA
   obtain ⟨-, Gc, Gi, -, ⟨-, -, -, -, hji, hin⟩, hs, hb1, -⟩ := hP
   have hFL : iF m D g s ≤ lS m D g := ipFind_le hsq hL5
@@ -243,7 +244,7 @@ theorem s5i_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .ir).A m mh) :
 theorem s5w1_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .r1o).A m mh) :
     Env.WF (envSw 13 12 12 11 m mh) (SSw 13 12 12 11) ∧
       Match (envSw 13 12 12 11 m mh) (SSw 13 12 12 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hpre, hpc, hcom, hlv, -, -, hP, hr⟩ := s5F_iff.mp hA
   obtain ⟨Gs, Gi, ⟨⟨hB, -, -⟩, -, -, -, hbc, hcE⟩, hs, ht⟩ := hP
   have hEn := s5_Elen hlv hB
@@ -258,7 +259,7 @@ theorem s5w1_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .r1o).A m mh) :
 theorem s5w2_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .r2o).A m mh) :
     Env.WF (envSw 11 12 10 11 m mh) (SSw 11 12 10 11) ∧
       Match (envSw 11 12 10 11 m mh) (SSw 11 12 10 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hpre, hpc, hcom, hlv, -, -, hP, hr⟩ := s5F_iff.mp hA
   obtain ⟨Gs, Gi, ⟨⟨hB, -, -⟩, -, -, -, hbc, hcE⟩, hs, ht⟩ := hP
   have hEn := s5_Elen hlv hB
@@ -273,7 +274,7 @@ theorem s5w2_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .r2o).A m mh) :
 theorem s5w3_cut {pc : Nat} {m mh : Machine} (hA : (s5F pc .r3o).A m mh) :
     Env.WF (envSw 11 12 10 11 m mh) (SSw 11 12 10 11) ∧
       Match (envSw 11 12 10 11 m mh) (SSw 11 12 10 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, c, d, hpre, hpc, hcom, hlv, -, -, hP, hr⟩ := s5F_iff.mp hA
   obtain ⟨Gs, Gi, ⟨⟨hB, -, -⟩, -, -, -, hbc, hcE⟩, hs, ht⟩ := hP
   have hEn := s5_Elen hlv hB

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpLib
 import ZesuExec.Fn.SortBlock.C9057.IpStates
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: runs of the in-place branch's reachable cuts (programme plan S28)

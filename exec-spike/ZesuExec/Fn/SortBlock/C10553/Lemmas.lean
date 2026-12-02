@@ -19,7 +19,8 @@ import ZesuExec.Fn.SortBlock.C10553.Vc
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 theorem sub_off (p : Word) (a off k : Nat) : p + w (a + off + k) - w off = p + w (a + k) := by
   rw [show a + off + k = (a + k) + off by omega, ← add_w_add, BitVec.add_sub_cancel]
@@ -70,7 +71,8 @@ theorem field_ok (h : Pre cfg m) {G : Nat → Nat → Byte} (hs : SliceIs cfg.E 
 theorem call_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {e1 e0 : Nat} (h1 : e1 < len m) (h0 : e0 < len m)
     (hne : e1 ≠ e0) (ha0 : mh.reg 10 = ptr m + w (cfg.E * e1))
-    (ha1 : mh.reg 11 = ptr m + w (cfg.E * e0)) (hra : RetAligned mh) : BaLessThan.Pre mh := by
+    (ha1 : mh.reg 11 = ptr m + w (cfg.E * e0)) (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hro, h2, -, -, hpres, -⟩ := hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hfr : BaLessThan.frame mh = low cfg m := by

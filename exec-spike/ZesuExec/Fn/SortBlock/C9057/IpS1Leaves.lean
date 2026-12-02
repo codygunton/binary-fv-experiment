@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpCuts
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves10
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pair's body after `pull[1]`'s check (S33 segment 1; plan 316, 319)
@@ -11,8 +10,9 @@ with `pull[1].from = pull[1].to = 0`; `a0` then reloaded from `pull[1].from = 0 
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pb pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000
@@ -80,16 +80,16 @@ theorem B9057.leaf_4ab4_1 : LeafGoal B9057.plan B9057.plan.cuts[316]! (B9057.pla
   simp only [IpH9.regs, RegsAre] at hr
   obtain ⟨r1, r9, -, r19, r22, r27, -⟩ := hr
   have g10 : m'.reg (Fin.ofNat 32 10) = w (pa m D g 0) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10, q_pa0]; exact s12720
+    rw [SortBlock.Rotate.reg_at hm' 10, q_pa0]; exact s12720
   obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
   exit_intro
   all_goals dsimp only
   · exact he
   · exact ih9F_iff.mpr ⟨g, D, 0, s, hpre, he, hcom', hlv, hip, hsl',
       ⟨G1, Gc, h1, h2, h3.keep fun _ _ _ _ => hall _⟩,
-      (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1, (ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9, g10,
-      (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19, (ZesuExec.Fn.Rotate.reg_at hm' 22).trans r22,
-      (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27, trivial⟩
+      (SortBlock.Rotate.reg_at hm' 1).trans r1, (SortBlock.Rotate.reg_at hm' 9).trans r9, g10,
+      (SortBlock.Rotate.reg_at hm' 19).trans r19, (SortBlock.Rotate.reg_at hm' 22).trans r22,
+      (SortBlock.Rotate.reg_at hm' 27).trans r27, trivial⟩
   · unfold bPb bI0
     rw [hS, hS', g10, r10]
     omega

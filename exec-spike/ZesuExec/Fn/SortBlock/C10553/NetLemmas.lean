@@ -14,8 +14,10 @@ import ZesuExec.Fn.SortBlock.C10553.NetCheck
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy lexLt SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 section
 variable {m mh m' : Machine} {k D n j : Nat}
@@ -160,7 +162,7 @@ theorem net_call_pre (h : Pre cfg m) (hc : Common cfg m mh) (hlo : LoopOk m k D)
     (hn : RangeN m k D n) (hi : NetItems m mh k D n j 0 0 0) {x y : Nat} (hx : x < n) (hy : y < n)
     (hxy : x ≠ y) (ha0 : mh.reg 10 = ptr m + w (cfg.E * (dec m D k + y)))
     (ha1 : mh.reg 11 = ptr m + w (cfg.E * (dec m D k + x))) (hra : RetAligned mh) :
-    BaLessThan.Pre mh := by
+    BaLessThan.PreAt imageC mh ∧ Ctx := by
   obtain ⟨Gc, -, hs⟩ := hi
   exact call_pre h hc hs (pos_lt_len hlo hn hy) (pos_lt_len hlo hn hx) (by omega) ha0 ha1 hra
 
@@ -182,7 +184,7 @@ theorem net_call_post {m'' : Machine} (h : Pre cfg m) (hc : Common cfg m mh) (hl
 theorem cutF_of_net {pc n : Nat} {ph : Ph} {rs ss : List (Nat × NT)}
     (hA : (netF pc n ph rs ss).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨k, D, kb, hpre, hpc, hcom, -⟩ := netF_iff.mp hA
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
@@ -191,7 +193,7 @@ theorem cutW_of_net {pc n j lo off x y : Nat} {rs ss : List (Nat × NT)}
     (hA : (netF pc n (.swp j lo off) rs ss).A m mh) :
     Env.WF (envWd cfg lo off (y - x) m mh) (SWd cfg lo off (y - x)) ∧
       Match (envWd cfg lo off (y - x) m mh) (SWd cfg lo off (y - x)) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨k, D, kb, hpre, hpc, hcom, hlo, hn, -, ⟨hj, -, hkb, Gc, -, hs⟩, hr, -⟩ := netF_iff.mp hA
   simp only [Ph.regs, RegsAre] at hr
   rw [hxy] at hs hr

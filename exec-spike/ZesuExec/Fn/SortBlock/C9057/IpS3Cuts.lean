@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS3Forms
 import ZesuExec.Fn.SortBlock.C9057.LvElemCuts
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: cut facts of segment 3's element-state cuts (S33)
@@ -14,8 +13,9 @@ numbers (`drop_nums`: `PairOk`, `RollOk`, the split).
 
 namespace ZesuExec.Fn.SortBlock.C9057.S3
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe)
 
 theorem rows_len {E : Nat} (G : Nat → Nat → Byte) (a n : Nat) : (rowsAt E G a n).length = n := by
@@ -56,7 +56,7 @@ theorem drop_nums {F : (Nat → Nat → Byte) → (Nat → Nat → Byte) → (Na
 /-- `ir`: `items[la + ll + bi + t]`, `cache[ai]`, `items[la + ai + bi + t]`. -/
 theorem s3ir_cut (hA : (s3F .ir).A m mh) :
     Env.WF (envEl 22 21 9 m mh) (SEl 22 21 9) ∧ Match (envEl 22 21 9 m mh) (SEl 22 21 9) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S3.pc .ir := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S3.pc .ir := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s3F_A hA
   have hn := drop_nums hlv hip hP
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, ⟨h512, -, -⟩, hal, hbt, -⟩ := hP
@@ -84,7 +84,7 @@ theorem s3ir_cut (hA : (s3F .ir).A m mh) :
 /-- `bs2`: `items[la + ai + bi + i]` (`a2 − 11`), `buffer2[ai + i]` (`a1 − 11`). -/
 theorem s3bs2_cut (hA : (s3F .bs2).A m mh) :
     Env.WF (envSw 12 11 11 11 m mh) (SSw 12 11 11 11) ∧ Match (envSw 12 11 11 11 m mh) (SSw 12 11 11 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S3.pc .bs2 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S3.pc .bs2 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s3F_A hA
   have hn := drop_nums hlv hip hP
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, h512, Gm, ⟨-, hai, -⟩, -, hbi, hi, -⟩ := hP
@@ -182,7 +182,7 @@ theorem ip_step {a i : Nat} {r : Word} (hr : r = w i) (hi : i < 2 ^ 32) :
 /-- `b2`: `buffer2[i]` (`a1 − 11`) and `items[bs + i]` (`ra + 24·a0`). -/
 theorem s3b2_cut (hA : (s3F .b2).A m mh) :
     Env.WF (envBw 11 11 1 10 m mh) (SBw 11 11 1 10) ∧ Match (envBw 11 11 1 10 m mh) (SBw 11 11 1 10) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S3.pc .b2 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S3.pc .b2 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s3F_A hA
   have hn := drop_nums hlv hip hP
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, G4, -, -, h512, hi⟩ := hP
@@ -217,7 +217,7 @@ theorem s3b2_cut (hA : (s3F .b2).A m mh) :
 /-- `bb`: `items[bsp + i]` (`a2 − 11`) and `items[bs + K − (bs − bsp) + i]` (`a1 + 24·a0`). -/
 theorem s3bb_cut (hA : (s3F .bb).A m mh) :
     Env.WF (envBw 12 11 11 10 m mh) (SBw 12 11 11 10) ∧ Match (envBw 12 11 11 10 m mh) (SBw 12 11 11 10) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S3.pc .bb := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S3.pc .bb := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s3F_A hA
   have hn := drop_nums hlv hip hP
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, G5, -, -, hi⟩ := hP
@@ -324,7 +324,7 @@ theorem cutIr_facts {v : Word} (h : Pre cfg m) (hc : Common cfg m mh)
 /-- `ir2`: `items[la + ll + bi]`, `items[la + ai + bi]`, `buffer2[ai]` (slot 368). -/
 theorem s3ir2_cut (hA : (s3F .ir2).A m mh) :
     Env.WF (envIr m mh) SIr ∧ Match (envIr m mh) SIr mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S3.pc .ir2 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S3.pc .ir2 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s3F_A hA
   have hn := drop_nums hlv hip hP
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, ⟨h512, -, -⟩, hal, hbt, -⟩ := hP

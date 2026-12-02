@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS4Leaves4
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the uneven rotation's reversal exits (S33 wave 2, W4)
@@ -11,8 +10,9 @@ of the third (`B9057+0x6f78` → `B9057+0x70d8`, the rotation done), as the loop
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S4
 

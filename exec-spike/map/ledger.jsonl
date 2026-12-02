@@ -3878,3 +3878,15 @@
 {"schema": 2, "rec": "stop", "id": 922, "agent": "CvIntegrate", "ts": "2026-12-02T16:16:44Z", "outcome": "closed", "note": "S38.5: 14 cv-* heads integrated on cv-all (33 of 35 converted); build, hashes, map test, verify pass"}
 {"schema": 2, "rec": "start", "id": 923, "ts": "2026-12-02T16:22:17Z", "fn": "f_800cbb74", "item": "S34.2 BAD resume: multi-entry region cut points", "kind": "leaf", "agent": "S34BadResume", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 923, "agent": "S34BadResume", "ts": "2026-12-02T16:46:43Z", "outcome": "open", "note": "9 cut points closed (26dc 2780 27dc 287c 28f4 25b8 28e4 259c 26e8); 5 cut lemmas + 23 leaves; stopped at run budget"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T10:31:28Z", "fn": "L5392", "item": "S38.5 convert L5392", "kind": "infra", "agent": "CvL5392", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvL5392", "ts": "2026-12-02T11:24:03Z", "outcome": "closed", "note": "L5392 converted; hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:14Z", "fn": "memmove", "item": "S38.5 convert Memmove", "kind": "infra", "agent": "CvMemmove", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemmove", "ts": "2026-12-02T10:41:28Z", "outcome": "closed", "note": "Memmove converted (Spec/Run/Final; Proof forwards for SortBlock C10553 Plan); hashes and axiom lists unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:30Z", "fn": "memset", "item": "S38.5 convert Memset", "kind": "infra", "agent": "CvMemset", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemset", "ts": "2026-12-02T10:29:39Z", "outcome": "closed", "note": "Memset converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:07Z", "fn": "80074838", "item": "S38.5 convert Swap9080", "kind": "infra", "agent": "CvSwap9080", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvSwap9080", "ts": "2026-12-02T12:57:35Z", "outcome": "closed", "note": "Swap9080 converted (Fn/MemSwap/C9080); hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T13:49:12Z", "fn": "SortBlock", "item": "S38.5 convert SortBlock (B10553, B9057) incl. integration base", "kind": "infra", "agent": "CvSortBlock", "tier": 2}
+{"schema": 2, "rec": "start", "id": 920, "ts": "2026-12-02T16:13:03Z", "fn": "SortBlock", "item": "S38.5 SortBlock: finish conversion (build, fix, checks, records)", "kind": "infra", "agent": "CvSortBlock2", "tier": 2, "escalates": 919}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvSortBlock", "ts": "2026-12-02T16:59:36Z", "outcome": "closed", "note": "SortBlock conversion; finished by CvSortBlock2 (item 920)"}
+{"schema": 2, "rec": "stop", "id": 920, "agent": "CvSortBlock2", "ts": "2026-12-02T16:59:36Z", "outcome": "closed", "note": "SortBlock S38.5 conversion built, checked, recorded; cv-sortblock fast-forwarded"}

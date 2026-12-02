@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.LvHead
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's head leaf and square root leaves (S28, P1)
@@ -11,8 +10,9 @@ registers.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000
@@ -30,7 +30,7 @@ theorem ip_regs_keep (hm : Match (envF cfg m mh) ss m') :
   | (r, v) :: l, hk, ⟨h1, h2⟩ => by
     simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hk
     refine ⟨?_, ip_regs_keep hm hk.2 h2⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
+    rw [SortBlock.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
 
 end
 
@@ -117,7 +117,7 @@ theorem B9057.leaf_1a18_0 : LeafGoal B9057.plan B9057.plan.cuts[188]! (B9057.pla
     exact SlotsAre.append (lvSlotsKeep hm' (by decide) (by rfl) hsl) ⟨f112, trivial⟩
   have hB' := bI1_of hsl' hlv hl28
   have g11 : m'.reg (Fin.ofNat 32 11) = w (4 ^ 31) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.init 0 0 8).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.init 0 0 8).eval _ = _
     exact lvSlot hsl (by simp [Lv.slots, lvBase])
   have hk := ip_regs_keep hm' (l := [(22, w D), (24, w (lS m D g))]) (by rfl) ⟨g22, g24, trivial⟩
   exit_intro
@@ -162,7 +162,7 @@ theorem B9057.leaf_24e4_0 : LeafGoal B9057.plan B9057.plan.cuts[288]! (B9057.pla
   have e4 : 4 ^ a / 4 = 4 ^ (a - 1) := by
     rw [show a = a - 1 + 1 by omega, four_div, Nat.add_sub_cancel]
   have g11' : m'.reg (Fin.ofNat 32 11) = w (4 ^ (a - 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.bin .srl (.var 11) (.lit 2)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.bin .srl (.var 11) (.lit 2)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 11 (by decide), g11]
     rw [w_shr2 h4, e4]
   have hk := ip_regs_keep hm' (l := [(22, w D), (24, w (lS m D g))]) (by rfl) ⟨g22, g24, trivial⟩
@@ -198,13 +198,13 @@ theorem B9057.leaf_24e4_1 : LeafGoal B9057.plan B9057.plan.cuts[288]! (B9057.pla
   have hsl' : SlotsAre m' (frame cfg m) (I1.slots m g D s .sq1) := lvSlotsKeep hm' (by decide) (by rfl) hsl
   have hB' := bI1_of hsl' hlv hl28
   have g10' : m'.reg (Fin.ofNat 32 10) = w (4 ^ a) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; show (Sym.var 11).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 10]; show (Sym.var 11).eval _ = _
     simp only [Sym.eval_var, v 11 (by decide), g11]
   have g11' : m'.reg (Fin.ofNat 32 11) = w (lS m D g - 0 * 0) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.var 24).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.var 24).eval _ = _
     simp only [Sym.eval_var, v 24 (by decide), g24]; rfl
   have g18' : m'.reg (Fin.ofNat 32 18) = w (0 * 2 ^ (a + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 18]; show (Sym.lit 0).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 18]; show (Sym.lit 0).eval _ = _
     simp [Sym.eval_lit, w]
   have hk := ip_regs_keep hm' (l := [(22, w D), (24, w (lS m D g))]) (by rfl) ⟨g22, g24, trivial⟩
   exit_intro
@@ -220,7 +220,7 @@ theorem B9057.leaf_24e4_1 : LeafGoal B9057.plan B9057.plan.cuts[288]! (B9057.pla
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 theorem B9057.leaf_24f8_0 : LeafGoal B9057.plan B9057.plan.cuts[289]! (B9057.plan.leaves addr% B9057 + 0x24f8)[0]! := by
@@ -313,7 +313,8 @@ private theorem set_addr (h : Pre cfg m) {x : Word}
 /-- `memset`'s `Pre` on `pull`. -/
 private theorem set_pre (h : Pre cfg m) (hc : Common cfg m mh)
     (h10 : mh.reg 10 = frame cfg m + w 12680) (h12 : mh.reg 12 = w 80) (hra : RetAligned mh) :
-    Fn.Memset.Pre mh := by
+    Fn.Memset.Pre mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   simp only [cfg_fs, cfg_stack] at hf hlo
   have t10 : (mh.reg 10).toNat = (frame cfg m).toNat + 12680 := by
@@ -516,7 +517,7 @@ theorem B9057.leaf_24f8_1 : LeafGoal B9057.plan B9057.plan.cuts[289]! (B9057.pla
     rw [e13, eD])
   have hsl' : SlotsAre m' (frame cfg m) (i1B m g D ++ [(384, w (lS m D g / S))]) :=
     SlotsAre.append hk0 ⟨s384, trivial⟩
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x2558 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x2558 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g10' : m'.reg 10 = frame cfg m + w 12680 := by
     rw [show m'.reg 10 = m'.reg (Fin.ofNat 32 10) from rfl]
     rd hm' 10; simp [Sym.eval, envF, entryEnv, Env.base, cfg]

@@ -1,11 +1,10 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip1Forms
-import ZesuExec.Fn.Memset.Final
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Memset.Spec
 
 /-!
 # `sort.block.block__anon_10553`: P1/P2 library: callee, cut facts, strictness (S28)
 
-* `memsetC`: `memset` (`memset+0x0`, `Fn/Memset` `memset_spec`) as a callee (the `pull` array);
+* `memsetC`: `memset` (`memset+0x0`, `Fn/Memset`) over `imageC` as a callee (the `pull` array);
 * the callee return pcs of P1/P2 (`ip1LtRets`, `ip1CpyRets`, `ip1SetRets`);
 * `ip_strict`: with distinct keys, range 0 of the level (`[0, L)`) strictly increasing;
 * cut facts for the start states of `Ip1Runs.lean`: `SF` (`i1_cut`), `SFt` (`i1t_cut`, phase `fe`),
@@ -14,18 +13,21 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre ltBy Sorted FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Callees -/
 
-/-- `memset` (`Fn/Memset`, `memset_spec`). -/
-def memsetC : Callee Machine zesuImage where
+/-- `memset` (`Fn/Memset`) over `imageC`: called with its `Pre` and the callees' contracts
+`Ctx`. -/
+def memsetC : Callee Machine imageC where
   entry := Fn.Memset.entry
   bound := Fn.Memset.bound
-  Pre _ _ := Fn.Memset.Pre
+  Pre _ _ m := Fn.Memset.Pre m ∧ Ctx
   Post _ _ := Fn.Memset.Post
-  spec _ _ := Fn.Memset.memset_spec
+  spec _ _ := fun m hpc hpre => hpre.2.ms m hpc hpre.1
 
 /-- The comparator's returns in P1/P2 (reachable: `B10553+0x2e64`, `B10553+0x2ee4`, `B10553+0x3880`,
 `B10553+0x38fc`). -/
@@ -59,7 +61,7 @@ theorem iF_le_len {m : Machine} {g D s : Nat} (hl : LvOk m g D) (hL : 512 ≤ lS
 theorem ip_strict {m : Machine} {g D x y : Nat} {G1 : Nat → Nat → Byte} (hp : Pre cfg m)
     (hl : LvOk m g D) (hi : MInv cfg (G0 cfg m) (sS m D) (sR m D) D g G1) (hxy : x < y)
     (hy : y < lS m D g) : ltR G1 x y = true := by
-  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2 rfl
+  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2.1 rfl
   obtain ⟨hD, h4, h8, -, hg, hgD, -⟩ := hl
   have hR : sR m D < D := Nat.mod_lt _ hD
   have hlen : D * sS m D + sR m D = len m := Nat.div_add_mod _ _
@@ -96,14 +98,14 @@ theorem i1_regs {pc : Nat} {ph : I1} (hA : (i1F pc ph).A m mh) :
 /-- A cut in `SF`. -/
 theorem i1_cut {pc : Nat} {ph : I1} (hA : (i1F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, _, hp, hpc, hc, -⟩ := i1_regs hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
 /-- `B10553+0x2f60` in `SFt` (`t0 = 0`). -/
 theorem i1t_cut {pc : Nat} (hA : (i1F pc .fe).A m mh) :
     Env.WF (envF cfg m mh) SFt ∧ Match (envF cfg m mh) SFt mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, _, hp, hpc, hc, hr⟩ := i1_regs hA
   have h5 : mh.reg 5 = w 0 := hr.1
   have hfs := cfg.fs_le
@@ -159,7 +161,7 @@ theorem sf_ov {i : Fin 32} {s : Sym} (hc : Common cfg m mh)
 /-- `B10553+0x3754` in `SFk` (slot 368 = `&pull[0]`). -/
 theorem i1k_cut {pc : Nat} (hA : (i1F pc .pp).A m mh) :
     Env.WF (envF cfg m mh) SFk ∧ Match (envF cfg m mh) SFk mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, kb, hp, hpc, hc, -, -, hs, -⟩ := i1F_iff.mp hA
   have h368 : FrameU64 mh (frame cfg m) 368 (fp m 53672) :=
     hs.get (by simp [I1.slots, i1L])
@@ -180,7 +182,7 @@ theorem i1k_cut {pc : Nat} (hA : (i1F pc .pp).A m mh) :
 /-- `B10553+0x3798` in `SPl`: `a2 = &pull[p]` (40 bytes) and the frame below `pull`. -/
 theorem i1p_cut {pc : Nat} (hA : (i1F pc .ph).A m mh) :
     Env.WF (envPl m mh) SPl ∧ Match (envPl m mh) SPl mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, kb, hp, hpc, hc, -, hL, -, -, -, hr⟩ := i1F_iff.mp hA
   have h12 : mh.reg 12 = fp m (53672 + 40 * a) := hr.2.1
   have ha : a ≤ 1 := hL.2.2
@@ -248,7 +250,7 @@ end
 theorem i1w2_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r2b).A m mh) :
     Env.WF (envBK cfg 7 none 6 none m mh) (SBK cfg 7 none 6 none) ∧
       Match (envBK cfg 7 none 6 none m mh) (SBK cfg 7 none 6 none) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, kb, hp, hpc, hc, hl, hL, -, ⟨G1, -, hs, -⟩, -, hr⟩ := i1F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF, hab, hkb⟩ := hL
   have hF := iF_le_len hl hL5 hsq
@@ -267,7 +269,7 @@ theorem i1w2_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r2b).A m mh) :
 theorem i1w3_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r3b).A m mh) :
     Env.WF (envBK cfg 17 none 16 none m mh) (SBK cfg 17 none 16 none) ∧
       Match (envBK cfg 17 none 16 none m mh) (SBK cfg 17 none 16 none) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, kb, hp, hpc, hc, hl, hL, -, ⟨G1, -, hs, -⟩, -, hr⟩ := i1F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF, hab, hkb⟩ := hL
   have hF := iF_le_len hl hL5 hsq
@@ -285,7 +287,7 @@ theorem i1w3_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .r3b).A m mh) :
 /-- An unreachable cut (assertion `False`). -/
 theorem i1x_cut {pc : Nat} {st : SState} {m mh : Machine} (hA : (i1X pc st).A m mh) :
     Env.WF ((i1X pc st).env m mh) st ∧ Match ((i1X pc st).env m mh) st mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := hA.elim
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := hA.elim
 
 /-! ## The cuts of P1/P2 (address order) -/
 

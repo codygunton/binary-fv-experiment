@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into the in-place pair loop (S28, P2 → P3; plan 302)
@@ -11,15 +10,16 @@ frame; the items are the level's start items (`IpPair` with `j = 0`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-- `decimal_step / buffer_size` as the run computes it. -/
@@ -179,8 +179,8 @@ theorem B9057.leaf_35b4_1 : LeafGoal B9057.plan B9057.plan.cuts[302]! (B9057.pla
   have g11 : m'.reg (Fin.ofNat 32 11) = w (pn0 m D g 0) := by
     rd hm' 11; simp [pn0, numAt]; rfl
   have g15 : m'.reg (Fin.ofNat 32 15) = w D := by rd hm' 15; exact s120
-  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
-  have g1' : m'.reg 1 = 0#64 := ZesuExec.Fn.Rotate.reg_at hm' 1
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (SortBlock.Rotate.reg_at hm' 27).trans r27
+  have g1' : m'.reg 1 = 0#64 := SortBlock.Rotate.reg_at hm' 1
   exit_intro
   all_goals dsimp only
   · exact he
@@ -287,7 +287,7 @@ theorem B9057.leaf_49bc_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.pla
   have hst := lvStepF hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' : SlotsAre m' (frame cfg m) (ip3S m g D s) := lvSlotsKeep hm' (by decide) (by rfl) hsl.left
   have g1 : m'.reg (Fin.ofNat 32 1) = w (pa m D g (j + 1)) := by
-    rw [C10553.pa_succ]; exact (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1
+    rw [C10553.pa_succ]; exact (SortBlock.Rotate.reg_at hm' 1).trans r1
   have g11 : m'.reg (Fin.ofNat 32 11) = w (pn0 m D g (j + 1)) := by
     rd hm' 11
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s232, s216, s120, pfl]
@@ -297,8 +297,8 @@ theorem B9057.leaf_49bc_0 : LeafGoal B9057.plan B9057.plan.cuts[315]! (B9057.pla
       (C10553.pair_succ (m := m) (g := g) (j := j) hD).2.2.2]
     by_cases h : pnn m D g j < D <;> simp only [h, if_true, if_false] <;> congr 1 <;> omega
   have g15 : m'.reg (Fin.ofNat 32 15) = w D := by rd hm' 15; exact s120
-  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
-  have g1' : m'.reg 1 = mh.reg 1 := ZesuExec.Fn.Rotate.reg_at hm' 1
+  have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := (SortBlock.Rotate.reg_at hm' 27).trans r27
+  have g1' : m'.reg 1 = mh.reg 1 := SortBlock.Rotate.reg_at hm' 1
   obtain ⟨G1, Gc, h1, h2, h3⟩ := hit
   exit_intro
   all_goals dsimp only

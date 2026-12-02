@@ -12,8 +12,9 @@ import ZesuExec.Fn.SortBlock.C9057.LvElemCuts
 
 namespace ZesuExec.Fn.SortBlock.C9057.S2
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe)
 
 /-- `SIx`'s cut facts: the element `items[ix]` and the frame. -/
@@ -104,7 +105,7 @@ theorem s2_pair {x : Vars} {G1 Gp : Nat → Nat → Byte} (h : S2Ctx m x G1 Gp) 
 /-- `B9057+0x5340` in `SSw 21 11 11 11`. -/
 theorem s2b98_cut (hA : (s2F .b98).A m mh) :
     Env.WF (envSw 21 11 11 11 m mh) (SSw 21 11 11 11) ∧ Match (envSw 21 11 11 11 m mh) (SSw 21 11 11 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S2.pc .b98 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S2.pc .b98 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, G, hctx, hs, -, -, ht, hf, hb2⟩ := hP
   obtain ⟨hK, hamA, hmAe, -, -, hb2a, hb2K⟩ := s2_pair hctx
@@ -123,7 +124,7 @@ theorem s2b98_cut (hA : (s2F .b98).A m mh) :
 /-- `B9057+0x55f8` in `SIx (24·a3)`. -/
 theorem s2e50_cut (hA : (s2F .e50).A m mh) :
     Env.WF (envIx ixHead m mh) (SIx (ix24 13)) ∧ Match (envIx ixHead m mh) (SIx (ix24 13)) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S2.pc .e50 := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S2.pc .e50 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Ch, G, hctx, hs, -, -, -, -, hix⟩ := hP
   obtain ⟨-, hamA, hmAe, hna, -⟩ := s2_pair hctx
@@ -145,7 +146,7 @@ theorem s2e50_cut (hA : (s2F .e50).A m mh) :
 theorem s2ebc_cut (hA : (s2F .ebc).A m mh) :
     Env.WF (envIx ixRet m mh) (SIx (.bin .sub (.var 22) (.var 21))) ∧
       Match (envIx ixRet m mh) (SIx (.bin .sub (.var 22) (.var 21))) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S2.pc .ebc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S2.pc .ebc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Ch, G, hctx, hs, -, -, -, -, hix, -⟩ := hP
   obtain ⟨-, hamA, hmAe, hna, -⟩ := s2_pair hctx
@@ -271,7 +272,7 @@ theorem s2d_ix24 {k : Nat} (hk : k < 2 ^ 28) (h10 : mh.reg (Fin.ofNat 32 10) = w
 
 /-- `B9057+0x578c`, `a0 = 0`, `minA ≠ blockA.start`, in `SD0`. -/
 theorem s2d0_cut (hA : (s2F .d0).A m mh) :
-    Env.WF (envD0 m mh) SD0 ∧ Match (envD0 m mh) SD0 mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (envD0 m mh) SD0 ∧ Match (envD0 m mh) SD0 mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = S2.pc .d0 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, -, hD, -, hM, -, hK, -, h0, hne⟩ := hP
@@ -365,7 +366,7 @@ theorem s2d_ra {env : Env} {bs k : Nat} (hk : k < 2 ^ 28)
 
 /-- `B9057+0x578c`, `a0 ≥ 1`, `minA ≠ blockA.start`, in `SD1`. -/
 theorem s2d1_cut (hA : (s2F .d1).A m mh) :
-    Env.WF (envD1 m mh) SD1 ∧ Match (envD1 m mh) SD1 mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (envD1 m mh) SD1 ∧ Match (envD1 m mh) SD1 mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = S2.pc .d1 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, -, hD, -, hM, -, hK, -, h0, hne⟩ := hP
@@ -443,7 +444,7 @@ theorem s2d1_cut (hA : (s2F .d1).A m mh) :
 
 /-- `B9057+0x578c`, `a0 = 0`, `minA = blockA.start`, in `SD2`. -/
 theorem s2d2_cut (hA : (s2F .d2).A m mh) :
-    Env.WF (envD2 m mh) SD2 ∧ Match (envD2 m mh) SD2 mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (envD2 m mh) SD2 ∧ Match (envD2 m mh) SD2 mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = S2.pc .d2 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, -, hD, -, hM, -, hK, -, h0, heq⟩ := hP
@@ -517,7 +518,7 @@ theorem s2d2_cut (hA : (s2F .d2).A m mh) :
 
 /-- `B9057+0x578c`, `a0 ≥ 1`, `minA = blockA.start`, in `SD3`. -/
 theorem s2d3_cut (hA : (s2F .d3).A m mh) :
-    Env.WF (envD3 m mh) SD3 ∧ Match (envD3 m mh) SD3 mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (envD3 m mh) SD3 ∧ Match (envD3 m mh) SD3 mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = S2.pc .d3 := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, hsl, hP, hr⟩ := s2F_A hA
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, hctx, hs, -, hD, -, hM, -, hK, -, h0, heq⟩ := hP

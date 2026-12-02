@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves1
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the leaves of the quad ends `B9057+0x1ab8` and `B9057+0x24b0`
@@ -10,8 +9,9 @@ Each: leaf 0 to the next quad's head (`e < len`), leaves 1, 2 to the 4-way exit 
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk)
 
 set_option maxRecDepth 8000

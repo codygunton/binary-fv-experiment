@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW3Bw2
 import ZesuExec.Fn.SortBlock.C10553.IpMergeLib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `mergeInternal`'s end (S33 wave 2, W3)
@@ -11,8 +10,10 @@ done (`md`, `B9057+0x5c7c`), by `mergedP_doneY_swap` (`C10553/IpMergeLib.lean`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S3
 

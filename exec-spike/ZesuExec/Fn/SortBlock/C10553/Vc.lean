@@ -1,7 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Forms
-import ZesuExec.Fn.BaLessThan.Final
 import ZesuExec.Vc.Assemble
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553` in the obligation framework
@@ -23,9 +21,10 @@ Plan `B10553` over `σ = ` the entry machine. Cut points (new ones are appended 
 | 9 | `B10553+0x5d50` | `epiF` (the epilogue join) | `SE cfg` |
 
 The comparator calls return to `B10553+0x80`, `B10553+0xb8`, `B10553+0xf0`, `B10553+0x5d30`; their
-contract is `BaLessThan.l5392_spec` with `Preserved` (`ltC`).
+contract is `BaLessThan.Contract imageC`, carried by the assertions (`Ctx`), with `Preserved`
+(`ltC`).
 
-Budgets: `bound = 2^64` at the entry (the sort's instruction count for any length below
+Budgets: `bound = 2^64` at the entry (`Spec.lean`; the sort's instruction count for any length below
 `2^32 / 104` is far below it); a swap loop costs 6 instructions per byte (`bW`, the byte index
 read off the loop register), a comparator call `BaLessThan.bound`; the constants are the longest
 path to the epilogue plus its 18 instructions.
@@ -36,8 +35,6 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
 /-! ## Budgets -/
 
-def bound : Nat := 2 ^ 64
-
 /-- The byte index of a swap loop: register `lo` minus the items' base minus `base`. -/
 def kOf (lo base : Nat) (m mh : Machine) : Nat := (mh.reg (Fin.ofNat 32 lo) - ptr m).toNat - base
 
@@ -45,13 +42,14 @@ def bW (lo base K : Nat) (m mh : Machine) : Nat := 6 * (cfg.E - kOf lo base m mh
 
 /-! ## The comparator -/
 
-/-- `computeHash…lessThan` (`BaLessThan.l5392_spec`), with `Preserved`. -/
-def ltC : Callee Machine zesuImage where
+/-- `computeHash…lessThan` over `imageC`: called where its `PreAt imageC` and the callees'
+contracts `Ctx` hold, it returns with `Post` and `Preserved`. -/
+def ltC : Callee Machine imageC where
   entry := BaLessThan.entry
   bound := BaLessThan.bound
-  Pre _ _ m := BaLessThan.Pre m
+  Pre _ _ m := BaLessThan.PreAt imageC m ∧ Ctx
   Post _ _ m m' := BaLessThan.Post m m' ∧ Fn.Preserved m m'
-  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (BaLessThan.l5392_spec m hpc hpre)
+  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (hpre.2.ba m hpc hpre.1)
 
 /-! ## The short input's cuts (the plan is in `C10553/Plan.lean`) -/
 

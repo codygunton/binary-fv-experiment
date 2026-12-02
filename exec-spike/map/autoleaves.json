@@ -8,7 +8,7 @@
    "command": "zesu_auto",
    "imports": ["ZesuExec.Fn.SortBlock.C10553.Leaves"],
    "open": ["ZesuExec ZesuExec.Sym ZesuExec.Vc", "ZesuExec.Fn.MergeInPlace (ltBy)",
-            "ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)"],
+            "ZesuExec.Fn.Rotate (SliceIs revAt rev)", "ZesuExec.Fn.SortBlock.Rotate (RegsAre)"],
    "options": [["maxRecDepth", "4000"]],
    "assemble": "ZesuExec.Fn.SortBlock.C10553.Proof",
    "peak_module": "ZesuExec.Fn.SortBlock.C10553.Leaves"
