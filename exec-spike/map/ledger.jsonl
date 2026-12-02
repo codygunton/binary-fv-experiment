@@ -3822,3 +3822,5 @@
 {"schema": 2, "rec": "stop", "id": 915, "agent": "S38Frame", "ts": "2026-12-02T08:56:06Z", "outcome": "open", "note": "S38.4 steps 1-5, F0 and Rotate converted; F1 and plan-binder tooling remain"}
 {"schema": 2, "rec": "start", "id": 916, "ts": "2026-12-02T08:58:20Z", "fn": "F1", "item": "S38.4 plan-image tooling + F1 conversion", "kind": "infra", "agent": "S38FrameF1", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:18Z", "fn": "zkvm_abort", "item": "S38.5 convert Abort", "kind": "infra", "agent": "CvAbort", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvAbort", "ts": "2026-12-02T11:43:37Z", "outcome": "closed", "note": "S38.5 zkvm_abort converted; hashes and axiom lists unchanged; checks pass"}

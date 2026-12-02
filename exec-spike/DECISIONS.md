@@ -1456,3 +1456,27 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## D-S38.5-Abort-a–b. `zkvm_abort` converted (CvAbort, 2026-12-02, branch `cv-abort`)
+
+### D-S38.5-Abort-a. `abort_spec_of` takes the `ecall`'s two parcels besides `image.Sub img`
+- **Question:** `Post` says the machine stops (`next zesuImage m' = none`) and reads the exit
+  `ecall` (`ziskExit zesuImage m'`). Over any image (`PostAt img`) these facts are about `img`;
+  `Image.Sub` carries transitions from `image` to `img` but not their absence, so RECIPE step 5's
+  `abort_spec_of (img) (h : image.Sub img) : Contract img` is not provable. **Options:** (a) weaken
+  `PostAt` to drop the stop facts (rule 7: no); (b) take `image.SegsIn img` (Final would name the
+  segment's index in `zesuImage`, 63, by hand, or `zmap gen` would change, outside the item);
+  (c) take `image.Sub img` and `img.half? ecallPc = some 0x73`, `img.half? (ecallPc+2) = some 0`
+  (at a `≡ 2 mod 4` pc no image has a 4-byte instruction or service word), given at `zesuImage` in
+  `Final.lean` by kernel `decide` as before the conversion. **Choice:** (c). **Rule:** anything
+  else: fewer trusted lines, smaller scope; as D-S38.5-Memmove-a. **Evidence:** `Image/Mono.lean`
+  `Image.Sub`; `Fn/SvcSteps.lean` `cStop`; `Service/Arch.lean` `Svc.fetchAny`. **Undo:** revert
+  `Fn/Abort/Proof.lean`, `Final.lean`.
+
+### D-S38.5-Abort-b. `Pre` stays in `Spec.lean`; `Post`, `abort_sail`, the witness in `Final.lean`
+- **Choice:** `Pre` mentions no image, so it keeps its name and text in `Spec.lean` (no `PreAt`);
+  `Spec.lean` adds `PostAt img` and `Contract img`; `Final.lean` holds `Post` with its old text,
+  `abort_spec := abort_spec_of zesuImage image_sub …`, `abort_sail` (moved from `Proof.lean`),
+  `witness`, `pre_nonvacuous`. No caller imports `Abort.Proof` (only `Abort/Axioms.lean`, now on
+  `Final`, and `ZesuExec.lean`; `Vc/Legacy.lean` names the theorems, unchanged). **Rule:** S38.5
+  layout; D-S38.4f (statements identical). **Undo:** revert `Fn/Abort`.
