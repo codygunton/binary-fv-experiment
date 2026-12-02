@@ -3892,3 +3892,9 @@
 {"schema": 2, "rec": "stop", "id": 920, "agent": "CvSortBlock2", "ts": "2026-12-02T16:59:36Z", "outcome": "closed", "note": "SortBlock S38.5 conversion built, checked, recorded; cv-sortblock fast-forwarded"}
 {"schema": 2, "rec": "start", "id": 924, "ts": "2026-12-02T17:34:26Z", "fn": null, "item": "S38.6-globals", "kind": "infra", "agent": "S38Globals", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 924, "agent": "S38Globals", "ts": "2026-12-02T18:05:33Z", "outcome": "closed", "note": "S38.6: Image/Names, Image/Gen, addr% fallback, image_sensitive.json removed; zesu-status identical to base"}
+{"schema": 2, "rec": "start", "id": 914, "ts": "2026-12-01T17:13:36Z", "fn": null, "item": "S38.7.1 module-system probe (Fn/Rotate)", "kind": "infra", "agent": "S38ProbeMod", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 914, "agent": "S38ProbeMod", "ts": "2026-12-02T03:56:16Z", "outcome": "closed", "note": "S38.7.1 module probe: report probes/MODULE.md"}
+{"schema": 2, "rec": "start", "id": 914, "ts": "2026-12-01T17:13:47Z", "fn": null, "item": "S38.7.2 toolchain probe 4.36.0", "kind": "infra", "agent": "S38ProbeTc", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 914, "agent": "S38ProbeTc", "ts": "2026-12-01T22:16:58Z", "outcome": "closed", "note": "4.36 probe: 446/903 build, 13 fail, peak 49.8 GiB; report probes/TOOLCHAIN.md"}
+{"schema": 2, "rec": "start", "id": 925, "ts": "2026-12-02T18:34:39Z", "fn": null, "item": "S38 gate: clean build, scenarios, hashes, costs", "kind": "infra", "agent": "S38Gate", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 925, "agent": "S38Gate", "ts": "2026-12-02T19:47:25Z", "outcome": "closed", "note": "Gate S38: clean 21.5 min, crit 5.6 min, peak 15.1 GiB; scenarios 1,2,5,6b,7,8; BUILDPROFILE.md After S38"}

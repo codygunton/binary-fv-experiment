@@ -397,3 +397,58 @@ Tier-2 rows: calls that returned within the tool deadline, plus backgrounded one
 - Per-command times from `DeclTime.lean` (trace.profiler names no declarations): frontend loop, async off, initializers enabled; five lane results whose commands took 0 s (imports rebuilt by a scenario at the time) rerun alone.
 - Scenario edits: own-line comments for 1, 3a, 4; a same-line comment (6) and a message string (6b) in LeafCheck; scenario 2 adds the 32-instruction `HashMap([20]u8,…).deinit` via `gen_image.py`; 8 copies `Scratch/FreeProof` to `Fn/S37Free/Proof.lean` (namespace `Scratch.S37Free`) imported from the root.
 - Pipeline: `imagecheck.py` with its fence minus its own `flock` (the run held the lock); `buildstat.py` killed at 140 GiB with 16 jobs, rerun at `-j 8`.
+
+## After S38
+Gate S38 (plan S38.9), measured 2026-12-02 18:31–19:43 UTC by S38Gate on `exec-spike` at `75cd50b0` (after S38.6), in the profile worktree detached at that commit. Method as the post-S38.2 re-measurement: `rm -rf .lake/build`, then `/usr/bin/time python3 tools/build.py --profile`; module wall, CPU and peak from `build.py`'s sampler (`map/build.json` rows of this commit), critical path from its lakeprof report. Differences: grant `--mem 90` (S38.2: 150 GiB), giving `N=6` (S38.2: 5); the CI clean build `ci-full8` (50 GiB grant) ran beside it from start to end; load 15.8 at the start (D-S38-gate-a). Scenarios: `build.py --profile --mem 90` from the fully built tree, edit reverted and the tree rebuilt between scenarios (D-S38-gate-e). Data: `map/buildprofile/75cd50b0/`.
+
+| Measure | Target | Before S38 (S37) | After S38.2 | After S38 | met? |
+|---|---|---|---|---|---|
+| Clean full build, wall, within 150 GiB | ≤ 20 min | 89.6 min | 39.5 min (2,368 s) | 21.5 min (1,289 s; 1,231 jobs, `N=6` at 90 GiB, CPU 3.7 h) | no |
+| Critical path | ≤ 6 min | 35.3 min | 8.3 min (497 s) | 5.6 min (336 s) | yes |
+| Highest module peak | ≤ 8 GiB | 45.6 GiB | 24.1 GiB | 15.1 GiB (`SortBlock/C9057/Ip1Run/R8`) | no |
+| Slowest module alone | ≤ 300 s | 1,486 s | 159 s | 118 s (`SortBlock/C9057/Ip1Run/R21`) | yes |
+| Add one function: modules rebuilt outside it | ≤ 5 | 548 | – | 103 (and `Test.Decode` failed; cone 105) | no |
+| Edit one leaf of `Fn/TX`: modules rebuilt outside `Fn/TX` | ≤ 5 | about 40 (54 in all) | – | 10 (20 in all) | no |
+| Add a lemma to a family library: rebuilt outside the family | ≤ 5 | about 280 (297 in all) | – | 471 (508 in all) | no |
+| `make map`: Lean files changed | 0 | 2 | – | 0 | yes |
+| Branch ready to pushed, median | ≤ 15 min | hours | – | 239 min (35 branches); 123 min per merge (12 merges) | no |
+
+Missed targets, measurement and modules responsible:
+- *Clean build 21.5 min.* `build.py` runs `N` modules at once only if Lake's 1 GiB plus the `N` largest peaks fit the grant; at 90 GiB the ten modules above 8 GiB allow `N=6` (by this build's peaks, seven would need 96.6 GiB). Wall is CPU 3.7 h spread over 6 module slots plus each module's own threads; the scope peaked at 51.5 GiB. Not run at 150 GiB (D-S38-gate-a), so the number is for 90 GiB with a 50 GiB build beside it.
+- *Peak 15.1 GiB.* Ten modules above 8 GiB: `SortBlock/C9057/Ip1Run/R8` 15.07, `R12` 14.96, `R23` 14.95, `R22` 14.95, `R21` 14.95, `SszRoot/Table` 11.23, `Interp/Lemmas` 9.46, `C9057/Ip1Run/R15` 9.18, `R13` 8.81, `C9057/IpRun/R2` 8.75. The `Ip1Run/R<k>` files are `sym_run` parts of S38.2 item 2 (R21, R22, R23 hold one `sym_run` each at 14.95 GiB, so one run alone is above 8 GiB; R8 holds six, R12 two).
+- *Add one function: 103 outside.* `Image/All.lean` (`zesuImage`, imports every function's `Image.lean`) changes with every function added; its cone (108) holds the `Final.lean` files, `Fn/Common`, `Fn/GuestMain/Spec`, `Test/*` and their importers. `Image/Expected.lean` (decode table) and `Test/AddrGen.lean` change too. `Test/Decode` failed with "maximum recursion depth" (`Test/Decode.lean:49`), as in S37 scenario 2 (rule 26); `ZesuExec` was not reached.
+- *TX leaf: 10 outside.* `Fn/TX/Leaves2` → `TX/Proof` → `TX/Final`, imported by `DTF/Final` and `Compliance/TX`; then `DTF/Sail`, `DTF/Axioms`, `Compliance/DTF`, `Compliance/DTFAgree`, `Axioms`, `Test/Vc`, `Test/Auto`, `ZesuExec`.
+- *Family lemma: 471 outside.* `Fn/Rotate/Spec.lean` imports `Fn/Rotate/Model.lean`, which holds the definitions the contracts need and the lemmas together; `Rotate/Spec` is imported by `MergeInPlace/Spec`, `SortBlock/RotCuts`, `MemSwap/C9080/Final`, `AeLessThan/Final`, `BaLessThan/Final`, so the MergeInPlace and SortBlock trees rebuild (`build.py --cone`: 508; S37's `Model` cone was 297).
+- *Ready to pushed 239 min.* Per branch: ready = committer time of its tip, pushed = first `origin/exec-spike` reflog push containing it (D-S38-gate-f; `merges.json`). The 25 `cv-*` branches waited 95–351 min for the `cv-all` integration (pushed 11:21 local); `s38-framework` 378 min (engine merge, whole-tree check); `s33` 264 min, `s38-hot1..4` 137–202 min. Fastest: the combined S34 merge 1.6 min, `s383` 9.5 min, `s38-globals` 22.8 min, `cv-sortblock` 26 min.
+
+| scenario (from a fully built tree) | change | rebuilt | outside | wall s | scope peak GiB | critical path s | S37: rebuilt, wall s |
+|---|---|---|---|---|---|---|---|
+| 1 | comment line after the imports of `Image/All.lean` (`Image/Gen.lean` is gone; D-S38-gate-b) | 103 | 102 | 99 | 7.9 | 95 | 549, 2,566 |
+| 2 | `HashMap([20]u8,…).deinit` added: `gen_image.sh`, `convert.json`, `zmap gen` (new `Fn/S38Hmd/Addr`, `Image`; D-S38-gate-c) | 105 + 1 failed | 103 | 102 | 8.2 | 98 | 548, 2,423 |
+| 5 | `Fn/TX/Leaves2.lean` `common_keep`, +1 line (`skip`) | 20 | 10 | 95 | 2.1 | 92 | 54, 464 |
+| 6b | error-message string in `Vc/LeafCheck.lean` | 48 | 47 | 100 | 2.5 | 95 | 127, 804 |
+| 7 | lemma `SliceIs.refl_congr` added to `Fn/Rotate/Model.lean` | 508 | 471 | 997 | 53.0 | 321 | 297, 2,271 |
+| 8 | new `Fn/S38Free/Proof.lean` (FS's leaves copied; D-S38-gate-d) + root import | 2 | 1 | 3.5 | 0.4 | 1.4 | 2, 5 |
+
+Statements and axioms (`hashes.json`, `axiom_guards.json`):
+- `lake exe zesu-status` (run by `make map` in the built tree; `map/status.json` regenerated byte-identical) against `d17d0b56`'s `map/status.json`: of the 31 functions with an end theorem there, `spec` differs for 31, `pre` for 23, `post` for 7. All of it happens at `78d8b3ee`, the S38.1 merge of the combined S34 branch (S34's machine model: compressed decoding, `next`, `Configured.misa`; `STATEMENTS.md` § S34); the hash covers every package definition a statement uses. From `78d8b3ee` to `75cd50b0`: 0 of 35 functions changed in `spec`, `pre` or `post`; `cuts`/`callees` changed with the conversion (D-S38-gate-g).
+- `#guard_msgs` axiom guards: 162 theorems guarded at `d17d0b56`, all 162 present at `75cd50b0` with identical text (143 moved into `Fn/<F>/Axioms.lean`), 51 new; the clean build checks every guard.
+
+Cost per step (`zmap cost agents`, session dollars after the baseline $3,058.80, reached 2026-12-01 15:20:56 UTC; coordinator split by the time windows of the steps; `cost_steps.json`; D-S38-gate-h):
+
+| step | agents | $ |
+|---|---|---|
+| S38.1 land what is built | coordinator | 5.30 |
+| S38.2 hot spots | S38Auto 18.20, S38Assemble 14.40, S38SymRun 10.44, S38Tables 8.33 | 51.37 |
+| S38.3 build tool | S38Build | 8.84 |
+| coordinator during S38.2, S38.3, S38.8 (merges, `ci_full.sh`) | coordinator | 10.74 |
+| S38.4 framework | S38Frame 28.97, S38FrameF1 24.06, coordinator 3.19 | 56.22 |
+| S38.5 conversion | 28 `Cv*` agents 232.69 (largest CvSortBlock 18.98, CvMIP 18.88, CvTX 16.94), coordinator 21.19 | 253.88 |
+| S38.6 old globals | S38Globals 9.29, coordinator 0.33 | 9.62 |
+| S38.7 probes | S38ProbeMod 12.65, S38ProbeTc 11.79 | 24.44 |
+| S38.8 policies | coordinator only (row above) | – |
+| gate | S38Gate 8.18, coordinator 0.77 | 8.95 |
+| **S38** | | **429.36** |
+| outside S38 after the baseline | S34BadResume | 18.70 |
+
+Revision-4 spend by `zmap cost agents`: $3,506.88 at this writing, above rule 21's $3,500 checkpoint. The probes' ledger lines (`probes/ledger-probe-{mod,tc}.jsonl`) are appended to `map/ledger.jsonl`, so their dollars count as in items.

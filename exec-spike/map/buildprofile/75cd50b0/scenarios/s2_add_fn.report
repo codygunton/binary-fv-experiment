@@ -1,0 +1,16 @@
+Critical path
+  time [s]           [cum]          drv
+----------  -----  -------  ------  ------------------------
+       0.6   0.6%      0.6    0.6%  ZesuExec.Fn.S38Hmd.Image
+      40.0  40.8%     40.6   41.4%  ZesuExec.Image.All
+       0.6   0.7%     41.2   42.0%  ZesuExec.Fn.Common
+       6.5   6.6%     47.7   48.6%  ZesuExec.Fn.F2.Final
+      22.0  22.4%     69.7   71.1%  ZesuExec.Fn.F3.Final
+       0.9   0.9%     70.6   71.9%  ZesuExec.Fn.F6.Final
+       0.6   0.6%     71.2   72.6%  ZesuExec.Fn.F6.Sail
+       1.8   1.8%     73.0   74.4%  ZesuExec.Compliance.F6
+       2.8   2.9%     75.8   77.3%  ZesuExec.Fn.F6.Axioms
+       2.6   2.7%     78.4   79.9%  ZesuExec.Axioms
+       2.7   2.8%     81.1   82.7%  ZesuExec.Test.Vc
+      17.0  17.3%     98.1  100.0%  ZesuExec.Test.Auto
+

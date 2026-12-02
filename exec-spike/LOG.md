@@ -2745,3 +2745,18 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   content; `Gen.lean` was 109), `Fn/F1/Image.lean` 105 → 114, `Fn/F1/Addr.lean` 83 → 86;
   `Image/Names.lean` (986) is gone; `ZesuExec/Addrs.lean` 983 changes only when `Machine`'s
   four names change. Ledger 924, closed.
+
+## Gate S38 (S38Gate, 2026-12-02, branch `s38-gate`, measured at `75cd50b0`)
+- Clean build from empty `.lake/build` in the profile worktree, `build.py --profile --mem 90`
+  (`N=6`, `ci-full8` beside it): 21.5 min wall, critical path 5.6 min, highest module peak
+  15.1 GiB (`SortBlock/C9057/Ip1Run/R8`), slowest module 118 s (`Ip1Run/R21`); 1,231 jobs rc 0.
+- Scenarios (rebuilt outside / in all, wall): 1 `Image/All` comment 102/103, 99 s; 2 one function
+  added 103/105 + `Test.Decode` failed, 102 s; 5 TX leaf 10/20, 95 s; 6b LeafCheck string 47/48,
+  100 s; 7 Rotate lemma 471/508, 997 s; 8 new directory 1/2, 3.5 s. `make map`: 0 Lean files.
+- Ready to pushed: median 239 min per branch (35), 123 min per merge (12).
+- Targets met: critical path, slowest module, `make map`. Missed: clean build, peak, add one
+  function, TX leaf, family lemma, ready to pushed (`BUILDPROFILE.md` § After S38).
+- Hashes: 31 `spec` hashes differ from `d17d0b56`, all at the S38.1 merge `78d8b3ee`; 0 of 35
+  differ from `78d8b3ee` to `75cd50b0` (D-S38-gate-g). Axiom guards: 162 of 162 identical text.
+- Cost: S38 $429.36 (S38.5 $253.88); revision-4 total $3,506.88, past rule 21's $3,500.
+  Decisions D-S38-gate-a–i. Ledger 925 (S38Gate).

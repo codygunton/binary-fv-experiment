@@ -1,0 +1,8598 @@
+[
+{
+"module": "BinaryFv.Binary.Address",
+"wall_s": 0.175,
+"cpu_s": null,
+"peak_gib": null,
+"threads": 6
+},
+{
+"module": "BinaryFv.Binary.ProgramImage",
+"wall_s": 0.272,
+"cpu_s": null,
+"peak_gib": 0.45,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Analysis.StackFlow",
+"wall_s": 0.61,
+"cpu_s": 0.42,
+"peak_gib": 1.34,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.ELF.Decode",
+"wall_s": 0.731,
+"cpu_s": 0.19,
+"peak_gib": 0.803,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.ELF.Elf64",
+"wall_s": 0.652,
+"cpu_s": 0.23,
+"peak_gib": 0.446,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Decode",
+"wall_s": 0.549,
+"cpu_s": 0.34,
+"peak_gib": 1.235,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.Arithmetic",
+"wall_s": 0.789,
+"cpu_s": 0.98,
+"peak_gib": 1.458,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.ControlFlow",
+"wall_s": 0.802,
+"cpu_s": 0.78,
+"peak_gib": 1.441,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.DataAddress",
+"wall_s": 1.0,
+"cpu_s": 0.87,
+"peak_gib": 1.438,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.Load",
+"wall_s": 0.971,
+"cpu_s": 0.78,
+"peak_gib": 1.456,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.Memory",
+"wall_s": 0.64,
+"cpu_s": 0.48,
+"peak_gib": 1.403,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.RegisterOp",
+"wall_s": 0.637,
+"cpu_s": 0.53,
+"peak_gib": 1.422,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.ShiftOr",
+"wall_s": 0.613,
+"cpu_s": 0.5,
+"peak_gib": 1.405,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.StackAddi",
+"wall_s": 1.7,
+"cpu_s": 1.48,
+"peak_gib": 1.473,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.StackAddiDispatch",
+"wall_s": 0.651,
+"cpu_s": 0.44,
+"peak_gib": 1.373,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.Store",
+"wall_s": 0.823,
+"cpu_s": 0.99,
+"peak_gib": 1.473,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.Execute.StoreByte",
+"wall_s": 0.725,
+"cpu_s": 0.48,
+"peak_gib": 1.406,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Instruction.RegisterRuns",
+"wall_s": 3.7,
+"cpu_s": 42.46,
+"peak_gib": 1.724,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Logic.Framing",
+"wall_s": 0.765,
+"cpu_s": 0.32,
+"peak_gib": 1.239,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Logic.LoadedImage",
+"wall_s": 0.624,
+"cpu_s": 0.46,
+"peak_gib": 1.395,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Logic.RegisterAgree",
+"wall_s": 0.739,
+"cpu_s": 0.29,
+"peak_gib": 1.223,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Logic.SepLogic",
+"wall_s": 1.0,
+"cpu_s": 1.59,
+"peak_gib": 1.482,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Model.Abi",
+"wall_s": 0.546,
+"cpu_s": 0.14,
+"peak_gib": 0.416,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Model.Address",
+"wall_s": 0.172,
+"cpu_s": 0.12,
+"peak_gib": 0.419,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Model.SailEnumAux",
+"wall_s": 5.0,
+"cpu_s": 5.69,
+"peak_gib": 1.87,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Model.State",
+"wall_s": 0.603,
+"cpu_s": 0.09,
+"peak_gib": 0.296,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.Fetch",
+"wall_s": 4.9,
+"cpu_s": 7.35,
+"peak_gib": 1.574,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.FetchMemory",
+"wall_s": 0.801,
+"cpu_s": 0.74,
+"peak_gib": 1.461,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.NormalState",
+"wall_s": 0.727,
+"cpu_s": 0.55,
+"peak_gib": 1.431,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.PhysicalAccess",
+"wall_s": 0.686,
+"cpu_s": 0.34,
+"peak_gib": 1.243,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.Pmp",
+"wall_s": 0.844,
+"cpu_s": 0.6,
+"peak_gib": 1.396,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.StoreMemoryWrite",
+"wall_s": 0.736,
+"cpu_s": 0.39,
+"peak_gib": 1.286,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.StoreTranslation",
+"wall_s": 0.737,
+"cpu_s": 0.43,
+"peak_gib": 1.248,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Platform.Translation",
+"wall_s": 0.884,
+"cpu_s": 0.64,
+"peak_gib": 1.407,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.Call",
+"wall_s": 0.808,
+"cpu_s": 0.25,
+"peak_gib": 1.0,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.ControlFlow",
+"wall_s": 0.899,
+"cpu_s": 1.23,
+"peak_gib": 1.497,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.FallThrough",
+"wall_s": 0.722,
+"cpu_s": 0.47,
+"peak_gib": 1.415,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.GenericRetire",
+"wall_s": 0.733,
+"cpu_s": 0.34,
+"peak_gib": 1.253,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.Hart",
+"wall_s": 1.3,
+"cpu_s": 0.91,
+"peak_gib": 1.44,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.LandingPad",
+"wall_s": 4.6,
+"cpu_s": 4.41,
+"peak_gib": 1.61,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.Postlude",
+"wall_s": 0.723,
+"cpu_s": 0.25,
+"peak_gib": 0.839,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.StackAddi",
+"wall_s": 1.1,
+"cpu_s": 0.76,
+"peak_gib": 1.447,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.TryStep",
+"wall_s": 0.723,
+"cpu_s": 0.48,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "BinaryFv.RiscV.Step.TryStepStackAddi",
+"wall_s": 0.976,
+"cpu_s": 0.99,
+"peak_gib": 1.485,
+"threads": 6
+},
+{
+"module": "Evm",
+"wall_s": 0.724,
+"cpu_s": 0.25,
+"peak_gib": 1.108,
+"threads": 6
+},
+{
+"module": "Evm.Defs",
+"wall_s": 9.0,
+"cpu_s": 12.63,
+"peak_gib": 1.824,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Execute",
+"wall_s": 5.8,
+"cpu_s": 8.61,
+"peak_gib": 1.603,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Gas",
+"wall_s": 2.1,
+"cpu_s": 2.63,
+"peak_gib": 1.479,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Instructions",
+"wall_s": 0.609,
+"cpu_s": 0.15,
+"peak_gib": 0.482,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Interpreter",
+"wall_s": 1.3,
+"cpu_s": 1.33,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Machine",
+"wall_s": 1.0,
+"cpu_s": 0.9,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Precompiles",
+"wall_s": 1.0,
+"cpu_s": 0.7,
+"peak_gib": 1.424,
+"threads": 6
+},
+{
+"module": "Evm.Evm.Transaction",
+"wall_s": 2.8,
+"cpu_s": 3.42,
+"peak_gib": 1.489,
+"threads": 6
+},
+{
+"module": "Evm.Exceptions",
+"wall_s": 0.671,
+"cpu_s": 0.41,
+"peak_gib": 1.296,
+"threads": 6
+},
+{
+"module": "Evm.Executor.Block",
+"wall_s": 1.3,
+"cpu_s": 1.16,
+"peak_gib": 1.463,
+"threads": 6
+},
+{
+"module": "Evm.Executor.BlockAccessList",
+"wall_s": 2.2,
+"cpu_s": 2.67,
+"peak_gib": 1.534,
+"threads": 6
+},
+{
+"module": "Evm.Executor.Payload",
+"wall_s": 0.818,
+"cpu_s": 0.37,
+"peak_gib": 1.255,
+"threads": 6
+},
+{
+"module": "Evm.Executor.Receipts",
+"wall_s": 0.876,
+"cpu_s": 0.95,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "Evm.Executor.Result",
+"wall_s": 0.66,
+"cpu_s": 0.25,
+"peak_gib": 0.983,
+"threads": 6
+},
+{
+"module": "Evm.Executor.Stateless",
+"wall_s": 0.682,
+"cpu_s": 0.18,
+"peak_gib": 0.727,
+"threads": 6
+},
+{
+"module": "Evm.Executor.SystemCalls",
+"wall_s": 0.952,
+"cpu_s": 0.48,
+"peak_gib": 1.394,
+"threads": 6
+},
+{
+"module": "Evm.FakeReal",
+"wall_s": 0.625,
+"cpu_s": 0.47,
+"peak_gib": 1.369,
+"threads": 6
+},
+{
+"module": "Evm.Flow",
+"wall_s": 0.523,
+"cpu_s": 0.15,
+"peak_gib": 0.467,
+"threads": 6
+},
+{
+"module": "Evm.Host.Code",
+"wall_s": 0.748,
+"cpu_s": 0.31,
+"peak_gib": 1.201,
+"threads": 6
+},
+{
+"module": "Evm.Host.DebugDisabled",
+"wall_s": 0.589,
+"cpu_s": 0.4,
+"peak_gib": 1.293,
+"threads": 6
+},
+{
+"module": "Evm.Host.Output",
+"wall_s": 0.677,
+"cpu_s": 0.14,
+"peak_gib": 0.412,
+"threads": 6
+},
+{
+"module": "Evm.Host.RegionAccess",
+"wall_s": 0.856,
+"cpu_s": 0.47,
+"peak_gib": 1.38,
+"threads": 6
+},
+{
+"module": "Evm.HostAxioms",
+"wall_s": 2.2,
+"cpu_s": 3.11,
+"peak_gib": 1.496,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Accounts",
+"wall_s": 0.713,
+"cpu_s": 0.19,
+"peak_gib": 0.775,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Code",
+"wall_s": 1.0,
+"cpu_s": 0.7,
+"peak_gib": 1.39,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Environment",
+"wall_s": 0.701,
+"cpu_s": 0.48,
+"peak_gib": 1.377,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Lifecycle",
+"wall_s": 1.1,
+"cpu_s": 0.58,
+"peak_gib": 1.38,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Logs",
+"wall_s": 0.802,
+"cpu_s": 0.68,
+"peak_gib": 1.424,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Scratch",
+"wall_s": 0.804,
+"cpu_s": 0.76,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Selfdestruct",
+"wall_s": 0.725,
+"cpu_s": 0.42,
+"peak_gib": 1.233,
+"threads": 6
+},
+{
+"module": "Evm.Kernel.Storage",
+"wall_s": 1.5,
+"cpu_s": 1.63,
+"peak_gib": 1.456,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Address",
+"wall_s": 0.603,
+"cpu_s": 0.16,
+"peak_gib": 0.48,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Htr",
+"wall_s": 1.9,
+"cpu_s": 1.89,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Codec",
+"wall_s": 1.4,
+"cpu_s": 1.25,
+"peak_gib": 1.434,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Indexed",
+"wall_s": 0.843,
+"cpu_s": 0.77,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Nodes",
+"wall_s": 0.625,
+"cpu_s": 0.06,
+"peak_gib": 0.215,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Primitives",
+"wall_s": 0.81,
+"cpu_s": 0.63,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Trie",
+"wall_s": 0.591,
+"cpu_s": 0.12,
+"peak_gib": 0.378,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Mpt.Updates",
+"wall_s": 3.4,
+"cpu_s": 3.67,
+"peak_gib": 1.54,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.Address",
+"wall_s": 0.597,
+"cpu_s": 0.25,
+"peak_gib": 1.015,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.BlockAccessList",
+"wall_s": 0.647,
+"cpu_s": 0.16,
+"peak_gib": 0.568,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.BlockHeader",
+"wall_s": 1.1,
+"cpu_s": 0.56,
+"peak_gib": 1.401,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.Receipts",
+"wall_s": 0.842,
+"cpu_s": 0.68,
+"peak_gib": 1.413,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.TransactionSigning",
+"wall_s": 0.693,
+"cpu_s": 0.51,
+"peak_gib": 1.387,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.Transactions",
+"wall_s": 16.0,
+"cpu_s": 16.51,
+"peak_gib": 3.085,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Codecs.Withdrawals",
+"wall_s": 0.629,
+"cpu_s": 0.54,
+"peak_gib": 1.418,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Decoding",
+"wall_s": 1.3,
+"cpu_s": 1.11,
+"peak_gib": 1.441,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Rlp.Encoding",
+"wall_s": 0.953,
+"cpu_s": 0.7,
+"peak_gib": 1.431,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Ssz.Ssz",
+"wall_s": 0.809,
+"cpu_s": 0.59,
+"peak_gib": 1.411,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Ssz.StatelessInput",
+"wall_s": 3.7,
+"cpu_s": 4.45,
+"peak_gib": 1.602,
+"threads": 6
+},
+{
+"module": "Evm.Lib.StateTrie",
+"wall_s": 0.583,
+"cpu_s": 0.33,
+"peak_gib": 1.219,
+"threads": 6
+},
+{
+"module": "Evm.Lib.Tx",
+"wall_s": 0.649,
+"cpu_s": 0.32,
+"peak_gib": 1.202,
+"threads": 6
+},
+{
+"module": "Evm.Main",
+"wall_s": 0.712,
+"cpu_s": 0.24,
+"peak_gib": 0.933,
+"threads": 6
+},
+{
+"module": "Evm.Prelude",
+"wall_s": 1.0,
+"cpu_s": 1.09,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Account",
+"wall_s": 0.647,
+"cpu_s": 0.6,
+"peak_gib": 1.403,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Block",
+"wall_s": 0.669,
+"cpu_s": 0.18,
+"peak_gib": 0.7,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Bytes",
+"wall_s": 0.68,
+"cpu_s": 0.22,
+"peak_gib": 0.908,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.ChainConfig",
+"wall_s": 0.867,
+"cpu_s": 0.59,
+"peak_gib": 1.409,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Code",
+"wall_s": 0.631,
+"cpu_s": 0.47,
+"peak_gib": 1.38,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Crypto",
+"wall_s": 0.604,
+"cpu_s": 0.08,
+"peak_gib": 0.248,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Evm",
+"wall_s": 0.629,
+"cpu_s": 0.23,
+"peak_gib": 0.971,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Fork",
+"wall_s": 0.61,
+"cpu_s": 0.1,
+"peak_gib": 0.33,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Gas",
+"wall_s": 0.595,
+"cpu_s": 0.24,
+"peak_gib": 0.992,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Quantities",
+"wall_s": 0.61,
+"cpu_s": 0.26,
+"peak_gib": 1.096,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.System",
+"wall_s": 0.533,
+"cpu_s": 0.11,
+"peak_gib": 0.371,
+"threads": 6
+},
+{
+"module": "Evm.Primitives.Tx",
+"wall_s": 0.683,
+"cpu_s": 0.21,
+"peak_gib": 0.914,
+"threads": 6
+},
+{
+"module": "Evm.Specialization",
+"wall_s": 0.77,
+"cpu_s": 0.27,
+"peak_gib": 1.019,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable",
+"wall_s": 0.896,
+"cpu_s": 0.6,
+"peak_gib": 1.443,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.AddrChecks",
+"wall_s": 0.662,
+"cpu_s": 0.33,
+"peak_gib": 1.22,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.AextTypes",
+"wall_s": 0.855,
+"cpu_s": 0.46,
+"peak_gib": 1.32,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Arith",
+"wall_s": 0.693,
+"cpu_s": 0.27,
+"peak_gib": 1.036,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Arithmetic",
+"wall_s": 0.885,
+"cpu_s": 0.34,
+"peak_gib": 1.212,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.BaseInsts",
+"wall_s": 1.4,
+"cpu_s": 1.13,
+"peak_gib": 1.449,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Callbacks",
+"wall_s": 1.2,
+"cpu_s": 0.68,
+"peak_gib": 1.434,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Callbacks0",
+"wall_s": 0.638,
+"cpu_s": 0.07,
+"peak_gib": 0.252,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.CfiTypes",
+"wall_s": 0.665,
+"cpu_s": 0.44,
+"peak_gib": 1.37,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Common",
+"wall_s": 0.771,
+"cpu_s": 0.55,
+"peak_gib": 1.418,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Common0",
+"wall_s": 0.664,
+"cpu_s": 0.12,
+"peak_gib": 0.386,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.DecodeExt",
+"wall_s": 0.681,
+"cpu_s": 0.31,
+"peak_gib": 1.218,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Defs",
+"wall_s": 19.0,
+"cpu_s": 23.81,
+"peak_gib": 1.903,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Errors",
+"wall_s": 0.636,
+"cpu_s": 0.26,
+"peak_gib": 1.006,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.ExtRegs",
+"wall_s": 0.596,
+"cpu_s": 0.15,
+"peak_gib": 0.435,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.FakeReal",
+"wall_s": 0.641,
+"cpu_s": 0.34,
+"peak_gib": 1.211,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Fetch",
+"wall_s": 0.947,
+"cpu_s": 0.79,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.FetchRvfi",
+"wall_s": 0.966,
+"cpu_s": 0.7,
+"peak_gib": 1.431,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Flen",
+"wall_s": 0.608,
+"cpu_s": 0.37,
+"peak_gib": 1.227,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Flow",
+"wall_s": 0.662,
+"cpu_s": 0.35,
+"peak_gib": 1.227,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.HexBits",
+"wall_s": 4.4,
+"cpu_s": 5.36,
+"peak_gib": 1.46,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.HexBitsSigned",
+"wall_s": 4.5,
+"cpu_s": 5.26,
+"peak_gib": 1.455,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.InstsBegin",
+"wall_s": 0.631,
+"cpu_s": 0.08,
+"peak_gib": 0.271,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.InstsEnd",
+"wall_s": 92.0,
+"cpu_s": 106.43,
+"peak_gib": 1.846,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.InterruptRegs",
+"wall_s": 1.4,
+"cpu_s": 1.49,
+"peak_gib": 1.446,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Main",
+"wall_s": 0.66,
+"cpu_s": 0.58,
+"peak_gib": 1.432,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Mapping",
+"wall_s": 0.66,
+"cpu_s": 0.19,
+"peak_gib": 0.823,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Mem",
+"wall_s": 1.7,
+"cpu_s": 1.61,
+"peak_gib": 1.467,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.MemAddrtype",
+"wall_s": 0.633,
+"cpu_s": 0.08,
+"peak_gib": 0.27,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.MemMetadata",
+"wall_s": 0.654,
+"cpu_s": 0.44,
+"peak_gib": 1.34,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.MemTypeUtils",
+"wall_s": 0.901,
+"cpu_s": 0.54,
+"peak_gib": 1.412,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.MemUtils",
+"wall_s": 0.631,
+"cpu_s": 0.45,
+"peak_gib": 1.369,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.MextInsts",
+"wall_s": 0.77,
+"cpu_s": 0.29,
+"peak_gib": 1.184,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Model",
+"wall_s": 0.907,
+"cpu_s": 0.71,
+"peak_gib": 1.425,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PcAccess",
+"wall_s": 0.679,
+"cpu_s": 0.51,
+"peak_gib": 1.39,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PhysMemInterface",
+"wall_s": 0.942,
+"cpu_s": 0.41,
+"peak_gib": 1.33,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Platform",
+"wall_s": 1.9,
+"cpu_s": 2.1,
+"peak_gib": 1.459,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PlatformConfig",
+"wall_s": 17.0,
+"cpu_s": 19.38,
+"peak_gib": 1.675,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PmTypes",
+"wall_s": 0.755,
+"cpu_s": 0.65,
+"peak_gib": 1.422,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PmUtils",
+"wall_s": 0.719,
+"cpu_s": 0.42,
+"peak_gib": 1.356,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Pma",
+"wall_s": 0.917,
+"cpu_s": 0.57,
+"peak_gib": 1.404,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PmpControl",
+"wall_s": 0.961,
+"cpu_s": 0.44,
+"peak_gib": 1.362,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.PmpRegs",
+"wall_s": 1.1,
+"cpu_s": 0.99,
+"peak_gib": 1.445,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Prelude",
+"wall_s": 0.941,
+"cpu_s": 0.97,
+"peak_gib": 1.449,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.RangeUtil",
+"wall_s": 0.704,
+"cpu_s": 0.47,
+"peak_gib": 1.375,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.ReadWriteV1",
+"wall_s": 0.763,
+"cpu_s": 0.55,
+"peak_gib": 1.401,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.RegType",
+"wall_s": 0.587,
+"cpu_s": 0.33,
+"peak_gib": 1.212,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Regs",
+"wall_s": 1.5,
+"cpu_s": 1.69,
+"peak_gib": 1.463,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.RiscvExtrasExecutable",
+"wall_s": 0.736,
+"cpu_s": 0.21,
+"peak_gib": 0.831,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.RvfiDii",
+"wall_s": 2.6,
+"cpu_s": 3.2,
+"peak_gib": 1.46,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.SimpleInterruptGenerator",
+"wall_s": 0.826,
+"cpu_s": 0.55,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Smcntrpmf",
+"wall_s": 0.718,
+"cpu_s": 0.26,
+"peak_gib": 1.068,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Specialization",
+"wall_s": 0.782,
+"cpu_s": 0.47,
+"peak_gib": 1.378,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.StateenAccessChecks",
+"wall_s": 0.704,
+"cpu_s": 0.48,
+"peak_gib": 1.391,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.StateenRegs",
+"wall_s": 1.4,
+"cpu_s": 1.55,
+"peak_gib": 1.472,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Step",
+"wall_s": 1.8,
+"cpu_s": 1.87,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.StepCommon",
+"wall_s": 0.654,
+"cpu_s": 0.11,
+"peak_gib": 0.34,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.StepExt",
+"wall_s": 0.631,
+"cpu_s": 0.28,
+"peak_gib": 1.146,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.SysControl",
+"wall_s": 3.2,
+"cpu_s": 3.08,
+"peak_gib": 1.458,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.SysExceptions",
+"wall_s": 0.815,
+"cpu_s": 0.51,
+"peak_gib": 1.394,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.SysRegs",
+"wall_s": 3.1,
+"cpu_s": 3.91,
+"peak_gib": 1.47,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Types",
+"wall_s": 2.1,
+"cpu_s": 2.02,
+"peak_gib": 1.436,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.TypesExt",
+"wall_s": 0.632,
+"cpu_s": 0.27,
+"peak_gib": 1.137,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.ValidateConfig",
+"wall_s": 1.8,
+"cpu_s": 1.83,
+"peak_gib": 1.455,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Vector",
+"wall_s": 0.719,
+"cpu_s": 0.32,
+"peak_gib": 1.214,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VextRegs",
+"wall_s": 1.7,
+"cpu_s": 1.37,
+"peak_gib": 1.454,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Vlen",
+"wall_s": 0.639,
+"cpu_s": 0.26,
+"peak_gib": 1.018,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Vmem",
+"wall_s": 1.9,
+"cpu_s": 2.13,
+"peak_gib": 1.487,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VmemPte",
+"wall_s": 1.1,
+"cpu_s": 0.76,
+"peak_gib": 1.436,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VmemPtw",
+"wall_s": 1.1,
+"cpu_s": 0.78,
+"peak_gib": 1.415,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VmemTlb",
+"wall_s": 1.0,
+"cpu_s": 0.47,
+"peak_gib": 1.385,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VmemTypes",
+"wall_s": 0.949,
+"cpu_s": 0.71,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.VmemUtils",
+"wall_s": 1.4,
+"cpu_s": 1.48,
+"peak_gib": 1.459,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.Xlen",
+"wall_s": 0.617,
+"cpu_s": 0.3,
+"peak_gib": 1.199,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.ZicfilpInsts",
+"wall_s": 0.668,
+"cpu_s": 0.26,
+"peak_gib": 0.991,
+"threads": 6
+},
+{
+"module": "LeanRV64DExecutable.ZicfilpRegs",
+"wall_s": 0.837,
+"cpu_s": 0.31,
+"peak_gib": 1.224,
+"threads": 6
+},
+{
+"module": "Sail",
+"wall_s": 0.524,
+"cpu_s": 0.17,
+"peak_gib": 0.546,
+"threads": 6
+},
+{
+"module": "Sail.Attr",
+"wall_s": 0.596,
+"cpu_s": 0.29,
+"peak_gib": 1.187,
+"threads": 6
+},
+{
+"module": "Sail.BitVec",
+"wall_s": 1.0,
+"cpu_s": 1.01,
+"peak_gib": 0.795,
+"threads": 6
+},
+{
+"module": "Sail.IntRange",
+"wall_s": 0.483,
+"cpu_s": 0.39,
+"peak_gib": 0.479,
+"threads": 6
+},
+{
+"module": "Sail.Sail",
+"wall_s": 2.3,
+"cpu_s": 2.9,
+"peak_gib": 1.495,
+"threads": 6
+},
+{
+"module": "ZesuExec",
+"wall_s": 0.828,
+"cpu_s": 0.73,
+"peak_gib": 2.52,
+"threads": 6
+},
+{
+"module": "ZesuExec.Addrs",
+"wall_s": 0.54,
+"cpu_s": 0.31,
+"peak_gib": 1.201,
+"threads": 6
+},
+{
+"module": "ZesuExec.Axioms",
+"wall_s": 2.9,
+"cpu_s": 2.23,
+"peak_gib": 2.296,
+"threads": 6
+},
+{
+"module": "ZesuExec.Census.Exec",
+"wall_s": 0.874,
+"cpu_s": 0.82,
+"peak_gib": 1.417,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.DTF",
+"wall_s": 1.7,
+"cpu_s": 1.9,
+"peak_gib": 1.796,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.DTFAgree",
+"wall_s": 2.0,
+"cpu_s": 5.77,
+"peak_gib": 1.988,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.DTFEval",
+"wall_s": 12.0,
+"cpu_s": 31.35,
+"peak_gib": 2.361,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.DTFSail",
+"wall_s": 2.4,
+"cpu_s": 3.32,
+"peak_gib": 1.581,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.F2",
+"wall_s": 1.7,
+"cpu_s": 1.77,
+"peak_gib": 1.623,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.F3",
+"wall_s": 1.7,
+"cpu_s": 1.73,
+"peak_gib": 1.64,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.F6",
+"wall_s": 1.9,
+"cpu_s": 1.79,
+"peak_gib": 1.647,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.KnownBugs",
+"wall_s": 0.225,
+"cpu_s": 0.47,
+"peak_gib": 0.744,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.ParentHeaderAgree",
+"wall_s": 1.7,
+"cpu_s": 3.23,
+"peak_gib": 1.674,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.ParentHeaderSail",
+"wall_s": 2.1,
+"cpu_s": 2.57,
+"peak_gib": 1.507,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.RlpItem",
+"wall_s": 1.3,
+"cpu_s": 1.82,
+"peak_gib": 1.483,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.RlpUint",
+"wall_s": 1.7,
+"cpu_s": 2.1,
+"peak_gib": 1.486,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.SailRun",
+"wall_s": 0.645,
+"cpu_s": 0.51,
+"peak_gib": 1.387,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.TX",
+"wall_s": 2.1,
+"cpu_s": 2.86,
+"peak_gib": 1.724,
+"threads": 6
+},
+{
+"module": "ZesuExec.Compliance.TXSail",
+"wall_s": 1.2,
+"cpu_s": 1.47,
+"peak_gib": 1.518,
+"threads": 6
+},
+{
+"module": "ZesuExec.Decode",
+"wall_s": 1.5,
+"cpu_s": 1.55,
+"peak_gib": 1.422,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Addr",
+"wall_s": 0.525,
+"cpu_s": 0.32,
+"peak_gib": 1.201,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Axioms",
+"wall_s": 1.3,
+"cpu_s": 0.97,
+"peak_gib": 1.521,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Final",
+"wall_s": 5.8,
+"cpu_s": 5.71,
+"peak_gib": 2.139,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Image",
+"wall_s": 0.585,
+"cpu_s": 0.02,
+"peak_gib": 0.125,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Proof",
+"wall_s": 1.4,
+"cpu_s": 1.65,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Snap",
+"wall_s": 1.0,
+"cpu_s": 0.95,
+"peak_gib": 1.478,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.SnapData",
+"wall_s": 0.593,
+"cpu_s": 0.26,
+"peak_gib": 1.01,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Abort.Spec",
+"wall_s": 0.599,
+"cpu_s": 0.4,
+"peak_gib": 1.291,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Addr",
+"wall_s": 0.559,
+"cpu_s": 0.49,
+"peak_gib": 1.361,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Axioms",
+"wall_s": 1.5,
+"cpu_s": 1.19,
+"peak_gib": 1.546,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Final",
+"wall_s": 0.731,
+"cpu_s": 0.26,
+"peak_gib": 1.017,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Image",
+"wall_s": 0.681,
+"cpu_s": 0.36,
+"peak_gib": 1.218,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Leaves",
+"wall_s": 2.4,
+"cpu_s": 4.32,
+"peak_gib": 1.664,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.LeavesB",
+"wall_s": 2.3,
+"cpu_s": 15.01,
+"peak_gib": 1.86,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.LeavesC",
+"wall_s": 2.4,
+"cpu_s": 14.57,
+"peak_gib": 1.897,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Lemmas",
+"wall_s": 1.3,
+"cpu_s": 3.62,
+"peak_gib": 1.572,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Lib",
+"wall_s": 0.738,
+"cpu_s": 0.38,
+"peak_gib": 1.242,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.ProofOf",
+"wall_s": 1.4,
+"cpu_s": 1.12,
+"peak_gib": 1.465,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Run.R1",
+"wall_s": 1.0,
+"cpu_s": 1.41,
+"peak_gib": 1.588,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Run.R2",
+"wall_s": 1.6,
+"cpu_s": 1.21,
+"peak_gib": 1.544,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.RunDefs",
+"wall_s": 0.587,
+"cpu_s": 0.32,
+"peak_gib": 1.233,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Runs",
+"wall_s": 0.495,
+"cpu_s": 0.12,
+"peak_gib": 0.381,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Snap",
+"wall_s": 0.637,
+"cpu_s": 0.25,
+"peak_gib": 0.969,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Snaps",
+"wall_s": 1.4,
+"cpu_s": 1.52,
+"peak_gib": 1.426,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Spec",
+"wall_s": 0.663,
+"cpu_s": 0.29,
+"peak_gib": 1.121,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.AeLessThan.Vc",
+"wall_s": 0.783,
+"cpu_s": 0.21,
+"peak_gib": 0.818,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Addr",
+"wall_s": 0.542,
+"cpu_s": 0.21,
+"peak_gib": 0.833,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocBump",
+"wall_s": 0.983,
+"cpu_s": 0.5,
+"peak_gib": 1.403,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocCuts",
+"wall_s": 1.1,
+"cpu_s": 1.25,
+"peak_gib": 1.499,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocE",
+"wall_s": 16.0,
+"cpu_s": 280.92,
+"peak_gib": 2.041,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocJ",
+"wall_s": 1.0,
+"cpu_s": 0.82,
+"peak_gib": 1.462,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocLeaves",
+"wall_s": 0.768,
+"cpu_s": 0.32,
+"peak_gib": 1.233,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocP",
+"wall_s": 0.802,
+"cpu_s": 0.81,
+"peak_gib": 1.448,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocPop",
+"wall_s": 1.2,
+"cpu_s": 1.12,
+"peak_gib": 1.467,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocPost",
+"wall_s": 0.667,
+"cpu_s": 0.21,
+"peak_gib": 0.806,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocProof",
+"wall_s": 1.6,
+"cpu_s": 1.14,
+"peak_gib": 1.573,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.AllocVc",
+"wall_s": 0.9,
+"cpu_s": 0.92,
+"peak_gib": 1.463,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Axioms",
+"wall_s": 2.5,
+"cpu_s": 2.35,
+"peak_gib": 1.582,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Contract",
+"wall_s": 0.582,
+"cpu_s": 0.4,
+"peak_gib": 1.368,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Final",
+"wall_s": 0.725,
+"cpu_s": 0.25,
+"peak_gib": 0.967,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Addr",
+"wall_s": 0.537,
+"cpu_s": 0.35,
+"peak_gib": 1.201,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Auto",
+"wall_s": 0.603,
+"cpu_s": 0.36,
+"peak_gib": 1.252,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Auto1",
+"wall_s": 27.0,
+"cpu_s": 459.24,
+"peak_gib": 2.391,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Axioms",
+"wall_s": 1.6,
+"cpu_s": 1.16,
+"peak_gib": 1.552,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Final",
+"wall_s": 0.669,
+"cpu_s": 0.55,
+"peak_gib": 1.516,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Image",
+"wall_s": 0.638,
+"cpu_s": 0.25,
+"peak_gib": 0.976,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Leaves",
+"wall_s": 1.1,
+"cpu_s": 1.32,
+"peak_gib": 1.491,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Lemmas",
+"wall_s": 0.726,
+"cpu_s": 0.33,
+"peak_gib": 1.233,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Proof",
+"wall_s": 1.4,
+"cpu_s": 1.01,
+"peak_gib": 1.572,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Runs",
+"wall_s": 1.3,
+"cpu_s": 1.02,
+"peak_gib": 1.544,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Spec",
+"wall_s": 0.536,
+"cpu_s": 0.2,
+"peak_gib": 0.809,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.FreeF.Vc",
+"wall_s": 1.3,
+"cpu_s": 1.2,
+"peak_gib": 1.486,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Image",
+"wall_s": 0.667,
+"cpu_s": 0.29,
+"peak_gib": 1.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Inv",
+"wall_s": 2.4,
+"cpu_s": 5.04,
+"peak_gib": 1.535,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Lemmas",
+"wall_s": 1.1,
+"cpu_s": 0.64,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.NonVacuous",
+"wall_s": 1.4,
+"cpu_s": 1.54,
+"peak_gib": 1.737,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Runs",
+"wall_s": 1.7,
+"cpu_s": 1.18,
+"peak_gib": 1.549,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Snap",
+"wall_s": 0.706,
+"cpu_s": 0.24,
+"peak_gib": 0.968,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.SnapsAlloc",
+"wall_s": 0.935,
+"cpu_s": 0.8,
+"peak_gib": 1.415,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.SnapsFree",
+"wall_s": 0.796,
+"cpu_s": 0.74,
+"peak_gib": 1.418,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Alloc.Spec",
+"wall_s": 0.691,
+"cpu_s": 0.45,
+"peak_gib": 1.378,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Acct",
+"wall_s": 0.935,
+"cpu_s": 1.46,
+"peak_gib": 1.481,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Addr",
+"wall_s": 0.52,
+"cpu_s": 0.02,
+"peak_gib": 0.089,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Contracts",
+"wall_s": 0.647,
+"cpu_s": 0.58,
+"peak_gib": 1.411,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Ctx",
+"wall_s": 0.885,
+"cpu_s": 0.39,
+"peak_gib": 1.323,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.CutOk",
+"wall_s": 0.76,
+"cpu_s": 0.7,
+"peak_gib": 1.449,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Frame",
+"wall_s": 0.58,
+"cpu_s": 0.11,
+"peak_gib": 0.355,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HashMap",
+"wall_s": 0.618,
+"cpu_s": 0.26,
+"peak_gib": 1.157,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmGopCS.Addr",
+"wall_s": 0.525,
+"cpu_s": 0.02,
+"peak_gib": 0.101,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmGopCS.Image",
+"wall_s": 0.572,
+"cpu_s": 0.28,
+"peak_gib": 1.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmGopU.Addr",
+"wall_s": 0.537,
+"cpu_s": 0.22,
+"peak_gib": 0.844,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmGopU.Image",
+"wall_s": 0.557,
+"cpu_s": 0.2,
+"peak_gib": 0.83,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmIdxA.Addr",
+"wall_s": 0.503,
+"cpu_s": 0.01,
+"peak_gib": 0.099,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmIdxA.Image",
+"wall_s": 0.554,
+"cpu_s": 0.25,
+"peak_gib": 1.096,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmPutKA.Addr",
+"wall_s": 0.541,
+"cpu_s": 0.03,
+"peak_gib": 0.122,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.HmPutKA.Image",
+"wall_s": 0.552,
+"cpu_s": 0.14,
+"peak_gib": 0.456,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Image",
+"wall_s": 1.0,
+"cpu_s": 1.97,
+"peak_gib": 1.444,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Inner",
+"wall_s": 0.795,
+"cpu_s": 0.48,
+"peak_gib": 1.405,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Leaf",
+"wall_s": 1.4,
+"cpu_s": 1.29,
+"peak_gib": 1.493,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Lemmas",
+"wall_s": 1.4,
+"cpu_s": 1.2,
+"peak_gib": 1.496,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Loop",
+"wall_s": 1.3,
+"cpu_s": 2.78,
+"peak_gib": 1.515,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Outer",
+"wall_s": 0.962,
+"cpu_s": 0.5,
+"peak_gib": 1.405,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Plan",
+"wall_s": 1.0,
+"cpu_s": 1.11,
+"peak_gib": 1.46,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Proof",
+"wall_s": 0.938,
+"cpu_s": 1.03,
+"peak_gib": 1.477,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Run.R1",
+"wall_s": 4.7,
+"cpu_s": 4.31,
+"peak_gib": 1.769,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Run.R2",
+"wall_s": 10.0,
+"cpu_s": 9.61,
+"peak_gib": 2.811,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Run.R3",
+"wall_s": 10.0,
+"cpu_s": 9.71,
+"peak_gib": 1.959,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.RunDefs",
+"wall_s": 1.6,
+"cpu_s": 1.24,
+"peak_gib": 1.412,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Runs",
+"wall_s": 0.521,
+"cpu_s": 0.39,
+"peak_gib": 1.291,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Slot",
+"wall_s": 1.1,
+"cpu_s": 1.24,
+"peak_gib": 1.479,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Spec",
+"wall_s": 0.639,
+"cpu_s": 0.25,
+"peak_gib": 0.993,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Step",
+"wall_s": 0.908,
+"cpu_s": 0.94,
+"peak_gib": 1.449,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaDetect.Sto",
+"wall_s": 1.1,
+"cpu_s": 1.41,
+"peak_gib": 1.483,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Addr",
+"wall_s": 0.531,
+"cpu_s": 0.11,
+"peak_gib": 0.344,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Axioms",
+"wall_s": 1.4,
+"cpu_s": 0.91,
+"peak_gib": 1.539,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Final",
+"wall_s": 0.857,
+"cpu_s": 0.41,
+"peak_gib": 1.349,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Image",
+"wall_s": 0.689,
+"cpu_s": 0.42,
+"peak_gib": 1.301,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Leaves",
+"wall_s": 2.3,
+"cpu_s": 4.59,
+"peak_gib": 1.736,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.LeavesB",
+"wall_s": 2.8,
+"cpu_s": 15.69,
+"peak_gib": 1.889,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.LeavesC",
+"wall_s": 2.8,
+"cpu_s": 15.09,
+"peak_gib": 1.863,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Lemmas",
+"wall_s": 1.2,
+"cpu_s": 3.66,
+"peak_gib": 1.663,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Lib",
+"wall_s": 0.729,
+"cpu_s": 0.55,
+"peak_gib": 1.413,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Proof",
+"wall_s": 1.6,
+"cpu_s": 1.44,
+"peak_gib": 1.511,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Runs",
+"wall_s": 3.3,
+"cpu_s": 2.88,
+"peak_gib": 1.668,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Snap",
+"wall_s": 0.623,
+"cpu_s": 0.11,
+"peak_gib": 0.329,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Snaps",
+"wall_s": 1.2,
+"cpu_s": 0.71,
+"peak_gib": 1.417,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Spec",
+"wall_s": 0.677,
+"cpu_s": 0.27,
+"peak_gib": 0.872,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.BaLessThan.Vc",
+"wall_s": 0.712,
+"cpu_s": 0.43,
+"peak_gib": 1.349,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Base",
+"wall_s": 0.844,
+"cpu_s": 0.83,
+"peak_gib": 1.438,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Common",
+"wall_s": 0.634,
+"cpu_s": 0.16,
+"peak_gib": 0.59,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Addr",
+"wall_s": 0.505,
+"cpu_s": 0.42,
+"peak_gib": 1.348,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AlOrigin",
+"wall_s": 1.8,
+"cpu_s": 3.99,
+"peak_gib": 1.707,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthBack",
+"wall_s": 1.6,
+"cpu_s": 3.01,
+"peak_gib": 1.592,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthExit",
+"wall_s": 3.0,
+"cpu_s": 10.92,
+"peak_gib": 1.906,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthFields",
+"wall_s": 7.9,
+"cpu_s": 41.1,
+"peak_gib": 2.179,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthFront",
+"wall_s": 2.1,
+"cpu_s": 1.65,
+"peak_gib": 1.506,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthGrow",
+"wall_s": 6.4,
+"cpu_s": 24.17,
+"peak_gib": 2.165,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthLib",
+"wall_s": 2.4,
+"cpu_s": 4.53,
+"peak_gib": 1.632,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthOrigin",
+"wall_s": 2.6,
+"cpu_s": 3.45,
+"peak_gib": 1.603,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthOwn",
+"wall_s": 3.1,
+"cpu_s": 8.37,
+"peak_gib": 1.789,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthStep",
+"wall_s": 3.0,
+"cpu_s": 10.52,
+"peak_gib": 1.814,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.AuthStore",
+"wall_s": 3.5,
+"cpu_s": 6.05,
+"peak_gib": 1.753,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Axioms",
+"wall_s": 8.0,
+"cpu_s": 8.65,
+"peak_gib": 1.845,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Bridge",
+"wall_s": 1.1,
+"cpu_s": 1.71,
+"peak_gib": 1.497,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.BufRows",
+"wall_s": 0.766,
+"cpu_s": 0.36,
+"peak_gib": 1.239,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Bufs",
+"wall_s": 0.659,
+"cpu_s": 0.12,
+"peak_gib": 0.36,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Cuts",
+"wall_s": 2.0,
+"cpu_s": 2.5,
+"peak_gib": 1.554,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Dc4",
+"wall_s": 1.7,
+"cpu_s": 2.21,
+"peak_gib": 1.529,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Entry",
+"wall_s": 1.3,
+"cpu_s": 1.29,
+"peak_gib": 1.5,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.ErrWrite",
+"wall_s": 1.3,
+"cpu_s": 2.69,
+"peak_gib": 1.579,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Exit",
+"wall_s": 1.3,
+"cpu_s": 1.02,
+"peak_gib": 1.49,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Field",
+"wall_s": 0.798,
+"cpu_s": 0.51,
+"peak_gib": 1.416,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Fields",
+"wall_s": 2.5,
+"cpu_s": 3.78,
+"peak_gib": 1.596,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Final",
+"wall_s": 4.3,
+"cpu_s": 4.34,
+"peak_gib": 2.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Gen",
+"wall_s": 10.0,
+"cpu_s": 24.36,
+"peak_gib": 2.233,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Hand",
+"wall_s": 1.4,
+"cpu_s": 1.51,
+"peak_gib": 1.497,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Hash",
+"wall_s": 6.5,
+"cpu_s": 12.99,
+"peak_gib": 2.012,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.HashF1",
+"wall_s": 3.2,
+"cpu_s": 6.25,
+"peak_gib": 1.767,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.HashOrigin",
+"wall_s": 1.5,
+"cpu_s": 1.66,
+"peak_gib": 1.547,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.HashSlot",
+"wall_s": 1.9,
+"cpu_s": 2.42,
+"peak_gib": 1.561,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.HashStore",
+"wall_s": 2.2,
+"cpu_s": 4.27,
+"peak_gib": 1.631,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Head",
+"wall_s": 0.787,
+"cpu_s": 0.49,
+"peak_gib": 1.417,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Image",
+"wall_s": 2.1,
+"cpu_s": 2.23,
+"peak_gib": 1.477,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Jump",
+"wall_s": 1.8,
+"cpu_s": 1.73,
+"peak_gib": 1.517,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Keep",
+"wall_s": 1.2,
+"cpu_s": 1.64,
+"peak_gib": 1.508,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Leaves",
+"wall_s": 2.4,
+"cpu_s": 19.82,
+"peak_gib": 1.73,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.LeavesGen",
+"wall_s": 46.0,
+"cpu_s": 213.24,
+"peak_gib": 4.096,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Lemmas",
+"wall_s": 3.6,
+"cpu_s": 6.63,
+"peak_gib": 1.685,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Proof",
+"wall_s": 3.0,
+"cpu_s": 3.87,
+"peak_gib": 2.118,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Reach",
+"wall_s": 12.0,
+"cpu_s": 13.07,
+"peak_gib": 2.126,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Regions",
+"wall_s": 2.8,
+"cpu_s": 2.4,
+"peak_gib": 1.492,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Ret",
+"wall_s": 3.8,
+"cpu_s": 7.33,
+"peak_gib": 1.91,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Rows",
+"wall_s": 2.8,
+"cpu_s": 2.75,
+"peak_gib": 1.558,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Run.R1",
+"wall_s": 56.0,
+"cpu_s": 55.63,
+"peak_gib": 2.415,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Run.R2",
+"wall_s": 65.0,
+"cpu_s": 65.48,
+"peak_gib": 3.268,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Run.R3",
+"wall_s": 66.0,
+"cpu_s": 66.44,
+"peak_gib": 3.3,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.RunDefs",
+"wall_s": 0.535,
+"cpu_s": 0.04,
+"peak_gib": 0.165,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Runs",
+"wall_s": 0.53,
+"cpu_s": 0.37,
+"peak_gib": 1.252,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Sail",
+"wall_s": 0.679,
+"cpu_s": 0.59,
+"peak_gib": 1.673,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Slot",
+"wall_s": 0.712,
+"cpu_s": 0.23,
+"peak_gib": 0.99,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Snap",
+"wall_s": 0.671,
+"cpu_s": 0.46,
+"peak_gib": 1.394,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Snaps",
+"wall_s": 5.5,
+"cpu_s": 6.29,
+"peak_gib": 1.72,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Spec",
+"wall_s": 0.95,
+"cpu_s": 0.65,
+"peak_gib": 1.428,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Success",
+"wall_s": 6.4,
+"cpu_s": 10.99,
+"peak_gib": 1.823,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.DTF.Vc",
+"wall_s": 3.7,
+"cpu_s": 3.68,
+"peak_gib": 1.465,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.EmuSnap",
+"wall_s": 0.646,
+"cpu_s": 0.28,
+"peak_gib": 1.171,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Addr",
+"wall_s": 0.532,
+"cpu_s": 0.36,
+"peak_gib": 1.21,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Axioms",
+"wall_s": 3.3,
+"cpu_s": 3.11,
+"peak_gib": 1.614,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Final",
+"wall_s": 0.71,
+"cpu_s": 0.44,
+"peak_gib": 1.434,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.GuestCallee.Addr",
+"wall_s": 0.506,
+"cpu_s": 0.47,
+"peak_gib": 1.369,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.GuestCallee.Image",
+"wall_s": 0.548,
+"cpu_s": 0.04,
+"peak_gib": 0.157,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.GuestPre",
+"wall_s": 0.885,
+"cpu_s": 0.81,
+"peak_gib": 1.617,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Image",
+"wall_s": 0.623,
+"cpu_s": 0.37,
+"peak_gib": 1.269,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Lemmas",
+"wall_s": 0.75,
+"cpu_s": 0.37,
+"peak_gib": 1.31,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Proof",
+"wall_s": 0.972,
+"cpu_s": 0.45,
+"peak_gib": 1.377,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.RootMain.Addr",
+"wall_s": 0.518,
+"cpu_s": 0.43,
+"peak_gib": 1.348,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.RootMain.Image",
+"wall_s": 0.564,
+"cpu_s": 0.49,
+"peak_gib": 1.384,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Runs",
+"wall_s": 2.4,
+"cpu_s": 2.52,
+"peak_gib": 1.517,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Sail",
+"wall_s": 0.714,
+"cpu_s": 0.16,
+"peak_gib": 0.461,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Spec",
+"wall_s": 0.619,
+"cpu_s": 0.17,
+"peak_gib": 0.597,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.Step",
+"wall_s": 0.816,
+"cpu_s": 0.42,
+"peak_gib": 1.353,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.ZiskMain.Addr",
+"wall_s": 0.52,
+"cpu_s": 0.42,
+"peak_gib": 1.339,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Entry.ZiskMain.Image",
+"wall_s": 0.555,
+"cpu_s": 0.42,
+"peak_gib": 1.357,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Addr",
+"wall_s": 0.531,
+"cpu_s": 0.41,
+"peak_gib": 1.294,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Axioms",
+"wall_s": 1.3,
+"cpu_s": 0.97,
+"peak_gib": 1.525,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Final",
+"wall_s": 2.2,
+"cpu_s": 2.0,
+"peak_gib": 1.862,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Image",
+"wall_s": 0.584,
+"cpu_s": 0.05,
+"peak_gib": 0.191,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Proof",
+"wall_s": 0.883,
+"cpu_s": 0.9,
+"peak_gib": 1.435,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Regions",
+"wall_s": 0.541,
+"cpu_s": 0.23,
+"peak_gib": 0.916,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Sail",
+"wall_s": 0.594,
+"cpu_s": 0.57,
+"peak_gib": 1.507,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Snap",
+"wall_s": 0.588,
+"cpu_s": 0.04,
+"peak_gib": 0.149,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Snaps",
+"wall_s": 0.591,
+"cpu_s": 0.27,
+"peak_gib": 1.161,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F0.Spec",
+"wall_s": 0.538,
+"cpu_s": 0.3,
+"peak_gib": 1.216,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Addr",
+"wall_s": 0.532,
+"cpu_s": 0.45,
+"peak_gib": 1.351,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Auto",
+"wall_s": 0.576,
+"cpu_s": 0.28,
+"peak_gib": 1.181,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Auto1",
+"wall_s": 1.5,
+"cpu_s": 3.02,
+"peak_gib": 1.624,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Axioms",
+"wall_s": 2.4,
+"cpu_s": 1.82,
+"peak_gib": 1.598,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Final",
+"wall_s": 9.8,
+"cpu_s": 10.18,
+"peak_gib": 2.549,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Image",
+"wall_s": 0.633,
+"cpu_s": 0.16,
+"peak_gib": 0.459,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Lemmas",
+"wall_s": 3.3,
+"cpu_s": 6.92,
+"peak_gib": 1.702,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Proof",
+"wall_s": 2.2,
+"cpu_s": 1.72,
+"peak_gib": 1.606,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Regions",
+"wall_s": 0.591,
+"cpu_s": 0.15,
+"peak_gib": 0.461,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Remap",
+"wall_s": 0.693,
+"cpu_s": 0.37,
+"peak_gib": 1.224,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Sail",
+"wall_s": 0.651,
+"cpu_s": 0.4,
+"peak_gib": 1.376,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Snap",
+"wall_s": 1.9,
+"cpu_s": 1.72,
+"peak_gib": 1.635,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Snaps",
+"wall_s": 0.965,
+"cpu_s": 0.41,
+"peak_gib": 1.349,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Spec",
+"wall_s": 0.664,
+"cpu_s": 0.56,
+"peak_gib": 1.41,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F1.Vc",
+"wall_s": 9.4,
+"cpu_s": 10.24,
+"peak_gib": 1.762,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Addr",
+"wall_s": 0.545,
+"cpu_s": 0.36,
+"peak_gib": 1.214,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Axioms",
+"wall_s": 2.4,
+"cpu_s": 2.18,
+"peak_gib": 1.575,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Entry",
+"wall_s": 4.4,
+"cpu_s": 6.51,
+"peak_gib": 1.681,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Final",
+"wall_s": 6.0,
+"cpu_s": 5.74,
+"peak_gib": 2.432,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Image",
+"wall_s": 0.637,
+"cpu_s": 0.42,
+"peak_gib": 1.329,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Lemmas",
+"wall_s": 1.3,
+"cpu_s": 1.73,
+"peak_gib": 1.482,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Loop",
+"wall_s": 2.8,
+"cpu_s": 3.35,
+"peak_gib": 1.587,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Proof",
+"wall_s": 1.2,
+"cpu_s": 1.11,
+"peak_gib": 1.523,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Regions",
+"wall_s": 0.606,
+"cpu_s": 0.42,
+"peak_gib": 1.33,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Sail",
+"wall_s": 0.68,
+"cpu_s": 0.23,
+"peak_gib": 0.952,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Snap",
+"wall_s": 1.5,
+"cpu_s": 1.18,
+"peak_gib": 1.614,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Snaps",
+"wall_s": 0.928,
+"cpu_s": 0.59,
+"peak_gib": 1.397,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Spec",
+"wall_s": 0.63,
+"cpu_s": 0.26,
+"peak_gib": 1.16,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F2.Vc",
+"wall_s": 2.0,
+"cpu_s": 3.13,
+"peak_gib": 1.56,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Addr",
+"wall_s": 0.511,
+"cpu_s": 0.42,
+"peak_gib": 1.336,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Axioms",
+"wall_s": 2.5,
+"cpu_s": 2.32,
+"peak_gib": 1.59,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Entry",
+"wall_s": 3.6,
+"cpu_s": 6.7,
+"peak_gib": 1.687,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Final",
+"wall_s": 24.0,
+"cpu_s": 23.51,
+"peak_gib": 3.634,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Image",
+"wall_s": 0.571,
+"cpu_s": 0.5,
+"peak_gib": 1.375,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Lemmas",
+"wall_s": 0.958,
+"cpu_s": 1.16,
+"peak_gib": 1.451,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Loop",
+"wall_s": 1.8,
+"cpu_s": 3.52,
+"peak_gib": 1.539,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Proof",
+"wall_s": 2.7,
+"cpu_s": 4.15,
+"peak_gib": 1.573,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Regions",
+"wall_s": 0.615,
+"cpu_s": 0.43,
+"peak_gib": 1.359,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Sail",
+"wall_s": 0.632,
+"cpu_s": 0.34,
+"peak_gib": 1.341,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Snap",
+"wall_s": 1.1,
+"cpu_s": 0.8,
+"peak_gib": 1.48,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Snaps",
+"wall_s": 0.851,
+"cpu_s": 0.6,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F3.Spec",
+"wall_s": 0.634,
+"cpu_s": 0.2,
+"peak_gib": 0.749,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Addr",
+"wall_s": 0.538,
+"cpu_s": 0.49,
+"peak_gib": 1.365,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Axioms",
+"wall_s": 2.1,
+"cpu_s": 1.54,
+"peak_gib": 1.585,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Final",
+"wall_s": 0.729,
+"cpu_s": 0.59,
+"peak_gib": 1.554,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Image",
+"wall_s": 0.662,
+"cpu_s": 0.32,
+"peak_gib": 1.207,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Lemmas",
+"wall_s": 3.2,
+"cpu_s": 8.2,
+"peak_gib": 1.699,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Proof",
+"wall_s": 1.7,
+"cpu_s": 2.13,
+"peak_gib": 1.497,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Regions",
+"wall_s": 0.587,
+"cpu_s": 0.42,
+"peak_gib": 1.361,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Runs",
+"wall_s": 2.2,
+"cpu_s": 2.1,
+"peak_gib": 1.58,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Sail",
+"wall_s": 0.59,
+"cpu_s": 0.34,
+"peak_gib": 1.358,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Snap",
+"wall_s": 1.3,
+"cpu_s": 1.12,
+"peak_gib": 1.53,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Snaps",
+"wall_s": 0.725,
+"cpu_s": 0.59,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Spec",
+"wall_s": 0.658,
+"cpu_s": 0.41,
+"peak_gib": 1.318,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F4.Witness",
+"wall_s": 0.865,
+"cpu_s": 0.37,
+"peak_gib": 1.238,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Addr",
+"wall_s": 0.543,
+"cpu_s": 0.24,
+"peak_gib": 0.963,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Axioms",
+"wall_s": 1.0,
+"cpu_s": 1.75,
+"peak_gib": 1.596,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Final",
+"wall_s": 0.708,
+"cpu_s": 0.35,
+"peak_gib": 1.363,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Image",
+"wall_s": 0.598,
+"cpu_s": 0.35,
+"peak_gib": 1.207,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Lemmas",
+"wall_s": 1.9,
+"cpu_s": 2.72,
+"peak_gib": 1.523,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Lemmas2",
+"wall_s": 1.4,
+"cpu_s": 2.36,
+"peak_gib": 1.568,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Proof",
+"wall_s": 1.7,
+"cpu_s": 1.85,
+"peak_gib": 1.506,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Regions",
+"wall_s": 0.581,
+"cpu_s": 0.23,
+"peak_gib": 0.99,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Runs",
+"wall_s": 2.3,
+"cpu_s": 1.91,
+"peak_gib": 1.62,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Sail",
+"wall_s": 0.66,
+"cpu_s": 0.29,
+"peak_gib": 1.149,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Snap",
+"wall_s": 1.3,
+"cpu_s": 0.88,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Snaps",
+"wall_s": 0.676,
+"cpu_s": 0.26,
+"peak_gib": 1.07,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Spec",
+"wall_s": 0.631,
+"cpu_s": 0.12,
+"peak_gib": 0.391,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Steps",
+"wall_s": 1.5,
+"cpu_s": 3.42,
+"peak_gib": 1.538,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F5.Witness",
+"wall_s": 0.85,
+"cpu_s": 0.38,
+"peak_gib": 1.296,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Addr",
+"wall_s": 0.506,
+"cpu_s": 0.36,
+"peak_gib": 1.257,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Axioms",
+"wall_s": 3.2,
+"cpu_s": 2.76,
+"peak_gib": 1.618,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Cuts",
+"wall_s": 0.711,
+"cpu_s": 0.16,
+"peak_gib": 0.66,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Exits",
+"wall_s": 1.6,
+"cpu_s": 3.19,
+"peak_gib": 1.618,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Final",
+"wall_s": 1.0,
+"cpu_s": 0.55,
+"peak_gib": 1.446,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Image",
+"wall_s": 0.757,
+"cpu_s": 0.59,
+"peak_gib": 1.389,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.LeavesEntry",
+"wall_s": 1.2,
+"cpu_s": 1.23,
+"peak_gib": 1.471,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.LeavesInt",
+"wall_s": 3.0,
+"cpu_s": 6.61,
+"peak_gib": 1.699,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.LeavesOpt",
+"wall_s": 2.5,
+"cpu_s": 5.88,
+"peak_gib": 1.761,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.LeavesSkip",
+"wall_s": 1.2,
+"cpu_s": 2.45,
+"peak_gib": 1.536,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Lemmas",
+"wall_s": 4.4,
+"cpu_s": 7.41,
+"peak_gib": 1.777,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Proof",
+"wall_s": 9.8,
+"cpu_s": 9.65,
+"peak_gib": 2.073,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Regions",
+"wall_s": 0.855,
+"cpu_s": 0.64,
+"peak_gib": 1.379,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Runs",
+"wall_s": 9.0,
+"cpu_s": 8.76,
+"peak_gib": 1.911,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Sail",
+"wall_s": 0.715,
+"cpu_s": 0.4,
+"peak_gib": 1.353,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Shared",
+"wall_s": 0.843,
+"cpu_s": 0.47,
+"peak_gib": 1.383,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Snap",
+"wall_s": 6.7,
+"cpu_s": 6.38,
+"peak_gib": 2.521,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Snaps",
+"wall_s": 2.1,
+"cpu_s": 2.09,
+"peak_gib": 1.51,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Spec",
+"wall_s": 0.686,
+"cpu_s": 0.63,
+"peak_gib": 1.387,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Steps",
+"wall_s": 1.3,
+"cpu_s": 1.67,
+"peak_gib": 1.518,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.F6.Vc",
+"wall_s": 1.2,
+"cpu_s": 1.45,
+"peak_gib": 1.489,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.GuestMain.Addrs",
+"wall_s": 0.539,
+"cpu_s": 0.15,
+"peak_gib": 0.433,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.GuestMain.Axioms",
+"wall_s": 0.534,
+"cpu_s": 0.01,
+"peak_gib": 0.095,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.GuestMain.EvmInit",
+"wall_s": 0.711,
+"cpu_s": 0.35,
+"peak_gib": 1.24,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.GuestMain.Model",
+"wall_s": 0.647,
+"cpu_s": 0.58,
+"peak_gib": 1.44,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.GuestMain.Spec",
+"wall_s": 0.684,
+"cpu_s": 0.52,
+"peak_gib": 1.443,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Addr",
+"wall_s": 0.526,
+"cpu_s": 0.05,
+"peak_gib": 0.162,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Exits",
+"wall_s": 0.718,
+"cpu_s": 0.16,
+"peak_gib": 0.45,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Image",
+"wall_s": 4.9,
+"cpu_s": 5.7,
+"peak_gib": 1.618,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.ItemsD",
+"wall_s": 0.919,
+"cpu_s": 0.35,
+"peak_gib": 1.078,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.LeavesD",
+"wall_s": 1.3,
+"cpu_s": 0.75,
+"peak_gib": 1.445,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Lemmas",
+"wall_s": 82.0,
+"cpu_s": 81.74,
+"peak_gib": 9.455,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Model",
+"wall_s": 0.734,
+"cpu_s": 0.44,
+"peak_gib": 1.303,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Run.R1",
+"wall_s": 4.9,
+"cpu_s": 4.52,
+"peak_gib": 2.211,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Run.R2",
+"wall_s": 4.0,
+"cpu_s": 4.58,
+"peak_gib": 2.176,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Run.R3",
+"wall_s": 5.7,
+"cpu_s": 5.58,
+"peak_gib": 1.923,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Run.R4",
+"wall_s": 5.9,
+"cpu_s": 5.38,
+"peak_gib": 2.513,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.RunDefs",
+"wall_s": 1.1,
+"cpu_s": 0.95,
+"peak_gib": 1.438,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Runs",
+"wall_s": 0.539,
+"cpu_s": 0.25,
+"peak_gib": 1.006,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Spec",
+"wall_s": 0.692,
+"cpu_s": 0.19,
+"peak_gib": 0.8,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Vc",
+"wall_s": 0.814,
+"cpu_s": 0.5,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Interp.Words",
+"wall_s": 0.661,
+"cpu_s": 0.59,
+"peak_gib": 1.416,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Addr",
+"wall_s": 0.522,
+"cpu_s": 0.49,
+"peak_gib": 1.369,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Axioms",
+"wall_s": 1.3,
+"cpu_s": 1.09,
+"peak_gib": 1.543,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Final",
+"wall_s": 0.861,
+"cpu_s": 0.56,
+"peak_gib": 1.505,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Image",
+"wall_s": 0.618,
+"cpu_s": 0.48,
+"peak_gib": 1.375,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Leaves",
+"wall_s": 0.802,
+"cpu_s": 0.8,
+"peak_gib": 1.458,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Lemmas",
+"wall_s": 0.83,
+"cpu_s": 1.1,
+"peak_gib": 1.463,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Lib",
+"wall_s": 0.749,
+"cpu_s": 0.89,
+"peak_gib": 1.447,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Proof",
+"wall_s": 0.704,
+"cpu_s": 0.62,
+"peak_gib": 1.466,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Runs",
+"wall_s": 1.3,
+"cpu_s": 1.22,
+"peak_gib": 1.582,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Snap",
+"wall_s": 0.577,
+"cpu_s": 0.31,
+"peak_gib": 1.219,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Snaps",
+"wall_s": 0.849,
+"cpu_s": 0.39,
+"peak_gib": 1.269,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Spec",
+"wall_s": 0.597,
+"cpu_s": 0.07,
+"peak_gib": 0.223,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MemSwap.C9080.Vc",
+"wall_s": 0.593,
+"cpu_s": 0.18,
+"peak_gib": 0.675,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Addr",
+"wall_s": 0.519,
+"cpu_s": 0.09,
+"peak_gib": 0.268,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Axioms",
+"wall_s": 1.2,
+"cpu_s": 0.9,
+"peak_gib": 1.524,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Final",
+"wall_s": 2.1,
+"cpu_s": 1.89,
+"peak_gib": 1.547,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Image",
+"wall_s": 0.596,
+"cpu_s": 0.52,
+"peak_gib": 1.392,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Run",
+"wall_s": 0.701,
+"cpu_s": 0.58,
+"peak_gib": 1.415,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Sail",
+"wall_s": 0.656,
+"cpu_s": 0.22,
+"peak_gib": 0.864,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Snap",
+"wall_s": 1.2,
+"cpu_s": 1.01,
+"peak_gib": 1.561,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.SnapData",
+"wall_s": 0.69,
+"cpu_s": 0.21,
+"peak_gib": 0.851,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memmove.Spec",
+"wall_s": 0.538,
+"cpu_s": 0.11,
+"peak_gib": 0.329,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Addr",
+"wall_s": 0.525,
+"cpu_s": 0.33,
+"peak_gib": 1.203,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Axioms",
+"wall_s": 1.2,
+"cpu_s": 0.75,
+"peak_gib": 1.512,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Final",
+"wall_s": 0.607,
+"cpu_s": 0.39,
+"peak_gib": 1.286,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Image",
+"wall_s": 1.1,
+"cpu_s": 0.59,
+"peak_gib": 1.388,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Proof",
+"wall_s": 1.4,
+"cpu_s": 1.7,
+"peak_gib": 1.491,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Sail",
+"wall_s": 0.586,
+"cpu_s": 0.23,
+"peak_gib": 0.952,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Snap",
+"wall_s": 0.8,
+"cpu_s": 0.56,
+"peak_gib": 1.417,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.SnapData",
+"wall_s": 0.672,
+"cpu_s": 0.3,
+"peak_gib": 1.203,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Spec",
+"wall_s": 0.541,
+"cpu_s": 0.14,
+"peak_gib": 0.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Memset.Table",
+"wall_s": 12.0,
+"cpu_s": 12.59,
+"peak_gib": 2.885,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Bytes",
+"wall_s": 0.721,
+"cpu_s": 0.48,
+"peak_gib": 1.387,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Addr",
+"wall_s": 0.518,
+"cpu_s": 0.44,
+"peak_gib": 1.355,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Auto",
+"wall_s": 0.524,
+"cpu_s": 0.36,
+"peak_gib": 1.278,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Auto1",
+"wall_s": 0.677,
+"cpu_s": 0.47,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Axioms",
+"wall_s": 1.0,
+"cpu_s": 1.67,
+"peak_gib": 1.597,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Final",
+"wall_s": 0.825,
+"cpu_s": 0.45,
+"peak_gib": 1.444,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Gen",
+"wall_s": 0.756,
+"cpu_s": 0.65,
+"peak_gib": 1.419,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Image",
+"wall_s": 0.894,
+"cpu_s": 0.69,
+"peak_gib": 1.389,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Key",
+"wall_s": 0.966,
+"cpu_s": 0.68,
+"peak_gib": 1.457,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Leaves",
+"wall_s": 69.0,
+"cpu_s": 180.43,
+"peak_gib": 3.532,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Proof",
+"wall_s": 0.598,
+"cpu_s": 0.52,
+"peak_gib": 1.451,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Runs",
+"wall_s": 8.8,
+"cpu_s": 8.26,
+"peak_gib": 2.19,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.SnapCheck",
+"wall_s": 9.5,
+"cpu_s": 9.27,
+"peak_gib": 3.695,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Snaps",
+"wall_s": 2.0,
+"cpu_s": 1.87,
+"peak_gib": 1.464,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Spec",
+"wall_s": 0.621,
+"cpu_s": 0.07,
+"peak_gib": 0.246,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C10916.Vc",
+"wall_s": 0.773,
+"cpu_s": 0.47,
+"peak_gib": 1.41,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Addr",
+"wall_s": 0.527,
+"cpu_s": 0.41,
+"peak_gib": 1.269,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Auto",
+"wall_s": 0.56,
+"cpu_s": 0.47,
+"peak_gib": 1.392,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Auto1",
+"wall_s": 0.707,
+"cpu_s": 0.25,
+"peak_gib": 0.969,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Axioms",
+"wall_s": 2.0,
+"cpu_s": 1.78,
+"peak_gib": 1.6,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Final",
+"wall_s": 0.803,
+"cpu_s": 0.86,
+"peak_gib": 1.596,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Image",
+"wall_s": 0.899,
+"cpu_s": 0.74,
+"peak_gib": 1.395,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Leaves",
+"wall_s": 61.0,
+"cpu_s": 195.68,
+"peak_gib": 4.244,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Proof",
+"wall_s": 0.605,
+"cpu_s": 0.33,
+"peak_gib": 1.259,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Runs",
+"wall_s": 9.4,
+"cpu_s": 9.12,
+"peak_gib": 2.166,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.SnapCheck",
+"wall_s": 10.0,
+"cpu_s": 10.03,
+"peak_gib": 3.893,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Snaps",
+"wall_s": 2.2,
+"cpu_s": 2.16,
+"peak_gib": 1.478,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Spec",
+"wall_s": 0.632,
+"cpu_s": 0.35,
+"peak_gib": 1.23,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C11564.Vc",
+"wall_s": 0.987,
+"cpu_s": 0.42,
+"peak_gib": 1.368,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Addr",
+"wall_s": 0.522,
+"cpu_s": 0.41,
+"peak_gib": 1.268,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Auto",
+"wall_s": 0.584,
+"cpu_s": 0.19,
+"peak_gib": 0.574,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Auto1",
+"wall_s": 0.645,
+"cpu_s": 0.26,
+"peak_gib": 1.207,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Axioms",
+"wall_s": 1.0,
+"cpu_s": 1.6,
+"peak_gib": 1.593,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Final",
+"wall_s": 0.808,
+"cpu_s": 0.52,
+"peak_gib": 1.525,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Image",
+"wall_s": 0.837,
+"cpu_s": 0.4,
+"peak_gib": 1.304,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Leaves",
+"wall_s": 30.0,
+"cpu_s": 106.43,
+"peak_gib": 3.745,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Proof",
+"wall_s": 0.7,
+"cpu_s": 0.39,
+"peak_gib": 1.287,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Runs",
+"wall_s": 7.1,
+"cpu_s": 6.6,
+"peak_gib": 2.027,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.SnapCheck",
+"wall_s": 9.6,
+"cpu_s": 9.33,
+"peak_gib": 3.731,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Snaps",
+"wall_s": 1.9,
+"cpu_s": 1.72,
+"peak_gib": 1.457,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Spec",
+"wall_s": 0.672,
+"cpu_s": 0.13,
+"peak_gib": 0.412,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C7964.Vc",
+"wall_s": 0.94,
+"cpu_s": 0.38,
+"peak_gib": 1.251,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Addr",
+"wall_s": 0.539,
+"cpu_s": 0.19,
+"peak_gib": 0.724,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Auto",
+"wall_s": 0.53,
+"cpu_s": 0.09,
+"peak_gib": 0.294,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Auto1",
+"wall_s": 0.895,
+"cpu_s": 0.4,
+"peak_gib": 1.242,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Axioms",
+"wall_s": 2.1,
+"cpu_s": 1.75,
+"peak_gib": 1.609,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Fam",
+"wall_s": 1.1,
+"cpu_s": 0.85,
+"peak_gib": 1.454,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.FamCuts",
+"wall_s": 2.2,
+"cpu_s": 5.9,
+"peak_gib": 1.637,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Final",
+"wall_s": 0.855,
+"cpu_s": 0.47,
+"peak_gib": 1.474,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Image",
+"wall_s": 0.83,
+"cpu_s": 0.74,
+"peak_gib": 1.403,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Leaves",
+"wall_s": 1.5,
+"cpu_s": 1.62,
+"peak_gib": 1.547,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.LeavesR",
+"wall_s": 50.0,
+"cpu_s": 103.34,
+"peak_gib": 3.21,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.LeavesS",
+"wall_s": 10.0,
+"cpu_s": 23.99,
+"peak_gib": 2.239,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Lib",
+"wall_s": 2.9,
+"cpu_s": 3.96,
+"peak_gib": 1.605,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Proof",
+"wall_s": 0.597,
+"cpu_s": 0.42,
+"peak_gib": 1.384,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Run.R1",
+"wall_s": 1.4,
+"cpu_s": 1.39,
+"peak_gib": 1.578,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Run.R2",
+"wall_s": 2.3,
+"cpu_s": 1.73,
+"peak_gib": 1.645,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Run.R3",
+"wall_s": 2.6,
+"cpu_s": 2.52,
+"peak_gib": 1.765,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.RunDefs",
+"wall_s": 0.643,
+"cpu_s": 0.19,
+"peak_gib": 0.809,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Runs",
+"wall_s": 0.548,
+"cpu_s": 0.13,
+"peak_gib": 0.411,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Snap",
+"wall_s": 0.62,
+"cpu_s": 0.38,
+"peak_gib": 1.283,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.SnapCheck",
+"wall_s": 5.6,
+"cpu_s": 5.3,
+"peak_gib": 2.71,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Snaps",
+"wall_s": 1.7,
+"cpu_s": 1.85,
+"peak_gib": 1.487,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Spec",
+"wall_s": 0.632,
+"cpu_s": 0.25,
+"peak_gib": 0.944,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.C9098.Vc",
+"wall_s": 0.872,
+"cpu_s": 0.86,
+"peak_gib": 1.457,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Cuts",
+"wall_s": 0.971,
+"cpu_s": 0.58,
+"peak_gib": 1.411,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Final",
+"wall_s": 0.606,
+"cpu_s": 0.09,
+"peak_gib": 0.322,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Lemmas",
+"wall_s": 2.0,
+"cpu_s": 4.19,
+"peak_gib": 1.553,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Model",
+"wall_s": 0.728,
+"cpu_s": 0.83,
+"peak_gib": 1.442,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Slice",
+"wall_s": 0.946,
+"cpu_s": 1.27,
+"peak_gib": 1.479,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Snap",
+"wall_s": 0.651,
+"cpu_s": 0.1,
+"peak_gib": 0.27,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Spec",
+"wall_s": 0.688,
+"cpu_s": 0.32,
+"peak_gib": 1.217,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Spill",
+"wall_s": 1.0,
+"cpu_s": 1.73,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Steps",
+"wall_s": 0.906,
+"cpu_s": 0.35,
+"peak_gib": 1.24,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Win",
+"wall_s": 1.4,
+"cpu_s": 1.68,
+"peak_gib": 1.489,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.MergeInPlace.Words",
+"wall_s": 0.74,
+"cpu_s": 0.43,
+"peak_gib": 1.347,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Preserve",
+"wall_s": 1.5,
+"cpu_s": 2.74,
+"peak_gib": 1.568,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Attr",
+"wall_s": 0.536,
+"cpu_s": 0.07,
+"peak_gib": 0.247,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Addr",
+"wall_s": 0.556,
+"cpu_s": 0.06,
+"peak_gib": 0.224,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Axioms",
+"wall_s": 1.6,
+"cpu_s": 1.49,
+"peak_gib": 1.572,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Final",
+"wall_s": 0.667,
+"cpu_s": 0.37,
+"peak_gib": 1.337,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Image",
+"wall_s": 0.62,
+"cpu_s": 0.11,
+"peak_gib": 0.351,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Leaves",
+"wall_s": 13.0,
+"cpu_s": 36.55,
+"peak_gib": 2.351,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Proof",
+"wall_s": 0.61,
+"cpu_s": 0.35,
+"peak_gib": 1.251,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Runs",
+"wall_s": 1.1,
+"cpu_s": 0.59,
+"peak_gib": 1.44,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.SnapCheck",
+"wall_s": 65.0,
+"cpu_s": 64.96,
+"peak_gib": 7.023,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Snaps",
+"wall_s": 4.7,
+"cpu_s": 4.92,
+"peak_gib": 1.642,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Spec",
+"wall_s": 0.577,
+"cpu_s": 0.13,
+"peak_gib": 0.401,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C10572.Vc",
+"wall_s": 0.692,
+"cpu_s": 0.37,
+"peak_gib": 1.265,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Addr",
+"wall_s": 0.535,
+"cpu_s": 0.3,
+"peak_gib": 1.203,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Axioms",
+"wall_s": 1.6,
+"cpu_s": 1.18,
+"peak_gib": 1.557,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Final",
+"wall_s": 0.708,
+"cpu_s": 0.55,
+"peak_gib": 1.509,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Image",
+"wall_s": 0.578,
+"cpu_s": 0.13,
+"peak_gib": 0.391,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Leaves",
+"wall_s": 13.0,
+"cpu_s": 36.95,
+"peak_gib": 2.35,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Proof",
+"wall_s": 0.587,
+"cpu_s": 0.4,
+"peak_gib": 1.35,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Runs",
+"wall_s": 1.1,
+"cpu_s": 0.89,
+"peak_gib": 1.475,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.SnapCheck",
+"wall_s": 23.0,
+"cpu_s": 23.31,
+"peak_gib": 3.849,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Snaps",
+"wall_s": 3.0,
+"cpu_s": 3.16,
+"peak_gib": 1.523,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Spec",
+"wall_s": 0.591,
+"cpu_s": 0.1,
+"peak_gib": 0.315,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C12629.Vc",
+"wall_s": 0.7,
+"cpu_s": 0.35,
+"peak_gib": 1.233,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Addr",
+"wall_s": 0.509,
+"cpu_s": 0.44,
+"peak_gib": 1.353,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Auto",
+"wall_s": 0.509,
+"cpu_s": 0.11,
+"peak_gib": 0.36,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Auto1",
+"wall_s": 11.0,
+"cpu_s": 41.51,
+"peak_gib": 2.166,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Axioms",
+"wall_s": 1.6,
+"cpu_s": 1.26,
+"peak_gib": 1.566,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Final",
+"wall_s": 0.682,
+"cpu_s": 0.24,
+"peak_gib": 0.977,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Forms",
+"wall_s": 0.76,
+"cpu_s": 0.76,
+"peak_gib": 1.439,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Image",
+"wall_s": 0.626,
+"cpu_s": 0.4,
+"peak_gib": 1.285,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Leaves",
+"wall_s": 3.4,
+"cpu_s": 6.66,
+"peak_gib": 1.715,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Proof",
+"wall_s": 1.2,
+"cpu_s": 0.85,
+"peak_gib": 1.516,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Runs",
+"wall_s": 1.1,
+"cpu_s": 0.83,
+"peak_gib": 1.486,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.SnapCheck",
+"wall_s": 13.0,
+"cpu_s": 13.03,
+"peak_gib": 2.904,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Snaps",
+"wall_s": 2.7,
+"cpu_s": 2.68,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Spec",
+"wall_s": 0.539,
+"cpu_s": 0.14,
+"peak_gib": 0.405,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.C8330.Vc",
+"wall_s": 0.689,
+"cpu_s": 0.31,
+"peak_gib": 1.234,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Cuts",
+"wall_s": 1.9,
+"cpu_s": 3.67,
+"peak_gib": 1.556,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Final",
+"wall_s": 0.819,
+"cpu_s": 0.55,
+"peak_gib": 1.435,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Model",
+"wall_s": 1.3,
+"cpu_s": 1.76,
+"peak_gib": 1.498,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Snap",
+"wall_s": 0.628,
+"cpu_s": 0.55,
+"peak_gib": 1.397,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Spec",
+"wall_s": 0.76,
+"cpu_s": 0.36,
+"peak_gib": 1.263,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Steps",
+"wall_s": 0.607,
+"cpu_s": 0.32,
+"peak_gib": 1.229,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Rotate.Tac",
+"wall_s": 1.4,
+"cpu_s": 1.22,
+"peak_gib": 1.449,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.Addrs",
+"wall_s": 0.523,
+"cpu_s": 0.4,
+"peak_gib": 1.277,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.AllocNonVacuous",
+"wall_s": 4.4,
+"cpu_s": 4.26,
+"peak_gib": 2.071,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.Axioms",
+"wall_s": 0.953,
+"cpu_s": 0.58,
+"peak_gib": 1.544,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Addr",
+"wall_s": 0.529,
+"cpu_s": 0.01,
+"peak_gib": 0.078,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Axioms",
+"wall_s": 1.3,
+"cpu_s": 0.77,
+"peak_gib": 1.523,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Final",
+"wall_s": 0.644,
+"cpu_s": 0.21,
+"peak_gib": 0.849,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Image",
+"wall_s": 0.589,
+"cpu_s": 0.08,
+"peak_gib": 0.238,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Lemmas",
+"wall_s": 0.766,
+"cpu_s": 0.34,
+"peak_gib": 1.229,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Proof",
+"wall_s": 0.915,
+"cpu_s": 1.26,
+"peak_gib": 1.498,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Runs",
+"wall_s": 0.692,
+"cpu_s": 0.59,
+"peak_gib": 1.44,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Spec",
+"wall_s": 0.536,
+"cpu_s": 0.16,
+"peak_gib": 0.481,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.FS.Vc",
+"wall_s": 0.744,
+"cpu_s": 0.56,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.NonVacuous",
+"wall_s": 0.799,
+"cpu_s": 0.29,
+"peak_gib": 1.141,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Addr",
+"wall_s": 0.528,
+"cpu_s": 0.27,
+"peak_gib": 1.074,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Axioms",
+"wall_s": 1.3,
+"cpu_s": 1.09,
+"peak_gib": 1.543,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Final",
+"wall_s": 0.646,
+"cpu_s": 0.36,
+"peak_gib": 1.31,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Image",
+"wall_s": 0.609,
+"cpu_s": 0.24,
+"peak_gib": 0.964,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Lemmas",
+"wall_s": 0.715,
+"cpu_s": 0.3,
+"peak_gib": 1.224,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Proof",
+"wall_s": 1.8,
+"cpu_s": 3.04,
+"peak_gib": 1.576,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Runs",
+"wall_s": 0.719,
+"cpu_s": 0.6,
+"peak_gib": 1.443,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Spec",
+"wall_s": 0.515,
+"cpu_s": 0.33,
+"peak_gib": 1.222,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.RS.Vc",
+"wall_s": 0.817,
+"cpu_s": 0.27,
+"peak_gib": 1.199,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Addr",
+"wall_s": 0.526,
+"cpu_s": 0.39,
+"peak_gib": 1.277,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Axioms",
+"wall_s": 1.8,
+"cpu_s": 1.29,
+"peak_gib": 1.567,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Final",
+"wall_s": 0.743,
+"cpu_s": 0.18,
+"peak_gib": 0.612,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Image",
+"wall_s": 0.569,
+"cpu_s": 0.13,
+"peak_gib": 0.407,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Lemmas",
+"wall_s": 0.671,
+"cpu_s": 0.65,
+"peak_gib": 1.433,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Proof",
+"wall_s": 3.5,
+"cpu_s": 9.75,
+"peak_gib": 1.834,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Runs",
+"wall_s": 1.1,
+"cpu_s": 0.9,
+"peak_gib": 1.482,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Spec",
+"wall_s": 0.611,
+"cpu_s": 0.3,
+"peak_gib": 1.224,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SA.Vc",
+"wall_s": 1.8,
+"cpu_s": 3.98,
+"peak_gib": 1.577,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.Snap",
+"wall_s": 0.737,
+"cpu_s": 0.26,
+"peak_gib": 1.015,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SnapsAlloc",
+"wall_s": 0.844,
+"cpu_s": 0.53,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SnapsFree",
+"wall_s": 0.639,
+"cpu_s": 0.37,
+"peak_gib": 1.281,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.SnapsRemap",
+"wall_s": 0.663,
+"cpu_s": 0.41,
+"peak_gib": 1.349,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Scratch.Spec",
+"wall_s": 0.638,
+"cpu_s": 0.17,
+"peak_gib": 0.568,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Addr",
+"wall_s": 0.532,
+"cpu_s": 0.47,
+"peak_gib": 1.361,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Axioms",
+"wall_s": 1.6,
+"cpu_s": 1.09,
+"peak_gib": 1.54,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Body",
+"wall_s": 0.994,
+"cpu_s": 0.92,
+"peak_gib": 1.455,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Facts",
+"wall_s": 2.1,
+"cpu_s": 2.68,
+"peak_gib": 1.47,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Final",
+"wall_s": 0.769,
+"cpu_s": 0.5,
+"peak_gib": 1.418,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Image",
+"wall_s": 0.696,
+"cpu_s": 0.3,
+"peak_gib": 1.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Loop",
+"wall_s": 3.1,
+"cpu_s": 4.71,
+"peak_gib": 1.605,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Mid",
+"wall_s": 1.0,
+"cpu_s": 0.48,
+"peak_gib": 1.384,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Model",
+"wall_s": 1.4,
+"cpu_s": 1.25,
+"peak_gib": 1.377,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Out",
+"wall_s": 1.9,
+"cpu_s": 3.13,
+"peak_gib": 1.703,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Pad",
+"wall_s": 2.4,
+"cpu_s": 2.97,
+"peak_gib": 1.611,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Pro",
+"wall_s": 3.2,
+"cpu_s": 4.14,
+"peak_gib": 1.611,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Proof",
+"wall_s": 0.64,
+"cpu_s": 0.1,
+"peak_gib": 0.322,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Sail",
+"wall_s": 0.677,
+"cpu_s": 0.21,
+"peak_gib": 0.86,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Seg",
+"wall_s": 0.629,
+"cpu_s": 0.28,
+"peak_gib": 1.208,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Snap",
+"wall_s": 11.0,
+"cpu_s": 11.48,
+"peak_gib": 3.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.SnapData",
+"wall_s": 0.763,
+"cpu_s": 0.24,
+"peak_gib": 0.969,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Spec",
+"wall_s": 0.539,
+"cpu_s": 0.29,
+"peak_gib": 1.218,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Svc",
+"wall_s": 0.706,
+"cpu_s": 0.29,
+"peak_gib": 1.21,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Sha256.Tail",
+"wall_s": 2.3,
+"cpu_s": 3.61,
+"peak_gib": 1.605,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Addr",
+"wall_s": 0.549,
+"cpu_s": 0.47,
+"peak_gib": 1.357,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto",
+"wall_s": 0.602,
+"cpu_s": 0.19,
+"peak_gib": 0.806,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto1",
+"wall_s": 16.0,
+"cpu_s": 159.24,
+"peak_gib": 2.25,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto2",
+"wall_s": 17.0,
+"cpu_s": 162.06,
+"peak_gib": 2.198,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto3",
+"wall_s": 17.0,
+"cpu_s": 152.88,
+"peak_gib": 2.262,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto4",
+"wall_s": 17.0,
+"cpu_s": 149.79,
+"peak_gib": 2.311,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Auto5",
+"wall_s": 10.0,
+"cpu_s": 86.15,
+"peak_gib": 2.032,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Axioms",
+"wall_s": 8.4,
+"cpu_s": 8.1,
+"peak_gib": 2.033,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Final",
+"wall_s": 0.816,
+"cpu_s": 0.46,
+"peak_gib": 1.716,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Forms",
+"wall_s": 0.721,
+"cpu_s": 0.73,
+"peak_gib": 1.439,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Image",
+"wall_s": 3.7,
+"cpu_s": 3.99,
+"peak_gib": 1.558,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Forms",
+"wall_s": 1.2,
+"cpu_s": 1.15,
+"peak_gib": 1.473,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesA",
+"wall_s": 12.0,
+"cpu_s": 50.27,
+"peak_gib": 2.278,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesB",
+"wall_s": 20.0,
+"cpu_s": 109.3,
+"peak_gib": 2.93,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Lib",
+"wall_s": 1.3,
+"cpu_s": 1.8,
+"peak_gib": 1.569,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R1",
+"wall_s": 42.0,
+"cpu_s": 41.16,
+"peak_gib": 5.038,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R2",
+"wall_s": 33.0,
+"cpu_s": 33.67,
+"peak_gib": 4.768,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R3",
+"wall_s": 39.0,
+"cpu_s": 39.49,
+"peak_gib": 4.646,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R4",
+"wall_s": 39.0,
+"cpu_s": 39.4,
+"peak_gib": 2.395,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1RunDefs",
+"wall_s": 0.61,
+"cpu_s": 0.5,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip1Runs",
+"wall_s": 0.542,
+"cpu_s": 0.43,
+"peak_gib": 1.36,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Cuts",
+"wall_s": 0.65,
+"cpu_s": 0.17,
+"peak_gib": 0.688,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3CutsBK",
+"wall_s": 4.5,
+"cpu_s": 11.87,
+"peak_gib": 2.166,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Forms",
+"wall_s": 0.751,
+"cpu_s": 0.23,
+"peak_gib": 0.888,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3FormsB",
+"wall_s": 26.0,
+"cpu_s": 28.17,
+"peak_gib": 1.727,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Items",
+"wall_s": 0.65,
+"cpu_s": 0.65,
+"peak_gib": 1.451,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA",
+"wall_s": 16.0,
+"cpu_s": 79.95,
+"peak_gib": 3.037,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA2",
+"wall_s": 13.0,
+"cpu_s": 64.68,
+"peak_gib": 2.918,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB",
+"wall_s": 49.0,
+"cpu_s": 172.07,
+"peak_gib": 6.261,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB2",
+"wall_s": 23.0,
+"cpu_s": 99.26,
+"peak_gib": 3.688,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC",
+"wall_s": 35.0,
+"cpu_s": 178.4,
+"peak_gib": 4.706,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD",
+"wall_s": 33.0,
+"cpu_s": 179.72,
+"peak_gib": 4.842,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2",
+"wall_s": 18.0,
+"cpu_s": 71.26,
+"peak_gib": 3.52,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE",
+"wall_s": 34.0,
+"cpu_s": 178.55,
+"peak_gib": 4.626,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R1",
+"wall_s": 37.0,
+"cpu_s": 37.21,
+"peak_gib": 3.656,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R2",
+"wall_s": 36.0,
+"cpu_s": 35.99,
+"peak_gib": 3.625,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R3",
+"wall_s": 38.0,
+"cpu_s": 38.21,
+"peak_gib": 4.781,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R4",
+"wall_s": 39.0,
+"cpu_s": 39.22,
+"peak_gib": 5.393,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R5",
+"wall_s": 46.0,
+"cpu_s": 46.01,
+"peak_gib": 3.469,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R6",
+"wall_s": 45.0,
+"cpu_s": 45.09,
+"peak_gib": 4.265,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R7",
+"wall_s": 41.0,
+"cpu_s": 41.16,
+"peak_gib": 3.913,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R8",
+"wall_s": 48.0,
+"cpu_s": 48.08,
+"peak_gib": 3.59,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3RunDefs",
+"wall_s": 0.51,
+"cpu_s": 0.14,
+"peak_gib": 0.431,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3Runs",
+"wall_s": 0.55,
+"cpu_s": 0.18,
+"peak_gib": 0.676,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip3States",
+"wall_s": 1.2,
+"cpu_s": 1.19,
+"peak_gib": 1.483,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Cuts",
+"wall_s": 1.5,
+"cpu_s": 2.9,
+"peak_gib": 1.656,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Forms",
+"wall_s": 1.7,
+"cpu_s": 1.74,
+"peak_gib": 1.48,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA",
+"wall_s": 5.8,
+"cpu_s": 14.4,
+"peak_gib": 2.002,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA2",
+"wall_s": 5.4,
+"cpu_s": 10.05,
+"peak_gib": 1.833,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesB",
+"wall_s": 4.0,
+"cpu_s": 13.81,
+"peak_gib": 1.85,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC",
+"wall_s": 3.4,
+"cpu_s": 5.65,
+"peak_gib": 1.724,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2",
+"wall_s": 4.1,
+"cpu_s": 9.86,
+"peak_gib": 1.842,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC3",
+"wall_s": 4.8,
+"cpu_s": 13.31,
+"peak_gib": 1.894,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD",
+"wall_s": 4.3,
+"cpu_s": 9.7,
+"peak_gib": 1.802,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD2",
+"wall_s": 4.1,
+"cpu_s": 7.95,
+"peak_gib": 1.907,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE",
+"wall_s": 11.0,
+"cpu_s": 42.0,
+"peak_gib": 2.647,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Lib",
+"wall_s": 1.7,
+"cpu_s": 3.85,
+"peak_gib": 1.633,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4List",
+"wall_s": 0.6,
+"cpu_s": 0.19,
+"peak_gib": 0.747,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Run.R1",
+"wall_s": 49.0,
+"cpu_s": 49.72,
+"peak_gib": 2.897,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Run.R2",
+"wall_s": 49.0,
+"cpu_s": 49.74,
+"peak_gib": 2.812,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4RunDefs",
+"wall_s": 0.539,
+"cpu_s": 0.1,
+"peak_gib": 0.322,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Ip4Runs",
+"wall_s": 0.508,
+"cpu_s": 0.01,
+"peak_gib": 0.087,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.IpCutLemmas",
+"wall_s": 1.1,
+"cpu_s": 1.63,
+"peak_gib": 1.601,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.IpCutsGen",
+"wall_s": 6.6,
+"cpu_s": 23.24,
+"peak_gib": 1.969,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.IpLeafLib",
+"wall_s": 1.7,
+"cpu_s": 2.66,
+"peak_gib": 1.644,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.IpMergeLib",
+"wall_s": 2.7,
+"cpu_s": 4.21,
+"peak_gib": 1.733,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.IpPairOk",
+"wall_s": 1.3,
+"cpu_s": 1.12,
+"peak_gib": 1.571,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Leaves",
+"wall_s": 6.2,
+"cpu_s": 23.34,
+"peak_gib": 1.835,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Lemmas",
+"wall_s": 1.0,
+"cpu_s": 1.56,
+"peak_gib": 1.562,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.LoopLeaves",
+"wall_s": 5.1,
+"cpu_s": 16.25,
+"peak_gib": 1.818,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.LvForms",
+"wall_s": 0.707,
+"cpu_s": 0.16,
+"peak_gib": 0.459,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.LvLeaves",
+"wall_s": 2.5,
+"cpu_s": 4.7,
+"peak_gib": 1.67,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.LvRuns",
+"wall_s": 5.3,
+"cpu_s": 5.06,
+"peak_gib": 2.268,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetCheck",
+"wall_s": 1.5,
+"cpu_s": 2.26,
+"peak_gib": 1.562,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetForms",
+"wall_s": 0.901,
+"cpu_s": 1.03,
+"peak_gib": 1.482,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeafLib",
+"wall_s": 0.961,
+"cpu_s": 0.4,
+"peak_gib": 1.331,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves4",
+"wall_s": 11.0,
+"cpu_s": 34.51,
+"peak_gib": 2.142,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves5",
+"wall_s": 22.0,
+"cpu_s": 167.34,
+"peak_gib": 3.101,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves6",
+"wall_s": 34.0,
+"cpu_s": 240.72,
+"peak_gib": 3.217,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves7",
+"wall_s": 45.0,
+"cpu_s": 384.13,
+"peak_gib": 3.796,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLeaves8",
+"wall_s": 50.0,
+"cpu_s": 394.55,
+"peak_gib": 4.033,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLemmas",
+"wall_s": 1.1,
+"cpu_s": 1.5,
+"peak_gib": 1.506,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetLoop",
+"wall_s": 1.1,
+"cpu_s": 0.76,
+"peak_gib": 1.445,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRun7.R1",
+"wall_s": 18.0,
+"cpu_s": 18.79,
+"peak_gib": 2.105,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRun7.R2",
+"wall_s": 25.0,
+"cpu_s": 25.45,
+"peak_gib": 2.456,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRun8.R1",
+"wall_s": 20.0,
+"cpu_s": 21.0,
+"peak_gib": 2.069,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRun8.R2",
+"wall_s": 23.0,
+"cpu_s": 23.39,
+"peak_gib": 2.129,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRunDefs7",
+"wall_s": 0.538,
+"cpu_s": 0.5,
+"peak_gib": 1.407,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRunDefs8",
+"wall_s": 0.623,
+"cpu_s": 0.53,
+"peak_gib": 1.387,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRuns",
+"wall_s": 13.0,
+"cpu_s": 12.99,
+"peak_gib": 2.23,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRuns5",
+"wall_s": 27.0,
+"cpu_s": 27.36,
+"peak_gib": 2.337,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRuns6",
+"wall_s": 36.0,
+"cpu_s": 36.63,
+"peak_gib": 2.253,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRuns7",
+"wall_s": 0.512,
+"cpu_s": 0.48,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetRuns8",
+"wall_s": 0.535,
+"cpu_s": 0.43,
+"peak_gib": 1.357,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetVc",
+"wall_s": 0.893,
+"cpu_s": 0.54,
+"peak_gib": 1.432,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetVc5",
+"wall_s": 1.0,
+"cpu_s": 0.93,
+"peak_gib": 1.446,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetVc6",
+"wall_s": 1.3,
+"cpu_s": 0.88,
+"peak_gib": 1.445,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetVc7",
+"wall_s": 1.5,
+"cpu_s": 1.7,
+"peak_gib": 1.46,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.NetVc8",
+"wall_s": 1.5,
+"cpu_s": 1.72,
+"peak_gib": 1.462,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Plan",
+"wall_s": 27.0,
+"cpu_s": 27.04,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Pow2",
+"wall_s": 0.685,
+"cpu_s": 0.29,
+"peak_gib": 1.141,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Proof",
+"wall_s": 48.0,
+"cpu_s": 61.4,
+"peak_gib": 4.914,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwForms",
+"wall_s": 1.1,
+"cpu_s": 0.91,
+"peak_gib": 1.45,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves",
+"wall_s": 2.7,
+"cpu_s": 6.18,
+"peak_gib": 1.815,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves2",
+"wall_s": 2.1,
+"cpu_s": 3.61,
+"peak_gib": 1.577,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves3",
+"wall_s": 2.8,
+"cpu_s": 4.38,
+"peak_gib": 1.683,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves4",
+"wall_s": 2.6,
+"cpu_s": 3.71,
+"peak_gib": 1.717,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves5",
+"wall_s": 4.7,
+"cpu_s": 11.86,
+"peak_gib": 1.909,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwLeaves6",
+"wall_s": 8.0,
+"cpu_s": 18.77,
+"peak_gib": 2.421,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.PwRuns",
+"wall_s": 24.0,
+"cpu_s": 24.57,
+"peak_gib": 2.847,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwCuts",
+"wall_s": 1.6,
+"cpu_s": 3.84,
+"peak_gib": 1.757,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwForms",
+"wall_s": 1.4,
+"cpu_s": 1.09,
+"peak_gib": 1.464,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeaves1",
+"wall_s": 2.7,
+"cpu_s": 3.76,
+"peak_gib": 1.678,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeaves2",
+"wall_s": 4.2,
+"cpu_s": 6.0,
+"peak_gib": 1.69,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesA",
+"wall_s": 6.3,
+"cpu_s": 25.55,
+"peak_gib": 2.049,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesB",
+"wall_s": 10.0,
+"cpu_s": 44.86,
+"peak_gib": 2.509,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesC",
+"wall_s": 11.0,
+"cpu_s": 35.75,
+"peak_gib": 2.331,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesD",
+"wall_s": 10.0,
+"cpu_s": 40.82,
+"peak_gib": 2.843,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesE",
+"wall_s": 5.6,
+"cpu_s": 18.1,
+"peak_gib": 2.085,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesF",
+"wall_s": 10.0,
+"cpu_s": 38.6,
+"peak_gib": 3.036,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLeavesG",
+"wall_s": 6.6,
+"cpu_s": 28.18,
+"peak_gib": 2.184,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwLib",
+"wall_s": 2.3,
+"cpu_s": 3.41,
+"peak_gib": 1.641,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwModel",
+"wall_s": 0.904,
+"cpu_s": 0.35,
+"peak_gib": 1.307,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwRun.R1",
+"wall_s": 30.0,
+"cpu_s": 30.32,
+"peak_gib": 2.929,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwRun.R2",
+"wall_s": 29.0,
+"cpu_s": 29.56,
+"peak_gib": 3.334,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwRun.R3",
+"wall_s": 27.0,
+"cpu_s": 27.73,
+"peak_gib": 2.906,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwRunDefs",
+"wall_s": 0.558,
+"cpu_s": 0.06,
+"peak_gib": 0.189,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.QwRuns",
+"wall_s": 0.528,
+"cpu_s": 0.49,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.RunAliases",
+"wall_s": 16.0,
+"cpu_s": 16.28,
+"peak_gib": 2.8,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Runs",
+"wall_s": 13.0,
+"cpu_s": 13.09,
+"peak_gib": 2.649,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.SnapCheck",
+"wall_s": 60.0,
+"cpu_s": 59.76,
+"peak_gib": 5.394,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Snaps",
+"wall_s": 5.8,
+"cpu_s": 7.04,
+"peak_gib": 1.69,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Spec",
+"wall_s": 0.58,
+"cpu_s": 0.41,
+"peak_gib": 1.366,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C10553.Vc",
+"wall_s": 0.596,
+"cpu_s": 0.53,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Addr",
+"wall_s": 0.511,
+"cpu_s": 0.48,
+"peak_gib": 1.369,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Axioms",
+"wall_s": 0.749,
+"cpu_s": 0.49,
+"peak_gib": 1.492,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Callees",
+"wall_s": 0.706,
+"cpu_s": 0.22,
+"peak_gib": 0.879,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Final",
+"wall_s": 0.788,
+"cpu_s": 0.33,
+"peak_gib": 1.36,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Forms",
+"wall_s": 0.729,
+"cpu_s": 0.78,
+"peak_gib": 1.453,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Image",
+"wall_s": 5.4,
+"cpu_s": 5.99,
+"peak_gib": 1.608,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Forms",
+"wall_s": 1.2,
+"cpu_s": 0.78,
+"peak_gib": 1.472,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves",
+"wall_s": 4.8,
+"cpu_s": 10.58,
+"peak_gib": 1.805,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves10",
+"wall_s": 2.4,
+"cpu_s": 4.75,
+"peak_gib": 1.704,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2",
+"wall_s": 5.0,
+"cpu_s": 24.89,
+"peak_gib": 1.968,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3",
+"wall_s": 4.2,
+"cpu_s": 10.27,
+"peak_gib": 1.809,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves4",
+"wall_s": 3.8,
+"cpu_s": 11.84,
+"peak_gib": 1.918,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves5",
+"wall_s": 2.7,
+"cpu_s": 4.89,
+"peak_gib": 1.744,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves6",
+"wall_s": 1.5,
+"cpu_s": 2.42,
+"peak_gib": 1.624,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7",
+"wall_s": 3.2,
+"cpu_s": 8.22,
+"peak_gib": 1.805,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8",
+"wall_s": 4.2,
+"cpu_s": 8.25,
+"peak_gib": 1.885,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9",
+"wall_s": 2.4,
+"cpu_s": 4.71,
+"peak_gib": 1.732,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R1",
+"wall_s": 46.0,
+"cpu_s": 45.91,
+"peak_gib": 4.77,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R10",
+"wall_s": 36.0,
+"cpu_s": 36.1,
+"peak_gib": 4.36,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R11",
+"wall_s": 68.0,
+"cpu_s": 67.68,
+"peak_gib": 7.633,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R12",
+"wall_s": 91.0,
+"cpu_s": 90.69,
+"peak_gib": 14.964,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R13",
+"wall_s": 78.0,
+"cpu_s": 77.29,
+"peak_gib": 8.809,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R14",
+"wall_s": 59.0,
+"cpu_s": 58.3,
+"peak_gib": 6.971,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R15",
+"wall_s": 82.0,
+"cpu_s": 81.76,
+"peak_gib": 9.176,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R16",
+"wall_s": 74.0,
+"cpu_s": 73.09,
+"peak_gib": 7.192,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R17",
+"wall_s": 80.0,
+"cpu_s": 79.31,
+"peak_gib": 6.022,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R18",
+"wall_s": 81.0,
+"cpu_s": 79.81,
+"peak_gib": 7.046,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R19",
+"wall_s": 61.0,
+"cpu_s": 60.71,
+"peak_gib": 6.965,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R2",
+"wall_s": 47.0,
+"cpu_s": 47.09,
+"peak_gib": 4.403,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R20",
+"wall_s": 56.0,
+"cpu_s": 55.37,
+"peak_gib": 7.101,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R21",
+"wall_s": 118.0,
+"cpu_s": 116.9,
+"peak_gib": 14.945,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R22",
+"wall_s": 111.0,
+"cpu_s": 110.64,
+"peak_gib": 14.949,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R23",
+"wall_s": 110.0,
+"cpu_s": 110.02,
+"peak_gib": 14.952,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R3",
+"wall_s": 51.0,
+"cpu_s": 50.65,
+"peak_gib": 4.469,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R4",
+"wall_s": 57.0,
+"cpu_s": 57.09,
+"peak_gib": 7.445,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R5",
+"wall_s": 75.0,
+"cpu_s": 74.33,
+"peak_gib": 6.268,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R6",
+"wall_s": 41.0,
+"cpu_s": 41.29,
+"peak_gib": 5.38,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R7",
+"wall_s": 76.0,
+"cpu_s": 75.36,
+"peak_gib": 7.734,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R8",
+"wall_s": 89.0,
+"cpu_s": 88.64,
+"peak_gib": 15.074,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R9",
+"wall_s": 15.0,
+"cpu_s": 15.6,
+"peak_gib": 3.067,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1RunDefs",
+"wall_s": 0.551,
+"cpu_s": 0.48,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip1Runs",
+"wall_s": 0.549,
+"cpu_s": 0.09,
+"peak_gib": 0.269,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip2Forms",
+"wall_s": 0.859,
+"cpu_s": 0.44,
+"peak_gib": 1.417,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Ip2Lib",
+"wall_s": 1.4,
+"cpu_s": 2.14,
+"peak_gib": 1.644,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpCuts",
+"wall_s": 7.3,
+"cpu_s": 26.99,
+"peak_gib": 1.96,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpLib",
+"wall_s": 0.633,
+"cpu_s": 0.28,
+"peak_gib": 1.075,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpP2Forms",
+"wall_s": 1.0,
+"cpu_s": 0.89,
+"peak_gib": 1.493,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpP3Forms",
+"wall_s": 0.968,
+"cpu_s": 0.84,
+"peak_gib": 1.491,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpPlForms",
+"wall_s": 1.2,
+"cpu_s": 0.94,
+"peak_gib": 1.492,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRotCuts",
+"wall_s": 0.745,
+"cpu_s": 0.49,
+"peak_gib": 1.496,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRotForms",
+"wall_s": 1.4,
+"cpu_s": 1.18,
+"peak_gib": 1.497,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R1",
+"wall_s": 64.0,
+"cpu_s": 63.84,
+"peak_gib": 5.017,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R2",
+"wall_s": 54.0,
+"cpu_s": 53.89,
+"peak_gib": 8.752,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R3",
+"wall_s": 76.0,
+"cpu_s": 74.74,
+"peak_gib": 5.117,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R4",
+"wall_s": 67.0,
+"cpu_s": 65.87,
+"peak_gib": 6.372,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R5",
+"wall_s": 68.0,
+"cpu_s": 65.75,
+"peak_gib": 6.955,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R6",
+"wall_s": 68.0,
+"cpu_s": 66.37,
+"peak_gib": 6.757,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R7",
+"wall_s": 81.0,
+"cpu_s": 78.74,
+"peak_gib": 7.357,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRun.R8",
+"wall_s": 72.0,
+"cpu_s": 70.85,
+"peak_gib": 7.627,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRunDefs",
+"wall_s": 0.531,
+"cpu_s": 0.02,
+"peak_gib": 0.079,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpRuns",
+"wall_s": 0.553,
+"cpu_s": 0.08,
+"peak_gib": 0.274,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Cuts",
+"wall_s": 1.2,
+"cpu_s": 0.89,
+"peak_gib": 1.58,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Forms",
+"wall_s": 0.824,
+"cpu_s": 0.36,
+"peak_gib": 1.275,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves",
+"wall_s": 1.5,
+"cpu_s": 1.99,
+"peak_gib": 1.634,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves2",
+"wall_s": 3.4,
+"cpu_s": 6.02,
+"peak_gib": 1.814,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves3",
+"wall_s": 7.1,
+"cpu_s": 15.21,
+"peak_gib": 2.131,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves4",
+"wall_s": 4.1,
+"cpu_s": 9.79,
+"peak_gib": 2.005,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves5",
+"wall_s": 3.6,
+"cpu_s": 5.19,
+"peak_gib": 1.762,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1Pair",
+"wall_s": 1.2,
+"cpu_s": 0.99,
+"peak_gib": 1.62,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS1TgCuts",
+"wall_s": 1.1,
+"cpu_s": 1.24,
+"peak_gib": 1.587,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS2Cuts",
+"wall_s": 1.7,
+"cpu_s": 3.07,
+"peak_gib": 1.679,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS2Forms",
+"wall_s": 1.4,
+"cpu_s": 1.94,
+"peak_gib": 1.511,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS2Leaves1",
+"wall_s": 2.5,
+"cpu_s": 2.68,
+"peak_gib": 1.636,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS2Leaves2",
+"wall_s": 3.0,
+"cpu_s": 5.58,
+"peak_gib": 1.853,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS3Cuts",
+"wall_s": 3.8,
+"cpu_s": 7.18,
+"peak_gib": 2.024,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS3Forms",
+"wall_s": 1.2,
+"cpu_s": 1.07,
+"peak_gib": 1.496,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS3Leaves1",
+"wall_s": 4.0,
+"cpu_s": 5.62,
+"peak_gib": 1.768,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS3Leaves2",
+"wall_s": 3.6,
+"cpu_s": 7.33,
+"peak_gib": 1.726,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Cuts",
+"wall_s": 2.3,
+"cpu_s": 3.93,
+"peak_gib": 1.838,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Forms",
+"wall_s": 1.4,
+"cpu_s": 1.13,
+"peak_gib": 1.508,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Items",
+"wall_s": 0.966,
+"cpu_s": 0.72,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves1",
+"wall_s": 2.8,
+"cpu_s": 3.47,
+"peak_gib": 1.741,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves2",
+"wall_s": 5.1,
+"cpu_s": 9.49,
+"peak_gib": 1.89,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves3",
+"wall_s": 1.8,
+"cpu_s": 2.55,
+"peak_gib": 1.667,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves4",
+"wall_s": 6.4,
+"cpu_s": 14.92,
+"peak_gib": 2.381,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS4Lib",
+"wall_s": 1.0,
+"cpu_s": 0.89,
+"peak_gib": 1.494,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5Cuts",
+"wall_s": 1.5,
+"cpu_s": 2.43,
+"peak_gib": 1.795,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5Forms",
+"wall_s": 2.0,
+"cpu_s": 1.94,
+"peak_gib": 1.52,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesA",
+"wall_s": 2.2,
+"cpu_s": 4.58,
+"peak_gib": 1.758,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesB",
+"wall_s": 2.2,
+"cpu_s": 3.8,
+"peak_gib": 1.827,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesC",
+"wall_s": 2.8,
+"cpu_s": 4.91,
+"peak_gib": 1.8,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesD",
+"wall_s": 2.0,
+"cpu_s": 5.05,
+"peak_gib": 1.792,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesE",
+"wall_s": 6.8,
+"cpu_s": 14.07,
+"peak_gib": 2.008,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesF",
+"wall_s": 2.5,
+"cpu_s": 3.87,
+"peak_gib": 1.812,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpS5Lib",
+"wall_s": 1.4,
+"cpu_s": 1.44,
+"peak_gib": 1.667,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpStates",
+"wall_s": 0.589,
+"cpu_s": 0.45,
+"peak_gib": 1.395,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpTable",
+"wall_s": 0.777,
+"cpu_s": 0.61,
+"peak_gib": 1.468,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves1",
+"wall_s": 7.0,
+"cpu_s": 16.3,
+"peak_gib": 2.276,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves2",
+"wall_s": 5.8,
+"cpu_s": 10.84,
+"peak_gib": 2.018,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves3",
+"wall_s": 5.1,
+"cpu_s": 10.08,
+"peak_gib": 1.959,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves4",
+"wall_s": 3.3,
+"cpu_s": 5.33,
+"peak_gib": 1.861,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves5",
+"wall_s": 4.3,
+"cpu_s": 6.64,
+"peak_gib": 1.855,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW1Lib",
+"wall_s": 1.4,
+"cpu_s": 1.5,
+"peak_gib": 1.734,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2A",
+"wall_s": 4.2,
+"cpu_s": 6.31,
+"peak_gib": 1.803,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2B",
+"wall_s": 2.3,
+"cpu_s": 3.82,
+"peak_gib": 1.707,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2C",
+"wall_s": 4.2,
+"cpu_s": 4.62,
+"peak_gib": 1.727,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2D",
+"wall_s": 3.8,
+"cpu_s": 4.91,
+"peak_gib": 1.81,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2E",
+"wall_s": 4.4,
+"cpu_s": 5.52,
+"peak_gib": 1.875,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2F",
+"wall_s": 4.9,
+"cpu_s": 5.99,
+"peak_gib": 1.87,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2G",
+"wall_s": 4.1,
+"cpu_s": 5.26,
+"peak_gib": 1.812,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW2Lib",
+"wall_s": 0.858,
+"cpu_s": 0.74,
+"peak_gib": 1.575,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Bw",
+"wall_s": 3.3,
+"cpu_s": 5.39,
+"peak_gib": 1.843,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Bw2",
+"wall_s": 2.7,
+"cpu_s": 3.92,
+"peak_gib": 1.709,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Cpy",
+"wall_s": 3.1,
+"cpu_s": 4.67,
+"peak_gib": 1.72,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Fin",
+"wall_s": 2.1,
+"cpu_s": 2.29,
+"peak_gib": 1.681,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Ir",
+"wall_s": 4.5,
+"cpu_s": 8.24,
+"peak_gib": 1.868,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Ir2",
+"wall_s": 4.4,
+"cpu_s": 8.26,
+"peak_gib": 1.842,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Merge",
+"wall_s": 4.7,
+"cpu_s": 8.45,
+"peak_gib": 1.862,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Scan",
+"wall_s": 5.8,
+"cpu_s": 10.82,
+"peak_gib": 1.977,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Scan2",
+"wall_s": 2.0,
+"cpu_s": 3.51,
+"peak_gib": 1.684,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW3Swap",
+"wall_s": 2.7,
+"cpu_s": 4.07,
+"peak_gib": 1.787,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Forms",
+"wall_s": 0.689,
+"cpu_s": 0.17,
+"peak_gib": 0.596,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves1",
+"wall_s": 2.2,
+"cpu_s": 2.62,
+"peak_gib": 1.662,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves2",
+"wall_s": 3.2,
+"cpu_s": 7.14,
+"peak_gib": 1.814,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves3",
+"wall_s": 4.1,
+"cpu_s": 8.83,
+"peak_gib": 1.896,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves4",
+"wall_s": 2.8,
+"cpu_s": 6.59,
+"peak_gib": 1.861,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves5",
+"wall_s": 2.2,
+"cpu_s": 2.8,
+"peak_gib": 1.712,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves6",
+"wall_s": 2.9,
+"cpu_s": 4.4,
+"peak_gib": 1.771,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW4Lib",
+"wall_s": 1.2,
+"cpu_s": 1.03,
+"peak_gib": 1.607,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW5A",
+"wall_s": 4.9,
+"cpu_s": 9.59,
+"peak_gib": 1.955,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW5B",
+"wall_s": 1.0,
+"cpu_s": 2.78,
+"peak_gib": 1.705,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW5C",
+"wall_s": 1.9,
+"cpu_s": 4.2,
+"peak_gib": 1.785,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW5D",
+"wall_s": 2.5,
+"cpu_s": 4.58,
+"peak_gib": 1.776,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW5E",
+"wall_s": 3.0,
+"cpu_s": 7.96,
+"peak_gib": 1.948,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Exit",
+"wall_s": 2.4,
+"cpu_s": 2.95,
+"peak_gib": 1.683,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves1",
+"wall_s": 3.7,
+"cpu_s": 19.86,
+"peak_gib": 1.945,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves2",
+"wall_s": 4.2,
+"cpu_s": 8.04,
+"peak_gib": 1.844,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves3",
+"wall_s": 21.0,
+"cpu_s": 52.42,
+"peak_gib": 5.132,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves4",
+"wall_s": 20.0,
+"cpu_s": 50.51,
+"peak_gib": 5.088,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpW6Lib",
+"wall_s": 1.1,
+"cpu_s": 1.25,
+"peak_gib": 1.621,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpXBs2",
+"wall_s": 18.0,
+"cpu_s": 33.63,
+"peak_gib": 4.366,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpXDc8",
+"wall_s": 3.2,
+"cpu_s": 6.65,
+"peak_gib": 1.872,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.IpXIh2",
+"wall_s": 23.0,
+"cpu_s": 44.92,
+"peak_gib": 4.278,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Leaves",
+"wall_s": 3.3,
+"cpu_s": 18.58,
+"peak_gib": 1.693,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Lemmas",
+"wall_s": 2.4,
+"cpu_s": 3.97,
+"peak_gib": 1.742,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvAll",
+"wall_s": 0.588,
+"cpu_s": 0.21,
+"peak_gib": 0.863,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvCuts",
+"wall_s": 1.5,
+"cpu_s": 3.69,
+"peak_gib": 1.731,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvElem",
+"wall_s": 0.637,
+"cpu_s": 0.35,
+"peak_gib": 1.24,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvElemCuts",
+"wall_s": 4.4,
+"cpu_s": 7.98,
+"peak_gib": 2.197,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvElemFacts",
+"wall_s": 1.1,
+"cpu_s": 1.32,
+"peak_gib": 1.534,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvForms",
+"wall_s": 0.737,
+"cpu_s": 0.52,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvHead",
+"wall_s": 1.8,
+"cpu_s": 2.74,
+"peak_gib": 1.644,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvLeaves",
+"wall_s": 1.6,
+"cpu_s": 2.66,
+"peak_gib": 1.609,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvLib",
+"wall_s": 0.851,
+"cpu_s": 0.52,
+"peak_gib": 1.472,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvNet",
+"wall_s": 1.8,
+"cpu_s": 1.47,
+"peak_gib": 1.544,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvRuns",
+"wall_s": 5.6,
+"cpu_s": 5.36,
+"peak_gib": 2.136,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.LvTable",
+"wall_s": 0.627,
+"cpu_s": 0.2,
+"peak_gib": 0.828,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetCheck",
+"wall_s": 1.4,
+"cpu_s": 2.65,
+"peak_gib": 1.569,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetForms",
+"wall_s": 1.0,
+"cpu_s": 0.98,
+"peak_gib": 1.466,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves",
+"wall_s": 0.708,
+"cpu_s": 0.57,
+"peak_gib": 1.431,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves4",
+"wall_s": 5.8,
+"cpu_s": 32.26,
+"peak_gib": 2.053,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves5",
+"wall_s": 10.0,
+"cpu_s": 53.86,
+"peak_gib": 2.548,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves6",
+"wall_s": 18.0,
+"cpu_s": 137.78,
+"peak_gib": 2.929,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves7",
+"wall_s": 22.0,
+"cpu_s": 167.99,
+"peak_gib": 3.216,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLeaves8",
+"wall_s": 29.0,
+"cpu_s": 233.12,
+"peak_gib": 3.299,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLemmas",
+"wall_s": 1.6,
+"cpu_s": 2.33,
+"peak_gib": 1.592,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetLoop",
+"wall_s": 4.0,
+"cpu_s": 13.78,
+"peak_gib": 1.855,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRun8.R1",
+"wall_s": 16.0,
+"cpu_s": 16.41,
+"peak_gib": 2.065,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRun8.R2",
+"wall_s": 15.0,
+"cpu_s": 15.76,
+"peak_gib": 2.11,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRunDefs8",
+"wall_s": 0.55,
+"cpu_s": 0.46,
+"peak_gib": 1.389,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns",
+"wall_s": 6.4,
+"cpu_s": 5.97,
+"peak_gib": 2.252,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns4",
+"wall_s": 5.0,
+"cpu_s": 4.66,
+"peak_gib": 1.761,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns5",
+"wall_s": 15.0,
+"cpu_s": 15.34,
+"peak_gib": 2.254,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns6",
+"wall_s": 22.0,
+"cpu_s": 22.46,
+"peak_gib": 2.215,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns7",
+"wall_s": 32.0,
+"cpu_s": 32.62,
+"peak_gib": 2.3,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetRuns8",
+"wall_s": 0.547,
+"cpu_s": 0.4,
+"peak_gib": 1.302,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetTable",
+"wall_s": 0.7,
+"cpu_s": 0.4,
+"peak_gib": 1.337,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc",
+"wall_s": 0.696,
+"cpu_s": 0.65,
+"peak_gib": 1.432,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc4",
+"wall_s": 0.791,
+"cpu_s": 0.23,
+"peak_gib": 0.727,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc5",
+"wall_s": 0.896,
+"cpu_s": 0.45,
+"peak_gib": 1.363,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc6",
+"wall_s": 1.3,
+"cpu_s": 1.26,
+"peak_gib": 1.444,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc7",
+"wall_s": 1.4,
+"cpu_s": 0.98,
+"peak_gib": 1.44,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.NetVc8",
+"wall_s": 1.9,
+"cpu_s": 1.78,
+"peak_gib": 1.451,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Plan",
+"wall_s": 16.0,
+"cpu_s": 15.36,
+"peak_gib": 1.483,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Pow2",
+"wall_s": 0.71,
+"cpu_s": 0.76,
+"peak_gib": 1.454,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwForms",
+"wall_s": 0.962,
+"cpu_s": 0.45,
+"peak_gib": 1.374,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves1",
+"wall_s": 1.8,
+"cpu_s": 3.07,
+"peak_gib": 1.612,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves2",
+"wall_s": 1.4,
+"cpu_s": 1.68,
+"peak_gib": 1.571,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves3",
+"wall_s": 1.8,
+"cpu_s": 2.11,
+"peak_gib": 1.614,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwLeaves4",
+"wall_s": 15.0,
+"cpu_s": 52.44,
+"peak_gib": 2.702,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwRun.R1",
+"wall_s": 53.0,
+"cpu_s": 52.54,
+"peak_gib": 5.359,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwRun.R2",
+"wall_s": 20.0,
+"cpu_s": 20.51,
+"peak_gib": 3.92,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwRunDefs",
+"wall_s": 0.566,
+"cpu_s": 0.35,
+"peak_gib": 1.241,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.PwRuns",
+"wall_s": 0.518,
+"cpu_s": 0.18,
+"peak_gib": 0.809,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwCpy",
+"wall_s": 2.5,
+"cpu_s": 3.92,
+"peak_gib": 1.709,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwElem",
+"wall_s": 1.4,
+"cpu_s": 1.98,
+"peak_gib": 1.638,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwForms",
+"wall_s": 1.2,
+"cpu_s": 1.14,
+"peak_gib": 1.464,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves1",
+"wall_s": 1.3,
+"cpu_s": 1.59,
+"peak_gib": 1.572,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves2",
+"wall_s": 2.3,
+"cpu_s": 5.39,
+"peak_gib": 1.744,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves3",
+"wall_s": 3.1,
+"cpu_s": 6.34,
+"peak_gib": 1.726,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves4",
+"wall_s": 2.6,
+"cpu_s": 4.18,
+"peak_gib": 1.731,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves5",
+"wall_s": 3.8,
+"cpu_s": 6.44,
+"peak_gib": 1.887,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves6",
+"wall_s": 17.0,
+"cpu_s": 93.87,
+"peak_gib": 3.355,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLeaves7",
+"wall_s": 12.0,
+"cpu_s": 67.21,
+"peak_gib": 2.645,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwLib",
+"wall_s": 2.0,
+"cpu_s": 4.43,
+"peak_gib": 1.911,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwRun.R1",
+"wall_s": 25.0,
+"cpu_s": 25.09,
+"peak_gib": 2.745,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwRun.R2",
+"wall_s": 23.0,
+"cpu_s": 23.13,
+"peak_gib": 3.049,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwRun.R3",
+"wall_s": 26.0,
+"cpu_s": 26.62,
+"peak_gib": 2.772,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwRunDefs",
+"wall_s": 0.53,
+"cpu_s": 0.36,
+"peak_gib": 1.253,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.QwRuns",
+"wall_s": 0.54,
+"cpu_s": 0.14,
+"peak_gib": 0.413,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Runs",
+"wall_s": 25.0,
+"cpu_s": 25.65,
+"peak_gib": 3.31,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.SnapCheck",
+"wall_s": 15.0,
+"cpu_s": 14.85,
+"peak_gib": 3.504,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Snaps",
+"wall_s": 4.7,
+"cpu_s": 5.45,
+"peak_gib": 1.68,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Spec",
+"wall_s": 0.609,
+"cpu_s": 0.34,
+"peak_gib": 1.228,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.C9057.Vc",
+"wall_s": 0.612,
+"cpu_s": 0.43,
+"peak_gib": 1.354,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Cache",
+"wall_s": 0.736,
+"cpu_s": 0.31,
+"peak_gib": 1.226,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Ctx",
+"wall_s": 0.618,
+"cpu_s": 0.14,
+"peak_gib": 0.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Cuts",
+"wall_s": 1.7,
+"cpu_s": 3.15,
+"peak_gib": 1.563,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Final",
+"wall_s": 9.6,
+"cpu_s": 9.31,
+"peak_gib": 2.296,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.InPlace",
+"wall_s": 0.692,
+"cpu_s": 0.46,
+"peak_gib": 1.363,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Ip1Model",
+"wall_s": 1.6,
+"cpu_s": 2.21,
+"peak_gib": 1.553,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRedist",
+"wall_s": 2.2,
+"cpu_s": 3.26,
+"peak_gib": 1.597,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRoll",
+"wall_s": 0.761,
+"cpu_s": 0.49,
+"peak_gib": 1.407,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollDrop",
+"wall_s": 15.0,
+"cpu_s": 24.86,
+"peak_gib": 2.799,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollLem",
+"wall_s": 1.9,
+"cpu_s": 3.0,
+"peak_gib": 1.551,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollMerge",
+"wall_s": 0.953,
+"cpu_s": 0.46,
+"peak_gib": 1.395,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollMergeStep",
+"wall_s": 1.4,
+"cpu_s": 1.61,
+"peak_gib": 1.534,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollPair",
+"wall_s": 1.2,
+"cpu_s": 1.0,
+"peak_gib": 1.469,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.IpRollStep",
+"wall_s": 11.0,
+"cpu_s": 18.59,
+"peak_gib": 2.218,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Iter",
+"wall_s": 0.719,
+"cpu_s": 0.26,
+"peak_gib": 1.019,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Level",
+"wall_s": 0.939,
+"cpu_s": 1.33,
+"peak_gib": 1.486,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Model",
+"wall_s": 0.701,
+"cpu_s": 0.44,
+"peak_gib": 1.328,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Net",
+"wall_s": 6.4,
+"cpu_s": 6.55,
+"peak_gib": 2.519,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.NetCuts",
+"wall_s": 1.6,
+"cpu_s": 2.64,
+"peak_gib": 1.55,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Pow2",
+"wall_s": 0.709,
+"cpu_s": 0.65,
+"peak_gib": 1.429,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Quad",
+"wall_s": 0.95,
+"cpu_s": 0.86,
+"peak_gib": 1.454,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.RotCuts",
+"wall_s": 1.3,
+"cpu_s": 1.01,
+"peak_gib": 1.442,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Slots",
+"wall_s": 1.0,
+"cpu_s": 0.46,
+"peak_gib": 1.225,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Snap",
+"wall_s": 0.703,
+"cpu_s": 0.23,
+"peak_gib": 0.915,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SortBlock.Spec",
+"wall_s": 0.646,
+"cpu_s": 0.57,
+"peak_gib": 1.413,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Addr",
+"wall_s": 0.493,
+"cpu_s": 0.41,
+"peak_gib": 1.291,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Axioms",
+"wall_s": 2.0,
+"cpu_s": 2.7,
+"peak_gib": 1.586,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Final",
+"wall_s": 2.7,
+"cpu_s": 2.63,
+"peak_gib": 1.875,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Image",
+"wall_s": 0.84,
+"cpu_s": 0.33,
+"peak_gib": 1.214,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Lemmas",
+"wall_s": 2.8,
+"cpu_s": 3.42,
+"peak_gib": 1.602,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Model",
+"wall_s": 0.68,
+"cpu_s": 0.49,
+"peak_gib": 1.373,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Prog.Addr",
+"wall_s": 0.505,
+"cpu_s": 0.42,
+"peak_gib": 1.291,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Prog.Image",
+"wall_s": 0.584,
+"cpu_s": 0.32,
+"peak_gib": 1.207,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgCall",
+"wall_s": 2.9,
+"cpu_s": 4.61,
+"peak_gib": 1.719,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgDefs",
+"wall_s": 0.876,
+"cpu_s": 0.44,
+"peak_gib": 1.364,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgLeaf",
+"wall_s": 2.1,
+"cpu_s": 2.76,
+"peak_gib": 1.49,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgProof",
+"wall_s": 0.526,
+"cpu_s": 0.45,
+"peak_gib": 1.386,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgRec",
+"wall_s": 3.9,
+"cpu_s": 6.87,
+"peak_gib": 1.804,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgSnapData",
+"wall_s": 0.813,
+"cpu_s": 0.6,
+"peak_gib": 1.398,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.ProgVc",
+"wall_s": 1.3,
+"cpu_s": 1.89,
+"peak_gib": 1.508,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Snap",
+"wall_s": 38.0,
+"cpu_s": 38.02,
+"peak_gib": 3.406,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SoundRec",
+"wall_s": 0.791,
+"cpu_s": 0.42,
+"peak_gib": 1.338,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SparseDefs",
+"wall_s": 17.0,
+"cpu_s": 17.42,
+"peak_gib": 2.098,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SparseProof",
+"wall_s": 1.6,
+"cpu_s": 1.92,
+"peak_gib": 1.512,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SparseRec",
+"wall_s": 2.2,
+"cpu_s": 3.42,
+"peak_gib": 1.58,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SparseSnapData",
+"wall_s": 0.769,
+"cpu_s": 0.48,
+"peak_gib": 1.385,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.SparseVc",
+"wall_s": 23.0,
+"cpu_s": 31.07,
+"peak_gib": 5.435,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Spec",
+"wall_s": 0.683,
+"cpu_s": 0.3,
+"peak_gib": 1.206,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SszRoot.Table",
+"wall_s": 44.0,
+"cpu_s": 44.15,
+"peak_gib": 11.227,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.Stage",
+"wall_s": 1.0,
+"cpu_s": 0.81,
+"peak_gib": 1.425,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.SvcSteps",
+"wall_s": 2.2,
+"cpu_s": 1.76,
+"peak_gib": 1.379,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Addr",
+"wall_s": 0.535,
+"cpu_s": 0.37,
+"peak_gib": 1.259,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Auto",
+"wall_s": 0.589,
+"cpu_s": 0.53,
+"peak_gib": 1.411,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Auto1",
+"wall_s": 0.995,
+"cpu_s": 1.98,
+"peak_gib": 1.536,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Axioms",
+"wall_s": 5.8,
+"cpu_s": 5.19,
+"peak_gib": 1.721,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Calls",
+"wall_s": 1.3,
+"cpu_s": 1.58,
+"peak_gib": 1.528,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Cuts",
+"wall_s": 2.4,
+"cpu_s": 2.83,
+"peak_gib": 1.573,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Done",
+"wall_s": 1.2,
+"cpu_s": 1.24,
+"peak_gib": 1.521,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Entry",
+"wall_s": 0.991,
+"cpu_s": 0.41,
+"peak_gib": 1.336,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Err",
+"wall_s": 1.3,
+"cpu_s": 1.6,
+"peak_gib": 1.518,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Facts",
+"wall_s": 1.2,
+"cpu_s": 1.4,
+"peak_gib": 1.51,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Final",
+"wall_s": 8.6,
+"cpu_s": 8.43,
+"peak_gib": 2.425,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Finish",
+"wall_s": 3.9,
+"cpu_s": 5.94,
+"peak_gib": 1.702,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Grow",
+"wall_s": 7.8,
+"cpu_s": 20.65,
+"peak_gib": 2.189,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Image",
+"wall_s": 0.744,
+"cpu_s": 0.57,
+"peak_gib": 1.384,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Keys",
+"wall_s": 2.0,
+"cpu_s": 2.84,
+"peak_gib": 1.605,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Leaves2",
+"wall_s": 1.9,
+"cpu_s": 3.51,
+"peak_gib": 1.582,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Leaves3",
+"wall_s": 15.0,
+"cpu_s": 37.19,
+"peak_gib": 2.974,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Outer",
+"wall_s": 1.1,
+"cpu_s": 1.78,
+"peak_gib": 1.549,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Proof",
+"wall_s": 6.6,
+"cpu_s": 6.55,
+"peak_gib": 2.113,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Regions",
+"wall_s": 0.625,
+"cpu_s": 0.34,
+"peak_gib": 1.193,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Ret",
+"wall_s": 1.0,
+"cpu_s": 1.41,
+"peak_gib": 1.503,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Room",
+"wall_s": 2.8,
+"cpu_s": 4.83,
+"peak_gib": 1.611,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Runs",
+"wall_s": 6.7,
+"cpu_s": 6.41,
+"peak_gib": 1.864,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Sail",
+"wall_s": 0.654,
+"cpu_s": 0.5,
+"peak_gib": 1.58,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Snap",
+"wall_s": 5.1,
+"cpu_s": 5.03,
+"peak_gib": 2.194,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Snaps",
+"wall_s": 2.0,
+"cpu_s": 1.61,
+"peak_gib": 1.452,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Spec",
+"wall_s": 0.878,
+"cpu_s": 0.7,
+"peak_gib": 1.426,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Store",
+"wall_s": 1.0,
+"cpu_s": 0.76,
+"peak_gib": 1.458,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.TX.Vc",
+"wall_s": 16.0,
+"cpu_s": 25.87,
+"peak_gib": 2.546,
+"threads": 6
+},
+{
+"module": "ZesuExec.Fn.WinSnap",
+"wall_s": 0.594,
+"cpu_s": 0.37,
+"peak_gib": 1.237,
+"threads": 6
+},
+{
+"module": "ZesuExec.Image",
+"wall_s": 0.83,
+"cpu_s": 0.63,
+"peak_gib": 1.402,
+"threads": 6
+},
+{
+"module": "ZesuExec.Image.All",
+"wall_s": 43.0,
+"cpu_s": 47.23,
+"peak_gib": 4.18,
+"threads": 6
+},
+{
+"module": "ZesuExec.Image.Cfg",
+"wall_s": 0.536,
+"cpu_s": 0.05,
+"peak_gib": 0.174,
+"threads": 6
+},
+{
+"module": "ZesuExec.Image.Expected",
+"wall_s": 34.0,
+"cpu_s": 46.48,
+"peak_gib": 2.527,
+"threads": 6
+},
+{
+"module": "ZesuExec.Image.Mono",
+"wall_s": 1.2,
+"cpu_s": 0.64,
+"peak_gib": 1.41,
+"threads": 6
+},
+{
+"module": "ZesuExec.Logic",
+"wall_s": 0.637,
+"cpu_s": 0.24,
+"peak_gib": 0.981,
+"threads": 6
+},
+{
+"module": "ZesuExec.Machine",
+"wall_s": 0.655,
+"cpu_s": 0.26,
+"peak_gib": 0.997,
+"threads": 6
+},
+{
+"module": "ZesuExec.Platform",
+"wall_s": 0.157,
+"cpu_s": 0.41,
+"peak_gib": 0.743,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Axioms",
+"wall_s": 1.9,
+"cpu_s": 1.63,
+"peak_gib": 1.507,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Decode",
+"wall_s": 18.0,
+"cpu_s": 260.52,
+"peak_gib": 3.351,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Bitmanip",
+"wall_s": 7.5,
+"cpu_s": 9.63,
+"peak_gib": 1.798,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Branch",
+"wall_s": 0.682,
+"cpu_s": 0.42,
+"peak_gib": 1.378,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Common",
+"wall_s": 10.0,
+"cpu_s": 14.76,
+"peak_gib": 1.776,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Compressed",
+"wall_s": 31.0,
+"cpu_s": 126.58,
+"peak_gib": 2.328,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Jump",
+"wall_s": 1.1,
+"cpu_s": 1.14,
+"peak_gib": 1.587,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Load",
+"wall_s": 1.5,
+"cpu_s": 3.61,
+"peak_gib": 1.705,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Mem",
+"wall_s": 0.865,
+"cpu_s": 0.32,
+"peak_gib": 1.27,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Misaligned",
+"wall_s": 2.7,
+"cpu_s": 4.88,
+"peak_gib": 1.633,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.RegWrite",
+"wall_s": 1.2,
+"cpu_s": 2.85,
+"peak_gib": 1.672,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Forms.Store",
+"wall_s": 2.1,
+"cpu_s": 2.76,
+"peak_gib": 1.544,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.InitCheck",
+"wall_s": 0.633,
+"cpu_s": 0.55,
+"peak_gib": 1.42,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.ModelInit",
+"wall_s": 0.869,
+"cpu_s": 0.48,
+"peak_gib": 1.406,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Rel",
+"wall_s": 1.4,
+"cpu_s": 1.4,
+"peak_gib": 1.47,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Run",
+"wall_s": 1.1,
+"cpu_s": 0.65,
+"peak_gib": 1.465,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sail.Step",
+"wall_s": 0.674,
+"cpu_s": 0.41,
+"peak_gib": 1.335,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service",
+"wall_s": 0.758,
+"cpu_s": 0.48,
+"peak_gib": 1.184,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service.Arch",
+"wall_s": 0.634,
+"cpu_s": 0.48,
+"peak_gib": 1.365,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service.Basic",
+"wall_s": 0.752,
+"cpu_s": 0.24,
+"peak_gib": 0.863,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service.Memcpy",
+"wall_s": 0.778,
+"cpu_s": 0.48,
+"peak_gib": 1.237,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service.Memset",
+"wall_s": 0.634,
+"cpu_s": 0.49,
+"peak_gib": 1.372,
+"threads": 6
+},
+{
+"module": "ZesuExec.Service.Sha256f",
+"wall_s": 0.863,
+"cpu_s": 0.35,
+"peak_gib": 1.19,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Compose",
+"wall_s": 0.846,
+"cpu_s": 0.97,
+"peak_gib": 1.45,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Env",
+"wall_s": 0.791,
+"cpu_s": 0.27,
+"peak_gib": 1.117,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Exec",
+"wall_s": 0.909,
+"cpu_s": 0.74,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Join",
+"wall_s": 0.868,
+"cpu_s": 0.9,
+"peak_gib": 1.456,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.LoadStore",
+"wall_s": 0.943,
+"cpu_s": 1.47,
+"peak_gib": 1.49,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.MemLemmas",
+"wall_s": 0.779,
+"cpu_s": 0.35,
+"peak_gib": 1.217,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Pretty",
+"wall_s": 0.694,
+"cpu_s": 0.49,
+"peak_gib": 1.374,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Smart",
+"wall_s": 0.649,
+"cpu_s": 0.44,
+"peak_gib": 1.338,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.SmartLemmas",
+"wall_s": 1.1,
+"cpu_s": 2.23,
+"peak_gib": 1.601,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Sound",
+"wall_s": 2.2,
+"cpu_s": 3.41,
+"peak_gib": 1.583,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Summary",
+"wall_s": 1.9,
+"cpu_s": 2.64,
+"peak_gib": 1.644,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Tactic",
+"wall_s": 0.777,
+"cpu_s": 0.63,
+"peak_gib": 1.413,
+"threads": 6
+},
+{
+"module": "ZesuExec.Sym.Types",
+"wall_s": 1.6,
+"cpu_s": 1.36,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.AddrGen",
+"wall_s": 0.641,
+"cpu_s": 0.29,
+"peak_gib": 1.188,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Addrs",
+"wall_s": 0.534,
+"cpu_s": 0.25,
+"peak_gib": 0.974,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Auto",
+"wall_s": 19.0,
+"cpu_s": 21.4,
+"peak_gib": 2.466,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Budget",
+"wall_s": 0.556,
+"cpu_s": 0.17,
+"peak_gib": 0.748,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Census",
+"wall_s": 0.724,
+"cpu_s": 0.25,
+"peak_gib": 1.013,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Decode",
+"wall_s": 36.0,
+"cpu_s": 36.41,
+"peak_gib": 4.707,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.EvmInitCheck",
+"wall_s": 0.544,
+"cpu_s": 0.04,
+"peak_gib": 0.149,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Sym",
+"wall_s": 2.3,
+"cpu_s": 2.07,
+"peak_gib": 1.728,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.Vc",
+"wall_s": 2.9,
+"cpu_s": 2.81,
+"peak_gib": 2.343,
+"threads": 6
+},
+{
+"module": "ZesuExec.Test.VcAlt",
+"wall_s": 2.8,
+"cpu_s": 2.83,
+"peak_gib": 1.48,
+"threads": 6
+},
+{
+"module": "ZesuExec.Top.Statement",
+"wall_s": 0.569,
+"cpu_s": 0.33,
+"peak_gib": 1.353,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Addr",
+"wall_s": 0.996,
+"cpu_s": 0.86,
+"peak_gib": 1.408,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Assemble",
+"wall_s": 2.3,
+"cpu_s": 2.29,
+"peak_gib": 1.478,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.AssembleW",
+"wall_s": 1.9,
+"cpu_s": 1.61,
+"peak_gib": 1.466,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Facts",
+"wall_s": 1.1,
+"cpu_s": 0.67,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Form",
+"wall_s": 0.864,
+"cpu_s": 0.53,
+"peak_gib": 1.392,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Goals",
+"wall_s": 0.628,
+"cpu_s": 0.45,
+"peak_gib": 1.362,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.LeafCheck",
+"wall_s": 3.0,
+"cpu_s": 3.83,
+"peak_gib": 1.55,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Legacy",
+"wall_s": 0.622,
+"cpu_s": 0.29,
+"peak_gib": 1.203,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Regions",
+"wall_s": 1.2,
+"cpu_s": 0.93,
+"peak_gib": 1.423,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.RunWith",
+"wall_s": 0.708,
+"cpu_s": 0.27,
+"peak_gib": 1.079,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.SimpAttr",
+"wall_s": 0.543,
+"cpu_s": 0.13,
+"peak_gib": 0.404,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Sound",
+"wall_s": 0.705,
+"cpu_s": 0.32,
+"peak_gib": 1.215,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.SoundRec",
+"wall_s": 0.878,
+"cpu_s": 0.9,
+"peak_gib": 1.45,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.SoundW",
+"wall_s": 0.79,
+"cpu_s": 0.38,
+"peak_gib": 1.222,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Tactics",
+"wall_s": 4.4,
+"cpu_s": 4.32,
+"peak_gib": 1.554,
+"threads": 6
+},
+{
+"module": "ZesuExec.Vc.Types",
+"wall_s": 0.628,
+"cpu_s": 0.07,
+"peak_gib": 0.251,
+"threads": 6
+}
+]

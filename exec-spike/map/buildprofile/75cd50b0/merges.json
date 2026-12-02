@@ -1,0 +1,356 @@
+{
+ "definition": "ready = committer time of the branch tip (each cv-* branch separately; cv-all, the integration branch, not counted), not before S38 start (d17d0b56 pushed 2026-12-01T07:45:10-05:00); pushed = first origin/exec-spike reflog push containing the merge",
+ "rows": [
+  {
+   "merge": "b3e2a0efe33b65989af146125dd892f0d36e982b",
+   "step": "S38.1",
+   "branch": "combined S34 merge",
+   "tip": "b3e2a0ef",
+   "tip_time": "2026-12-01T11:31:07-05:00",
+   "ready": "2026-12-01T11:31:07-05:00",
+   "pushed": "2026-12-01T11:32:41-05:00",
+   "minutes": 1.6
+  },
+  {
+   "merge": "b9b413bab8c5535be9c669b3f5025f935f34184a",
+   "step": "S38.1",
+   "branch": "s33",
+   "tip": "b9b413ba",
+   "tip_time": "2026-11-30T17:14:32-05:00",
+   "ready": "2026-12-01T07:45:10-05:00",
+   "pushed": "2026-12-01T12:09:21-05:00",
+   "minutes": 264.2
+  },
+  {
+   "merge": "699f14e88df5c3dab029533e167682de2b2ee43a",
+   "step": "S38.3",
+   "branch": "s383",
+   "tip": "699f14e8",
+   "tip_time": "2026-12-01T12:03:08-05:00",
+   "ready": "2026-12-01T12:03:08-05:00",
+   "pushed": "2026-12-01T12:12:39-05:00",
+   "minutes": 9.5
+  },
+  {
+   "merge": "38d1764c70a1eaffe97da82390145a3cc87fffbf",
+   "step": "S38.3",
+   "branch": "s38-buildfix",
+   "tip": "38d1764c",
+   "tip_time": "2026-12-01T15:19:04-05:00",
+   "ready": "2026-12-01T15:19:04-05:00",
+   "pushed": "2026-12-01T17:07:50-05:00",
+   "minutes": 108.8
+  },
+  {
+   "merge": "4a6aba31eb42866b36b7b13ef6e2a13dc6c38680",
+   "step": "S38.2",
+   "branch": "s38-hot4",
+   "tip": "4a6aba31",
+   "tip_time": "2026-12-01T13:44:50-05:00",
+   "ready": "2026-12-01T13:44:50-05:00",
+   "pushed": "2026-12-01T17:07:13-05:00",
+   "minutes": 202.4
+  },
+  {
+   "merge": "aacf392affa9f51e088c832de7d16fd31f925532",
+   "step": "S38.2",
+   "branch": "s38-hot3 (engine)",
+   "tip": "aacf392a",
+   "tip_time": "2026-12-01T21:29:52-05:00",
+   "ready": "2026-12-01T21:29:52-05:00",
+   "pushed": "2026-12-02T00:06:51-05:00",
+   "minutes": 157.0
+  },
+  {
+   "merge": "5dd10eb2d3663cae04feab7ca002fbba50ae7690",
+   "step": "S38.2",
+   "branch": "s38-hot2",
+   "tip": "5dd10eb2",
+   "tip_time": "2026-12-01T22:53:00-05:00",
+   "ready": "2026-12-01T22:53:00-05:00",
+   "pushed": "2026-12-02T01:10:23-05:00",
+   "minutes": 137.4
+  },
+  {
+   "merge": "489b982ef5a019a5a091a703008dd058abd36bac",
+   "step": "S38.2",
+   "branch": "s38-hot1 (engine)",
+   "tip": "489b982e",
+   "tip_time": "2026-12-01T22:57:02-05:00",
+   "ready": "2026-12-01T22:57:02-05:00",
+   "pushed": "2026-12-02T01:39:52-05:00",
+   "minutes": 162.8
+  },
+  {
+   "merge": "8cbbc61a39071be77e9b173610b432e65e7cfe61",
+   "step": "S38.4",
+   "branch": "s38-framework (engine)",
+   "tip": "8cbbc61a",
+   "tip_time": "2026-12-02T04:54:34-05:00",
+   "ready": "2026-12-02T04:54:34-05:00",
+   "pushed": "2026-12-02T11:12:21-05:00",
+   "minutes": 377.8
+  },
+  {
+   "merge": "3aa0e4953ecf559e28971f24e1b06ffb133177e6",
+   "step": "S38.5",
+   "branch": "cv-freef",
+   "tip": "3aa0e495",
+   "tip_time": "2026-12-02T06:55:11-05:00",
+   "ready": "2026-12-02T06:55:11-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 266.4
+  },
+  {
+   "merge": "fefe0307a6ade1cc9d9a34bf03b257b246ac75e7",
+   "step": "S38.5",
+   "branch": "cv-allocf",
+   "tip": "fefe0307",
+   "tip_time": "2026-12-02T07:22:49-05:00",
+   "ready": "2026-12-02T07:22:49-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 238.8
+  },
+  {
+   "merge": "aa339e616e5e88b3369eceee5a07e5a273d8b667",
+   "step": "S38.5",
+   "branch": "cv-f4",
+   "tip": "aa339e61",
+   "tip_time": "2026-12-02T08:14:25-05:00",
+   "ready": "2026-12-02T08:14:25-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 187.2
+  },
+  {
+   "merge": "2a2d82cce7ba59b21c49682397ae7a31d48d543d",
+   "step": "S38.5",
+   "branch": "cv-f5",
+   "tip": "2a2d82cc",
+   "tip_time": "2026-12-02T08:01:08-05:00",
+   "ready": "2026-12-02T08:01:08-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 200.5
+  },
+  {
+   "merge": "fca9b14364955bf46c5ea0c85b14a28afa2f1feb",
+   "step": "S38.5",
+   "branch": "cv-f2",
+   "tip": "fca9b143",
+   "tip_time": "2026-12-02T06:06:06-05:00",
+   "ready": "2026-12-02T06:06:06-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 315.5
+  },
+  {
+   "merge": "43c45ba86a1440766f2f8fa250051f54820da81a",
+   "step": "S38.5",
+   "branch": "cv-tx",
+   "tip": "43c45ba8",
+   "tip_time": "2026-12-02T08:56:37-05:00",
+   "ready": "2026-12-02T08:56:37-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 145.0
+  },
+  {
+   "merge": "856d2551e5f4686f510fdb5d5bb8a4e75b5051e1",
+   "step": "S38.5",
+   "branch": "cv-dtf",
+   "tip": "856d2551",
+   "tip_time": "2026-12-02T09:46:13-05:00",
+   "ready": "2026-12-02T09:46:13-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 95.4
+  },
+  {
+   "merge": "7b910a6fe32824514cd9d1f58d430f395eb6cf4e",
+   "step": "S38.5",
+   "branch": "cv-f3",
+   "tip": "7b910a6f",
+   "tip_time": "2026-12-02T06:34:47-05:00",
+   "ready": "2026-12-02T06:34:47-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 286.8
+  },
+  {
+   "merge": "7ce8cb4727eb510b81925f09a7fac81805a6d8ed",
+   "step": "S38.5",
+   "branch": "cv-f6",
+   "tip": "7ce8cb47",
+   "tip_time": "2026-12-02T07:18:44-05:00",
+   "ready": "2026-12-02T07:18:44-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 242.9
+  },
+  {
+   "merge": "6ecf89e5b6c71e74a7d17381be9ba02d84159cb4",
+   "step": "S38.5",
+   "branch": "cv-sa",
+   "tip": "6ecf89e5",
+   "tip_time": "2026-12-02T08:23:56-05:00",
+   "ready": "2026-12-02T08:23:56-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 177.7
+  },
+  {
+   "merge": "53426e329ccaf5dc1c1ab4696ee1779f89c103a2",
+   "step": "S38.5",
+   "branch": "cv-fs",
+   "tip": "53426e32",
+   "tip_time": "2026-12-02T06:55:52-05:00",
+   "ready": "2026-12-02T06:55:52-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 265.7
+  },
+  {
+   "merge": "e20eb18e5801ec1631afedecf025d03274dbd235",
+   "step": "S38.5",
+   "branch": "cv-rs",
+   "tip": "e20eb18e",
+   "tip_time": "2026-12-02T07:19:31-05:00",
+   "ready": "2026-12-02T07:19:31-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 242.1
+  },
+  {
+   "merge": "15dd724207641f4ff9f6127fa726052dfdb64267",
+   "step": "S38.5",
+   "branch": "cv-sha256",
+   "tip": "15dd7242",
+   "tip_time": "2026-12-02T06:12:06-05:00",
+   "ready": "2026-12-02T06:12:06-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 309.5
+  },
+  {
+   "merge": "4ba3bae12f80bbd647682f0c0c9e75d736cf7dce",
+   "step": "S38.5",
+   "branch": "cv-sszroot",
+   "tip": "4ba3bae1",
+   "tip_time": "2026-12-02T06:55:55-05:00",
+   "ready": "2026-12-02T06:55:55-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 265.7
+  },
+  {
+   "merge": "aabac5fdf37692eb8a4642af6a03ee9e4f3ca92f",
+   "step": "S38.5",
+   "branch": "cv-mip",
+   "tip": "aabac5fd",
+   "tip_time": "2026-12-02T08:47:51-05:00",
+   "ready": "2026-12-02T08:47:51-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 153.8
+  },
+  {
+   "merge": "dd18f7f58b9bf1b522814e8434c5085d3c12b46e",
+   "step": "S38.5",
+   "branch": "cv-ae",
+   "tip": "dd18f7f5",
+   "tip_time": "2026-12-02T06:34:50-05:00",
+   "ready": "2026-12-02T06:34:50-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 286.8
+  },
+  {
+   "merge": "a7d06432879b7aaf73142b3e19f66dbb4edd32de",
+   "step": "S38.5",
+   "branch": "cv-l5392",
+   "tip": "a7d06432",
+   "tip_time": "2026-12-02T06:24:11-05:00",
+   "ready": "2026-12-02T06:24:11-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 297.4
+  },
+  {
+   "merge": "f69923855971d88d1e2ed00e16ea8285c9bc4675",
+   "step": "S38.5",
+   "branch": "cv-swap9080",
+   "tip": "f6992385",
+   "tip_time": "2026-12-02T07:57:47-05:00",
+   "ready": "2026-12-02T07:57:47-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 203.8
+  },
+  {
+   "merge": "489411785ebc426849296637d056321ab63478e3",
+   "step": "S38.5",
+   "branch": "cv-memmove",
+   "tip": "48941178",
+   "tip_time": "2026-12-02T05:41:36-05:00",
+   "ready": "2026-12-02T05:41:36-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 340.0
+  },
+  {
+   "merge": "63ecd67c5d186e713afe3cec87a91c026a79673b",
+   "step": "S38.5",
+   "branch": "cv-memset",
+   "tip": "63ecd67c",
+   "tip_time": "2026-12-02T05:30:14-05:00",
+   "ready": "2026-12-02T05:30:14-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 351.4
+  },
+  {
+   "merge": "abd1ab29155c66774956adfe1b8c000d752dc71e",
+   "step": "S38.5",
+   "branch": "cv-bad",
+   "tip": "abd1ab29",
+   "tip_time": "2026-12-02T09:26:25-05:00",
+   "ready": "2026-12-02T09:26:25-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 115.2
+  },
+  {
+   "merge": "653b182a047cb9f3883cbd2571565e1296f46c40",
+   "step": "S38.5",
+   "branch": "cv-rd",
+   "tip": "653b182a",
+   "tip_time": "2026-12-02T06:34:45-05:00",
+   "ready": "2026-12-02T06:34:45-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 286.9
+  },
+  {
+   "merge": "22ced9e5afa9c0639f31f6a48f2a5b5344cc69aa",
+   "step": "S38.5",
+   "branch": "cv-abort",
+   "tip": "22ced9e5",
+   "tip_time": "2026-12-02T06:43:37-05:00",
+   "ready": "2026-12-02T06:43:37-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 278.0
+  },
+  {
+   "merge": "71f3ba98513fa5d04ef8a3e31542238c63903ea1",
+   "step": "S38.5",
+   "branch": "cv-start",
+   "tip": "71f3ba98",
+   "tip_time": "2026-12-02T07:15:09-05:00",
+   "ready": "2026-12-02T07:15:09-05:00",
+   "pushed": "2026-12-02T11:21:36-05:00",
+   "minutes": 246.4
+  },
+  {
+   "merge": "0f657a77ff506da43ef09ac2f16491d796c64f39",
+   "step": "S38.5",
+   "branch": "cv-sortblock",
+   "tip": "0f657a77",
+   "tip_time": "2026-12-02T12:03:43-05:00",
+   "ready": "2026-12-02T12:03:43-05:00",
+   "pushed": "2026-12-02T12:29:42-05:00",
+   "minutes": 26.0
+  },
+  {
+   "merge": "6e332ec5cda5b6583b51ccc69b0fab24b075735f",
+   "step": "S38.6",
+   "branch": "s38-globals (engine)",
+   "tip": "6e332ec5",
+   "tip_time": "2026-12-02T13:05:44-05:00",
+   "ready": "2026-12-02T13:05:44-05:00",
+   "pushed": "2026-12-02T13:28:33-05:00",
+   "minutes": 22.8
+  }
+ ],
+ "median_min": 238.8
+}

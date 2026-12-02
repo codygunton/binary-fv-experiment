@@ -2586,3 +2586,21 @@ unmeasured and the most expensive remaining class.
 - **Build:** modules rebuilt 1023 of 1228 (one whole-tree build, 17.9 min wall); slowest and
   hungriest new or changed module `Image/All` 42 s, 4.18 GiB (was 24 s, 3.4 GiB, plus
   `Image/Gen` 16 s, 2.21 GiB). Ledger 924.
+
+## Gate S38 (S38Gate, 2026-12-02, branch `s38-gate`)
+- **Measured:** the targets table of S38 at `75cd50b0` (`BUILDPROFILE.md` § After S38). Met:
+  critical path 5.6 min (≤ 6), slowest module 118 s (≤ 300), `make map` 0 Lean files. Missed:
+  clean build 21.5 min at 90 GiB (≤ 20), peak 15.1 GiB (≤ 8; ten modules above 8 GiB, five
+  `C9057/Ip1Run` parts at 15), add one function 103 outside (≤ 5; `Image/All.lean`'s cone), TX
+  leaf 10 outside (≤ 5; `TX/Final` → `DTF/Final`, root tests), family lemma 471 outside (≤ 5;
+  `Rotate/Spec` imports `Rotate/Model`), ready to pushed 239 min (≤ 15).
+- **Statements:** 0 of 35 `spec`/`pre`/`post` hashes changed by S38.2–S38.6; 31 changed at the
+  S38.1 landing of S34 (D-S38-gate-g). Axiom guards: 162 of 162 identical.
+- **Cost:** S38 $429.36 of the $700 cap: S38.1 5.30, S38.2 51.37, S38.3 8.84, coordinator
+  during S38.2/3/8 10.74, S38.4 56.22, S38.5 253.88, S38.6 9.62, S38.7 24.44, gate 8.95.
+- **What it implies:** a full build fits the 20 min target only with more parallel slots
+  than the 8 GiB+ modules allow at 90 GiB; edits inside one function still rebuild 10 to 471
+  modules elsewhere through `Final.lean`, `Image/All.lean` and family `Spec.lean` imports.
+- **Build:** one clean build (1,231 jobs, 21.5 min) and six scenarios (1,396 s) plus their
+  restores; slowest module `C9057/Ip1Run/R21` 118 s, hungriest `C9057/Ip1Run/R8` 15.1 GiB.
+  Ledger 925.

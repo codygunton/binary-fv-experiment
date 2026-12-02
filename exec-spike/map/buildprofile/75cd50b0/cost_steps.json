@@ -1,0 +1,124 @@
+{
+ "baseline_usd": 3058.8,
+ "baseline_time": "2026-12-01T15:20:56Z",
+ "total_now": 3506.88,
+ "since_baseline": 448.17,
+ "steps": {
+  "S38.2": {
+   "usd": 51.37,
+   "agents": {
+    "S38Auto": 18.2,
+    "S38Assemble": 14.4,
+    "S38SymRun": 10.44,
+    "S38Tables": 8.33
+   }
+  },
+  "S38.3": {
+   "usd": 8.84,
+   "agents": {
+    "S38Build": 8.84
+   }
+  },
+  "S38.4": {
+   "usd": 53.03,
+   "agents": {
+    "S38Frame": 28.97,
+    "S38FrameF1": 24.06
+   }
+  },
+  "S38.5": {
+   "usd": 232.69,
+   "agents": {
+    "CvSortBlock": 18.98,
+    "CvMIP": 18.88,
+    "CvTX": 16.94,
+    "CvF6": 16.78,
+    "CvSszRoot": 13.59,
+    "CvDTF": 13.14,
+    "CvMIP2": 12.44,
+    "CvSA": 9.59,
+    "CvAe": 9.24,
+    "CvSortBlock2": 8.63,
+    "CvBAD": 8.41,
+    "CvAllocF": 8.08,
+    "CvF4": 7.63,
+    "CvF5": 7.37,
+    "CvF3": 6.99,
+    "CvFreeF": 6.69,
+    "CvL5392": 6.31,
+    "CvF2": 5.78,
+    "CvRD": 5.09,
+    "CvStart": 4.8,
+    "CvSha256": 4.28,
+    "CvRS": 4.1,
+    "CvFS": 4.07,
+    "CvSwap9080": 4.02,
+    "CvIntegrate": 3.06,
+    "CvAbort": 2.78,
+    "CvMemmove": 2.61,
+    "CvMemset": 2.42
+   }
+  },
+  "S38.6": {
+   "usd": 9.29,
+   "agents": {
+    "S38Globals": 9.29
+   }
+  },
+  "S38.7": {
+   "usd": 24.44,
+   "agents": {
+    "S38ProbeMod": 12.65,
+    "S38ProbeTc": 11.79
+   }
+  },
+  "coord S38.1": {
+   "usd": 5.3,
+   "agents": {
+    "coordinator": 5.3
+   }
+  },
+  "coord S38.2+S38.3+S38.8": {
+   "usd": 10.74,
+   "agents": {
+    "coordinator": 10.74
+   }
+  },
+  "coord S38.4": {
+   "usd": 3.19,
+   "agents": {
+    "coordinator": 3.19
+   }
+  },
+  "coord S38.5": {
+   "usd": 21.19,
+   "agents": {
+    "coordinator": 21.19
+   }
+  },
+  "coord S38.6": {
+   "usd": 0.33,
+   "agents": {
+    "coordinator": 0.33
+   }
+  },
+  "coord gate": {
+   "usd": 0.77,
+   "agents": {
+    "coordinator": 0.77
+   }
+  },
+  "gate": {
+   "usd": 8.18,
+   "agents": {
+    "S38Gate": 8.18
+   }
+  },
+  "not S38: S34BadResume": {
+   "usd": 18.7,
+   "agents": {
+    "S34BadResume": 18.7
+   }
+  }
+ }
+}

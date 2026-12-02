@@ -2867,3 +2867,78 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - `map/build.json` keeps its measured rows for `Image.Gen` and `Image.Names` (measurement history;
   `tools/build.py` owns the file). The plan file names `Image/Names.lean` among generated files and
   in rules 24 and 25; it is outside W (rule 1) and is not edited.
+
+## D-S38-gate a–i. Gate S38 measurement (S38Gate, 2026-12-02, branch `s38-gate`)
+
+### D-S38-gate-a. Memory grant 90 GiB, CI build beside it
+- **Question:** the post-S38.2 clean build ran at 150 GiB with the CI build stopped. Do the same?
+- **Options:** (a) stop `ci-full8` and take 150 GiB; (b) leave it running and take what is left
+  minus room for another user's agent.
+- **Choice:** (b): `build.py --profile --mem 90` (`N=6`; S38.2 had `N=5` at 150), `ci-full8`
+  (50 GiB) running from start to end. **Rule:** the gate dispatch (CI runs beside; leave about
+  20 GiB); "anything else": smaller scope. **Evidence:** `buildbudget.json` at the start (one
+  50 GiB grant), `map/buildprofile/75cd50b0/clean.json`, `load.log`. **Undo:** rerun
+  `build.py --profile` from clean with nothing else running.
+
+### D-S38-gate-b. Scenario 1 edits `Image/All.lean`
+- **Question:** S37.6 scenario 1 edits `Image/Gen.lean`, deleted in S38.6.
+- **Choice:** a comment line after the imports of `Image/All.lean`, which now holds `zesuImage`
+  and `Gen`'s segments (D-S38.6-a). **Rule:** "anything else": the file that took its content.
+  **Undo:** none needed (measurement only).
+
+### D-S38-gate-c. Scenario 2 through `zmap gen`
+- **Choice:** the same function as S37 (`hash_map.HashMap([20]u8,…).deinit`, 32 instructions)
+  added the S38 way: `tools/gen_image.sh`, `tools/zmap/namespaces.json` (`HMD`), a `convert.json`
+  item `Fn/S38Hmd` (converted, so `Image/All` imports its `Image.lean`), `python3 -m zmap gen`.
+  "Outside it" = outside `ZesuExec.Fn.S38Hmd`. `Test/Decode` fails (maximum recursion depth), as in
+  S37; counted as rebuilt-and-failed, `ZesuExec` not reached. Scratch tree only. **Rule:** plan
+  S38.4 step 4 (`zmap gen` is the one writer). **Undo:** none needed.
+
+### D-S38-gate-d. Scenario 8 copies `Scratch/FS`'s leaves
+- **Question:** S37 copied `Scratch/FreeProof`, which no longer exists (now `Alloc/FreeF`).
+- **Choice:** the smallest function under `Fn/Scratch` (`FS`, 4 leaves): `Fn/S38Free/Proof.lean`
+  = `Fn/Scratch/FS/Proof.lean` up to `zesu_assemble FS`, namespace `ZesuExec.Fn.Scratch.S38Free`,
+  importing only `FS/Vc`, plus the root import. `zesu_assemble` names its theorems after the plan
+  (`Vc/Assemble.lean:586-615`, `FS.reach`), so a second run would clash. **Rule:** plan S37.6
+  item 8 ("Fn/Scratch's smallest function"). **Undo:** none needed.
+
+### D-S38-gate-e. Revert and rebuild between scenarios
+- **Question:** S37 restored `.lake/build` from a snapshot between scenarios.
+- **Choice:** revert the edit and rebuild with `build.py` (not measured), then check `build.py
+  --dry-run` reports 0 modules. **Rule:** "anything else": `/home` had 7 GiB free (2.4 GiB per
+  snapshot) and reached 0 during the run. **Undo:** none needed.
+
+### D-S38-gate-f. Ready to pushed, per branch
+- **Choice:** ready = committer time of the branch tip; pushed = the first push in
+  `origin/exec-spike`'s reflog whose commit contains the tip; never before S38's start
+  (`d17d0b56` pushed 2026-12-01 07:45 −05:00). 35 branches: the S34 combined merge, `s33`,
+  `s383`, `s38-buildfix`, `s38-hot1..4`, `s38-framework`, 25 `cv-*` (each, not the integration
+  branch `cv-all`), `cv-sortblock`, `s38-globals`; `s34-bad-resume` is S34 work and not counted.
+  The median per merge commit (12) is given beside it. **Rule:** "anything else": the branch is the
+  unit the target names. **Evidence:** `map/buildprofile/75cd50b0/merges.json`. **Undo:** recompute
+  from the same file with another definition.
+
+### D-S38-gate-g. Statement hashes against `d17d0b56`
+- **Question:** the gate compares with "before S38"; `spec` hashes of all 31 functions with end
+  theorems differ from `d17d0b56`.
+- **Choice:** report both: against `d17d0b56` (31 `spec`, 23 `pre`, 7 `post` differ, all at
+  `78d8b3ee`, the S38.1 merge of the combined S34 branch, whose machine-model changes are in
+  `STATEMENTS.md` § S34; `zesu-status` hashes the definitions a statement uses,
+  `Vc/Status.lean:70-85`) and from `78d8b3ee` to `75cd50b0` (0 of 35 differ). Gate item "hashes
+  unchanged" is not met as worded; S38.2–S38.6 changed no statement hash. **Rule:** "A gate
+  fails": record the measured value and go on. **Evidence:** `map/buildprofile/75cd50b0/hashes.json`.
+  **Undo:** none (record only).
+
+### D-S38-gate-h. Cost per step
+- **Choice:** session dollars of `zmap cost agents` after the moment the running total reaches
+  $3,058.80 (2026-12-01 15:20:56 UTC); subagents by name (`S38Auto`, `S38Assemble`, `S38SymRun`,
+  `S38Tables` → S38.2; `S38Build` → S38.3; `S38Frame*` → S38.4; `Cv*` → S38.5; `S38Globals` →
+  S38.6; `S38Probe*` → S38.7; `S38Gate` → gate); the coordinator by time window (S38.1 until the
+  `s33` push 17:09Z; S38.2/S38.3/S38.8 until 12-02 07:10Z; S38.4 until 09:56Z; S38.5 until 17:34Z;
+  S38.6 until the push 18:28Z; gate after). `S34BadResume` is listed outside S38. **Rule:**
+  "anything else". **Evidence:** `map/buildprofile/75cd50b0/cost_steps.json`. **Undo:** recompute.
+
+### D-S38-gate-i. Probe ledger lines appended
+- **Choice:** the four lines of `probes/ledger-probe-{mod,tc}.jsonl` (written with a leading `+`,
+  dropped) appended to `map/ledger.jsonl` as they are (id 914, agents `S38ProbeMod`,
+  `S38ProbeTc`). **Rule:** rule 12 (effort recorded in the ledger). **Undo:** delete the four lines.

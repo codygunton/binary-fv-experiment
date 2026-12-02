@@ -1,0 +1,6 @@
+Critical path
+  time [s]           [cum]          drv
+----------  -----  -------  ------  -------------------------
+       0.7  50.6%      0.7   50.6%  ZesuExec.Fn.S38Free.Proof
+       0.7  49.4%      1.4  100.0%  ZesuExec
+
