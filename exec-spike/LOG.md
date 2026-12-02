@@ -2392,3 +2392,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `map/status.json`; `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap convert status`: F5
   converted (8 of 35). Ledger 919 (CvF5).
+
+## S38.5 convert F2 (CvF2, 2026-12-02, branch `cv-f2`)
+- F2 converted per `OPEN/convert/RECIPE.md`; `Vc` split into `Vc`/`Entry`/`Loop`; callers
+  `F3/Lemmas`, `TX/Cuts`, `DTF/Cuts` import `F2.Final`, `F3/Spec` imports `Fn/Common`
+  (D-S38.5-F2a–d).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions equal to 8cbbc61a (F2 cuts/callees changed); `make -C tools/zmap map test` rc 0,
+  181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: F2 converted. Ledger 917 (CvF2).

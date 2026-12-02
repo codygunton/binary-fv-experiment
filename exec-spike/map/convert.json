@@ -28,6 +28,9 @@
   {"item": "F5", "dir": "ZesuExec/Fn/F5", "converted": true, "functions": [
    {"ns": "F5", "lean_ns": "ZesuExec.Fn.F5", "dir": "ZesuExec/Fn/F5",
     "symbols": ["array_list.Aligned(input.AccessListEntry,null).toOwnedSlice"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "F2", "dir": "ZesuExec/Fn/F2", "converted": true, "functions": [
+   {"ns": "F2", "lean_ns": "ZesuExec.Fn.F2", "dir": "ZesuExec/Fn/F2",
+    "symbols": ["rlp.decodeItem"], "rodata": []}]}
  ]
 }

@@ -1657,3 +1657,35 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 ### D-S38.5-F5-g. Callers import `F5.Final`
 - `TX/Cuts.lean` (`F5.Proof` → `F5.Final`, cone 68 before the edit) and `ZesuExec.lean`; no
   forwarding module. **Rule:** S38.5 layout (cone ≤ 100). **Undo:** restore the import lines.
+
+## D-S38.5-F2a–d. F2 converted (CvF2, 2026-12-02, branch `cv-f2`)
+
+### D-S38.5-F2a. F2: `Vc.lean` split by cut point
+- **Question:** `Vc.lean` held 49 theorems; S38.8 allows 40 per file. **Options:** (a) keep it;
+  (b) split by cut point: `Vc` (runs, facts, plan, obligation lemmas), `Entry` (entry cut,
+  `entry_leaves`, items `cut_0`, `leaf_0_*`), `Loop` (`loop_leaves`, `cutL_ok`, loop items).
+  **Choice:** (b), proofs moved unchanged. **Rule:** S38.8 (split by cut point). **Undo:** merge
+  `Entry.lean` and `Loop.lean` back into `Vc.lean`.
+
+### D-S38.5-F2b. F2: the nested proof `Pre._proof_1` pinned in `Spec.lean`
+- **Question:** with `Pre` moved to `Final.lean`, the `NeZero 32` proof inside `m.reg i` was
+  named `PreAt._proof_1`, which changed `Post`'s and `f2_spec`'s `zesu-status` hashes (the hash
+  covers constant names). **Options:** (a) accept the change (forbidden); (b) declare `theorem
+  Pre._proof_1 : NeZero (31 + 1)` in `Spec.lean` and make it a local instance there and in
+  `Final.lean`, so `PreAt`, `Post` and `Pre` use it. **Choice:** (b); spec/pre/post hashes equal
+  to 8cbbc61a. **Rule:** D-S38.4f (statements identical). **Evidence:** `Fn/F2/Spec.lean`
+  `Pre._proof_1`; probe: `Post`'s value equal up to the constant's name. **Undo:** remove the
+  theorem and the two `attribute [local instance high]` lines.
+
+### D-S38.5-F2c. F2: callers' imports
+- **Question:** `f2_spec` and `Pre` moved to `Final.lean`; `F2/Spec.lean` no longer imports
+  `Fn/Common`. **Choice:** `F3/Lemmas`, `TX/Cuts`, `DTF/Cuts` import `F2.Final` in place of
+  `F2.Proof` (cones 15, 68, 45); `F3/Spec` gets `import ZesuExec.Fn.Common` (it used
+  `zesuImage` through F2's `Spec`; cone 23). **Rule:** S38.5 layout, import lines only.
+  **Undo:** restore the four import lines.
+
+### D-S38.5-F2d. F2: no read-only data; plan over `image` only
+- **Choice:** `rodata: []` (the runs read only the frame, input and outcome regions; they
+  build over `F2.image`). No callees, so as for Rotate the plan is `Plan Machine image` with
+  `PreAt image` (no image binder) and `f2_spec_of` lifts by `Spec.of_sub`. **Rule:** anything
+  else: fewer trusted lines. **Undo:** n/a.

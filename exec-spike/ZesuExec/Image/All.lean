@@ -10,6 +10,7 @@ import ZesuExec.Fn.Alloc.FreeF.Image
 import ZesuExec.Fn.Alloc.Image
 import ZesuExec.Fn.F4.Image
 import ZesuExec.Fn.F5.Image
+import ZesuExec.Fn.F2.Image
 
 /-!
 # The global image and the converted functions' images
@@ -46,3 +47,6 @@ theorem ZesuExec.Fn.F4.image_sub : ZesuExec.Fn.F4.image.Sub ZesuExec.zesuImage :
 
 theorem ZesuExec.Fn.F5.image_sub : ZesuExec.Fn.F5.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [5]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.F2.image_sub : ZesuExec.Fn.F2.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [2]) (ri := []) (by decide +kernel)

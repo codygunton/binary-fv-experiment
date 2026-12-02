@@ -3830,3 +3830,5 @@
 {"schema": 2, "rec": "stop", "id": 919, "agent": "CvF4", "ts": "2026-12-02T13:14:05Z", "outcome": "closed", "note": "F4 converted; hashes unchanged"}
 {"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:27:29Z", "fn": "f_800d6554", "item": "convert-F5", "kind": "infra", "agent": "CvF5", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 919, "agent": "CvF5", "ts": "2026-12-02T13:00:59Z", "outcome": "closed", "note": "F5 converted (cv-f5); hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:15Z", "fn": "F2", "item": "S38.5 convert F2", "kind": "infra", "agent": "CvF2", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvF2", "ts": "2026-12-02T11:06:06Z", "outcome": "closed", "note": "F2 converted; spec/pre/post hashes unchanged"}
