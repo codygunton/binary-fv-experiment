@@ -1,5 +1,4 @@
 import ZesuExec.Fn.MergeInPlace.C9098.Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: the rotation's leaves
@@ -27,8 +26,8 @@ macro "conds_rev" : tactic => `(tactic| (
     List.not_mem_nil, false_implies, implies_true, and_true] at hc
   try simp (disch := decide) only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, Sym.eval_ptr, BinOp.eval,
     eN_v, eF_v, eF_b0, eP_v, eP_b0, eP_b1, eR_v, eR_b0, eR_b1, eR_b2, e0_v,
-    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
+    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, MergeInPlace.add_big, MergeInPlace.mul_big,
+    MergeInPlace.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
     BitVec.ult, bne_iff_ne, beq_iff_eq, ne_eq, Bool.not_eq_true, decide_eq_true_eq,
     decide_eq_false_iff_not, Bool.not_eq_true', selF, selL, selL', BitVec.zero_add, ↓reduceIte,
     Bool.false_eq_true] at hc
@@ -37,11 +36,13 @@ macro "conds_rev" : tactic => `(tactic| (
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod, BitVec.toNat_zero,
     wtoNat_zero] at hc
-  try simp (disch := (clear hc; omega)) only [Nat.mod_eq_of_lt, Rotate.wsub_mod] at hc))
+  try simp (disch := (clear hc; omega)) only [Nat.mod_eq_of_lt, MergeInPlace.wsub_mod] at hc))
 
 /-! ## `binaryFirst`'s last latch -/
 
-theorem R9098.leaf_ec_3 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.leaves addr% R9098 + 0xec)[3]! := by
+theorem R9098.leaf_ec_3 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves addr% R9098 + 0xec)[3]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hcp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -68,8 +69,7 @@ theorem R9098.leaf_ec_3 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
     have t50 := frame_keep hst.2.2 (by decide) hsl.1
     have hQ := sl_of hst.1 h28
     simp only [ExitOk] at he
-    exit_intro
-    all_goals dsimp only
+    exit_at xR1 img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, curr, 0, ?_,
       ⟨hRd, has, hf'⟩, by omega, ⟨t50, h28, h38, h48, h40, trivial⟩, by regs_tac⟩
@@ -82,7 +82,9 @@ theorem R9098.leaf_ec_3 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
     rw [Rotate.revAt_zero]; exact hst.2.1
   · bud
 
-theorem R9098.leaf_ec_2 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.leaves addr% R9098 + 0xec)[2]! := by
+theorem R9098.leaf_ec_2 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves addr% R9098 + 0xec)[2]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hcp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -104,8 +106,7 @@ theorem R9098.leaf_ec_2 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
     have h28 : FrameU64 m' (f m) 0x28 (w ae) := by slotF (.var 9)
     have t50 := frame_keep hst.2.2 (by decide) hsl.1
     simp only [ExitOk] at he
-    exit_intro
-    all_goals dsimp only
+    exit_at xS1 img
   · exact he
   · have h20 : FrameU64 m' (f m) 0x20 (w (curr - as)) := by slotF (.bin .sub midS (.var 21))
     have h38 : FrameU64 m' (f m) 0x38 (w (8 * curr)) := by slotF (.bin .sll midS (.lit 3))
@@ -127,7 +128,9 @@ theorem R9098.leaf_ec_2 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
     rw [Rotate.revAt_zero, Rotate.rev_short G (by omega)]; exact hst.2.1
   · bud
 
-theorem R9098.leaf_ec_1 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.leaves addr% R9098 + 0xec)[1]! := by
+theorem R9098.leaf_ec_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves addr% R9098 + 0xec)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, curr, size, hs, hFS, hsz, hsl, hcp, hr⟩ hc
   obtain ⟨hRd, has, hf⟩ := id hFS
@@ -147,8 +150,7 @@ theorem R9098.leaf_ec_1 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
     have h28 : FrameU64 m' (f m) 0x28 (w ae) := by slotF (.var 9)
     have t50 := frame_keep hst.2.2 (by decide) hsl.1
     simp only [ExitOk] at he
-    exit_intro
-    all_goals dsimp only
+    exit_at xJ0 img
   · exact he
   · have h20 : FrameU64 m' (f m) 0x20 (w (curr - as)) := by slotF (.bin .sub midS (.var 21))
     have h38 : FrameU64 m' (f m) 0x38 (w (8 * curr)) := by slotF (.bin .sll midS (.lit 3))
@@ -171,7 +173,9 @@ theorem R9098.leaf_ec_1 : LeafGoal R9098.plan R9098.plan.cuts[3]! (R9098.plan.le
 
 /-! ## The first reversal (`A`) -/
 
-theorem R9098.leaf_164_0 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.leaves addr% R9098 + 0x164)[0]! := by
+theorem R9098.leaf_164_0 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves addr% R9098 + 0x164)[0]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -190,14 +194,15 @@ theorem R9098.leaf_164_0 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.l
   have hsl' := SlotsAre.keep hst.2.2 (by kdec) hsl
   have hQ := And.intro hQ (sl_of hst.1 (hsl'.get (off := 0x28) (v := w ae) (by simp [rotS])))
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xR1 img
   · exact he
   · exact ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, i + 1, hit, hM,
       by omega, hsl', by regs_tac⟩
   · bud
 
-theorem R9098.leaf_164_1 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.leaves addr% R9098 + 0x164)[1]! := by
+theorem R9098.leaf_164_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves addr% R9098 + 0x164)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -220,8 +225,7 @@ theorem R9098.leaf_164_1 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.l
   have h38 : FrameU64 m' (f m) 0x38 (w (8 * mid)) := by slotR (.bin .sll (.var 22) (.lit 3))
   have h30 : FrameU64 m' (f m) 0x30 (w (32 * mid)) := by slotR (.bin .sll (.var 22) (.lit 5))
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xJ0 img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, ?_, hM,
       ⟨t50, t28, h20, h38, h30, trivial⟩, by regs_tac⟩
@@ -229,7 +233,9 @@ theorem R9098.leaf_164_1 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.l
     exact hit
   · bud
 
-theorem R9098.leaf_164_2 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.leaves addr% R9098 + 0x164)[2]! := by
+theorem R9098.leaf_164_2 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves addr% R9098 + 0x164)[2]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -260,8 +266,7 @@ theorem R9098.leaf_164_2 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.l
   have h38 : FrameU64 m' (f m) 0x38 (w (8 * mid)) := by slotR (.bin .sll (.var 22) (.lit 3))
   have h30 : FrameU64 m' (f m) 0x30 (w (32 * mid)) := by slotR (.bin .sll (.var 22) (.lit 5))
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xS1 img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, 0, ?_, hM, by omega,
       ⟨t50, t28, h20, h38, h30, trivial⟩, by regs_tac⟩
@@ -271,7 +276,9 @@ theorem R9098.leaf_164_2 : LeafGoal R9098.plan R9098.plan.cuts[4]! (R9098.plan.l
 
 /-! ## The second reversal (`B[..mid]`) -/
 
-theorem R9098.leaf_314_0 : LeafGoal R9098.plan R9098.plan.cuts[5]! (R9098.plan.leaves addr% R9098 + 0x314)[0]! := by
+theorem R9098.leaf_314_0 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[5]! ((R9098.plan img).leaves addr% R9098 + 0x314)[0]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -287,14 +294,15 @@ theorem R9098.leaf_314_0 : LeafGoal R9098.plan R9098.plan.cuts[5]! (R9098.plan.l
     hm' hso rfl (by decide) (by decide) (by decide) (by decide) rfl rfl (by decide)
   have hit := items_rev hi hst.2.1
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xS1 img
   · exact he
   · exact ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, i + 1, hit, hM,
       by omega, SlotsAre.keep hst.2.2 (by kdec) hsl, by regs_tac⟩
   · bud
 
-theorem R9098.leaf_314_1 : LeafGoal R9098.plan R9098.plan.cuts[5]! (R9098.plan.leaves addr% R9098 + 0x314)[1]! := by
+theorem R9098.leaf_314_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[5]! ((R9098.plan img).leaves addr% R9098 + 0x314)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -310,8 +318,7 @@ theorem R9098.leaf_314_1 : LeafGoal R9098.plan R9098.plan.cuts[5]! (R9098.plan.l
     hm' hso rfl (by decide) (by decide) (by decide) (by decide) rfl rfl (by decide)
   have hit := items_rev hi hst.2.1
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xJ0 img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, ?_, hM,
       SlotsAre.keep hst.2.2 (by kdec) hsl, by regs_tac⟩
@@ -320,7 +327,9 @@ theorem R9098.leaf_314_1 : LeafGoal R9098.plan R9098.plan.cuts[5]! (R9098.plan.l
 
 /-! ## The third reversal (all of `[as, mid)`) -/
 
-theorem R9098.leaf_460_0 : LeafGoal R9098.plan R9098.plan.cuts[6]! (R9098.plan.leaves addr% R9098 + 0x460)[0]! := by
+theorem R9098.leaf_460_0 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[6]! ((R9098.plan img).leaves addr% R9098 + 0x460)[0]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -332,15 +341,16 @@ theorem R9098.leaf_460_0 : LeafGoal R9098.plan R9098.plan.cuts[6]! (R9098.plan.l
   have hst := step_roF hpre hcom hm' hso rfl rfl rfl rfl (by decide)
   obtain ⟨t50, t28, -⟩ := SlotsAre.same hst.2 hsl
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xJ img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, hb.same hst.2⟩, G, as, ae, mid, ?_, hM, ⟨t50, t28, trivial⟩,
       by regs_tac⟩
     unfold R3; rw [Rotate.rev_short _ (by omega)]; exact items_keep hs hst.2
   · bud
 
-theorem R9098.leaf_460_1 : LeafGoal R9098.plan R9098.plan.cuts[6]! (R9098.plan.leaves addr% R9098 + 0x460)[1]! := by
+theorem R9098.leaf_460_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[6]! ((R9098.plan img).leaves addr% R9098 + 0x460)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -357,15 +367,16 @@ theorem R9098.leaf_460_1 : LeafGoal R9098.plan R9098.plan.cuts[6]! (R9098.plan.l
   have hst := step_roF hpre hcom hm' hso rfl rfl rfl rfl (by decide)
   obtain ⟨t50, t28, -⟩ := SlotsAre.same hst.2 hsl
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xT1 img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, hb.same hst.2⟩, G, as, ae, mid, 0, ?_, hM, by omega,
       ⟨t50, t28, trivial⟩, by regs_tac⟩
     rw [Rotate.revAt_zero]; exact items_keep hs hst.2
   · bud
 
-theorem R9098.leaf_4a0_0 : LeafGoal R9098.plan R9098.plan.cuts[7]! (R9098.plan.leaves addr% R9098 + 0x4a0)[0]! := by
+theorem R9098.leaf_4a0_0 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[7]! ((R9098.plan img).leaves addr% R9098 + 0x4a0)[0]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -381,14 +392,15 @@ theorem R9098.leaf_4a0_0 : LeafGoal R9098.plan R9098.plan.cuts[7]! (R9098.plan.l
     hm' hso rfl (by decide) (by decide) (by decide) (by decide) rfl rfl (by decide)
   have hit := items_rev hi hst.2.1
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xT1 img
   · exact he
   · exact ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, i + 1, hit, hM,
       by omega, SlotsAre.keep hst.2.2 (by kdec) hsl, by regs_tac⟩
   · bud
 
-theorem R9098.leaf_4a0_1 : LeafGoal R9098.plan R9098.plan.cuts[7]! (R9098.plan.leaves addr% R9098 + 0x4a0)[1]! := by
+theorem R9098.leaf_4a0_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[7]! ((R9098.plan img).leaves addr% R9098 + 0x4a0)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, i, hs, hM, hi, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -404,8 +416,7 @@ theorem R9098.leaf_4a0_1 : LeafGoal R9098.plan R9098.plan.cuts[7]! (R9098.plan.l
     hm' hso rfl (by decide) (by decide) (by decide) (by decide) rfl rfl (by decide)
   have hit := items_rev hi hst.2.1
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xJ img
   · exact he
   · refine ⟨⟨hpre, he, hst.1, SlotsAre.keep hst.2.2 (by kdec) hb⟩, G, as, ae, mid, ?_, hM,
       SlotsAre.keep hst.2.2 (by kdec) hsl, by regs_tac⟩
@@ -414,7 +425,9 @@ theorem R9098.leaf_4a0_1 : LeafGoal R9098.plan R9098.plan.cuts[7]! (R9098.plan.l
 
 /-! ## After the rotation -/
 
-theorem R9098.leaf_5ec_0 : LeafGoal R9098.plan R9098.plan.cuts[8]! (R9098.plan.leaves addr% R9098 + 0x5ec)[0]! := by
+theorem R9098.leaf_5ec_0 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[8]! ((R9098.plan img).leaves addr% R9098 + 0x5ec)[0]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -425,14 +438,15 @@ theorem R9098.leaf_5ec_0 : LeafGoal R9098.plan R9098.plan.cuts[8]! (R9098.plan.l
   dsimp only at hm' he hso
   have hst := step_roF hpre hcom hm' hso rfl rfl rfl rfl (by decide)
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xEp img
   · exact he
   · exact ⟨hpre, he, hst.1, R3 G as ae mid, items_keep hs hst.2,
       round_done (join_of_mid hM).1 (.inr (by omega))⟩
   · bud
 
-theorem R9098.leaf_5ec_1 : LeafGoal R9098.plan R9098.plan.cuts[8]! (R9098.plan.leaves addr% R9098 + 0x5ec)[1]! := by
+theorem R9098.leaf_5ec_1 : ∀ img : Image,
+    LeafGoal (R9098.plan img) (R9098.plan img).cuts[8]! ((R9098.plan img).leaves addr% R9098 + 0x5ec)[1]! := by
+  intro img
   leaf_intro
   rintro m mh ⟨⟨hpre, hpc, hcom, hb⟩, G, as, ae, mid, hs, hM, hsl, hr⟩ hc
   obtain ⟨⟨r1, r2, r3, -⟩, has, f1, f2, -, -⟩ := id hM
@@ -457,8 +471,7 @@ theorem R9098.leaf_5ec_1 : LeafGoal R9098.plan R9098.plan.cuts[8]! (R9098.plan.l
     omega
   have hQ := QL_of (m := m) hA
   simp only [ExitOk] at he
-  exit_intro
-  all_goals dsimp only
+  exit_at xLv img
   · exact he
   · exact ⟨⟨hpre, he, hst.1, hb.same hst.2⟩, R3 G as ae mid, mid - ae + as, mid, items_keep hs hst.2,
       by rw [show mid - ae + as = as + (mid - ae) by omega]; exact join_of_mid hM, by omega, hA,

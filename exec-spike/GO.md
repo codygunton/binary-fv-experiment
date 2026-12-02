@@ -2123,3 +2123,17 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 383 then 207 (whole tree, after the `Pre` fix), build minutes 39 + 23
   (wall, including memory waits); slowest new module `Fn/AeLessThan/LeavesC` 3.2 s; hungriest new
   module `Fn/AeLessThan/LeavesB` 1.91 GiB.
+
+## S38.5 MergeInPlace R9098 (CvMIP2, 2026-12-02, branch `cv-mip`)
+- R9098 converted; the `MergeInPlace` family (four copies) is done. `cv-ae` merged in
+  (D-S38.5-MIP-e). The plan is over any image (`zesu_plan R9098 (img) over image`); `Common`
+  carries Ae's contract over `img` and `img.RoRange` (D-S38.5-MIP-f); `m9098_spec_of (img)
+  [RoRange img] (h) (hae : AeLessThan.Contract img)`; `Final.lean` restates `m9098_spec`,
+  `m9098_sail`, `pre_nonvacuous` at `zesuImage`. Hand leaves use `exit_at`/`exit_call` because
+  `exit_intro`'s `decide` refuses the image variable (D-S38.5-MIP-g; engine fix pending).
+- Hashes: spec/pre/post of all 35 functions equal to 8cbbc61a (`Pre` pinned to `low._proof_1`).
+- **Cones (`build.py --cone`):** `C9098/Spec` 20, `Fam` 22, `FamCuts` 20, `Vc` 14, `Lib` 11,
+  `Proof` 7, `Final` 6 (each 4 outside the directory).
+- **Build:** modules rebuilt 423 then 242 (whole tree, killed at the 1 h limit and resumed), build
+  minutes 58 + 46 (wall, including memory waits); slowest new module `C9098/LeavesR` 62 s;
+  hungriest new module `C9098/LeavesR` 3.25 GiB. Ledger 918.

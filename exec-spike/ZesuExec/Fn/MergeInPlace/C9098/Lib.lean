@@ -1,6 +1,5 @@
 import ZesuExec.Fn.MergeInPlace.C9098.Vc
-import ZesuExec.Fn.Rotate.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.MergeInPlace.Words
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: leaf tactics, helpers and the cut lemmas
@@ -11,6 +10,8 @@ namespace ZesuExec.Fn.MergeInPlace.C9098
 set_option maxRecDepth 8000
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.Rotate (revAt rev)
+
+variable {img : Image}
 
 theorem cfg_fs : cfg.fs = 240 := rfl
 theorem cfg_key (m : Machine) : cfg.key m = AeLessThan.key := rfl
@@ -65,7 +66,7 @@ theorem selL' (b : Bool) (d : Word) :
       if b then 0 else d := by
   have e : (AeLessThan.res b &&& BitVec.ofNat 64 1) + BitVec.ofNat 64 18446744073709551615 =
       (AeLessThan.res b &&& BitVec.ofNat 64 1) - BitVec.ofNat 64 1 :=
-    Rotate.add_big (by decide) (by decide)
+    MergeInPlace.add_big (by decide) (by decide)
   rw [e]; exact selL b d
 
 theorem wtoNat_zero : (0 : Word).toNat = 0 := rfl
@@ -80,15 +81,15 @@ macro "wgoal" : tactic => `(tactic| (
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod, BitVec.toNat_zero,
     wtoNat_zero, Nat.zero_add]) <;>
-  (try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod]) <;> omega))
+  (try simp (disch := omega) only [Nat.mod_eq_of_lt, MergeInPlace.wsub_mod]) <;> omega))
 
 set_option hygiene false in
 /-- A symbolic value under the cut's environment: registers by `hR`, loads by `hI`. -/
 macro "sevl" : tactic => `(tactic| (
   simp (disch := decide) only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, Sym.eval_ptr, BinOp.eval,
     eN_v, eF_v, eF_b0, eP_v, eP_b0, eP_b1, eR_v, eR_b0, eR_b1, eR_b2, e0_v,
-    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat, ↓reduceIte,
+    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, MergeInPlace.add_big, MergeInPlace.mul_big,
+    MergeInPlace.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat, ↓reduceIte,
     Bool.false_eq_true, selF, selL, selL', BitVec.zero_add]))
 
 set_option hygiene false in
@@ -111,8 +112,8 @@ macro "conds_tac" : tactic => `(tactic| (
     List.not_mem_nil, false_implies, implies_true, and_true] at hc
   try simp (disch := decide) only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, Sym.eval_ptr, BinOp.eval,
     eN_v, eF_v, eF_b0, eP_v, eP_b0, eP_b1, eR_v, eR_b0, eR_b1, eR_b2, e0_v,
-    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
+    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m12, MergeInPlace.add_big, MergeInPlace.mul_big,
+    MergeInPlace.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
     BitVec.ult, bne_iff_ne, beq_iff_eq, ne_eq, Bool.not_eq_true, decide_eq_true_eq,
     decide_eq_false_iff_not, Bool.not_eq_true', selF, selL, selL', BitVec.zero_add, ↓reduceIte,
     Bool.false_eq_true] at hc
@@ -121,7 +122,7 @@ macro "conds_tac" : tactic => `(tactic| (
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod, BitVec.toNat_zero,
     wtoNat_zero] at hc
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod] at hc))
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, MergeInPlace.wsub_mod] at hc))
 
 set_option hygiene false in
 /-- A budget inequality: the budget definitions unfolded, the registers of the cut's machine
@@ -131,7 +132,7 @@ macro "bud" : tactic => `(tactic| (
   try simp only [bFv, bF, bFr, bR1, bS1, bJ0, bT1, bJ, bLv, bL, bLr, bound, ltC, AeLessThan.bound]
   try simp only [hQ]
   try simp only [Q, QL, ROT, LST, Rb, N, K, ix]
-  try simp (disch := decide) only [Rotate.reg_of_lt hm']
+  try simp (disch := decide) only [MergeInPlace.reg_of_lt hm']
   try simp (disch := decide) only [SState.reg, List.getD_cons_succ, List.getD_cons_zero,
     Nat.reduceEqDiff, if_false]
   try simp (disch := decide) only [Fin.reduceOfNat, Fin.isValue, hQ]
@@ -140,8 +141,8 @@ macro "bud" : tactic => `(tactic| (
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod, BitVec.toNat_zero,
     wtoNat_zero]
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod]
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod] at hq
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, MergeInPlace.wsub_mod]
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, MergeInPlace.wsub_mod] at hq
   try simp (disch := omega) only [Nat.add_sub_cancel_left, Nat.mul_div_cancel_left, Nat.mul_div_cancel]
   omega))
 
@@ -178,6 +179,27 @@ set_option hygiene false in
 macro "slotR" v:term : tactic => `(tactic| exact slot_at hm' (r := 2) (v := $v) (by decide)
     (by simp [envR, entryEnv, Env.size, cfg_fs]) (by decide) (by rw [eR_b2, h2]) (by sevl <;> wgoal))
 
+/-! ## Exits
+
+`exit_intro` proves the membership of the exit's cut in the plan's cut list by `decide`, which
+refuses a goal with a free variable, and the plan here is over a variable image `img`.
+`exit_at x img` (an exit at the pc of the cut `x img`) and `exit_call x img` (a call of the
+comparator returning to it) do what `exit_intro` does, with the cut named and its membership
+proved by `simp`; the cut's fields are unfolded as `exit_intro` leaves them. -/
+
+/-- `exit_intro` for an exit at the pc of the cut `c img`. -/
+macro "exit_at " c:ident img:term:max : tactic => `(tactic| (
+  refine ExitGoal.at_cut (by rfl) ⟨$c $img, by simp [R9098.plan, vcPlan], ?_, ?_, ?_⟩
+  all_goals dsimp only [$c:ident]))
+
+/-- `exit_intro` for a call of the comparator returning to the cut `c img`. -/
+macro "exit_call " c:ident img:term:max : tactic => `(tactic| (
+  simp only [ExitGoal]
+  refine ⟨_, ?x, rfl, ?_, ?_, fun m'' hpost =>
+    ⟨$c $img, by simp [R9098.plan, vcPlan], rfl, ?_, ?_, ?_⟩⟩
+  try (case x => exact ())
+  all_goals dsimp only [$c:ident]))
+
 /-! ## Helpers -/
 
 theorem ult_w {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) : (w a).ult (w b) = decide (a < b) := by
@@ -198,11 +220,11 @@ def kBut (d : Nat) : List Nat := List.range d ++ List.range' (d + 24) (240 - (d 
 /-- All frame offsets but the given 8-byte slots. -/
 def kSlots (sl : List Nat) : List Nat := (List.range 240).filter fun j => sl.all fun s => !(s ≤ j && j < s + 8)
 
-theorem sl_same {m mh m' : Machine} (hc : Common cfg m mh) (hc' : Common cfg m m')
+theorem sl_same {m mh m' : Machine} (hc : Common cfg img m mh) (hc' : Common cfg img m m')
     (hall : ∀ a, m'.mem a = mh.mem a) (off : Nat) : sl m' off = sl mh off := by
   unfold sl u64; rw [hc'.2.1, hc.2.1]; simp only [hall]
 
-theorem sl_of {m m' : Machine} {off : Nat} {v : Word} (hc : Common cfg m m')
+theorem sl_of {m m' : Machine} {off : Nat} {v : Word} (hc : Common cfg img m m')
     (hv : FrameU64 m' (f m) off v) : sl m' off = v.toNat := by
   unfold sl; rw [hc.2.1]; exact u64_frame hv
 
@@ -211,12 +233,12 @@ theorem ret_reg {m' m'' : Machine} (h : Returns m' m'') (r : Nat)
     (hr : Fin.ofNat 32 r ∈ calleeSaved := by decide) :
     m''.reg (Fin.ofNat 32 r) = m'.reg (Fin.ofNat 32 r) := h.2 _ hr
 
-theorem frameU64_call {m mh m'' : Machine} (h : Pre cfg m)
+theorem frameU64_call {m mh m'' : Machine} (h : PreAt cfg img m)
     (hout : ∀ a, ¬ InRange (low cfg m) cs a → m''.mem a = mh.mem a) {off : Nat} {v : Word}
     (ho : off + 8 ≤ 240 := by decide) (hv : FrameU64 mh (f m) off v) : FrameU64 m'' (f m) off v :=
   hv.keep fun t _ => frame_call h hout (by simp only [cfg_fs]; omega)
 
-theorem slots_call {m mh m'' : Machine} (h : Pre cfg m)
+theorem slots_call {m mh m'' : Machine} (h : PreAt cfg img m)
     (hout : ∀ a, ¬ InRange (low cfg m) cs a → m''.mem a = mh.mem a) :
     ∀ {L : List (Nat × Word)}, (L.all fun p => decide (p.1 + 8 ≤ 240)) = true →
       SlotsAre mh (f m) L → SlotsAre m'' (f m) L
@@ -225,12 +247,13 @@ theorem slots_call {m mh m'' : Machine} (h : Pre cfg m)
     simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hin
     exact ⟨frameU64_call h hout hin.1 h1, slots_call h hout hin.2 h2⟩
 
-theorem copy_call {m mh m'' : Machine} (h : Pre cfg m)
+theorem copy_call {m mh m'' : Machine} (h : PreAt cfg img m)
     (hout : ∀ a, ¬ InRange (low cfg m) cs a → m''.mem a = mh.mem a) {d : Nat} {G : Nat → Nat → Byte}
     {e : Nat} (hd : d + 24 ≤ 240) (hc : CopyAt mh (f m) d G e) : CopyAt m'' (f m) d G e :=
   fun j hj => by rw [frame_call h hout (by simp only [cfg_fs]; omega)]; exact hc j hj
 
-theorem sl_call {m mh m'' : Machine} (h : Pre cfg m) (hc : Common cfg m mh) (hc'' : Common cfg m m'')
+theorem sl_call {m mh m'' : Machine} (h : PreAt cfg img m) (hc : Common cfg img m mh)
+    (hc'' : Common cfg img m m'')
     (hout : ∀ a, ¬ InRange (low cfg m) cs a → m''.mem a = mh.mem a) {off : Nat} (ho : off + 8 ≤ 240) :
     sl m'' off = sl mh off := by
   unfold sl u64; rw [hc''.2.1, hc.2.1]
@@ -265,14 +288,15 @@ theorem regs_ret {m' m'' : Machine} (hret : Returns m' m'') :
 
 /-- After `binaryFirst`'s call: the comparator's result on the probe and the copy at `0x58`. -/
 theorem ret_F {m m' m'' : Machine} {G : Nat → Nat → Byte} {as ae curr size : Nat}
-    (hpre : Pre cfg m) (hc' : Common cfg m m') (hb : SlotsAre m' (f m) (baseS m)) (hs' : Items m m' G)
+    (hpre : PreAt cfg img m) (hc' : Common cfg img m m') (hb : SlotsAre m' (f m) (baseS m))
+    (hs' : Items m m' G)
     (hFS : FirstS m G as ae curr size) (hsz : 0 < size) (hsl : SlotsAre m' (f m) [(0x50, w (24 * as))])
     (hcp : CopyAt m' (f m) 0x58 G as)
     (hr : RegsAre m' (eqO m as ae ++ [(22, w curr), (25, w size), (26, w (size / 2))]))
     (h10 : m'.reg 10 = ptr m + w (24 * (curr + size / 2))) (h11 : m'.reg 11 = frame cfg m + w 0x58)
     (h1 : m'.reg 1 = w addr% R9098 + 0xec)
     (hpost : AeLessThan.Post m' m'' ∧ Fn.Preserved m' m'') :
-    aFr m m'' ∧ m''.reg 21 = w as ∧ m''.reg 26 = w (size / 2) := by
+    aFr img m m'' ∧ m''.reg 21 = w as ∧ m''.reg 26 = w (size / 2) := by
   obtain ⟨hc'', hout⟩ := common_call hpre hc' (by simp [cfg]) hpost
   have hf2 := hFS.2.2.2.1
   have hpc : m''.pc.toNat = cFr := by rw [hpost.1.1.1, h1]; decide
@@ -292,14 +316,15 @@ theorem ret_F {m m' m'' : Machine} {G : Nat → Nat → Byte} {as ae curr size :
 
 /-- After `binaryLast`'s call: the comparator's result on the copy at `0x70` and the probe. -/
 theorem ret_L {m m' m'' : Machine} {G : Nat → Nat → Byte} {as ae curr size : Nat}
-    (hpre : Pre cfg m) (hc' : Common cfg m m') (hb : SlotsAre m' (f m) (baseS m)) (hs' : Items m m' G)
+    (hpre : PreAt cfg img m) (hc' : Common cfg img m m') (hb : SlotsAre m' (f m) (baseS m))
+    (hs' : Items m m' G)
     (hLS : LastS m G as ae curr size) (hsz : 0 < size) (hA : AsL m' as)
     (hcp : CopyAt m' (f m) 0x70 G as)
     (hr : RegsAre m' (eqL m ae ++ [(21, w curr), (23, w size), (9, w (size / 2))]))
     (h10 : m'.reg 10 = frame cfg m + w 0x70) (h11 : m'.reg 11 = ptr m + w (24 * (curr + size / 2)))
     (h1 : m'.reg 1 = w addr% R9098 + 0x66c)
     (hpost : AeLessThan.Post m' m'' ∧ Fn.Preserved m' m'') :
-    aLr m m'' ∧ AsL m'' as ∧ m''.reg 9 = w (size / 2) ∧ sl m'' 0x50 = sl m' 0x50 ∧
+    aLr img m m'' ∧ AsL m'' as ∧ m''.reg 9 = w (size / 2) ∧ sl m'' 0x50 = sl m' 0x50 ∧
       sl m'' 0x28 = sl m' 0x28 ∧ ix m'' 22 = ix m' 22 := by
   obtain ⟨hc'', hout⟩ := common_call hpre hc' (by simp [cfg]) hpost
   have hl2 := hLS.2.2.2.1
@@ -332,7 +357,8 @@ theorem AsL_eq {mh m' : Machine} {as : Nat} (h50 : sl m' 0x50 = sl mh 0x50)
 theorem ix_keep {mh m' : Machine} {r : Nat} (h : m'.reg (Fin.ofNat 32 r) = mh.reg (Fin.ofNat 32 r)) :
     ix m' r = ix mh r := by unfold ix; rw [h]
 
-theorem sl_keep {m mh m' : Machine} {keep : List Nat} (hc : Common cfg m mh) (hc' : Common cfg m m')
+theorem sl_keep {m mh m' : Machine} {keep : List Nat} (hc : Common cfg img m mh)
+    (hc' : Common cfg img m m')
     (hk : ∀ j ∈ keep, m'.mem (frame cfg m + w j) = mh.mem (frame cfg m + w j)) {off : Nat}
     (hin : ((List.range 8).all fun t => keep.contains (off + t)) = true) : sl m' off = sl mh off := by
   unfold sl u64; rw [hc'.2.1, hc.2.1]
@@ -355,48 +381,58 @@ theorem first_zero {key : List Byte → List Byte} {G : Nat → Nat → Byte} {v
 
 /-! ## Cut points -/
 
-theorem R9098.cut_0 : CutOK R9098.plan R9098.plan.cuts[0]! := by
-  cut_intro; rintro m mh ⟨rfl, hpc, hpre⟩
+theorem R9098.cut_0 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[0]! := by
+  intro img; cut_intro; rintro m mh ⟨rfl, hpc, hpre, -⟩
   exact ⟨(cut0_facts hpre).1, (cut0_facts hpre).2, hpre.1, hpc⟩
 
-theorem R9098.cut_bc : CutOK R9098.plan R9098.plan.cuts[2]! := by
+theorem R9098.cut_bc : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[2]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
-theorem R9098.cut_63c : CutOK R9098.plan R9098.plan.cuts[10]! := by
+theorem R9098.cut_63c : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[10]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨-, hpc, hcom, -⟩, -⟩; exact ⟨cutN_facts.1, cutN_facts.2, hcom.1, hpc⟩
 
-theorem R9098.cut_ec : CutOK R9098.plan R9098.plan.cuts[3]! := by
+theorem R9098.cut_ec : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[3]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_460 : CutOK R9098.plan R9098.plan.cuts[6]! := by
+theorem R9098.cut_460 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[6]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_5ec : CutOK R9098.plan R9098.plan.cuts[8]! := by
+theorem R9098.cut_5ec : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[8]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
-theorem R9098.cut_66c : CutOK R9098.plan R9098.plan.cuts[11]! := by
+theorem R9098.cut_66c : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[11]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, -⟩
   exact ⟨(cutF_facts hpre hcom).1, (cutF_facts hpre hcom).2, hcom.1, hpc⟩
 
-theorem R9098.cut_94 : CutOK R9098.plan R9098.plan.cuts[1]! := by
+theorem R9098.cut_94 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[1]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨-, -, h3, -⟩, has, hae, -, hr⟩
   have h := cutP_facts hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 11) (v := ptr m + w (24 * as)) (by simp [eqO]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_614 : CutOK R9098.plan R9098.plan.cuts[9]! := by
+theorem R9098.cut_614 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[9]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, hs, ⟨⟨-, has, -⟩, hlt, -⟩, hae, -, hr⟩
   have h := cutP_facts hpre hcom hs (show as < bE m by omega)
     (hr.get (r := 12) (v := ptr m + w (24 * as)) (by simp [eqL]))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_164 : CutOK R9098.plan R9098.plan.cuts[4]! := by
+theorem R9098.cut_164 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[4]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨⟨-, -, h3, -⟩, -⟩, hi, -, hr⟩
   have h := cutR_facts hpre hcom hs (e₁ := as + i) (e₂ := ae - 1 - i) (by omega) (by omega) (by omega)
     (hr.get (r := 13) (v := ptr m + w (24 * (as + i) + 11)) (by simp))
     (hr.get (r := 14) (v := ptr m + w (24 * (ae - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_314 : CutOK R9098.plan R9098.plan.cuts[5]! := by
+theorem R9098.cut_314 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[5]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR_facts hpre hcom hs (e₁ := ae + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -404,7 +440,8 @@ theorem R9098.cut_314 : CutOK R9098.plan R9098.plan.cuts[5]! := by
     (hr.get (r := 11) (v := ptr m + w (24 * (mid - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_4a0 : CutOK R9098.plan R9098.plan.cuts[7]! := by
+theorem R9098.cut_4a0 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[7]! := by
+  intro img
   cut_intro; rintro m mh ⟨⟨hpre, hpc, hcom, -⟩, G, as, ae, mid, i, hs, ⟨-, -, hf⟩, hi, -, hr⟩
   have := hf.2.1
   have h := cutR_facts hpre hcom hs (e₁ := as + i) (e₂ := mid - 1 - i) (by omega) (by omega) (by omega)
@@ -412,7 +449,8 @@ theorem R9098.cut_4a0 : CutOK R9098.plan R9098.plan.cuts[7]! := by
     (hr.get (r := 11) (v := ptr m + w (24 * (mid - 1 - i) + 12)) (by simp))
   exact ⟨h.1, h.2, hcom.1, hpc⟩
 
-theorem R9098.cut_690 : CutOK R9098.plan R9098.plan.cuts[12]! := by
+theorem R9098.cut_690 : ∀ img : Image, CutOK (R9098.plan img) (R9098.plan img).cuts[12]! := by
+  intro img
   cut_intro; rintro m mh ⟨hpre, hpc, hcom, -⟩
   exact ⟨(cutE_facts hpre hcom).1, (cutE_facts hpre hcom).2, hcom.1, hpc⟩
 
