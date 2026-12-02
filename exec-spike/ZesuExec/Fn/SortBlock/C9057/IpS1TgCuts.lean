@@ -12,8 +12,9 @@ exchanges the two elements (as `swStep`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe)
 
 section
@@ -186,7 +187,7 @@ end
 
 /-- `B9057+0x5118` in `STg`: region 0 `items[A.start + f + t·K]`, region 1 the tag `items[t]`. -/
 theorem s1tg_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .tg).A m mh) :
-    Env.WF (envTg m mh) STg ∧ Match (envTg m mh) STg mh ∧ RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+    Env.WF (envTg m mh) STg ∧ Match (envTg m mh) STg mh ∧ RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, j, s, t, hpre, hpc, hcom, hlv, ⟨hip, ht⟩, -, ⟨G1, Gc, -, -, hs, -⟩, hr⟩ := ip9BF_iff.mp hA
   obtain ⟨h1, h2, h3, h4, hl28, hpa, hK0, hK, hia0⟩ := ip9_bounds hpre hlv hip
   have hK0' : 0 < iK9 m g D s := hK0

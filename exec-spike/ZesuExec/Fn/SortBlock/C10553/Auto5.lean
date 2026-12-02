@@ -7,7 +7,8 @@ set_option maxRecDepth 4000
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 theorem B10553.leaf_493c_0 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan (_root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan.cuts[419]!) ((_root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan.leaves 2147989516)[0]!) := by leaf_diag
 theorem B10553.leaf_493c_1 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan (_root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan.cuts[419]!) ((_root_.ZesuExec.Fn.SortBlock.C10553.B10553.plan.leaves 2147989516)[1]!) := by leaf_diag

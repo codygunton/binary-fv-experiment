@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.NetForms
 import ZesuExec.Fn.SortBlock.C10553.LvRuns
 import ZesuExec.Fn.SortBlock.Level
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the merge levels in the assertion form (programme plan S28)
@@ -20,8 +19,9 @@ Budgets: `2^56` per level, read off `decimal_step` (`log2` grows by one per leve
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-- The level of group size `g`: `D` a power of two with `4·D ≤ len < 8·D`, `g < D` a power of
 two (the level runs while `decimal_step < len`). -/

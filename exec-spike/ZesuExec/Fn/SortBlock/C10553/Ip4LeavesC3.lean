@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the binary searches of `findFirstForward` (S28)
@@ -11,8 +10,10 @@ Two copies of `binaryFirst` (`B10553+0x58f8`/`B10553+0x5918` on `[c + skip, E)`,
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 

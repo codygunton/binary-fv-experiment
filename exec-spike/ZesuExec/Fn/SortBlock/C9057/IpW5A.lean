@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS5LeavesF
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the rotation's slot stores (S33 wave 2, W5; plan 386, 388)
@@ -12,8 +11,10 @@ are `W5.w_sll3`/`W5.w_sll5`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev revAt_full rev_short revAt_zero)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev revAt_full rev_short revAt_zero)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000

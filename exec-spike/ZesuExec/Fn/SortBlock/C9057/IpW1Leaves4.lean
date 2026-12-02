@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW1Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 2's leaves into the last merge (S33 wave 2, W1)
@@ -10,8 +9,9 @@ last drop) → segment 4's `B9057+0x7390` (`S4.f0`, `lastA` merged with the rest
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl)
 open ZesuExec.Fn.SortBlock.C9057.S2
 open W1

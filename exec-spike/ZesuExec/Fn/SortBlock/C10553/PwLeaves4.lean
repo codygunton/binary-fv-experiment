@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves3
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's copy into the cache (programme plan S28)
@@ -12,8 +11,10 @@ registers (`0xd5a8`).
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 

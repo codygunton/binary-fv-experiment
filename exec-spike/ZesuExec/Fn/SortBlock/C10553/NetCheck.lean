@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.NetForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: a reflective checker for the network cuts' registers and slots
@@ -23,8 +22,8 @@ positions whose source order is a known number (`hred`).
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (FrameU64 SlotsAre byteList_shift)
-open ZesuExec.Fn.Rotate (RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (FrameU64 SlotsAre byteList_shift)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Atoms and linear forms -/
 

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.InPlace
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place pair loop's head forms (programme plan S28, phase P3)
@@ -34,8 +33,9 @@ head `bI0 + 2^29·(len − t2) + 2^20`; a pair's work fits in `2^29·(pe − pa)
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Sizes of the level -/
 

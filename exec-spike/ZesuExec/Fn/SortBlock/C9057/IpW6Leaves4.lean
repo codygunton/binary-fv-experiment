@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW6Exit
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's `blockSwap` loop into `mergeExternal`, alt 3 (S33 wave 2, W6)
@@ -10,8 +9,9 @@ As `IpW6Leaves3.lean` from `d3` (`minA = blockA.start`, `W6.exitD3`): `B9057+0x5
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS neg)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

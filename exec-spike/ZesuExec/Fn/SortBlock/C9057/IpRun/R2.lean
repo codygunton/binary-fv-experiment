@@ -10,18 +10,18 @@ open ZesuExec ZesuExec.Sym
 
 -- (runs)
 -- 0x8007a828/0x8007a83c
-sym_run runIp6f128 := run zesuImage cutPcs 400 0x8006f128 (SX [16] [(1, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (9, 0), (10, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (17, 0), (18, 0), (19, 0), (20, 0), (21, 0), (22, 0), (23, 0), (24, 0), (25, 0), (26, 0), (27, 0), (28, 0), (29, 0), (30, 0), (31, 0)] [])
+sym_run runIp6f128 := run imageC cutPcs 400 0x8006f128 (SX [16] [(1, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (9, 0), (10, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (17, 0), (18, 0), (19, 0), (20, 0), (21, 0), (22, 0), (23, 0), (24, 0), (25, 0), (26, 0), (27, 0), (28, 0), (29, 0), (30, 0), (31, 0)] [])
 -- 0x8007a97c
-sym_run runIp6f874 := run zesuImage cutPcs 400 0x8006f874 (SX [] [] [192])
+sym_run runIp6f874 := run imageC cutPcs 400 0x8006f874 (SX [] [] [192])
 -- 0x8007a9a4
-sym_run runIp6f92c := run zesuImage cutPcs 400 0x8006f92c (SX [12, 27] [(22, 0)] [])
+sym_run runIp6f92c := run imageC cutPcs 400 0x8006f92c (SX [12, 27] [(22, 0)] [])
 -- 0x8007aa00
-sym_run runIp6f974 := run zesuImage cutPcs 400 0x8006f974 (SF cfg)
+sym_run runIp6f974 := run imageC cutPcs 400 0x8006f974 (SF cfg)
 -- 0x8007aa24
-sym_run runIp6f994 := run zesuImage cutPcs 400 0x8006f994 (SF cfg)
+sym_run runIp6f994 := run imageC cutPcs 400 0x8006f994 (SF cfg)
 -- 0x8007aa5c
-sym_run runIp6f9b0 := run zesuImage cutPcs 400 0x8006f9b0 (SF cfg)
+sym_run runIp6f9b0 := run imageC cutPcs 400 0x8006f9b0 (SF cfg)
 -- 0x8007aa7c
-sym_run runIp6f9e0 := run zesuImage cutPcs 400 0x8006f9e0 (SF cfg)
+sym_run runIp6f9e0 := run imageC cutPcs 400 0x8006f9e0 (SF cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW2A
 import ZesuExec.Fn.SortBlock.C9057.QwLib
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the loop head's comparator `lt(lastB.last, items[indexA])` (S33 wave 2, W2)
@@ -13,8 +12,9 @@ it returns to `B9057+0x5664`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl w_ult)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

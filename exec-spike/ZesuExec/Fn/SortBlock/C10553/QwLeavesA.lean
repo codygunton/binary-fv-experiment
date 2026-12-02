@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.QwModel
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's stage 1 copies (programme plan S28)
@@ -14,8 +13,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.LvHead
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's head leaf and square root leaves (S28, P1)
@@ -11,8 +10,9 @@ registers.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000
@@ -313,7 +313,8 @@ private theorem set_addr (h : Pre cfg m) {x : Word}
 /-- `memset`'s `Pre` on `pull`. -/
 private theorem set_pre (h : Pre cfg m) (hc : Common cfg m mh)
     (h10 : mh.reg 10 = frame cfg m + w 12680) (h12 : mh.reg 12 = w 80) (hra : RetAligned mh) :
-    Fn.Memset.Pre mh := by
+    Fn.Memset.Pre mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   simp only [cfg_fs, cfg_stack] at hf hlo
   have t10 : (mh.reg 10).toNat = (frame cfg m).toNat + 12680 := by

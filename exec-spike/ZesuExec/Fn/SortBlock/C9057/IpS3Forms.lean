@@ -2,7 +2,6 @@ import ZesuExec.Fn.SortBlock.C9057.IpP3Forms
 import ZesuExec.Fn.SortBlock.C9057.IpStates
 import ZesuExec.Fn.SortBlock.C9057.QwForms
 import ZesuExec.Fn.SortBlock.IpRoll
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's merges, copy and block swaps (S33 segment 3)
@@ -48,8 +47,10 @@ block of the scan left.
 
 namespace ZesuExec.Fn.SortBlock.C9057.S3
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl neg)
 
 /-! ## The pair and the drop's items -/
@@ -438,7 +439,7 @@ def c72264 : Cut Machine := c3 .bs2
 theorem s3_cut {ph : S3} (hS : ph.S = SF cfg) (hE : ∀ m mh, ph.env m mh = envF cfg m mh) {m mh : Machine}
     (hA : (s3F ph).A m mh) :
     Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = ph.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = ph.pc := by
   obtain ⟨_, hp, hpc, hc, -⟩ := s3F_A hA
   rw [hS, hE]
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩

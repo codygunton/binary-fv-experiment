@@ -1,7 +1,7 @@
 import ZesuExec.Fn.SortBlock.Cuts
 import ZesuExec.Fn.SortBlock.Net
 import ZesuExec.Fn.SortBlock.Iter
-import ZesuExec.Fn.MergeInPlace.Spill
+import ZesuExec.Fn.SortBlock.Slots
 
 /-!
 # `std.sort.block.block` copies: cut states of the sorting-network loop (programme plan S28)
@@ -108,7 +108,7 @@ theorem row_netG {d n p E : Nat} (σ : Nat → Nat) (G : Nat → Nat → Byte) (
 section
 variable {c : Cfg} {m mh m' : Machine} {lS : SState}
 
-theorem frame_regionOk (h : Pre c m) : RegionOk ((frame c m, c.fs), frameR c) := by
+theorem frame_regionOk (h : PreI c m) : RegionOk ((frame c m, c.fs), frameR c) := by
   have hfs := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   refine ⟨by simp [frameR], ?_, ?_⟩
@@ -117,7 +117,7 @@ theorem frame_regionOk (h : Pre c m) : RegionOk ((frame c m, c.fs), frameR c) :=
   · show Machine.writable (frame c m).toNat c.fs = true
     simp [Machine.writable, Machine.inRange]; unfold Layout.ramLo Layout.ramHi at *; omega
 
-theorem frame_in_stack (h : Pre c m) {j : Nat} (hj : j < c.fs) :
+theorem frame_in_stack (h : PreI c m) {j : Nat} (hj : j < c.fs) :
     InRange (low c m) c.stack (frame c m + w j) := by
   have := c.fs_le
   rw [frame_eq_low h hj]; exact in_stack h (by omega)
@@ -136,7 +136,7 @@ theorem savedOffs_lt (c : Cfg) : ∀ j ∈ savedOffs c, j < c.fs := by
 
 /-- `Common` after a run that changes memory only in the items and in frame bytes off the saved
 slots. -/
-theorem common_frame (h : Pre c m) (hc : Common c m mh)
+theorem common_frame (h : PreI c m) (hc : Common c m mh)
     (hW : ∀ a, m'.mem a ≠ mh.mem a →
       (∃ j < c.fs, a = frame c m + w j ∧ j ∉ savedOffs c) ∨ InRange (ptr m) (c.E * len m) a)
     (hpres : ∀ j < c.fs, (m'.mem (frame c m + w j)).isSome)
@@ -183,7 +183,7 @@ theorem common_frame (h : Pre c m) (hc : Common c m mh)
     exact hsc j hj
 
 /-- The items are not in the frame. -/
-theorem items_not_frame (h : Pre c m) {e o j : Nat} (he : e < len m) (ho : o < c.E) (hj : j < c.fs) :
+theorem items_not_frame (h : PreI c m) {e o j : Nat} (he : e < len m) (ho : o < c.E) (hj : j < c.fs) :
     ptr m + w (c.E * e + o) ≠ frame c m + w j := fun hq =>
   items_not_stack h (in_items h he ho) (hq ▸ frame_in_stack h hj)
 
@@ -209,7 +209,7 @@ variable {c : Cfg} {m mh m' : Machine} {lS : SState}
 theorem envF_vars (c : Cfg) (m mh : Machine) :
     ∀ i < 32, (envF c m mh).vars i = mh.reg (Fin.ofNat 32 i) := fun _ _ => rfl
 
-theorem cutF_facts (h : Pre c m) (hc : Common c m mh) :
+theorem cutF_facts (h : PreI c m) (hc : Common c m mh) :
     Env.WF (envF c m mh) (SF c) ∧ Match (envF c m mh) (SF c) mh := by
   have hfs := c.fs_le
   obtain ⟨-, h2, h8, -, hpres, -⟩ := hc
@@ -244,7 +244,7 @@ theorem inW_F {a : Word} (h : InWritable (envF c m mh) (SF c) a) : ∃ j < c.fs,
   exact ⟨j, by simpa [envF, entryEnv, Env.size] using hj, by simp [envF, entryEnv, Env.base]⟩
 
 /-- A run from `SF` that writes no saved slot: `Common` holds, every byte off the frame kept. -/
-theorem stepF (h : Pre c m) (hc : Common c m mh) (hm : Match (envF c m mh) lS m')
+theorem stepF (h : PreI c m) (hc : Common c m mh) (hm : Match (envF c m mh) lS m')
     (hso : SameOutside (InWritable (envF c m mh) (SF c)) mh m') (hr : lS.regions.length = 1)
     (hkeep : noCover lS.mem 0 (savedOffs c) = true)
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) :
@@ -276,7 +276,7 @@ theorem stepF (h : Pre c m) (hc : Common c m mh) (hm : Match (envF c m mh) lS m'
 
 /-- The entry run to the loop head: the prologue's saved registers, after them frame writes `ex`
 (region 0, off the saved slots); `Common` holds and the items are the entry's. -/
-theorem entry_step_ex {ex : List Write} (h : Pre c m) (hm : Match (env0 c m) lS m')
+theorem entry_step_ex {ex : List Write} (h : PreI c m) (hm : Match (env0 c m) lS m')
     (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hw : lS.mem = ex ++ (c.saved.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write)).reverse)
     (hex0 : ex.all (fun x => x.r == 0) = true) (hex : noCover ex 0 (savedOffs c) = true)
@@ -394,7 +394,7 @@ theorem envWd_vars (c : Cfg) (r off dd : Nat) (m mh : Machine) :
     ∀ i < 32, (envWd c r off dd m mh).vars i = mh.reg (Fin.ofNat 32 i) := fun _ _ => rfl
 
 /-- The cut facts of a swap loop of elements `a < b`, at byte `k`. -/
-theorem cutWd_facts {r off a b k : Nat} {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
+theorem cutWd_facts {r off a b k : Nat} {G : Nat → Nat → Byte} (h : PreI c m) (hc : Common c m mh)
     (hr32 : r < 32) (hr2 : r ≠ 2) (hr8 : r ≠ 8) (hab : a < b) (hb : b < len m) (hk : k < c.E)
     (hs : SliceIs c.E (len m) (ptr m) mh G)
     (hbase : mh.reg (Fin.ofNat 32 r) - w off = ptr m + w (c.E * a + k)) :
@@ -458,7 +458,7 @@ theorem cutWd_facts {r off a b k : Nat} {G : Nat → Nat → Byte} (h : Pre c m)
 
 /-- A run from the swap loop of elements `a < b` at byte `k`: the pair's writes are the
 exchange of byte `k` (`swapWd`), the frame's miss the saved slots. -/
-theorem stepWd {r off a b k : Nat} {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
+theorem stepWd {r off a b k : Nat} {G : Nat → Nat → Byte} (h : PreI c m) (hc : Common c m mh)
     (hab : a < b) (hb : b < len m) (hk : k < c.E)
     (hs : SliceIs c.E (len m) (ptr m) mh (xchB a b k G))
     (hbase : mh.reg (Fin.ofNat 32 r) - w off = ptr m + w (c.E * a + k))

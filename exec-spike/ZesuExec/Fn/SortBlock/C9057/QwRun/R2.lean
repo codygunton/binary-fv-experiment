@@ -9,15 +9,15 @@ namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym
 
 -- (runs)
-sym_run runQd6a8 := run zesuImage cutPcs 400 0x8006d6a8 (SF cfg)
-sym_run runQd6f0 := run zesuImage cutPcs 400 0x8006d6f0 (SF cfg)
-sym_run runQd728 := run zesuImage cutPcs 400 0x8006d728 (SF cfg)
-sym_run runQd758 := run zesuImage cutPcs 400 0x8006d758 (SF cfg)
-sym_run runQd7cc := run zesuImage cutPcs 400 0x8006d7cc (SF cfg)
-sym_run runQd824 := run zesuImage cutPcs 400 0x8006d824 (SF cfg)
-sym_run runQd844 := run zesuImage cutPcs 400 0x8006d844 (SF cfg)
-sym_run runQd888 := run zesuImage cutPcs 400 0x8006d888 (SF cfg)
-sym_run runQd948 := run zesuImage cutPcs 400 0x8006d948 (SF cfg)
-sym_run runQd990 := run zesuImage cutPcs 400 0x8006d990 (SF cfg)
+sym_run runQd6a8 := run imageC cutPcs 400 0x8006d6a8 (SF cfg)
+sym_run runQd6f0 := run imageC cutPcs 400 0x8006d6f0 (SF cfg)
+sym_run runQd728 := run imageC cutPcs 400 0x8006d728 (SF cfg)
+sym_run runQd758 := run imageC cutPcs 400 0x8006d758 (SF cfg)
+sym_run runQd7cc := run imageC cutPcs 400 0x8006d7cc (SF cfg)
+sym_run runQd824 := run imageC cutPcs 400 0x8006d824 (SF cfg)
+sym_run runQd844 := run imageC cutPcs 400 0x8006d844 (SF cfg)
+sym_run runQd888 := run imageC cutPcs 400 0x8006d888 (SF cfg)
+sym_run runQd948 := run imageC cutPcs 400 0x8006d948 (SF cfg)
+sym_run runQd990 := run imageC cutPcs 400 0x8006d990 (SF cfg)
 
 end ZesuExec.Fn.SortBlock.C9057

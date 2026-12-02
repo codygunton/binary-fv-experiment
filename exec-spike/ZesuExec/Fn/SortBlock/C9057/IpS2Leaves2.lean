@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS2Leaves1
 import ZesuExec.Fn.SortBlock.C9057.Ip2Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 2's leaves, into the rolling loop (S33)
@@ -13,8 +12,9 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl pn0)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.NetForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: a reflective checker for the network cuts' registers and slots
@@ -20,8 +19,8 @@ registers and newest frame writes; `regs_of_chk`/`slots_of_chk` turn a `decide`d
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (FrameU64 SlotsAre byteList_shift)
-open ZesuExec.Fn.Rotate (RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (FrameU64 SlotsAre byteList_shift)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Atoms and linear forms -/
 

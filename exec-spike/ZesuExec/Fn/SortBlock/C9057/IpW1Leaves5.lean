@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW1Lib
 import ZesuExec.Fn.SortBlock.C9057.IpS1Leaves5
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the tagging loop's last swap into segment 2 (S33 wave 2, W1)
@@ -11,8 +10,9 @@ min(K, B.length)` by either arm of the `min`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pnn pfl)
 open ZesuExec.Fn.SortBlock.C9057.S2
 open W1

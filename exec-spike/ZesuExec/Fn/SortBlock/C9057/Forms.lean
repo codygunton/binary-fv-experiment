@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.Callees
 import ZesuExec.Vc.Form
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: cut assertions of the short input (programme plan S28)
@@ -28,7 +27,8 @@ result `AeLessThan.res`.
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev)
+open ZesuExec.Fn.Rotate (SliceIs rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 instance (E n : Nat) (p : Word) (m : Machine) (G : Nat → Nat → Byte) :
     Decidable (SliceIs E n p m G) := by unfold SliceIs; infer_instance

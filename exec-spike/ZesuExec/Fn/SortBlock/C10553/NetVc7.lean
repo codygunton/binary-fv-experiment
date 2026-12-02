@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.NetVc
 import ZesuExec.Fn.SortBlock.C10553.NetRuns7
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the network of 7's cuts (programme plan S28)

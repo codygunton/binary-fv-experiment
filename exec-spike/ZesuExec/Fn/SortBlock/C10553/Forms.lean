@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Runs
 import ZesuExec.Vc.Form
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: cut assertions in the assertion form (programme plan S24, S28)
@@ -28,7 +27,8 @@ conditional swap, `G2 m` after the second (`if lt(x2, x1) swap(1, 2)`).
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 instance (E n : Nat) (p : Word) (m : Machine) (G : Nat → Nat → Byte) :
     Decidable (SliceIs E n p m G) := by unfold SliceIs; infer_instance

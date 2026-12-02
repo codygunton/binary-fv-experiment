@@ -14,8 +14,10 @@ elements at `cbase` (`CacheIs`).
 
 namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl)
 
 /-- Pair `j` of the in-place level. -/

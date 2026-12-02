@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.LvForms
 import ZesuExec.Fn.SortBlock.C9057.PwRuns
 import ZesuExec.Fn.SortBlock.C10553.PwForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 2-way cache branch in the assertion form (programme plan S28)
@@ -24,8 +23,10 @@ the pair), `2^19` for the pair, `2^12` per element of the merge or per swap left
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl neg)
 
 /-- The frame's 512-element `cache` (`s0 - 0x31a8`). -/

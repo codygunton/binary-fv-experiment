@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS4Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the rolling loop's tail and the last merge (S33 segment 4)
@@ -39,8 +38,10 @@ after the step and `2^11` per element exchange left; in the merge, `2^11` per el
 
 namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl neg)
 
 /-! ## Phases -/
@@ -345,7 +346,7 @@ def c4 (ph : S4) : Cut Machine := ⟨ph.pc, ph.S, (s4F ph).A, fun m mh => ph.env
 /-- A segment-4 cut whose state is `SF`. -/
 theorem s4_cut {ph : S4} (hS : ph.S = SF cfg) (he : ∀ m mh, ph.env m mh = envF cfg m mh)
     {m mh : Machine} (hA : (s4F ph).A m mh) :
-    Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧ RodataLoaded zesuImage mh ∧
+    Env.WF (ph.env m mh) ph.S ∧ Match (ph.env m mh) ph.S mh ∧ RodataLoaded imageC mh ∧
       mh.pc.toNat = ph.pc := by
   obtain ⟨x, hp, hpc, hc, -⟩ := s4F_A hA
   rw [hS, he]

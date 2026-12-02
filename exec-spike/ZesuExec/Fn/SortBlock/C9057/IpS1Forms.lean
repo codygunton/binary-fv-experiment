@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpP3Forms
 import ZesuExec.Fn.SortBlock.C9057.PwForms
 import ZesuExec.Fn.SortBlock.IpRoll
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place pair's body up to the merge (S33 segment 1)
@@ -30,8 +29,9 @@ the reversals, per element of the pair (`k`) or per element from `index` to `A.e
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl)
 
 /-- The pair's start items `Gc` (`IpPair` after `j` pairs), in memory as `Gt Gc`, and a fact `F`
@@ -181,7 +181,7 @@ def c7_70970 : Cut Machine :=
 /-- A body cut in `SF`. -/
 theorem s1_cut {pc : Nat} {ph : Ip9B} {m mh : Machine} (hA : (ip9BF pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, hp, hpc, hc, -⟩ := ip9BF_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 

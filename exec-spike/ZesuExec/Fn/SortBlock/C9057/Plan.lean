@@ -18,7 +18,7 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc
 /-- The cuts and their leaves. -/
 def cutTable : List (Cut Machine × List Leaf) := shortTable ++ netTable ++ lvTable ++ ipTable
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine imageC where
   cuts := cutTable.map (·.1)
   fuel := 400
   leaves := fun pc => ((cutTable.find? fun p => p.1.pc == pc).map (·.2)).getD []

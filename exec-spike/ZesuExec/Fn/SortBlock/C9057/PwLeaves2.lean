@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves1
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves5
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `A` in the cache → the merge (programme plan S28)
@@ -12,8 +11,10 @@ are infeasible (both runs have at least 4 elements); leaf 2 starts `mergeExterna
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 inv_init)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (inv_init)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl neg)
 
 set_option maxRecDepth 4000

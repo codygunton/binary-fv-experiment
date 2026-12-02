@@ -4,7 +4,6 @@ import ZesuExec.Fn.SortBlock.C9057.IpRuns
 import ZesuExec.Fn.SortBlock.C9057.LvForms
 import ZesuExec.Fn.SortBlock.Ip1Model
 import ZesuExec.Fn.SortBlock.C9057.Lemmas
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's square root and `memset` (S28, P1)
@@ -30,8 +29,9 @@ plus `2^27·len + 2^21` (`bI1`), then the square root `2^53 + 2^52…` (`log2 on
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 /-! ## Sizes -/
@@ -163,7 +163,7 @@ def c1de98 : Cut Machine := ⟨addr% B9057 + 0x2640, SEi, (i1F addr% B9057 + 0x2
 /-- A cut in `SF`: the facts its cut lemma needs. -/
 theorem i1_cut {pc : Nat} {ph : I1} {m mh : Machine} (hA : (i1F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, hp, hpc, hc, -⟩ := i1F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 
@@ -178,7 +178,7 @@ theorem ix24_eval (x : Word) :
 /-- `B9057+0x2640` in `SEi`: the element `items[a - 1]` and the frame. -/
 theorem i1e_cut {pc : Nat} {m mh : Machine} (hA : (i1F pc .fc).A m mh) :
     Env.WF (envEi m mh) SEi ∧ Match (envEi m mh) SEi mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, b, hp, hpc, hc, hlv, hL, hsl, hit, hr⟩ := i1F_iff.mp hA
   have r21 : mh.reg (Fin.ofNat 32 21) = w (a - 1) := hr.2.2.1
   obtain ⟨hL5, hsq, ha1, haF⟩ := hL

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.LoopLeaves
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the merge levels' head and end (programme plan S28)
@@ -16,8 +15,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 

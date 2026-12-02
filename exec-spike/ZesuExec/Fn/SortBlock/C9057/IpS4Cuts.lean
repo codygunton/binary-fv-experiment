@@ -12,8 +12,9 @@ Imported by `IpCuts.lean` only (`CUT_IMPORTS`; `LvElemCuts` needs the plan).
 
 namespace ZesuExec.Fn.SortBlock.C9057.S4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS pa pb pe neg)
 
 section
@@ -97,7 +98,7 @@ theorem s4_step_bounds {x : Vars} {F} (hP : YStep m mh x F) (hlv : LvOk m (x 0) 
 
 theorem s4r1_cut {m mh : Machine} (hA : (s4F .r1).A m mh) :
     Env.WF (S4.env .r1 m mh) S4.r1.S ∧ Match (S4.env .r1 m mh) S4.r1.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.r1.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.r1.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨h78, h8l, hb6, h67, -⟩ := s4_step_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, -, -, -, -, ht, -⟩ := hP
@@ -126,7 +127,7 @@ theorem s4r1_cut {m mh : Machine} (hA : (s4F .r1).A m mh) :
 
 theorem s4r2_cut {m mh : Machine} (hA : (s4F .r2).A m mh) :
     Env.WF (S4.env .r2 m mh) S4.r2.S ∧ Match (S4.env .r2 m mh) S4.r2.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.r2.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.r2.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨h78, h8l, hb6, h67, -⟩ := s4_step_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, -, -, -, -, ht, -⟩ := hP
@@ -151,7 +152,7 @@ theorem s4r2_cut {m mh : Machine} (hA : (s4F .r2).A m mh) :
 
 theorem s4r3_cut {m mh : Machine} (hA : (s4F .r3).A m mh) :
     Env.WF (S4.env .r3 m mh) S4.r3.S ∧ Match (S4.env .r3 m mh) S4.r3.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.r3.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.r3.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨h78, h8l, hb6, h67, -⟩ := s4_step_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, -, -, -, -, -, ht, -⟩ := hP
@@ -176,7 +177,7 @@ theorem s4r3_cut {m mh : Machine} (hA : (s4F .r3).A m mh) :
 
 theorem s4bw_cut {m mh : Machine} (hA : (s4F .bw).A m mh) :
     Env.WF (S4.env .bw m mh) S4.bw.S ∧ Match (S4.env .bw m mh) S4.bw.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.bw.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.bw.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨h78, h8l, hb6, h67, -⟩ := s4_step_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, hri, -, hix, -, -, -, hK8, ht, -⟩ := hP
@@ -206,7 +207,7 @@ theorem s4bw_cut {m mh : Machine} (hA : (s4F .bw).A m mh) :
 
 theorem s4i6_cut {m mh : Machine} (hA : (s4F .i6).A m mh) :
     Env.WF (S4.env .i6 m mh) S4.i6.S ∧ Match (S4.env .i6 m mh) S4.i6.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.i6.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.i6.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨hle, hel, hal, hb2⟩ := s4_fin_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, Gm, ⟨h5, -⟩, hyf, ht, -⟩ := hP
@@ -233,7 +234,7 @@ theorem s4i6_cut {m mh : Machine} (hA : (s4F .i6).A m mh) :
 
 theorem s4e2_cut {m mh : Machine} (hA : (s4F .e2).A m mh) :
     Env.WF (S4.env .e2 m mh) S4.e2.S ∧ Match (S4.env .e2 m mh) S4.e2.S mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = S4.e2.pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = S4.e2.pc := by
   obtain ⟨x, hpre, hpc, hcom, hlv, hip, -, hP, hr⟩ := s4F_A hA
   obtain ⟨hle, hel, hal, -⟩ := s4_fin_bounds hP hlv hip.2.2
   obtain ⟨G1, Gp, Chr, Gr, Ch, G, -, hs, -, -, -, ⟨h5, -⟩, h10, h11, -⟩ := hP

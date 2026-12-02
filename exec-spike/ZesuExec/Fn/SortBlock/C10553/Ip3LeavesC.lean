@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.IpMergeLib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the drop's merge and copy, leaves (S28, P3; plan 400–407, 424–427)
@@ -7,8 +6,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64 Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -281,7 +282,8 @@ variable {m mh m'' : Machine}
 /-- The comparator's `Pre` on item `e` (`a0`) and cache element `k` (`a1`). -/
 private theorem callIC_pre (h : Pre cfg m) (hc : Common cfg m mh)
     {G : Nat → Nat → Byte} (hI : ItIs m mh G) {e k : Nat} (he : e < len m) (hk : k < 512)
-    (ha0 : mh.reg 10 = ip m e) (ha1 : mh.reg 11 = cp m k) (hra : RetAligned mh) : BaLessThan.Pre mh := by
+    (ha0 : mh.reg 10 = ip m e) (ha1 : mh.reg 11 = cp m k) (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfit := pre_hfit h
   have hfs := cfg.fs_le

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS4Leaves3
 import ZesuExec.Fn.SortBlock.IpRollMergeStep
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 4's leaves, `mergeInternal`'s loop (S33)
@@ -12,8 +11,10 @@ or its end (`B9057+0x75e4`). The runs write no memory.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S4
 

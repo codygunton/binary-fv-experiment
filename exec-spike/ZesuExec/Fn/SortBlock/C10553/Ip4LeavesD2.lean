@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the first reversal's byte loop `B10553+0x59b4` (S28)
@@ -7,8 +6,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 

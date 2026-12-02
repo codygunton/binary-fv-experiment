@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW4Leaves3
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: `mergeInternal`'s ends into the pair loop's `done` (S33 wave 2, W4)
@@ -11,8 +10,10 @@ the closing `blockSwap`: `mergedP_doneY_swap`) → `B9057+0x49bc`: pair `j` fini
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg cpyG)
 open ZesuExec.Fn.SortBlock.C9057.S4 ZesuExec.Fn.SortBlock.C9057.W4
 

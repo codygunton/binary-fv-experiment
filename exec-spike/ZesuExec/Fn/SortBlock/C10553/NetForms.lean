@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Lemmas
 import ZesuExec.Fn.SortBlock.NetCuts
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the sorting-network loop in the assertion form (programme plan S28)
@@ -30,8 +29,10 @@ remaining work in the range; a swap loop adds 6 per byte left, read off its two 
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy lexLt FrameU64 SlotsAre)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (FrameU64 SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## The loop's values -/
 

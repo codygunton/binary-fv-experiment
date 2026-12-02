@@ -19,7 +19,8 @@ import ZesuExec.Fn.SortBlock.C9057.Vc
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy lexLt)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev)
+open ZesuExec.Fn.Rotate (SliceIs rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 theorem cfgE : cfg.E = 24 := rfl
 theorem cfg_fs : cfg.fs = 13104 := rfl
@@ -99,7 +100,8 @@ theorem lt_frame (h : Pre cfg m) (hc : Common cfg m mh) :
 theorem call_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {e1 e0 : Nat} (h1 : e1 < len m) (h0 : e0 < len m)
     (hne : e1 ≠ e0) (ha0 : mh.reg 10 = ptr m + w (cfg.E * e1))
-    (ha1 : mh.reg 11 = ptr m + w (cfg.E * e0)) (hra : RetAligned mh) : AeLessThan.Pre mh := by
+    (ha1 : mh.reg 11 = ptr m + w (cfg.E * e0)) (hra : RetAligned mh) : AeLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   have hfr := lt_frame h hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)
@@ -158,12 +160,13 @@ theorem call_post {m'' : Machine} (h : Pre cfg m) (hc : Common cfg m mh) {G : Na
 /-! ## `mem.swap` -/
 
 /-- `mem.swap`'s `Pre` on elements `i` (`a0`) and `i + 1` (`a1`), `sp = low + d`. -/
-theorem swap_pre (h : Pre cfg m) (hro : RodataLoaded zesuImage mh) {G : Nat → Nat → Byte}
+theorem swap_pre (h : Pre cfg m) (hro : RodataLoaded imageC mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {i d : Nat} (hi : i + 1 < len m)
     (hsp : mh.reg 2 = low cfg m + w d) (hd : 80 ≤ d) (hd' : d ≤ cfg.stack) (hal : d % 16 = 0)
     (hpres : ∀ j < 80, (mh.mem (low cfg m + w (d - 80 + j))).isSome)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * i)) (ha1 : mh.reg 11 = ptr m + w (cfg.E * (i + 1)))
-    (hra : RetAligned mh) : MemSwap.C9080.Pre mh := by
+    (hra : RetAligned mh) : MemSwap.C9080.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, hal'⟩ := pre_stack h
   have hram := pre_ram h
   have hsN := lowN h hd'
@@ -283,7 +286,7 @@ variable {m mh : Machine}
 theorem swap_pre_body (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {i : Nat} (hi : i + 1 < len m)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * i)) (ha1 : mh.reg 11 = ptr m + w (cfg.E * (i + 1)))
-    (hra : RetAligned mh) : MemSwap.C9080.Pre mh :=
+    (hra : RetAligned mh) : MemSwap.C9080.PreAt imageC mh ∧ Ctx :=
   swap_pre h hc.1 hs hi (hc.2.1.trans (frame_low h)) (by decide) (by decide) (by decide)
     (fun j hj => hc.2.2.2.2.1 _ (by simp [cfg_stack]; omega)) ha0 ha1 hra
 
@@ -370,7 +373,7 @@ theorem tail_post {m mh m' : Machine} {lS : SState} (h : Pre cfg m) (hc : Common
     (hregs : retRegsB cfg lS = true) (h1 : m'.reg 1 = m.reg 1)
     (ha0 : m'.reg 10 = ptr m + w (cfg.E * 0)) (ha1 : m'.reg 11 = ptr m + w (cfg.E * (0 + 1)))
     (hsp : SortedPerm cfg.key (rows cfg.E (G0 cfg m) (len m)) (rows cfg.E (rev 0 2 G) (len m))) :
-    MemSwap.C9080.Pre m' ∧
+    (MemSwap.C9080.PreAt imageC m' ∧ Ctx) ∧
       ∀ m'', MemSwap.C9080.Post m' m'' ∧ Fn.Preserved m' m'' → Post cfg m m'' := by
   have hcs := regs_of_ret hm hregs
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G := hs.keep fun e _ o _ => hmem _

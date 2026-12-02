@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW6Exit
 import ZesuExec.Fn.SortBlock.C9057.IpW6Leaves3
 import ZesuExec.Fn.SortBlock.C9057.IpW3Bw2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's `blockSwap` loop into the final `blockSwap` (S33 last)
@@ -14,8 +13,9 @@ the drop's `G3` (`W6.exitD1`/`exitD3`), the merge's start (`drop_start`), the fr
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS neg)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

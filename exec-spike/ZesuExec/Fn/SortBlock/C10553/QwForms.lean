@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.PwForms
 import ZesuExec.Fn.SortBlock.C10553.QwRuns
 import ZesuExec.Fn.SortBlock.Quad
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch in the assertion form (programme plan S28)
@@ -28,8 +27,10 @@ Budgets: at the quad head `2^30` per element from `a`; inside the quad `2^30` pe
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre Inv MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## The quad -/
 

@@ -18,7 +18,8 @@ copy (`S4Ctx`, `s4P`, `IpOk9`, `IpIt9`):
 namespace ZesuExec.Fn.SortBlock.C9057.W4
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (Sorted MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe)
 open ZesuExec.Fn.SortBlock.C9057.S4
 

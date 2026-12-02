@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpS5LeavesA
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 5's search comparator calls (S33; plan 380, 382, 384)
@@ -11,8 +10,10 @@ and `binaryFirst`'s two copies `B9057+0x7a94`, `B9057+0x7af8` → `lt(items[curr
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000

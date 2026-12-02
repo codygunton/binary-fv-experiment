@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.QwModel
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 4-way cache branch's stage 2 entry and copies (programme plan S28)
@@ -14,8 +13,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre FrameU64 Inv MergeOf inv_init)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv MergeOf inv_init)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -578,7 +579,8 @@ theorem qwC_c320 {k : Nat} (hk : 1 ≤ k) :
 /-- The comparator's `Pre` on `cache[k]` and `cache[0]`. -/
 theorem qwC_cmp_pre (hpre : Pre cfg m) (hc : Common cfg m m') {k : Nat} (hk : k < 512) (hk1 : 1 ≤ k)
     (g10 : m'.reg 10 = cbase m + w (cfg.E * k)) (g11 : m'.reg 11 = cbase m + w (cfg.E * 0))
-    (hra : RetAligned m') : BaLessThan.Pre m' := by
+    (hra : RetAligned m') : BaLessThan.PreAt imageC m' ∧ Ctx := by
+  refine ⟨?_, hpre.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack hpre
   have t0 : (cbase m + w (cfg.E * k) + w 80).toNat = (frame cfg m).toNat + 424 + 104 * k + 80 := by
     rw [cbase_add, add_w_add, frame_addr hpre (by simp only [cfg_fs, cfgE]; omega), cfgE]; omega

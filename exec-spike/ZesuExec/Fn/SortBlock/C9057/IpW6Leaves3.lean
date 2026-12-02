@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW6Exit
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the drop's `blockSwap` loop into `mergeExternal`, alt 1 (S33 wave 2, W6)
@@ -13,8 +12,9 @@ start (`drop_start`), registers from the slots, the budget from `bE2` (`2^11` pe
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS neg)
 open ZesuExec.Fn.SortBlock.C9057.S2
 

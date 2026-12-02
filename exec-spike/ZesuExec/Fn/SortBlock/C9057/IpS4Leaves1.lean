@@ -2,7 +2,6 @@ import ZesuExec.Fn.SortBlock.C9057.IpCuts
 import ZesuExec.Fn.SortBlock.C9057.QwCpy
 import ZesuExec.Fn.SortBlock.C9057.QwLib
 import ZesuExec.Fn.SortBlock.IpRollLem
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 4's leaves, the uneven rotation's loops (S33)
@@ -14,8 +13,9 @@ Slots are read back as numbers with `s4sN`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S4
 

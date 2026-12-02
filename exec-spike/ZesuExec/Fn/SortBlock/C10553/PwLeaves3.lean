@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves2
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's rotation (programme plan S28)
@@ -11,8 +10,10 @@ permutation of the pair (`pair_rot`): `PInv g (j + 1)` (`pinv_step`).
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 
@@ -86,7 +87,8 @@ variable {m mh m'' : Machine}
 theorem rot_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte}
     (hs : SliceIs cfg.E (len m) (ptr m) mh G) {a n k : Nat} (hk : k ≤ n) (han : a + n ≤ len m)
     (h10 : mh.reg 10 = ptr m + w (cfg.E * a)) (h11 : mh.reg 11 = w n) (h12 : mh.reg 12 = w k)
-    (hra : RetAligned mh) : Rotate.Pre Rotate.C10572.cfg mh := by
+    (hra : RetAligned mh) : Rotate.PreAt Rotate.C10572.cfg imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hro, h2, -, -, hpres, -⟩ := hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hfit := pre_hfit h

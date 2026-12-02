@@ -8,6 +8,6 @@ namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym
 
 -- (runs)
-sym_run runIp737e8 := run zesuImage cutPcs 400 addr% B9057 + 0x7f90 (SSw 11 12 10 11)
+sym_run runIp737e8 := run imageC cutPcs 400 addr% B9057 + 0x7f90 (SSw 11 12 10 11)
 
 end ZesuExec.Fn.SortBlock.C9057

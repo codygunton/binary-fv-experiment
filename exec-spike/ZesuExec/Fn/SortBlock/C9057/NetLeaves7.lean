@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.NetLemmas
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: network-of-7 cut lemmas and leaves (programme plan S28)
@@ -13,7 +12,8 @@ template per leaf kind; `C9057/NetLemmas.lean`). Do not edit by hand: regenerate
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 -- `exit_intro` walks the plan's cut list
 set_option maxRecDepth 8000

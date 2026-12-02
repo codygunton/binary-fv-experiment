@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves4
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's merge loop (programme plan S28)
@@ -19,8 +18,10 @@ for a `B` element, `inv_last` with no run of `A` for an `A` element):
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted SlotsAre FrameU64 Inv inv_init)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Sorted Inv inv_init)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 

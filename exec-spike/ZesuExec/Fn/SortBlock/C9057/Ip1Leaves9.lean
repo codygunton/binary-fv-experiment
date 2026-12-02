@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: into the in-place pair loop (S28, P2 → P3; plan 302)
@@ -11,8 +10,9 @@ frame; the items are the level's start items (`IpPair` with `j = 0`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000

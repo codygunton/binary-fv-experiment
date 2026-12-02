@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.IpLeafLib
 import ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the uneven rotation and roll end, leaves (S28, P3; plan 448–455)
@@ -8,8 +7,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre FrameU64 Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 

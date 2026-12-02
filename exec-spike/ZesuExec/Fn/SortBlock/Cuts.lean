@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.Spec
-import ZesuExec.Fn.Rotate.Cuts
+import ZesuExec.Fn.SortBlock.Ctx
+import ZesuExec.Fn.SortBlock.RotCuts
 import ZesuExec.Fn.Preserve
 
 /-!
@@ -7,9 +8,11 @@ import ZesuExec.Fn.Preserve
 
 * the items as rows: `row E G e` (element `e` of the byte function `G`), `rows E G n`;
   `elems_of_slice`: a machine whose items hold `G` has `elems = rows`;
+* `PreI c m`: the precondition the copies' assertions carry, `PreAt c imageC` with the callees'
+  contracts `Ctx` (`Ctx.lean`) in its last conjunct;
 * `Common c m mh`: what every cut after the prologue keeps: `sp` and `s0` as the prologue sets
   them, the saved registers in their frame slots, the `stack` bytes below the entry `sp` present,
-  memory changed only in the items and the stack, rodata loaded;
+  memory changed only in the items and the stack, the rodata of `imageC` loaded;
 * cut states: `S0 c` (entry; region 0 the frame, region 1 the items, size unknown), `SC` (no
   region: `Rotate.SO`), `SW c r off` (an element-pair swap loop: one region of `E + 1` bytes whose
   first and last bytes are the two bytes being exchanged, register `r` = its base plus `off`),
@@ -22,8 +25,8 @@ import ZesuExec.Fn.Preserve
 
 namespace ZesuExec.Fn.SortBlock
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.Rotate (SliceIs revAt rev bytesOf keepsB keeps_of entryEnv_vars_lt slice_bytesOf
-  elem_lt find_slot memByte_slot)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev bytesOf slice_bytesOf elem_lt)
+open ZesuExec.Fn.SortBlock.Rotate (keepsB keeps_of entryEnv_vars_lt find_slot memByte_slot)
 
 /-! ## Rows -/
 
@@ -52,7 +55,7 @@ variable (c : Cfg)
 
 /-- What every cut after the prologue keeps (the scratch word stays present for `memcpy`). -/
 def Common (m mh : Machine) : Prop :=
-  RodataLoaded zesuImage mh ∧ mh.reg 2 = frame c m ∧ mh.reg 8 = m.reg 2 ∧
+  RodataLoaded imageC mh ∧ mh.reg 2 = frame c m ∧ mh.reg 8 = m.reg 2 ∧
   (∀ s ∈ c.saved, ∀ t < 8, mh.mem (frame c m + w (s.1 + t)) =
     some (byteOf (m.reg (Fin.ofNat 32 s.2)) t)) ∧
   (∀ j < c.stack, (mh.mem (low c m + w j)).isSome) ∧
@@ -61,22 +64,39 @@ def Common (m mh : Machine) : Prop :=
 /-- The items at entry. -/
 def G0 (m : Machine) : Nat → Nat → Byte := bytesOf c.E (ptr m) m
 
+/-- The precondition the copies' assertions carry: `PreAt c imageC` (the same conjuncts) with the
+callees' contracts over `imageC` (`Ctx`) in the last conjunct, beside `KeysDistinct`. -/
+def PreI (m : Machine) : Prop :=
+  RodataLoaded imageC m ∧ StackOk m c.stack ∧ RetAligned m ∧ c.E * len m < 2 ^ 32 ∧
+  Machine.writable (ptr m).toNat (c.E * len m) = true ∧
+  (∀ j < c.E * len m, (m.mem (ptr m + w j)).isSome) ∧
+  Disjoint (ptr m, c.E * len m) (low c m, c.stack) ∧ ScratchOk c m ∧
+  ((c.keysDistinct = true → KeysDistinct c m) ∧ Ctx)
+
 end
 
-/-! ## Facts from `Pre` -/
+theorem PreI.ctx {c : Cfg} {m : Machine} (h : PreI c m) : Ctx := h.2.2.2.2.2.2.2.2.2
+
+/-- `PreI` from `PreAt` over an image that contains `imageC`, and the callees' contracts. -/
+theorem PreI.of_preAt {c : Cfg} {img : Image} {m : Machine} (hs : imageC.Sub img)
+    (h : PreAt c img m) (hc : Ctx) : PreI c m :=
+  have ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
+  ⟨h1.of_sub hs, h2, h3, h4, h5, h6, h7, h8, h9, hc⟩
+
+/-! ## Facts from `PreI` -/
 
 section
 variable {c : Cfg} {m : Machine}
 
-theorem pre_ram (h : Pre c m) : Layout.ramLo ≤ (ptr m).toNat ∧
+theorem pre_ram (h : PreI c m) : Layout.ramLo ≤ (ptr m).toNat ∧
     (ptr m).toNat + c.E * len m ≤ Layout.ramHi := by
   have := h.2.2.2.2.1
   simp [Machine.writable, Machine.inRange] at this; exact ⟨this.1, this.2⟩
 
-theorem pre_hfit (h : Pre c m) : (ptr m).toNat + c.E * len m < 2 ^ 64 := by
+theorem pre_hfit (h : PreI c m) : (ptr m).toNat + c.E * len m < 2 ^ 64 := by
   have := (pre_ram h).2; unfold Layout.ramHi at this; omega
 
-theorem pre_stack (h : Pre c m) : (low c m).toNat = (m.reg 2).toNat - c.stack ∧
+theorem pre_stack (h : PreI c m) : (low c m).toNat = (m.reg 2).toNat - c.stack ∧
     (frame c m).toNat = (m.reg 2).toNat - c.fs ∧ Layout.ramLo + c.stack ≤ (m.reg 2).toNat ∧
     (m.reg 2).toNat ≤ Layout.ramHi ∧ (m.reg 2).toNat % 16 = 0 := by
   obtain ⟨-, ⟨hal, hlo, hhi, -⟩, -⟩ := h
@@ -87,49 +107,49 @@ theorem pre_stack (h : Pre c m) : (low c m).toNat = (m.reg 2).toNat - c.stack �
   have : (m.reg 2).toNat < 2 ^ 64 := (m.reg 2).isLt
   refine ⟨?_, ?_, ?_, ?_, hal⟩ <;> omega
 
-theorem low_addr (h : Pre c m) {j : Nat} (hj : j < c.stack) :
+theorem low_addr (h : PreI c m) {j : Nat} (hj : j < c.stack) :
     (low c m + w j).toNat = (low c m).toNat + j := by
   obtain ⟨hl, -, hlo, hhi, -⟩ := pre_stack h
   exact toNat_add_ofNat (by unfold Layout.ramHi at hhi; omega)
 
-theorem frame_addr (h : Pre c m) {j : Nat} (hj : j < c.fs) :
+theorem frame_addr (h : PreI c m) {j : Nat} (hj : j < c.fs) :
     (frame c m + w j).toNat = (frame c m).toNat + j := by
   obtain ⟨-, hf, hlo, hhi, -⟩ := pre_stack h
   have := c.fs_le
   exact toNat_add_ofNat (by unfold Layout.ramHi at hhi; omega)
 
 /-- A frame byte as a stack byte. -/
-theorem frame_eq_low (h : Pre c m) {j : Nat} (hj : j < c.fs) :
+theorem frame_eq_low (h : PreI c m) {j : Nat} (hj : j < c.fs) :
     frame c m + w j = low c m + w (c.stack - c.fs + j) := by
   have := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   apply BitVec.eq_of_toNat_eq
   rw [frame_addr h hj, low_addr h (by omega)]; omega
 
-theorem in_stack (h : Pre c m) {j : Nat} (hj : j < c.stack) : InRange (low c m) c.stack (low c m + w j) := by
+theorem in_stack (h : PreI c m) {j : Nat} (hj : j < c.stack) : InRange (low c m) c.stack (low c m + w j) := by
   unfold InRange; rw [low_addr h hj]; omega
 
-theorem item_addr (h : Pre c m) {e o : Nat} (he : e < len m) (ho : o < c.E) :
+theorem item_addr (h : PreI c m) {e o : Nat} (he : e < len m) (ho : o < c.E) :
     (ptr m + w (c.E * e + o)).toNat = (ptr m).toNat + (c.E * e + o) := by
   have := elem_lt he ho
   exact toNat_add_ofNat (by have := pre_hfit h; omega)
 
-theorem in_items (h : Pre c m) {e o : Nat} (he : e < len m) (ho : o < c.E) :
+theorem in_items (h : PreI c m) {e o : Nat} (he : e < len m) (ho : o < c.E) :
     InRange (ptr m) (c.E * len m) (ptr m + w (c.E * e + o)) := by
   have := elem_lt he ho
   unfold InRange; rw [item_addr h he ho]; omega
 
-theorem items_not_stack (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
+theorem items_not_stack (h : PreI c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
     ¬ InRange (low c m) c.stack a := by
   have hd := h.2.2.2.2.2.2.1
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
 
-theorem items_not_scratch (h : Pre c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
+theorem items_not_scratch (h : PreI c m) {a : Word} (ha : InRange (ptr m) (c.E * len m) a) :
     ¬ InRange scratch 8 a := by
   have hd := h.2.2.2.2.2.2.2.1.2.1
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
 
-theorem stack_not_scratch (h : Pre c m) {a : Word} (ha : InRange (low c m) c.stack a) :
+theorem stack_not_scratch (h : PreI c m) {a : Word} (ha : InRange (low c m) c.stack a) :
     ¬ InRange scratch 8 a := by
   have hd := h.2.2.2.2.2.2.2.1.2.2
   unfold Disjoint at hd; unfold InRange at *; simp only at hd; omega
@@ -139,9 +159,9 @@ theorem in_scratch {j : Nat} (hj : j < 8) : InRange scratch 8 (scratch + w j) :=
   rw [toNat_add_ofNat (by simp [Layout.extraParams]; omega)]
   simp [Layout.extraParams]; omega
 
-theorem rodata_not_writes (h : Pre c m) {a b : Nat} (hb : zesuImage.rodataByte? a = some b) :
+theorem rodata_not_writes (h : PreI c m) {a b : Nat} (hb : imageC.rodataByte? a = some b) :
     ¬ Writes c m (BitVec.ofNat 64 a) := by
-  have := zesu_rodata_range hb
+  have := Image.RoRange.range hb
   have hr := (pre_ram h).1
   obtain ⟨hl, -, hlo, hhi, -⟩ := pre_stack h
   unfold Writes InRange Layout.rodataHi scratch at *; unfold Layout.ramLo Layout.extraParams at *
@@ -155,7 +175,7 @@ section
 variable {c : Cfg} {m mh m' : Machine}
 
 /-- A step that changes memory only in the items, `sp` and `s0` kept. -/
-theorem common_items (h : Pre c m) (hc : Common c m mh)
+theorem common_items (h : PreI c m) (hc : Common c m mh)
     (hso : SameOutside (InRange (ptr m) (c.E * len m)) mh m')
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' := by
   obtain ⟨hro, h2', h8', hsv, hpres, hout, hsc⟩ := hc
@@ -173,7 +193,7 @@ theorem common_items (h : Pre c m) (hc : Common c m mh)
 
 /-- A callee that changes memory only in `R` (inside the stack below the frame) and keeps every
 present byte present, `sp` and `s0` kept. -/
-theorem common_call (h : Pre c m) (hc : Common c m mh) {R : Word → Prop}
+theorem common_call (h : PreI c m) (hc : Common c m mh) {R : Word → Prop}
     (hR : ∀ a, R a → InRange (low c m) (c.stack - c.fs) a)
     (hso : SameOutside R mh m') (hpr : Preserved mh m')
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' := by
@@ -196,7 +216,7 @@ theorem common_call (h : Pre c m) (hc : Common c m mh) {R : Word → Prop}
     exact hout a ha
 
 /-- A step that changes no memory, `sp` and `s0` kept. -/
-theorem common_keep (h : Pre c m) (hc : Common c m mh) (hso : ∀ a, m'.mem a = mh.mem a)
+theorem common_keep (h : PreI c m) (hc : Common c m mh) (hso : ∀ a, m'.mem a = mh.mem a)
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) : Common c m m' :=
   common_items h hc (fun a _ => hso a) h2 h8
 
@@ -294,28 +314,28 @@ theorem inW_0 {a : Word} (h : InWritable (env0 c m) (S0 c) a) :
   · left; exact ⟨j, by simpa [env0, entryEnv, Env.size] using hj, by simp [env0, entryEnv, Env.base]⟩
   · right; exact ⟨j, by simpa [env0, entryEnv, Env.size] using hj, by simp [env0, entryEnv, Env.base]⟩
 
-theorem inW_0_writes' (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
+theorem inW_0_writes' (h : PreI c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
     InRange (ptr m) (c.E * len m) a ∨ InRange (low c m) c.stack a := by
   have := c.fs_le
   rcases inW_0 ha with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩
   · right; rw [frame_eq_low h hj]; exact in_stack h (by omega)
   · left; unfold InRange; rw [toNat_add_ofNat (by have := pre_hfit h; omega)]; omega
 
-theorem inW_0_writes (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) : Writes c m a :=
+theorem inW_0_writes (h : PreI c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) : Writes c m a :=
   (inW_0_writes' h ha).elim .inl (fun h' => .inr (.inl h'))
 
 /-- The entry run does not write the scratch word. -/
-theorem inW_0_not_scratch (h : Pre c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
+theorem inW_0_not_scratch (h : PreI c m) {a : Word} (ha : InWritable (env0 c m) (S0 c) a) :
     ¬ InRange scratch 8 a := by
   rcases inW_0_writes' h ha with h' | h'
   · exact items_not_scratch h h'
   · exact stack_not_scratch h h'
 
-theorem entry_some (h : Pre c m) {j : Nat} (hj : j < c.stack) : (m.mem (low c m + w j)).isSome := by
+theorem entry_some (h : PreI c m) {j : Nat} (hj : j < c.stack) : (m.mem (low c m + w j)).isSome := by
   have := h.2.1.2.2.2 j hj; unfold low; exact this
 
 /-- The entry run: the prologue stores the saved registers; the items are the entry's. -/
-theorem entry_step (h : Pre c m) (hm : Match (env0 c m) lS m')
+theorem entry_step (h : PreI c m) (hm : Match (env0 c m) lS m')
     (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hw : lS.mem = (c.saved.map fun s => (⟨0, s.1, 8, .var s.2⟩ : Write)).reverse)
     (hr : lS.regions.length = 2) (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs) :
@@ -352,7 +372,7 @@ theorem entry_step (h : Pre c m) (hm : Match (env0 c m) lS m')
     obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (h.2.2.2.2.2.1 _ hq)
     simp [Env.byte0, env0, entryEnv, G0, bytesOf, hb]
 
-theorem cut0_facts (h : Pre c m) : Env.WF (env0 c m) (S0 c) ∧ Match (env0 c m) (S0 c) m := by
+theorem cut0_facts (h : PreI c m) : Env.WF (env0 c m) (S0 c) ∧ Match (env0 c m) (S0 c) m := by
   have hfs := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hram := pre_ram h
@@ -402,7 +422,7 @@ section
 variable {c : Cfg} {m mh m' : Machine} {lS : SState}
 
 /-- A run with no region (`Rotate.SO`): memory unchanged. -/
-theorem plain_step {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
+theorem plain_step {G : Nat → Nat → Byte} (h : PreI c m) (hc : Common c m mh)
     (hs : SliceIs c.E (len m) (ptr m) mh G)
     (hso : SameOutside (InWritable (Rotate.envO mh) Rotate.SO) mh m')
     (h2 : m'.reg 2 = mh.reg 2) (h8 : m'.reg 8 = mh.reg 8) :
@@ -422,7 +442,7 @@ theorem inW_W {r off : Nat} {a : Word} (h : InWritable (envW c r off mh) (SW c r
 
 /-- One byte of the swap of elements `i` and `i + 1`: the items move from `revAt i 2 0 k` to
 `revAt i 2 0 (k+1)`; `Common` holds. -/
-theorem swap_step {r off i k : Nat} {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
+theorem swap_step {r off i k : Nat} {G : Nat → Nat → Byte} (h : PreI c m) (hc : Common c m mh)
     (hi : i + 2 ≤ len m) (hk : k < c.E)
     (hs : SliceIs c.E (len m) (ptr m) mh (revAt i 2 0 k G))
     (hb : mh.reg (Fin.ofNat 32 r) - w off = ptr m + w (c.E * i + k))
@@ -480,7 +500,7 @@ end
 section
 variable {c : Cfg} {m mh m' : Machine} {lS : SState}
 
-theorem cutW_facts {r off i k : Nat} {G : Nat → Nat → Byte} (h : Pre c m) (hr32 : r < 32)
+theorem cutW_facts {r off i k : Nat} {G : Nat → Nat → Byte} (h : PreI c m) (hr32 : r < 32)
     (hi : i + 2 ≤ len m) (hk : k < c.E) (hs : SliceIs c.E (len m) (ptr m) mh G)
     (hb : mh.reg (Fin.ofNat 32 r) - w off = ptr m + w (c.E * i + k)) :
     Env.WF (envW c r off mh) (SW c r off) ∧ Match (envW c r off mh) (SW c r off) mh := by
@@ -515,7 +535,7 @@ theorem envE_vars (c : Cfg) (m mh : Machine) :
     ∀ i < 32, (envE c m mh).vars i = mh.reg (Fin.ofNat 32 i) := by
   intro i hi; simp [envE, Env.setVars, show ¬ 32 ≤ i by omega, entryEnv]
 
-theorem cutE_facts (h : Pre c m) (hc : Common c m mh) :
+theorem cutE_facts (h : PreI c m) (hc : Common c m mh) :
     Env.WF (envE c m mh) (SE c) ∧ Match (envE c m mh) (SE c) mh := by
   have hfs := c.fs_le
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
@@ -572,7 +592,7 @@ def retRegsB (c : Cfg) (lS : SState) : Bool :=
     i.val == 2 || (c.saved.any (·.2 == i.val) && lS.reg i.val == .var (32 + i.val))
 
 /-- The epilogue's return is `Post`, the items a sorted permutation of the entry's. -/
-theorem epi_post {G : Nat → Nat → Byte} (h : Pre c m) (hc : Common c m mh)
+theorem epi_post {G : Nat → Nat → Byte} (h : PreI c m) (hc : Common c m mh)
     (hs : SliceIs c.E (len m) (ptr m) mh G)
     (hsp : SortedPerm c.key (rows c.E (G0 c m) (len m)) (rows c.E G (len m)))
     (hm : Match (envE c m mh) lS m')

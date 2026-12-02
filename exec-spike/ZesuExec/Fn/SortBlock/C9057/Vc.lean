@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Forms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the short input's cuts
@@ -24,8 +23,6 @@ Budgets: `bound = 2^64` at the entry; otherwise the longest path to the return, 
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-
-def bound : Nat := 2 ^ 64
 
 def cE : Cut Machine := ⟨entry, S0 cfg, fE.A, fun m _ => env0 cfg m, fun _ _ => bound⟩
 def cD8 : Cut Machine := ⟨addr% B9057 + 0x80, Rotate.SO, fD8.A, fun _ mh => Rotate.envO mh, fun _ _ => 1250⟩

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3
 import ZesuExec.Fn.SortBlock.C9057.IpPlForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pull loop's search leaves (S28, P2; plan 303–309)
@@ -13,8 +12,10 @@ frame copy (offset 12808) in `a1` (`callX_pre`, `callX_post`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000
@@ -53,7 +54,8 @@ theorem vcq_field (h : Pre cfg m) {G : Nat → Nat → Byte} {x : Nat} (hv : VCq
 theorem callX_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte} {e x : Nat}
     (hI : SliceIs cfg.E (len m) (ptr m) mh G) (he : e < len m) (hv : VCq m mh G x)
     (ha0 : mh.reg 10 = ptr m + w (cfg.E * e)) (ha1 : mh.reg 11 = frame cfg m + w 12808)
-    (hra : RetAligned mh) : AeLessThan.Pre mh := by
+    (hra : RetAligned mh) : AeLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   have hfr := lt_frame h hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)

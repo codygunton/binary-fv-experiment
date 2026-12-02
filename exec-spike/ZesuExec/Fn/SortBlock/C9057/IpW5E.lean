@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW5D
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the insertion sort's comparator return (S33 wave 2, W5; plan 374)
@@ -13,8 +12,10 @@ write list's byte sources checked by `decide`, `W5.is_swap`) and `insIn_swap`: t
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000

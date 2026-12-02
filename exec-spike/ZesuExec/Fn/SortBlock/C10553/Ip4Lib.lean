@@ -15,8 +15,10 @@ import ZesuExec.Fn.SortBlock.C10553.QwLib
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (ltBy leBy lexLt Sorted SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt elem_lt addr_ne)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy lexLt Sorted Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt elem_lt addr_ne)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 
@@ -171,7 +173,8 @@ theorem cpyV_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byt
 /-- The comparator's `Pre` on item `e` and the frame value. -/
 theorem callV_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte} (hI : ItIs m mh G)
     {e : Nat} (he : e < len m) (ha0 : mh.reg 10 = ip m e) (ha1 : mh.reg 11 = vbase m)
-    (hra : RetAligned mh) : BaLessThan.Pre mh := by
+    (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfit := pre_hfit h
   have hdj := h.2.2.2.2.2.2.1

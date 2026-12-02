@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip2Lib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the buffer search's leaves (S28, P1; plan 292–297)
@@ -11,8 +10,9 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add)
 
 set_option maxRecDepth 8000

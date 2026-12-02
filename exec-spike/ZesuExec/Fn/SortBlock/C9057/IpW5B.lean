@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.IpW5A
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: a redistribution step done (S33 wave 2, W5; plan 378)
@@ -11,8 +10,10 @@ the next step's head `B9057+0x79e0`.
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.MergeInPlace (ltBy)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR w_ult w_add)
 
 set_option maxRecDepth 8000

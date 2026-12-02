@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Ip3Items
 import ZesuExec.Fn.SortBlock.C10553.Ip3Runs
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the pair loop's interior forms (programme plan S28, phase P3)
@@ -27,8 +26,10 @@ The 31 cut points of `mergeInPlace` (drop and final) and of the plain-rotation a
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy SlotsAre Inv MergeOf Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy Inv MergeOf Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 section
 variable (m : Machine) (x : Vars)

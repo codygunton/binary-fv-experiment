@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.IpP3Forms
 import ZesuExec.Fn.SortBlock.IpRedist
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the in-place level's last phase (S33, segment 5)
@@ -38,8 +37,9 @@ pulled out, `2^11` per element of the first pair) and per phase as `C10553/Ip4Fo
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR sS sR)
 
 /-! ## Sizes and slots -/
@@ -331,7 +331,7 @@ def c737e8 : Cut Machine := s5W addr% B9057 + 0x7f90 11 12 10 11 .r3o
 /-- A cut in `SF`: the facts its cut lemma needs. -/
 theorem s5_cut {pc : Nat} {ph : S5} {m mh : Machine} (hA : (s5F pc ph).A m mh) :
     Env.WF (envF cfg m mh) (SF cfg) ∧ Match (envF cfg m mh) (SF cfg) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨_, _, _, _, _, _, _, hp, hpc, hc, -⟩ := s5F_iff.mp hA
   exact ⟨(cutF_facts hp hc).1, (cutF_facts hp hc).2, hc.1, hpc⟩
 

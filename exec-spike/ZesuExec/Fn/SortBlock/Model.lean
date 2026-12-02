@@ -1,4 +1,4 @@
-import ZesuExec.Fn.MergeInPlace.Model
+import ZesuExec.Fn.MergeInPlace.Spec
 
 /-!
 # `std.sort.block.block`: the Lean model (programme plan S28, `OPEN/sortblock/STRATEGY.md` §3)

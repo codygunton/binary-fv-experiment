@@ -86,8 +86,7 @@ import ZesuExec.Fn.SortBlock.C10553.IpCutLemmas
 import ZesuExec.Fn.SortBlock.C10553.IpCutsGen
 import ZesuExec.Fn.SortBlock.IpRollDrop
 import ZesuExec.Fn.SortBlock.C10553.SnapCheck
-import ZesuExec.Fn.SortBlock.C10553.NonVac
-import ZesuExec.Fn.SortBlock.C10553.Proof
+import ZesuExec.Fn.SortBlock.C10553.Final
 import ZesuExec.Fn.MergeInPlace.C9098.Final
 import ZesuExec.Fn.MergeInPlace.C9098.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.Leaves
@@ -162,7 +161,7 @@ import ZesuExec.Fn.SortBlock.C9057.IpXDc8
 import ZesuExec.Fn.SortBlock.C9057.IpXIh2
 import ZesuExec.Fn.SortBlock.C9057.IpXBs2
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
-import ZesuExec.Fn.SortBlock.C9057.NonVac
+import ZesuExec.Fn.SortBlock.C9057.Final
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
 import ZesuExec.Fn.MergeInPlace.C11564.Final
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
@@ -204,7 +203,6 @@ import ZesuExec.Fn.SvcSteps
 import ZesuExec.Fn.Memmove.Addr
 import ZesuExec.Fn.Memmove.Final
 import ZesuExec.Fn.Memmove.Image
-import ZesuExec.Fn.Memmove.Proof
 import ZesuExec.Fn.Memmove.Run
 import ZesuExec.Fn.Memmove.Sail
 import ZesuExec.Fn.Memmove.Spec

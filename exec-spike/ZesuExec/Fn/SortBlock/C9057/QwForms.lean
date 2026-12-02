@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.PwForms
 import ZesuExec.Fn.SortBlock.C9057.QwRuns
 import ZesuExec.Fn.SortBlock.C10553.QwForms
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 4-way cache branch in the assertion form (programme plan S28)
@@ -24,8 +23,10 @@ merge left (of 512).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre Inv MergeOf)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv MergeOf)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk neg)
 
 /-! ## Items and cache -/

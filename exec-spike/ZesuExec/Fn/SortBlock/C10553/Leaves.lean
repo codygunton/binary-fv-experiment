@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.Plan
 import ZesuExec.Fn.SortBlock.C10553.NetLeafLib
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: cut lemmas and leaves
@@ -15,7 +14,8 @@ propositions and use the shared step lemmas of `Fn/SortBlock/Cuts.lean` (`entry_
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 -- `exit_intro` walks the plan's cut list (150 cuts)
 set_option maxRecDepth 4000

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.QwCpy
 import ZesuExec.Fn.SortBlock.C9057.QwLib
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the 2-way cache branch's rotation and merge step (programme plan S28)
@@ -17,8 +16,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy Inv inv_first inv_last)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt rev)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv inv_first inv_last)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe pn0 pnn pfl neg)
 
 set_option maxRecDepth 4000

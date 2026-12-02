@@ -1,5 +1,5 @@
 import ZesuExec.Fn.SortBlock.Model
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Base
 
 /-!
 # `std.sort.block.block` copies: the contract (programme plan S28, `OPEN/sortblock/STRATEGY.md` §3)
@@ -9,14 +9,15 @@ import ZesuExec.Fn.Common
 `cache`), the stack it and its callees use below `sp`, the saved slots, and the element order as
 a key of an element's `E` bytes.
 
-`Pre`: rodata loaded, `stack` bytes below `sp` present (`StackOk`), a 4-aligned return address,
+`PreAt img`: the rodata of the image `img` loaded, `stack` bytes below `sp` present (`StackOk`), a 4-aligned return address,
 `E · len` below `2^32`, the items present writable RAM disjoint from the stack, and the 8-byte
 scratch word of the `memcpy` service (`Layout.extraParams`) present and apart from both (the
 cache branches copy elements with `memcpy`/`memmove`, which stage their length there).
 `KeysDistinct` (only for a copy whose flag `keysDistinct` is set): the entry elements' keys
 pairwise distinct. The flag is per copy, set in the copy's `Cfg` and justified from that copy's
-caller (`STATEMENTS.md` S28); it is off by default, and with it off `Pre` is the shared contract
-without the conjunct (other callers of `block` sort duplicate keys).
+caller (`STATEMENTS.md` S28); it is off by default, and with it off `PreAt` is the shared contract
+without the conjunct (other callers of `block` sort duplicate keys). `Final.lean` states `Pre`, the
+end theorems' precondition, at `zesuImage` (programme plan S38.5).
 `Post`: a return (callee-saved registers restored), memory changed only in the items, the stack
 and the scratch word, and the items a sorted permutation of the entry's (`SortedPerm`, the model).
 -/
@@ -75,8 +76,8 @@ def ScratchOk (m : Machine) : Prop :=
 /-- The entry elements' keys pairwise distinct. -/
 def KeysDistinct (m : Machine) : Prop := ((elems c m (ptr m) (len m)).map c.key).Nodup
 
-def Pre (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m c.stack ∧ RetAligned m ∧ c.E * len m < 2 ^ 32 ∧
+def PreAt (img : Image) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m c.stack ∧ RetAligned m ∧ c.E * len m < 2 ^ 32 ∧
   Machine.writable (ptr m).toNat (c.E * len m) = true ∧
   (∀ j < c.E * len m, (m.mem (ptr m + w j)).isSome) ∧
   Disjoint (ptr m, c.E * len m) (low c m, c.stack) ∧ ScratchOk c m ∧

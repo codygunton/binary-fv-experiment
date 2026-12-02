@@ -15,8 +15,10 @@ import ZesuExec.Fn.SortBlock.Ip1Model
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 ltBy Sorted)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy Sorted)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 set_option maxRecDepth 8000
@@ -27,7 +29,7 @@ set_option maxRecDepth 8000
 theorem ip_strict {m : Machine} {g D x y : Nat} {G1 : Nat → Nat → Byte} (hp : Pre cfg m)
     (hl : LvOk m g D) (hi : MInv cfg (G0 cfg m) (len m / D) (len m % D) D g G1) (hxy : x < y)
     (hy : y < lS m D g) : ltR G1 x y = true := by
-  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2 rfl
+  have hd : KeysDistinct cfg m := hp.2.2.2.2.2.2.2.2.1 rfl
   obtain ⟨hD, h4, h8, -, hg, hgD, -⟩ := hl
   have hR : len m % D < D := Nat.mod_lt _ hD
   have hlen : D * (len m / D) + len m % D = len m := Nat.div_add_mod _ _
@@ -175,7 +177,8 @@ theorem vcp_field (h : Pre cfg m) {G : Nat → Nat → Byte} {x : Nat} (hv : VCp
 theorem callV_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte} {e x : Nat}
     (hI : SliceIs cfg.E (len m) (ptr m) mh G) (he : e < len m) (hv : VCp m mh G x)
     (ha0 : mh.reg 10 = frame cfg m + w 12760) (ha1 : mh.reg 11 = ptr m + w (cfg.E * e))
-    (hra : RetAligned mh) : AeLessThan.Pre mh := by
+    (hra : RetAligned mh) : AeLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   have hfr := lt_frame h hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hsp : mh.reg 2 = low cfg m + w 448 := hc.2.1.trans (frame_low h)

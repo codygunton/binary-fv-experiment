@@ -9,12 +9,12 @@ namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym
 
 -- (runs)
-sym_run runPe4c0 := run zesuImage cutPcs 400 0x8006e4c0 (SF cfg)
-sym_run runPe510 := run zesuImage cutPcs 400 0x8006e510 (SF cfg)
-sym_run runPe51c := run zesuImage cutPcs 400 0x8006e51c (SF cfg)
-sym_run runPe570 := run zesuImage cutPcs 400 0x8006e570 (SF cfg)
-sym_run runPe61c := run zesuImage cutPcs 400 0x8006e61c (SF cfg)
-sym_run runPe694 := run zesuImage cutPcs 400 0x8006e694 (SSw 12 12 10 11)
-sym_run runPe854 := run zesuImage cutPcs 400 0x8006e854 (SSw 11 12 12 11)
+sym_run runPe4c0 := run imageC cutPcs 400 0x8006e4c0 (SF cfg)
+sym_run runPe510 := run imageC cutPcs 400 0x8006e510 (SF cfg)
+sym_run runPe51c := run imageC cutPcs 400 0x8006e51c (SF cfg)
+sym_run runPe570 := run imageC cutPcs 400 0x8006e570 (SF cfg)
+sym_run runPe61c := run imageC cutPcs 400 0x8006e61c (SF cfg)
+sym_run runPe694 := run imageC cutPcs 400 0x8006e694 (SSw 12 12 10 11)
+sym_run runPe854 := run imageC cutPcs 400 0x8006e854 (SSw 11 12 12 11)
 
 end ZesuExec.Fn.SortBlock.C9057

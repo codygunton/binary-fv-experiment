@@ -38,6 +38,11 @@
     "symbols": ["memset"], "rodata": []}]},
   {"item": "MemSwap", "dir": "ZesuExec/Fn/MemSwap", "converted": true, "functions": [
    {"ns": "Swap9080", "lean_ns": "ZesuExec.Fn.MemSwap.C9080", "dir": "ZesuExec/Fn/MemSwap/C9080",
-    "symbols": ["mem.swap__anon_9080"], "rodata": []}]}
+    "symbols": ["mem.swap__anon_9080"], "rodata": []}]},
+  {"item": "SortBlock", "dir": "ZesuExec/Fn/SortBlock", "converted": true, "functions": [
+   {"ns": "B10553", "lean_ns": "ZesuExec.Fn.SortBlock.C10553", "dir": "ZesuExec/Fn/SortBlock/C10553",
+    "symbols": ["sort.block.block__anon_10553"], "rodata": [["0x80110418", 40]]},
+   {"ns": "B9057", "lean_ns": "ZesuExec.Fn.SortBlock.C9057", "dir": "ZesuExec/Fn/SortBlock/C9057",
+    "symbols": ["sort.block.block__anon_9057"], "rodata": [["0x801103f0", 40]]}]}
  ]
 }

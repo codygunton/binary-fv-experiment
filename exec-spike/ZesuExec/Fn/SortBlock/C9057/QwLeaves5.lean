@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.QwElem
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: stage 1's element copies (programme plan S28)
@@ -11,8 +10,10 @@ taken, back to `m1o`) and 2 (`B[bi+t]` taken, back to `m1i`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64 Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR qv qn qf qs7 qfl QwOk cpyG)
 
 set_option maxRecDepth 8000

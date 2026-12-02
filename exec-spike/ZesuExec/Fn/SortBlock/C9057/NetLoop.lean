@@ -2,7 +2,6 @@ import ZesuExec.Fn.SortBlock.C9057.Plan
 import ZesuExec.Fn.SortBlock.C9057.NetLemmas
 import ZesuExec.Fn.SortBlock.C9057.Pow2
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the network loop's own cuts and leaves (programme plan S28)
@@ -22,7 +21,8 @@ registers by `chkRen`). Open here: the range's end to the merge levels (`B9057+0
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.MergeInPlace (ltBy)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 8000
 
@@ -87,14 +87,14 @@ theorem stepF_keep {lS : SState} (hc : Common cfg m mh) (hm : Match (envF cfg m 
     simp [hb']
   · exact hso a hw'
 
-theorem tbl_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).isSome := by
+theorem tbl_rodata : ∀ t < 5, ∀ j < 8, (imageC.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).isSome := by
   decide
 
 /-- The network entries by `S + carry - 4`. -/
 def armPc (t : Nat) : Nat := [addr% B9057 + 0x2b4, addr% B9057 + 0x3a8, addr% B9057 + 0x330, addr% B9057 + 0x36c, addr% B9057 + 0x2ec][t]!
 
 theorem tbl_words : ∀ t < 5, Machine.ofBytesLE (byteList
-    (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) =
+    (fun j => BitVec.ofNat 8 ((imageC.rodataByte? (sym% B9057.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) =
       w (armPc t) := by
   decide
 
@@ -105,7 +105,7 @@ theorem byteList_congr' {f g : Nat → Byte} : ∀ {k n : Nat},
     simp only [byteList]
     rw [h k (Nat.le_refl _) (by omega), byteList_congr' fun j h1 h2 => h j (by omega) (by omega)]
 
-theorem tbl_word (hro : RodataLoaded zesuImage mh) {t : Nat} (ht : t < 5)
+theorem tbl_word (hro : RodataLoaded imageC mh) {t : Nat} (ht : t < 5)
     (h10 : mh.reg 10 = w (sym% B9057.jt0 + 0x0 + 8 * t)) :
     (Sym.init 1 0 8).eval (envT cfg m mh) = w (armPc t) := by
   rw [← tbl_words t ht]
@@ -219,7 +219,7 @@ theorem slot_eval {off : Nat} {t : NT} {ss : List (Nat × NT)} {k n j : Nat}
     (Sym.init 0 off 8).eval (envF cfg m mh) = NT.eval m k D n j t :=
   init_frame (fun _ => rfl) (MergeInPlace.SlotsAre.get hs (List.mem_map.mpr ⟨_, hm, rfl⟩))
 
-theorem ExitGoal.jump_of_at {P : Plan Machine zesuImage} {g : Machine} {m' : Machine} {rem pc : Nat}
+theorem ExitGoal.jump_of_at {P : Plan Machine imageC} {g : Machine} {m' : Machine} {rem pc : Nat}
     {t : Sym} (htail : P.tail pc = none) (h : ExitGoal P g m' rem (.at pc)) :
     ExitGoal P g m' rem (.jumpInd t) := by
   simp only [ExitGoal, htail] at h; exact h

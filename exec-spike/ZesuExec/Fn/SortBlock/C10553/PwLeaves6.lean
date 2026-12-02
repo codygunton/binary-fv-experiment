@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C10553.PwLeaves5
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the 2-way cache branch's merge steps (programme plan S28)
@@ -15,8 +14,10 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy leBy lexLt Sorted SlotsAre FrameU64 Inv inv_first inv_last inv_done)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.MergeInPlace (ltBy leBy lexLt Sorted Inv inv_first inv_last inv_done)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 set_option maxRecDepth 4000
 
@@ -33,7 +34,8 @@ theorem call_pre_gen (h : Pre cfg m) (hc : Common cfg m mh) {p0 p1 : Word} {q0 q
     (hq : q0 + 20 ≤ q1 ∨ q1 + 20 ≤ q0)
     (hq0 : q0 + 20 ≤ (low cfg m).toNat ∨ (low cfg m).toNat + 208 ≤ q0)
     (hq1 : q1 + 20 ≤ (low cfg m).toNat ∨ (low cfg m).toNat + 208 ≤ q1)
-    (hra : RetAligned mh) : BaLessThan.Pre mh := by
+    (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
+  refine ⟨?_, h.ctx⟩
   obtain ⟨hro, h2, -, -, hpres, -⟩ := hc
   obtain ⟨hl, hf, hlo, hhi, hal⟩ := pre_stack h
   have hfr : BaLessThan.frame mh = low cfg m := by

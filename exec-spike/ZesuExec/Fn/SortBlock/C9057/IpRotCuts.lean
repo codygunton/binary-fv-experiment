@@ -10,11 +10,12 @@ region 1 the item `F - a + t` (`sw_facts`, `x < y` from `2t + 2 ≤ a`).
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 theorem i5o_cut {pc : Nat} {m mh : Machine} (hA : (i5F pc .ro).A m mh) :
     Env.WF (envSw 15 11 16 23 m mh) (SSw 15 11 16 23) ∧ Match (envSw 15 11 16 23 m mh) (SSw 15 11 16 23) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, -, ⟨Gc, -, hs⟩, hr⟩ := i5F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF, ht⟩ := hL
   have hFL : iF m D g s ≤ C10553.lS m D g := ipFind_le hsq hL5
@@ -28,7 +29,7 @@ theorem i5o_cut {pc : Nat} {m mh : Machine} (hA : (i5F pc .ro).A m mh) :
 
 theorem i5t_cut {pc : Nat} {m mh : Machine} (hA : (i5F pc .rt).A m mh) :
     Env.WF (envSw 11 11 10 23 m mh) (SSw 11 11 10 23) ∧ Match (envSw 11 11 10 23 m mh) (SSw 11 11 10 23) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, s, a, t, hpre, hpc, hcom, hlv, hL, -, ⟨Gc, -, hs⟩, hr⟩ := i5F_iff.mp hA
   obtain ⟨hL5, hsq, ha1, haF, ht⟩ := hL
   have hFL : iF m D g s ≤ C10553.lS m D g := ipFind_le hsq hL5

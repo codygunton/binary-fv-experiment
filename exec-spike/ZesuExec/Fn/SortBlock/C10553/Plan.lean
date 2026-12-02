@@ -8,9 +8,6 @@ import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.C10553.Ip4Cuts
 import ZesuExec.Fn.SortBlock.C10553.Ip1Lib
 import ZesuExec.Fn.SortBlock.C10553.Ip3Cuts
-import ZesuExec.Fn.Rotate.C10572.Final
-import ZesuExec.Fn.Memmove.Proof
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the plan `B10553` (programme plan S28)
@@ -166,21 +163,22 @@ def ltRets : List Nat :=
    addr% B10553 + 0x235c, addr% B10553 + 0x23fc, addr% B10553 + 0x24b8, addr% B10553 + 0x2550, addr% B10553 + 0x2580, addr% B10553 + 0x2674, addr% B10553 + 0x2700, addr% B10553 + 0x280c,
    addr% B10553 + 0x2998, addr% B10553 + 0x2a0c, addr% B10553 + 0x2ad8] ++ ip4LtRets
 
-/-- `mem.rotate__anon_10572` (`Rotate.C10572.r10572_spec`), with `Preserved`. -/
-def rotC : Callee Machine zesuImage where
+/-- `mem.rotate__anon_10572` over `imageC` (its contract from `Ctx`), with `Preserved`. -/
+def rotC : Callee Machine imageC where
   entry := Rotate.C10572.entry
   bound := Rotate.C10572.bound
-  Pre _ _ m := Rotate.Pre Rotate.C10572.cfg m
+  Pre _ _ m := Rotate.PreAt Rotate.C10572.cfg imageC m ∧ Ctx
   Post _ _ m m' := Rotate.Post Rotate.C10572.cfg m m' ∧ Fn.Preserved m m'
-  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (Rotate.C10572.r10572_spec m hpc hpre)
+  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (hpre.2.rot m hpc hpre.1)
 
-/-- `memmove` (the `memcpy` service entered at `memmove+0x0`, `Memmove.memmove_spec`). -/
-def memmoveC : Callee Machine zesuImage where
+/-- `memmove` (the `memcpy` service entered at `memmove+0x0`) over `imageC` (its contract from
+`Ctx`). -/
+def memmoveC : Callee Machine imageC where
   entry := Memmove.entry
   bound := Memmove.bound
-  Pre _ _ := MemcpyPre
+  Pre _ _ m := MemcpyPre m ∧ Ctx
   Post _ _ := MemcpyPost
-  spec _ _ := Memmove.memmove_spec
+  spec _ _ := fun m hpc hpre => hpre.2.mm m hpc hpre.1
 
 /-- The `memcpy` calls' return addresses (2-way and 4-way cache branches). -/
 def cpyRets : List Nat := [addr% B10553 + 0x348c, addr% B10553 + 0x3550, addr% B10553 + 0x3648,
@@ -198,7 +196,7 @@ def ip3CpyRets : List Nat :=
   [addr% B10553 + 0x4178, addr% B10553 + 0x4264, addr% B10553 + 0x42fc, addr% B10553 + 0x44b0, addr% B10553 + 0x46c4, addr% B10553 + 0x47ec, addr% B10553 + 0x498c,
    addr% B10553 + 0x4a88, addr% B10553 + 0x4ae8, addr% B10553 + 0x52d4, addr% B10553 + 0x53b0]
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine imageC where
   cuts := cutTable.map (·.1)
   fuel := 400
   leaves := fun pc => ((cutTable.find? fun p => p.1.pc == pc).map (·.2)).getD []

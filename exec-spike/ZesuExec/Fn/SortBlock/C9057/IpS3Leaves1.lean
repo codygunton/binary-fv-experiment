@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.IpCuts
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves4
 import ZesuExec.Fn.SortBlock.C9057.QwLeaves6
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: segment 3's step leaves (S33)
@@ -12,8 +11,9 @@ The leaves of the drop's merges that move no element (`IpS3Forms.lean`): the joi
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe neg)
 open ZesuExec.Fn.SortBlock.C9057.S3
 

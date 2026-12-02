@@ -1,7 +1,6 @@
 import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.C10553.Ip4Runs
 import ZesuExec.Fn.SortBlock.IpRedist
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: the in-place level's last phase in the assertion form (S28)
@@ -36,8 +35,10 @@ search's size; its rotation `2^10` per element pair and `8` per byte of the pair
 
 namespace ZesuExec.Fn.SortBlock.C10553
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (ltBy SlotsAre Inv)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre rev revAt)
+open ZesuExec.Fn.MergeInPlace (ltBy Inv)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre)
+open ZesuExec.Fn.Rotate (SliceIs rev revAt)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 
 /-! ## Sizes -/
 

@@ -1,48 +1,48 @@
 import ZesuExec.Fn.SortBlock.C9057.Runs
-import ZesuExec.Fn.AeLessThan.Proof
-import ZesuExec.Fn.MemSwap.C9080.Final
-import ZesuExec.Fn.Memset.Final
+import ZesuExec.Fn.AeLessThan.Spec
+import ZesuExec.Fn.MemSwap.C9080.Spec
+import ZesuExec.Fn.Memset.Spec
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Assemble
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: its callees in the obligation framework
 
 The callees of `__anon_9057` by the return address of their call sites (from the disassembly;
-`Plan.callee`): the comparator `buildAccessedEntries…lt` (`AeLessThan.ae_spec`), `mem.swap__anon_9080`
-(`MemSwap.C9080.swap9080_spec`, also the tail callee at its entry `Swap9080+0x0`), `memcpy` (the
-service, `Callee.memcpy`), `memset` (`Memset.memset_spec`) and `mergeInPlace__anon_9098` (the
-in-place branch's two calls; its callee is added with `m9098_spec`). Each spec is wrapped with
-`Fn.Preserved` (as `ltC` of `C10553/Vc.lean`).
+`Plan.callee`): the comparator `buildAccessedEntries…lt` (`Fn/AeLessThan`), `mem.swap__anon_9080`
+(`Fn/MemSwap/C9080`, also the tail callee at its entry `Swap9080+0x0`), `memcpy` (the
+service, `Callee.memcpy`), `memset` (`Fn/Memset`) and `mergeInPlace__anon_9098` (the
+in-place branch's two calls; its callee is added with its contract). Each is over `imageC`, called
+with its precondition and the callees' contracts `Ctx` (`Fn/SortBlock/Ctx.lean`), and the spec is
+the contract in `Ctx`, wrapped with `Fn.Preserved` (as `ltC` of `C10553/Vc.lean`).
 -/
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 
-/-- `buildAccessedEntries…lt` (`AeLessThan.ae_spec`), with `Preserved`. -/
-def ltC : Callee Machine zesuImage where
+/-- `buildAccessedEntries…lt` over `imageC` (its contract from `Ctx`), with `Preserved`. -/
+def ltC : Callee Machine imageC where
   entry := AeLessThan.entry
   bound := AeLessThan.bound
-  Pre _ _ m := AeLessThan.Pre m
+  Pre _ _ m := AeLessThan.PreAt imageC m ∧ Ctx
   Post _ _ m m' := AeLessThan.Post m m' ∧ Fn.Preserved m m'
-  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (AeLessThan.ae_spec m hpc hpre)
+  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (hpre.2.ae m hpc hpre.1)
 
-/-- `mem.swap__anon_9080` (`MemSwap.C9080.swap9080_spec`), with `Preserved`. -/
-def swapC : Callee Machine zesuImage where
+/-- `mem.swap__anon_9080` over `imageC` (its contract from `Ctx`), with `Preserved`. -/
+def swapC : Callee Machine imageC where
   entry := MemSwap.C9080.entry
   bound := MemSwap.C9080.bound
-  Pre _ _ m := MemSwap.C9080.Pre m
+  Pre _ _ m := MemSwap.C9080.PreAt imageC m ∧ Ctx
   Post _ _ m m' := MemSwap.C9080.Post m m' ∧ Fn.Preserved m m'
-  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (MemSwap.C9080.swap9080_spec m hpc hpre)
+  spec _ _ := fun m hpc hpre => Fn.Reaches.preserve (hpre.2.swap m hpc hpre.1)
 
-/-- `memset` (`Memset.memset_spec`). -/
-def memsetC : Callee Machine zesuImage where
+/-- `memset` over `imageC` (its contract from `Ctx`). -/
+def memsetC : Callee Machine imageC where
   entry := Fn.Memset.entry
   bound := Fn.Memset.bound
-  Pre _ _ := Fn.Memset.Pre
+  Pre _ _ m := Fn.Memset.Pre m ∧ Ctx
   Post _ _ := Fn.Memset.Post
-  spec _ _ := Fn.Memset.memset_spec
+  spec _ _ := fun m hpc hpre => hpre.2.ms m hpc hpre.1
 
 /-- The comparator calls' return addresses (150). -/
 def ltRets : List Nat := [
@@ -92,13 +92,13 @@ def mipRets : List Nat := [
   addr% B9057 + 0x5bec, addr% B9057 + 0x74bc]
 
 /-- The callee of the call returning to `r` (`mergeInPlace__anon_9098` is added with its spec). -/
-def calleeAt (r : Nat) : Option (Callee Machine zesuImage) :=
+def calleeAt (r : Nat) : Option (Callee Machine imageC) :=
   if r ∈ ltRets then some ltC else if r ∈ swapRets then some swapC
   else if r ∈ cpyRets then some (Callee.memcpy _ _) else if r ∈ setRets then some memsetC
   else none
 
 /-- The tail callee at `pc`: `mem.swap` (the short arms' final `swap(0, 1)`). -/
-def tailAt (pc : Nat) : Option (Callee Machine zesuImage) :=
+def tailAt (pc : Nat) : Option (Callee Machine imageC) :=
   if pc = MemSwap.C9080.entry then some swapC else none
 
 end ZesuExec.Fn.SortBlock.C9057

@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7
 import ZesuExec.Fn.SortBlock.C9057.PwLeaves4
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the rotation's reversal loops (S28, P2; plan 311, 313)
@@ -12,8 +11,9 @@ reversal done) or `B9057+0x362c` (the third: two full reversals, the items as th
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre revAt revAt_full rev)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs revAt revAt_full rev)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR)
 
 set_option maxRecDepth 8000

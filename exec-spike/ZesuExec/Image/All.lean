@@ -15,6 +15,8 @@ import ZesuExec.Fn.BaLessThan.Image
 import ZesuExec.Fn.Memmove.Image
 import ZesuExec.Fn.Memset.Image
 import ZesuExec.Fn.MemSwap.C9080.Image
+import ZesuExec.Fn.SortBlock.C10553.Image
+import ZesuExec.Fn.SortBlock.C9057.Image
 
 /-!
 # The global image and the converted functions' images
@@ -66,3 +68,9 @@ theorem ZesuExec.Fn.Memset.image_sub : ZesuExec.Fn.Memset.image.Sub ZesuExec.zes
 
 theorem ZesuExec.Fn.MemSwap.C9080.image_sub : ZesuExec.Fn.MemSwap.C9080.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [49]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.SortBlock.C10553.image_sub : ZesuExec.Fn.SortBlock.C10553.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [32, 33, 34, 35, 36, 37]) (ri := [7]) (by decide +kernel)
+
+theorem ZesuExec.Fn.SortBlock.C9057.image_sub : ZesuExec.Fn.SortBlock.C9057.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [39, 40, 41, 42, 43, 44, 45, 46, 47]) (ri := [8]) (by decide +kernel)

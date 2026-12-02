@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Runs
 import ZesuExec.Fn.SortBlock.NetCuts
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_10553`: runs of the sorting-network loop (programme plan S28)
@@ -23,28 +22,28 @@ def netStops : List Nat := cutPcs ++ netExtra
 
 /-! ## The loop -/
 
-sym_run runL := run zesuImage netStops 400 addr% B10553 + 0x2c8 (SF cfg)
-sym_run runT := run zesuImage netStops 400 addr% B10553 + 0x314 (ST cfg)
-sym_run runA4 := run zesuImage netStops 400 addr% B10553 + 0x328 (SF cfg)
-sym_run runA5 := run zesuImage netStops 400 addr% B10553 + 0x48c (SF cfg)
-sym_run runA6 := run zesuImage netStops 400 addr% B10553 + 0x3c4 (SF cfg)
-sym_run runA7 := run zesuImage netStops 400 addr% B10553 + 0x434 (SF cfg)
-sym_run runA8 := run zesuImage netStops 400 addr% B10553 + 0x36c (SF cfg)
-sym_run runB := run zesuImage netStops 400 addr% B10553 + 0x288 (SF cfg)
+sym_run runL := run imageC netStops 400 addr% B10553 + 0x2c8 (SF cfg)
+sym_run runT := run imageC netStops 400 addr% B10553 + 0x314 (ST cfg)
+sym_run runA4 := run imageC netStops 400 addr% B10553 + 0x328 (SF cfg)
+sym_run runA5 := run imageC netStops 400 addr% B10553 + 0x48c (SF cfg)
+sym_run runA6 := run imageC netStops 400 addr% B10553 + 0x3c4 (SF cfg)
+sym_run runA7 := run imageC netStops 400 addr% B10553 + 0x434 (SF cfg)
+sym_run runA8 := run imageC netStops 400 addr% B10553 + 0x36c (SF cfg)
+sym_run runB := run imageC netStops 400 addr% B10553 + 0x288 (SF cfg)
 
 /-! ## Network of 4 -/
 
-sym_run run8007720c := run zesuImage netStops 400 addr% B10553 + 0x33c (SF cfg)
-sym_run run80077218 := run zesuImage netStops 400 addr% B10553 + 0x348 (SWd cfg 10 0 1)
-sym_run run80077e1c := run zesuImage netStops 400 addr% B10553 + 0xf4c (SF cfg)
-sym_run run80077e3c := run zesuImage netStops 400 addr% B10553 + 0xf6c (SWd cfg 11 104 1)
-sym_run run80077e6c := run zesuImage netStops 400 addr% B10553 + 0xf9c (SF cfg)
-sym_run run80077f48 := run zesuImage netStops 400 addr% B10553 + 0x1078 (SF cfg)
-sym_run run80077f50 := run zesuImage netStops 400 addr% B10553 + 0x1080 (SWd cfg 19 0 2)
-sym_run run80077f7c := run zesuImage netStops 400 addr% B10553 + 0x10ac (SF cfg)
-sym_run run80077fa4 := run zesuImage netStops 400 addr% B10553 + 0x10d4 (SWd cfg 11 208 2)
-sym_run run80077fd0 := run zesuImage netStops 400 addr% B10553 + 0x1100 (SF cfg)
-sym_run run80078004 := run zesuImage netStops 400 addr% B10553 + 0x1134 (SWd cfg 22 104 1)
-sym_run run800781ac := run zesuImage netStops 400 addr% B10553 + 0x12dc (SF cfg)
+sym_run run8007720c := run imageC netStops 400 addr% B10553 + 0x33c (SF cfg)
+sym_run run80077218 := run imageC netStops 400 addr% B10553 + 0x348 (SWd cfg 10 0 1)
+sym_run run80077e1c := run imageC netStops 400 addr% B10553 + 0xf4c (SF cfg)
+sym_run run80077e3c := run imageC netStops 400 addr% B10553 + 0xf6c (SWd cfg 11 104 1)
+sym_run run80077e6c := run imageC netStops 400 addr% B10553 + 0xf9c (SF cfg)
+sym_run run80077f48 := run imageC netStops 400 addr% B10553 + 0x1078 (SF cfg)
+sym_run run80077f50 := run imageC netStops 400 addr% B10553 + 0x1080 (SWd cfg 19 0 2)
+sym_run run80077f7c := run imageC netStops 400 addr% B10553 + 0x10ac (SF cfg)
+sym_run run80077fa4 := run imageC netStops 400 addr% B10553 + 0x10d4 (SWd cfg 11 208 2)
+sym_run run80077fd0 := run imageC netStops 400 addr% B10553 + 0x1100 (SF cfg)
+sym_run run80078004 := run imageC netStops 400 addr% B10553 + 0x1134 (SWd cfg 22 104 1)
+sym_run run800781ac := run imageC netStops 400 addr% B10553 + 0x12dc (SF cfg)
 
 end ZesuExec.Fn.SortBlock.C10553

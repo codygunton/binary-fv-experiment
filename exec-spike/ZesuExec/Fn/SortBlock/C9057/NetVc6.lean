@@ -1,6 +1,5 @@
 import ZesuExec.Fn.SortBlock.C9057.NetVc
 import ZesuExec.Fn.SortBlock.C9057.NetRuns6
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: network loop cuts, the network of 6 (programme plan S28)

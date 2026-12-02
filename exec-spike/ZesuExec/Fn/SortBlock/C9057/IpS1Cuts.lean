@@ -12,7 +12,8 @@ item the decreasing pointer addresses, region 1 the one of the increasing pointe
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR pa pb pe)
 
 /-- The pair's bounds: `A`, `B` of at least `s` elements, `block_size ≤ s`. -/
@@ -52,7 +53,7 @@ theorem ip9_bounds {m : Machine} {g D s j : Nat} (hpre : Pre cfg m) (hlv : LvOk 
 
 theorem s1rA_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rA).A m mh) :
     Env.WF (envSw 12 12 10 11 m mh) (SSw 12 12 10 11) ∧ Match (envSw 12 12 10 11 m mh) (SSw 12 12 10 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, j, s, t, hpre, hpc, hcom, hlv, ⟨hip, ht⟩, -, ⟨G1, Gc, -, -, hs, -⟩, hr⟩ := ip9BF_iff.mp hA
   obtain ⟨h1, -, h3, h4, h5, -⟩ := ip9_bounds hpre hlv hip
   simp only [Ip9B.regs, RegsAre] at hr
@@ -64,7 +65,7 @@ theorem s1rA_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rA).A m mh) :
 
 theorem s1rB_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rB).A m mh) :
     Env.WF (envSw 11 12 12 11 m mh) (SSw 11 12 12 11) ∧ Match (envSw 11 12 12 11 m mh) (SSw 11 12 12 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, j, s, t, hpre, hpc, hcom, hlv, ⟨hip, ht⟩, -, ⟨G1, Gc, -, -, hs, -⟩, hr⟩ := ip9BF_iff.mp hA
   obtain ⟨h1, -, h3, h4, h5, -⟩ := ip9_bounds hpre hlv hip
   simp only [Ip9B.regs, RegsAre] at hr
@@ -76,7 +77,7 @@ theorem s1rB_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rB).A m mh) :
 
 theorem s1rC_cut {pc : Nat} {m mh : Machine} (hA : (ip9BF pc .rC).A m mh) :
     Env.WF (envSw 18 12 10 11 m mh) (SSw 18 12 10 11) ∧ Match (envSw 18 12 10 11 m mh) (SSw 18 12 10 11) mh ∧
-      RodataLoaded zesuImage mh ∧ mh.pc.toNat = pc := by
+      RodataLoaded imageC mh ∧ mh.pc.toNat = pc := by
   obtain ⟨g, D, j, s, t, hpre, hpc, hcom, hlv, ⟨hip, ht⟩, -, ⟨G1, Gc, -, -, hs, -⟩, hr⟩ := ip9BF_iff.mp hA
   obtain ⟨h1, -, h3, h4, h5, -⟩ := ip9_bounds hpre hlv hip
   simp only [Ip9B.regs, RegsAre] at hr

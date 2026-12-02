@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.block__anon_9057`: the pair loop's head into the pair's body (S28, P3; plan 314, 316)
@@ -12,8 +11,9 @@ At `B9057+0x4ab4`, `pull[1]`'s arms with `pull[1].from ≠ pull[1].to` are infea
 
 namespace ZesuExec.Fn.SortBlock.C9057
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
-open ZesuExec.Fn.MergeInPlace (SlotsAre FrameU64)
-open ZesuExec.Fn.Rotate (SliceIs RegsAre)
+open ZesuExec.Fn.SortBlock.MergeInPlace (SlotsAre FrameU64)
+open ZesuExec.Fn.Rotate (SliceIs)
+open ZesuExec.Fn.SortBlock.Rotate (RegsAre)
 open ZesuExec.Fn.SortBlock.C10553 (LvOk lS lR w_ult w_add pa pb pe pn0 pnn pfl)
 
 set_option maxRecDepth 8000
