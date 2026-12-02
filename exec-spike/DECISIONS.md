@@ -1608,3 +1608,52 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   The 74 outside modules come through `F4/Final` (F5, TX, DTF and their importers). **Choice:** leave them;
   they shrink when F5, TX and DTF import only `F4/Spec`. **Rule:** a gate fails: record the measured
   value. **Undo:** n/a.
+
+## D-S38.5-F5-a–g. `array_list.Aligned(input.AccessListEntry,null).toOwnedSlice` converted (CvF5, 2026-12-02, branch `cv-f5`)
+
+### D-S38.5-F5-a. F5's statement stays `ToOwned.Pre` / `ToOwned.Post`; its contract over `img` is F5's own copy
+- **Question:** F5's `Pre`/`Post` are abbreviations of the `toOwnedSlice` statement shared with F4
+  (`ToOwned.Pre`, `ToOwned.Post` in `F4/Spec.lean`, over `zesuImage`), which F4's own conversion
+  (CvF4) moves. **Options:** (a) F5 waits for F4's `ToOwned.PreAt`; (b) F5's `Spec.lean` imports
+  `F4/Spec` only for the helpers (`listPtr`, `HeaderIs`, `Apart`, `vtable`, …) and states `PreG img
+  eb` / `PostG img eb empty` (the text of `ToOwned.Pre`/`Post` with `img`), `PreAt`, `PostAt`,
+  `Contract img`; `Final.lean` keeps `Pre := ToOwned.Pre elemBytes …`, `Post` unchanged.
+  **Choice:** (b), agreed with CvF4: `ToOwned.Pre`/`Post` keep names and bodies and move to
+  `F4/Final.lean` on `cv-f4`; whichever branch merges second changes `F5/Final.lean`'s import
+  `F4.Spec` → `F4.Final`. **Rule:** anything else: smaller scope. **Evidence:** spec/pre/post hashes
+  unchanged (`919108a0a6d95254`, `3c9c9bed6b044278`, `538af28bf7afa68e`). **Undo:** use F4's
+  `ToOwned.PreAt` once merged and delete `PreG`/`PostG`.
+
+### D-S38.5-F5-b. F4's shared lemmas copied into F5
+- **Question:** F5's proof used `F4/Lemmas`, `F4/Regions`, `F4/Witness` and `F4/Snap`'s
+  `ToOwned.snapOk`, modules of another function. **Choice:** copies in namespace `F5`, generic in
+  `img` (`Entry {img} eb (A : AllocContract img)`, `Inv.ro [Image.RoRange img]`, `remap_step`
+  from `F0.Contract img`): `Regions`, `Lemmas` (24 theorems), `Lemmas2` (20), `Steps` (15),
+  `Witness`; `Snap.lean` has its own `snapOk`. **Rule:** S38.5 import rule (pitfall 3); 40
+  theorems per file. **Undo:** delete the copies, import F4's.
+
+### D-S38.5-F5-c. `run_reaches_of_sub` in `F5/Lemmas.lean`
+- `Fn/Stage.run_reaches'` over a sub-image (`run_sound_of_sub`). Kept in F5's own file, not in
+  `Fn/Stage.lean` (cone of `Stage` > 100). **Rule:** anything else: smaller scope. **Undo:** move
+  into `Stage.lean` when an engine merge is due.
+
+### D-S38.5-F5-d. The new theorem is `f5_contract_of`; `f5_spec_of` keeps TX's statement
+- **Question:** the recipe names the image-generic theorem `f_spec_of`, but `F5.f5_spec_of` is
+  the allocator-generic statement at `zesuImage` that TX's plan calls (`TX/Cuts.lean:629`).
+  **Choice:** `f5_contract_of (img) [RoRange img] (h : image.Sub img) (hF0 : F0.Contract img) :
+  Contract img`; `f5_spec_of`, `f5_spec` restated in `Final.lean` (F1's `f1_spec_keep`
+  precedent). **Rule:** statements of existing theorems are not changed (rule 7). **Undo:** rename.
+
+### D-S38.5-F5-e. F0's contract at `zesuImage` from `F0.f0_spec`
+- With `F0.f0_spec_of zesuImage F0.image_sub` `zesu-status` dropped F0 (`0x8004218c`) from F5's
+  `spec_callees` (it follows end theorems only). `F0.f0_spec` has the type `F0.Contract zesuImage`
+  up to unfolding, so `Final.lean` passes it; `zesu-status` output equals `map/status.json`.
+  **Rule:** anything else: fewer changed lines. **Undo:** pass `F0.f0_spec_of …`.
+
+### D-S38.5-F5-f. `F5.image` holds `alt_fl_alloc.vtable` (`0x801136d8`, 32 bytes)
+- The calls load their targets from the allocator's vtable in rodata. `map/convert.json` lists it
+  as F5's `rodata`, as for F1. **Rule:** S38.5 layout.
+
+### D-S38.5-F5-g. Callers import `F5.Final`
+- `TX/Cuts.lean` (`F5.Proof` → `F5.Final`, cone 68 before the edit) and `ZesuExec.lean`; no
+  forwarding module. **Rule:** S38.5 layout (cone ≤ 100). **Undo:** restore the import lines.
