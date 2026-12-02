@@ -2373,3 +2373,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions, every field); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh`
   rc 0 (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap convert status`: F3
   converted, F6 ready. Ledger 918 (CvF3).
+
+## S38.5 convert F6 (CvF6, 2026-12-02, branch `cv-f6` from `cv-f3` 7b910a6f)
+- F6 converted per `OPEN/convert/RECIPE.md` ("Functions with callees"); `Lemmas`/`Vc` split into
+  files of at most 40 theorems; F2/F3 generic lemmas copied into `F6/Shared`; callers `F6/Sail`,
+  `F6/Axioms` import `F6.Final` (D-S38.5-F6a–h).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes equal to
+  7b910a6f (all 35 functions; F6 `cuts`/`callees` and item locations changed); `make -C tools/zmap
+  map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness,
+  `zmap check` PASS); `zmap convert status`: F6 converted (8 of 35). Ledger 919 (CvF6).

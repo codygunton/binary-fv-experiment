@@ -20,6 +20,10 @@
     "symbols": ["rlp.decodeItem"], "rodata": []}]},
   {"item": "F3", "dir": "ZesuExec/Fn/F3", "converted": true, "functions": [
    {"ns": "F3", "lean_ns": "ZesuExec.Fn.F3", "dir": "ZesuExec/Fn/F3",
-    "symbols": ["rlp_decode.nextUint64"], "rodata": []}]}
+    "symbols": ["rlp_decode.nextUint64"], "rodata": []}]},
+  {"item": "F6", "dir": "ZesuExec/Fn/F6", "converted": true, "functions": [
+   {"ns": "F6", "lean_ns": "ZesuExec.Fn.F6", "dir": "ZesuExec/Fn/F6",
+    "symbols": ["rlp_decode.decodeParentHeader"],
+    "rodata": [["0x80114fb8", 80], ["0x801152b0", 16]]}]}
  ]
 }

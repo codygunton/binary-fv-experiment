@@ -1540,3 +1540,75 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Question:** with `memByte_wview` in F3's namespace, `rw` closes `memByte_view` itself and the
   old trailing `rfl` failed ("no goals"). **Choice:** remove it. **Rule:** anything else:
   cheaper. **Undo:** n/a.
+
+## D-S38.5-F6a–h. F6 converted (CvF6, 2026-12-02, branch `cv-f6` from `cv-f3` 7b910a6f)
+
+### D-S38.5-F6a. F6: `Lemmas.lean` and `Vc.lean` split
+- **Question:** `Lemmas.lean` held 72 theorems and `Vc.lean` 185; S38.8 allows 40 per file.
+  **Options:** (a) keep them; (b) split in source order: `Lemmas` (entry, frame, callees as
+  machine steps: 38) and `Exits` (results read back, returns, `memcpy` tail, walk steps, call
+  leaves: 34); `Steps` (leaf helpers: 39), `Vc` (assertions, ghost, cuts, plan, generic steps: 15),
+  `Cuts` (cut items: 26), `LeavesEntry` (7), `LeavesSkip` (fields 0..8: 36), `LeavesInt`
+  (fields 9..11: 34), `LeavesOpt` (fields 12..18: 28), each leaf file with its items.
+  **Choice:** (b); proofs moved unchanged but for D-S38.5-F6d, F6f. **Rule:** S38.8 (split by
+  cut point). **Undo:** merge the files back in the order above.
+
+### D-S38.5-F6b. F6: the nested proof `Pre._proof_1` pinned in `Spec.lean`
+- **Question:** `Pre` and `Post` referred to `F6.Pre._proof_1` (`NeZero 32`); with `Pre` moved to
+  `Final.lean` its name and the `zesu-status` hashes would change. **Choice:** as D-S38.5-F3b.
+  **Evidence:** used constants of `F6.Pre`/`F6.Post` at 7b910a6f: `[F6.Pre._proof_1, ...]`; after:
+  spec/pre/post hashes of all 35 functions equal to 7b910a6f's `map/status.json`. **Rule:**
+  D-S38.4f. **Undo:** remove the theorem and the two `attribute [local instance high]` lines.
+
+### D-S38.5-F6c. F6: the callees' generic lemmas copied under their old names
+- **Question:** F6 used 20 declarations of `Fn/F2/Lemmas.lean` / `Fn/F3/Lemmas.lean`
+  (`F2.wview`, `F2.bytesOf`, `F2.memByte_wview`, `F2.entry_match_vars`, `F2.setVars_wf`,
+  `F2.mem_eq_of_nowrite`, `F2.ofBytes1`, `F2.bigEndian_append`, `F2.bigEndian_lt`, `F2.shl_or`,
+  `F2.eq_bytesOf`, `F2.notOne`, `F3.word_of_bytes`, `F3.bytesAt_bytesOf`, `F3.checked_success`,
+  `F3.bigEndian_lt8`, `F3.decode_success` and their helpers); `zmap check` forbids importing them.
+  **Options:** (a) copy into `Fn/F6` under `F6`, renaming every use; (b) copy into `Fn/F6/Shared.lean`
+  under `ZesuExec.Fn.F6.F2` / `ZesuExec.Fn.F6.F3`, so `F2.wview` in namespace `F6` names the copy
+  and `F2.decode`, `F3.wordAt` still name the callees' `Spec.lean`. **Choice:** (b), no use site
+  changes. **Rule:** pitfall 3 of the dispatch; anything else: fewer changed lines. **Undo:** delete
+  `Shared.lean` and import the callees' lemmas (fails `zmap check`).
+
+### D-S38.5-F6d. F6: plan over `img` with the ghost `Sig img`
+- **Choice:** RECIPE "Functions with callees": `σ = Sig img` (`m`, `c2 : F2.Contract img`,
+  `c3 : F3.Contract img`, `rr : img.RoRange`, `sub : image.Sub img`); `kD`/`kN` take their `spec`
+  from `g.c2`/`g.c3`; `Entry img m` adds `rr` and `sub` (built at the entry cut from the ghost);
+  assertions `A… img m mh`; `cutR`/`cutL` read `g.m`; each leaf destructures `g` and `dsimp`s its
+  assertion (two lines per leaf); `to10..to12` state their exit at `⟨m, c2, c3, rr, sub⟩`;
+  `zesu_plan F6 (img) over image := vcPlan img`; items `∀ img, …`; `f6_spec_of (img) [RoRange img]
+  (h : image.Sub img) (hF2 : F2.Contract img) (hF3 : F3.Contract img) : Contract img`; `Final`:
+  `f6_spec := f6_spec_of zesuImage image_sub (F2.f2_spec_of …) (F3.f3_spec_of … (F2.f2_spec_of …))`.
+  `Spec` gains `bound := 2178` for `Contract`; `f6_spec` keeps the literal. **Rule:** S38.5.
+  **Undo:** n/a.
+
+### D-S38.5-F6e. F6: its image holds the two constants it reads
+- **Choice:** `rodata` of F6 in `map/convert.json`: `__anon_18759` (`0x80114fb8`, 80 bytes, the
+  error union `memcpy` copies; a legacy segment over 32 bytes, D55) and `__anon_17344`
+  (`0x801152b0`, 16 bytes, the `None` constant). `errConst_72`, `errConst_73`, `errConst_src` are
+  kernel `decide` over `F6.image` and reach `img` by `Image.Sub.rodata` (`e.sub`); `rodata_lt` and
+  `Fr.ro` use `e.rr`. The end theorems keep `Classical.choice` (pitfall 1 does not arise).
+  **Evidence:** `Image/Names.lean`; runs over `F6.image` give the same 24 cuts and leaves.
+  **Rule:** RECIPE step 1. **Undo:** n/a.
+
+### D-S38.5-F6f. F6: three budget checks by `simp only …; omega`
+- **Question:** `Nat.le_of_ble_eq_true rfl` for the budgets 2074, 2162 and 1301 (leaves at `+0x40`,
+  the entry, `+0x23c`) now hits the recursion limit (`Nat.ble` over the ghost's cut budget unfolds
+  instead of reducing to literals; `(by rfl)` fails the same way; smaller budgets still pass).
+  **Options:** (a) raise `maxRecDepth`; (b) prove
+  them as `to10..to12` do: `simp only [kD, c', cutR, F2.bound]; omega`. **Choice:** (b). **Rule:**
+  rule 26 (no raised limits); cheaper. **Undo:** n/a.
+
+### D-S38.5-F6g. F6: callers' imports
+- **Choice:** `F6/Sail` and `F6/Axioms` import `F6.Final`; `Axioms` also guards `f6_spec_of`;
+  `ZesuExec.lean` lists the new modules. `Compliance/F6` (via `F6.Sail`) and
+  `Compliance/ParentHeaderAgree` (via `F6.Spec`) unchanged. No other function calls F6. **Rule:**
+  S38.5 layout, import lines only. **Undo:** restore the import lines.
+
+### D-S38.5-F6h. F6: `cuts` and `callees` hashes change
+- **Question:** `zesu-status` reports new `cuts`/`callees` hashes for F6 (assertions over `Sig img`,
+  callees by contract) and new item files/lines. **Choice:** accept; spec/pre/post hashes and every
+  other function's entry are unchanged. **Rule:** S38.5 (statements and axiom lists unchanged; as
+  F2's conversion). **Undo:** n/a.
