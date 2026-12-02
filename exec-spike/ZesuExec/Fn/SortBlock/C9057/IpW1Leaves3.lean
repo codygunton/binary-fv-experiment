@@ -38,7 +38,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-! ## `B9057+0x52b4`: `firstA > 512` with `buffer2` empty is infeasible (`K > 512` → `buffer2` nonempty) -/
@@ -263,17 +263,17 @@ theorem B9057.leaf_5340_0 : LeafGoal B9057.plan B9057.plan.cuts[328]! (B9057.pla
     (by rw [r11]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
   have hsl' : SlotsAre m' (frame cfg m) (s2Base m x ++ S2.slots m x .b98) :=
     slots_frame hfk (by simp [s2Base, S2.slots, s2Pre, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
-  have g1 := (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1
-  have g19 := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19
+  have g1 := (SortBlock.Rotate.reg_at hm' 1).trans r1
+  have g19 := (SortBlock.Rotate.reg_at hm' 19).trans r19
   have g10 : m'.reg (Fin.ofNat 32 10) = w (yf m x - (x 10 + 1)) := by
     rd hm' 10
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, swVars, r10]
     rw [w_dec (by omega)]; congr 1
   have g11 : m'.reg (Fin.ofNat 32 11) = ip m (yb2s m x + (x 10 + 1)) + w 11 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.ptr 1 35).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.ptr 1 35).eval _ = _
     rw [Sym.eval_ptr, swBase1, r11, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
   have g21 : m'.reg (Fin.ofNat 32 21) = ip m (ya m x + (x 10 + 1)) + w 11 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 21]; show (Sym.ptr 0 35).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 21]; show (Sym.ptr 0 35).eval _ = _
     rw [Sym.eval_ptr, swBase0, r21, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
   have hG' : swG Gc (ya m x + x 10) (yb2s m x + x 10) =
       bswapG (tagG Gp (ya m x + yf m x) (yK m x) (yn m x)) (ya m x) (yb2s m x) (x 10 + 1) := by
@@ -326,8 +326,8 @@ theorem B9057.leaf_5340_1 : LeafGoal B9057.plan B9057.plan.cuts[328]! (B9057.pla
     (by rw [r11]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
   have hsl' : SlotsAre m' (frame cfg m) (s2Base m x ++ S2.slots m x .ce8) :=
     slots_frame hfk (by simp [s2Base, S2.slots, s2Pre, ip3S, i1B, Lv.slots, lvBase, ipPull, IpH9.slots]) hsl
-  have g1 := (ZesuExec.Fn.Rotate.reg_at hm' 1).trans r1
-  have g19 := (ZesuExec.Fn.Rotate.reg_at hm' 19).trans r19
+  have g1 := (SortBlock.Rotate.reg_at hm' 1).trans r1
+  have g19 := (SortBlock.Rotate.reg_at hm' 19).trans r19
   have hG' : swG Gc (ya m x + x 10) (yb2s m x + x 10) =
       bswapG (tagG Gp (ya m x + yf m x) (yK m x) (yn m x)) (ya m x) (yb2s m x) (yf m x) := by
     rw [hG, show yf m x = x 10 + 1 by omega]; exact bswapG_succ _ hx10 (.inr (.inl (by omega)))

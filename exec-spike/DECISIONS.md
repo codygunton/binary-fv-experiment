@@ -1654,3 +1654,91 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `{img : Image} (h : PreAt img m)` (they use no rodata fact) rather than `PreAt image`; the cuts
   and the plan are over `image`. **Rule:** anything else: smaller scope of later edits (a caller
   or a family copy can reuse them at any image). **Undo:** specialise `img` to `image`.
+
+## SortBlock: D-S38.5-SortBlock a–i. `sort.block.block` family converted (CvSortBlock, CvSortBlock2, 2026-12-02, branch `cv-sortblock`)
+
+### SortBlock D-S38.5-SortBlock-a. Both plans over one fixed image `imageC`
+- **Question:** S38.5's layout has the plan over an arbitrary `img` with each callee's
+  `Contract img` as a hypothesis. The engine's `exit_intro` (1,391 uses in the two copies) picks
+  the exit's cut with `decide`, which does not evaluate a plan that mentions a variable image.
+  **Options:** (a) plans over `img`, rewriting about 3,000 leaf statements and their proofs;
+  (b) plans over the closed image `imageC` (`Fn/SortBlock/Ctx.lean`: both copies' code and the
+  six callees'), with the callees' contracts over `imageC` in `Ctx`.
+- **Choice:** (b). `b10553_spec_of (img) (h : imageC.Sub img) (hctx : Ctx) : Contract img`;
+  `Final.lean` discharges `imageC_sub` and `ctx_holds` from the callees' `Final.lean`. The
+  leaf statements are unchanged. **Rule:** anything else: fewer changed lines. **Evidence:**
+  `Vc/Tactics.lean` `exit_intro`; `C10553/Proof.lean` `b10553_spec_of`. **Undo:** state the
+  plans over `img` (`Sig img` as F1) and give `b10553_spec_of` the callees' `Contract img`.
+
+### SortBlock D-S38.5-SortBlock-b. One context shared by both copies
+- **Choice:** `imageC` and `Ctx` cover both copies' callees (`BaLessThan`, `AeLessThan`,
+  `Rotate.C10572`, `Memmove`, `Memset`, `MemSwap.C9080`), so `C10553/Final.lean` also uses the
+  `AeLessThan` and `Swap9080` results, which only `C9057` calls. **Rule:** anything else: fewer
+  lines (one `Ctx`, one `ctx_holds`). **Undo:** split `Ctx` per copy.
+
+### SortBlock D-S38.5-SortBlock-c. The end theorems keep the family `Pre`
+- **Choice:** the copies' proof files keep `Pre cfg` through `abbrev Pre := PreI` in each
+  copy's `Runs.lean` (`PreI`: the old conjuncts over `imageC`, `Ctx` last); the end theorems name
+  `SortBlock.Pre` (old text, `Fn/SortBlock/Final.lean`). Measured: B10553 spec/pre/post
+  `072f3db2f8549b44`/`78de45794af7f810`/`8d11026a115e832f`, unchanged. **Rule:** S38.5
+  (statement hashes unchanged); fewer changed lines. **Undo:** write `PreI` at the 449 uses.
+
+### SortBlock D-S38.5-SortBlock-d. Merged generated files
+- **Choice:** the base merge kept `cv-mip`'s regenerated `map/` outputs and commits
+  `map/autoleaves/R9098.json`, which `cv-mip` left uncommitted; without it `zmap gen`
+  regenerates `C9098/Auto1.lean` in its old form. **Rule:** anything else: smaller scope.
+  **Undo:** drop the file and rerun the R9098 query.
+
+### SortBlock D-S38.5-SortBlock-e. The memmove and Ae forward modules removed
+- **Choice:** `Fn/Memmove/Proof.lean` and the Ae `Proof.lean` forward modules (kept only for
+  `SortBlock`'s imports) are deleted; `SortBlock` imports `Spec.lean`, the family `Final.lean`
+  the callees' `Final.lean`. **Rule:** the assignment (forwards removed with this conversion).
+  **Undo:** restore the two one-line modules.
+
+### SortBlock D-S38.5-SortBlock-f. Copies of the Rotate and mergeInPlace proof lemmas
+- **Question:** the copies used `Rotate/Cuts` and `MergeInPlace/{Spill,Steps,Bytes}`; `zmap
+  check` fails a converted function importing another function's module other than
+  `Spec`/`Addr`/`Image`. **Options:** (a) keep the imports (check fails); (b) a shared library
+  outside this item; (c) restate the parts used. **Choice:** (c): `Fn/SortBlock/RotCuts.lean`
+  (namespace `SortBlock.Rotate`) and `Slots.lean` (`SortBlock.MergeInPlace`), same statements
+  and proofs, as D-S38.5-L5392-a and D-S38.5-Swap9080-a. The copies' 1,871 fully qualified uses
+  `ZesuExec.Fn.Rotate.{reg_at,keeps_of,entryEnv_vars_lt}` (87 files) now read
+  `SortBlock.Rotate.…`; edited with the edit tool, one call per file. No trusted line added.
+  **Rule:** anything else: fewer trusted lines, then smaller scope. **Undo:** delete the two
+  files and import a shared library once one exists.
+
+### SortBlock D-S38.5-SortBlock-g. `Rotate.pre_hfit` restated as a `@[zesu_fact]` in `RotCuts.lean`
+- **Question:** with `Rotate/Cuts` no longer imported, no `@[zesu_fact]` lemma was in scope of
+  `C10553/Auto1`–`Auto5`, and their generated `leaf_diag` items failed (182 errors, "no goals"). The
+  cause is in `leaf_diag`: its first stage is `try (dsimp only at hA hc ⊢; zesu_facts)`. On the
+  unreachable cuts (assertion `False`, e.g. `B10553+0x5aac`) `dsimp` closes the goal; with a
+  fact in scope `zesu_facts` then fails, `try` undoes both and the later stages close the goal;
+  with none it succeeds on no goals and `leaf_diag` fails at its next `getMainGoal`. Measured
+  on the base and on this branch with the same leaf (`zesuFacts` = `[Rotate.pre_hfit]` vs `[]`).
+  **Options:** (a) fix `leaf_diag` (an engine change; rebuilds the whole tree, an engine merge);
+  (b) rerun the `zesu_auto` query (the failing items would become manual); (c) restate
+  `Rotate.pre_hfit` (with `pre_ram`, same statement and proof) as a `@[zesu_fact]` in
+  `RotCuts.lean`, giving the copies the fact set they had before.
+- **Choice:** (c). **Rule:** anything else: fewer changed lines, smaller scope. **Evidence:**
+  `Vc/Tactics.lean` `evalLeafDiag`; `Vc/Facts.lean` `addFacts`; `RotCuts.lean` `pre_hfit`.
+  **Undo:** fix `leaf_diag` so that a closed goal after its first stage counts as closed, then
+  delete the restated fact. Open for the next build review: the engine defect in (a).
+
+### SortBlock D-S38.5-SortBlock-h. Callee preconditions carry `Ctx`
+- **Choice:** a leaf that enters a callee over `imageC` proves `callee.Pre ∧ Ctx`: the
+  `memmoveC` call sites (`PwLeaves6` `0x3510`, `Ip3LeavesC`, `Ip3LeavesE`) give
+  `⟨cpy_pre …, hpre.ctx⟩`; the comparator helpers built on `call_pre_gen` (which already
+  returns `… ∧ Ctx`) lost a second `⟨?_, h.ctx⟩` (`Ip1LeavesB`, `Ip3LeavesB2`, `Ip3LeavesC`,
+  `Ip4Lib`, `IpLeafLib`, `QwLeavesC`). Calls through `Callee.memcpy` keep `MemcpyPre`. **Rule:**
+  follows from D-S38.5-SortBlock-a. **Undo:** with -a.
+
+### SortBlock D-S38.5-SortBlock-i. `C9057/Runs.lean` imports `MemSwap/C9080/Addr.lean`
+- **Question:** `zmap check`: `addr% Swap9080` in `C9057/Runs.lean` without importing its
+  `Addr.lean` (it came through `Image/Names` before). **Choice:** add the one import (allowed
+  by the S38.5 import rule). **Rule:** anything else: fewer lines. **Undo:** remove the line.
+
+### SortBlock incidents (recorded, no decision)
+- CvSortBlock: an edit-tool move with a relative path wrote `C10553/Final.lean` under
+  `/home/cody/zesislar` for a moment; it was moved back and the directories it created removed.
+- CvSortBlock's WIP commit `90477183` staged with `git add -A` restricted to explicit paths,
+  against rule 4's wording; this branch's later commits stage explicit paths only.

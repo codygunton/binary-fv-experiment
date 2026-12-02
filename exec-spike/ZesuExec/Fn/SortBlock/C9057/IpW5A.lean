@@ -39,7 +39,7 @@ end W5
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 set_option maxHeartbeats 400000 in
@@ -78,8 +78,8 @@ theorem B9057.leaf_7b50_0 : LeafGoal B9057.plan B9057.plan.cuts[386]! (B9057.pla
        lvU64Val hm' (by decide) rfl (by decide) (by
          simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 20 (by decide), r20, W5.w_sll5]),
        trivial⟩
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
-  have g26 := (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
+  have g26 := (SortBlock.Rotate.reg_at hm' 26).trans r26
   exit_intro
   all_goals dsimp only
   · exact he
@@ -139,8 +139,8 @@ theorem B9057.leaf_7b50_1 : LeafGoal B9057.plan B9057.plan.cuts[386]! (B9057.pla
        lvU64Val hm' (by decide) rfl (by decide) (by
          simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 20 (by decide), r20, W5.w_sll5]),
        trivial⟩
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
-  have g26 := (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
+  have g26 := (SortBlock.Rotate.reg_at hm' 26).trans r26
   have g12 : m'.reg (Fin.ofNat 32 12) = ip m (a + 0) + w 11 := by
     rd hm' 12
     simp only [Sym.eval_bin, BinOp.eval, s240, s368, ip, w, Nat.add_zero]
@@ -212,7 +212,7 @@ theorem B9057.leaf_7d38_0 : LeafGoal B9057.plan B9057.plan.cuts[388]! (B9057.pla
        lvU64Val hm' (by decide) rfl (by decide) (by
          simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 23 (by decide), r23, W5.w_sll5]),
        trivial⟩
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   have g14 : m'.reg (Fin.ofNat 32 14) = w (c - a) := by
     rd hm' 14
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 23 (by decide), r23, s376]
@@ -277,7 +277,7 @@ theorem B9057.leaf_7d38_1 : LeafGoal B9057.plan B9057.plan.cuts[388]! (B9057.pla
        lvU64Val hm' (by decide) rfl (by decide) (by
          simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 23 (by decide), r23, W5.w_sll5]),
        trivial⟩
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   have g14 : m'.reg (Fin.ofNat 32 14) = w (c - a) := by
     rd hm' 14
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 23 (by decide), r23, s376]

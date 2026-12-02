@@ -2402,7 +2402,7 @@ theorem B10553.leaf_1b9c_0 : LeafGoal B10553.plan B10553.plan.cuts[123]! (B10553
     hm' (envF_vars cfg m mh) hr2 hsl (fun _ => rfl) (by decide) (by simp [envF, entryEnv, Env.size, cfg_fs])
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   have hlo' : m'.reg (Fin.ofNat 32 10) = ptr m + w (cfg.E * (dec m D k + 4) + 104 + kb) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10 (by decide)]; exact hr1.1
+    rw [SortBlock.Rotate.reg_at hm' 10 (by decide)]; exact hr1.1
   exit_intro
   all_goals dsimp only
   · exact he

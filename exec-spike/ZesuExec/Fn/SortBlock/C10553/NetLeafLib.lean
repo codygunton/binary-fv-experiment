@@ -122,7 +122,7 @@ theorem swp_reg_next {env : Env} {lS : SState} {lo off c x kb : Nat} (hm : Match
     (henv : env.base 0 = mh.reg (Fin.ofNat 32 lo) - w off)
     (hr1 : mh.reg (Fin.ofNat 32 lo) = ptr m + w (cfg.E * (dec m D k + x) + off + kb)) (hc : c = off + 1) :
     m'.reg (Fin.ofNat 32 lo) = ptr m + w (cfg.E * (dec m D k + x) + off + (kb + 1)) := by
-  rw [ZesuExec.Fn.Rotate.reg_at hm lo hr32, hl, Sym.eval_ptr, henv, hr1, sub_off, hc]
+  rw [SortBlock.Rotate.reg_at hm lo hr32, hl, Sym.eval_ptr, henv, hr1, sub_off, hc]
   rw [BitVec.ofInt_natCast, add_w_add]; congr 2; omega
 
 /-- Position `b ≤ n` of the range (`b = n`: one past its end) is at most `len`. -/

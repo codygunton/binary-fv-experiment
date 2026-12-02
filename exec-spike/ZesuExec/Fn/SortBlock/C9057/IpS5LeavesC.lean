@@ -22,7 +22,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-! ## The search's model -/
@@ -126,8 +126,8 @@ theorem bnr_regs {m mh m' : Machine} {ss : SState} {g D s a b c d : Nat} {Gi : N
   obtain ⟨r19, r20, r24, r26, r9, r18, r22, r23, -⟩ := hr'
   have v := envF_vars cfg m mh
   refine ⟨?_, ?_⟩
-  · rw [ZesuExec.Fn.Rotate.reg_at hm' 9, h9, Sym.eval_var, v 22 (by decide), r22]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm' 23, h23]
+  · rw [SortBlock.Rotate.reg_at hm' 9, h9, Sym.eval_var, v 22 (by decide), r22]
+  · rw [SortBlock.Rotate.reg_at hm' 23, h23]
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v 10 (by decide), v 22 (by decide),
       v 9 (by decide), v 23 (by decide), r22, r9, r23]
     rw [show mh.reg (Fin.ofNat 32 10) = mh.reg 10 from rfl, h10]

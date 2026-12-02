@@ -105,7 +105,7 @@ theorem B9057.leaf_5b84_3 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' := SlotsAre.same hall hsl
   have g20 : m'.reg (Fin.ofNat 32 20) = w (xbs m x + (x 12 + 1) * xK m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 20]
+    rw [SortBlock.Rotate.reg_at hm' 20]
     show (Sym.bin .add (.var 20) (.var 23)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 20 (by decide), v 23 (by decide), r20, r23,
       C10553.w_add]
@@ -190,13 +190,13 @@ theorem B9057.leaf_5b84_1 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' := SlotsAre.same hall hsl
   have g20 : m'.reg (Fin.ofNat 32 20) = w (xbs m x + (x 12 + 1) * xK m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 20]
+    rw [SortBlock.Rotate.reg_at hm' 20]
     show (Sym.bin .add (.var 20) (.var 23)).eval _ = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v 20 (by decide), v 23 (by decide), r20, r23,
       C10553.w_add]
     rw [hm2, Nat.add_assoc]
   have g9 : m'.reg (Fin.ofNat 32 9) = w (xbs m x + x 12 * xK m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 9]
+    rw [SortBlock.Rotate.reg_at hm' 9]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20]
   have g18 := (Rotate.reg_at hm' 18).trans r18

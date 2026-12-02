@@ -15,7 +15,7 @@ open ZesuExec.Fn.SortBlock.C9057.S2
 set_option maxRecDepth 8000
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 namespace W1
@@ -119,7 +119,7 @@ theorem B9057.leaf_56c0_0 : LeafGoal B9057.plan B9057.plan.cuts[335]! (B9057.pla
   have hs' := hs.keep hst.2
   have hsl' := SlotsAre.same hall hsl
   have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x56f0 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12856 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]

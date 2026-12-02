@@ -1,5 +1,6 @@
 import ZesuExec.Fn.SortBlock.C9057.Spec
 import ZesuExec.Fn.SortBlock.NetCuts
+import ZesuExec.Fn.MemSwap.C9080.Addr
 
 /-!
 # `sort.block.block__anon_9057` (`B9057+0x0`, 8,773 instructions, 386 cut points): copy data and runs

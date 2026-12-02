@@ -218,4 +218,23 @@ theorem wsub_mod {a n : Nat} (h : a ≤ n) (hn : n < 18446744073709551616) :
     (18446744073709551616 - a + n) % 18446744073709551616 = n - a := by
   omega
 
+/-! ## The `@[zesu_fact]` of `Fn/Rotate/Cuts.lean`
+
+`zesu_facts` sees the same fact set as before the conversion, when the copies imported
+`Rotate/Cuts.lean` (`leaf_diag`'s first stage depends on it). -/
+
+section
+open ZesuExec.Fn.Rotate (Cfg PreAt ptr len)
+variable {c : Cfg} {img : Image} {m : Machine}
+
+theorem pre_ram (h : PreAt c img m) : Layout.ramLo ≤ (ptr m).toNat ∧
+    (ptr m).toNat + c.E * len m ≤ Layout.ramHi := by
+  have := h.2.2.2.2.1
+  simp [Machine.writable, Machine.inRange] at this; exact ⟨this.1, this.2⟩
+
+@[zesu_fact] theorem pre_hfit (h : PreAt c img m) : (ptr m).toNat + c.E * len m < 2 ^ 64 := by
+  have := (pre_ram h).2; unfold Layout.ramHi at this; omega
+
+end
+
 end ZesuExec.Fn.SortBlock.Rotate

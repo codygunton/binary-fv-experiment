@@ -20,7 +20,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 namespace W2
@@ -78,15 +78,15 @@ theorem W2.ebc_f10 {m mh m' : Machine} {x : Vars} {lS : SState}
   have kp : ∀ i ∈ [9, 18, 19, 20, 23, 24, 25, 26], m'.reg (Fin.ofNat 32 i) = mh.reg (Fin.ofNat 32 i) := by
     intro i hi
     have h32 : i < 32 := by simp at hi; omega
-    rw [ZesuExec.Fn.Rotate.reg_at hm i h32, hkeep i hi]; rfl
+    rw [SortBlock.Rotate.reg_at hm i h32, hkeep i hi]; rfl
   have g21 : m'.reg (Fin.ofNat 32 21) = ip m (x 9) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm 21 (by decide), h21]
+    rw [SortBlock.Rotate.reg_at hm 21 (by decide), h21]
     simp only [Sym.eval_ptr, S2.envIx, entryEnv, Env.base, List.getD_cons_succ, List.getD_cons_zero]
     rw [← hb1]; exact BitVec.add_zero _
   have g22 : m'.reg (Fin.ofNat 32 22) = w (ylb0 m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm 22 (by decide), h22]; exact r20
+    rw [SortBlock.Rotate.reg_at hm 22 (by decide), h22]; exact r20
   have g27 : m'.reg (Fin.ofNat 32 27) = ptr m := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm 27 (by decide), h27]
+    rw [SortBlock.Rotate.reg_at hm 27 (by decide), h27]
     simp only [Sym.eval_bin, Sym.eval_ptr, Sym.eval_var, BinOp.eval, S2.envIx, entryEnv, Env.base,
       List.getD_cons_succ, List.getD_cons_zero]
     rw [show (BitVec.ofInt 64 0 : Word) = 0 from rfl, show mh.reg (Fin.ofNat 32 22) - mh.reg (Fin.ofNat 32 21) =

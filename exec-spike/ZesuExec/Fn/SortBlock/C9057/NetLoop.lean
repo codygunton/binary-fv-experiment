@@ -251,7 +251,7 @@ theorem regs_of_ren {lS : SState} {env : Env} {rs tgt : List (Nat × NT)} {f : N
     split at hf
     · next r' hrr =>
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hf
-      rw [ZesuExec.Fn.Rotate.reg_at hm r hr32, hrr, Sym.eval_var, hv _ hf.1]
+      rw [SortBlock.Rotate.reg_at hm r hr32, hrr, Sym.eval_var, hv _ hf.1]
       exact regsAre_get hr (List.mem_map.mpr ⟨_, lk_mem hf.2, rfl⟩)
     · cases hf
 
@@ -308,14 +308,14 @@ theorem B9057.leaf_0_0 : LeafGoal B9057.plan B9057.plan.cuts[0]! (B9057.plan.lea
       hb 120 (denomS (.var 11)) _ rfl (by decide) h22,
       hb 128 (numerS (.var 11)) _ rfl (by decide) h128,
       hb 248 (.ptr 1 0) _ rfl (by decide) hp, trivial⟩
-  have r10 : m'.reg (Fin.ofNat 32 10) = w 0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; rfl
-  have r18 : m'.reg (Fin.ofNat 32 18) = w 0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 18]; rfl
+  have r10 : m'.reg (Fin.ofNat 32 10) = w 0 := by rw [SortBlock.Rotate.reg_at hm' 10]; rfl
+  have r18 : m'.reg (Fin.ofNat 32 18) = w 0 := by rw [SortBlock.Rotate.reg_at hm' 18]; rfl
   have r22 : m'.reg (Fin.ofNat 32 22) = w D := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 22]
+    rw [SortBlock.Rotate.reg_at hm' 22]
     have : ((runE_leaves[0]!).S.reg 22).eval (env0 cfg mh) = w D := by rw [reg22_eq]; exact h22
     exact this
   have r24 : m'.reg (Fin.ofNat 32 24) = w (len mh / D) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 24]
+    rw [SortBlock.Rotate.reg_at hm' 24]
     have : ((runE_leaves[0]!).S.reg 24).eval (env0 cfg mh) = w (len mh / D) := by
       rw [reg24_eq]; exact h24
     exact this
@@ -558,17 +558,17 @@ theorem B9057.leaf_20c_0 : LeafGoal B9057.plan B9057.plan.cuts[15]! (B9057.plan.
     hm' (envF_vars cfg m mh) hr2 hsl (fun _ => rfl) (by decide) (by simp [envF, entryEnv, Env.size, cfg_fs])
     (by simp [envF, entryEnv, Env.base]) sub_id redOf_ok hlo (len_lt hpre) (by decide)
   have g18 : m'.reg (Fin.ofNat 32 18) = w (dec m D (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 18]
+    rw [SortBlock.Rotate.reg_at hm' 18]
     show Sym.eval _ (Sym.bin .add (Sym.bin .add (Sym.var 18) (Sym.init 0 112 8)) (Sym.var 25)) = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, envF_vars cfg m mh _ (by decide : 18 < 32),
       envF_vars cfg m mh _ (by decide : 25 < 32)]
     exact hdec
   have g22 : m'.reg (Fin.ofNat 32 22) = w D := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 22]; exact s120
+    rw [SortBlock.Rotate.reg_at hm' 22]; exact s120
   have g24 : m'.reg (Fin.ofNat 32 24) = w (sS m D) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 24]; exact s112
+    rw [SortBlock.Rotate.reg_at hm' 24]; exact s112
   have g10 : m'.reg (Fin.ofNat 32 10) = w (num m D (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [SortBlock.Rotate.reg_at hm' 10]
     show Sym.eval _ (Sym.bin .sub (Sym.var 26) (Sym.bin .and (Sym.bin .add (Sym.var 19)
       (Sym.lit 18446744073709551615)) (Sym.init 0 120 8))) = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval,
@@ -696,7 +696,7 @@ theorem B9057.leaf_204_0 : LeafGoal B9057.plan B9057.plan.cuts[17]! (B9057.plan.
   simp only [NT.eval] at h10 h11
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
-  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x20c := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x20c := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   replace h1 : m'.reg 1 = _ := h1
   have hsl' := slots_keep hpre (fun j _ => hkeep _) hsl (by decide)
   have hi' := netItems_keep_mem hst.2 hi
@@ -738,7 +738,7 @@ theorem B9057.leaf_18ec_0 : LeafGoal B9057.plan B9057.plan.cuts[18]! (B9057.plan
   simp only [NT.eval] at h10 h11
   replace h10 : m'.reg 10 = _ := h10
   replace h11 : m'.reg 11 = _ := h11
-  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x18fc := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have h1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x18fc := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   replace h1 : m'.reg 1 = _ := h1
   have hsl' := slots_keep hpre (fun j _ => hkeep _) hsl (by decide)
   have hi' := netItems_keep_mem hst.2 hi

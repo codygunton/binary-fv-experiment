@@ -418,7 +418,7 @@ theorem regs_of_chk {n j j' fr : Nat} {lS : SState} {regs slots tgt : List (Nat 
     refine ⟨?_, ih hc⟩
     split at hf
     · next f htr =>
-      rw [ZesuExec.Fn.Rotate.reg_at hm r hr32, trSym_eval hregs hslots hred hl hlen htr,
+      rw [SortBlock.Rotate.reg_at hm r hr32, trSym_eval hregs hslots hred hl hlen htr,
         Lin.eval_of_norm (of_decide_eq_true hf), NT.lin_eval hsub hred hl]
     · cases hf
 

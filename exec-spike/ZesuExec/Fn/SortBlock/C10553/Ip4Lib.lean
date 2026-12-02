@@ -174,7 +174,6 @@ theorem cpyV_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byt
 theorem callV_pre (h : Pre cfg m) (hc : Common cfg m mh) {G : Nat → Nat → Byte} (hI : ItIs m mh G)
     {e : Nat} (he : e < len m) (ha0 : mh.reg 10 = ip m e) (ha1 : mh.reg 11 = vbase m)
     (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
-  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfit := pre_hfit h
   have hdj := h.2.2.2.2.2.2.1

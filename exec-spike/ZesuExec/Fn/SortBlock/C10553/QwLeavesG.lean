@@ -175,14 +175,14 @@ theorem B10553.leaf_2580_0 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (ZesuExec.Fn.Rotate.reg_at hm' 24).trans r24
+  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (SortBlock.Rotate.reg_at hm' 24).trans r24
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_hd hpre he hst.1 hlv hq hlt (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 10).trans e10) ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans s264)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 15).trans s280) ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272) g24
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 10).trans e10) ((SortBlock.Rotate.reg_at hm' 14).trans s264)
+      ((SortBlock.Rotate.reg_at hm' 15).trans s280) ((SortBlock.Rotate.reg_at hm' 20).trans s272) g24
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
@@ -224,13 +224,13 @@ theorem B10553.leaf_2580_1 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv
@@ -273,13 +273,13 @@ theorem B10553.leaf_2580_2 : LeafGoal B10553.plan B10553.plan.cuts[227]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv
@@ -319,14 +319,14 @@ theorem B10553.leaf_2b9c_0 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (ZesuExec.Fn.Rotate.reg_at hm' 24).trans r24
+  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (SortBlock.Rotate.reg_at hm' 24).trans r24
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_hd hpre he hst.1 hlv hq hlt (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 10).trans e10) ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans s264)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 15).trans s280) ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272) g24
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 10).trans e10) ((SortBlock.Rotate.reg_at hm' 14).trans s264)
+      ((SortBlock.Rotate.reg_at hm' 15).trans s280) ((SortBlock.Rotate.reg_at hm' 20).trans s272) g24
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
@@ -365,13 +365,13 @@ theorem B10553.leaf_2b9c_1 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv
@@ -411,13 +411,13 @@ theorem B10553.leaf_2b9c_2 : LeafGoal B10553.plan B10553.plan.cuts[251]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans r25)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans r25)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv
@@ -455,14 +455,14 @@ theorem B10553.leaf_2bc8_0 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (ZesuExec.Fn.Rotate.reg_at hm' 24).trans s408
+  have g24 : m'.reg (Fin.ofNat 32 24) = w (qv m D g j 4) := (SortBlock.Rotate.reg_at hm' 24).trans s408
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_hd hpre he hst.1 hlv hq hlt (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 10).trans e10) ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans s264)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 15).trans s280) ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272) g24
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans s416)
+      ((SortBlock.Rotate.reg_at hm' 10).trans e10) ((SortBlock.Rotate.reg_at hm' 14).trans s264)
+      ((SortBlock.Rotate.reg_at hm' 15).trans s280) ((SortBlock.Rotate.reg_at hm' 20).trans s272) g24
+      ((SortBlock.Rotate.reg_at hm' 25).trans s416)
   · have hb1 := bQh_eq (K := 2 ^ 20) hsl' (by simp [Qw.slots, qBase]) hlv hl26 g24 hel
     rw [hb0, hb1]; simp only [prZ]; omega
 
@@ -499,13 +499,13 @@ theorem B10553.leaf_2bc8_1 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans s416)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans s416)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv
@@ -543,13 +543,13 @@ theorem B10553.leaf_2bc8_2 : LeafGoal B10553.plan B10553.plan.cuts[252]! (B10553
   have hst := stepF_net hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hsl' := slotsAre_keep hm' (by decide) (by rfl) hsl
   have hkb := regs_run_keep hm' (by rfl) hb
-  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans e15
+  have g15 : m'.reg (Fin.ofNat 32 15) = w (lS m D (2 * g)) := (SortBlock.Rotate.reg_at hm' 15).trans e15
   exit_intro
   all_goals dsimp only
   · exact he
   · exact qwG_lv hpre he hst.1 hlv hq hge (slots_sub hsl' (by mem_sub)) hinv' (hs.keep hst.2) hkb
-      ((ZesuExec.Fn.Rotate.reg_at hm' 14).trans e14) g15 ((ZesuExec.Fn.Rotate.reg_at hm' 20).trans s272)
-      ((ZesuExec.Fn.Rotate.reg_at hm' 25).trans s416)
+      ((SortBlock.Rotate.reg_at hm' 14).trans e14) g15 ((SortBlock.Rotate.reg_at hm' 20).trans s272)
+      ((SortBlock.Rotate.reg_at hm' 25).trans s416)
   · unfold bLe
     rw [show m'.reg 15 = m'.reg (Fin.ofNat 32 15) from rfl, g15, lv_reg15 (qwG_lvOk hlv hq) hl26, hb0]
     have := log2_lS hlv

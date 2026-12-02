@@ -74,7 +74,7 @@ theorem B9057.leaf_5b84_0 : LeafGoal B9057.plan B9057.plan.cuts[344]! (B9057.pla
   have hcom' := common_keep hpre hcom hall hs2.1 hs2.2
   have hsl' := SlotsAre.same hall hsl
   have g9 : m'.reg (Fin.ofNat 32 9) = w (xbs m x + x 12 * xK m x) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 9]
+    rw [SortBlock.Rotate.reg_at hm' 9]
     show (Sym.var 20).eval _ = _
     rw [Sym.eval_var, v 20 (by decide), r20]
   have g18 := (Rotate.reg_at hm' 18).trans r18

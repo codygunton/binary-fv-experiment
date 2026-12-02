@@ -28,7 +28,7 @@ theorem qRegsRun {ss : SState} (hm : Match (envF cfg m mh) ss m') :
   | (r, v) :: l, hk, ⟨h1, h2⟩ => by
     simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hk
     refine ⟨?_, qRegsRun hm hk.2 h2⟩
-    rw [ZesuExec.Fn.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
+    rw [SortBlock.Rotate.reg_at hm r hk.1.1, hk.1.2, Sym.eval_var, envF_vars cfg m mh r hk.1.1]; exact h1
 
 /-- Callee-saved registers across a call. -/
 theorem qRegsSaved (hcs : ∀ i ∈ calleeSaved, m''.reg i = m'.reg i) :

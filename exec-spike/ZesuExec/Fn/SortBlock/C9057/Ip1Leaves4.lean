@@ -22,7 +22,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 /-! ## The comparator on an item (`a0`) and the frame copy at 12808 (`a1`) -/
@@ -227,7 +227,7 @@ theorem B9057.leaf_36f0_1 : LeafGoal B9057.plan B9057.plan.cuts[306]! (B9057.pla
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G1 := hs.keep fun _ _ _ _ => hall _
   have hv' : VCq m m' G1 (iF m D g s - a - 1) := hv.keep fun _ _ _ _ => hall _
   have hsl' := SlotsAre.same hall hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x3714 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x3714 := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12808 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]
@@ -360,7 +360,7 @@ theorem B9057.leaf_377c_0 : LeafGoal B9057.plan B9057.plan.cuts[308]! (B9057.pla
   have hs' : SliceIs cfg.E (len m) (ptr m) m' G1 := hs.keep fun _ _ _ _ => hall _
   have hv' : VCq m m' G1 (iF m D g s - a - 1) := hv.keep fun _ _ _ _ => hall _
   have hsl' := SlotsAre.same hall hsl
-  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x37ac := by rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+  have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x37ac := by rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g11 : m'.reg 11 = frame cfg m + w 12808 := by
     rw [show m'.reg 11 = m'.reg (Fin.ofNat 32 11) from rfl]
     rd hm' 11; simp [Sym.eval, envF, entryEnv, Env.base]

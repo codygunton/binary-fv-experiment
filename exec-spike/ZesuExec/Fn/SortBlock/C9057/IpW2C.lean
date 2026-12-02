@@ -22,7 +22,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 set_option maxHeartbeats 400000 in
@@ -63,7 +63,7 @@ theorem B9057.leaf_55f8_6 : LeafGoal B9057.plan B9057.plan.cuts[332]! (B9057.pla
   have hb1 : mh.reg 27 + ixHead mh = ip m (x 9) := by
     rw [show (27 : Fin 32) = Fin.ofNat 32 27 from rfl, r27, hoff]
   have g1 : m'.reg (Fin.ofNat 32 1) = w addr% B9057 + 0x5664 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 1]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 1]; rfl
   have g9 : m'.reg (Fin.ofNat 32 9) = w (x 5) := by
     rd hm' 9; simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, v, r26, r20]
     rw [w_sub' l1 (by omega), l3]

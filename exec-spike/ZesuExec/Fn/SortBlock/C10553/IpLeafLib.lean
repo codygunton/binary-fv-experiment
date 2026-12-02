@@ -226,7 +226,6 @@ theorem callFV_pre {off : Nat} (hoff : off + 104 ≤ cfg.fs) (h : Pre cfg m) (hc
     {G : Nat → Nat → Byte} (hI : ItIs m mh G) {e : Nat} (he : e < len m)
     (ha0 : mh.reg 10 = frame cfg m + w off) (ha1 : mh.reg 11 = ip m e)
     (hra : RetAligned mh) : BaLessThan.PreAt imageC mh ∧ Ctx := by
-  refine ⟨?_, h.ctx⟩
   obtain ⟨hl, hf, hlo, hhi, -⟩ := pre_stack h
   have hfit := pre_hfit h
   have hfs := cfg.fs_le

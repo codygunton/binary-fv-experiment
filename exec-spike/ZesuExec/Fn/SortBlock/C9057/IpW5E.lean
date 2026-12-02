@@ -201,7 +201,7 @@ end W5
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 set_option maxHeartbeats 400000 in
@@ -348,11 +348,11 @@ theorem B9057.leaf_781c_2 : LeafGoal B9057.plan B9057.plan.cuts[374]! (B9057.pla
   have g22 : m'.reg (Fin.ofNat 32 22) = w (2 ^ 64 - (b - 1)) := by
     rd hm' 22; simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, v, r22]
     exact W5.w_negP (by omega) (by omega)
-  have k9 : m'.reg (Fin.ofNat 32 9) = _ := (ZesuExec.Fn.Rotate.reg_at hm' 9).trans r9
-  have k18 : m'.reg (Fin.ofNat 32 18) = _ := (ZesuExec.Fn.Rotate.reg_at hm' 18).trans r18
-  have k20 : m'.reg (Fin.ofNat 32 20) = _ := (ZesuExec.Fn.Rotate.reg_at hm' 20).trans r20
-  have k21 : m'.reg (Fin.ofNat 32 21) = _ := (ZesuExec.Fn.Rotate.reg_at hm' 21).trans r21
-  have k27 : m'.reg (Fin.ofNat 32 27) = _ := (ZesuExec.Fn.Rotate.reg_at hm' 27).trans r27
+  have k9 : m'.reg (Fin.ofNat 32 9) = _ := (SortBlock.Rotate.reg_at hm' 9).trans r9
+  have k18 : m'.reg (Fin.ofNat 32 18) = _ := (SortBlock.Rotate.reg_at hm' 18).trans r18
+  have k20 : m'.reg (Fin.ofNat 32 20) = _ := (SortBlock.Rotate.reg_at hm' 20).trans r20
+  have k21 : m'.reg (Fin.ofNat 32 21) = _ := (SortBlock.Rotate.reg_at hm' 21).trans r21
+  have k27 : m'.reg (Fin.ofNat 32 27) = _ := (SortBlock.Rotate.reg_at hm' 27).trans r27
   exit_intro
   all_goals dsimp only
   · exact he

@@ -96,17 +96,17 @@ theorem ee84_regs (hm : Match (envF cfg m mh) ss m')
   have s256 := lvSlot hsl (off := 256) (v := pmk m 24) (by simp [P3.slots, i3L, i3P, i3D, i1B, Lv.slots, lvBase])
   have s248 := lvSlot hsl (off := 248) (v := ptr m) (by simp [P3.slots, i3L, i3P, i3D, i1B, Lv.slots, lvBase])
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, trivial⟩
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 11, r11, s200, Nat.sub_sub]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 12, r12]; simp [Sym.eval, envF, entryEnv, Env.base]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 13, r13, s184]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 20, r20]
+  · rw [SortBlock.Rotate.reg_at hm 11, r11, s200, Nat.sub_sub]
+  · rw [SortBlock.Rotate.reg_at hm 12, r12]; simp [Sym.eval, envF, entryEnv, Env.base]
+  · rw [SortBlock.Rotate.reg_at hm 13, r13, s184]
+  · rw [SortBlock.Rotate.reg_at hm 20, r20]
     simp only [Sym.eval_bin, Sym.eval_lit, BinOp.eval, s216]
     rw [show BitVec.ofNat 64 1 = w 1 from rfl, w_add]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 23, r23]
+  · rw [SortBlock.Rotate.reg_at hm 23, r23]
     simp only [Sym.eval_bin, BinOp.eval, s200, s216]
     rw [w_add, show iF m D g s - a - 1 + a = iF m D g s - 1 by omega]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 24, r24, s256]
-  · rw [ZesuExec.Fn.Rotate.reg_at hm 27, r27, s248]
+  · rw [SortBlock.Rotate.reg_at hm 24, r24, s256]
+  · rw [SortBlock.Rotate.reg_at hm 27, r27, s248]
 
 end
 

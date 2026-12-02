@@ -19,7 +19,7 @@ set_option maxRecDepth 8000
 
 /-- A register of the run's final state, evaluated. -/
 local macro "rd " h:term:max r:num : tactic =>
-  `(tactic| (rw [ZesuExec.Fn.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
+  `(tactic| (rw [SortBlock.Rotate.reg_at $h $r]; simp only [SState.reg, Nat.reduceEqDiff, if_false,
     List.getD_cons_succ, List.getD_cons_zero]))
 
 set_option maxHeartbeats 400000 in
@@ -47,7 +47,7 @@ theorem B9057.leaf_7f2c_0 : LeafGoal B9057.plan B9057.plan.cuts[390]! (B9057.pla
   have hst := lvStepF hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hall := lvStepNil hpre hcom hm' hso rfl (by decide)
   have hsl' := SlotsAre.same hall hsl
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   exit_intro
   all_goals dsimp only
   · exact he
@@ -97,7 +97,7 @@ theorem B9057.leaf_7f2c_1 : LeafGoal B9057.plan B9057.plan.cuts[390]! (B9057.pla
   have hst := lvStepF hpre hcom hm' hso ⟨rfl, by decide, rfl, rfl⟩
   have hall := lvStepNil hpre hcom hm' hso rfl (by decide)
   have hsl' := SlotsAre.same hall hsl
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   have g10 : m'.reg (Fin.ofNat 32 10) = ip m (a + 0) + w 11 := by
     rd hm' 10
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, s240, s368, ip, w, Nat.add_zero]

@@ -269,18 +269,18 @@ theorem B10553.leaf_0_0 : LeafGoal B10553.plan B10553.plan.cuts[0]! (B10553.plan
       hb 320 (.ptr 1 624) _ rfl (by decide) (hp 624),
       hb 328 (.ptr 1 520) _ rfl (by decide) (hp 520), trivial⟩
   have r9 : m'.reg (Fin.ofNat 32 9) = ptr mh + w 0 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 9]; exact hp 0
-  have r10 : m'.reg (Fin.ofNat 32 10) = w 0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 9]; exact hp 0
+  have r10 : m'.reg (Fin.ofNat 32 10) = w 0 := by rw [SortBlock.Rotate.reg_at hm' 10]; rfl
   have r12 : m'.reg (Fin.ofNat 32 12) = w (len mh) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 12]; exact (w_len mh).symm
+    rw [SortBlock.Rotate.reg_at hm' 12]; exact (w_len mh).symm
   have r14 : m'.reg (Fin.ofNat 32 14) = w (len mh % D) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 14]; exact h14
+    rw [SortBlock.Rotate.reg_at hm' 14]; exact h14
   have r15 : m'.reg (Fin.ofNat 32 15) = w (len mh / D) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 15]; exact h15
+    rw [SortBlock.Rotate.reg_at hm' 15]; exact h15
   have r20 : m'.reg (Fin.ofNat 32 20) = w D := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 20]; exact h20
-  have r24 : m'.reg (Fin.ofNat 32 24) = w 0 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 24]; rfl
-  have r27 : m'.reg (Fin.ofNat 32 27) = w 4 := by rw [ZesuExec.Fn.Rotate.reg_at hm' 27]; rfl
+    rw [SortBlock.Rotate.reg_at hm' 20]; exact h20
+  have r24 : m'.reg (Fin.ofNat 32 24) = w 0 := by rw [SortBlock.Rotate.reg_at hm' 24]; rfl
+  have r27 : m'.reg (Fin.ofNat 32 27) = w 4 := by rw [SortBlock.Rotate.reg_at hm' 27]; rfl
   exit_intro
   all_goals dsimp only
   · exact he
@@ -506,13 +506,13 @@ theorem B10553.leaf_288_0 : LeafGoal B10553.plan B10553.plan.cuts[17]! (B10553.p
   simp only [RegsAre, List.map, NT.eval] at hR'
   obtain ⟨g9, g12, g14, g15, g20, g27, -⟩ := hR'
   have g24 : m'.reg (Fin.ofNat 32 24) = w (dec m D (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 24]
+    rw [SortBlock.Rotate.reg_at hm' 24]
     show Sym.eval _ (Sym.bin .add (Sym.bin .add (Sym.var 24) (Sym.var 15)) (Sym.init 0 416 8)) = _
     simp only [Sym.eval_bin, Sym.eval_var, BinOp.eval, envF_vars cfg m mh _ (by decide : 24 < 32),
       envF_vars cfg m mh _ (by decide : 15 < 32)]
     exact hdec
   have g10 : m'.reg (Fin.ofNat 32 10) = w (num m D (k + 1)) := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10]
+    rw [SortBlock.Rotate.reg_at hm' 10]
     show Sym.eval _ (Sym.bin .sub (Sym.var 19) (Sym.bin .and (Sym.bin .add (Sym.init 0 408 8)
       (Sym.lit 18446744073709551615)) (Sym.init 0 272 8))) = _
     simp only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, BinOp.eval, envF_vars cfg m mh _ (by decide : 19 < 32)]

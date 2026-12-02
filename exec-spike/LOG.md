@@ -2435,3 +2435,26 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
 - Checks: `tools/build.py` whole tree rc 0 (1112 jobs); `zesu-status` B10553 spec/pre/post
   `072f3db2f8549b44`/`78de45794af7f810`/`8d11026a115e832f` (= `map/status.json`); `zmap check`
   pass. Cones: `SortBlock/Spec.lean` 365 modules, `C10553/NetLeaves4.lean` 7. Ledger 919.
+
+## S38.5 SortBlock converted (CvSortBlock, CvSortBlock2, 2026-12-02, branch `cv-sortblock`)
+- `map/convert.json` item `SortBlock` (B10553, B9057, jump tables `B10553.jt0`, `B9057.jt0`),
+  `converted: true`; `zmap gen`: both copies' `Addr.lean`, `Image.lean`, `Image/All.lean`.
+  Family: `Spec.lean` (`PreAt c img`), `Ctx.lean` (`imageC`, `Ctx`), `RotCuts.lean`, `Slots.lean`
+  (D-S38.5-SortBlock-f, -g), `Cuts`/`NetCuts` with `PreI`, `Final.lean` (`Pre`, `imageC_sub`,
+  `ctx_holds`). Copies: `Spec.lean` (`Contract`), plans and runs over `imageC`
+  (D-S38.5-SortBlock-a, -b), `abbrev Pre := PreI` (-c); `C10553/Proof.lean`
+  `b10553_spec_image`, `b10553_spec_of`; `C10553/Final.lean`, `C9057/Final.lean` (were
+  `NonVac.lean`). Memmove and Ae forward modules removed (-e).
+- Fixes after the WIP commit `90477183` (CvSortBlock2): 87 files' `ZesuExec.Fn.Rotate.*` names
+  repointed (-f); `pre_hfit` restated as a `@[zesu_fact]` (-g); `Ctx` at three `memmoveC` call
+  sites and six doubled wraps removed (-h); `Ip3States` uses `PreI`; `C9057/Runs.lean` imports
+  `MemSwap/C9080/Addr` (-i).
+- Checks: `tools/build.py ZesuExec/Fn/SortBlock` rc 0 (633 jobs; `B10553: 1467 items, 183 auto,
+  1284 manual, 0 open`); whole tree rc 0 (1120 jobs); `zesu-status` against the base: spec/pre/post
+  of all 35 functions unchanged (B10553 `072f3db2f8549b44`/`78de45794af7f810`/
+  `8d11026a115e832f`), only B10553's and B9057's `cuts`/`callees` hashes changed; axiom guards
+  unchanged, new guard `b10553_spec_of` `[propext, Classical.choice, Quot.sound]` (checked by
+  `#print axioms` under `#guard_msgs`); `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: B10553, B9057 converted (16 of 35).
+  Cones: `SortBlock/Spec.lean` 365 → 368, `C10553/NetLeaves4.lean` 7 → 8. Ledger 919
+  (CvSortBlock), 920 (CvSortBlock2), closed.

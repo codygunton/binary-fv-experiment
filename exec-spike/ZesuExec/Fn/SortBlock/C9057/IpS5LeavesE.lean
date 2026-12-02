@@ -52,14 +52,14 @@ theorem B9057.leaf_7bec_0 : LeafGoal B9057.plan B9057.plan.cuts[387]! (B9057.pla
   rw [swG_revAt (Gi) (lo := a) (L := b) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
   have gY : m'.reg (Fin.ofNat 32 12) = ip m (a + d + 1) + w 11 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 12]; show (Sym.ptr 1 35).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 12]; show (Sym.ptr 1 35).eval _ = _
     rw [Sym.eval_ptr, swBase1, r12, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
   have gX : m'.reg (Fin.ofNat 32 13) = ip m (a + b - 1 - d - 1) + w 12 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 13]; show (Sym.ptr 0 (-12)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 13]; show (Sym.ptr 0 (-12)).eval _ = _
     rw [Sym.eval_ptr, swBase0, r13, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
-  have g14 := (ZesuExec.Fn.Rotate.reg_at hm' 14).trans r14
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
-  have g26 := (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26
+  have g14 := (SortBlock.Rotate.reg_at hm' 14).trans r14
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
+  have g26 := (SortBlock.Rotate.reg_at hm' 26).trans r26
   exit_intro
   all_goals dsimp only
   · exact he
@@ -105,8 +105,8 @@ theorem B9057.leaf_7bec_1 : LeafGoal B9057.plan B9057.plan.cuts[387]! (B9057.pla
     (by rw [r12]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
   rw [swG_revAt (Gi) (lo := a) (L := b) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
-  have g26 := (ZesuExec.Fn.Rotate.reg_at hm' 26).trans r26
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
+  have g26 := (SortBlock.Rotate.reg_at hm' 26).trans r26
   rw [show d + 1 = b / 2 by omega, revAt_full] at hs'
   exit_intro
   all_goals dsimp only
@@ -152,14 +152,14 @@ theorem B9057.leaf_7de0_0 : LeafGoal B9057.plan B9057.plan.cuts[389]! (B9057.pla
   rw [swG_revAt (rev a b Gi) (lo := a + b) (L := c - (a + b)) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
   have gY : m'.reg (Fin.ofNat 32 10) = ip m (a + b + d + 1) + w 11 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; show (Sym.ptr 1 35).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 10]; show (Sym.ptr 1 35).eval _ = _
     rw [Sym.eval_ptr, swBase1, r10, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
   have gX : m'.reg (Fin.ofNat 32 11) = ip m (c - 1 - d - 1) + w 12 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.ptr 0 (-12)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.ptr 0 (-12)).eval _ = _
     rw [Sym.eval_ptr, swBase0, r11, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
-  have g14 := (ZesuExec.Fn.Rotate.reg_at hm' 14).trans r14
-  have g15 := (ZesuExec.Fn.Rotate.reg_at hm' 15).trans r15
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g14 := (SortBlock.Rotate.reg_at hm' 14).trans r14
+  have g15 := (SortBlock.Rotate.reg_at hm' 15).trans r15
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   exit_intro
   all_goals dsimp only
   · exact he
@@ -205,8 +205,8 @@ theorem B9057.leaf_7de0_1 : LeafGoal B9057.plan B9057.plan.cuts[389]! (B9057.pla
     (by rw [r10]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
   rw [swG_revAt (rev a b Gi) (lo := a + b) (L := c - (a + b)) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
-  have g14 := (ZesuExec.Fn.Rotate.reg_at hm' 14).trans r14
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g14 := (SortBlock.Rotate.reg_at hm' 14).trans r14
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   rw [show d + 1 = (c - (a + b)) / 2 by omega, revAt_full] at hs'
   exit_intro
   all_goals dsimp only
@@ -252,13 +252,13 @@ theorem B9057.leaf_7f90_0 : LeafGoal B9057.plan B9057.plan.cuts[391]! (B9057.pla
   rw [swG_revAt (rev (a + b) (c - (a + b)) (rev a b Gi)) (lo := a) (L := c - a) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
   have gY : m'.reg (Fin.ofNat 32 10) = ip m (a + d + 1) + w 11 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 10]; show (Sym.ptr 1 35).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 10]; show (Sym.ptr 1 35).eval _ = _
     rw [Sym.eval_ptr, swBase1, r10, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
   have gX : m'.reg (Fin.ofNat 32 11) = ip m (c - 1 - d - 1) + w 12 := by
-    rw [ZesuExec.Fn.Rotate.reg_at hm' 11]; show (Sym.ptr 0 (-12)).eval _ = _
+    rw [SortBlock.Rotate.reg_at hm' 11]; show (Sym.ptr 0 (-12)).eval _ = _
     rw [Sym.eval_ptr, swBase0, r11, pSubC, ip, ip, add_w_add]; exact pAddInt (by omega)
-  have g12 := (ZesuExec.Fn.Rotate.reg_at hm' 12).trans r12
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g12 := (SortBlock.Rotate.reg_at hm' 12).trans r12
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   exit_intro
   all_goals dsimp only
   · exact he
@@ -304,7 +304,7 @@ theorem B9057.leaf_7f90_1 : LeafGoal B9057.plan B9057.plan.cuts[391]! (B9057.pla
     (by rw [r10]; exact pSubC _ _) (by omega) (by omega) (by omega) hs
   rw [swG_revAt (rev (a + b) (c - (a + b)) (rev a b Gi)) (lo := a) (L := c - a) (by omega) (.inr ⟨by omega, by omega⟩)] at hs'
   have hsl' := slots_frame hfk (by simp [S5.slots, s5B, i1B, Lv.slots, lvBase, ipPull]) hsl
-  have g23 := (ZesuExec.Fn.Rotate.reg_at hm' 23).trans r23
+  have g23 := (SortBlock.Rotate.reg_at hm' 23).trans r23
   rw [show d + 1 = (c - a) / 2 by omega, revAt_full] at hs'
   exit_intro
   all_goals dsimp only
