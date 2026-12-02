@@ -1,12 +1,9 @@
 import ZesuExec.Fn.MemSwap.C9080.Vc
-import ZesuExec.Fn.MergeInPlace.Steps
-import ZesuExec.Fn.MergeInPlace.Lemmas
-import ZesuExec.Fn.MergeInPlace.Bytes
 
 /-!
 # `mem.swap__anon_9080`: lemmas for the cut lemmas and leaves
 
-* frame and element facts from `Pre`; `cutE_facts`, `cutQ_facts` (what `CutOK` needs at the two
+* frame and element facts from `PreAt img`; `cutE_facts`, `cutQ_facts` (what `CutOK` needs at the two
   entry cuts);
 * `swapB`, `sameB`: the leaf's write list, read with `memSrc`, exchanges the two elements
   (`S0`) or leaves the one element as it was (`SQ`), checked by `decide`;
@@ -15,14 +12,13 @@ import ZesuExec.Fn.MergeInPlace.Bytes
 
 namespace ZesuExec.Fn.MemSwap.C9080
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (ovL match_ovL keepsB keeps_of reg_at inW_entry mem_of_src memSrc)
 
 section
-variable {m : Machine}
+variable {img : Image} {m : Machine}
 
 /-! ## The frame and the elements -/
 
-theorem pre_frame (h : Pre m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
+theorem pre_frame (h : PreAt img m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
     Layout.ramLo ≤ (frame m).toNat ∧ (m.reg 2).toNat ≤ Layout.ramHi ∧
     Layout.ramLo + fs ≤ (m.reg 2).toNat := by
   obtain ⟨-, ⟨-, hlo, hhi, -⟩, -⟩ := h
@@ -32,12 +28,12 @@ theorem pre_frame (h : Pre m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
   have : (m.reg 2).toNat < 2 ^ 64 := (m.reg 2).isLt
   refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
-theorem in_frame (h : Pre m) {j : Nat} (hj : j < fs) : InRange (frame m) fs (frame m + w j) := by
+theorem in_frame (h : PreAt img m) {j : Nat} (hj : j < fs) : InRange (frame m) fs (frame m + w j) := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   unfold InRange
   rw [toNat_add_ofNat (by unfold Layout.ramHi at hhi; omega)]; omega
 
-theorem frame_ok (h : Pre m) : RegionOk ((frame m, fs), frameR) := by
+theorem frame_ok (h : PreAt img m) : RegionOk ((frame m, fs), frameR) := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   have := h.2.1.1
   refine ⟨by simp [frameR], ?_, ?_⟩
@@ -67,7 +63,7 @@ theorem elem_byte {p : Word} (h : ElemOk m p) {j : Nat} (hj : j < E) :
 
 /-! ## Cut facts -/
 
-theorem cutE_facts (h : Pre m) (hd : Disjoint (m.reg 10, E) (m.reg 11, E)) :
+theorem cutE_facts (h : PreAt img m) (hd : Disjoint (m.reg 10, E) (m.reg 11, E)) :
     Env.WF (env0 m) S0 ∧ Match (env0 m) S0 m := by
   have hh := h
   obtain ⟨-, hst, -, hx, hy, -, hdxf, hdyf⟩ := hh
@@ -94,7 +90,7 @@ theorem cutE_facts (h : Pre m) (hd : Disjoint (m.reg 10, E) (m.reg 11, E)) :
       · simpa [entryEnv, Env.base] using hx.2 j (by simpa [entryEnv, Env.size] using hj)
       · simpa [entryEnv, Env.base] using hy.2 j (by simpa [entryEnv, Env.size] using hj)
 
-theorem cutQ_facts (h : Pre m) (he : m.reg 10 = m.reg 11) :
+theorem cutQ_facts (h : PreAt img m) (he : m.reg 10 = m.reg 11) :
     Env.WF (envQ m) SQ ∧ Match (envQ m) SQ m := by
   have hh := h
   obtain ⟨-, hst, -, hx, -, -, hdxf, -⟩ := hh
@@ -145,7 +141,7 @@ theorem ret_of {regs : List (Word × Nat)} {lS : SState} {m' : Machine}
   · have := hk i.val ((List.mem_erase_of_ne h2).mpr (List.mem_map.mpr ⟨i, hi, rfl⟩))
     simpa [Fin.ofNat, Nat.mod_eq_of_lt i.isLt] using this
 
-theorem E_post {lS : SState} {m' : Machine} (h : Pre m)
+theorem E_post {lS : SState} {m' : Machine} (h : PreAt img m)
     (hm : Match (env0 m) lS m') (hso : SameOutside (InWritable (env0 m) S0) m m')
     (hpc : m'.pc = (Sym.bin .and (.var 1) (.lit 18446744073709551614)).eval (env0 m))
     (hsp : lS.reg 2 = .ptr 0 fs) (hcs : keepsB lS ((calleeSaved.map (·.val)).erase 2) = true)
@@ -172,7 +168,7 @@ theorem E_post {lS : SState} {m' : Machine} (h : Pre m)
       at this
     rw [this]; exact elem_byte hx hj
 
-theorem Q_post {lS : SState} {m' : Machine} (h : Pre m) (he : m.reg 10 = m.reg 11)
+theorem Q_post {lS : SState} {m' : Machine} (h : PreAt img m) (he : m.reg 10 = m.reg 11)
     (hm : Match (envQ m) lS m') (hso : SameOutside (InWritable (envQ m) SQ) m m')
     (hpc : m'.pc = (Sym.bin .and (.var 1) (.lit 18446744073709551614)).eval (envQ m))
     (hsp : lS.reg 2 = .ptr 0 fs) (hcs : keepsB lS ((calleeSaved.map (·.val)).erase 2) = true)

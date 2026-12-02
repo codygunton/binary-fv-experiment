@@ -72,6 +72,9 @@
     "symbols": ["main.buildAccessedEntries__struct_5732.lt"], "rodata": []}]},
   {"item": "BaLessThan", "dir": "ZesuExec/Fn/BaLessThan", "converted": true, "functions": [
    {"ns": "L5392", "lean_ns": "ZesuExec.Fn.BaLessThan", "dir": "ZesuExec/Fn/BaLessThan",
-    "symbols": ["transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan"], "rodata": []}]}
+    "symbols": ["transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan"], "rodata": []}]},
+  {"item": "MemSwap", "dir": "ZesuExec/Fn/MemSwap", "converted": true, "functions": [
+   {"ns": "Swap9080", "lean_ns": "ZesuExec.Fn.MemSwap.C9080", "dir": "ZesuExec/Fn/MemSwap/C9080",
+    "symbols": ["mem.swap__anon_9080"], "rodata": []}]}
   ]
  }

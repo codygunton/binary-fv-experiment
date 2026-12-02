@@ -1,5 +1,5 @@
-import ZesuExec.Fn.Common
-import ZesuExec.Image.Names
+import ZesuExec.Fn.MemSwap.C9080.Addr
+import ZesuExec.Fn.Base
 
 /-!
 # `mem.swap__anon_9080` (`Swap9080+0x0`, 82 instructions): contract
@@ -17,10 +17,12 @@ reads `b`'s bytes `17`–`23`), but `a = b` and disjoint elements both swap: wit
 store writes back the byte it read. `Pre` allows exactly these two cases (Zig's `*T` arguments
 are either the same element or two different elements of one array).
 
-`Pre`: rodata loaded, an 80-byte frame below `sp`, a 4-aligned return address, the two
-24-byte elements present and writable, equal or disjoint, and disjoint from the frame.
+`PreAt img` (over the image `img`; programme plan S38.4): rodata loaded, an 80-byte frame below
+`sp`, a 4-aligned return address, the two 24-byte elements present and writable, equal or
+disjoint, and disjoint from the frame.
 `Post`: a return (callee-saved registers restored), memory changed only in the two elements and
 the frame, and each element holds the other's entry bytes.
+`Contract img` is `Spec` over `img`; `Final.lean` states it at `zesuImage` (`Pre`, `swap9080_spec`).
 -/
 
 namespace ZesuExec.Fn.MemSwap.C9080
@@ -43,8 +45,9 @@ def frame (m : Machine) : Word := m.reg 2 - w fs
 def ElemOk (m : Machine) (p : Word) : Prop :=
   Machine.writable p.toNat E = true ∧ ∀ j < E, (m.mem (p + w j)).isSome
 
-def Pre (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m fs ∧ RetAligned m ∧
+/-- The precondition over the image `img` (`Final.lean`: `Pre` is `PreAt zesuImage`). -/
+def PreAt (img : Image) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m fs ∧ RetAligned m ∧
   ElemOk m (m.reg 10) ∧ ElemOk m (m.reg 11) ∧
   (m.reg 10 = m.reg 11 ∨ Disjoint (m.reg 10, E) (m.reg 11, E)) ∧
   Disjoint (m.reg 10, E) (frame m, fs) ∧ Disjoint (m.reg 11, E) (frame m, fs)
@@ -57,5 +60,8 @@ def Post (m m' : Machine) : Prop :=
   Returns m m' ∧ SameOutside (Writes m) m m' ∧
   ∀ j < E, m'.mem (m.reg 10 + w j) = m.mem (m.reg 11 + w j) ∧
     m'.mem (m.reg 11 + w j) = m.mem (m.reg 10 + w j)
+
+/-- The contract over the image `img`. -/
+def Contract (img : Image) : Prop := Spec img entry bound (PreAt img) Post
 
 end ZesuExec.Fn.MemSwap.C9080
