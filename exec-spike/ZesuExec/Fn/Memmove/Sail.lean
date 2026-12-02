@@ -1,6 +1,5 @@
-import ZesuExec.Fn.Memmove.Proof
+import ZesuExec.Fn.Memmove.Final
 import ZesuExec.Sail.Run
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-! # `memmove` at the Sail level: `sail_reaches` applied to `memmove_spec` -/

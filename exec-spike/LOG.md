@@ -2390,3 +2390,9 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   (L5392 `d93f6838907dc3de`/`9f40f1a26bf1a5f5`/`09853ff3f7f60da5`; cuts/callees changed);
   axiom guards unchanged plus `l5392_spec_of` (all three); `make -C tools/zmap map test` rc 0
   (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: L5392 converted. Ledger 917.
+## S38.5 Memmove (CvMemmove, 2026-12-02, branch `cv-memmove`)
+- `Fn/Memmove` converted (`map/convert.json`); `zmap gen` wrote `Addr`, `Image`, `Image/All`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` output equal to `map/status.json`;
+  `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
+  layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: memmove
+  converted (6 of 35).
