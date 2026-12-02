@@ -2355,3 +2355,9 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+## S38.5 Memmove (CvMemmove, 2026-12-02, branch `cv-memmove`)
+- `Fn/Memmove` converted (`map/convert.json`); `zmap gen` wrote `Addr`, `Image`, `Image/All`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` output equal to `map/status.json`;
+  `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
+  layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: memmove
+  converted (6 of 35).

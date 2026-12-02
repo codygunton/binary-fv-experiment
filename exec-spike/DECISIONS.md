@@ -1456,3 +1456,24 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+### D-S38.5-Memmove-a. Memmove: `memmove_spec` not through `image_sub`
+- **Question:** RECIPE step 6 writes `f_spec := f_spec_of zesuImage image_sub`; `Image.Sub.of_check`
+  (hence `Memmove.image_sub`) depends on `Classical.choice`, and `memmove_spec` listed `[propext,
+  Quot.sound]`. **Options:** (a) follow the recipe and change the guarded list; (b) prove the
+  contract over any image from its four fetch facts (`Run.lean` `spec_of_fetch`) and close
+  `memmove_spec` with those facts at `zesuImage` by kernel `decide` (as before the conversion),
+  `memmove_spec_of` from `Spec.of_sub`. **Choice:** (b). **Rule:** assignment (axiom lists
+  unchanged), plan rule 7. **Evidence:** `#print axioms` of `Image.Sub.of_check`,
+  `Spec.of_sub` (root `Axioms.lean`). **Undo:** `memmove_spec := memmove_spec_of zesuImage
+  image_sub` and update its guard.
+
+### D-S38.5-Memmove-b. Memmove: `Proof.lean` forwards to `Final.lean`
+- **Question:** `Fn/SortBlock/C10553/Plan.lean` (unconverted) imports `Memmove.Proof` for
+  `memmove_spec`; switching its import to `Memmove.Final` is an edit whose cone is 174 modules
+  (`build.py --cone`), over the 100 S38.8 allows outside the function's directory.
+  **Options:** (a) edit the import anyway; (b) keep `Proof.lean` as `import
+  ZesuExec.Fn.Memmove.Final` and put the image-generic proof in `Run.lean`. **Choice:** (b).
+  **Rule:** S38.8 (no outside edit rebuilding more than 100 modules). **Undo:** when SortBlock is
+  converted (or its import is switched), delete `Memmove/Proof.lean` and rename `Run.lean` to
+  `Proof.lean` (update `Final.lean`, `ZesuExec.lean`).

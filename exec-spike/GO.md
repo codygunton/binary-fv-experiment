@@ -2100,3 +2100,19 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+
+## S38.5 Memmove converted (CvMemmove, 2026-12-02, branch `cv-memmove`)
+
+- **Layout:** `Addr.lean`, `Image.lean` (generated, `zesu_fn memmove`); `Spec.lean` (`entry`,
+  `bound`, `Contract img`); `Run.lean` (`spec_of_fetch` over any image holding the three words,
+  `memmove_spec_image`, `memmove_spec_of img (h : image.Sub img)`); `Final.lean` (`memmove_spec`
+  at `zesuImage`); `Proof.lean` forwards to `Final.lean` for `SortBlock/C10553/Plan.lean`
+  (D-S38.5-Memmove-a, -b). `Image/All.lean`: `Memmove.image_sub`.
+- **Cones (`build.py --cone`, before → after):** `Proof.lean` 177 → 175, `Sail.lean` 6 → 6; new
+  `Spec.lean` 180, `Run.lean` 179, `Final.lean` 178 (all through SortBlock C10553's 174).
+- **Hashes:** `lake exe zesu-status` byte-identical to `map/status.json` (all 35 functions);
+  axiom lists unchanged (`memmove_spec` `[propext, Quot.sound]`); new guard `memmove_spec_of`
+  `[propext, Quot.sound]`.
+- **Build:** modules rebuilt 165 (whole tree after the directory build of 184 jobs), build
+  minutes 9.0 (whole tree) + 20.7 (directory, under memory admission); slowest new module
+  `Fn/Memmove/Final` 2.2 s; hungriest new module `Fn/Memmove/Final` 1.53 GiB.

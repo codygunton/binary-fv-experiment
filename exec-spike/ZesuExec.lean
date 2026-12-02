@@ -201,8 +201,13 @@ import ZesuExec.Sail.Run
 import ZesuExec.Sail.Step
 import ZesuExec.Service
 import ZesuExec.Fn.SvcSteps
+import ZesuExec.Fn.Memmove.Addr
+import ZesuExec.Fn.Memmove.Final
+import ZesuExec.Fn.Memmove.Image
 import ZesuExec.Fn.Memmove.Proof
+import ZesuExec.Fn.Memmove.Run
 import ZesuExec.Fn.Memmove.Sail
+import ZesuExec.Fn.Memmove.Spec
 import ZesuExec.Fn.Memset.Spec
 import ZesuExec.Fn.Memset.Table
 import ZesuExec.Fn.Memset.Proof
