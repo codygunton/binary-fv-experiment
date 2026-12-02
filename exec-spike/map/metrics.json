@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-12-02T18:25:06Z",
+ "generated": "2026-12-02T19:48:25Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 881,
@@ -1363,18 +1363,18 @@
  },
  "effort": {
   "total": {
-   "usd": 2654.82,
-   "totalTokens": 7860413531.15,
-   "requests": 31800.35,
-   "minutes": 17794.86,
-   "builds": 4001.84
+   "usd": 2685.18,
+   "totalTokens": 7960001661.15,
+   "requests": 32352.35,
+   "minutes": 18813.48,
+   "builds": 4041.84
   },
-  "session_usd": 3497.9,
-  "unattributed_usd": 840.37,
-  "unattributed_share": 0.2403,
+  "session_usd": 3509.06,
+  "unattributed_usd": 821.18,
+  "unattributed_share": 0.234,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2728,
+  "infrastructure_share": 0.281,
   "abandoned": {
    "usd": 24.08,
    "totalTokens": 79615340.0,
@@ -1449,12 +1449,12 @@
     ],
     [
      "infra",
-     106,
-     724.22,
-     2257882983.83,
-     9270.11,
-     8259.69,
-     589.5
+     109,
+     754.58,
+     2357471113.83,
+     9822.11,
+     9278.31,
+     629.5
     ],
     [
      "leaf",
@@ -2009,10 +2009,10 @@
    "rows": [
     [
      "coordinator",
-     235.2,
+     236.22,
      34.42,
-     200.78,
-     0.8537,
+     201.8,
+     0.8543,
      0
     ],
     [
@@ -2962,9 +2962,9 @@
     [
      "S38ProbeMod",
      12.65,
-     0.0,
-     12.65,
-     1.0,
+     12.13,
+     0.52,
+     0.0412,
      0
     ],
     [
@@ -3018,9 +3018,9 @@
     [
      "S38ProbeTc",
      11.79,
-     0.0,
-     11.79,
-     1.0,
+     10.83,
+     0.96,
+     0.0815,
      0
     ],
     [
@@ -3077,6 +3077,14 @@
      9.98,
      0.19,
      0.0186,
+     0
+    ],
+    [
+     "S38Gate",
+     10.15,
+     7.4,
+     2.75,
+     0.271,
      0
     ],
     [
@@ -7659,7 +7667,7 @@
   }
  },
  "build": {
-  "generated": "2026-12-02T18:24:46Z",
+  "generated": "2026-12-02T19:48:04Z",
   "total": {
    "wall_s": 7678.0,
    "cpu_s": 14002.7,
@@ -18036,8 +18044,8 @@
   }
  },
  "tiers": {
-  "tier1_closed_share": 0.5734,
-  "closed_items": 436,
+  "tier1_closed_share": 0.5695,
+  "closed_items": 439,
   "escalations": 26,
   "tier1_invalid_items": 137,
   "by_tier": {
@@ -18072,13 +18080,13 @@
     ],
     [
      2,
-     270,
-     186,
+     273,
+     189,
      75,
-     2152.01,
-     6225760119.0,
-     7.97,
-     23058371,
+     2182.36,
+     6325348249.0,
+     7.99,
+     23169774,
      25,
      804,
      1.18,

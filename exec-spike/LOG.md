@@ -2760,3 +2760,6 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   differ from `78d8b3ee` to `75cd50b0` (D-S38-gate-g). Axiom guards: 162 of 162 identical text.
 - Cost: S38 $429.36 (S38.5 $253.88); revision-4 total $3,506.88, past rule 21's $3,500.
   Decisions D-S38-gate-a–i. Ledger 925 (S38Gate).
+
+## S38 end (coordinator)
+S38.8 GitHub workflow not added: memory target missed (15.1 GiB > 8 GiB). Rule 21: revision-4 spend $3,506.88 passed $3,500 at the gate; running items finished, report regenerated, pushed, run ends.
