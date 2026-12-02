@@ -12,7 +12,7 @@ snapshots by `decide`.
 -/
 
 namespace ZesuExec.Fn.BaLessThan
-open ZesuExec.Fn.MergeInPlace
+open ZesuExec.Fn.MergeInPlace (lexLt)
 
 structure Snap where
   /-- `x1 … x31` at entry -/

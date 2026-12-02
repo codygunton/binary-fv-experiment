@@ -2508,3 +2508,19 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering,
   image, map freshness, `zmap check` PASS); `zmap convert status`: 10 of 35 converted, R7964,
   R9098, R10916, R11564 converted. Ledger 918 (CvMIP2).
+
+## S38.5 L5392 converted (CvL5392, 2026-12-02, branch `cv-l5392`)
+- `map/convert.json` item `BaLessThan` (`ns L5392`, symbol
+  `transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan`, no rodata), `converted:
+  true`; `zmap gen`: `Fn/BaLessThan/Addr.lean`, `Image.lean`, `Image/All.lean` (`image_sub`).
+  `Spec.lean` imports `Addr`, `Fn/Base`, `MergeInPlace/Spec`; `PreAt img`, `Contract img`.
+  `Lib.lean` restates the `mergeInPlace` lemmas the proof used (D-S38.5-L5392-a); runs, plan,
+  lemmas over `image`; `Leaves.lean` split into `Leaves`/`LeavesB`/`LeavesC` (D-S38.5-L5392-c);
+  `Proof.lean`: `l5392_spec_image`, `l5392_spec_of`, `post_snapshot`; `Final.lean`: `Pre` (Fin
+  literals pinned to `frame._proof_1`, D-S38.5-L5392-b), `pre_iff`, `l5392_spec`, `l5392_sail`,
+  witness, `pre_nonvacuous`. `C10553/Vc.lean`, `ZesuExec.lean` import `BaLessThan.Final`
+  (D-S38.5-L5392-d); `Axioms.lean` guards `l5392_spec_of`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post of all 35 unchanged
+  (L5392 `d93f6838907dc3de`/`9f40f1a26bf1a5f5`/`09853ff3f7f60da5`; cuts/callees changed);
+  axiom guards unchanged plus `l5392_spec_of` (all three); `make -C tools/zmap map test` rc 0
+  (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: L5392 converted. Ledger 917.

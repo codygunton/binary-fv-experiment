@@ -3856,3 +3856,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvAe", "ts": "2026-12-02T11:34:50Z", "outcome": "closed", "note": "Ae converted; spec/pre/post hashes unchanged; D-S38.5-Ae a-g"}
 {"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:55:52Z", "fn": "R9098", "item": "S38.5 convert MergeInPlace R9098 (finish)", "kind": "infra", "agent": "CvMIP2", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 918, "agent": "CvMIP2", "ts": "2026-12-02T13:47:39Z", "outcome": "closed", "note": "R9098 converted; MergeInPlace family done; spec/pre/post hashes unchanged; D-S38.5-MIP e-i"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T10:31:28Z", "fn": "L5392", "item": "S38.5 convert L5392", "kind": "infra", "agent": "CvL5392", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvL5392", "ts": "2026-12-02T11:24:03Z", "outcome": "closed", "note": "L5392 converted; hashes and axioms unchanged"}

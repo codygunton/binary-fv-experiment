@@ -1,6 +1,7 @@
-import ZesuExec.Fn.BaLessThan.Spec
-import ZesuExec.Fn.MergeInPlace.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.BaLessThan.Lib
+import ZesuExec.Fn.BaLessThan.Image
+import ZesuExec.Sym.Compose
+import ZesuExec.Sym.MemLemmas
 
 /-!
 # `computeHash…lessThan`: cut points, states and runs
@@ -22,7 +23,6 @@ registers and frame slots, `Loc`); the epilogue `SE` (the frame with the saved r
 
 namespace ZesuExec.Fn.BaLessThan
 open ZesuExec ZesuExec.Sym
-open ZesuExec.Fn.MergeInPlace (ovL)
 
 def frameR : Region := ⟨some fs, 16, true⟩
 def fieldR : Region := ⟨some klen, 1, false⟩
@@ -57,25 +57,25 @@ def epi : Nat := addr% L5392 + 0x3a0
 
 def cutPcs : List Nat := entry :: (List.range' 2 18).map pcB ++ [epi]
 
-sym_run runE := run zesuImage cutPcs 400 entry S0
-sym_run runB2 := run zesuImage cutPcs 400 (pcB 2) SF
-sym_run runB3 := run zesuImage cutPcs 400 (pcB 3) SF
-sym_run runB4 := run zesuImage cutPcs 400 (pcB 4) SF
-sym_run runB5 := run zesuImage cutPcs 400 (pcB 5) SF
-sym_run runB6 := run zesuImage cutPcs 400 (pcB 6) SF
-sym_run runB7 := run zesuImage cutPcs 400 (pcB 7) SF
-sym_run runB8 := run zesuImage cutPcs 400 (pcB 8) SF
-sym_run runB9 := run zesuImage cutPcs 400 (pcB 9) SF
-sym_run runB10 := run zesuImage cutPcs 400 (pcB 10) SF
-sym_run runB11 := run zesuImage cutPcs 400 (pcB 11) SF
-sym_run runB12 := run zesuImage cutPcs 400 (pcB 12) SF
-sym_run runB13 := run zesuImage cutPcs 400 (pcB 13) SF
-sym_run runB14 := run zesuImage cutPcs 400 (pcB 14) SF
-sym_run runB15 := run zesuImage cutPcs 400 (pcB 15) SF
-sym_run runB16 := run zesuImage cutPcs 400 (pcB 16) SF
-sym_run runB17 := run zesuImage cutPcs 400 (pcB 17) SF
-sym_run runB18 := run zesuImage cutPcs 400 (pcB 18) SF
-sym_run runB19 := run zesuImage cutPcs 400 (pcB 19) SF
-sym_run runEp := run zesuImage cutPcs 400 epi SE
+sym_run runE := run image cutPcs 400 entry S0
+sym_run runB2 := run image cutPcs 400 (pcB 2) SF
+sym_run runB3 := run image cutPcs 400 (pcB 3) SF
+sym_run runB4 := run image cutPcs 400 (pcB 4) SF
+sym_run runB5 := run image cutPcs 400 (pcB 5) SF
+sym_run runB6 := run image cutPcs 400 (pcB 6) SF
+sym_run runB7 := run image cutPcs 400 (pcB 7) SF
+sym_run runB8 := run image cutPcs 400 (pcB 8) SF
+sym_run runB9 := run image cutPcs 400 (pcB 9) SF
+sym_run runB10 := run image cutPcs 400 (pcB 10) SF
+sym_run runB11 := run image cutPcs 400 (pcB 11) SF
+sym_run runB12 := run image cutPcs 400 (pcB 12) SF
+sym_run runB13 := run image cutPcs 400 (pcB 13) SF
+sym_run runB14 := run image cutPcs 400 (pcB 14) SF
+sym_run runB15 := run image cutPcs 400 (pcB 15) SF
+sym_run runB16 := run image cutPcs 400 (pcB 16) SF
+sym_run runB17 := run image cutPcs 400 (pcB 17) SF
+sym_run runB18 := run image cutPcs 400 (pcB 18) SF
+sym_run runB19 := run image cutPcs 400 (pcB 19) SF
+sym_run runEp := run image cutPcs 400 epi SE
 
 end ZesuExec.Fn.BaLessThan
