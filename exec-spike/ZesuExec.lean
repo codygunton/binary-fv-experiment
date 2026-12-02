@@ -51,7 +51,7 @@ import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
 import ZesuExec.Fn.MergeInPlace.C10916.Proof
-import ZesuExec.Fn.BaLessThan.Proof
+import ZesuExec.Fn.BaLessThan.Final
 import ZesuExec.Fn.SortBlock.C10553.Leaves
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves4
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves5

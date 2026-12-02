@@ -14,6 +14,9 @@
   {"item": "F1", "dir": "ZesuExec/Fn/F1", "converted": true, "functions": [
    {"ns": "F1", "lean_ns": "ZesuExec.Fn.F1", "dir": "ZesuExec/Fn/F1",
     "symbols": ["array_list.Aligned([32]u8,null).ensureTotalCapacity"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "BaLessThan", "dir": "ZesuExec/Fn/BaLessThan", "converted": true, "functions": [
+   {"ns": "L5392", "lean_ns": "ZesuExec.Fn.BaLessThan", "dir": "ZesuExec/Fn/BaLessThan",
+    "symbols": ["transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan"], "rodata": []}]}
  ]
 }

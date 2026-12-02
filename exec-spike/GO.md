@@ -2100,3 +2100,14 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+
+## S38.5 L5392 (CvL5392, 2026-12-02, branch `cv-l5392`)
+
+- **Converted:** `transition.BaTracker.computeHash…lessThan` (`Fn/BaLessThan`; `Contract img`,
+  `l5392_spec_of`, `Final.lean`). End-theorem hashes and axiom lists unchanged.
+- **Cones (`build.py --cone`, before → after):** `Spec.lean` 278 → 282, `Proof.lean` 227 → 228;
+  new `Final.lean` 227, `LeavesB.lean` 229. No reduction until the caller (`SortBlock/C10553`)
+  is converted and imports only `BaLessThan/Spec.lean`.
+- **Build:** modules rebuilt 354 (whole tree) + 227 (after the `Pre` pin), build minutes ≈ 27
+  (wall); slowest new module `Fn/BaLessThan/LeavesB` 3.7 s; hungriest new module
+  `Fn/BaLessThan/LeavesB` 1.72 GiB. Ledger 917 (CvL5392).
