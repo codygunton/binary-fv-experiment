@@ -2276,3 +2276,6 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
 - Finding for S38.3: `build.py`'s `BUILT` regex lacks `ℹ`, so modules that print info
   (every `zesu_assemble`/`sym_run` module) are never merged into `build.json`.
 - Ledger 914 (S38Assemble).
+
+## Engine merge 2026-12-02: s38-hot3 (Vc/Assemble.lean, cone 432)
+Per S38.8 at most one engine merge per day; nothing else merged until its targeted check passes.
