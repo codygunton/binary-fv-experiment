@@ -2355,3 +2355,5 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## Engine merge 2026-12-02: s38-framework (S38.4: zesu_fn, Image/Mono, plans over a variable image, zmap gen, convert status; F0, Rotate, F1 converted)
