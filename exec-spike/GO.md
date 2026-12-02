@@ -1950,3 +1950,16 @@ $300 step-4 cap's remainder (no sub-agent tool after the rate-limit restart, DEC
 For step 3, `RunAliases` first needs the in-place/`Lv`/`Pw`/`Qw` runs on `netStops` (S33-24).
 `55f8_3`/`4`, `5664_5`/`6`: `W2F`'s template plus writes 344/376/368 (`W2.u64Val`); the `w_sub'`
 terms need the slot rewrites applied before `exact`.
+
+## S38.2 step 3: `zesu_assemble` memory (S38Assemble, 2026-12-01, ledger 914)
+
+Seven assembling modules went from 11.7 to 45.6 GiB to between 1.6 and 4.2 GiB. They now use
+`F.run_<off>` aliases of their `sym_run` theorems. `SortBlock/C10553/Proof` went from 18.1 to
+7.2 GiB in the scratch measurement through the engine change. That is an engine merge
+(`Vc/Assemble.lean`, 432 modules).
+Statement and axiom check: the whole tree built with the earlier split engine; `Axioms.lean`
+guards passed.
+Modules rebuilt: 430 (engine cone), three times. Build minutes: ≈ 76 (2nd run, N=1, 133 modules)
++ ≈ 120 (OOM-killed run). Slowest new module: `Fn.Alloc.FreeProof` 165 s (unchanged code).
+Hungriest new module: `Fn.Rotate.C10572.Proof` 17.1 GiB (`post_snapshot`, item 4); of this item's
+modules, `SortBlock/C10553/Proof` 8.4 GiB before the phased change.

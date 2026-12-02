@@ -993,3 +993,70 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `buildstat.py` (2026-11-28, 116 modules) are replaced by S37's 885. `zmap metrics`' `build` group
   reads the new fields. **Rule:** plan S38.3 ("seed from S37"); smaller scope. **Undo:**
   `git checkout 2d53c3d2 -- map/build.json tools/zmap/metrics.py`.
+
+## D-S38.2.3a–f. S38.2 step 3, `zesu_assemble` memory (S38Assemble, 2026-12-01, branch `s38-hot3`)
+
+### D-S38.2.3a. The unverified note on DTF
+
+- **Question:** is "DTF's assembly fell from 41.8 to 2.4 GiB with `F.run_<pc>`" true, and do the
+  six modules lack the run theorems? **Evidence:** `LOG.md` S2-runs (2026-11-27: 328 s, 41.8 GB,
+  deterministic timeout without them; 11.2 s, 2.4 GB with them); `map/build.json` (S37 alone run)
+  `Fn.DTF.Reach` 12.5 s, 2.58 GiB; `Fn/DTF/Vc.lean` states `DTF.run_<off>` for its 161 runs. None
+  of `R9098`, `R11564`, `R10916`, `R7964`, `Ae` (A4980), `L5392` (BaLessThan) had a `run_` theorem.
+  **Choice:** recorded as true for the six; applied (D-S38.2.3b). The "before" number of DTF was
+  not re-measured (it needs the old engine path back). **Rule:** "a fact marked unverified".
+
+### D-S38.2.3b. Where the run aliases go
+
+- **Options:** after `zesu_plan` in `Vc.lean` (as DTF), or just before `zesu_assemble`.
+  **Choice:** just before `zesu_assemble` (in `Leaves.lean` for the four `MergeInPlace` copies,
+  `Proof.lean` for `Ae`, `L5392`, `Swap9080`): an edit there rebuilds only the assembling module.
+  Each alias is `theorem F.run_<off> : <the sym_run statement> := <sym_run theorem>`.
+  **Rule:** "anything else": smaller scope. **Undo:** delete the alias blocks.
+
+### D-S38.2.3c. `mem.swap__anon_9080` (not in the plan's list)
+
+- **Question:** `MemSwap/C9080/Proof` peaks at 11.7 GiB in `zesu_assemble` (DeclTime, 34.6 s), the
+  same cause; fix it here? **Choice:** yes, same fix (target: every module at most 8 GiB). Its
+  `sym_run` theorems use `cutPcs = [entry]` and the plan's stop list is `[entry, entry]` (two alt
+  cuts at one pc), so the aliases go through `run_stops` with `plan_stops` by `decide +kernel` (two
+  2-element lists). **Rule:** S38.2 target; smaller scope than leaving it to a later item.
+  **Undo:** delete the block in `MemSwap/C9080/Proof.lean`.
+
+### D-S38.2.3d. `SortBlock/C10553/Proof`: another cause, an engine change
+
+- **Question:** `B10553` already has 462 run aliases; its assembly still peaks at 18.1 GiB (DeclTime,
+  77.7 s). **Evidence (DeclTime and an instrumented copy of the command in a scratch file,
+  `Elab.async false`):** with the 10 remaining runs given as `sym_run` theorems over the plan's
+  stops the monolithic assembly is still 48 s; with every run equation and each of `vc_sound`'s four
+  hypotheses a declaration of its own the kernel takes 21 s (run at `+0x0`), ≤ 6.5 s (each other
+  run), 11.7 s (`hruns`), 6.8 s (`hpos`), 0.4 s (`hcut`), 11.3 s (`hleaf`), 0 s (`reach_from`) and the
+  whole file peaks at 7.5 GiB. One declaration keeps every kernel cache of all of them live at once.
+  **Options:** (1) `sym_run` the 10 runs over the plan's stops in `RunAliases` (52 s, 9.0 GiB peak,
+  run checked twice); (2) `zesu_assemble` emits each missing run equation as `F.run_<off>` by
+  `Eq.refl`, and `F.reach_runs`, `F.reach_pos`, `F.reach_cuts`, `F.reach_leaves` (the last two over
+  `o : F.Open`), then `F.reach_from` from them. **Choice:** (2), in `Vc/Assemble.lean`; the
+  statements of `F.reach_from` and `F.reach` are unchanged. It is an engine merge (S38.8: `Vc/*`;
+  `build.py --cone ZesuExec/Vc/Assemble.lean`: 432 modules). `zesu_assemblew` (only `F1`, 2.2 GiB)
+  is left as it is. **Rule:** plan S38.2 step 3 ("fix it in `Vc/Assemble*.lean`"); fewer trusted
+  lines (elaborator code only; the kernel checks every declaration). **Undo:** revert the
+  `elabZesuAssemble` hunk.
+
+### D-S38.2.3e. `go_stops`, `run_stops`, `contains_eq` move into the engine
+
+- **Question:** `MemSwap` needs the stop-list lemmas that `C10553/RunAliases.lean` defined locally.
+  **Options:** a second copy in `MemSwap`, or one copy in the engine. **Choice:** `ZesuExec.Vc`
+  in `Vc/Assemble.lean` (beside `runProof?`, inside the engine merge's cone; `Sym/Exec.lean` would
+  rebuild every module); `tools/sortnet/runaliases.py` emits no local copy and opens
+  `ZesuExec.Vc`. The generator matched only literal pcs (102 of 462 runs since S31); it now reads
+  `addr% B10553 + 0x<off>` too and reproduces the committed file but for the moved lemmas.
+  **Rule:** one convention, clean cutover. **Undo:** revert the three files.
+
+### D-S38.2.3f. Statement baseline and measurement
+
+- **Choice:** the before-hashes are the committed `map/status.json` of `0a441984` (`verify.sh`
+  checks it equals `lake exe zesu-status` on a clean tree); a fresh `zesu-status` build waited over
+  15 min for memory behind the CI full build. Peaks the `build.py` sampler missed (modules shorter
+  than its period) were measured alone with `DeclTime` (`lake env lean --run DeclTime.lean`,
+  fenced scope of 12 or 24 GiB): a check, not a package build (as D-S38.3e). **Rule:** "anything
+  else": cheaper. **Undo:** none needed.

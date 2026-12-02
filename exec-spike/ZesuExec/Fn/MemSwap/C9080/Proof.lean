@@ -16,6 +16,18 @@ result to the Sail model.
 namespace ZesuExec.Fn.MemSwap.C9080
 open ZesuExec ZesuExec.Vc ZesuExec.SailLink ZesuExec.Sym
 
+/-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`, `_a<k>` for the
+alt cut), so the kernel compares each run equation's arguments instead of re-evaluating the runs
+in `F.reach_from`. The plan's stop list (its two cuts' pcs) and `cutPcs` have the same members. -/
+theorem plan_stops (p : Nat) : (Swap9080.plan.cuts.map (·.pc)).contains p = cutPcs.contains p :=
+  contains_eq (by decide +kernel) (by decide +kernel) p
+theorem Swap9080.run_0 :
+    run zesuImage (Swap9080.plan.cuts.map (·.pc)) 200 entry S0 = some runE_leaves :=
+  (run_stops plan_stops _ _ _).trans runE
+theorem Swap9080.run_0_a1 :
+    run zesuImage (Swap9080.plan.cuts.map (·.pc)) 200 entry SQ = some runQ_leaves :=
+  (run_stops plan_stops _ _ _).trans runQ
+
 zesu_assemble Swap9080
 
 theorem swap9080_spec : Spec zesuImage entry bound Pre Post := by

@@ -1145,6 +1145,27 @@ theorem R7964.leaf_78c_5 : LeafGoal R7964.plan R7964.plan.cuts[15]! (R7964.plan.
       ⟨hJ, hlt, hl'⟩, hsz, by regs_tac⟩
   · bud
 
+/-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
+compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
+theorem R7964.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R7964.run_54 : run zesuImage cutPcs 400 cOut SN = some runOut_leaves := runOut
+theorem R7964.run_70 : run zesuImage cutPcs 400 cFj SN = some runFj_leaves := runFj
+theorem R7964.run_74 : run zesuImage cutPcs 400 cF (SP cfg 6 []) = some runF_leaves := runF
+theorem R7964.run_b4 : run zesuImage cutPcs 400 cFp (SP cfg 20 [(30, .ptr 0 0x20)]) = some runFp_leaves := runFp
+theorem R7964.run_d8 : run zesuImage cutPcs 400 cFc (SC 31 30) = some runFc_leaves := runFc
+theorem R7964.run_124 : run zesuImage cutPcs 400 cR0 SN = some runR0_leaves := runR0
+theorem R7964.run_148 : run zesuImage cutPcs 400 cR1 (SR 28 29) = some runR1_leaves := runR1
+theorem R7964.run_314 : run zesuImage cutPcs 400 cS0 SN = some runS0_leaves := runS0
+theorem R7964.run_33c : run zesuImage cutPcs 400 cS1 (SR 29 30) = some runS1_leaves := runS1
+theorem R7964.run_508 : run zesuImage cutPcs 400 cT0 SN = some runT0_leaves := runT0
+theorem R7964.run_524 : run zesuImage cutPcs 400 cT1 (SR 6 7) = some runT1_leaves := runT1
+theorem R7964.run_6f0 : run zesuImage cutPcs 400 cJ SN = some runJ_leaves := runJ
+theorem R7964.run_728 : run zesuImage cutPcs 400 cL (SP cfg 17 []) = some runL_leaves := runL
+theorem R7964.run_768 : run zesuImage cutPcs 400 cLp (SP cfg 18 [(28, .ptr 0 0x20)]) = some runLp_leaves := runLp
+theorem R7964.run_78c : run zesuImage cutPcs 400 cLc (SC 29 28) = some runLc_leaves := runLc
+theorem R7964.run_724 : run zesuImage cutPcs 400 cLj SN = some runLj_leaves := runLj
+theorem R7964.run_7cc : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+
 zesu_assemble R7964
 
 end ZesuExec.Fn.MergeInPlace.C7964

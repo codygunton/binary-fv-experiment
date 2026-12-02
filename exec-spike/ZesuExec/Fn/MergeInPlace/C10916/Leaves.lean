@@ -1570,6 +1570,27 @@ theorem R10916.leaf_0_2 : LeafGoal R10916.plan R10916.plan.cuts[0]! (R10916.plan
     have := entry_bound hpre
     omega
 
+/-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
+compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
+theorem R10916.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R10916.run_7c : run zesuImage cutPcs 400 cOut (SF cfg) = some runOut_leaves := runOut
+theorem R10916.run_94 : run zesuImage cutPcs 400 cFv (SP cfg 13 []) = some runFv_leaves := runFv
+theorem R10916.run_cc : run zesuImage cutPcs 400 cF SN = some runF_leaves := runF
+theorem R10916.run_e0 : run zesuImage cutPcs 400 cFp (SP cfg 6 []) = some runFp_leaves := runFp
+theorem R10916.run_b0 : run zesuImage cutPcs 400 cFj SN = some runFj_leaves := runFj
+theorem R10916.run_13c : run zesuImage cutPcs 400 cR0 (SF cfg) = some runR0_leaves := runR0
+theorem R10916.run_188 : run zesuImage cutPcs 400 cR1 (SR3 cfg 7 28) = some runR1_leaves := runR1
+theorem R10916.run_398 : run zesuImage cutPcs 400 cS0 (SF cfg) = some runS0_leaves := runS0
+theorem R10916.run_3e8 : run zesuImage cutPcs 400 cS1 (SR3 cfg 28 29) = some runS1_leaves := runS1
+theorem R10916.run_5f8 : run zesuImage cutPcs 400 cT0 (SF cfg) = some runT0_leaves := runT0
+theorem R10916.run_62c : run zesuImage cutPcs 400 cT1 (SR3 cfg 5 6) = some runT1_leaves := runT1
+theorem R10916.run_844 : run zesuImage cutPcs 400 cJ (SF cfg) = some runJ_leaves := runJ
+theorem R10916.run_874 : run zesuImage cutPcs 400 cLv (SP cfg 13 []) = some runLv_leaves := runLv
+theorem R10916.run_8ac : run zesuImage cutPcs 400 cL SN = some runL_leaves := runL
+theorem R10916.run_8c0 : run zesuImage cutPcs 400 cLp (SP cfg 6 []) = some runLp_leaves := runLp
+theorem R10916.run_890 : run zesuImage cutPcs 400 cLj SN = some runLj_leaves := runLj
+theorem R10916.run_91c : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+
 zesu_assemble R10916
 
 end ZesuExec.Fn.MergeInPlace.C10916
