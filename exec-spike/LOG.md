@@ -2763,3 +2763,6 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
 
 ## S38 end (coordinator)
 S38.8 GitHub workflow not added: memory target missed (15.1 GiB > 8 GiB). Rule 21: revision-4 spend $3,506.88 passed $3,500 at the gate; running items finished, report regenerated, pushed, run ends.
+
+## Worktree hygiene (coordinator)
+Removed 64 merged worktrees and stale scratch (/home 2.7 GiB -> 130 GiB free); WIP diffs saved in /home/cody/.cache/zesu-tmp/patches/. `tools/prune_worktrees.sh` now runs after every merge.
