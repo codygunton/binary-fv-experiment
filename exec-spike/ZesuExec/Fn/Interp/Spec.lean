@@ -1,23 +1,24 @@
+import ZesuExec.Fn.Interp.Addr
+import ZesuExec.Fn.Interp.Words
 import ZesuExec.Fn.Interp.Model
-import ZesuExec.Fn.Interp.Runs
-import ZesuExec.Fn.MergeInPlace.Spill
-import ZesuExec.Fn.Alloc.Inv
+import ZesuExec.Fn.Alloc.Spec
 
 /-!
 # `runDispatch`: the abstraction to EVM frames and the draft contract (plan S34 step 3)
 
 Draft, unreviewed, tier 2. `σ : Sig` is the entry machine and the allocator's live blocks there.
 `absF m I` reads an EVM `Frame` (`Interp/Model.lean`) off the `Interpreter` at `I` (field offsets
-in `Interp/Runs.lean`): the legacy-analyzed code bytes, `bytecode.pc`, `gas.remaining`, the
+in `Interp/RunDefs.lean`): the legacy-analyzed code bytes, `bytecode.pc`, `gas.remaining`, the
 operand stack (slot `k` the 32 little-endian bytes at `stack.data + 32 k`, four `u64` limbs; the
 list top first), the memory words and bytes, `continue_execution`.
 
-`Pre`: the frame (1008 bytes below `sp`), the `Interpreter`, the context, the code bytes, the
-stack buffer (`stack.data`, 1024 slots: `Stack.new`, `stack.zig`) and the memory buffer lie in
-RAM (the code in readable memory), are present and pairwise disjoint; `ctx.interpreter = self`
-(`runWithHost`, `interpreter.zig:489-492`); the bytecode is legacy-analyzed (union tag bit);
-`stack.length ≤ 1024`; the memory length a multiple of 32 within the capacity; the allocator
-invariant with the memory buffer a live block, apart from every region above.
+`PreAt img σ`: the frame (1008 bytes below `sp`), the `Interpreter`, the context, the code bytes,
+the stack buffer (`stack.data`, 1024 slots: `Stack.new`, `stack.zig`) and the memory buffer lie in
+RAM (the code in readable memory), are present and pairwise disjoint; `img`'s read-only data is
+loaded; `ctx.interpreter = self` (`runWithHost`, `interpreter.zig:489-492`); the bytecode is
+legacy-analyzed (union tag bit); `stack.length ≤ 1024`; the memory length a multiple of 32 within
+the capacity; the allocator invariant with the memory buffer a live block, apart from every region
+above.
 
 `Post`: a return; memory changed only in the frame, the `Interpreter`, the stack buffer and
 the allocator's private memory at entry; and the frame at return is, under `Sim`, reached from
@@ -25,11 +26,13 @@ the entry frame by `Steps` with the frame halted or a sub-call pending. Draft: t
 (the indirect calls through `InstructionTable`) touch the host state, whose footprint and
 meaning are model M7 (`OPEN/top/MEANING.md`); until then `Steps` has only this probe's opcodes
 and those paths stay open.
+
+`Contract img`: `Spec` over the image `img` from `PreAt img` to `Post`, for every list of live
+blocks (programme plan S38.5; no end theorem yet).
 -/
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w FrameU64)
 
 /-! ## Reading the `Interpreter` -/
 
@@ -87,6 +90,9 @@ end
 
 /-! ## The parameters and the regions -/
 
+/-- Frame size. -/
+def fs : Nat := 1008
+
 structure Sig where
   /-- the entry machine -/
   m : Machine
@@ -100,13 +106,6 @@ def C : Word := σ.m.reg 12
 def frame : Word := σ.m.reg 2 - w fs
 end Sig
 
-/-- The dispatch table `RD.jt0`. -/
-def tbl : Nat := sym% RD.jt0
-
-/-- The table word for opcode `op`: the handler `continue :sw` jumps to. -/
-def tgt (op : Nat) : Nat :=
-  (ofBytesLE (byteList (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (tbl + 8 * op + j)).getD 0)) 0 8)).toNat
-
 /-- The six RAM regions (frame, `Interpreter`, context, code, stack buffer, memory buffer) of
 the machine `mh` for the parameters `σ`. -/
 def regs6 (σ : Sig) (mh : Machine) : List (Word × Nat) :=
@@ -114,9 +113,9 @@ def regs6 (σ : Sig) (mh : Machine) : List (Word × Nat) :=
     (dataF mh σ.I, 32 * 1024), (memPtr mh σ.I, (memCap mh σ.I).toNat)]
 
 /-- Region shapes and presence (`Lay`): the six regions lie in RAM, are pairwise disjoint and
-present; the frame is 16-aligned; rodata is loaded. -/
-def Lay (σ : Sig) (mh : Machine) : Prop :=
-  RodataLoaded zesuImage mh ∧ σ.frame.toNat % 16 = 0 ∧
+present; the frame is 16-aligned; `img`'s read-only data is loaded. -/
+def Lay (img : Image) (σ : Sig) (mh : Machine) : Prop :=
+  RodataLoaded img mh ∧ σ.frame.toNat % 16 = 0 ∧
   (regs6 σ mh).Pairwise Disjoint ∧ (∀ p ∈ regs6 σ mh, writable p.1.toNat p.2 = true) ∧
   ∀ p ∈ regs6 σ mh, ∀ j < p.2, (mh.mem (p.1 + w j)).isSome
 
@@ -126,18 +125,6 @@ def Fld (σ : Sig) (mh : Machine) : Prop :=
   (lenF mh σ.I).toNat ≤ 1024 ∧ (memLen mh σ.I).toNat ≤ (memCap mh σ.I).toNat ∧
   (memLen mh σ.I).toNat % 32 = 0
 
-/-- The callee-saved registers and their frame slots (`ra`, `s0`–`s11` at `1000 - 8 k`). -/
-def saved : List (Nat × Nat) :=
-  [(1000, 1), (992, 8), (984, 9), (976, 18), (968, 19), (960, 20), (952, 21), (944, 22),
-    (936, 23), (928, 24), (920, 25), (912, 26), (904, 27)]
-
-/-- The registers the loop keeps. -/
-def Rg (σ : Sig) (mh : Machine) : Prop :=
-  mh.reg 2 = σ.frame ∧ mh.reg 8 = σ.m.reg 2 ∧ mh.reg 9 = σ.I ∧ mh.reg 18 = σ.C ∧
-  mh.reg 21 = codePtr mh σ.I ∧ mh.reg 22 = codeLen mh σ.I ∧ mh.reg 24 = w tbl ∧
-  mh.reg 19 = w (specB mh σ.I).toNat ∧
-  ∀ s ∈ saved, FrameU64 mh σ.frame s.1 (σ.m.reg (Fin.ofNat 32 s.2))
-
 /-! ## Pre, Post -/
 
 /-- What `runDispatch` may write: the frame, the `Interpreter`, the stack buffer, the allocator's
@@ -146,13 +133,26 @@ def Writes (σ : Sig) (a : Word) : Prop :=
   InRange σ.frame fs a ∨ InRange σ.I 688 a ∨ InRange (dataF σ.m σ.I) (32 * 1024) a ∨
     InRange (memPtr σ.m σ.I) (memCap σ.m σ.I).toNat a ∨ Alloc.Priv σ.L a
 
-def Pre (σ : Sig) : Prop :=
-  StackOk σ.m fs ∧ RetAligned σ.m ∧ Lay σ σ.m ∧ Fld σ σ.m ∧ pendB σ.m σ.I &&& 3 = 0 ∧
+def PreAt (img : Image) (σ : Sig) : Prop :=
+  StackOk σ.m fs ∧ RetAligned σ.m ∧ Lay img σ σ.m ∧ Fld σ σ.m ∧ pendB σ.m σ.I &&& 3 = 0 ∧
   Alloc.Heap σ.L σ.m
 
 def Post (σ : Sig) (m' : Machine) : Prop :=
   Returns σ.m m' ∧ SameOutside (Writes σ) σ.m m' ∧
   ∃ F, Steps (absF σ.m σ.I) F ∧ Sim F (absF m' σ.I) ∧
     ((absF m' σ.I).running = false ∨ pendB m' σ.I &&& 3 ≠ 0)
+
+/-! ## The contract -/
+
+def entry : Nat := addr% RD + 0x0
+
+def K : Nat := 2 ^ 40
+
+/-- The entry's bound: `gas.remaining < 2^64`. -/
+def bound : Nat := K * (2 ^ 64 + 1) + 1000
+
+/-- `runDispatch`'s contract over the image `img`. -/
+def Contract (img : Image) : Prop :=
+  ∀ L, Spec img entry bound (fun m => PreAt img ⟨m, L⟩) (fun m m' => Post ⟨m, L⟩ m')
 
 end ZesuExec.Fn.Interp

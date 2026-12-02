@@ -1,6 +1,4 @@
 import ZesuExec.Fn.Interp.Vc
-import ZesuExec.Fn.MergeInPlace.Lemmas
-import ZesuExec.Fn.MergeInPlace.Steps
 import ZesuExec.Vc.Tactics
 
 /-!
@@ -13,7 +11,6 @@ import ZesuExec.Vc.Tactics
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w FrameU64 match_ovL byteList_shift byteOf_byteList' ovL)
 
 /-! ## Bytes -/
 
@@ -64,7 +61,7 @@ set_option maxRecDepth 100000 in
 /-- Every opcode's table word is a handler head of the plan. -/
 theorem tgt_mem : ∀ op < 256, tgt op ∈ handlers := by decide +kernel
 
-theorem tbl_present : ∀ j < 2048, (zesuImage.rodataByte? (tbl + j)).isSome := by decide +kernel
+theorem tbl_present : ∀ j < 2048, (image.rodataByte? (tbl + j)).isSome := by decide +kernel
 
 theorem tbl_range : Layout.rodataLo ≤ tbl ∧ tbl + 2048 ≤ Layout.rodataHi := by decide
 
@@ -78,12 +75,12 @@ def shapeFull (σ : Sig) (mh : Machine) : Shape :=
   [((σ.frame, fs), frameR), ((σ.I, 688), interpR), ((σ.C, 16), ctxR),
     ((codePtr mh σ.I, (codeLen mh σ.I).toNat), codeR), ((w tbl, 2048), tableR)]
 
-theorem lay_ram (h : Lay σ mh) : ∀ p ∈ regs6 σ mh, Layout.ramLo ≤ p.1.toNat ∧ p.1.toNat + p.2 ≤ Layout.ramHi := by
+theorem lay_ram {img : Image} (h : Lay img σ mh) : ∀ p ∈ regs6 σ mh, Layout.ramLo ≤ p.1.toNat ∧ p.1.toNat + p.2 ≤ Layout.ramHi := by
   intro p hp
   have := h.2.2.2.1 p hp
   simp [writable, inRange] at this; exact this
 
-theorem lay_regionOk (h : Lay σ mh) : ∀ p ∈ shapeFull σ mh, RegionOk p := by
+theorem lay_regionOk {img : Image} (h : Lay img σ mh) : ∀ p ∈ shapeFull σ mh, RegionOk p := by
   have hr := lay_ram h
   have hw := h.2.2.2.1
   simp only [shapeFull, List.mem_cons, List.not_mem_nil, or_false]
@@ -103,7 +100,7 @@ theorem lay_regionOk (h : Lay σ mh) : ∀ p ∈ shapeFull σ mh, RegionOk p := 
     simp [tableR, readable, inRange, w]
     left; unfold Layout.rodataLo Layout.rodataHi at *; omega
 
-theorem lay_disj (h : Lay σ mh) : ((shapeFull σ mh).map (·.1)).Pairwise Disjoint := by
+theorem lay_disj {img : Image} (h : Lay img σ mh) : ((shapeFull σ mh).map (·.1)).Pairwise Disjoint := by
   have hp := h.2.2.1
   have hr := lay_ram h
   have ht := tbl_range
@@ -131,7 +128,7 @@ theorem lay_disj (h : Lay σ mh) : ((shapeFull σ mh).map (·.1)).Pairwise Disjo
   · exact ⟨d23, t2, fun _ h => absurd h List.not_mem_nil⟩
   · exact ⟨t3, fun _ h => absurd h List.not_mem_nil⟩
 
-theorem lay_present (h : Lay σ mh) :
+theorem lay_present (h : Lay image σ mh) :
     ∀ r j, r < 5 → j < (((shapeFull σ mh).map (·.1)).getD r (0, 0)).2 →
       (mh.mem ((((shapeFull σ mh).map (·.1)).getD r (0, 0)).1 + w j)).isSome := by
   intro r j hr hj

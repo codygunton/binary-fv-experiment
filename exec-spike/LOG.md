@@ -2571,3 +2571,9 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   all 35 functions unchanged, BAD's cuts/callees hashes changed (plan over image), BAD item states
   unchanged (8 cut lemmas, 4 leaves); `make -C tools/zmap map test` rc 0 (181 OK);
   `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: BAD converted. Ledger 918.
+## S38.5 RD (CvRD, 2026-12-02, branch `cv-rd`)
+- `Fn/Interp` (`interpreter.runDispatch__anon_13271`) converted (`map/convert.json`); `zmap gen`
+  wrote `Addr`, `Image` (8 code parts, 64 `RD.jt0` segments), `Image/All` (`Interp.image_sub`).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status`: RD's items and states unchanged,
+  `cuts`/`callees` hashes changed (D-S38.5-RD-b), the other 34 functions identical;
+  `make -C tools/zmap map test`, `tools/verify.sh`: see the branch's final report.

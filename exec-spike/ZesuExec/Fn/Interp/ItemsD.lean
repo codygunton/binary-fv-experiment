@@ -9,7 +9,6 @@ Plan indices (`cuts_eq`): `cE` 0, `cDisp` 1, `cEpi` 2, the handler heads 3–89 
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w)
 
 theorem push1D_leaves : runPush1D_leaves = runAddD_leaves := by decide
 

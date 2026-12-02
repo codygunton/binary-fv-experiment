@@ -2414,3 +2414,17 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 346 (whole tree), build minutes 20 (wall); slowest new module
   `Fn/BaDetect/Image` 1.8 s; hungriest new module `Fn/BaDetect/Image` 1.47 GiB. Ledger 918
   (CvBAD).
+
+## S38.5 RD converted (CvRD, 2026-12-02, branch `cv-rd`)
+
+- **Layout:** `Addr.lean`, `Image.lean` (generated); `Spec.lean` (`PreAt img σ`, `Post`,
+  `entry`, `bound`, `Contract img`); `Words.lean` (helpers formerly imported from
+  `MergeInPlace`); `RunDefs`/`Run/R*`/`Vc`/`Lemmas`/`Exits`/`LeavesD`/`ItemsD` over `image`.
+  No end theorem, so no `Proof`/`Final` (D-S38.5-RD-a–c). Items closed: unchanged.
+- **Cones (`build.py --cone`, before → after):** `Spec.lean` 7 → 13 (RunDefs now imports it),
+  `RunDefs.lean` 13 → 12, `Vc.lean` 6 → 6, `Lemmas.lean` 5 → 5, `ItemsD.lean` 2 → 2; new
+  `Words.lean` 14. No module outside `Fn/Interp` but `ZesuExec.lean`.
+- **Build:** modules rebuilt 97 (directory) then 259 (whole tree: `Image/All`'s cone); build
+  minutes 17.5 (directory, under memory admission) + 15.2 (whole tree). Runs over the own image:
+  `Run/R1`–`R4` 64–81 s → 4.8–5.7 s; `Lemmas` 111 s → 78 s (11.9 → 9.4 GiB). Slowest new module
+  `Fn/Interp/Image` 4.9 s; hungriest new module `Fn/Interp/Image` 1.6 GiB.
