@@ -6,6 +6,7 @@ import ZesuExec.Fn.Rotate.C8330.Image
 import ZesuExec.Fn.Rotate.C10572.Image
 import ZesuExec.Fn.Rotate.C12629.Image
 import ZesuExec.Fn.F1.Image
+import ZesuExec.Fn.Interp.Image
 
 /-!
 # The global image and the converted functions' images
@@ -30,3 +31,6 @@ theorem ZesuExec.Fn.Rotate.C12629.image_sub : ZesuExec.Fn.Rotate.C12629.image.Su
 
 theorem ZesuExec.Fn.F1.image_sub : ZesuExec.Fn.F1.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [1]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.Interp.image_sub : ZesuExec.Fn.Interp.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [54, 55, 56, 57, 58, 59, 60, 61]) (ri := [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]) (by decide +kernel)

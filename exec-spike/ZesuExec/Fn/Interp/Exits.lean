@@ -11,7 +11,6 @@ import ZesuExec.Fn.Interp.Lemmas
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w FrameU64 ovL)
 
 section
 variable {m m' mh : Machine}
@@ -137,7 +136,7 @@ theorem handlers_even : ∀ p ∈ handlers, p < 2 ^ 64 ∧ p % 4 = 0 ∧
     w p &&& BitVec.ofNat 64 18446744073709551614 = w p := by decide
 
 /-- The table word of an opcode. -/
-theorem envH_table (hro : RodataLoaded zesuImage mh) {x : Sym} (hx : (x.eval (envH σ mh)).toNat < 256) :
+theorem envH_table (hro : RodataLoaded image mh) {x : Sym} (hx : (x.eval (envH σ mh)).toNat < 256) :
     (Sym.initx 4 0 x 8 8).eval (envH σ mh) = w (tgt (x.eval (envH σ mh)).toNat) := by
   have ht := tbl_present
   have e0 : (Sym.initx 4 0 x 8 8).eval (envH σ mh) =
@@ -146,7 +145,7 @@ theorem envH_table (hro : RodataLoaded zesuImage mh) {x : Sym} (hx : (x.eval (en
   generalize (x.eval (envH σ mh)).toNat = k at hx ⊢
   simp only [tgt, w, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   congr 1
-  apply ZesuExec.Fn.MergeInPlace.byteList_shift
+  apply byteList_shift
   intro t htt
   obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (ht (8 * k + t) (by omega))
   rw [← Nat.add_assoc] at hb
@@ -159,7 +158,7 @@ theorem envH_table (hro : RodataLoaded zesuImage mh) {x : Sym} (hx : (x.eval (en
   simp [hb]
 
 /-- The computed goto's target. -/
-theorem target_eval (hro : RodataLoaded zesuImage mh) {x : Sym} (hx : (x.eval (envH σ mh)).toNat < 256) :
+theorem target_eval (hro : RodataLoaded image mh) {x : Sym} (hx : (x.eval (envH σ mh)).toNat < 256) :
     (Sym.bin .and (.initx 4 0 x 8 8) (.lit 18446744073709551614)).eval (envH σ mh) =
       w (tgt (x.eval (envH σ mh)).toNat) := by
   rw [Sym.eval_bin, envH_table hro hx, Sym.eval_lit]

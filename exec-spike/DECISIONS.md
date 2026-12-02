@@ -1456,3 +1456,30 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+### D-S38.5-RD-a. RD: helpers copied into `Fn/Interp/Words.lean`
+- **Question:** `Fn/Interp` imported `MergeInPlace.Cuts`, `.Lemmas`, `.Steps`, `.Spill` for `w`,
+  `ovL`, `match_ovL`, `FrameU64`, `byteList_shift`, `byteOf_byteList'`, `mem_nowrite`; `zmap
+  check` lets a converted function import only another function's `Spec`, `Addr`, `Image`.
+  **Options:** (a) import `MergeInPlace.Spec` and rely on what it pulls in; (b) move the helpers
+  to a shared module outside `Fn/<F>/` (outside this item's files); (c) copy the nine
+  declarations into `Fn/Interp/Words.lean` (as CvMIP's `MergeInPlace/Words.lean` copies
+  Rotate's). **Choice:** (c). **Rule:** assignment scope (own directory only); anything else:
+  smaller scope. **Undo:** delete `Words.lean`, restore the four imports and `open` lines.
+
+### D-S38.5-RD-b. RD: no `Proof.lean`/`Final.lean`; `Contract img` with no end theorem
+- **Question:** RECIPE steps 5–7 restate end theorems at `zesuImage`; RD (S34 step 3 probe) has
+  none (`map/status.json`: `spec`, `sail`, `reach` false), no axiom guard, no caller importing
+  it. **Options:** (a) add a `Final.lean` with `Pre` at `zesuImage` anyway; (b) convert the
+  layout only: `Spec.lean` (`PreAt img σ`, `Lay img`, `entry`, `K`, `bound`, `Contract img :=
+  ∀ L, Spec img entry bound (PreAt img ⟨·, L⟩) (Post ⟨·, L⟩)`), plan `Plan Sig image`, runs over
+  `image`, `tgt`/`tbl_present` over `image`; `tbl`, `tgt`, `saved`, `Rg` moved from `Spec.lean`
+  to `Vc.lean` (not in the statement); `fs` from `RunDefs.lean` to `Spec.lean` (RunDefs now
+  imports Spec). **Choice:** (b). **Rule:** anything else: fewer trusted lines. **Evidence:**
+  `zesu-status` before/after: every item name and state of RD identical (only line numbers and
+  the plan's `cuts`/`callees` hashes change, as D-S38.4f). **Undo:** revert `Fn/Interp`.
+
+### D-S38.5-RD-c. RD: `rodata` = the 64 segments of `RD.jt0`
+- **Choice:** `map/convert.json` lists `RD.jt0` (`0x80113d20`, 2048 bytes) as its 64 32-byte
+  segments of `Image/Gen.lean`; the plan reads no other read-only data (`tgt`, `tbl_present`,
+  `envH_table` are the only rodata readers). **Rule:** RECIPE step 1. **Undo:** n/a.
