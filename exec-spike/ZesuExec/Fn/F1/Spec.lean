@@ -1,6 +1,6 @@
-import ZesuExec.Fn.Alloc.Contract
-import ZesuExec.Fn.Stage
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F1.Addr
+import ZesuExec.Fn.Base
+import ZesuExec.Fn.Alloc.Spec
 import ZesuExec.Platform
 
 /-!
@@ -11,6 +11,12 @@ Transcribes `keysEnsureCapacityDomain`, `keysEnsureCapacityAllows` and
 (and `ArrayListContract.v`). `a0` = list header `{items.ptr, items.len, capacity}`, `a1` =
 allocator object `{ctx, vtable}`, `a2` = requested capacity. The result code returns in `a0`:
 0 (success) or 2 (OutOfMemory).
+
+The contract is stated over any image `img` (programme plan S38.4) and any allocator
+`A : AllocContract img`: `PreAt img A L items`, `PostAt img A L items` and the stronger exit
+`PostKeepAt img A L items`; `Contract img` is `Spec` over `img` with `PreAt` and `PostKeepAt`
+for every allocator. `Final.lean` states them at `zesuImage` (`Pre`, `Post`, `PostKeep`,
+`f1_spec_keep`, `f1_spec`).
 -/
 
 namespace ZesuExec.Fn.F1
@@ -45,13 +51,13 @@ def Apart (a : Word) (n : Nat) (b : Word) (k : Nat) : Prop :=
   a.toNat + n ≤ b.toNat ∨ b.toNat + k ≤ a.toNat
 
 section
-variable (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte)
+variable (img : Image) (A : AllocContract img) (L : List (Word × Nat)) (items : List Byte)
 
 /-- Entry: `keysEnsureCapacityDomain` plus the owned resources of `keysEnsureCapacityEntry`. -/
-def Pre (m : Machine) : Prop :=
+def PreAt (m : Machine) : Prop :=
   let hdr := m.reg 10; let ao := m.reg 11; let req := m.reg 12; let sp := m.reg 2
   let p := wordAt m hdr; let n := wordAt m (hdr + 8); let c := wordAt m (hdr + 16)
-  RodataLoaded zesuImage m ∧ StackOk m 128 ∧ RetAligned m ∧
+  RodataLoaded img m ∧ StackOk m 128 ∧ RetAligned m ∧
   -- list header and list state (`arrayListWellFormed keysElementBytes`)
   RamRange hdr 24 ∧ hdr.toNat % 8 = 0 ∧ HeaderIs m hdr p n c ∧
   n.toNat ≤ c.toNat ∧ items.length = n.toNat * elemBytes ∧ 0 < p.toNat ∧
@@ -76,7 +82,7 @@ def Pre (m : Machine) : Prop :=
 
 /-- Exit: `keysEnsureCapacityAllows`, `keysEnsureCapacityScratchAfter`, the allocator state
 and the frame. -/
-def Post (m m' : Machine) : Prop :=
+def PostAt (m m' : Machine) : Prop :=
   let hdr := m.reg 10; let req := m.reg 12; let sp := m.reg 2
   let p := wordAt m hdr; let n := wordAt m (hdr + 8); let c := wordAt m (hdr + 16)
   let scratch := BitVec.ofNat 64 Layout.extraParams
@@ -93,126 +99,17 @@ def Post (m m' : Machine) : Prop :=
         BytesAt m' scratch (wordBytes (BitVec.ofNat 64 (n.toNat * elemBytes)))) ∨
      (m'.reg 10 = 2 ∧ HeaderIs m' hdr p n c ∧ A.Heap L m' ∧ ScratchSame m m'))
 
+/-- `PostAt` and, on the no-growth branch, the list's items unchanged: the early return writes
+only F1's frame and the header. -/
+def PostKeepAt (m m' : Machine) : Prop :=
+  PostAt img A L items m m' ∧
+  ((m.reg 12).toNat ≤ (wordAt m (m.reg 10 + 16)).toNat → BytesAt m' (wordAt m (m.reg 10)) items)
+
 end
 
-open ZesuExec.Fn
-
-/-! ## Non-vacuity -/
-
-/-- The witness's own bytes: stack below `sp = ramAddr+0x1000`, header at `ramAddr+0x2000`
-(items.ptr 1, length 0, capacity 0), allocator object at `ramAddr+0x2020`, the scratch word. -/
-def nvByte (a : Nat) : Option Nat :=
-  if plat% ramAddr + 0xf80 ≤ a ∧ a < plat% ramAddr + 0x1000 then some 0
-  else if a = plat% ramAddr + 0x2000 then some 1
-  else if plat% ramAddr + 0x2000 < a ∧ a < plat% ramAddr + 0x2028 then some 0
-  else if plat% ramAddr + 0x2028 ≤ a ∧ a < plat% ramAddr + 0x2030 then some ((vtable / 256 ^ (a - plat% ramAddr + 0x2028)) % 256)
-  else if Layout.extraParams ≤ a ∧ a < Layout.extraParams + 8 then some 0
-  else none
-
-def nvMachine (m0 : Machine) : Machine where
-  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else if i.val = 1 then plat% romAddr
-    else if i.val = 10 then plat% ramAddr + 0x2000 else if i.val = 11 then plat% ramAddr + 0x2020 else if i.val = 12 then 1 else 0
-  pc := BitVec.ofNat 64 entry
-  mem := fun a => match zesuImage.rodataByte? a.toNat with
-    | some b => some (BitVec.ofNat 8 b)
-    | none => match nvByte a.toNat with
-      | some b => some (BitVec.ofNat 8 b)
-      | none => m0.mem a
-
-def bot : Machine := ⟨fun _ => 0, 0, fun _ => none⟩
-
-theorem nv_mem (m0 : Machine) (a : Word) (h : (nvByte a.toNat).isSome = true) :
-    (nvMachine m0).mem a = (nvMachine bot).mem a := by
-  simp only [nvMachine]
-  split
-  · rfl
-  · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp h; simp [hb]
-
-theorem nv_load (m0 : Machine) (a : Word) (n : Nat)
-    (h : ∀ t < n, (nvByte (a + BitVec.ofNat 64 t).toNat).isSome = true) :
-    (nvMachine m0).load a n = (nvMachine bot).load a n :=
-  load_congr fun t ht => nv_mem m0 _ (h t ht)
-
-example (m0 : Machine) : (nvMachine m0).load (BitVec.ofNat 64 plat% ramAddr + 0x2000) 8 = some 1 := by
-  rw [nv_load m0 _ 8 (by decide)]; decide
-
-theorem nv_present (m0 : Machine) (a : Word) (n : Nat)
-    (h : ∀ t < n, (nvByte (a + BitVec.ofNat 64 t).toNat).isSome = true) :
-    ∀ t < n, ((nvMachine m0).mem (a + BitVec.ofNat 64 t)).isSome = true := by
-  intro t ht
-  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (h t ht)
-  show (match zesuImage.rodataByte? (a + BitVec.ofNat 64 t).toNat with
-    | some b => some (BitVec.ofNat 8 b)
-    | none => match nvByte (a + BitVec.ofNat 64 t).toNat with
-      | some b => some (BitVec.ofNat 8 b)
-      | none => m0.mem (a + BitVec.ofNat 64 t)).isSome = true
-  split
-  · rfl
-  · rw [hb]; rfl
-
-/-- `Pre` is satisfiable for any allocator whose heap predicate holds of some machine with an
-empty block list and whose memory lies away from the witness's bytes. -/
-theorem pre_of_heap (A : AllocContract zesuImage) (m0 : Machine) (h0 : A.Heap [] m0)
-    (hP : ∀ a, A.Priv [] a → plat% ramAddr + 0x3000 ≤ a.toNat ∧
-      ¬ (Layout.extraParams ≤ a.toNat ∧ a.toNat < Layout.extraParams + 8)) :
-    ∃ m, Pre A [] [] m := by
-  have r2 : (nvMachine m0).reg 2 = plat% ramAddr + 0x1000 := rfl
-  have r10 : (nvMachine m0).reg 10 = plat% ramAddr + 0x2000 := rfl
-  have r11 : (nvMachine m0).reg 11 = plat% ramAddr + 0x2020 := rfl
-  have r12 : (nvMachine m0).reg 12 = 1 := rfl
-  have hp : (nvMachine m0).load plat% ramAddr + 0x2000 8 = some 1 := by rw [nv_load m0 _ 8 (by decide)]; decide
-  have hn : (nvMachine m0).load (plat% ramAddr + 0x2000 + 8) 8 = some 0 := by rw [nv_load m0 _ 8 (by decide)]; decide
-  have hc : (nvMachine m0).load (plat% ramAddr + 0x2000 + 16) 8 = some 0 := by rw [nv_load m0 _ 8 (by decide)]; decide
-  have hctx : (nvMachine m0).load plat% ramAddr + 0x2020 8 = some 0 := by rw [nv_load m0 _ 8 (by decide)]; decide
-  have hvt : (nvMachine m0).load (plat% ramAddr + 0x2020 + 8) 8 = some (BitVec.ofNat 64 vtable) := by
-    rw [nv_load m0 _ 8 (by decide)]; decide
-  have wp : wordAt (nvMachine m0) plat% ramAddr + 0x2000 = 1 := by unfold wordAt; rw [hp]; rfl
-  have wn : wordAt (nvMachine m0) (plat% ramAddr + 0x2000 + 8) = 0 := by unfold wordAt; rw [hn]; rfl
-  have wc : wordAt (nvMachine m0) (plat% ramAddr + 0x2000 + 16) = 0 := by unfold wordAt; rw [hc]; rfl
-  refine ⟨nvMachine m0, ?_⟩
-  simp only [Pre, r2, r10, r11, r12, wp, wn, wc]
-  have r1 : (nvMachine m0).reg 1 = plat% romAddr := rfl
-  refine ⟨?_, ⟨by rw [r2]; decide, by rw [r2]; decide, by rw [r2]; decide, ?_⟩,
-    by unfold RetAligned; rw [r1]; decide,
-    by unfold RamRange; decide, by decide,
-    ⟨hp, hn, hc⟩, by decide, by decide, by decide, fun h => absurd h (by decide),
-    fun i h => by simp at h, by unfold RamRange; decide,
-    by decide, by rw [hctx]; rfl, hvt, by decide, ?_, ?_, by unfold Apart; decide, by unfold Apart; decide,
-    by unfold Apart; decide, by unfold Apart; decide, by unfold Apart; decide, by unfold Apart; decide,
-    fun h => absurd h (by decide), ?_⟩
-  · intro a b h
-    have ha : a < 2 ^ 64 := by
-      have := zesu_rodata_range h; unfold Layout.rodataHi at this; omega
-    simp [nvMachine, Nat.mod_eq_of_lt ha, h]
-  · rw [r2]; exact nv_present m0 _ 128 (by decide)
-  · exact nv_present m0 _ 8 (by decide)
-  · refine A.heap_frame [] m0 _ h0 (fun a ha => ?_) (by simp)
-    obtain ⟨h1, h2⟩ := hP a ha
-    have hro : zesuImage.rodataByte? a.toNat = none := by
-      cases hq : zesuImage.rodataByte? a.toNat with
-      | none => rfl
-      | some b => have := zesu_rodata_range hq; unfold Layout.rodataHi at this; omega
-    have hnv : nvByte a.toNat = none := by
-      simp only [Layout.extraParams] at h2
-      simp only [nvByte, Layout.extraParams]
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg h2]
-    simp [nvMachine, hro, hnv]
-  · intro a h ha
-    obtain ⟨h1, h2⟩ := hP a ha
-    have e1 : ((plat% ramAddr + 0x1000 : Word) - 128).toNat = plat% ramAddr + 0xf80 := by decide
-    have e2 : (BitVec.ofNat 64 Layout.extraParams).toNat = Layout.extraParams := by decide
-    have e3 : (plat% ramAddr + 0x2000 : Word).toNat = plat% ramAddr + 0x2000 := by decide
-    have e4 : (plat% ramAddr + 0x2020 : Word).toNat = plat% ramAddr + 0x2020 := by decide
-    simp only [InRange, e1, e2, e3, e4] at h
-    simp only [Layout.extraParams] at h h2
-    omega
-
-/-- Contract rule (a): a concrete machine (the witness over `Alloc.initM`) satisfies `Pre` of
-the proved allocator. -/
-theorem pre_nonvacuous : ∃ m, Pre Alloc.contract [] [] m :=
-  pre_of_heap Alloc.contract Alloc.initM Alloc.contract_init fun a ha => by
-    have := Alloc.contract_priv_nil ha
-    unfold Alloc.Arena Alloc.flBase Alloc.posAddr Alloc.heapTop at this
-    unfold Layout.extraParams; omega
+/-- F1's contract over the image `img`, for every allocator meeting `AllocContract img`. -/
+def Contract (img : Image) : Prop :=
+  ∀ (A : AllocContract img) (L : List (Word × Nat)) (items : List Byte),
+    Spec img entry bound (PreAt img A L items) (PostKeepAt img A L items)
 
 end ZesuExec.Fn.F1

@@ -318,4 +318,104 @@ zesu_assemble Tail
 #guard_msgs in
 #print axioms Tail.reach
 
+/-! The toy plan over a variable image (programme plan S38.4): `zesu_plan Toy4 (img) over
+toyImage` makes `Toy4.plan img` over any `img`, with the runs over `toyImage`; each assertion adds
+`RodataLoaded img`. The items are `∀ img, …`; `zesu_assemble` proves `Toy4.reach` under
+`toyImage.Sub img` by `vc_sound_of`, from the run theorems it states at `toyImage`. (Namespace
+`Img`: `Toy4` is taken above.) -/
+
+namespace Img
+
+def c0I (img : Image) : Cut Unit := { c0 with A := fun g m => c0.A g m ∧ RodataLoaded img m }
+def c1I (img : Image) : Cut Unit := { c1 with A := fun g m => c1.A g m ∧ RodataLoaded img m }
+
+def toyPlanAt (img : Image) : Plan Unit img where
+  cuts := [c0I img, c1I img]
+  fuel := 20
+  leaves := fun pc =>
+    if pc = plat% romAddr then run0_leaves else if pc = plat% romAddr + 0x4 then run1_leaves else []
+  callee := fun _ => none
+  Post := fun _ m => m.reg 10 = 0
+
+/-- A run from `S0` (no regions) writes no memory. -/
+theorem ro_keep {img : Image} {m m' : Machine} (h : RodataLoaded img m)
+    (hs : SameOutside (InWritable (envOf m) S0) m m') : RodataLoaded img m' := fun a b hb => by
+  rw [hs _ fun ⟨_, _, _, hR, _⟩ => by simp [S0] at hR]; exact h a b hb
+
+/--
+info: ZesuExec.Test.VcTest.Img.Toy4: 2 cut points
+  0x80000000: 1 leaves
+  0x80000004: 2 leaves
+-/
+#guard_msgs in
+zesu_plan Toy4 (img) over toyImage := toyPlanAt img
+
+theorem Toy4.cut_0 : ∀ img : Image, CutOK (Toy4.plan img) (Toy4.plan img).cuts[0]! := by
+  intro img
+  show CutOK (Toy4.plan img) (c0I img)
+  intro _ m hA
+  exact ⟨S0_wf m, S0_match m, hA.2, hA.1.1⟩
+
+theorem Toy4.cut_4 : ∀ img : Image, CutOK (Toy4.plan img) (Toy4.plan img).cuts[1]! := by
+  intro img
+  show CutOK (Toy4.plan img) (c1I img)
+  intro _ m hA
+  exact ⟨S0_wf m, S0_match m, hA.2, hA.1.1⟩
+
+theorem Toy4.leaf_0_0 : ∀ img : Image,
+    LeafGoal (Toy4.plan img) (Toy4.plan img).cuts[0]! (((Toy4.plan img).leaves plat% romAddr)[0]!) := by
+  intro img
+  show LeafGoal (Toy4.plan img) (c0I img) (run0_leaves[0]!)
+  intro g m hA _
+  obtain ⟨⟨_, h1⟩, hro⟩ := hA
+  refine ⟨by simp [run0_leaves], by simp [run0_leaves, c0I, c0, S0], fun m' hm' he hs => ?_⟩
+  have r1 : m'.reg 1 = m.reg 1 := (hm'.regs 1).symm
+  have r10 : m'.reg 10 = 3 := (hm'.regs 10).symm
+  refine ⟨c1I img, by simp [Toy4.plan, toyPlanAt], he, ⟨⟨he, r1.trans h1, ?_⟩, ro_keep hro hs⟩, ?_⟩ <;>
+    simp [c1I, c1, c0I, c0, S0, run0_leaves, r10]
+
+theorem Toy4.leaf_4_0 : ∀ img : Image,
+    LeafGoal (Toy4.plan img) (Toy4.plan img).cuts[1]!
+      (((Toy4.plan img).leaves plat% romAddr + 0x4)[0]!) := by
+  intro img
+  show LeafGoal (Toy4.plan img) (c1I img) (run1_leaves[0]!)
+  intro g m hA hc
+  obtain ⟨⟨_, h1, hlo, hhi⟩, hro⟩ := hA
+  have hne := hc _ (List.mem_singleton_self _)
+  simp [SBool.eval, Sym.eval, BinOp.eval, envOf, c1I, c1] at hne
+  have hs : run1_leaves[0]!.S.steps - (c1I img).S.steps = 2 := rfl
+  have he0 : run1_leaves[0]!.exit = .at plat% romAddr + 0x4 := rfl
+  rw [hs, he0]
+  refine ⟨by simp [run1_leaves], by simp [c1I, c1]; omega, fun m' hm' he hso => ?_⟩
+  have r1 : (Sym.var 1).eval ((c1I img).env g m) = m'.reg 1 := hm'.regs 1
+  have r10 : (Sym.bin .add (.var 10) (.lit 18446744073709551615)).eval ((c1I img).env g m) =
+      m'.reg 10 := hm'.regs 10
+  simp [Sym.eval, BinOp.eval, envOf, c1I, c1] at r1 r10
+  refine ⟨c1I img, by simp [Toy4.plan, toyPlanAt], he, ⟨⟨he, r1 ▸ h1, ?_, ?_⟩, ro_keep hro hso⟩, ?_⟩ <;>
+    simp only [c1I, c1, ← r10] <;> bv_omega
+
+theorem Toy4.leaf_4_1 : ∀ img : Image,
+    LeafGoal (Toy4.plan img) (Toy4.plan img).cuts[1]!
+      (((Toy4.plan img).leaves plat% romAddr + 0x4)[1]!) := by
+  intro img
+  leaf_diag
+
+/--
+info: ZesuExec.Test.VcTest.Img.Toy4: 5 items, 0 auto, 5 manual, 0 open
+-/
+#guard_msgs in
+zesu_assemble Toy4
+
+/-- info: 'ZesuExec.Test.VcTest.Img.Toy4.reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Toy4.reach
+
+/-- `Toy4.reach` at an image containing `toyImage`: the plan's statement over that image. -/
+example (img : Image) (h : toyImage.Sub img) :
+    ∀ c ∈ (Toy4.plan img).cuts, ∀ g m, c.A g m → Reaches img (c.budget g m) ((Toy4.plan img).Post g) m :=
+  Toy4.reach img h
+
+end Img
+
 end ZesuExec.Test.VcTest

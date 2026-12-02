@@ -1,20 +1,22 @@
 import ZesuExec.Fn.F1.Lemmas
-import ZesuExec.Fn.F0.Summary
+import ZesuExec.Fn.F1.Remap
+import ZesuExec.Fn.F1.Image
 import ZesuExec.Sym.Join
 import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.AssembleW
 import ZesuExec.Vc.RunWith
-import ZesuExec.Image.Names
 
 /-!
 # F1 in the obligation framework
 
-Plan `F1` (a `PlanW`: runs by `runWith`): the entry and three call return sites: after `alloc`
+Plan `F1` (a `PlanW`: runs by `runWith` over F1's own image `image`; the plan over any image
+`img` containing it, programme plan S38.4): the entry and three call return sites: after `alloc`
 (`F1+0x150`), after `memcpy` (`F1+0x17c`), after `free` (`F1+0x19c`). `remap` (F0) is not a
-cut: the entry run continues through its call with `F0.summary` (it returns null and writes only
-its frame, `X`), so entry leaves 4–6 carry the call, whose `CallGoal` is discharged by
-`F0.f0_spec` and `F0.callPost` (programme plan S5 probe 2). `σ` = `Sig`: the allocator
-assumptions, the allocator list, the items and the entry machine.
+cut: the entry run continues through its call with `remapSummary` (it returns null and writes
+only its frame, `X`), so entry leaves 4–6 carry the call, whose `CallGoal` is discharged by F0's
+contract `F0.Contract img` and `remapPost` (programme plan S5 probe 2). `σ` = `Sig img`: the
+allocator assumptions, the allocator list, the items, the entry machine, F0's contract over
+`img` and `Image.RoRange img` (rodata lies below RAM, so it survives the callees).
 
 Cut states: the entry state `S0`. The other three are join cuts (programme plan S5 probe 1):
 their state is `generalise F Ss 32` of the leaf states `Ss` that reach them (`Sym/Join.lean`),
@@ -37,44 +39,48 @@ open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 def cutPcs : List Nat := [entry, addr% F1 + 0x150, addr% F1 + 0x17c, addr% F1 + 0x19c]
 
 /-- `remap` (F0) as a summary: it returns null and writes only its own frame. -/
-def sums (t : Nat) : Option Summary := if t = F0.entry then some F0.summary else none
+def sums (t : Nat) : Option Summary := if t = F0.entry then some remapSummary else none
 
-sym_runw runE := runWith zesuImage sums cutPcs 64 400 entry S0
+sym_runw runE := runWith image sums cutPcs 64 400 entry S0
 
 /-- After `alloc`, from capacity 0 (entry leaf 2) or after `remap` (entry leaf 5). -/
 def S2a : SState := (runE_leaves[2]!).leaf.S.override (callOv (runE_leaves[2]!).leaf.S 200 none)
 def S2b : SState := (runE_leaves[5]!).leaf.S.override (callOv (runE_leaves[5]!).leaf.S 300 none)
 def SJ2 : SState := generalise 500 [S2a, S2b] 32
-sym_runw runJ2 := runWith zesuImage sums cutPcs 64 400 addr% F1 + 0x150 SJ2
+sym_runw runJ2 := runWith image sums cutPcs 64 400 addr% F1 + 0x150 SJ2
 
 /-- After `memcpy` (leaf 0 of `runJ2`). -/
 def S3 : SState := (runJ2_leaves[0]!).leaf.S
 def SJ3 : SState := generalise 600 [S3] 32
-sym_runw runJ3 := runWith zesuImage sums cutPcs 64 400 addr% F1 + 0x17c SJ3
+sym_runw runJ3 := runWith image sums cutPcs 64 400 addr% F1 + 0x17c SJ3
 
 /-- At `F1+0x19c`, with capacity 0 (leaf 0 of `runJ3`) or after `free` (leaf 1). -/
 def S4a : SState := (runJ3_leaves[0]!).leaf.S
 def S4b : SState := (runJ3_leaves[1]!).leaf.S.override (callOv (runJ3_leaves[1]!).leaf.S 650 none)
 def SJ4 : SState := generalise 700 [S4a, S4b] 32
-sym_runw runJ4 := runWith zesuImage sums cutPcs 64 400 addr% F1 + 0x19c SJ4
+sym_runw runJ4 := runWith image sums cutPcs 64 400 addr% F1 + 0x19c SJ4
 
 /-! ## Parameters, environments, assertions -/
 
-structure Sig where
-  A : AllocContract zesuImage
+structure Sig (img : Image) where
+  A : AllocContract img
   L : List (Word × Nat)
   items : List Byte
   m : Machine
+  c0 : F0.Contract img
+  ro : img.RoRange
+
+variable {img : Image}
 
 /-- Capacity and request of the entry machine. -/
 abbrev capOf (m : Machine) : Nat := (wordAt m (m.reg 10 + 16)).toNat
 abbrev reqOf (m : Machine) : Nat := (m.reg 12).toNat
 
 /-- At a join: `joinEnv` over the entry `Env`. -/
-def envJ (F : Nat) (Ss : List SState) (g : Sig) : Machine → Env := joinEnv 32 F Ss (env0 g.m)
+def envJ (F : Nat) (Ss : List SState) (g : Sig img) : Machine → Env := joinEnv 32 F Ss (env0 g.m)
 
 theorem envJ_ok {F : Nat} {Ss : List SState} (hF : 32 ≤ F) (h1 : dirtyB Ss 1 = false)
-    (h2 : dirtyB Ss 2 = false) (g : Sig) (mh : Machine) : EnvOk g.m (envJ F Ss g mh) where
+    (h2 : dirtyB Ss 2 = false) (g : Sig img) (mh : Machine) : EnvOk g.m (envJ F Ss g mh) where
   vars i := by simp [envJ, joinEnv, entryEnv, i.isLt]
   base0 := by simp [envJ, joinEnv, Env.base, entryEnv, shape]
   base1 := by simp [envJ, joinEnv, Env.base, entryEnv, shape]
@@ -86,7 +92,7 @@ theorem envJ_ok {F : Nat} {Ss : List SState} (hF : 32 ≤ F) (h1 : dirtyB Ss 1 =
   len := by simp [envJ, joinEnv, entryEnv, shape]
   mem2 j := by simp [envJ, joinEnv, h2, entryEnv, shape]
 
-theorem envJ_fresh {F : Nat} {Ss : List SState} (hF : 32 ≤ F) (g : Sig) (mh : Machine)
+theorem envJ_fresh {F : Nat} {Ss : List SState} (hF : 32 ≤ F) (g : Sig img) (mh : Machine)
     (i : Fin 32) : (envJ F Ss g mh).vars (F + i.val) = mh.reg i :=
   joinEnv_fresh hF Ss _ mh i
 
@@ -104,18 +110,19 @@ theorem EnvOk.agrees {m : Machine} {env : Env} {Ss : List SState} (he : EnvOk m 
     | 1, _, _ => rw [he.mem1]; simp [entryEnv, shape]
     | 2, _, _ => rw [he.mem2]; simp [entryEnv, shape]
 
-def AE (g : Sig) (m : Machine) : Prop := m = g.m ∧ m.pc.toNat = entry ∧ Pre g.A g.L g.items m
+def AE (g : Sig img) (m : Machine) : Prop :=
+  m = g.m ∧ m.pc.toNat = entry ∧ PreAt img g.A g.L g.items m
 
 /-- After `alloc`: its answer in `a0`, the grown capacity in `s6`. -/
-def AJ2 (g : Sig) (m2 : Machine) : Prop :=
+def AJ2 (g : Sig img) (m2 : Machine) : Prop :=
   Entry g.A g.L g.items g.m ∧ m2.pc.toNat = addr% F1 + 0x150 ∧ Inv g.A g.L g.m m2 ∧
   capOf g.m < reqOf g.m ∧ BytesAt m2 (wordAt g.m (g.m.reg 10)) g.items ∧ ScratchSame g.m m2 ∧
   AllocOut g.A g.L (grown (reqOf g.m) * elemBytes) m2 ∧
-  m2.reg 22 = BitVec.ofNat 64 (grown (reqOf g.m)) ∧ RodataLoaded zesuImage m2 ∧
+  m2.reg 22 = BitVec.ofNat 64 (grown (reqOf g.m)) ∧ RodataLoaded img m2 ∧
   JoinIn 32 [S2a, S2b] (env0 g.m) m2
 
 /-- After `memcpy`, for the new buffer `p'`. -/
-def Copied (g : Sig) (m4 : Machine) (p' : Word) : Prop :=
+def Copied (g : Sig img) (m4 : Machine) (p' : Word) : Prop :=
   0 < p'.toNat ∧ RamRange p' (grown (reqOf g.m) * elemBytes) ∧ BytesAt m4 p' g.items ∧
   BytesAt m4 (BitVec.ofNat 64 Layout.extraParams)
     (wordBytes (BitVec.ofNat 64 ((wordAt g.m (g.m.reg 10 + 8)).toNat * elemBytes))) ∧
@@ -124,18 +131,18 @@ def Copied (g : Sig) (m4 : Machine) (p' : Word) : Prop :=
   (∀ a, InRange p' (grown (reqOf g.m) * elemBytes) a → g.A.Priv g.L a)
 
 /-- After `memcpy`: the new buffer in `s3`, the grown capacity in `s6`. -/
-def AJ3 (g : Sig) (m3 : Machine) : Prop :=
+def AJ3 (g : Sig img) (m3 : Machine) : Prop :=
   Entry g.A g.L g.items g.m ∧ m3.pc.toNat = addr% F1 + 0x17c ∧ Inv g.A g.L g.m m3 ∧
   capOf g.m < reqOf g.m ∧ m3.reg 22 = BitVec.ofNat 64 (grown (reqOf g.m)) ∧
-  Copied g m3 (m3.reg 19) ∧ RodataLoaded zesuImage m3 ∧ JoinIn 32 [S3] (env0 g.m) m3
+  Copied g m3 (m3.reg 19) ∧ RodataLoaded img m3 ∧ JoinIn 32 [S3] (env0 g.m) m3
 
 /-- The allocator list at the end of the growing paths. -/
-def newL (g : Sig) (p' : Word) : List (Word × Nat) :=
+def newL (g : Sig img) (p' : Word) : List (Word × Nat) :=
   (if 0 < capOf g.m then g.L.erase (wordAt g.m (g.m.reg 10), capOf g.m * elemBytes) else g.L) ++
     [(p', grown (reqOf g.m) * elemBytes)]
 
 /-- After `free` (or its skip), for the new buffer `p'`. -/
-def Freed (g : Sig) (m4 : Machine) (p' : Word) : Prop :=
+def Freed (g : Sig img) (m4 : Machine) (p' : Word) : Prop :=
   0 < p'.toNat ∧ RamRange p' (grown (reqOf g.m) * elemBytes) ∧ BytesAt m4 p' g.items ∧
   BytesAt m4 (BitVec.ofNat 64 Layout.extraParams)
     (wordBytes (BitVec.ofNat 64 ((wordAt g.m (g.m.reg 10 + 8)).toNat * elemBytes))) ∧
@@ -145,21 +152,21 @@ def Freed (g : Sig) (m4 : Machine) (p' : Word) : Prop :=
   (∀ a, InRange p' (grown (reqOf g.m) * elemBytes) a → g.A.Priv g.L a)
 
 /-- At `F1+0x19c`: the new buffer in `s3`, the grown capacity in `s6`. -/
-def AJ4 (g : Sig) (m4 : Machine) : Prop :=
+def AJ4 (g : Sig img) (m4 : Machine) : Prop :=
   Entry g.A g.L g.items g.m ∧ m4.pc.toNat = addr% F1 + 0x19c ∧ Inv g.A g.L g.m m4 ∧
   capOf g.m < reqOf g.m ∧ m4.reg 22 = BitVec.ofNat 64 (grown (reqOf g.m)) ∧
-  Freed g m4 (m4.reg 19) ∧ RodataLoaded zesuImage m4 ∧ JoinIn 32 [S4a, S4b] (env0 g.m) m4
+  Freed g m4 (m4.reg 19) ∧ RodataLoaded img m4 ∧ JoinIn 32 [S4a, S4b] (env0 g.m) m4
 
-def cE : Cut Sig := ⟨entry, S0, AE, fun _ m => env0 m, fun _ _ => bound⟩
-def cJ2 : Cut Sig :=
+def cE : Cut (Sig img) := ⟨entry, S0, AE, fun _ m => env0 m, fun _ _ => bound⟩
+def cJ2 : Cut (Sig img) :=
   ⟨addr% F1 + 0x150, SJ2, AJ2, envJ 500 [S2a, S2b], fun g _ => if capOf g.m = 0 then 103 else 78⟩
-def cJ3 : Cut Sig :=
+def cJ3 : Cut (Sig img) :=
   ⟨addr% F1 + 0x17c, SJ3, AJ3, envJ 600 [S3], fun g _ => if capOf g.m = 0 then 18 else 67⟩
-def cJ4 : Cut Sig := ⟨addr% F1 + 0x19c, SJ4, AJ4, envJ 700 [S4a, S4b], fun _ _ => 17⟩
+def cJ4 : Cut (Sig img) := ⟨addr% F1 + 0x19c, SJ4, AJ4, envJ 700 [S4a, S4b], fun _ _ => 17⟩
 
 /-! ## Callees -/
 
-def allocC : Callee Sig zesuImage where
+def allocC : Callee (Sig img) img where
   entry := allocEntry
   bound := 53
   Pre := fun g _ m => g.A.Heap g.L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧
@@ -176,7 +183,7 @@ def allocC : Callee Sig zesuImage where
 
 /-- `free` of a block of the allocator list `L'` (the index: at F1's call, the entry list and the
 new buffer in `s3`). -/
-def freeC : Callee Sig zesuImage where
+def freeC : Callee (Sig img) img where
   X := List (Word × Nat)
   entry := freeEntry
   bound := 42
@@ -193,22 +200,15 @@ def freeC : Callee Sig zesuImage where
         g.A.Priv L' a ∨ InRange (m.reg 11) (m.reg 12).toNat a)) ∧ Preserved m m'
   spec := fun g L' m hpc hpre => Reaches.preserve (g.A.free_spec L' m hpc hpre)
 
-/-- `Post` and, on the no-growth branch, the list's items unchanged: the early return writes
-only F1's frame and the header (`f1_spec_keep`). -/
-def PostKeep (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte)
-    (m m' : Machine) : Prop :=
-  Post A L items m m' ∧
-  ((m.reg 12).toNat ≤ (wordAt m (m.reg 10 + 16)).toNat → BytesAt m' (wordAt m (m.reg 10)) items)
-
-def vcPlan : PlanW Sig zesuImage where
+def vcPlan (img : Image) : PlanW (Sig img) img where
   cuts := [cE, cJ2, cJ3, cJ4]
   fuel := 400
   leaves := fun _ => []
   callee := fun r =>
     if r = addr% F1 + 0x150 then some allocC
-    else if r = addr% F1 + 0x17c then some (Callee.memcpy Sig zesuImage)
+    else if r = addr% F1 + 0x17c then some (Callee.memcpy (Sig img) img)
     else if r = addr% F1 + 0x19c then some freeC else none
-  Post := fun g => PostKeep g.A g.L g.items g.m
+  Post := fun g => PostKeepAt img g.A g.L g.items g.m
   sums := sums
   X := fun g _ => InRange (g.m.reg 2 - 128) 16
   wleaves := fun pc =>
@@ -217,42 +217,42 @@ def vcPlan : PlanW Sig zesuImage where
 
 /-! ## Assertion facts for `leaf_auto` (`zesu_facts`) -/
 
-@[zesu_fact] theorem AE.req {g : Sig} {m : Machine} (h : AE g m) : (m.reg 12).toNat < 2 ^ 32 :=
+@[zesu_fact] theorem AE.req {g : Sig img} {m : Machine} (h : AE g m) : (m.reg 12).toNat < 2 ^ 32 :=
   (Entry.of_pre h.2.2).req
 
-@[zesu_fact] theorem AE.cap {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_fact] theorem AE.cap {g : Sig img} {m : Machine} (h : AE g m) :
     (Sym.init 1 16 8).eval (env0 m) = wordAt m (m.reg 10 + 16) :=
   (Entry.of_pre h.2.2).cap
 
-@[zesu_fact] theorem AE.grown_or {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_fact] theorem AE.grown_or {g : Sig img} {m : Machine} (h : AE g m) :
     ((- if BitVec.ult (m.reg 12 >>> 1 + m.reg 12 + BitVec.ofNat 64 2) (m.reg 12) = true
         then BitVec.ofNat 64 1 else BitVec.ofNat 64 0) |||
       (m.reg 12 >>> 1 + m.reg 12 + BitVec.ofNat 64 2)) = BitVec.ofNat 64 (grown (m.reg 12).toNat) :=
   g_or' _ (AE.req h)
 
-@[zesu_fact] theorem AE.grown_shl5 {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_fact] theorem AE.grown_shl5 {g : Sig img} {m : Machine} (h : AE g m) :
     BitVec.ofNat 64 (grown (m.reg 12).toNat) <<< 5 =
       BitVec.ofNat 64 (grown (m.reg 12).toNat * elemBytes) := F1.grown_shl5 _ (AE.req h)
 
-@[zesu_fact] theorem AE.grown_srl59 {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_fact] theorem AE.grown_srl59 {g : Sig img} {m : Machine} (h : AE g m) :
     BitVec.ofNat 64 (grown (m.reg 12).toNat) >>> 59 = 0 := F1.grown_srl59 _ (AE.req h)
 
-@[zesu_fact] theorem AE.grown_bytes_ne {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_fact] theorem AE.grown_bytes_ne {g : Sig img} {m : Machine} (h : AE g m) :
     BitVec.ofNat 64 (grown (m.reg 12).toNat * elemBytes) ≠ 0 := F1.grown_bytes_ne _ (AE.req h)
 
 /-- The return alignment at the entry cut's returns. -/
-@[zesu_oblig] theorem ra_oblig {g : Sig} {m : Machine} (h : AE g m) :
+@[zesu_oblig] theorem ra_oblig {g : Sig img} {m : Machine} (h : AE g m) :
     (Oblig.aligned (.bin .and (.var 1) (.lit 18446744073709551614)) 4).holds (env0 m) := by
   simpa [Oblig.holds, Sym.eval, BinOp.eval, entryEnv] using (Entry.of_pre h.2.2).ra
 
 /-- The return alignment at a join cut's returns: `var 1` is the entry's `ra`. -/
-@[zesu_oblig] theorem ra_oblig_join {g : Sig} {F : Nat} {Ss : List SState} {mh : Machine}
+@[zesu_oblig] theorem ra_oblig_join {g : Sig img} {F : Nat} {Ss : List SState} {mh : Machine}
     (e : Entry g.A g.L g.items g.m) :
     (Oblig.aligned (.bin .and (.var 1) (.lit 18446744073709551614)) 4).holds
       (envJ F Ss g mh) := by
   simpa [Oblig.holds, Sym.eval, BinOp.eval, envJ, joinEnv, entryEnv] using e.ra
 
-zesu_planw F1 := vcPlan
+zesu_planw F1 (img) over image := vcPlan img
 
 /-! ## Items `zesu_autow F1` does not close, by hand (the others: generated `Auto<k>.lean`,
 `zmap autoleaves F1`; assembled in `Proof.lean`) -/
@@ -276,18 +276,21 @@ theorem preserved_of_leaf {env : Env} {S S' : SState} {m m' : Machine} (hwf : En
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     rw [e] at ha; unfold Layout.ramLo at ha; omega
 
-theorem F1.cut_0 : CutOK F1.plan.toPlan F1.plan.cuts[0]! := by
-  show CutOK F1.plan.toPlan cE
+theorem F1.cut_0 : ∀ img : Image, CutOK (F1.plan img).toPlan (F1.plan img).cuts[0]! := by
+  intro img
+  show CutOK (F1.plan img).toPlan cE
   rintro g m ⟨rfl, hpc, hpre⟩
   have E := Entry.of_pre hpre
   exact ⟨E.wf, E.match, E.ro, hpc⟩
 
 /-- Entry leaf 0: no growth, return 0. -/
-theorem F1.leaf_0_0 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[0]! (((F1.plan.wleaves addr% F1)[0]!).leaf) := by
+theorem F1.leaf_0_0 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[0]!
+      ((((F1.plan img).wleaves addr% F1)[0]!).leaf) := by
+  intro img
   leaf_intro
   intro g m hA hc
-  obtain ⟨A, L, items, m0⟩ := g
+  obtain ⟨A, L, items, m0, c0, ro⟩ := g
   obtain ⟨h, hpc, hpre⟩ := hA; subst h
   dsimp only at hc ⊢
   have E := Entry.of_pre hpre
@@ -295,7 +298,7 @@ theorem F1.leaf_0_0 :
   simp only [E.cap] at hc
   refine ⟨fun o ho => ?_, by decide, fun mf hm hex hfr => ?_⟩
   · simp at ho; subst ho; simpa [Oblig.holds, Sym.eval, BinOp.eval, entryEnv] using E.ra
-  show PostKeep A L items m mf
+  show PostKeepAt img A L items m mf
   have hret : Returns m mf := returns_leaf hm (envOk0 m).vars (by decide)
     (by simp [SState.reg, Sym.eval, entryEnv, Env.base, shape, BitVec.sub_add_cancel]) hex
   have hfr' : SameOutside (Allowed A L m) m mf := SameOutside.mono hfr fun a ha => by
@@ -339,11 +342,12 @@ theorem conds_env0 {m : Machine} {env' : Env} {cs : List SBool}
 
 /-- The call of `remap` (F0) on entry leaves 4–6 (capacity > 0): it returns null and changes
 only its frame. -/
-theorem F1.call_0_0 :
-    CallGoal F1.plan F1.plan.cuts[0]! ((F1.plan.callsAt addr% F1)[0]!) := by
+theorem F1.call_0_0 : ∀ img : Image,
+    CallGoal (F1.plan img) (F1.plan img).cuts[0]! (((F1.plan img).callsAt addr% F1)[0]!) := by
+  intro img
   call_intro
   intro g m hA env₁ mc k hag _ _ hmc hex hrun hfr
-  obtain ⟨A, L, items, m0⟩ := g
+  obtain ⟨A, L, items, m0, c0, ro⟩ := g
   obtain ⟨h, hpc, hpre⟩ := hA; subst h
   dsimp only at hag hmc hex hfr ⊢
   have E := Entry.of_pre hpre
@@ -357,10 +361,10 @@ theorem F1.call_0_0 :
     (E.inWritable' (envOk0 m) (by decide)) fun (h : InRange (m.reg 2 - 128) 16 a) =>
       .inr (.inl ⟨h.1, by have := h.2; omega⟩)) hp
   have hstk := E.calleeStack hp g2
-  have hpre : F0.Pre mc := ⟨hinv1.ro E, hstk, by unfold RetAligned; rw [g1]; decide⟩
-  obtain ⟨k₂, m2, hk₂, hr₂, hpost⟩ := F0.f0_spec mc (by simpa [F0.entry] using hex) hpre
+  have hpre : F0.PreAt img mc := ⟨hinv1.ro E, hstk, by unfold RetAligned; rw [g1]; decide⟩
+  obtain ⟨k₂, m2, hk₂, hr₂, hpost⟩ := c0 mc (by simpa [F0.entry] using hex) hpre
   have hcf : mc.reg 2 - 16 = m.reg 2 - 128 := by rw [g2]; bv_omega
-  refine ⟨k₂, m2, hk₂, hr₂, F0.callPost (by decide) rfl rfl (by rw [g1]; decide) hpost hstk
+  refine ⟨k₂, m2, hk₂, hr₂, remapPost (by decide) rfl rfl (by rw [g1]; decide) hpost hstk
     (fun a b _ _ hb => hinv1.ro E a b hb) (fun r j hr hj h => ?_) (fun a h => ?_), trivial⟩
   · rw [hcf] at h
     exact E.calleeApart ((envOk0 m).of_agree hag (by decide)) r j (by simpa using hr) hj h
@@ -368,7 +372,8 @@ theorem F1.call_0_0 :
 
 /-- `alloc_step` split for `ExitGoal`: the callee's precondition, and what every result of
 `alloc` gives at the return site. -/
-theorem alloc_call {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
+theorem alloc_call {A : AllocContract img} {c0 : F0.Contract img} {ro : img.RoRange}
+    {L : List (Word × Nat)} {items : List Byte}
     {m : Machine} (E : Entry A L items m) {env : Env} {S Sl : SState} {mk mc : Machine} {F : Nat}
     (he : EnvOk m env) (hS : S.regions = [frameR, headerR, allocObjR])
     (hSl : Sl.regions = [frameR, headerR, allocObjR]) (hmc : Match env Sl mc) (hwf : Env.WF env S)
@@ -378,7 +383,7 @@ theorem alloc_call {A : AllocContract zesuImage} {L : List (Word × Nat)} {items
     (hitems : BytesAt mk (wordAt m (m.reg 10)) items) (hwfB : Sl.wfB F = true)
     (r11 : (mc.reg 11).toNat = grown (m.reg 12).toNat * elemBytes) (r12 : Sl.reg 12 = .lit 0)
     (r1 : Sl.reg 1 = .lit addr% F1 + 0x150) (r2 : Sl.reg 2 = .ptr 0 0) :
-    allocC.Pre ⟨A, L, items, m⟩ () mc ∧ ∀ m2, allocC.Post ⟨A, L, items, m⟩ () mc m2 →
+    allocC.Pre ⟨A, L, items, m, c0, ro⟩ () mc ∧ ∀ m2, allocC.Post ⟨A, L, items, m, c0, ro⟩ () mc m2 →
       Match (env.setVars F fun i => m2.reg (Fin.ofNat 32 i)) (Sl.override (callOv Sl F none)) m2 ∧
       Env.WF (env.setVars F fun i => m2.reg (Fin.ofNat 32 i)) (Sl.override (callOv Sl F none)) ∧
       m2.pc.toNat = addr% F1 + 0x150 ∧ Inv A L m m2 ∧ ScratchSame m m2 ∧
@@ -448,11 +453,13 @@ theorem alloc_call {A : AllocContract zesuImage} {L : List (Word × Nat)} {items
 
 /-- Entry leaf 2: capacity 0, call `alloc`; its return establishes the `stage2a` side of the
 assertion after `alloc`. -/
-theorem F1.leaf_0_2 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[0]! (((F1.plan.wleaves addr% F1)[2]!).leaf) := by
+theorem F1.leaf_0_2 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[0]!
+      ((((F1.plan img).wleaves addr% F1)[2]!).leaf) := by
+  intro img
   leaf_intro
   intro g m hA hc
-  obtain ⟨A, L, items, m0⟩ := g
+  obtain ⟨A, L, items, m0, c0, ro⟩ := g
   obtain ⟨h, hpc, hpre⟩ := hA; subst h
   dsimp only at hc ⊢
   have E := Entry.of_pre hpre
@@ -480,7 +487,8 @@ theorem F1.leaf_0_2 :
     simp only [g_or' _ hreq, grown_shl5 _ hreq]
   have r11 : (mc.reg 11).toNat = grown (m.reg 12).toNat * elemBytes := by
     rw [h11, BitVec.toNat_ofNat]; simp only [grown, elemBytes]; omega
-  obtain ⟨hpreA, hpostA⟩ := alloc_call (F := 200) E (envOk0 m) (by decide) (by decide) hmc E.wf
+  obtain ⟨hpreA, hpostA⟩ := alloc_call (F := 200) (c0 := c0) (ro := ro) E (envOk0 m) (by decide)
+    (by decide) hmc E.wf
     (fun a ha => hfr a fun h => ha (.inl h)) hp Inv.refl E.heap (fun _ _ => rfl) E.items (by decide)
     r11 rfl rfl rfl
   refine ⟨allocC, (), rfl, by simpa using hex, hpreA, fun m2 hpost => ?_⟩
@@ -494,11 +502,12 @@ theorem F1.leaf_0_2 :
 
 /-- Entry leaf 5: capacity > 0, `remap` returned null, call `alloc`; its return establishes the
 `S2b` side of the assertion after `alloc`. -/
-theorem F1.leaf_0_5 :
-    LeafGoalC F1.plan F1.plan.cuts[0]! ((F1.plan.wleaves addr% F1)[5]!) := by
+theorem F1.leaf_0_5 : ∀ img : Image,
+    LeafGoalC (F1.plan img) (F1.plan img).cuts[0]! (((F1.plan img).wleaves addr% F1)[5]!) := by
+  intro img
   leafc_intro
   intro g m hA env' hag hc
-  obtain ⟨A, L, items, m0⟩ := g
+  obtain ⟨A, L, items, m0, c0, ro⟩ := g
   obtain ⟨h, hpc, hpre⟩ := hA; subst h
   dsimp only at hag hc ⊢
   have E := Entry.of_pre hpre
@@ -533,7 +542,8 @@ theorem F1.leaf_0_5 :
     simp only [g_or' _ hreq, grown_shl5 _ hreq]
   have r11 : (mc.reg 11).toNat = grown (m.reg 12).toNat * elemBytes := by
     rw [h11, BitVec.toNat_ofNat]; simp only [grown, elemBytes]; omega
-  obtain ⟨hpreA, hpostA⟩ := alloc_call (F := 300) E he (by decide) (by decide) hmc
+  obtain ⟨hpreA, hpostA⟩ := alloc_call (F := 300) (c0 := c0) (ro := ro) E he (by decide)
+    (by decide) hmc
     (E.wf.of_regions hag.regions) hfr' hp Inv.refl E.heap (fun _ _ => rfl) E.items (by decide)
     r11 rfl rfl rfl
   refine ⟨allocC, (), rfl, by simpa using hex, hpreA, fun m3 hpost => ?_⟩
@@ -546,20 +556,20 @@ theorem F1.leaf_0_5 :
 
 /-! ## The join cuts and the leaves of their runs -/
 
-theorem AJ2.ok {g : Sig} {m : Machine} (h : AJ2 g m) :
+theorem AJ2.ok {g : Sig img} {m : Machine} (h : AJ2 g m) :
     Env.WF (envJ 500 [S2a, S2b] g m) SJ2 ∧ Match (envJ 500 [S2a, S2b] g m) SJ2 m :=
   JoinIn.ok (by decide) (by decide) h.2.2.2.2.2.2.2.2.2
 
-theorem AJ3.ok {g : Sig} {m : Machine} (h : AJ3 g m) :
+theorem AJ3.ok {g : Sig img} {m : Machine} (h : AJ3 g m) :
     Env.WF (envJ 600 [S3] g m) SJ3 ∧ Match (envJ 600 [S3] g m) SJ3 m :=
   JoinIn.ok (by decide) (by decide) h.2.2.2.2.2.2.2
 
-theorem AJ4.ok {g : Sig} {m : Machine} (h : AJ4 g m) :
+theorem AJ4.ok {g : Sig img} {m : Machine} (h : AJ4 g m) :
     Env.WF (envJ 700 [S4a, S4b] g m) SJ4 ∧ Match (envJ 700 [S4a, S4b] g m) SJ4 m :=
   JoinIn.ok (by decide) (by decide) h.2.2.2.2.2.2.2
 
 /-- The new block's bytes survive a run of F1's own code. -/
-theorem Entry.blockSame {A : AllocContract zesuImage} {L : List (Word × Nat)}
+theorem Entry.blockSame {A : AllocContract img} {L : List (Word × Nat)}
     {items : List Byte} {m : Machine} (E : Entry A L items m) {env : Env} {S : SState}
     {m1 m2 : Machine} {p' : Word} (he : EnvOk m env) (hS : S.regions = [frameR, headerR, allocObjR])
     (hfr : SameOutside (InWritable env S) m1 m2)
@@ -579,7 +589,7 @@ theorem Entry.blockSame {A : AllocContract zesuImage} {L : List (Word × Nat)}
     exact E.ownNotPriv (E.inWritable2 he hS hw) (hblk _ (by simpa only [grown, elemBytes] using hin))
 
 /-- The scratch word survives a run of F1's own code. -/
-theorem Entry.scratchKeep {A : AllocContract zesuImage} {L : List (Word × Nat)}
+theorem Entry.scratchKeep {A : AllocContract img} {L : List (Word × Nat)}
     {items : List Byte} {m : Machine} (E : Entry A L items m) {env : Env} {S : SState}
     {m1 m2 : Machine} {bs : List Byte} (hbs : bs.length = 8) (he : EnvOk m env)
     (hS : S.regions = [frameR, headerR, allocObjR]) (hfr : SameOutside (InWritable env S) m1 m2)
@@ -590,18 +600,20 @@ theorem Entry.scratchKeep {A : AllocContract zesuImage} {L : List (Word × Nat)}
   exact hscr i hi
 
 /-- After `alloc`, leaf 0: a block; call `memcpy`. -/
-theorem F1.leaf_150_0 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[1]! (((F1.plan.wleaves addr% F1 + 0x150)[0]!).leaf) := by
+theorem F1.leaf_150_0 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[1]!
+      ((((F1.plan img).wleaves (addr% F1 + 0x150))[0]!).leaf) := by
+  intro img
   leaf_intro
   intro g m2 hA hc
   obtain ⟨hwf, -⟩ := AJ2.ok hA
-  obtain ⟨A, L, items, m⟩ := g
+  obtain ⟨A, L, items, m, c0, ro⟩ := g
   simp only [AJ2, capOf, reqOf] at hA
   obtain ⟨E, -, hinv, hlt, hitems, -, hout, h22, -, -⟩ := hA
   dsimp only at hc ⊢
   have he := envJ_ok (F := 500) (Ss := [S2a, S2b]) (by decide) (by decide) (by decide)
-    ⟨A, L, items, m⟩ m2
-  have h10 : (envJ 500 [S2a, S2b] ⟨A, L, items, m⟩ m2).vars 510 = m2.reg 10 :=
+    ⟨A, L, items, m, c0, ro⟩ m2
+  have h10 : (envJ 500 [S2a, S2b] ⟨A, L, items, m, c0, ro⟩ m2).vars 510 = m2.reg 10 :=
     envJ_fresh (i := 10) (by decide) _ _
   sym_simp at hc; rw [h10] at hc; simp only [bne_iff_ne, ne_eq] at hc
   obtain ⟨hne, hheap, hram', hpres', hblk, hpriv⟩ := hout.resolve_left fun h => hc h.1
@@ -613,7 +625,7 @@ theorem F1.leaf_150_0 :
     · exact .inl h
   obtain ⟨hpre, hpost⟩ := copy_call (iP := 510) E he hwf hmc hfr hp hinv hc0 hlt h10 hitems hne
     hheap hram' hpres' hblk hpriv (by decide) (by decide) rfl rfl rfl rfl
-  refine ⟨Callee.memcpy Sig zesuImage, (), rfl, by simpa using hex, hpre, fun m3 hz => ?_⟩
+  refine ⟨Callee.memcpy (Sig img) img, (), rfl, by simpa using hex, hpre, fun m3 hz => ?_⟩
   obtain ⟨hm3, hwf3, hpc3, hinv3, hitems3, hscr3, hheap3⟩ := hpost m3 hz
   have r19 : m3.reg 19 = m2.reg 10 := by rw [← hm3.regs 19]; exact h10
   have r22 : m3.reg 22 = m2.reg 22 := by
@@ -627,18 +639,20 @@ theorem F1.leaf_150_0 :
   by_cases h : capOf m = 0 <;> simp [h]
 
 /-- After `alloc`, leaf 1: null; OutOfMemory. -/
-theorem F1.leaf_150_1 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[1]! (((F1.plan.wleaves addr% F1 + 0x150)[1]!).leaf) := by
+theorem F1.leaf_150_1 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[1]!
+      ((((F1.plan img).wleaves (addr% F1 + 0x150))[1]!).leaf) := by
+  intro img
   leaf_intro
   intro g m2 hA hc
   obtain ⟨hwf, -⟩ := AJ2.ok hA
-  obtain ⟨A, L, items, m⟩ := g
+  obtain ⟨A, L, items, m, c0, ro⟩ := g
   simp only [AJ2, capOf, reqOf] at hA
   obtain ⟨E, -, hinv, hlt, -, hscr, hout, -, -, -⟩ := hA
   dsimp only at hc ⊢
   have he := envJ_ok (F := 500) (Ss := [S2a, S2b]) (by decide) (by decide) (by decide)
-    ⟨A, L, items, m⟩ m2
-  have h10 : (envJ 500 [S2a, S2b] ⟨A, L, items, m⟩ m2).vars 510 = m2.reg 10 :=
+    ⟨A, L, items, m, c0, ro⟩ m2
+  have h10 : (envJ 500 [S2a, S2b] ⟨A, L, items, m, c0, ro⟩ m2).vars 510 = m2.reg 10 :=
     envJ_fresh (i := 10) (by decide) _ _
   sym_simp at hc; rw [h10] at hc; simp only [beq_iff_eq] at hc
   have hheap : A.Heap L m2 := by
@@ -648,23 +662,25 @@ theorem F1.leaf_150_1 :
   refine ⟨fun o ho => ?_, by split <;> decide, fun mf hmf hex hfr => ?_⟩
   · simp at ho; subst ho
     simpa [Oblig.holds, Sym.eval, BinOp.eval,
-      show (envJ 500 [S2a, S2b] ⟨A, L, items, m⟩ m2).vars 1 = m.reg 1 from he.vars 1] using E.ra
-  show PostKeep A L items m mf
+      show (envJ 500 [S2a, S2b] ⟨A, L, items, m, c0, ro⟩ m2).vars 1 = m.reg 1 from he.vars 1] using E.ra
+  show PostKeepAt img A L items m mf
   exact ⟨oom_post E he (by decide) hmf (by decide) (by decide) (by decide) rfl rfl hex hinv hfr
     (preserved_of_leaf hwf hmf (by decide) hfr) hlt hheap hscr, fun h => absurd h (by omega)⟩
 
 /-- After `memcpy`, leaf 0: capacity 0, nothing to free. -/
-theorem F1.leaf_17c_0 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[2]! (((F1.plan.wleaves addr% F1 + 0x17c)[0]!).leaf) := by
+theorem F1.leaf_17c_0 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[2]!
+      ((((F1.plan img).wleaves (addr% F1 + 0x17c))[0]!).leaf) := by
+  intro img
   leaf_intro
   intro g m3 hA hc
   obtain ⟨hwf, -⟩ := AJ3.ok hA
-  obtain ⟨A, L, items, m⟩ := g
+  obtain ⟨A, L, items, m, c0, ro⟩ := g
   simp only [AJ3, Copied, capOf, reqOf] at hA
   obtain ⟨E, -, hinv, hlt, h22, ⟨hp0, hram, hitems, hscr, hheap, hpriv, hblk⟩, -, -⟩ := hA
   dsimp only at hc ⊢
   have he := envJ_ok (F := 600) (Ss := [S3]) (by decide) (by decide) (by decide)
-    ⟨A, L, items, m⟩ m3
+    ⟨A, L, items, m, c0, ro⟩ m3
   sym_simp at hc; rw [he.init_eq, E.cap] at hc; simp only [beq_iff_eq] at hc
   have hc0 : capOf m = 0 := by show (wordAt m (m.reg 10 + 16)).toNat = 0; rw [hc]; rfl
   refine ⟨fun o ho => by simp at ho, by split <;> decide, fun m4 hm4 hex hfr => ?_⟩
@@ -673,7 +689,8 @@ theorem F1.leaf_17c_0 :
     rw [← hm4.regs 19]; exact envJ_fresh (i := 19) (by decide) _ _
   have r22 : m4.reg 22 = m3.reg 22 := by
     rw [← hm4.regs 22]; exact envJ_fresh (i := 22) (by decide) _ _
-  have hL : newL ⟨A, L, items, m⟩ (m3.reg 19) = L ++ [(m3.reg 19, grown (reqOf m) * elemBytes)] := by
+  have hL : newL ⟨A, L, items, m, c0, ro⟩ (m3.reg 19) =
+      L ++ [(m3.reg 19, grown (reqOf m) * elemBytes)] := by
     simp [newL, hc0]
   refine ⟨cJ4, by simp [F1.plan, vcPlan], hex, ⟨E, hex,
     hinv.step hfr (fun a h => E.inWritable' he (by decide) h) hp, hlt, by rw [r22, h22], ?_,
@@ -690,23 +707,25 @@ theorem F1.leaf_17c_0 :
     simp [hc0]
 
 /-- After `memcpy`, leaf 1: capacity > 0; `free` the old buffer. -/
-theorem F1.leaf_17c_1 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[2]! (((F1.plan.wleaves addr% F1 + 0x17c)[1]!).leaf) := by
+theorem F1.leaf_17c_1 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[2]!
+      ((((F1.plan img).wleaves (addr% F1 + 0x17c))[1]!).leaf) := by
+  intro img
   leaf_intro
   intro g m3 hA hc
   obtain ⟨hwf, -⟩ := AJ3.ok hA
-  obtain ⟨A, L, items, m⟩ := g
+  obtain ⟨A, L, items, m, c0, ro⟩ := g
   simp only [AJ3, Copied, capOf, reqOf] at hA
   obtain ⟨E, -, hinv, hlt, h22, ⟨hp0, hram, hitems, hscr, hheap, hpriv, hblk⟩, -, -⟩ := hA
   dsimp only at hc ⊢
   have he := envJ_ok (F := 600) (Ss := [S3]) (by decide) (by decide) (by decide)
-    ⟨A, L, items, m⟩ m3
+    ⟨A, L, items, m, c0, ro⟩ m3
   sym_simp at hc; rw [he.init_eq, E.cap] at hc; simp only [bne_iff_ne, ne_eq] at hc
   have hc0 : 0 < (wordAt m (m.reg 10 + 16)).toNat :=
     Nat.pos_of_ne_zero fun h => hc (BitVec.eq_of_toNat_eq (by simpa using h))
   refine ⟨fun o ho => by simp at ho, by split <;> decide, fun mc hmc hex hfr => ?_⟩
   have hp : Preserved m3 mc := preserved_of_leaf hwf hmc (by decide) hfr
-  have own : ∀ a, InWritable (envJ 600 [S3] ⟨A, L, items, m⟩ m3) SJ3 a →
+  have own : ∀ a, InWritable (envJ 600 [S3] ⟨A, L, items, m, c0, ro⟩ m3) SJ3 a →
       InRange (m.reg 2 - 112) 112 a ∨ InRange (m.reg 10) 24 a :=
     fun a h => E.inWritable2 he (by decide) h
   -- the call's arguments
@@ -723,7 +742,8 @@ theorem F1.leaf_17c_1 :
   have r13 : mc.reg 13 = 0 := by rw [← hmc.regs 13]; rfl
   have r1 : mc.reg 1 = BitVec.ofNat 64 addr% F1 + 0x19c := by rw [← hmc.regs 1]; rfl
   have r2 : mc.reg 2 = m.reg 2 - 112 := by
-    rw [← hmc.regs 2]; show (envJ 600 [S3] ⟨A, L, items, m⟩ m3).base 0 + BitVec.ofInt 64 0 = _
+    rw [← hmc.regs 2]
+    show (envJ 600 [S3] ⟨A, L, items, m, c0, ro⟩ m3).base 0 + BitVec.ofInt 64 0 = _
     rw [he.base0]; simp
   have r19 : mc.reg 19 = m3.reg 19 := by
     rw [← hmc.regs 19]; exact envJ_fresh (i := 19) (by decide) _ _
@@ -733,7 +753,7 @@ theorem F1.leaf_17c_1 :
   generalize hL3 : L ++ [(p', grown (m.reg 12).toNat * elemBytes)] = L3 at hheap hpriv
   have hheapc : A.Heap L3 mc := A.heap_frame' L3 m3 mc hheap (fun a ha => hfr a fun hw =>
     E.ownNotPriv (own a hw) (hpriv a ha)) hp
-  have hpre : freeC.Pre ⟨A, L, items, m⟩ L3 mc := by
+  have hpre : freeC.Pre ⟨A, L, items, m, c0, ro⟩ L3 mc := by
     refine ⟨hheapc, ?_, ?_, ?_, by rw [r13]; decide, .inl (by rw [r13]; decide),
       E.calleeStack (hinv.2.trans hp) r2, by unfold RetAligned; rw [r1]; decide,
       E.calleeFree hpriv r2, by rw [r11, r12]; exact E.calleeNotOld hc0 r2⟩
@@ -772,7 +792,7 @@ theorem F1.leaf_17c_1 :
       simp only [InRange, h128] at h ⊢; omega
   have hpc4 : m4.pc.toNat = addr% F1 + 0x19c := by rw [hret.1, r1]; decide
   have hL : L3.erase (wordAt m (m.reg 10), (wordAt m (m.reg 10 + 16)).toNat * elemBytes) =
-      newL ⟨A, L, items, m⟩ p' := by
+      newL ⟨A, L, items, m, c0, ro⟩ p' := by
     rw [← hL3, List.erase_append_left _ hbufL]
     show _ = (if 0 < capOf m then _ else L) ++ _
     rw [if_pos hc0]
@@ -819,28 +839,30 @@ theorem F1.leaf_17c_1 :
     simp [Nat.pos_iff_ne_zero.mp hc0]
 
 /-- At `F1+0x19c`: write the header and return 0. -/
-theorem F1.leaf_19c_0 :
-    LeafGoal F1.plan.toPlan F1.plan.cuts[3]! (((F1.plan.wleaves addr% F1 + 0x19c)[0]!).leaf) := by
+theorem F1.leaf_19c_0 : ∀ img : Image,
+    LeafGoal (F1.plan img).toPlan (F1.plan img).cuts[3]!
+      ((((F1.plan img).wleaves (addr% F1 + 0x19c))[0]!).leaf) := by
+  intro img
   leaf_intro
   intro g m4 hA hc
   obtain ⟨hwf, -⟩ := AJ4.ok hA
-  obtain ⟨A, L, items, m⟩ := g
+  obtain ⟨A, L, items, m, c0, ro⟩ := g
   simp only [AJ4, Freed, capOf, reqOf] at hA
   obtain ⟨E, -, hinv, hlt, h22, ⟨hp0, hram, hitems, hscr, hheap, hpriv, hblk⟩, -, -⟩ := hA
   dsimp only at hc ⊢
   have he := envJ_ok (F := 700) (Ss := [S4a, S4b]) (by decide) (by decide) (by decide)
-    ⟨A, L, items, m⟩ m4
+    ⟨A, L, items, m, c0, ro⟩ m4
   refine ⟨fun o ho => ?_, by decide, fun mf hmf hex hfr => ?_⟩
   · simp at ho; subst ho
     simpa [Oblig.holds, Sym.eval, BinOp.eval,
-      show (envJ 700 [S4a, S4b] ⟨A, L, items, m⟩ m4).vars 1 = m.reg 1 from he.vars 1] using E.ra
-  show PostKeep A L items m mf
+      show (envJ 700 [S4a, S4b] ⟨A, L, items, m, c0, ro⟩ m4).vars 1 = m.reg 1 from he.vars 1] using E.ra
+  show PostKeepAt img A L items m mf
   have hp := preserved_of_leaf hwf hmf (by decide) hfr
-  have own : ∀ a, InWritable (envJ 700 [S4a, S4b] ⟨A, L, items, m⟩ m4) SJ4 a →
+  have own : ∀ a, InWritable (envJ 700 [S4a, S4b] ⟨A, L, items, m, c0, ro⟩ m4) SJ4 a →
       InRange (m.reg 2 - 112) 112 a ∨ InRange (m.reg 10) 24 a :=
     fun a h => E.inWritable2 he (by decide) h
   have hret : Returns m mf := returns_leaf hmf he.vars (by decide)
-    (by show (envJ 700 [S4a, S4b] ⟨A, L, items, m⟩ m4).base 0 + BitVec.ofInt 64 112 = m.reg 2
+    (by show (envJ 700 [S4a, S4b] ⟨A, L, items, m, c0, ro⟩ m4).base 0 + BitVec.ofInt 64 112 = m.reg 2
         rw [he.base0]; simp [BitVec.sub_add_cancel]) hex
   have hlt' : ¬ (m.reg 12).toNat ≤ (wordAt m (m.reg 10 + 16)).toNat := by omega
   refine ⟨⟨hret, (hinv.step hfr (fun a h => E.inWritable' he (by decide) h) hp).1, ?_⟩,
@@ -859,7 +881,7 @@ theorem F1.leaf_19c_0 :
   · have := header_load he (hwf.congr (by decide)) hmf (by decide) 16 (by decide)
     show mf.load (m.reg 10 + BitVec.ofNat 64 16) 8 = _
     rw [this]; show some (m4.reg 22) = _; rw [h22]
-  · show A.Heap (newL ⟨A, L, items, m⟩ (m4.reg 19)) mf
+  · show A.Heap (newL ⟨A, L, items, m, c0, ro⟩ (m4.reg 19)) mf
     refine A.heap_frame' _ m4 mf hheap (fun a ha => hfr a fun hw => ?_) hp
     rcases hpriv a ha with h | h
     · exact E.ownNotPriv (own a hw) h

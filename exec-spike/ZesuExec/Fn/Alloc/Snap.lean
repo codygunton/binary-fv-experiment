@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Alloc.Inv
+import ZesuExec.Fn.Alloc.Spec
 
 /-!
 # `alloc` and `free`: `Post` on Unicorn snapshots (contract rule (b))
@@ -73,9 +73,6 @@ def heapB (L : List (Nat × Nat)) (mem : List (Nat × Nat)) : Bool :=
   match decodeB mem with
   | some st => goodB L st
   | none => false
-
-def arenaB (a : Nat) : Bool :=
-  (flBase ≤ a && a < flBase + 176) || (posAddr ≤ a && a < heapTop)
 
 def inLiveB (L : List (Nat × Nat)) (a : Nat) : Bool := L.any fun b => b.1 ≤ a && a < b.1 + b.2
 

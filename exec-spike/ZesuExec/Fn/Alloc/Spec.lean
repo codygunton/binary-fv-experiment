@@ -31,7 +31,59 @@ open ZesuExec
 def allocEntry : Nat := addr% AllocF
 def freeEntry : Nat := addr% FreeF
 
+/-- The allocator contract callers work against (`Fn/Alloc/Contract.lean`: its description and
+the proved instance `Alloc.contract`). -/
+structure AllocContract (img : Image) where
+  Heap : List (Word × Nat) → Machine → Prop
+  Priv : List (Word × Nat) → Word → Prop
+  priv_not_live : ∀ L a, Priv L a → ¬ InLive L a
+  /-- `Heap L` depends only on `Priv L` and on the live blocks staying present. -/
+  heap_frame : ∀ L m m', Heap L m → (∀ a, Priv L a → m'.mem a = m.mem a) →
+    (∀ b ∈ L, Present m' b.1 b.2) → Heap L m'
+  live_ok : ∀ L m, Heap L m →
+    L.Pairwise (fun b c => b.1.toNat + b.2 ≤ c.1.toNat ∨ c.1.toNat + c.2 ≤ b.1.toNat) ∧
+    ∀ b ∈ L, RamRange b.1 b.2 ∧ Present m b.1 b.2
+  /-- `alloc` returns null and keeps the heap, or a fresh block from `Priv L`. -/
+  alloc_spec : ∀ L, Spec img allocEntry 53
+    (fun m => Heap L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧
+      (m.reg 12).toNat ≤ 4 ∧ StackOk m 16 ∧ RetAligned m ∧ CalleeFrameFree (Priv L) m)
+    (fun m m' => Returns m m' ∧
+      SameOutside (fun a => Priv L a ∨ InRange (m.reg 2 - 16) 16 a) m m' ∧
+      ((m'.reg 10 = 0 ∧ Heap L m') ∨
+       (m'.reg 10 ≠ 0 ∧ Heap (L ++ [(m'.reg 10, (m.reg 11).toNat)]) m' ∧
+        RamRange (m'.reg 10) (m.reg 11).toNat ∧ Present m' (m'.reg 10) (m.reg 11).toNat ∧
+        (∀ a, InRange (m'.reg 10) (m.reg 11).toNat a → Priv L a) ∧
+        (∀ a, Priv (L ++ [(m'.reg 10, (m.reg 11).toNat)]) a → Priv L a))))
+  /-- `free` takes a live block back into `Priv`. -/
+  free_spec : ∀ L, Spec img freeEntry 42
+    (fun m => Heap L m ∧ (m.reg 11, (m.reg 12).toNat) ∈ L ∧ 0 < (m.reg 12).toNat ∧
+      (m.reg 12).toNat < 2 ^ 63 ∧ (m.reg 13).toNat ≤ 4 ∧
+      ((m.reg 13).toNat ≤ 3 ∨ 8 < (m.reg 12).toNat) ∧ StackOk m 16 ∧ RetAligned m ∧
+      CalleeFrameFree (Priv L) m ∧
+      ∀ a, InRange (m.reg 2 - 16) 16 a → ¬ InRange (m.reg 11) (m.reg 12).toNat a)
+    (fun m m' => Returns m m' ∧
+      SameOutside (fun a => Priv L a ∨ InRange (m.reg 11) (m.reg 12).toNat a ∨
+        InRange (m.reg 2 - 16) 16 a) m m' ∧
+      Heap (L.erase (m.reg 11, (m.reg 12).toNat)) m' ∧
+      (∀ a, Priv (L.erase (m.reg 11, (m.reg 12).toNat)) a →
+        Priv L a ∨ InRange (m.reg 11) (m.reg 12).toNat a))
+  /-- The allocator's arena (state object and heap area, fixed): under any `Heap L`, it is
+  exactly `Priv L` and the live blocks of `L` (programme plan S6, TX). -/
+  Arena : Word → Prop
+  arena_split : ∀ L m a, Heap L m → (Arena a ↔ Priv L a ∨ InLive L a)
+
+/-- `heap_frame` for a step that keeps present bytes present (every run does, `Preserved`). -/
+theorem AllocContract.heap_frame' {img : Image} (A : AllocContract img)
+    (L : List (Word × Nat)) (m m' : Machine) (h : A.Heap L m)
+    (hpriv : ∀ a, A.Priv L a → m'.mem a = m.mem a) (hp : Preserved m m') : A.Heap L m' :=
+  A.heap_frame L m m' h hpriv fun b hb j hj => hp.1 _ (((A.live_ok L m h).2 b hb).2 j hj)
+
 namespace Alloc
+
+/-- The arena (`Arena`: free-list heads, bump words and heap) by bytes, for callers' snapshot
+checks (in this `Spec.lean` since programme plan S38.4, which a converted caller may import). -/
+def arenaB (a : Nat) : Bool :=
+  (flBase ≤ a && a < flBase + 176) || (posAddr ≤ a && a < heapTop)
 
 def AllocPre (L : List (Word × Nat)) (m : Machine) : Prop :=
   Heap L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧ (m.reg 12).toNat ≤ 4 ∧
