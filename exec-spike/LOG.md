@@ -2577,3 +2577,8 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
 - Checks: `tools/build.py` whole tree rc 0; `zesu-status`: RD's items and states unchanged,
   `cuts`/`callees` hashes changed (D-S38.5-RD-b), the other 34 functions identical;
   `make -C tools/zmap map test`, `tools/verify.sh`: see the branch's final report.
+## S38.5 zkvm_abort (CvAbort, 2026-12-02, branch `cv-abort`)
+- `Fn/Abort` converted (`map/convert.json`); `zmap gen` wrote `Addr`, `Image`, `Image/All`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` output equal to `map/status.json`;
+  `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` (forbidden, layering, image
+  check, map freshness, `zmap check` PASS); `zmap convert status`: zkvm_abort converted (6 of 35).

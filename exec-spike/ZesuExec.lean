@@ -238,8 +238,11 @@ import ZesuExec.Fn.GuestMain.Model
 import ZesuExec.Fn.GuestMain.Spec
 import ZesuExec.Top.Statement
 import ZesuExec.Fn.Entry.GuestPre
+import ZesuExec.Fn.Abort.Addr
+import ZesuExec.Fn.Abort.Image
 import ZesuExec.Fn.Abort.Spec
 import ZesuExec.Fn.Abort.Proof
+import ZesuExec.Fn.Abort.Final
 import ZesuExec.Fn.Abort.SnapData
 import ZesuExec.Fn.Abort.Snap
 import ZesuExec.Sym.Compose

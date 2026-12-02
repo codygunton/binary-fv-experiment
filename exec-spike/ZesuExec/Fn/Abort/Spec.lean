@@ -1,5 +1,5 @@
-import ZesuExec.Fn.Common
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Abort.Addr
+import ZesuExec.Fn.Base
 import ZesuExec.Platform
 
 /-!
@@ -14,9 +14,12 @@ import ZesuExec.Platform
 machine has no transition (`next = none`) and `ziskExit` publishes the output.
 
 `Pre`: the 16 bytes below `sp` are present RAM (`StackOk`).
-`Post`: the machine stopped at the exit `ecall` with `a7 = 93` (`CAUSE_EXIT`) and exit code
+`PostAt img`: the machine stopped at the exit `ecall` with `a7 = 93` (`CAUSE_EXIT`) and exit code
 `a0 = 1`; memory changed only in the frame; the public output is the 256 bytes at
 `OUTPUT_ADDR` of that state.
+
+The contract is stated over any image `img` (programme plan S38.5); `Final.lean` states it at
+`zesuImage` (`Post`, `abort_spec`).
 -/
 
 namespace ZesuExec.Fn.Abort
@@ -30,29 +33,13 @@ def ecallPc : Nat := addr% zkvm_abort + 0xe
 
 def Pre (m : Machine) : Prop := StackOk m 16
 
-def Post (m m' : Machine) : Prop :=
-  m'.pc.toNat = ecallPc ∧ next zesuImage m' = none ∧
+def PostAt (img : Image) (m m' : Machine) : Prop :=
+  m'.pc.toNat = ecallPc ∧ next img m' = none ∧
     m'.reg 17 = BitVec.ofNat 64 Zisk.causeExit ∧ m'.reg 10 = 1 ∧
     SameOutside (InRange (m.reg 2 - 16) 16) m m' ∧
-    ziskExit zesuImage m' = Machine.readBytes m'.mem Zisk.outputAddr 256
+    ziskExit img m' = Machine.readBytes m'.mem Zisk.outputAddr 256
 
-/-- A machine satisfying `Pre`: `sp = ramAddr+0x1000`, the 16 bytes below it zero, nothing else. -/
-def witness : Machine where
-  regs := fun i => if i.val = 2 then plat% ramAddr + 0x1000 else 0
-  pc := BitVec.ofNat 64 entry
-  mem := fun a =>
-    if plat% ramAddr + 0xff0 ≤ a.toNat ∧ a.toNat < plat% ramAddr + 0x1000 then some 0 else none
-
-/-- Contract rule (a). -/
-theorem pre_nonvacuous : ∃ m, Pre m := by
-  refine ⟨witness, by decide, by decide, by decide, fun j hj => ?_⟩
-  have hr : witness.reg 2 = plat% ramAddr + 0x1000 := rfl
-  have ha : ((plat% ramAddr + 0x1000 : Word) - BitVec.ofNat 64 16 + BitVec.ofNat 64 j).toNat =
-      plat% ramAddr + 0xff0 + j := by
-    simp [BitVec.toNat_add]; omega
-  rw [hr]
-  simp only [witness]
-  rw [ha]
-  simp; omega
+/-- `zkvm_abort`'s contract over the image `img`. -/
+def Contract (img : Image) : Prop := Spec img entry bound Pre (PostAt img)
 
 end ZesuExec.Fn.Abort

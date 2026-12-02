@@ -2428,3 +2428,18 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
   minutes 17.5 (directory, under memory admission) + 15.2 (whole tree). Runs over the own image:
   `Run/R1`–`R4` 64–81 s → 4.8–5.7 s; `Lemmas` 111 s → 78 s (11.9 → 9.4 GiB). Slowest new module
   `Fn/Interp/Image` 4.9 s; hungriest new module `Fn/Interp/Image` 1.6 GiB.
+
+## S38.5 zkvm_abort converted (CvAbort, 2026-12-02, branch `cv-abort`)
+
+- **Layout:** `Addr.lean`, `Image.lean` (generated, `zesu_fn zkvm_abort`); `Spec.lean` (`entry`,
+  `bound`, `ecallPc`, `Pre`, `PostAt img`, `Contract img`); `Proof.lean` (the six hand steps over
+  `image`, `abort_spec_of img (h : image.Sub img) (hh hh2)`: the `ecall`'s parcels in `img`);
+  `Final.lean` (`Post`, `abort_spec`, `abort_sail`, `pre_nonvacuous`). `Image/All.lean`:
+  `Abort.image_sub`. D-S38.5-Abort-a, -b.
+- **Cones (`build.py --cone`, before → after):** `Spec.lean` 8 → 9, `Proof.lean` 6 → 7,
+  `Snap.lean` 6 → 6, `Axioms.lean` 5 → 5; new `Final.lean` 6.
+- **Hashes:** `lake exe zesu-status` byte-identical to `map/status.json` (all 35 functions);
+  axiom lists unchanged; new guard `abort_spec_of` `[propext, Classical.choice, Quot.sound]`.
+- **Build:** modules rebuilt 8 (directory) then the whole tree (1075 jobs, rebuilt through
+  `Image/All`), build minutes 5.0 (whole tree); slowest new module `Fn/Abort/Final` 6.1 s;
+  hungriest new module `Fn/Abort/Final` 2.13 GiB.

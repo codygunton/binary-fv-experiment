@@ -3870,3 +3870,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvRD", "ts": "2026-12-02T10:44:47Z", "outcome": "abandoned", "note": "wrong --fn (f_800ab1b8 is an instruction, not the entry); reopened as the next id"}
 {"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T10:44:47Z", "fn": "f_800ab11c", "item": "S38.5 convert RD", "kind": "infra", "agent": "CvRD", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 918, "agent": "CvRD", "ts": "2026-12-02T11:34:45Z", "outcome": "closed", "note": "RD converted (Fn/Interp over its own image; no end theorem, items unchanged)"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:18Z", "fn": "zkvm_abort", "item": "S38.5 convert Abort", "kind": "infra", "agent": "CvAbort", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvAbort", "ts": "2026-12-02T11:43:37Z", "outcome": "closed", "note": "S38.5 zkvm_abort converted; hashes and axiom lists unchanged; checks pass"}
