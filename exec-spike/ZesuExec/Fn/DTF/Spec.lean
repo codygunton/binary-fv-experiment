@@ -1,5 +1,6 @@
+import ZesuExec.Fn.DTF.Addr
+import ZesuExec.Fn.Base
 import ZesuExec.Fn.TX.Spec
-import ZesuExec.Image.Names
 
 /-!
 # DTF `rlp_decode.decodeTxFields` (`DTF+0x0`, 2,825 instructions) — draft contract
@@ -21,6 +22,8 @@ namespace ZesuExec.Fn.DTF
 open ZesuExec
 
 def entry : Nat := addr% DTF
+/-- The entry's constant budget and 256 instructions per payload byte of at most `2^30`. -/
+def bound : Nat := 34359750741 + 256 * 2 ^ 30
 
 /-! ## The reference decoder (`decodeTxFields` and its field helpers) over `F2.decode` -/
 
@@ -319,16 +322,16 @@ structure Params where
   L : List (Word × Nat)
 
 section
-variable (A : AllocContract zesuImage) (g : Params)
+variable (img : Image) (A : AllocContract img) (g : Params)
 
 /-- Entry (draft): result 0x128 bytes in RAM, the allocator object `{ctx, alt_fl_alloc.vtable}`,
 `tx_type ≤ 4` (the binary has no range check before its jump table), the payload in the input
 buffer or RAM and in the domain, the scratch word, the allocator state, separation. -/
-def Pre (m : Machine) : Prop :=
+def PreAt (m : Machine) : Prop :=
   let res := m.reg 10; let ao := m.reg 11; let t := (m.reg 12).toNat
   let inp := m.reg 13; let len := (m.reg 14).toNat; let sp := m.reg 2
   let fr := sp - BitVec.ofNat 64 stackBytes
-  RodataLoaded zesuImage m ∧ StackOk m stackBytes ∧ RetAligned m ∧
+  RodataLoaded img m ∧ StackOk m stackBytes ∧ RetAligned m ∧
   RamRange res resultBytes ∧ Present m res resultBytes ∧
   RamRange ao 16 ∧ ao.toNat % 8 = 0 ∧ (m.load ao 8).isSome ∧
   m.load (ao + 8) 8 = some (BitVec.ofNat 64 TX.vtable) ∧
@@ -346,7 +349,7 @@ def Pre (m : Machine) : Prop :=
 /-- Exit (draft): on success the error code is 0 and the result holds the reference decoder's
 transaction; otherwise the error code is 3 (`error.InvalidBlock`, which the source also returns for
 every allocation failure). The heap gains blocks (returned slices, or leaked ones on error). -/
-def Post (m m' : Machine) : Prop :=
+def PostAt (m m' : Machine) : Prop :=
   let res := m.reg 10; let sp := m.reg 2
   Returns m m' ∧
   SameOutside (fun a => InRange res resultBytes a ∨
@@ -360,6 +363,11 @@ def Post (m m' : Machine) : Prop :=
    m'.load (res + BitVec.ofNat 64 errOff) 2 = some 3)
 
 end
+
+/-- DTF's contract over the image `img`, for every allocator meeting `AllocContract img` and
+every parameter. -/
+def Contract (img : Image) : Prop :=
+  ∀ (A : AllocContract img) (g : Params), Spec img entry bound (PreAt img A g) (PostAt img A g)
 
 /-! ## The decoder on small inputs -/
 

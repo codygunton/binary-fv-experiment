@@ -1,4 +1,6 @@
 import ZesuExec.Fn.TX.Spec
+import ZesuExec.Fn.Alloc.Contract
+import ZesuExec.Image.Names
 
 /-!
 # Zig 0.16 `std.HashMapUnmanaged(K, V, _, 80)` in memory (programme plan S34 step 2)

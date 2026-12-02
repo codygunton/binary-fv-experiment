@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Facts
-import ZesuExec.Image.Names
 
 /-!
 # TX: error-exit leaves (programme plan S6 step 6)
@@ -14,6 +13,8 @@ class from the leaf's conditions.
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Bytes of frame slots -/
 
 theorem bytes_of_present {m : Machine} {a : Word} {n : Nat} (h : Present m a n) :
@@ -25,7 +26,7 @@ theorem bytes_of_present {m : Machine} {a : Word} {n : Nat} (h : Present m a n) 
   simp [hb]
 
 /-- An initial frame read at a slot holding `bs`. -/
-theorem init_slot {σ : Sig} {m : Machine} {env : Env} (he : BaseEnv σ m env) (hpre : Pre σ.A σ.g σ.m)
+theorem init_slot {σ : Sig} {m : Machine} {env : Env} (he : BaseEnv σ m env) (hpre : PreAt img σ.A σ.g σ.m)
     {k : Nat} (hk : k ≤ frameBytes) {bs : List Byte} (hb : BytesAt m (σ.sl k) bs) {off n : Nat}
     (hn : off + n ≤ bs.length) (hk' : bs.length ≤ k) :
     (Sym.init 0 (frameBytes - k + off) n).eval env = ofBytesLE ((bs.drop off).take n) := by
@@ -94,7 +95,7 @@ theorem err_leaf {c : Cut Sig} {l : Leaf} (hS : c.S.regions = baseRegions)
     (hsp : l.S.reg 2 = .ptr 0 576) (hmem : l.S.mem = errWrites)
     (hbud : ∀ σ m, c.A σ m → l.S.steps - c.S.steps ≤ c.budget σ m)
     (hsem : ∀ σ m, c.A σ m → (∀ b ∈ l.conds, b.eval (c.env σ m) = true) → ErrOk σ m) :
-    LeafGoal TX.plan c l := by
+    LeafGoal (TX.plan img) c l := by
   intro σ m hA hc
   obtain ⟨hbe, hwf⟩ := he σ m hA
   obtain ⟨hcm, ⟨L, X, hlive⟩, cls, cnt, hcls, hall, hr0, hr8⟩ := hsem σ m hA hc
@@ -114,7 +115,7 @@ theorem envB_ok {σ : Sig} {m : Machine} {ov : Nat → Option Sym} {ks : List Wr
 /-! ## Calls that change only TX's stack -/
 
 /-- `Live` survives a call that changes only bytes outside the allocator's memory. -/
-theorem live_keep {σ : Sig} {mc m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem live_keep {σ : Sig} {mc m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ mc L X) {R : Word → Prop} (hso : SameOutside R mc m) (hp : Preserved mc m)
     (hR : ∀ a, R a → InRange (σ.sl stackBytes) stackBytes a) : Live σ m L X :=
   ⟨σ.A.heap_frame' L mc m hlive.1
@@ -122,7 +123,7 @@ theorem live_keep {σ : Sig} {mc m : Machine} {L X : List (Word × Nat)} (hpre :
    hlive.2.1, hlive.2.2⟩
 
 /-- `rest` is not on TX's stack. -/
-theorem rest_keep {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem rest_keep {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) (hR : ∀ a, R a → InRange (σ.sl stackBytes) stackBytes a) :
     m.load σ.rest 8 = mc.load σ.rest 8 ∧ m.load (σ.rest + 8) 8 = mc.load (σ.rest + 8) 8 := by
   have hfit := pre_fit hpre ((σ.rest, 16), restR) (by simp [shapeFull])
@@ -201,9 +202,10 @@ theorem list_byte {p : Word} {input before : List Byte} {b : Bool} {h q : Nat}
 theorem len_word {σ : Sig} : wordAt σ.m (σ.rest + 8) - w 0 = w σ.len := by
   simp [w, Sig.len]
 
-theorem TX.leaf_68_0 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[0]!) := by
-  show LeafGoal TX.plan cut068 (run068_leaves[0]!)
+theorem TX.leaf_68_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[1]! (((TX.plan img).leaves addr% TX + 0x68)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut068 (run068_leaves[0]!)
   have hcs : (run068_leaves[0]!).conds = [SBool.ne (Sym.init 0 120 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A068_common hA)) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -224,9 +226,10 @@ theorem TX.leaf_68_0 :
     ⟨⟨none, by simp [candidate, walk, hdec]⟩, by simp [candidate, walk, hdec, candidateConsumed]⟩,
     by simpa [w] using hr0, by rw [len_word]; exact hr8⟩
 
-theorem TX.leaf_68_1 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[1]!) := by
-  show LeafGoal TX.plan cut068 (run068_leaves[1]!)
+theorem TX.leaf_68_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[1]! (((TX.plan img).leaves addr% TX + 0x68)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut068 (run068_leaves[1]!)
   have hcs : (run068_leaves[1]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A068_common hA)) (by decide) (by decide)

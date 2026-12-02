@@ -1,17 +1,18 @@
 import ZesuExec.Fn.TX.Runs
-import ZesuExec.Fn.F0.Final
-import ZesuExec.Fn.F1.Final
-import ZesuExec.Fn.F2.Proof
-import ZesuExec.Fn.F4.Proof
-import ZesuExec.Fn.F5.Proof
+import ZesuExec.Fn.F0.Spec
+import ZesuExec.Fn.F1.Spec
+import ZesuExec.Fn.F4.Spec
+import ZesuExec.Fn.F5.Spec
 import ZesuExec.Vc.Tactics
 
 /-!
 # TX cut assertions, callees, budgets and plan (programme plan S6 steps 3-5)
 
-`σ` = `Sig`: the allocator assumptions, the parameters (`input`, `L`) and the entry machine.
-Everything an assertion says about the entry is read off `σ.m`: `S` = the entry `sp`,
-`res`/`ao`/`rest` = `a0`/`a1`/`a2`, `inp`/`len` = the two words of `rest`.
+`σ` = `Sig img`: the allocator assumptions, the parameters (`input`, `L`), the entry machine, the
+callees' contracts over the image `img` and `Image.RoRange img`. Everything an assertion says
+about the entry is read off `σ.m`: `S` = the entry `sp`, `res`/`ao`/`rest` = `a0`/`a1`/`a2`,
+`inp`/`len` = the two words of `rest`. In the modules of this plan, `Sig` stands for `Sig img`
+of the section's `img` (the notation after `namespace Sig`).
 
 Assertions (`OPEN/TX/CUTS.md`):
 * the entry: `σ.m` itself with `Pre`;
@@ -34,17 +35,25 @@ also counts 32 per byte, an accepted key costs 319 ≤ 32 · 33).
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Parameters and the entry's shape -/
 
-structure Sig where
-  A : AllocContract zesuImage
+structure Sig (img : Image) where
+  A : AllocContract img
   g : Params
   m : Machine
+  c0 : F0.Contract img
+  c1 : F1.Contract img
+  c2 : F2.Contract img
+  c4 : F4.Contract img
+  c5 : F5.Contract img
+  ro : img.RoRange
 
 abbrev w (n : Nat) : Word := BitVec.ofNat 64 n
 
 namespace Sig
-variable (σ : Sig)
+variable (σ : Sig img)
 abbrev res : Word := σ.m.reg 10
 abbrev ao : Word := σ.m.reg 11
 abbrev rest : Word := σ.m.reg 12
@@ -55,6 +64,11 @@ abbrev len : Nat := (wordAt σ.m (σ.rest + 8)).toNat
 abbrev sl (k : Nat) : Word := σ.S - w k
 abbrev input : List Byte := σ.g.input
 end Sig
+
+set_option hygiene false in
+/-- `Sig` is `Sig img` for the `img` in scope (a section variable `{img : Image}`, or the image an
+item's statement quantifies). -/
+scoped notation "Sig" => ZesuExec.Fn.TX.Sig img
 
 /-- Region bases and sizes, indices as in `Regions.lean`. -/
 def shapeOf (σ : Sig) : List (Word × Nat) :=
@@ -346,7 +360,7 @@ def Owned (σ : Sig) (a : Word) : Prop :=
 
 /-- After the prologue. -/
 def Common (σ : Sig) (m : Machine) : Prop :=
-  σ.m.pc.toNat = entry ∧ Pre σ.A σ.g σ.m ∧ RodataLoaded zesuImage m ∧
+  σ.m.pc.toNat = entry ∧ PreAt img σ.A σ.g σ.m ∧ RodataLoaded img m ∧
   m.reg 2 = σ.sl frameBytes ∧ m.reg 8 = σ.S ∧ m.reg 9 = σ.res ∧ m.reg 18 = σ.ao ∧
   m.reg 19 = σ.m.reg 1 ∧
   (∀ k < 13, m.load (σ.sl (8 * (k + 1))) 8 = some (σ.m.reg (savedReg k))) ∧
@@ -420,7 +434,7 @@ def InEntry (σ : Sig) (m : Machine) (o : Obs) (k : Kobs) (L : List (Word × Nat
 
 /-! ## Cut assertions without a call before them -/
 
-def AEntry (σ : Sig) (m : Machine) : Prop := m = σ.m ∧ m.pc.toNat = entry ∧ Pre σ.A σ.g m
+def AEntry (σ : Sig) (m : Machine) : Prop := m = σ.m ∧ m.pc.toNat = entry ∧ PreAt img σ.A σ.g m
 
 /-- `TX+0xc4` (`loop-c4`). -/
 def OuterState (σ : Sig) (m : Machine) (o : Obs) (L : List (Word × Nat)) : Prop :=
@@ -601,7 +615,7 @@ def Site49c (σ : Sig) (x : List (Word × Nat) × List Byte) (m : Machine) : Pro
 `Preserved`. -/
 def famCallee {X : Type} (entry bound : Nat) (P : Sig → X → Machine → Prop)
     (Q : Sig → X → Machine → Machine → Prop)
-    (h : ∀ σ x, Spec zesuImage entry bound (P σ x) (Q σ x)) : Callee Sig zesuImage where
+    (h : ∀ σ x, Spec img entry bound (P σ x) (Q σ x)) : Callee Sig img where
   X := X
   entry := entry
   bound := bound
@@ -609,38 +623,39 @@ def famCallee {X : Type} (entry bound : Nat) (P : Sig → X → Machine → Prop
   Post := fun σ x m m' => Q σ x m m' ∧ Preserved m m'
   spec := fun σ x m hpc hx => Reaches.preserve (h σ x m hpc hx)
 
-def f2C : Callee Sig zesuImage :=
-  famCallee (X := Unit) F2.entry F2.bound (fun _ _ => F2.Pre) (fun _ _ => F2.Post)
-    fun _ _ => F2.f2_spec
+def f2C : Callee Sig img :=
+  famCallee (X := Unit) F2.entry F2.bound (fun _ _ => F2.PreAt img) (fun _ _ => F2.Post)
+    fun σ _ => σ.c2
 
-def f1C : Callee Sig zesuImage :=
+def f1C : Callee Sig img :=
   famCallee (X := List (Word × Nat) × List Byte) F1.entry F1.bound
-    (fun σ x => F1.Pre σ.A x.1 x.2) (fun σ x => F1.PostKeep σ.A x.1 x.2)
-    fun σ x => F1.f1_spec_keep σ.A x.1 x.2
+    (fun σ x => F1.PreAt img σ.A x.1 x.2) (fun σ x => F1.PostKeepAt img σ.A x.1 x.2)
+    fun σ x => σ.c1 σ.A x.1 x.2
 
-def f4C : Callee Sig zesuImage :=
+def f4C : Callee Sig img :=
   famCallee (X := List (Word × Nat) × List Byte) F4.entry F4.bound
-    (fun σ x => F4.Pre σ.A x.1 x.2) (fun σ x => F4.Post σ.A x.1 x.2)
-    fun σ x => F4.f4_spec_of σ.A x.1 x.2
+    (fun σ x => ToOwned.PreAt img F4.elemBytes σ.A x.1 x.2)
+    (fun σ x => ToOwned.PostAt img F4.elemBytes σ.A x.1 x.2 F4.emptyPtr)
+    fun σ x => σ.c4 σ.A x.1 x.2
 
-def f5C : Callee Sig zesuImage :=
+def f5C : Callee Sig img :=
   famCallee (X := List (Word × Nat) × List Byte) F5.entry F5.bound
-    (fun σ x => F5.Pre σ.A x.1 x.2) (fun σ x => F5.Post σ.A x.1 x.2)
-    fun σ x => F5.f5_spec_of σ.A x.1 x.2
+    (fun σ x => F5.PreAt img σ.A x.1 x.2) (fun σ x => F5.PostAt img σ.A x.1 x.2)
+    fun σ x => σ.c5 σ.A x.1 x.2
 
-def remapC : Callee Sig zesuImage :=
-  famCallee (X := Unit) F0.entry F0.bound (fun _ _ => F0.Pre) (fun _ _ => F0.Post)
-    fun _ _ => F0.f0_spec
+def remapC : Callee Sig img :=
+  famCallee (X := Unit) F0.entry F0.bound (fun _ _ => F0.PreAt img) (fun _ _ => F0.Post)
+    fun σ _ => σ.c0
 
-def memcpyC : Callee Sig zesuImage :=
+def memcpyC : Callee Sig img :=
   famCallee (X := Unit) Layout.memcpyEntry 3 (fun _ _ => MemcpyPre) (fun _ _ => MemcpyPost)
-    fun _ _ => memcpy_spec zesuImage
+    fun _ _ => memcpy_spec img
 
-def allocPre (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop :=
+def allocPre (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop :=
   A.Heap L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧ (m.reg 12).toNat ≤ 4 ∧
     StackOk m 16 ∧ RetAligned m ∧ CalleeFrameFree (A.Priv L) m
 
-def allocPost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def allocPost (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   Returns m m' ∧ SameOutside (fun a => A.Priv L a ∨ InRange (m.reg 2 - 16) 16 a) m m' ∧
   ((m'.reg 10 = 0 ∧ A.Heap L m') ∨
    (m'.reg 10 ≠ 0 ∧ A.Heap (L ++ [(m'.reg 10, (m.reg 11).toNat)]) m' ∧
@@ -648,18 +663,18 @@ def allocPost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Mac
     (∀ a, InRange (m'.reg 10) (m.reg 11).toNat a → A.Priv L a) ∧
     (∀ a, A.Priv (L ++ [(m'.reg 10, (m.reg 11).toNat)]) a → A.Priv L a)))
 
-def allocC : Callee Sig zesuImage :=
+def allocC : Callee Sig img :=
   famCallee (X := List (Word × Nat)) allocEntry 53 (fun σ L => allocPre σ.A L)
     (fun σ L => allocPost σ.A L) fun σ L => σ.A.alloc_spec L
 
-def freePre (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop :=
+def freePre (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop :=
   A.Heap L m ∧ (m.reg 11, (m.reg 12).toNat) ∈ L ∧ 0 < (m.reg 12).toNat ∧
     (m.reg 12).toNat < 2 ^ 63 ∧ (m.reg 13).toNat ≤ 4 ∧
     ((m.reg 13).toNat ≤ 3 ∨ 8 < (m.reg 12).toNat) ∧ StackOk m 16 ∧ RetAligned m ∧
     CalleeFrameFree (A.Priv L) m ∧
     ∀ a, InRange (m.reg 2 - 16) 16 a → ¬ InRange (m.reg 11) (m.reg 12).toNat a
 
-def freePost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def freePost (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   Returns m m' ∧
   SameOutside (fun a => A.Priv L a ∨ InRange (m.reg 11) (m.reg 12).toNat a ∨
     InRange (m.reg 2 - 16) 16 a) m m' ∧
@@ -667,13 +682,13 @@ def freePost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Mach
   (∀ a, A.Priv (L.erase (m.reg 11, (m.reg 12).toNat)) a →
     A.Priv L a ∨ InRange (m.reg 11) (m.reg 12).toNat a)
 
-def freeC : Callee Sig zesuImage :=
+def freeC : Callee Sig img :=
   famCallee (X := List (Word × Nat)) freeEntry 42 (fun σ L => freePre σ.A L)
     (fun σ L => freePost σ.A L) fun σ L => σ.A.free_spec L
 
 /-- A call return site: the call-site predicate at the machine of the call, for the callee's
 index `x`, and the callee's `Post` from it. -/
-def ARet (k : Callee Sig zesuImage) (site : Sig → k.X → Machine → Prop) (σ : Sig) (m : Machine) :
+def ARet (k : Callee Sig img) (site : Sig → k.X → Machine → Prop) (σ : Sig) (m : Machine) :
     Prop :=
   ∃ mc x, site σ x mc ∧ k.Post σ x mc m
 
@@ -728,7 +743,7 @@ def cut4a0 : Cut Sig := mkCut c4a0 SBody (ARet f5C Site49c) envB fun _ _ => 23
 
 /-! ## The plan -/
 
-def calleeAt (r : Nat) : Option (Callee Sig zesuImage) :=
+def calleeAt (r : Nat) : Option (Callee Sig img) :=
   if r = c068 ∨ r = c0d8 ∨ r = c10c ∨ r = c15c ∨ r = c1a0 then some f2C
   else if r = c1f8 then some f1C else if r = c25c then some f4C
   else if r = c340 then some remapC else if r = c3d4 then some allocC
@@ -746,14 +761,15 @@ def leavesAt (pc : Nat) : List Leaf :=
   else if pc = c42c then run42c_leaves else if pc = c460 then run460_leaves
   else if pc = c4a0 then run4a0_leaves else []
 
-def vcPlan : Plan Sig zesuImage where
+/-- The plan over `img`: the callees' contracts over `img` come from `σ`. -/
+def vcPlan (img : Image) : Plan Sig img where
   cuts := [cutEntry, cut068, cut0c4, cut0d8, cut10c, cut15c, cut18c, cut1a0, cut1f8, cut230,
     cut25c, cut340, cut3d4, cut400, cut42c, cut460, cut4a0]
   fuel := 300
   leaves := leavesAt
   callee := calleeAt
-  Post := fun σ => Post σ.A σ.g σ.m
+  Post := fun σ => PostAt img σ.A σ.g σ.m
 
-zesu_plan TX := vcPlan
+zesu_plan TX (img) over image := vcPlan img
 
 end ZesuExec.Fn.TX

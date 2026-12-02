@@ -13,8 +13,10 @@ growth overflow of `TX+0x25c` (the entries list length is below `2^32`).
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-- A frame word read from the initial memory of a `envB` state. -/
-theorem frame_init {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : 8 ≤ k)
+theorem frame_init {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : 8 ≤ k)
     (hk' : k ≤ 576) {v : Word} (h : m.load (σ.sl k) 8 = some v) :
     (Sym.init 0 (576 - k) 8).eval (envB σ m) = v := by
   apply init_eval_load (regs := shapeOf σ) (r := 0) (by simp [shapeOf])
@@ -114,7 +116,7 @@ theorem A25c_hdr {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
 
 @[zesu_fact] theorem A25c_len {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
     (Sym.eval (envB σ m) (Sym.init 0 136 8)).toNat < 2 ^ 32 := by
-  have hpre : Pre σ.A σ.g σ.m := by obtain ⟨mc, x, ⟨o, k, hIE, -⟩, -⟩ := h; exact hIE.1.2.1
+  have hpre : PreAt img σ.A σ.g σ.m := by obtain ⟨mc, x, ⟨o, k, hIE, -⟩, -⟩ := h; exact hIE.1.2.1
   obtain ⟨o, hl, -, hle, hlt⟩ := A25c_hdr h
   rw [show (136 : Nat) = 576 - 0x1b8 from rfl, frame_init hpre (by decide) (by decide) hl]
   simp only [w, BitVec.toNat_ofNat]; omega

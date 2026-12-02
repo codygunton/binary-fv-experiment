@@ -1,11 +1,10 @@
 import ZesuExec.Fn.Alloc.Runs
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `alt_fl_alloc.alloc` in the obligation framework
 
-Plan `AllocF` over `allocImage` (no rodata, `Fn/Alloc/Runs.lean`). `σ = Sig`: the live list and
+Plan `AllocF` over `AllocF.image` (no rodata, `Fn/Alloc/Runs.lean`). `σ = Sig`: the live list and
 the entry machine. Every cut state is an entry state (`Fn.entryState`) whose environment is
 `entryEnv` of the machine at the cut, so each assertion states, about that machine: the kept
 registers (`ra`, `sp`, `s0`–`s11`), the registers the next run reads, and memory relative to the
@@ -28,18 +27,10 @@ Budgets: the longest path is entry (21) → `AllocF+0x1e8` (1) → `AllocF+0x1ec
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
-/-! ## Images: `RunsIn` reads only `.text` -/
+/-! ## Images: `AllocF.image` has no read-only data -/
 
-theorem next_allocImage (m : Machine) : next allocImage m = next zesuImage m := rfl
-
-theorem runsIn_text {k : Nat} {m m' : Machine} (h : RunsIn allocImage k m m') :
-    RunsIn zesuImage k m m' := by
-  induction h with
-  | refl => exact .refl
-  | step hn _ ih => exact .step (by rw [← next_allocImage]; exact hn) ih
-
-theorem rodata_allocImage (m : Machine) : RodataLoaded allocImage m := fun a b h => by
-  simp [allocImage, Image.rodataByte?] at h
+theorem AllocF.rodata_image (m : Machine) : RodataLoaded AllocF.image m := fun a b h => by
+  simp [AllocF.image, Image.rodataByte?] at h
 
 /-! ## Parameters and assertions -/
 
@@ -127,7 +118,7 @@ def cO2 : Cut Sig := ⟨addr% AllocF + 0x274, SO2, AO2, envOf fun _ => shapeV, f
 def cB : Cut Sig := ⟨addr% AllocF + 0x2ac, SB, AB, envOf fun _ => shapeV, fun _ _ => 13⟩
 def cT : Cut Sig := ⟨addr% AllocF + 0x2cc, ST, AT, envOf fun _ => shapeV, fun _ _ => 5⟩
 
-def allocPlan : Plan Sig allocImage where
+def allocPlan : Plan Sig AllocF.image where
   cuts := [cE, cJ1, cJ2, cP, cP1, cO, cO2, cB, cT]
   fuel := 64
   leaves := fun pc =>
@@ -160,7 +151,7 @@ theorem cutOK_entry {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
   have hmt := entry_match (m := m) (regs := (sh m).map (·.1)) (ov := ov) (rs := rs) (ks := [])
     hov hpres (by simp)
   rw [hrs m] at hwf
-  exact ⟨hwf, hmt, rodata_allocImage m, hpc⟩
+  exact ⟨hwf, hmt, AllocF.rodata_image m, hpc⟩
 
 theorem AllocF.cut_0 : CutOK AllocF.plan AllocF.plan.cuts[0]! :=
   cutOK_entry (sh := fun _ => []) (fun _ => rfl) fun _ _ hA =>

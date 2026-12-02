@@ -1,12 +1,10 @@
-import ZesuExec.Fn.Alloc.FreeVc
-import ZesuExec.Fn.Alloc.AllocPost
-import ZesuExec.Fn.Alloc.AllocJ
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Alloc.FreeF.Addr
+import ZesuExec.Fn.Alloc.FreeF.Vc
 
 /-! # `free`: leaf lemmas and the three hand-written leaves of the plan's 32 -/
 
 namespace ZesuExec.Fn.Alloc
-open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.Fn.Alloc.FreeF
 
 /-- An address in `[b, b + n)` is `b + j` for some `j < n`. -/
 theorem inRange_decomp {b : Word} {n : Nat} {a : Word} (hb : b.toNat + n < 2 ^ 64)

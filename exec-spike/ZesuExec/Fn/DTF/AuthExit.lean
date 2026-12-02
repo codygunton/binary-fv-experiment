@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthBack
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the exits after the tuple's last field (programme plan S7 step 4)
@@ -13,6 +12,8 @@ term (`listOk`, `call_list_budget`), the growth rule as the code computes it (`c
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -38,9 +39,9 @@ theorem addrObl_holds {sh : Shape} {σ : Sig} {m : Machine} (ha : AddrOk σ m) {
 def OblLA (d : CutData) (l : Leaf) : Bool := l.obligs.all (fun o => curOblL d o || addrObl o)
 
 theorem oblLA_holds {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hck : OblLA d l = true)
-    (hadd : ∀ σ m, (mkCut d).A σ m → AddrOk σ m) :
-    ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hck : OblLA d l = true)
+    (hadd : ∀ (σ : Sig) m, (mkCut d).A σ m → AddrOk σ m) :
+    ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m) := by
   intro σ m hA _ o ho
   unfold OblLA at hck
@@ -467,11 +468,12 @@ theorem remap_call {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx
 
 /-! ## The eight exits -/
 
-theorem DTF.leaf_235c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[1]!) := by
+theorem DTF.leaf_235c_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[137]! (((DTF.plan img).leaves addr% DTF + 0x235c)[1]!) := by
+  intro img
   refine leaf_at_xo (table[137]!) (table[123]!) ((leavesAt addr% DTF + 0x235c)[1]!) (by decide)
-    DTF.cut_235c (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
+    (DTF.cut_235c img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_235c img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -485,11 +487,12 @@ theorem DTF.leaf_235c_1 :
   exact store_extra C h4 (ctx_blk C hlive) (exit_cur C hc (by decide) (by decide) (by decide) he)
     (by decide) hlt
 
-theorem DTF.leaf_235c_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[2]!) := by
+theorem DTF.leaf_235c_2 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[137]! (((DTF.plan img).leaves addr% DTF + 0x235c)[2]!) := by
+  intro img
   refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt addr% DTF + 0x235c)[2]!) (by decide)
-    DTF.cut_235c (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
+    (DTF.cut_235c img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_235c img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -503,11 +506,12 @@ theorem DTF.leaf_235c_2 :
   exact grow0_extra C h4 (ctx_blk C hlive) (exit_cur C hc (by decide) (by decide) (by decide) he)
     (by decide) (by decide) (by decide) h0
 
-theorem DTF.leaf_235c_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[3]!) := by
+theorem DTF.leaf_235c_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[137]! (((DTF.plan img).leaves addr% DTF + 0x235c)[3]!) := by
+  intro img
   refine leaf_call_xo (table[137]!) (table[138]!) (siteAt 138) ((leavesAt addr% DTF + 0x235c)[3]!)
-    F0.entry (by decide) DTF.cut_235c (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
+    F0.entry (by decide) (DTF.cut_235c img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_235c img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
@@ -520,11 +524,12 @@ theorem DTF.leaf_235c_3 :
   exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
     (by decide)
 
-theorem DTF.leaf_235c_4 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[4]!) := by
+theorem DTF.leaf_235c_4 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[137]! (((DTF.plan img).leaves addr% DTF + 0x235c)[4]!) := by
+  intro img
   refine leaf_at_xo (table[137]!) (table[139]!) ((leavesAt addr% DTF + 0x235c)[4]!) (by decide)
-    DTF.cut_235c (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_235c (by decide) fun _ _ hA => by
+    (DTF.cut_235c img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_235c img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2868 hA; exact end_addr he)
     (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   have hov := hc _ (show SBool.ne (.bin .mulhu capSym (.lit 144)) (.lit 0) ∈ _ by decide)
@@ -533,11 +538,12 @@ theorem DTF.leaf_235c_4 :
     Sym.eval_lit] at hov
   exact absurd hov (by decide)
 
-theorem DTF.leaf_2314_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[0]!) := by
+theorem DTF.leaf_2314_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[136]! (((DTF.plan img).leaves addr% DTF + 0x2314)[0]!) := by
+  intro img
   refine leaf_at_xo (table[136]!) (table[123]!) ((leavesAt addr% DTF + 0x2314)[0]!) (by decide)
-    DTF.cut_2314 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
+    (DTF.cut_2314 img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_2314 img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -551,11 +557,12 @@ theorem DTF.leaf_2314_0 :
   rw [show (table[123]!).pc = addr% DTF + 0x1f14 by decide]
   exact store_extra C h4 (ctx_blk C hlive) he (by decide) hlt
 
-theorem DTF.leaf_2314_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[1]!) := by
+theorem DTF.leaf_2314_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[136]! (((DTF.plan img).leaves addr% DTF + 0x2314)[1]!) := by
+  intro img
   refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt addr% DTF + 0x2314)[1]!) (by decide)
-    DTF.cut_2314 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
+    (DTF.cut_2314 img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_2314 img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
@@ -569,11 +576,12 @@ theorem DTF.leaf_2314_1 :
   rw [show (table[139]!).pc = addr% DTF + 0x24b8 by decide]
   exact grow0_extra C h4 (ctx_blk C hlive) he (by decide) (by decide) (by decide) h0
 
-theorem DTF.leaf_2314_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[2]!) := by
+theorem DTF.leaf_2314_2 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[136]! (((DTF.plan img).leaves addr% DTF + 0x2314)[2]!) := by
+  intro img
   refine leaf_call_xo (table[136]!) (table[138]!) (siteAt 138) ((leavesAt addr% DTF + 0x2314)[2]!)
-    F0.entry (by decide) DTF.cut_2314 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
+    F0.entry (by decide) (DTF.cut_2314 img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_2314 img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
@@ -586,11 +594,12 @@ theorem DTF.leaf_2314_2 :
   exact remap_call C CF (heap_leaf C hlive).1 hsh hg (by decide) (by decide) (by decide)
     (by decide)
 
-theorem DTF.leaf_2314_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[136]! ((DTF.plan.leaves addr% DTF + 0x2314)[3]!) := by
+theorem DTF.leaf_2314_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[136]! (((DTF.plan img).leaves addr% DTF + 0x2314)[3]!) := by
+  intro img
   refine leaf_at_xo (table[136]!) (table[139]!) ((leavesAt addr% DTF + 0x2314)[3]!) (by decide)
-    DTF.cut_2314 (by decide) (by decide)
-    (oblLA_holds (by decide) DTF.cut_2314 (by decide) fun _ _ hA => by
+    (DTF.cut_2314 img) (by decide) (by decide)
+    (oblLA_holds (by decide) (DTF.cut_2314 img) (by decide) fun _ _ hA => by
       obtain ⟨L, Xo, Xl, -, he⟩ := end_2820a hA; exact end_addr he)
     (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   have hov := hc _ (show SBool.ne (.bin .mulhu capSym (.lit 144)) (.lit 0) ∈ _ by decide)

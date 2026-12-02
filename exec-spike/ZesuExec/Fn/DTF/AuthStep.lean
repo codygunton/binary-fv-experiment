@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthFront
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the byte loops inside the `txAuthList` loop (programme plan S7 step 4)
@@ -18,6 +17,8 @@ registers and the list bytes left. Here:
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -85,8 +86,8 @@ theorem curObl_holdsL {d : CutData} {σ : Sig} {m : Machine} (hpc : d.pc ≠ ent
 def CoreChkL (d : CutData) (l : Leaf) : Bool := CoreChk0 d l && l.obligs.all (curOblL d)
 
 theorem coreChkL_obl {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hck : CoreChkL d l = true) :
-    ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hck : CoreChkL d l = true) :
+    ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m) := by
   intro σ m hA _ o ho
   unfold CoreChkL at hck
@@ -459,13 +460,13 @@ theorem step_budgetL {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : C
 /-- One step of a byte loop inside the list loop: its head's assertion again (its `Extra` by
 `hxk`). -/
 theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChkL d l = true)
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChkL d l = true)
     (hex : l.exit = .at d.pc) (ht : targetOf d.pc = some d) (hat : AtChk d l d = true)
     (hlen : lenFrom d.shape.S l.S (advUse d l) d.rest (srcRest d l) d.rest = true)
     (hst : stepOkL d l = true)
-    (hxk : ∀ σ m m' (Xl : List (Word × Nat)),
+    (hxk : ∀ (σ : Sig) m m' (Xl : List (Word × Nat)),
       (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) → Ctx d l σ m m' → BlkKept Xl m m' →
-      Extra d.pc σ m Xl → Extra d.pc σ m' Xl) : LeafGoal vcPlan (mkCut d) l := by
+      Extra d.pc σ m Xl → Extra d.pc σ m' Xl) : LeafGoal (vcPlan img) (mkCut d) l := by
   have hs : d.site = none := by
     unfold stepOkL at hst
     simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at hst
@@ -477,18 +478,18 @@ theorem leaf_beL (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
   exact ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, hxk σ m m' Xl hc C (ctx_blk C hlive) hx, .inl hsh⟩,
     step_budgetL C hpc hA hc hl hst⟩
 
-theorem DTF.leaf_2068_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[128]! ((DTF.plan.leaves addr% DTF + 0x2068)[0]!) :=
-  leaf_beL (table[128]!) ((leavesAt addr% DTF + 0x2068)[0]!) (by decide) DTF.cut_2068 (by decide)
+theorem DTF.leaf_2068_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[128]! (((DTF.plan img).leaves addr% DTF + 0x2068)[0]!) :=
+  fun img => leaf_beL (table[128]!) ((leavesAt addr% DTF + 0x2068)[0]!) (by decide) (DTF.cut_2068 img) (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
       rw [show (table[128]!).pc = addr% DTF + 0x2068 by decide] at hx ⊢
       simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢
       exact tup_step C hc (by decide) hX (ctx_slotsSame C (os := vSlots 0) (by decide))
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx
 
-theorem DTF.leaf_2184_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[131]! ((DTF.plan.leaves addr% DTF + 0x2184)[0]!) :=
-  leaf_beL (table[131]!) ((leavesAt addr% DTF + 0x2184)[0]!) (by decide) DTF.cut_2184 (by decide)
+theorem DTF.leaf_2184_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[131]! (((DTF.plan img).leaves addr% DTF + 0x2184)[0]!) :=
+  fun img => leaf_beL (table[131]!) ((leavesAt addr% DTF + 0x2184)[0]!) (by decide) (DTF.cut_2184 img) (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
       rw [show (table[131]!).pc = addr% DTF + 0x2184 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
@@ -497,9 +498,9 @@ theorem DTF.leaf_2184_0 :
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_2204_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[133]! ((DTF.plan.leaves addr% DTF + 0x2204)[0]!) :=
-  leaf_beL (table[133]!) ((leavesAt addr% DTF + 0x2204)[0]!) (by decide) DTF.cut_2204 (by decide)
+theorem DTF.leaf_2204_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[133]! (((DTF.plan img).leaves addr% DTF + 0x2204)[0]!) :=
+  fun img => leaf_beL (table[133]!) ((leavesAt addr% DTF + 0x2204)[0]!) (by decide) (DTF.cut_2204 img) (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
       rw [show (table[133]!).pc = addr% DTF + 0x2204 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
@@ -508,9 +509,9 @@ theorem DTF.leaf_2204_0 :
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_2290_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[135]! ((DTF.plan.leaves addr% DTF + 0x2290)[0]!) :=
-  leaf_beL (table[135]!) ((leavesAt addr% DTF + 0x2290)[0]!) (by decide) DTF.cut_2290 (by decide)
+theorem DTF.leaf_2290_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[135]! (((DTF.plan img).leaves addr% DTF + 0x2290)[0]!) :=
+  fun img => leaf_beL (table[135]!) ((leavesAt addr% DTF + 0x2290)[0]!) (by decide) (DTF.cut_2290 img) (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
       rw [show (table[135]!).pc = addr% DTF + 0x2290 by decide] at hx ⊢
       simp only [Extra, AuthExtra, tupF, Nat.reduceEqDiff, if_false, if_true, or_true,
@@ -519,9 +520,9 @@ theorem DTF.leaf_2290_0 :
         (x := .var 42) (by decide) (by decide) (by decide) (by decide) (by decide) hx.1,
         addr_keep C (regs := true) (by decide) hx.2⟩
 
-theorem DTF.leaf_235c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[137]! ((DTF.plan.leaves addr% DTF + 0x235c)[0]!) :=
-  leaf_beL (table[137]!) ((leavesAt addr% DTF + 0x235c)[0]!) (by decide) DTF.cut_235c (by decide)
+theorem DTF.leaf_235c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[137]! (((DTF.plan img).leaves addr% DTF + 0x235c)[0]!) :=
+  fun img => leaf_beL (table[137]!) ((leavesAt addr% DTF + 0x235c)[0]!) (by decide) (DTF.cut_235c img) (by decide)
     (by decide) (by decide) rfl (by decide) (by decide) (by decide) fun σ m m' Xl hc C hX hx => by
       rw [show (table[137]!).pc = addr% DTF + 0x235c by decide] at hx ⊢
       simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx ⊢

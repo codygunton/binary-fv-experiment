@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AlOrigin
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the authorization list's row originates at `toOwnedSlice`'s end (programme plan S7 step 4)
@@ -13,6 +12,8 @@ buffer word `S-0x2a8` nonzero) has no tuples. The other rows are carried.
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -56,10 +57,11 @@ theorem own_2ee0 {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[154]!) l
 
 /-- The buffer back to the allocator (`DTF+0x29d4` leaf 1; return `DTF+0x2a08`):
 `free(bp, 0x90 cap, log2 alignment 4)`; the new block joins the result's blocks with the row. -/
-theorem DTF.leaf_29d4_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[154]! ((DTF.plan.leaves addr% DTF + 0x29d4)[1]!) := by
+theorem DTF.leaf_29d4_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[154]! (((DTF.plan img).leaves addr% DTF + 0x29d4)[1]!) := by
+  intro img
   refine leaf_call_xb (fun b => !isAuths b) (table[154]!) (table[155]!) (siteAt 155)
-    ((leavesAt addr% DTF + 0x29d4)[1]!) freeEntry (by decide) DTF.cut_29d4 (by decide) (by decide)
+    ((leavesAt addr% DTF + 0x29d4)[1]!) freeEntry (by decide) (DTF.cut_29d4 img) (by decide) (by decide)
     (by decide) rfl rfl (by decide) fun σ m m' hA hc C CF hcar => ?_
   obtain ⟨L, Xo, Xl, hlive, hsh, n, ho, hstN⟩ := own_2ee0 C hA
   have hpre := C.F.common.2.1
@@ -133,10 +135,11 @@ theorem DTF.leaf_29d4_1 :
   exact call_keep_budget C (by decide) hsite hpost (by decide) rfl (by decide)
 
 /-- No list bytes (`DTF+0x29d4` leaf 0, to `DTF+0x1de4`): no tuples, the empty row. -/
-theorem DTF.leaf_29d4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[154]! ((DTF.plan.leaves addr% DTF + 0x29d4)[0]!) := by
+theorem DTF.leaf_29d4_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[154]! (((DTF.plan img).leaves addr% DTF + 0x29d4)[0]!) := by
+  intro img
   refine leaf_at_xb (fun b => !isAuths b) (table[154]!) (table[117]!) ((leavesAt addr% DTF + 0x29d4)[0]!)
-    (by decide) DTF.cut_29d4 (by decide) (by decide) (by decide) rfl (by decide)
+    (by decide) (DTF.cut_29d4 img) (by decide) (by decide) (by decide) rfl (by decide)
     fun σ m m' hA hc C hcar => ?_
   obtain ⟨L, Xo, Xl, hlive, hsh, n, ⟨hd, -⟩, -⟩ := own_2ee0 C hA
   obtain ⟨c, hh, p, hl, hs, hnp, l78, l30, -, -⟩ := hd
@@ -162,10 +165,11 @@ theorem DTF.leaf_29d4_0 :
 
 /-- An empty list (`DTF+0x1dd8` leaf 3, the buffer word nonzero, to `DTF+0x1de4`): no tuples, the
 empty row with count `a0 = 0`. -/
-theorem DTF.leaf_1dd8_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[116]! ((DTF.plan.leaves addr% DTF + 0x1dd8)[3]!) := by
+theorem DTF.leaf_1dd8_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[116]! (((DTF.plan img).leaves addr% DTF + 0x1dd8)[3]!) := by
+  intro img
   refine leaf_at_xb (fun b => !isAuths b) (table[116]!) (table[117]!) ((leavesAt addr% DTF + 0x1dd8)[3]!)
-    (by decide) DTF.cut_1dd8 (by decide) (by decide) (by decide) rfl (by decide)
+    (by decide) (DTF.cut_1dd8 img) (by decide) (by decide) (by decide) rfl (by decide)
     fun σ m m' hA hc C hcar => ?_
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hd, himp⟩ := done_22e4 C hA
   have hnz := hc _ (show SBool.ne (.init 0 200 8) (.lit 0) ∈ _ by decide)

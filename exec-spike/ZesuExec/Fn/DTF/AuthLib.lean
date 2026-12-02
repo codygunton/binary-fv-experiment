@@ -13,6 +13,8 @@ header fit of a tuple (`auth_fits`, from `Fits`), a return site's call machine (
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Header fit of the list's items -/
 
 /-- The payload of the list item after `k` items has `inner` (`Fits`'s `ItemsFit`). -/
@@ -43,7 +45,7 @@ theorem arm4 {σ : Sig} {arms : List Nat} (h : ArmOk σ arms) (ha : arms = [4]) 
   · rw [ha] at h; simpa using h
 
 /-- The `n + 1`-th tuple's header fits (`Fits`: the items of a top-level list's payload). -/
-theorem auth_fits {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n j : Nat}
+theorem auth_fits {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n j : Nat}
     (hl : AuthList σ c h p) (hsk : skip n (TX.itemPayload (σ.payload.drop c) h p) = some j)
     (hn : n < p) (hp : p ≤ (σ.payload.drop (c + h)).length) :
     TX.HeaderFits ((σ.payload.drop (c + h + j)).take (p - j)) := by
@@ -60,7 +62,7 @@ theorem auth_fits {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p 
   rwa [itemPayload_drop] at this
 
 /-- Field `f` of the `n + 1`-th tuple (payload `tupPay`) fits (`Fits`: the items of a tuple). -/
-theorem field_fits {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n j ht pt f q : Nat}
+theorem field_fits {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n j ht pt f q : Nat}
     (hl : AuthList σ c h p) (hsk : skip n (TX.itemPayload (σ.payload.drop c) h p) = some j)
     (hn : n < p) (hp : p ≤ (σ.payload.drop (c + h)).length)
     (hd : F2.decode ((σ.payload.drop (c + h + j)).take (p - j)) = .success true ht pt)
@@ -131,10 +133,10 @@ theorem f2_post_cur {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : F2.Pos
   have hpre := hc.2.1
   have hav := hc.avail
   have hlen := payload_len hpre
-  obtain ⟨before, hbl, hbb⟩ := TX.bytes_of_present (m := mc) (a := mc.reg 10) (n := 40)
+  obtain ⟨before, hbl, hbb⟩ := bytes_of_present (m := mc) (a := mc.reg 10) (n := 40)
     fun i hi => by
       rw [hout, show σ.fr + w ko + BitVec.ofNat 64 i = σ.fr + BitVec.ofNat 64 (ko + i) by
-        simp only [w]; rw [F1.add_add_ofNat]]
+        simp only [w]; rw [add_add_ofNat]]
       exact stack_present hav (by omega)
   have hin' : BytesAt mc (mc.reg 11) ((σ.payload.drop c).take n) := by
     rw [hin]; exact bytesAt_take (input_bytes hav (by omega)) _
@@ -318,7 +320,7 @@ theorem walk_auth : ∀ (n : Nat) (b : List Byte) (fuel : Nat), n ≤ fuel →
     simp only [hw, Option.map_some]
 
 /-- The authorization list's walk succeeds once its `n` tuples passed and fill its payload. -/
-theorem auth_walk_ok {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n : Nat}
+theorem auth_walk_ok {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p n : Nat}
     (hl : AuthList σ c h p) (hs : skip n (TX.itemPayload (σ.payload.drop c) h p) = some p)
     (hn : n ≤ p) (hok : AuthsOk (TX.itemPayload (σ.payload.drop c) h p) n) :
     ∃ ts, walkList auth (TX.itemPayload (σ.payload.drop c) h p).length
@@ -655,7 +657,7 @@ theorem authAt_xfer {m m' : Machine} {a a' : Word} {t : Auth} (hl : t.address.le
   have X : ∀ (o : Nat) (bs : List Byte), o + bs.length ≤ 0x90 →
       BytesAt m (a + BitVec.ofNat 64 o) bs → BytesAt m' (a' + BitVec.ofNat 64 o) bs :=
     fun o bs hob hb => bytesAt_xfer (fun k hk => by
-      rw [F1.add_add_ofNat, F1.add_add_ofNat]; exact h _ (by omega)) hb
+      rw [add_add_ofNat, add_add_ofNat]; exact h _ (by omega)) hb
   have h0' : BytesAt m (a + BitVec.ofNat 64 0) (leBytes 32 t.chainId) := by simpa using h0
   have X0 := X 0 _ (by simp [leBytes_length']) h0'
   simp only [BitVec.add_zero] at X0
@@ -670,7 +672,7 @@ theorem stored_xfer {σ : Sig} {m m' : Machine} {bp bp' : Word} {n : Nat}
   obtain ⟨hl, ha⟩ := hs i hi
   refine ⟨hl, authAt_xfer hl (fun k hk => ?_) ha⟩
   simp only [w]
-  rw [F1.add_add_ofNat, F1.add_add_ofNat]
+  rw [add_add_ofNat, add_add_ofNat]
   exact h _ (by omega)
 
 /-- One more tuple stored at `bp + 0x90 n`, the first `n` kept. -/
@@ -710,7 +712,7 @@ theorem auths_row {σ : Sig} {m : Machine} {Xo : List (Word × Nat)} {x : Word} 
   refine ⟨hat, ?_, hal⟩
   obtain ⟨b, hb, hr⟩ := hin (by omega)
   exact ⟨b, hb, fun j hj => by
-    rw [F1.add_add_ofNat]; exact hr _ (by omega)⟩
+    rw [add_add_ofNat]; exact hr _ (by omega)⟩
 
 /-! ## Keeping the list cursor, the buffer and the values -/
 

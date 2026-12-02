@@ -1,7 +1,7 @@
 import ZesuExec.Fn.F4.Spec
 import ZesuExec.Fn.F4.Snaps
 import ZesuExec.Fn.WinSnap
-import ZesuExec.Fn.Alloc.Snap
+import ZesuExec.Fn.Alloc.Spec
 
 /-!
 # F4, F5 `toOwnedSlice`: `Pre` and `Post` on Unicorn snapshots (contract rule (b))

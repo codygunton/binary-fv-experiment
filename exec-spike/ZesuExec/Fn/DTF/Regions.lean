@@ -1,6 +1,4 @@
 import ZesuExec.Fn.DTF.Spec
-import ZesuExec.Fn.Common
-import ZesuExec.Image.Names
 
 /-!
 # DTF regions, cut points and their shapes (programme plan S7 step 3)

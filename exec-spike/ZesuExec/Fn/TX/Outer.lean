@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Err
-import ZesuExec.Image.Names
 
 /-!
 # TX: error exits inside the outer walk (programme plan S6 step 6)
@@ -12,10 +11,12 @@ advanced past the outer item (`outer_err`): the walk of the remaining window is 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Outcome bytes in a frame slot -/
 
 theorem slot_val {σ : Sig} {m : Machine} {env : Env} (he : BaseEnv σ m env)
-    (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : 40 ≤ k) (hk' : k ≤ frameBytes) {p : Word}
+    (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : 40 ≤ k) (hk' : k ≤ frameBytes) {p : Word}
     {input before : List Byte} (hb : BytesAt m (σ.sl k) (F2.result40 p input before))
     {off n : Nat} (hn : off + n ≤ 40) :
     (Sym.init 0 (frameBytes - k + off) n).eval env =
@@ -61,7 +62,7 @@ theorem win_eq (σ : Sig) (o : Obs) :
   simp only [win, pl, itemPayload, List.drop_take, List.drop_drop, Nat.add_comm]
 
 theorem win_ne {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o) (hi : o.i < o.p)
-    (hpre : Pre σ.A σ.g σ.m) : win σ o ≠ [] := by
+    (hpre : PreAt img σ.A σ.g σ.m) : win σ o ≠ [] := by
   have hil : σ.input.length = σ.len := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   rw [win_eq]
   intro he
@@ -89,7 +90,7 @@ theorem outer_err {σ : Sig} {m : Machine} {o : Obs} {L X : List (Word × Nat)} 
 /-! ## Calls that change only TX's stack: what they keep -/
 
 /-- Bytes of the allocator's memory survive a stack-only call. -/
-theorem bytes_keep_priv {σ : Sig} {mc m : Machine} {R : Word → Prop} (hpre : Pre σ.A σ.g σ.m)
+theorem bytes_keep_priv {σ : Sig} {mc m : Machine} {R : Word → Prop} (hpre : PreAt img σ.A σ.g σ.m)
     (hso : SameOutside R mc m) (hR : ∀ x, R x → InRange (σ.sl stackBytes) stackBytes x)
     {a : Word} {bs : List Byte} (h : BytesAt mc a bs)
     (hp : ∀ i < bs.length, σ.A.Priv σ.g.L (a + BitVec.ofNat 64 i)) : BytesAt m a bs :=
@@ -130,7 +131,7 @@ theorem mem_keysBlocks {es : List EntryValue} {is : List EntryImage} {x : EntryV
   List.mem_filterMap.mpr ⟨x, hx, by simp [hk]⟩
 
 /-- A 24-byte header at `S - k` survives a call whose frame misses it. -/
-theorem hdr_keep {σ : Sig} {mc m : Machine} {R : Word → Prop} (hpre : Pre σ.A σ.g σ.m)
+theorem hdr_keep {σ : Sig} {mc m : Machine} {R : Word → Prop} (hpre : PreAt img σ.A σ.g σ.m)
     (hso : SameOutside R mc m) {k : Nat} (hk : 24 ≤ k) (hk' : k ≤ 576)
     (hR : ∀ x, R x → ¬ InRange (σ.sl k) 24 x) {p n c : Word} (h : F1.HeaderIs mc (σ.sl k) p n c) :
     F1.HeaderIs m (σ.sl k) p n c := by
@@ -152,7 +153,7 @@ theorem hdr_keep {σ : Sig} {mc m : Machine} {R : Word → Prop} (hpre : Pre σ.
 
 /-- The entries list survives a stack-only call that misses its header. -/
 theorem elist_keep {σ : Sig} {mc m : Machine} {o : Obs} {n : Nat} {L X : List (Word × Nat)}
-    {R : Word → Prop} (hpre : Pre σ.A σ.g σ.m) (hel : EList σ mc o n) (hlive : Live σ mc L X)
+    {R : Word → Prop} (hpre : PreAt img σ.A σ.g σ.m) (hel : EList σ mc o n) (hlive : Live σ mc L X)
     (hsub : ∀ b ∈ EX o, b ∈ X) (hso : SameOutside R mc m)
     (hR : ∀ x, R x → InRange (σ.sl stackBytes) stackBytes x)
     (hhdr : ∀ x, R x → ¬ InRange (σ.sl 0x1c0) 24 x) : EList σ m o n := by
@@ -247,9 +248,10 @@ theorem ret0d8 {σ : Sig} {m : Machine} (h : ARet f2C (unit Site0d4) σ m) :
   rw [hw, show σ.inp + w (o.h + o.i) = curPtr σ o from rfl] at hb
   exact ⟨hcm, o, L, outer_keep ⟨hc, hok, hregs, hcon, hel, hlive⟩ hcm hout (by decide) (by decide)
     hpost hp, before, hb⟩
-theorem TX.leaf_d8_0 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[0]!) := by
-  show LeafGoal TX.plan cut0d8 (run0d8_leaves[0]!)
+theorem TX.leaf_d8_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[3]! (((TX.plan img).leaves addr% TX + 0xd8)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut0d8 (run0d8_leaves[0]!)
   have hcs : (run0d8_leaves[0]!).conds = [SBool.ne (Sym.init 0 184 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A0d8_common hA)) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -264,9 +266,10 @@ theorem TX.leaf_d8_0 :
   exact outer_err hcm hs.2.1 hs.2.2.2.2.2 (entries_none_head (win_ne hs.2.1 hs.2.2.1.2.2.1 hcm.2.1)
     fun hh q h => by rw [hdec] at h; cases h)
 
-theorem TX.leaf_d8_1 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[1]!) := by
-  show LeafGoal TX.plan cut0d8 (run0d8_leaves[1]!)
+theorem TX.leaf_d8_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[3]! (((TX.plan img).leaves addr% TX + 0xd8)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut0d8 (run0d8_leaves[1]!)
   have hcs : (run0d8_leaves[1]!).conds = [SBool.eq (Sym.init 0 184 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 168 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A0d8_common hA)) (by decide) (by decide)

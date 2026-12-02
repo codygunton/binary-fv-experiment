@@ -13,8 +13,8 @@ import ZesuExec.Fn.F0.Image
 import ZesuExec.Fn.F0.Proof
 import ZesuExec.Fn.F0.Regions
 import ZesuExec.Fn.F0.Sail
-import ZesuExec.Fn.Alloc.AllocProof
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Fn.Alloc.Final
+import ZesuExec.Fn.Alloc.FreeF.Final
 import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.Scratch.RemapProof
 import ZesuExec.Fn.Scratch.NonVacuous
@@ -29,7 +29,12 @@ import ZesuExec.Fn.F1.Regions
 import ZesuExec.Fn.F1.Remap
 import ZesuExec.Fn.F1.Sail
 import ZesuExec.Fn.F1.Spec
+import ZesuExec.Fn.F2.Addr
+import ZesuExec.Fn.F2.Entry
+import ZesuExec.Fn.F2.Final
+import ZesuExec.Fn.F2.Image
 import ZesuExec.Fn.F2.Lemmas
+import ZesuExec.Fn.F2.Loop
 import ZesuExec.Fn.F2.Proof
 import ZesuExec.Fn.F2.Regions
 import ZesuExec.Fn.F2.Sail
@@ -39,6 +44,9 @@ import ZesuExec.Fn.F3.Proof
 import ZesuExec.Fn.F3.Regions
 import ZesuExec.Fn.F3.Sail
 import ZesuExec.Fn.F3.Spec
+import ZesuExec.Fn.F4.Addr
+import ZesuExec.Fn.F4.Final
+import ZesuExec.Fn.F4.Image
 import ZesuExec.Fn.F4.Lemmas
 import ZesuExec.Fn.F4.Proof
 import ZesuExec.Fn.F4.Regions
@@ -46,7 +54,7 @@ import ZesuExec.Fn.F4.Runs
 import ZesuExec.Fn.F4.Sail
 import ZesuExec.Fn.F4.Spec
 import ZesuExec.Fn.F4.Witness
-import ZesuExec.Fn.F5.Proof
+import ZesuExec.Fn.F5.Final
 import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
@@ -294,7 +302,7 @@ import ZesuExec.Fn.SszRoot.Snap
 import ZesuExec.Vc.AssembleW
 import ZesuExec.Fn.F1.Vc
 import ZesuExec.Fn.F2.Vc
-import ZesuExec.Fn.TX.Proof
+import ZesuExec.Fn.TX.Final
 import ZesuExec.Fn.TX.Sail
 import ZesuExec.Fn.F6.Vc
 import ZesuExec.Fn.DTF.Spec
@@ -340,7 +348,7 @@ import ZesuExec.Fn.DTF.HashOrigin
 import ZesuExec.Fn.DTF.AuthOrigin
 import ZesuExec.Fn.DTF.Dc4
 import ZesuExec.Fn.DTF.Reach
-import ZesuExec.Fn.DTF.NonVacuous
+import ZesuExec.Fn.DTF.Final
 import ZesuExec.Fn.DTF.Snap
 import ZesuExec.Fn.DTF.Snaps
 import ZesuExec.Fn.DTF.Proof

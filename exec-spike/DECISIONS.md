@@ -1456,3 +1456,390 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## D-S38.5-FreeF-a–f. `alt_fl_alloc.free` converted (CvFreeF, 2026-12-02, branch `cv-freef`)
+
+### D-S38.5-FreeF-a. FreeF gets its own directory `Fn/Alloc/FreeF`
+- **Question:** FreeF's files lay in `Fn/Alloc` beside AllocF's; `zmap gen` writes
+  `<dir>/Addr.lean`/`Image.lean` per function and `import_failures` scans an item's directory
+  recursively, so the two cannot share one function directory. **Options:** (a) one item `Alloc`
+  for both (one `converted` flag, both agents in the same files); (b) item `FreeF`, directory
+  `Fn/Alloc/FreeF`. **Choice:** (b), agreed with CvAllocF (AllocF keeps item and directory
+  `Fn/Alloc`). `FreeRuns/FreeVc/FreeLeaves/FreeProof/Auto/Auto1` moved there as
+  `Runs/Vc/Leaves/Proof/Auto/Auto1`; new `Spec`, `Lemmas`, `Final`, `Axioms`. **Rule:** anything
+  else: smaller scope. **Undo:** move the files back, drop the `convert.json` entry.
+
+### D-S38.5-FreeF-b. Generic helpers copied into `FreeF/Lemmas.lean`
+- **Question:** FreeF used `Sig`, `envOf`, `wordR`, `frameR`, `sp16`, `regionOk_frame`, `rd_cst`,
+  `written_only` … from AllocF's `Runs/Lemmas/AllocVc/AllocCuts`, which a converted function may
+  not import (only another function's `Spec`, `Addr`, `Image`). **Options:** (a) import them
+  (fails `zmap check`); (b) move them into `Alloc/Spec.lean` (AllocF's file, a 172-module cone);
+  (c) copy the 24 declarations into `FreeF/Lemmas.lean` under `ZesuExec.Fn.Alloc.FreeF` (no name
+  clash where both are imported). **Choice:** (c). **Rule:** S38.5 layout (`Lemmas*`: this
+  function only). **Undo:** delete the copies, import AllocF's modules.
+
+### D-S38.5-FreeF-c. `FreePre`, `FreePost`, `freeEntry` stay in `Alloc/Spec.lean`
+- **Choice:** they mention no image and `AllocContract.free_spec` uses them; `FreeF/Spec.lean`
+  adds only `bound` and `Contract img := ∀ L, Spec img freeEntry bound (FreePre L) (FreePost L)`.
+  `FreeF.freef_spec` keeps its text; spec/pre/post hashes unchanged, cuts/callees hashes of
+  FreeF change (plan over `FreeF.image`, own `Sig`). **Rule:** fewer trusted lines. **Undo:** n/a.
+
+### D-S38.5-FreeF-d. Non-vacuity, snapshot and their data stay with `Fn/Alloc`
+- **Choice:** `FreeF.pre_nonvacuous`, `FreeF.post_snapshot` (`Alloc/NonVacuous.lean`, joint with
+  AllocF's `alloc_free_alloc`) and `SnapsFree.lean` (imports `Alloc/Snap`) are not moved;
+  `NonVacuous.lean`, `Alloc/Axioms.lean` and `ZesuExec.lean` change only their import line
+  (`FreeF.Final`, `FreeF.Axioms`). The `freef_sail` guard stays in `Alloc/Axioms.lean` and is
+  repeated in `FreeF/Axioms.lean` with `freef_spec`, `freef_spec_of`. **Rule:** smaller scope.
+  **Undo:** n/a.
+
+### D-S38.5-FreeF-e. `map/autoleaves.json` FreeF entry follows the move
+- **Choice:** `dir`, `imports`, `assemble`, `peak_module` point at `Fn/Alloc/FreeF`; the query was
+  re-run (`zmap autoleaves FreeF`); items and statements unchanged (the plan has no image binder).
+  **Rule:** S38.5 step 8 (generated files fresh). **Undo:** restore the four fields.
+
+### D-S38.5-FreeF-f. Cones over budget until the callers are converted
+- **Measured:** `build.py --cone`: `Alloc/FreeProof` 135 → `FreeF/Proof` 137 (134 outside the
+  directory, budget 5), `Alloc/FreeVc` 139 → `FreeF/Vc` 141, `Alloc/Spec` 172 → 176 (+ the new
+  `FreeF` modules) and the new `FreeF/Spec` 144; `Image/All.lean` (generated, written by every conversion) 317. The outside
+  modules come through `Alloc/NonVacuous` → `FreeF/Final` (Entry, Scratch, Top). **Choice:** leave
+  them; they shrink when `NonVacuous` and its importers use `FreeF/Spec` only (AllocF, S38.5).
+  **Rule:** a gate fails: record the measured value. **Undo:** n/a.
+
+## D-S38.5-AllocF-a–f. `alt_fl_alloc.alloc` converted (CvAllocF, 2026-12-02, branch `cv-allocf`)
+
+### D-S38.5-AllocF-a. AllocF keeps `Fn/Alloc` as item and function directory
+- **Question:** `Fn/Alloc` holds the allocator model shared by `alloc` and `free` (`Spec`, `Inv`,
+  `Lemmas`) and both functions' files; `zmap gen` writes `<dir>/Addr.lean` per function and the
+  import rule walks an item's directory. **Options:** (a) one item for both; (b) AllocF in a
+  subdirectory `Fn/Alloc/AllocF` (its proofs then import `Fn/Alloc/Inv`, `Lemmas`: a module of
+  another function, fails the rule); (c) AllocF item and function directory `Fn/Alloc`
+  (`Addr.lean`, `Image.lean` at top level, `lean_ns` `ZesuExec.Fn.Alloc.AllocF`), FreeF its own
+  item in `Fn/Alloc/FreeF` (D-S38.5-FreeF-a). **Choice:** (c), agreed with CvFreeF; AllocF's
+  `own_files` scan covers the shared files' `sym%` names. AllocF was converted on top of FreeF's
+  commit (`3aa0e495`), since its item's import check also walks `Fn/Alloc/FreeF`. **Rule:**
+  anything else: fewer trusted lines (no file moves). **Undo:** revert the AllocF commit.
+
+### D-S38.5-AllocF-b. `Alloc.contract` moves into `Fn/Alloc/Final.lean`; `Contract.lean` kept as an import
+- **Question:** `F1/Final` (converted) imported `Alloc/Contract`, which the import rule allows
+  only for a `Final.lean` once Alloc is converted; `TX/Spec` also imports `Alloc/Contract`, and
+  editing its import line rebuilds 102 modules (> 100, S38.8). **Options:** (a) leave `F1/Final`
+  failing `zmap check`; (b) move `Alloc.contract`, `contract_init`, `contract_priv_nil`,
+  `initRoM`, `initRo_rodata`, `contract_initRo` (text unchanged) into `Alloc/Final.lean`, switch
+  `F1/Final` to it (cone 71), and keep `Contract.lean` as one `import Fn.Alloc.Final` for the
+  unconverted `F4/Spec`, `TX/Spec`, `Scratch/AllocSpec`, `ZesuExec.lean`. **Choice:** (b).
+  `Final.lean` now imports `NonVacuous` (which uses `allocf_spec_of zesuImage AllocF.image_sub`
+  in place of `allocf_spec`, so that `Final` can sit above it). **Rule:** S38.5 layout; S38.8
+  (no edit rebuilding > 100 modules). **Undo:** move the block back into `Contract.lean`; `F1/Final`
+  imports `Contract`. Delete `Contract.lean` when its last importer is converted.
+
+### D-S38.5-AllocF-c. `allocImage`, `runsIn_text`, `rodata_allocImage` move into `Fn/Alloc/Final.lean`
+- **Question:** they mention `zesuImage` (needs `Image/Gen`, forbidden outside `Final.lean`), and
+  the unconverted `Fn/Scratch` plans (FS, RS) still run over `allocImage`. **Options:** (a) keep
+  them in `Runs`/`AllocVc` (fails the import rule); (b) move them, text unchanged, into
+  `Final.lean` and switch `Scratch/Runs.lean`'s import `Alloc.Runs` → `Alloc.Final` (cone 14).
+  **Choice:** (b). **Rule:** anything else: smaller scope. **Undo:** move back; delete them when FS
+  and RS are converted.
+
+### D-S38.5-AllocF-d. `Alloc/Inv.lean` imports `Fn/Base` and `Fn/Alloc/Addr`; `Alloc/Spec.lean` imports `FreeF/Addr`
+- **Choice:** `Inv` replaced `Fn/Common`, `Image/Names` (it uses neither `zesuImage` nor
+  `zesu_rodata_range`); `Spec` replaced `Image/Names` by `FreeF/Addr` (`freeEntry := addr% FreeF`).
+  Every importer of `Inv`/`Spec` still builds (whole tree rc 0). **Rule:** S38.5 layout. **Undo:**
+  restore the two import pairs.
+
+### D-S38.5-AllocF-e. `AllocF.rodata_image` in the plan's namespace
+- **Question:** `FreeF/Vc` defines `ZesuExec.Fn.Alloc.rodata_image`; `NonVacuous` imports both
+  plans. **Choice:** AllocF's is `AllocF.rodata_image`. **Rule:** anything else: smaller scope.
+  **Undo:** rename.
+
+### D-S38.5-AllocF-f. AllocF `callees` hash changes; cones grow until callers are converted
+- **Measured:** `zesu-status`: AllocF spec/pre/post/cuts unchanged, `callees` `f476250a4c23fe6f`
+  → `7baf6a9309f3dcd3` (the plan is over `AllocF.image`); spec/pre/post of all 35 functions
+  unchanged. `build.py --cone` before → after: `Alloc/Spec` 172 → 177, `Alloc/Inv` 184 → 189,
+  `Alloc/Runs` 156 → 151, `Alloc/AllocProof` 135 → 141, `Alloc/AllocE` 136 → 142, new
+  `Alloc/Final` 135. The outside modules come through `Contract`/`Final`/`NonVacuous` (F1, F4,
+  F5, TX, DTF, Scratch, Entry, Top). **Choice:** leave them; they shrink when those callers import
+  `Alloc/Spec` only. **Rule:** a gate fails: record the measured value. **Undo:** n/a.
+
+## D-S38.5-F4-a–f. `array_list.Aligned([32]u8,null).toOwnedSlice` converted (CvF4, 2026-12-02, branch `cv-f4`)
+
+### D-S38.5-F4-a. The shared statement `ToOwned`: generic part in `F4/Spec`, old text in `F4/Final`
+- **Question:** `ToOwned.Pre`/`Post` (F4/Spec) are F4's and F5's statement; `Spec.lean` cannot
+  name `zesuImage`. **Options:** (a) move them to a module of F5 (F5 not converted, a second copy
+  clashes where both are imported); (b) `ToOwned.PreAt img`/`PostAt img` in `F4/Spec`, `ToOwned.Pre`,
+  `ToOwned.Post`, `F4.Pre`, `F4.Post` with their old names and text in `F4/Final`; the helpers
+  (`listPtr` … `vtable`) stay in `F4/Spec` under their names. **Choice:** (b), agreed with CvF5
+  (F5's `Final` imports `F4/Final` for `ToOwned.Pre`/`Post`). `F5/Spec`'s import line `F4.Spec` →
+  `F4.Final` (cone 74). **Rule:** S38.5 layout; Rule 7 (statements identical). **Undo:** move the
+  two definitions back into `F4/Spec`.
+
+### D-S38.5-F4-b. `Pre`/`Post` in `Final` take the old auxiliary `NeZero 32` proof
+- **Question:** moved into `Final.lean`, `ToOwned.Pre`'s register literals abstracted a new
+  `Pre._proof_1 : NeZero (31 + 1)` (the old `Pre` reused `listPtr._proof_1` of `Spec.lean`): F4 and
+  F5 spec/pre/post hashes changed (F4 pre `0c01966448399c85` → `0ed069ac06345ff4`). **Choice:**
+  `attribute [local instance high] listPtr._proof_1` in `Final`'s section (as Ae-g, F2b, L5392-b);
+  all hashes equal again. **Rule:** Rule 7. **Undo:** n/a.
+
+### D-S38.5-F4-c. The image-generic theorem is `f4_contract_of`; `f4_spec_of` keeps its statement
+- **Question:** RECIPE step 5 names the image theorem `f_spec_of`, but `F4.f4_spec_of (A) L items`
+  (at `zesuImage`, generic in the allocator) is the end theorem TX and DTF call, and callers may
+  change only import lines. **Choice:** `f4_contract_of (img) [RoRange img] (h : image.Sub img)
+  (hF0 : F0.Contract img) : Contract img` in `Proof.lean`; `f4_spec_of`, `f4_spec` in `Final`
+  with unchanged statements; both guarded in `F4/Axioms.lean`. **Rule:** anything else: fewer
+  trusted lines (no caller edits). **Undo:** rename.
+
+### D-S38.5-F4-d. Shared lemmas generalised in place; `remap_step` kept at `zesuImage` for F5
+- **Question:** `F4/Lemmas`, `Witness`, `Regions` are imported by the unconverted F5 proof.
+  **Choice:** generic in `{img}` with the same names (`Entry`, `Inv`, `alloc_step`, … ,
+  `pre_satisfiable` with `[RoRange img]`; `rodata_low` replaces `zesu_rodata_low`); the F0 call
+  is `remap_step_of (hF0 : F0.Contract img)`; `ToOwned.remap_step` (old statement at `zesuImage`,
+  by `F0.f0_spec_of zesuImage F0.image_sub`) is in `F4/Final` for F5's proof, which then builds with
+  no edit; delete it when F5 is converted (CvF5 copies the lemmas into `Fn/F5`). `run_reaches_sub`
+  (`run_reaches'` for a run over a sub-image) is in `F4/Lemmas`. **Rule:** smaller scope.
+  **Undo:** revert `F4/Lemmas`, `Witness`.
+
+### D-S38.5-F4-e. `F4.image` carries `alt_fl_alloc.vtable`; `Snap` imports `Alloc/Spec`
+- **Choice:** `rodata [["0x801136d8", 32]]` (F4 loads `remap`/`alloc`/`free` from the vtable,
+  as F1); `F4/Snap` imported `Alloc/Snap` only for `Alloc.arenaB`, now in `Alloc/Spec`.
+  **Rule:** S38.5 layout. **Undo:** n/a.
+
+### D-S38.5-F4-f. Cones until F5, TX, DTF are converted
+- **Measured:** `build.py --cone` before → after: `F4/Spec` 83 → 84, `Regions` 79 → 82, `Lemmas`
+  76 → 80, `Runs` 72 → 79, `Proof` 71 → 78, `Witness` 75 → 78, new `Final` 77; `Snap` 8, `Sail` 6.
+  The 74 outside modules come through `F4/Final` (F5, TX, DTF and their importers). **Choice:** leave them;
+  they shrink when F5, TX and DTF import only `F4/Spec`. **Rule:** a gate fails: record the measured
+  value. **Undo:** n/a.
+
+## D-S38.5-F5-a–g. `array_list.Aligned(input.AccessListEntry,null).toOwnedSlice` converted (CvF5, 2026-12-02, branch `cv-f5`)
+
+### D-S38.5-F5-a. F5's statement stays `ToOwned.Pre` / `ToOwned.Post`; its contract over `img` is F5's own copy
+- **Question:** F5's `Pre`/`Post` are abbreviations of the `toOwnedSlice` statement shared with F4
+  (`ToOwned.Pre`, `ToOwned.Post` in `F4/Spec.lean`, over `zesuImage`), which F4's own conversion
+  (CvF4) moves. **Options:** (a) F5 waits for F4's `ToOwned.PreAt`; (b) F5's `Spec.lean` imports
+  `F4/Spec` only for the helpers (`listPtr`, `HeaderIs`, `Apart`, `vtable`, …) and states `PreG img
+  eb` / `PostG img eb empty` (the text of `ToOwned.Pre`/`Post` with `img`), `PreAt`, `PostAt`,
+  `Contract img`; `Final.lean` keeps `Pre := ToOwned.Pre elemBytes …`, `Post` unchanged.
+  **Choice:** (b), agreed with CvF4: `ToOwned.Pre`/`Post` keep names and bodies and move to
+  `F4/Final.lean` on `cv-f4`; whichever branch merges second changes `F5/Final.lean`'s import
+  `F4.Spec` → `F4.Final`. **Rule:** anything else: smaller scope. **Evidence:** spec/pre/post hashes
+  unchanged (`919108a0a6d95254`, `3c9c9bed6b044278`, `538af28bf7afa68e`). **Undo:** use F4's
+  `ToOwned.PreAt` once merged and delete `PreG`/`PostG`.
+
+### D-S38.5-F5-b. F4's shared lemmas copied into F5
+- **Question:** F5's proof used `F4/Lemmas`, `F4/Regions`, `F4/Witness` and `F4/Snap`'s
+  `ToOwned.snapOk`, modules of another function. **Choice:** copies in namespace `F5`, generic in
+  `img` (`Entry {img} eb (A : AllocContract img)`, `Inv.ro [Image.RoRange img]`, `remap_step`
+  from `F0.Contract img`): `Regions`, `Lemmas` (24 theorems), `Lemmas2` (20), `Steps` (15),
+  `Witness`; `Snap.lean` has its own `snapOk`. **Rule:** S38.5 import rule (pitfall 3); 40
+  theorems per file. **Undo:** delete the copies, import F4's.
+
+### D-S38.5-F5-c. `run_reaches_of_sub` in `F5/Lemmas.lean`
+- `Fn/Stage.run_reaches'` over a sub-image (`run_sound_of_sub`). Kept in F5's own file, not in
+  `Fn/Stage.lean` (cone of `Stage` > 100). **Rule:** anything else: smaller scope. **Undo:** move
+  into `Stage.lean` when an engine merge is due.
+
+### D-S38.5-F5-d. The new theorem is `f5_contract_of`; `f5_spec_of` keeps TX's statement
+- **Question:** the recipe names the image-generic theorem `f_spec_of`, but `F5.f5_spec_of` is
+  the allocator-generic statement at `zesuImage` that TX's plan calls (`TX/Cuts.lean:629`).
+  **Choice:** `f5_contract_of (img) [RoRange img] (h : image.Sub img) (hF0 : F0.Contract img) :
+  Contract img`; `f5_spec_of`, `f5_spec` restated in `Final.lean` (F1's `f1_spec_keep`
+  precedent). **Rule:** statements of existing theorems are not changed (rule 7). **Undo:** rename.
+
+### D-S38.5-F5-e. F0's contract at `zesuImage` from `F0.f0_spec`
+- With `F0.f0_spec_of zesuImage F0.image_sub` `zesu-status` dropped F0 (`0x8004218c`) from F5's
+  `spec_callees` (it follows end theorems only). `F0.f0_spec` has the type `F0.Contract zesuImage`
+  up to unfolding, so `Final.lean` passes it; `zesu-status` output equals `map/status.json`.
+  **Rule:** anything else: fewer changed lines. **Undo:** pass `F0.f0_spec_of …`.
+
+### D-S38.5-F5-f. `F5.image` holds `alt_fl_alloc.vtable` (`0x801136d8`, 32 bytes)
+- The calls load their targets from the allocator's vtable in rodata. `map/convert.json` lists it
+  as F5's `rodata`, as for F1. **Rule:** S38.5 layout.
+
+### D-S38.5-F5-g. Callers import `F5.Final`
+- `TX/Cuts.lean` (`F5.Proof` → `F5.Final`, cone 68 before the edit) and `ZesuExec.lean`; no
+  forwarding module. **Rule:** S38.5 layout (cone ≤ 100). **Undo:** restore the import lines.
+
+## D-S38.5-F2a–d. F2 converted (CvF2, 2026-12-02, branch `cv-f2`)
+
+### D-S38.5-F2a. F2: `Vc.lean` split by cut point
+- **Question:** `Vc.lean` held 49 theorems; S38.8 allows 40 per file. **Options:** (a) keep it;
+  (b) split by cut point: `Vc` (runs, facts, plan, obligation lemmas), `Entry` (entry cut,
+  `entry_leaves`, items `cut_0`, `leaf_0_*`), `Loop` (`loop_leaves`, `cutL_ok`, loop items).
+  **Choice:** (b), proofs moved unchanged. **Rule:** S38.8 (split by cut point). **Undo:** merge
+  `Entry.lean` and `Loop.lean` back into `Vc.lean`.
+
+### D-S38.5-F2b. F2: the nested proof `Pre._proof_1` pinned in `Spec.lean`
+- **Question:** with `Pre` moved to `Final.lean`, the `NeZero 32` proof inside `m.reg i` was
+  named `PreAt._proof_1`, which changed `Post`'s and `f2_spec`'s `zesu-status` hashes (the hash
+  covers constant names). **Options:** (a) accept the change (forbidden); (b) declare `theorem
+  Pre._proof_1 : NeZero (31 + 1)` in `Spec.lean` and make it a local instance there and in
+  `Final.lean`, so `PreAt`, `Post` and `Pre` use it. **Choice:** (b); spec/pre/post hashes equal
+  to 8cbbc61a. **Rule:** D-S38.4f (statements identical). **Evidence:** `Fn/F2/Spec.lean`
+  `Pre._proof_1`; probe: `Post`'s value equal up to the constant's name. **Undo:** remove the
+  theorem and the two `attribute [local instance high]` lines.
+
+### D-S38.5-F2c. F2: callers' imports
+- **Question:** `f2_spec` and `Pre` moved to `Final.lean`; `F2/Spec.lean` no longer imports
+  `Fn/Common`. **Choice:** `F3/Lemmas`, `TX/Cuts`, `DTF/Cuts` import `F2.Final` in place of
+  `F2.Proof` (cones 15, 68, 45); `F3/Spec` gets `import ZesuExec.Fn.Common` (it used
+  `zesuImage` through F2's `Spec`; cone 23). **Rule:** S38.5 layout, import lines only.
+  **Undo:** restore the four import lines.
+
+### D-S38.5-F2d. F2: no read-only data; plan over `image` only
+- **Choice:** `rodata: []` (the runs read only the frame, input and outcome regions; they
+  build over `F2.image`). No callees, so as for Rotate the plan is `Plan Machine image` with
+  `PreAt image` (no image binder) and `f2_spec_of` lifts by `Spec.of_sub`. **Rule:** anything
+  else: fewer trusted lines. **Undo:** n/a.
+
+## D-S38.5-TX-a–i. `rlp_decode.txAccessList` converted (CvTX, 2026-12-02, branch `cv-tx`)
+
+### D-S38.5-TX-a. Integration base: `cv-f4` + `cv-f5` + `cv-f2`
+- **Question:** TX's callees F2, F4, F5 were converted on three branches. **Choice:** worktree
+  `wt-cv-tx` from `aa339e61` (`cv-f4`, containing `cv-allocf`, `cv-freef`), merged `2a2d82cc`
+  (`cv-f5`) and `fca9b143` (`cv-f2`): `map/convert.json` entries united, `Image/All.lean`
+  regenerated by `zmap gen`, DECISIONS/LOG/GO and import lines united (`TX/Cuts`, `DTF/Cuts`
+  import the callees' `Final`), `F5/Spec` from `cv-f5` (imports `F4.Spec` for the helpers),
+  `F5/Final` imports `F4.Final` (for `ToOwned.Pre`/`Post`, D-S38.5-F4-a); other regenerated map
+  outputs from `cv-f4`'s side. Whole-tree build rc 0; spec/pre/post hashes of all functions equal
+  to `exec-spike`, `aa339e61`, `2a2d82cc`, `fca9b143`. **Rule:** dispatch. **Undo:** n/a.
+
+### D-S38.5-TX-b. `Sig img` carries the callees' contracts; F0 and F1 included
+- **Question:** TX calls F2, F4, F5, `alloc`, `free`, and also F0 (`remap`, `TX+0x33c`) and F1
+  (`ensureTotalCapacity`, `TX+0x1f4`), memcpy. **Choice:** `Sig img` = `{A : AllocContract img,
+  g, m, c0 : F0.Contract img, c1 : F1.Contract img, c2 : F2.Contract img, c4 : F4.Contract img,
+  c5 : F5.Contract img, ro : img.RoRange}`; `alloc`/`free` through `A.alloc_spec`/`A.free_spec`
+  as before; memcpy by `memcpy_spec img`; callee `Pre`/`Post` are the callees' `PreAt img`,
+  `PostAt`/`PostKeepAt` (F4: `ToOwned.PreAt img F4.elemBytes`). `zesu_plan TX (img) over image`.
+  **Rule:** S38.5 layout (RECIPE "Functions with callees"). **Undo:** n/a.
+
+### D-S38.5-TX-c. `Sig` in TX's modules is a scoped notation for `Sig img`
+- **Question:** about 300 signature lines in 15 files say `{σ : Sig}`. **Options:** (a) rewrite
+  each to `Sig img`; (b) `set_option hygiene false in scoped notation "Sig" => Sig img`
+  (`TX/Cuts.lean`, after `namespace Sig`) and `variable {img : Image}` per module. **Choice:**
+  (b); explicit edits only where `Pre` became `PreAt img`, items became `∀ img`, and cut fields
+  under `decide`. **Rule:** anything else: fewer changed lines. **Undo:** replace the notation by
+  `Sig img` in each signature.
+
+### D-S38.5-TX-d. The image-generic theorem is `tx_contract_of`; `tx_spec_of` keeps its statement
+- `TX.tx_spec_of (A) g` at `zesuImage` is what DTF calls (callers change only import lines), so
+  `tx_contract_of (img) [RoRange img] (h : image.Sub img) (hF0 hF1 hF2 hF4 hF5) : Contract img`
+  in `Proof.lean`; `Pre`, `OutcomeImage`, `Post` (old text), `tx_spec_of`, `tx_spec`,
+  `pre_nonvacuous` in `Final.lean`. The callees' contracts at `zesuImage` are their end theorems
+  (`F0.f0_spec`, `F1.f1_spec_keep`, `F2.f2_spec`, `F4.f4_spec_of`, `F5.f5_spec_of`, equal to
+  `Contract zesuImage` up to unfolding). `Pre` is `Final`'s first definition, so its register
+  literals get `Pre._proof_1` as before (no pin needed). **Rule:** pitfall 4; Rule 7. **Undo:**
+  rename.
+
+### D-S38.5-TX-e. Helpers copied into TX
+- `present_of_load`, `add_add_ofNat`, `preserved_of_leaf` (from `F1/Lemmas`, `F1/Vc`; `TX/Vc`
+  imported `F1.Vc`) and `rodata_low (ro : img.RoRange)` (for `F1.zesu_rodata_low`) in `TX/Vc`;
+  `after_leaf` takes `ro`. `TX/Snap` copies `DTF.alB` and its readers (`segReadB`, `segWordB`,
+  `segLeN`, `segBytesB`, `entryB`, `alB`) and takes `Alloc.arenaB` from `Alloc/Spec` (no
+  `Alloc/Snap`, `DTF/Snap` imports). **Rule:** S38.5 import rule (pitfall 3). **Undo:** n/a.
+
+### D-S38.5-TX-f. `addr% memcpy` → `Layout.memcpyEntry`
+- memcpy has no `Addr.lean` (`zmap check` fails on `addr% memcpy`); `Layout.memcpyEntry` is
+  `addr% memcpy` (`Machine.lean:26`) and is `memcpyC`'s entry (`TX/Grow.lean`, two lines).
+  **Rule:** fewer trusted lines. **Undo:** n/a.
+
+### D-S38.5-TX-g. `decide` on cut fields under a free image
+- `cutX.S.steps` and `ret_pc`'s return pc mention the image variable, which `decide` rejects.
+  **Choice:** `(cutX (img := img)).S.steps … := by simp only [cutX, mkCut]; decide` (12 places)
+  and `ret_pc (ret := c068)` (1). **Rule:** fewer changed lines. **Undo:** n/a.
+
+### D-S38.5-TX-h. `TX.image` holds `alt_fl_alloc.vtable`
+- `rodata [["0x801136d8", 32]]` (the calls load `alloc`/`free`/`remap` from the vtable, as F1,
+  F4, F5). All 17 runs build over `TX.image`; `zmap autoleaves TX` closes the same 10 items.
+  **Rule:** S38.5 layout. **Undo:** n/a.
+
+### D-S38.5-TX-i. Cones until DTF is converted
+- **Measured** (`build.py --cone`, before → after): `TX/Spec` 102 → 103, `Cuts` 68 → 69, `Runs`
+  69 → 70, `Regions` 70 → 71, `Vc` 67 → 68, `Leaves3` 55 → 56, `Proof` 50 → 51, new `Final` 50;
+  `Sail` 10, `Axioms` 5, `Snap` 6. The 47 outside modules come through `TX/Final` (DTF, Compliance,
+  Top). Callers changed: `DTF/Cuts` (`TX.Proof` → `TX.Final`, cone 45), `ZesuExec.lean`.
+  **Choice:** leave them; they shrink when DTF imports only `TX/Spec`. **Rule:** a gate fails:
+  record the measured value. **Undo:** n/a.
+
+### D-S38.5-TX-j. Unconverted importers of `TX/Spec` import what it used to bring
+- **Question:** the old `TX/Spec` imported `Alloc/Contract` (→ `Alloc/Final`) and `Image/Names`;
+  `BaDetect/HashMap` (→ `Contracts`) and `DTF/Spec` (→ `NonVacuous`) relied on them
+  (`zesuImage`, `Alloc.contract`, `zesu_rodata_range`). **Choice:** add `import
+  ZesuExec.Fn.Alloc.Contract` (and `Image.Names` for `HashMap`) to those two files (import lines
+  only; cones 16 and 61). **Rule:** fewer changed lines. **Undo:** remove when they convert.
+
+## D-S38.5-DTF-a–k. `rlp_decode.decodeTxFields` converted (CvDTF, 2026-12-02, branch `cv-dtf`)
+
+### D-S38.5-DTF-a. Base `cv-tx` `43c45ba8`; one agent, no sub-agents
+- **Question:** DTF's callees (AllocF, FreeF, F0, F1, F2, F4, TX) are converted on `cv-tx`; the
+  dispatch allowed three sub-agents. **Choice:** worktree `wt-cv-dtf` from `43c45ba8`; all files
+  by one agent (the conversion was mechanical and the module chain is sequential, so sub-agents
+  would have waited on each other's builds). **Rule:** anything else: cheaper. **Undo:** n/a.
+
+### D-S38.5-DTF-b. `Sig img` carries the callees' contracts, `RoRange` and `image.Sub img`
+- **Choice:** `Sig img` = `{A, g, m, c0 : F0.Contract img, c1 : F1.Contract img, c2 :
+  F2.Contract img, c4 : F4.Contract img, cTX : TX.Contract img, ro : img.RoRange, sub :
+  image.Sub img}`. `sub` is for the jump-table leaf and cut (`DTF+0x68`): the five table words are
+  checked by `decide` over `DTF.image` (`table_rodata`, `ArmCheck`) and carried to `img` by
+  `sub.rodata`. Callee `Pre`/`Post` are the callees' `PreAt img`, `PostAt`/`PostKeepAt` (F4:
+  `ToOwned.PreAt img F4.elemBytes`, `ToOwned.PostAt … F4.emptyPtr`); `Kind.spec` takes them from
+  `σ`. `zesu_plan DTF (img) over image := vcPlan img`; `Sig` is a scoped notation for `Sig img`
+  (as D-S38.5-TX-c). **Rule:** S38.5 layout. **Undo:** n/a.
+
+### D-S38.5-DTF-c. `DTF.image` rodata: vtable, jump table, one division constant
+- `rodata [["0x801136d8", 32], ["0x80110050", 40], ["0x8010fe00", 8]]`: `alt_fl_alloc.vtable`
+  (allocator calls), `DTF.jt0` (`table_rodata`), and the 8-byte constant `ld` at `DTF+0x2a54`
+  (`auipc`/`ld` → `0x8010fe00`; without it `run_2a48` over `DTF.image` returned `none`). All 161
+  runs build over `DTF.image` (R1–R3 54–65 s each). **Rule:** S38.5 layout; evidence: ELF.
+  **Undo:** n/a.
+
+### D-S38.5-DTF-d. Image-generic theorem `dtf_contract_of`; end theorems keep their statements
+- `Proof.lean`: `dtf_contract_of (img) [RoRange img] (h : image.Sub img) (hF0 hF1 hF2 hF4 hTX) :
+  Contract img`; `Final.lean`: `Pre`, `Post` (old text at `zesuImage`, `Pre` the first
+  definition), `dtf_spec_of`, `dtf_spec` from the callees' end theorems at `zesuImage`. `bound`
+  moved from `Proof.lean` to `Spec.lean` (same name and value; `Contract` needs it). Callers
+  (`Compliance/DTF`, `Sail`, `Axioms`, `ZesuExec.lean`) change only import lines. **Rule:**
+  Rule 7; pitfall 4. **Undo:** n/a.
+
+### D-S38.5-DTF-e. `NonVacuous.lean` merged into `Final.lean`
+- **Question:** the witness uses `zesuImage`, `zesu_rodata_range` (`Fn/Common`) and
+  `Alloc.contract`, which only a `Final.lean` may import. **Choice:** its text unchanged in
+  `Final.lean`; `NonVacuous.lean` deleted. **Rule:** S38.5 layout (RECIPE step 6). **Undo:**
+  move it back to a file importing `Final.lean`.
+
+### D-S38.5-DTF-f. Helpers copied into `DTF/Lemmas.lean`
+- `present_of_load`, `add_add_ofNat` (`F1/Lemmas`), `preserved_of_leaf` (`F1/Vc`), `rodata_low (ro
+  : img.RoRange)` (for `F1.zesu_rodata_low`), `fits_bounds` (`TX/Cuts`), `byteList_getElem`,
+  `byteOf_byteList`, `byteOf_sext32` (`TX/Leaves3`), `bytes_of_present`, `result40_err`,
+  `err_half` (`TX/Err`), `bytesAt_append` (`TX/Finish`); uses lose the `F1.`/`TX.` prefix;
+  `TX.w` → DTF's own `w`. `Snap.lean` drops `Alloc/Snap` (`Alloc.arenaB` is in `Alloc/Spec`).
+  **Rule:** S38.5 import rule (pitfall 3). **Undo:** n/a.
+
+### D-S38.5-DTF-g. Items `∀ img`; σ binders typed; two `decide`s under the image variable
+- Items state `∀ img : Image, CutOK/LeafGoal (DTF.plan img) …`; term proofs start `fun img =>`,
+  tactic proofs `intro img`, item references take `img`. `∀ σ m` in 22 hypotheses of
+  `Hand`/`Auth*` became `∀ (σ : Sig) m` (`(mkCut d).A σ m` alone does not fix `img`). Two
+  `by decide` on `mkCut` fields (`HashStore.lean:377`, `AuthStore.lean:420`) became `by simp only
+  [mkCut]; decide` (pitfall 5). No proof otherwise changed. **Rule:** fewer changed lines.
+  **Undo:** n/a.
+
+### D-S38.5-DTF-h. Bulk line edits through the edit tool
+- The ~1,900 mechanical line changes (Pre → `PreAt img`, callee names, item statements) were
+  applied as hashline `PUT` operations of the edit tool, driven from the session's eval cell;
+  no `sed`/`perl`/`python` wrote a Lean file (rule 18). `Final.lean` (new) and `Proof.lean` were
+  written whole with the write tool. **Rule:** rule 18. **Undo:** n/a.
+
+### D-S38.5-DTF-i. Files above 40 theorems stay as they are
+- `Leaves.lean` (161), `LeavesGen.lean` (408), `Vc.lean` (161 run equations) and others were
+  over S38.8's 40-theorem limit before; the conversion changes their statements, not their size,
+  and `zmap check` passes. **Rule:** anything else: smaller scope. **Undo:** n/a.
+
+### D-S38.5-DTF-j. `DTF/Spec` no longer imports `Alloc/Contract` (undoes D-S38.5-TX-j for DTF)
+- `DTF/Spec` imports `DTF/Addr`, `Fn/Base`, `TX/Spec`; `zesuImage` and `Alloc.contract` are used
+  only in `Final.lean`. **Rule:** S38.4 import rule. **Undo:** n/a.
+
+### D-S38.5-DTF-k. Cones
+- **Measured** (`build.py --cone`, before → after): `DTF/Spec` 61 → 61, `Cuts` 45 → 46, `Vc` 35
+  → 36, `Lemmas` 43 → 44, `Gen` 35 → 36, `Leaves` 34 → 35, `Proof` 8 → 9; new `Final` 8. Callees
+  (DTF now imports their `Spec.lean` only): `TX/Final` 50 → 13, `TX/Proof` 51 → 14, `TX/Vc` 68 →
+  31, `F1/Final` 53 → 16, `F4/Final` 56 → 19, `F2/Final` 66 → 29, `F0/Final` 62 → 25.
+  `DTF.autoleaves` query (closes no item) not re-run. **Rule:** record the measured value.
+  **Undo:** n/a.

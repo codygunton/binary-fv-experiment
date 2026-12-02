@@ -5,15 +5,15 @@ import ZesuExec.Fn.TX.Facts
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
-theorem TX.leaf_25c_2 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[2]!) := by leaf_diag
-theorem TX.leaf_25c_3 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[3]!) := by leaf_diag
-theorem TX.leaf_25c_6 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[6]!) := by leaf_diag
-theorem TX.leaf_25c_7 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[7]!) := by leaf_diag
-theorem TX.leaf_25c_8 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[8]!) := by leaf_diag
-theorem TX.leaf_340_1 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[1]!) := by leaf_diag
-theorem TX.leaf_340_3 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[3]!) := by leaf_diag
-theorem TX.leaf_340_4 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[4]!) := by leaf_diag
-theorem TX.leaf_340_5 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[5]!) := by leaf_diag
-theorem TX.leaf_340_6 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[6]!) := by leaf_diag
+theorem TX.leaf_25c_2 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[2]!) := by intro img; leaf_diag
+theorem TX.leaf_25c_3 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[3]!) := by intro img; leaf_diag
+theorem TX.leaf_25c_6 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[6]!) := by intro img; leaf_diag
+theorem TX.leaf_25c_7 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[7]!) := by intro img; leaf_diag
+theorem TX.leaf_25c_8 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[8]!) := by intro img; leaf_diag
+theorem TX.leaf_340_1 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[1]!) := by intro img; leaf_diag
+theorem TX.leaf_340_3 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[3]!) := by intro img; leaf_diag
+theorem TX.leaf_340_4 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[4]!) := by intro img; leaf_diag
+theorem TX.leaf_340_5 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[5]!) := by intro img; leaf_diag
+theorem TX.leaf_340_6 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[6]!) := by intro img; leaf_diag
 
 end ZesuExec.Fn.TX

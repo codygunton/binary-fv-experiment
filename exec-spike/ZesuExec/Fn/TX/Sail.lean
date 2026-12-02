@@ -1,4 +1,4 @@
-import ZesuExec.Fn.TX.Proof
+import ZesuExec.Fn.TX.Final
 import ZesuExec.Sail.Run
 
 /-! # TX at the Sail level: `sail_reaches` applied to `tx_spec` -/

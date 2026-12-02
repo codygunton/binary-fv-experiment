@@ -1,9 +1,21 @@
-import ZesuExec.Fn.Alloc.AllocProof
+import ZesuExec.Fn.Alloc.Final
 import ZesuExec.Fn.Alloc.Inv
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Fn.Alloc.FreeF.Axioms
 import ZesuExec.Fn.Alloc.NonVacuous
 
 /-! Axiom guards for the end theorems of `Fn/Alloc` (plan Verification item 4). -/
+
+/--
+info: 'ZesuExec.Fn.Alloc.AllocF.allocf_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Alloc.AllocF.allocf_spec_of
+
+/--
+info: 'ZesuExec.Fn.Alloc.AllocF.allocf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Alloc.AllocF.allocf_spec
 
 /--
 info: 'ZesuExec.Fn.Alloc.AllocF.allocf_sail' depends on axioms: [propext, Classical.choice, Quot.sound]

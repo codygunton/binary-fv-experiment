@@ -1,6 +1,5 @@
 import ZesuExec.Fn.Alloc.AllocVc
 import ZesuExec.Fn.Alloc.Lemmas
-import ZesuExec.Image.Names
 
 /-! # `alloc`: the cut points with regions (head cell, pop path, bump pointers) -/
 

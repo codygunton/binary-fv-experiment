@@ -1,8 +1,6 @@
-import ZesuExec.Fn.F2.Proof
+import ZesuExec.Fn.F2.Final
 import ZesuExec.Fn.F2.Sail
 import ZesuExec.Compliance.F2
-import ZesuExec.Fn.F2.Vc
-import ZesuExec.Fn.F2.Spec
 import ZesuExec.Fn.F2.Snap
 
 /-! Axiom guards for the end theorems of `Fn/F2` (plan Verification item 4). -/
@@ -12,6 +10,12 @@ info: 'ZesuExec.Fn.F2.f2_spec' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.F2.f2_spec
+
+/--
+info: 'ZesuExec.Fn.F2.f2_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F2.f2_spec_of
 
 /--
 info: 'ZesuExec.Fn.F2.f2_sail' depends on axioms: [propext, Classical.choice, Quot.sound]

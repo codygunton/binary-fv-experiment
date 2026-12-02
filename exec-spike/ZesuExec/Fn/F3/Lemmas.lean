@@ -1,5 +1,5 @@
 import ZesuExec.Fn.F3.Regions
-import ZesuExec.Fn.F2.Proof
+import ZesuExec.Fn.F2.Final
 import ZesuExec.Fn.Stage
 
 /-!

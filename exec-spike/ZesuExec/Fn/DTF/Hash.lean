@@ -1,7 +1,6 @@
 import ZesuExec.Fn.DTF.Hand
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Bridge
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop (arm 3, programme plan S7 step 4)
@@ -15,6 +14,8 @@ hypotheses carry that state from the source's assertion to the target's.
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-! ## What a leaf keeps -/
 
@@ -39,7 +40,7 @@ theorem ctx_common {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx
 
 theorem ctx_preserved {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d l σ m m') :
     Preserved m m' :=
-  F1.preserved_of_leaf C.wf C.hm' (Nat.le_of_eq (congrArg List.length
+  preserved_of_leaf C.wf C.hm' (Nat.le_of_eq (congrArg List.length
     ((show d.shape.S.regions = baseRegions from C.hS).trans
       (show l.S.regions = baseRegions from C.hS').symm))) C.so
 
@@ -113,7 +114,7 @@ theorem frame_bytes_keep {σ : Sig} {m m' : Machine} (hav : Avail σ m) (hav' : 
   rw [hq, l, Option.some.injEq] at l'
   have e : σ.fr + w o + BitVec.ofNat 64 i =
       σ.fr + w (o + 8 * (i / 8)) + BitVec.ofNat 64 (i % 8) := by
-    simp only [w]; rw [F1.add_add_ofNat, F1.add_add_ofNat]; congr 2; omega
+    simp only [w]; rw [add_add_ofNat, add_add_ofNat]; congr 2; omega
   rw [e, load_bytes (frame_load hav' (o := o + 8 * (i / 8)) (by omega)) (by decide) _
     (Nat.mod_lt _ (by decide)), ← l']
   have := h i hi
@@ -195,7 +196,7 @@ theorem heapA_of {d : CutData} {σ : Sig} {m : Machine} (hne : d.pc ≠ entry) (
 theorem f2_pre_cur {σ : Sig} {m : Machine} (hc : Common σ m) {ko c n : Nat}
     (hsp : m.reg 2 = σ.fr + w 0) (hout : m.reg 10 = σ.fr + w ko) (hko : ko + 40 + 104 ≤ frameBytes)
     (hko8 : ko % 8 = 0) (hin : m.reg 11 = σ.inp + w c) (hlen : m.reg 12 = w n)
-    (hcl : c + n ≤ σ.len) (hra : RetAligned m) : F2.Pre m := by
+    (hcl : c + n ≤ σ.len) (hra : RetAligned m) : F2.PreAt img m := by
   have hpre := hc.2.1
   have hav := hc.avail
   obtain ⟨hlo, hhi, hal⟩ := pre_sp hpre
@@ -233,7 +234,7 @@ theorem f2_pre_cur {σ : Sig} {m : Machine} (hc : Common σ m) {ko c n : Nat}
     rw [hl12] at hj
     have := input_present hav (j := c + j) (by omega)
     rwa [hin, show σ.inp + w c + BitVec.ofNat 64 j = σ.inp + BitVec.ofNat 64 (c + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
   · rw [hfrk]
     simp only [Machine.writable, Machine.inRange, Layout.ramLo, Layout.ramHi,
       Bool.and_eq_true, decide_eq_true_eq]
@@ -241,7 +242,7 @@ theorem f2_pre_cur {σ : Sig} {m : Machine} (hc : Common σ m) {ko c n : Nat}
   · rw [hfrk, hF]; unfold frameBytes at *; omega
   · intro j hj
     rw [hout, show σ.fr + w ko + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (ko + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
     exact stack_present hav (by unfold frameBytes at *; omega)
   · unfold Fn.Disjoint; simp only; rw [hio, hfrk, hl12, hF]
     unfold stackBytes TX.stackBytes frameBytes at *; omega
@@ -252,11 +253,11 @@ theorem f2_pre_cur {σ : Sig} {m : Machine} (hc : Common σ m) {ko c n : Nat}
     unfold Fn.Disjoint; simp only; rw [hfrk, hsub]; omega
 
 /-- The list item's payload lies in the payload: `c + h + p ≤ len`. -/
-theorem hashList_le {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h3 : σ.t = 3) {c h p : Nat}
+theorem hashList_le {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h3 : σ.t = 3) {c h p : Nat}
     (hl : HashList σ c h p) : c + h + p ≤ σ.len := by
   obtain ⟨hs, hd⟩ := hl
   have hf := fit_of_arms hpre (arms := [3]) (.inr (by simp [h3])) (by decide) hs
-  obtain ⟨-, hle, -⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, hle, -⟩ := fits_bounds hf hd
   rw [List.length_drop, payload_len hpre] at hle
   have := skip_le hs
   rw [payload_len hpre] at this
@@ -353,7 +354,7 @@ theorem walk_hash : ∀ (n : Nat) (b : List Byte) (fuel : Nat), n ≤ fuel →
 
 /-- The hash list's walk succeeds once its `n` items were 32-byte strings filling its payload:
 `n` hashes, the items' payloads. -/
-theorem hash_walk_ok {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h3 : σ.t = 3) {c h p n : Nat}
+theorem hash_walk_ok {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h3 : σ.t = 3) {c h p n : Nat}
     (hl : HashList σ c h p) (hs : skip n (TX.itemPayload (σ.payload.drop c) h p) = some p)
     (hn : n ≤ p) (hok : HashesOk (TX.itemPayload (σ.payload.drop c) h p) n) :
     ∃ hs, walkList hash (TX.itemPayload (σ.payload.drop c) h p).length
@@ -410,10 +411,11 @@ theorem arm3 {σ : Sig} {arms : List Nat} (h : ArmOk σ arms) (ha : arms = [3]) 
   · rw [ha] at h; simpa using h
 
 /-- `decodeItem` on the list cursor (`DTF+0x1ba0`, leaf 0). -/
-theorem DTF.leaf_1ba0_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[107]! ((DTF.plan.leaves addr% DTF + 0x1ba0)[0]!) := by
+theorem DTF.leaf_1ba0_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[107]! (((DTF.plan img).leaves addr% DTF + 0x1ba0)[0]!) := by
+  intro img
   refine leaf_call_x (table[107]!) (table[108]!) (siteAt 108) ((leavesAt addr% DTF + 0x1ba0)[0]!)
-    F2.entry (by decide) DTF.cut_1ba0 (by decide) (by decide) (by decide) rfl rfl
+    F2.entry (by decide) (DTF.cut_1ba0 img) (by decide) (by decide) (by decide) rfl rfl
     (by decide) ?_
   intro σ m m' hA hc C CF
   have hpre := C.F.common.2.1
@@ -436,7 +438,7 @@ theorem DTF.leaf_1ba0_0 :
   have hle := hashList_le hpre h3 hl
   have hsp : m'.reg 2 = σ.fr + w 0 := CF.shape.1 (2, .fr 0) (by decide) _ rfl
   have hout : m'.reg 10 = σ.fr + w 0x2e0 := CF.shape.1 (10, .fr 0x2e0) (by decide) _ rfl
-  have hf2 : F2.Pre m' := f2_pre_cur CF.common hsp hout (by decide) (by decide)
+  have hf2 : F2.PreAt img m' := f2_pre_cur CF.common hsp hout (by decide) (by decide)
     (e11.trans r23) (e12.trans r22) (by omega) CF.aligned
   have hsx : SiteX (table[108]!).pc σ m' Xl := by
     rw [show (table[108]!).pc = addr% DTF + 0x1bb4 by decide]
@@ -492,10 +494,11 @@ theorem list_out {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
   rw [hptr, if_neg fun h128 => hp0 ((decode_hdr hd).2 h128)]
 
 /-- Into the loop (`DTF+0x1b58`, leaf 3): a nonempty list payload, the header `{1, 0, 0}`. -/
-theorem DTF.leaf_1b58_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[3]!) := by
+theorem DTF.leaf_1b58_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[106]! (((DTF.plan img).leaves addr% DTF + 0x1b58)[3]!) := by
+  intro img
   refine leaf_at_x (table[106]!) (table[107]!) ((leavesAt addr% DTF + 0x1b58)[3]!) (by decide)
-    DTF.cut_1b58 (by decide) (by decide) (by decide) rfl (by decide) ?_
+    (DTF.cut_1b58 img) (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hpre := C.F.common.2.1
   have h3 : σ.t = 3 := arm3 C.F.arms (by decide)
@@ -547,7 +550,7 @@ theorem DTF.leaf_1b58_3 :
   rw [skip_snoc hs hd, Option.some.injEq] at hs11
   subst hs11
   have hf := fit_of_arms hpre (arms := [3]) (.inr (by simp [h3])) (by decide) hs
-  obtain ⟨-, -, h64⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, -, h64⟩ := fits_bounds hf hd
   have hic : TX.itemConsumed h p = h + p := Nat.mod_eq_of_lt h64
   unfold budgetOf restLen
   rw [show budgetAt (table[107]!).pc = (2871, .list (.reg 22)) from rfl,
@@ -602,7 +605,7 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
     (hho : ho + 24 + 104 ≤ frameBytes) (hko8 : ko % 8 = 0) (hho8 : ho % 8 = 0)
     (hkh : ko + 24 ≤ ho ∨ ho + 24 ≤ ko) {L Xo Xl : List (Word × Nat)} {bs : List Byte}
     (hlive : Live σ m L (Xo ++ Xl)) (hh : ListHdr σ m Xl ho n 0 bs) (hra : RetAligned m) :
-    F4.Pre σ.A L bs m ∧ BufOwn Xl (ToOwned.listPtr m) (ToOwned.listCap m) := by
+    ToOwned.PreAt img F4.elemBytes σ.A L bs m ∧ BufOwn Xl (ToOwned.listPtr m) (ToOwned.listCap m) := by
   obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hlen, hbs⟩ := hdr_facts hlive hh
   have hpre := hc.2.1
   have hav := hc.avail
@@ -611,9 +614,9 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
   have hst : (σ.S - w stackBytes).toNat = σ.S.toNat - stackBytes :=
     S_sub_toNat hpre (Nat.le_refl _)
   have e8 : σ.fr + w ho + 8 = σ.fr + w (ho + 8) := by
-    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
   have e16 : σ.fr + w ho + 16 = σ.fr + w (ho + 16) := by
-    rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [add_add_ofNat]
   have ep : ToOwned.listPtr m = p := by simp [ToOwned.listPtr, ToOwned.wordAt, hhdr, l0]
   have en : ToOwned.listLen m = w n := by
     simp only [ToOwned.listLen, ToOwned.wordAt, hhdr]; rw [e8, l8]; rfl
@@ -654,8 +657,8 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
       simp only [InRange, hst, eko, eho, esp] at ha ⊢
       simp only [hsb] at hfS ⊢; omega)))))
   refine ⟨?_, by rw [ep, ec]; exact hbuf⟩
-  show ToOwned.Pre F4.elemBytes σ.A L bs m
-  unfold ToOwned.Pre
+  show ToOwned.PreAt img F4.elemBytes σ.A L bs m
+  unfold ToOwned.PreAt
   simp only [ep, en, ec, hsp, hres, hhdr, hao, hao0, hsp0]
   unfold ToOwned.Apart RamRange InRange
   simp only [eko, eho, esp, hscr, hn, F4.elemBytes]
@@ -686,7 +689,7 @@ theorem f4_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ho n : Nat}
         simp only [Sig.fr, w, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, hfb, hsb]
         omega] at this
   · rw [show σ.fr + w ko + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (ko + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
     exact stack_present hav (by omega)
   · rw [load_congr (m := σ.m) fun t ht => hav.ao (by omega)]; exact haoS
   -- the ten `Apart`s of the call's own ranges, each from at most one of the entry's
@@ -738,10 +741,11 @@ theorem empty_list {σ : Sig} {m : Machine} (hA : (mkCut (table[106]!)).A σ m)
   exact ⟨c, h, hl⟩
 
 /-- The empty list (`DTF+0x1b58`, leaf 2): `toOwnedSlice` on the header `{1, 0, 0}`. -/
-theorem DTF.leaf_1b58_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[106]! ((DTF.plan.leaves addr% DTF + 0x1b58)[2]!) := by
+theorem DTF.leaf_1b58_2 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[106]! (((DTF.plan img).leaves addr% DTF + 0x1b58)[2]!) := by
+  intro img
   refine leaf_call_xf (fun f => f.v != .hwalk 10) (table[106]!) (table[111]!) (siteAt 111)
-    ((leavesAt addr% DTF + 0x1b58)[2]!) F4.entry (by decide) DTF.cut_1b58 (by decide) (by decide)
+    ((leavesAt addr% DTF + 0x1b58)[2]!) F4.entry (by decide) (DTF.cut_1b58 img) (by decide) (by decide)
     (by decide) rfl rfl (by decide) ?_ ?_
   · -- the empty list's walk
     intro σ m m' hA hc C

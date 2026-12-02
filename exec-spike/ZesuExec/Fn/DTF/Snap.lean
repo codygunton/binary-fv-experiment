@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.Spec
-import ZesuExec.Fn.Alloc.Snap
 
 /-!
 # DTF `decodeTxFields`: `Post` on Unicorn snapshots (contract rule (b))

@@ -1,21 +1,21 @@
 import ZesuExec.Fn.DTF.Runs
 import ZesuExec.Fn.DTF.Rows
 import ZesuExec.Fn.DTF.BufRows
-import ZesuExec.Fn.F0.Final
-import ZesuExec.Fn.F1.Final
-import ZesuExec.Fn.F2.Proof
-import ZesuExec.Fn.F4.Proof
-import ZesuExec.Fn.TX.Proof
+import ZesuExec.Fn.DTF.Image
+import ZesuExec.Fn.F0.Spec
+import ZesuExec.Fn.F1.Spec
+import ZesuExec.Fn.F4.Spec
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # DTF cut assertions, callees, budgets and plan (programme plan S7 step 3)
 
-`σ` = `Sig`: the allocator assumptions, the parameters (`payload`, `L`) and the entry machine.
-`txAccessList`'s callee is `TX.tx_spec` (bound `TX.bound = 32 · 2^30 + 424`, TX's budget for the
-largest input an input area can hold).
+`σ` = `Sig img`: the allocator assumptions, the parameters (`payload`, `L`), the entry machine,
+the callees' contracts over the image `img`, `Image.RoRange img` and `image.Sub img` (the jump
+table's words). In the modules of this plan, `Sig` stands for `Sig img` of the section's `img`
+(the notation after `namespace Sig`). `txAccessList`'s callee is TX's contract (bound
+`TX.bound = 32 · 2^30 + 424`, TX's budget for the largest input an input area can hold).
 
 Assertions (one generic form per kind, instantiated by the cut table of `Regions.lean`):
 
@@ -54,15 +54,24 @@ and authorization list loops.
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 abbrev w (n : Nat) : Word := BitVec.ofNat 64 n
 
-structure Sig where
-  A : AllocContract zesuImage
+structure Sig (img : Image) where
+  A : AllocContract img
   g : Params
   m : Machine
+  c0 : F0.Contract img
+  c1 : F1.Contract img
+  c2 : F2.Contract img
+  c4 : F4.Contract img
+  cTX : TX.Contract img
+  ro : img.RoRange
+  sub : image.Sub img
 
 namespace Sig
-variable (σ : Sig)
+variable (σ : Sig img)
 abbrev S : Word := σ.m.reg 2
 abbrev res : Word := σ.m.reg 10
 abbrev ao : Word := σ.m.reg 11
@@ -73,6 +82,11 @@ abbrev len : Nat := (σ.m.reg 14).toNat
 abbrev fr : Word := σ.S - w frameBytes
 abbrev payload : List Byte := σ.g.payload
 end Sig
+
+set_option hygiene false in
+/-- `Sig` is `Sig img` for the `img` in scope (a section variable `{img : Image}`, or the image an
+item's statement quantifies). -/
+scoped notation "Sig" => ZesuExec.Fn.DTF.Sig img
 
 /-! ## Region bases, environments -/
 
@@ -107,7 +121,7 @@ def Live (σ : Sig) (m : Machine) (L X : List (Word × Nat)) : Prop :=
 /-- After the prologue. The live list is stated once per cut beside the facts that name its blocks
 (`HeapA`, `IdxOk`). -/
 def Common (σ : Sig) (m : Machine) : Prop :=
-  σ.m.pc.toNat = entry ∧ Pre σ.A σ.g σ.m ∧ RodataLoaded zesuImage m ∧
+  σ.m.pc.toNat = entry ∧ PreAt img σ.A σ.g σ.m ∧ RodataLoaded img m ∧
   (∀ k < 13, m.load (σ.S - w (8 * (k + 1))) 8 = some (σ.m.reg (savedReg k))) ∧
   Present m (σ.S - w stackBytes) stackBytes ∧ Present m σ.res resultBytes ∧
   Present m TX.scratch 8 ∧
@@ -712,7 +726,7 @@ def SiteX (r : Nat) (σ : Sig) (m : Machine) (Xl : List (Word × Nat)) : Prop :=
 
 def famCallee (entry bound : Nat) (P : Sig → Idx → Machine → Prop)
     (Q : Sig → Idx → Machine → Machine → Prop)
-    (h : ∀ σ x, Spec zesuImage entry bound (P σ x) (Q σ x)) : Callee Sig zesuImage where
+    (h : ∀ σ x, Spec img entry bound (P σ x) (Q σ x)) : Callee Sig img where
   X := Idx
   entry := entry
   bound := bound
@@ -720,11 +734,11 @@ def famCallee (entry bound : Nat) (P : Sig → Idx → Machine → Prop)
   Post := fun σ x m m' => Q σ x m m' ∧ Preserved m m'
   spec := fun σ x m hpc hx => Reaches.preserve (h σ x m hpc hx)
 
-def allocPre (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop :=
+def allocPre (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop :=
   A.Heap L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧ (m.reg 12).toNat ≤ 4 ∧
     StackOk m 16 ∧ RetAligned m ∧ CalleeFrameFree (A.Priv L) m
 
-def allocPost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def allocPost (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   Returns m m' ∧ SameOutside (fun a => A.Priv L a ∨ InRange (m.reg 2 - 16) 16 a) m m' ∧
   ((m'.reg 10 = 0 ∧ A.Heap L m') ∨
    (m'.reg 10 ≠ 0 ∧ A.Heap (L ++ [(m'.reg 10, (m.reg 11).toNat)]) m' ∧
@@ -732,14 +746,14 @@ def allocPost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Mac
     (∀ a, InRange (m'.reg 10) (m.reg 11).toNat a → A.Priv L a) ∧
     (∀ a, A.Priv (L ++ [(m'.reg 10, (m.reg 11).toNat)]) a → A.Priv L a)))
 
-def freePre (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop :=
+def freePre (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop :=
   A.Heap L m ∧ (m.reg 11, (m.reg 12).toNat) ∈ L ∧ 0 < (m.reg 12).toNat ∧
     (m.reg 12).toNat < 2 ^ 63 ∧ (m.reg 13).toNat ≤ 4 ∧
     ((m.reg 13).toNat ≤ 3 ∨ 8 < (m.reg 12).toNat) ∧ StackOk m 16 ∧ RetAligned m ∧
     CalleeFrameFree (A.Priv L) m ∧
     ∀ a, InRange (m.reg 2 - 16) 16 a → ¬ InRange (m.reg 11) (m.reg 12).toNat a
 
-def freePost (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def freePost (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   Returns m m' ∧
   SameOutside (fun a => A.Priv L a ∨ InRange (m.reg 11) (m.reg 12).toNat a ∨
     InRange (m.reg 2 - 16) 16 a) m m' ∧
@@ -756,38 +770,38 @@ def Kind.bound : Kind → Nat
   | .tx => TX.bound | .alloc => 53 | .remap => F0.bound | .free => 42
 
 def Kind.Pre : Kind → Sig → Idx → Machine → Prop
-  | .f2, _, _ => F2.Pre
-  | .f1, σ, x => F1.Pre σ.A x.1 x.2.1
-  | .f4, σ, x => F4.Pre σ.A x.1 x.2.1
+  | .f2, _, _ => F2.PreAt img
+  | .f1, σ, x => F1.PreAt img σ.A x.1 x.2.1
+  | .f4, σ, x => ToOwned.PreAt img F4.elemBytes σ.A x.1 x.2.1
   | .memcpy, _, _ => MemcpyPre
-  | .tx, σ, x => TX.Pre σ.A x.2.2
+  | .tx, σ, x => TX.PreAt img σ.A x.2.2
   | .alloc, σ, x => allocPre σ.A x.1
-  | .remap, _, _ => F0.Pre
+  | .remap, _, _ => F0.PreAt img
   | .free, σ, x => freePre σ.A x.1
 
 def Kind.Post : Kind → Sig → Idx → Machine → Machine → Prop
   | .f2, _, _ => F2.Post
-  | .f1, σ, x => F1.PostKeep σ.A x.1 x.2.1
-  | .f4, σ, x => F4.Post σ.A x.1 x.2.1
+  | .f1, σ, x => F1.PostKeepAt img σ.A x.1 x.2.1
+  | .f4, σ, x => ToOwned.PostAt img F4.elemBytes σ.A x.1 x.2.1 F4.emptyPtr
   | .memcpy, _, _ => MemcpyPost
-  | .tx, σ, x => TX.Post σ.A x.2.2
+  | .tx, σ, x => TX.PostAt img σ.A x.2.2
   | .alloc, σ, x => allocPost σ.A x.1
   | .remap, _, _ => F0.Post
   | .free, σ, x => freePost σ.A x.1
 
 theorem Kind.spec : ∀ (k : Kind) (σ : Sig) (x : Idx),
-    Spec zesuImage k.entry k.bound (k.Pre σ x) (k.Post σ x)
-  | .f2, _, _ => F2.f2_spec
-  | .f1, σ, x => F1.f1_spec_keep σ.A x.1 x.2.1
-  | .f4, σ, x => F4.f4_spec_of σ.A x.1 x.2.1
-  | .memcpy, _, _ => memcpy_spec zesuImage
-  | .tx, σ, x => TX.tx_spec_of σ.A x.2.2
+    Spec img k.entry k.bound (k.Pre σ x) (k.Post σ x)
+  | .f2, σ, _ => σ.c2
+  | .f1, σ, x => σ.c1 σ.A x.1 x.2.1
+  | .f4, σ, x => σ.c4 σ.A x.1 x.2.1
+  | .memcpy, _, _ => memcpy_spec img
+  | .tx, σ, x => σ.cTX σ.A x.2.2
   | .alloc, σ, x => σ.A.alloc_spec x.1
-  | .remap, _, _ => F0.f0_spec
+  | .remap, σ, _ => σ.c0
   | .free, σ, x => σ.A.free_spec x.1
 
 /-- Every callee has the index `Idx`, whatever its kind. -/
-def calleeOf (k : Kind) : Callee Sig zesuImage :=
+def calleeOf (k : Kind) : Callee Sig img :=
   famCallee k.entry k.bound k.Pre k.Post k.spec
 
 /-- A `memcpy` destination: nothing, or bytes of one of the loop's blocks `Xl`. -/
@@ -1001,7 +1015,7 @@ def budgetAt (pc : Nat) : Nat × Inner := (budgetTable.lookup pc).getD (0, .none
 
 /-! ## Assertions -/
 
-def AEntry (σ : Sig) (m : Machine) : Prop := m = σ.m ∧ m.pc.toNat = entry ∧ Pre σ.A σ.g m
+def AEntry (σ : Sig) (m : Machine) : Prop := m = σ.m ∧ m.pc.toNat = entry ∧ PreAt img σ.A σ.g m
 
 /-- At a byte-loop head (`Inner.be cur fin`): the cursor and end registers point into the
 payload, `cur < end ≤ len`, at most 32 bytes apart (the loop reads `cur` and stops at `end`). -/
@@ -1229,14 +1243,15 @@ def leavesTable : List (Nat × List Leaf) := [
 
 def leavesAt (pc : Nat) : List Leaf := (leavesTable.lookup pc).getD []
 
-def calleeAt (r : Nat) : Option (Callee Sig zesuImage) :=
+def calleeAt (r : Nat) : Option (Callee Sig img) :=
   ((table.find? (·.pc = r)).bind (·.site)).map (calleeOf ·.kind)
 
-def vcPlan : Plan Sig zesuImage where
+/-- The plan over `img`: the callees' contracts over `img` come from `σ`. -/
+def vcPlan (img : Image) : Plan Sig img where
   cuts := table.map mkCut
   fuel := 300
   leaves := leavesAt
   callee := calleeAt
-  Post := fun σ => Post σ.A σ.g σ.m
+  Post := fun σ => PostAt img σ.A σ.g σ.m
 
 end ZesuExec.Fn.DTF

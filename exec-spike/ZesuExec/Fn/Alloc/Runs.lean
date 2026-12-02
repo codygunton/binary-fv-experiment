@@ -1,13 +1,12 @@
 import ZesuExec.Fn.Alloc.Spec
+import ZesuExec.Fn.Alloc.Image
 import ZesuExec.Sym.Tactic
-import ZesuExec.Image.Names
 
 /-!
 # `alt_fl_alloc.alloc` (`AllocF+0x0`): symbolic runs
 
-`alloc` reads only RAM, never rodata, so it runs on `allocImage`, `zesuImage` without its rodata
-(`RunsIn` depends only on `.text`, `runsIn_text`): `RodataLoaded allocImage` holds of every
-machine.
+`alloc` reads only RAM, never rodata, so it runs on its own image `AllocF.image` (its code, no
+read-only data; programme plan S38.4): `RodataLoaded AllocF.image` holds of every machine.
 
 Cut points (`Fn/Alloc/AllocVc.lean`): the entry; the two joins of the size-class search
 (`AllocF+0x1e8`, `AllocF+0x1ec`); after each `auipc` that addresses a global, where the global's
@@ -19,8 +18,6 @@ head becomes a region pointer.
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym
-
-def allocImage : Image := { zesuImage with rodata := [] }
 
 def aCuts : List Nat :=
   [addr% AllocF, addr% AllocF + 0x1e8, addr% AllocF + 0x1ec, addr% AllocF + 0x20c, addr% AllocF + 0x214, addr% AllocF + 0x24c, addr% AllocF + 0x274,
@@ -52,14 +49,14 @@ def ST : SState := Fn.entryState ovT [varsR] []
 def SO : SState := Fn.entryState ovO [varsR] []
 def SO2 : SState := Fn.entryState ovO2 [varsR] []
 
-sym_run aRunE := run allocImage aCuts 64 addr% AllocF SE
-sym_run aRunJ1 := run allocImage aCuts 64 addr% AllocF + 0x1e8 SE
-sym_run aRunJ2 := run allocImage aCuts 64 addr% AllocF + 0x1ec SE
-sym_run aRunP := run allocImage aCuts 64 addr% AllocF + 0x20c SP
-sym_run aRunP1 := run allocImage aCuts 64 addr% AllocF + 0x214 SP1
-sym_run aRunO := run allocImage aCuts 64 addr% AllocF + 0x24c SO
-sym_run aRunO2 := run allocImage aCuts 64 addr% AllocF + 0x274 SO2
-sym_run aRunB := run allocImage aCuts 64 addr% AllocF + 0x2ac SB
-sym_run aRunT := run allocImage aCuts 64 addr% AllocF + 0x2cc ST
+sym_run aRunE := run AllocF.image aCuts 64 addr% AllocF SE
+sym_run aRunJ1 := run AllocF.image aCuts 64 addr% AllocF + 0x1e8 SE
+sym_run aRunJ2 := run AllocF.image aCuts 64 addr% AllocF + 0x1ec SE
+sym_run aRunP := run AllocF.image aCuts 64 addr% AllocF + 0x20c SP
+sym_run aRunP1 := run AllocF.image aCuts 64 addr% AllocF + 0x214 SP1
+sym_run aRunO := run AllocF.image aCuts 64 addr% AllocF + 0x24c SO
+sym_run aRunO2 := run AllocF.image aCuts 64 addr% AllocF + 0x274 SO2
+sym_run aRunB := run AllocF.image aCuts 64 addr% AllocF + 0x2ac SB
+sym_run aRunT := run AllocF.image aCuts 64 addr% AllocF + 0x2cc ST
 
 end ZesuExec.Fn.Alloc

@@ -2355,3 +2355,73 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 FreeF (CvFreeF, 2026-12-02, branch `cv-freef`)
+- FreeF converted into `Fn/Alloc/FreeF` (separate item, agreed with CvAllocF); import lines only in
+  `Alloc/NonVacuous.lean`, `Alloc/Axioms.lean`, `ZesuExec.lean`; `map/autoleaves.json` FreeF entry.
+- Checks: `tools/build.py` whole tree rc 0 (323 of 1075 rebuilt); `zesu-status` spec/pre/post of
+  all 35 functions equal to 8cbbc61a (cuts/callees changed: FreeF); `make -C tools/zmap map test`
+  rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap
+  check` PASS); `zmap convert status`: FreeF converted. Ledger 917 (CvFreeF).
+
+## S38.5 AllocF (CvAllocF, 2026-12-02, branch `cv-allocf`)
+- AllocF converted in `Fn/Alloc` on top of FreeF (`3aa0e495`); outside the directory only import
+  lines: `F1/Final` (`Alloc.Contract` → `Alloc.Final`, cone 71), `Scratch/Runs` (`Alloc.Runs` →
+  `Alloc.Final`, cone 14), `ZesuExec.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1081 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `3aa0e495` (AllocF callees changed); `make -C tools/zmap map test` rc 0, 181
+  tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: AllocF converted (7 of 35). Ledger 918 (CvAllocF; the start
+  record first got id 917, already used by CvFreeF on its branch, renumbered).
+
+## S38.5 F4 (CvF4, 2026-12-02, branch `cv-f4`)
+- F4 converted on `fefe0307` (AllocF, FreeF): `Addr`/`Image` generated, `Spec` (`ToOwned.PreAt`,
+  `PostAt`, `F4.Contract img`), runs over `F4.image`, `Lemmas`/`Witness` generic in the image,
+  `Proof` (`f4_contract_of`), `Final` (`ToOwned.Pre`/`Post`, `F4.Pre`/`Post`, `f4_spec_of`,
+  `f4_spec`, `pre_nonvacuous`, `ToOwned.remap_step` for F5). Outside the directory only import
+  lines: `TX/Cuts`, `DTF/Cuts` (`F4.Proof` → `F4.Final`), `F5/Spec` (`F4.Spec` → `F4.Final`),
+  `ZesuExec.lean` (D-S38.5-F4-a–f).
+- Checks: see the commit message. Ledger 919 (CvF4).
+
+## S38.5 F5 (CvF5, 2026-12-02, branch `cv-f5`)
+- F5 converted in `Fn/F5` on `fefe0307`; outside the directory only import lines: `TX/Cuts`
+  (`F5.Proof` → `F5.Final`, cone 68), `ZesuExec.lean`; `Image/All.lean` regenerated. `F5/Final`
+  imports `F4.Spec` for `ToOwned.Pre`/`Post`; after `cv-f4` merges it imports `F4.Final`
+  (agreed with CvF4, D-S38.5-F5-a).
+- Checks: `tools/build.py` whole tree rc 0 (1089 jobs); `zesu-status` output identical to
+  `map/status.json`; `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
+  (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap convert status`: F5
+  converted (8 of 35). Ledger 919 (CvF5).
+
+## S38.5 convert F2 (CvF2, 2026-12-02, branch `cv-f2`)
+- F2 converted per `OPEN/convert/RECIPE.md`; `Vc` split into `Vc`/`Entry`/`Loop`; callers
+  `F3/Lemmas`, `TX/Cuts`, `DTF/Cuts` import `F2.Final`, `F3/Spec` imports `Fn/Common`
+  (D-S38.5-F2a–d).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions equal to 8cbbc61a (F2 cuts/callees changed); `make -C tools/zmap map test` rc 0,
+  181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: F2 converted. Ledger 917 (CvF2).
+
+## S38.5 convert TX (CvTX, 2026-12-02, branch `cv-tx`)
+- Integration base `b5236459` (`cv-f4` + `cv-f5` + `cv-f2`, D-S38.5-TX-a). TX converted:
+  `Addr`/`Image` generated, `Spec` (`PreAt`, `OutcomeImageAt`, `PostAt`, `Contract img`),
+  plan over `img` with callee contracts in `Sig img`, `Proof` (`tx_contract_of`), `Final`
+  (`Pre`, `OutcomeImage`, `Post`, `tx_spec_of`, `tx_spec`, `pre_nonvacuous`). Outside the
+  directory only import lines: `DTF/Cuts`, `DTF/Spec`, `BaDetect/HashMap`, `ZesuExec.lean`
+  (D-S38.5-TX-a–j).
+- Checks: `tools/build.py` whole tree rc 0 (1100 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `exec-spike` and `b5236459` (TX cuts/callees changed); `make -C tools/zmap
+  map test` rc 0; `tools/verify.sh` PASS; `zmap convert status`: TX converted (11 of 35).
+  Ledger 920 (CvTX).
+
+## S38.5 convert DTF (CvDTF, 2026-12-02, branch `cv-dtf`)
+- Base `43c45ba8` (`cv-tx`). DTF converted: `Addr`/`Image` generated (rodata vtable, `DTF.jt0`,
+  `0x8010fe00`), `Spec` (`bound`, `PreAt`, `PostAt`, `Contract img`), plan over `img` with callee
+  contracts, `RoRange` and `image.Sub img` in `Sig img`, `Proof` (`dtf_contract_of`), `Final`
+  (`Pre`, `Post`, `dtf_spec_of`, `dtf_spec`, non-vacuity; `NonVacuous.lean` merged). Outside
+  the directory only import lines: `Compliance/DTF`, `ZesuExec.lean` (D-S38.5-DTF-a–k).
+- Checks: `tools/build.py` whole tree rc 0 (1102 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `map/status.json` at `b5236459` and to `cv-tx`'s (DTF cuts/callees changed,
+  line numbers only otherwise); DTF axiom guards unchanged (incl. `dtf_compliance`,
+  `dtf_compliance_sail`) plus `dtf_contract_of`; `make -C tools/zmap map test` rc 0, 181 OK;
+  `tools/verify.sh` PASS; `zmap convert status`: DTF converted (12 of 35). Ledger 921 (CvDTF).

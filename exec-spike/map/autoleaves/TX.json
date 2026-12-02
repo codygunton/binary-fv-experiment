@@ -74,355 +74,355 @@
  ],
  "tried": [
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[1]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483752)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483752)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_68_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[1]! ((TX.plan img).leaves 2147483752)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[1]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483752)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483752)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_68_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[1]! ((TX.plan img).leaves 2147483752)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[1]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483752)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483752)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_68_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[1]! ((TX.plan img).leaves 2147483752)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[1]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483752)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483752)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_68_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[1]! ((TX.plan img).leaves 2147483752)[3]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[2]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483844)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[2]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483844)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_c4_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[2]! ((TX.plan img).leaves 2147483844)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[3]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483864)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483864)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_d8_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[3]! ((TX.plan img).leaves 2147483864)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[3]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483864)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483864)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_d8_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[3]! ((TX.plan img).leaves 2147483864)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[3]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483864)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483864)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_d8_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[3]! ((TX.plan img).leaves 2147483864)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[4]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483916)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483916)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_10c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[4]! ((TX.plan img).leaves 2147483916)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[4]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483916)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483916)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_10c_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[4]! ((TX.plan img).leaves 2147483916)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[4]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483916)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483916)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_10c_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[4]! ((TX.plan img).leaves 2147483916)[2]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[4]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483916)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483916)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_10c_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class oblig ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[4]! ((TX.plan img).leaves 2147483916)[3]!; class oblig ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[5]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483996)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483996)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_15c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[5]! ((TX.plan img).leaves 2147483996)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[5]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483996)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483996)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_15c_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[5]! ((TX.plan img).leaves 2147483996)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[5]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483996)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483996)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_15c_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[5]! ((TX.plan img).leaves 2147483996)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[5]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147483996)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147483996)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_15c_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[5]! ((TX.plan img).leaves 2147483996)[3]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[6]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484044)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[6]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484044)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_18c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[6]! ((TX.plan img).leaves 2147484044)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[7]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484064)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484064)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1a0_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[7]! ((TX.plan img).leaves 2147484064)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[7]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484064)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484064)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1a0_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[7]! ((TX.plan img).leaves 2147484064)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[7]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484064)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484064)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1a0_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[7]! ((TX.plan img).leaves 2147484064)[2]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[7]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484064)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484064)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1a0_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class oblig ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[7]! ((TX.plan img).leaves 2147484064)[3]!; class oblig ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[8]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484152)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[8]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484152)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1f8_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[8]! ((TX.plan img).leaves 2147484152)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[8]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484152)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[8]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484152)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_1f8_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[8]! ((TX.plan img).leaves 2147484152)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[9]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484208)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484208)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_230_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[9]! ((TX.plan img).leaves 2147484208)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[9]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484208)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484208)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_230_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[9]! ((TX.plan img).leaves 2147484208)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[10]! ((TX.plan img).leaves 2147484252)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[10]! ((TX.plan img).leaves 2147484252)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_2",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_3",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[4]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[4]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_4",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[10]! ((TX.plan img).leaves 2147484252)[4]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[5]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[5]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_5",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[10]! ((TX.plan img).leaves 2147484252)[5]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[6]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[6]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_6",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[7]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[7]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_7",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[10]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484252)[8]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484252)[8]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_25c_8",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[11]! ((TX.plan img).leaves 2147484480)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_1",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[2]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[11]! ((TX.plan img).leaves 2147484480)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[3]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_3",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[4]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[4]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_4",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[5]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[5]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_5",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[11]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484480)[6]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484480)[6]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_340_6",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[12]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484628)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[12]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484628)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_3d4_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[12]! ((TX.plan img).leaves 2147484628)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[12]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484628)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[12]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484628)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_3d4_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[12]! ((TX.plan img).leaves 2147484628)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[13]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484672)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[13]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484672)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_400_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[13]! ((TX.plan img).leaves 2147484672)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[13]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484672)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[13]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484672)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_400_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[13]! ((TX.plan img).leaves 2147484672)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[14]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484716)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[14]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484716)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_42c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[14]! ((TX.plan img).leaves 2147484716)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[15]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484768)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[15]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484768)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_460_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[15]! ((TX.plan img).leaves 2147484768)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[15]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484768)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[15]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484768)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_460_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[15]! ((TX.plan img).leaves 2147484768)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[16]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484832)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[16]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484832)[0]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_4a0_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[16]! ((TX.plan img).leaves 2147484832)[0]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.TX.TX.plan (_root_.ZesuExec.Fn.TX.TX.plan.cuts[16]!) ((_root_.ZesuExec.Fn.TX.TX.plan.leaves 2147484832)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.TX.TX.plan img) ((_root_.ZesuExec.Fn.TX.TX.plan img).cuts[16]!) (((_root_.ZesuExec.Fn.TX.TX.plan img).leaves 2147484832)[1]!)",
    "name": "ZesuExec.Fn.TX.TX.leaf_4a0_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post ?",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (TX.plan img) (TX.plan img).cuts[16]! ((TX.plan img).leaves 2147484832)[1]!; class post ?",
+   "tactic": "intro img; leaf_diag"
   }
  ],
- "fingerprint": "5b0fdd91093dd97eda59af7263e9be02a13cfb76"
+ "fingerprint": "a847a8aaeadb117ca8f4ed99e25848698e535845"
 }

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthStep
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the second half of the `txAuthList` loop (programme plan S7 step 4)
@@ -14,14 +13,16 @@ returns null; `alloc(newCap n · 0x90, log2 alignment 4)`; `memcpy`; `free(bp, n
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 set_option maxRecDepth 20000
 
 /-! ## Small facts -/
 
 /-- A leaf whose conditions contradict its source's assertion. -/
 theorem leaf_vac (d : CutData) (l : Leaf)
-    (h : ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) → False) :
-    LeafGoal vcPlan (mkCut d) l := fun σ m hA hc => (h σ m hA hc).elim
+    (h : ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) → False) :
+    LeafGoal (vcPlan img) (mkCut d) l := fun σ m hA hc => (h σ m hA hc).elim
 
 theorem wordAt_of_load {m : Machine} {a v : Word} (h : m.load a 8 = some v) :
     TX.wordAt m a = v := by
@@ -42,18 +43,18 @@ theorem ctx_keep {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx d
   rw [ctx_load C ho h]; exact hv
 
 /-- The list's payload lies in the payload: `c + h + p ≤ len`. -/
-theorem authList_le {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p : Nat}
+theorem authList_le {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) {c h p : Nat}
     (hl : AuthList σ c h p) : c + h + p ≤ σ.len := by
   obtain ⟨hs, hd⟩ := hl
   have hf := fit_of_arms hpre (arms := [4]) (.inr (by simp [h4])) (by decide) hs
-  obtain ⟨-, hle, -⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, hle, -⟩ := fits_bounds hf hd
   rw [List.length_drop, payload_len hpre] at hle
   have := skip_le hs
   rw [payload_len hpre] at this
   omega
 
 /-- The count is below `2^32`: `n ≤ j ≤ p ≤ len`. -/
-theorem out_n {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) {n j c h p : Nat}
+theorem out_n {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) {n j c h p : Nat}
     (ho : AuthOut σ m n j c h p) : j ≤ p ∧ c + h + p ≤ σ.len ∧ n < 2 ^ 32 := by
   obtain ⟨hl, hs, hnj, -⟩ := ho
   have hle := authList_le hpre h4 hl
@@ -346,7 +347,7 @@ theorem f2_ret {i : Nat} {σ : Sig} {m : Machine} (hne : (table[i]!).pc ≠ entr
     (hA : (mkCut (table[i]!)).A σ m) :
     ∃ mc L Xo Xl, SiteX (table[i]!).pc σ mc Xl ∧ Live σ m L (Xo ++ Xl) ∧
       SrcHeap (table[i]!) σ m Xo ∧ BlkKept Xl mc m ∧
-      ArmOk σ (siteAt i).arms ∧ Pre σ.A σ.g σ.m ∧
+      ArmOk σ (siteAt i).arms ∧ PreAt img σ.A σ.g σ.m ∧
       (∀ o, o + 8 ≤ ko → m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8) ∧
       m.reg 22 = mc.reg 22 ∧ m.reg 23 = mc.reg 23 ∧
       ∀ X n, mc.reg 11 = σ.inp + w X → mc.reg 12 = w n → X + n ≤ σ.len →
@@ -393,11 +394,11 @@ theorem field_dec {sh : Shape} {σ : Sig} {m : Machine} {X n : Nat} {before : Li
     | false => rfl
     | true => rw [hL, if_pos rfl] at hnl; exact absurd hnl (by decide)
   subst hl
-  obtain ⟨h0, hle, h64⟩ := TX.fits_bounds hf hd
+  obtain ⟨h0, hle, h64⟩ := fits_bounds hf hd
   simp only [List.length_take, List.length_drop] at hle
   refine ⟨h, p, rfl, hP, hK, by omega, by omega, h64, fun hp => ?_, fun h0 => ?_⟩
   · rw [hW, if_neg (fun h128 => hp (by simp [(decode_hdr hd).2 h128]))]
-    simp only [w]; rw [F1.add_add_ofNat]
+    simp only [w]; rw [add_add_ofNat]
   · subst h0; exact decode_h0 hd
 
 /-- An item that decodes is not empty. -/
@@ -437,7 +438,7 @@ theorem end_2820a {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) :
   exact ⟨L, Xo, Xl, hlive, c, hh, p, n, j, ht, pt, q, he, fun h => absurd h (by decide)⟩
 
 /-- `s`'s check from its outcome: no error, not a list, at most 32 bytes. -/
-theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4)
+theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4)
     (hav : Avail σ m) {Xl : List (Word × Nat)} {c hh p n j ht pt q : Nat} {before : List Byte}
     (he : EndAt σ m Xl 5 false c hh p n j ht pt q)
     (hres : BytesAt m (σ.fr + w 0x2e0) (F2.result40 (σ.inp + w (c + hh + j + ht + q))
@@ -471,7 +472,7 @@ theorem end_s {sh : Shape} {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) 
 
 /-- At `DTF+0x2314` with `s` checked (empty `s`'s leaves): `s`'s payload length `p0`. -/
 theorem end_2820s {σ : Sig} {m : Machine} (hA : (mkCut (table[136]!)).A σ m) (h4 : σ.t = 4)
-    (hpre : Pre σ.A σ.g σ.m) (hav : Avail σ m)
+    (hpre : PreAt img σ.A σ.g σ.m) (hav : Avail σ m)
     (herr : (Sym.init 0 768 2).eval (envOf (table[136]!).shape σ m) = 0)
     (hnl : (isL 0x2e0).eval (envOf (table[136]!).shape σ m) = 0)
     (hp32 : ((Sym.init 0 744 8).eval (envOf (table[136]!).shape σ m)).toNat ≤ 32) :

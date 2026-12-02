@@ -1,8 +1,8 @@
 import ZesuExec.Fn.Alloc.AllocProof
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Image.All
+import ZesuExec.Fn.Alloc.FreeF.Final
 import ZesuExec.Fn.Alloc.SnapsAlloc
 import ZesuExec.Fn.Alloc.SnapsFree
-import ZesuExec.Image.Names
 
 /-!
 # Non-vacuity of the allocator contracts (programme plan S13)
@@ -10,7 +10,7 @@ import ZesuExec.Image.Names
 `initM`: a concrete machine in the allocator's start-up state (`Init`: every free-list head
 null, `HEAP_POS = __zesu_heap_bottom`, `HEAP_TOP = __zesu_heap_top`, all memory present and
 zero elsewhere), with `sp` just above the heap. `alloc_free_alloc`: from it, `alloc` of 24
-bytes at alignment 8 runs (`AllocF.allocf_spec`); when it returns a block, `free` of that block
+bytes at alignment 8 runs (`AllocF.allocf_spec_of` at `zesuImage`); when it returns a block, `free` of that block
 runs (`FreeF.freef_spec`, its precondition proved, both strengthenings included), and then
 `alloc` runs again on the emptied heap. The contracts allow `alloc` to answer null; the theorem
 covers both answers.
@@ -125,7 +125,8 @@ theorem alloc_free_alloc :
          AllocPre [] (toAlloc m2) ∧ Reaches zesuImage 53 (AllocPost [] (toAlloc m2)) (toAlloc m2))
          (toFree m1)))) initM := by
   refine ⟨init_initM, pre_initM, ?_⟩
-  refine (Reaches.preserve (AllocF.allocf_spec [] initM rfl pre_initM)).mono (Nat.le_refl _)
+  have hA := AllocF.allocf_spec_of zesuImage AllocF.image_sub
+  refine (Reaches.preserve (hA [] initM rfl pre_initM)).mono (Nat.le_refl _)
     fun m1 h1 => ⟨h1.1, ?_⟩
   by_cases hne : m1.reg 10 = 0
   · exact .inl hne
@@ -136,7 +137,7 @@ theorem alloc_free_alloc :
   have hf2 : (toFree m1).reg 2 = sp0 := by
     show m1.reg 2 = sp0; rw [h1.1.1.2 2 (by decide)]; rfl
   have ha := toAlloc_pre hf2 hf.2.2.2.2.2.2.1 h2 rfl rfl
-  exact ⟨ha, AllocF.allocf_spec [] (toAlloc m2) rfl ha⟩
+  exact ⟨ha, hA [] (toAlloc m2) rfl ha⟩
 
 /-! ## Contract rule: non-vacuity and snapshots -/
 

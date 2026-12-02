@@ -19,333 +19,335 @@ word (`cut_table`) and the two buffer slots (`cut_slot`).
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
-theorem DTF.cut_7c : CutOK DTF.plan DTF.plan.cuts[2]! :=
-  cut_plain (table[2]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_d0 : CutOK DTF.plan DTF.plan.cuts[4]! :=
-  cut_plain (table[4]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_128 : CutOK DTF.plan DTF.plan.cuts[6]! :=
-  cut_plain (table[6]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_190 : CutOK DTF.plan DTF.plan.cuts[8]! :=
-  cut_plain (table[8]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1e8 : CutOK DTF.plan DTF.plan.cuts[10]! :=
-  cut_plain (table[10]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_250 : CutOK DTF.plan DTF.plan.cuts[12]! :=
-  cut_plain (table[12]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2a8 : CutOK DTF.plan DTF.plan.cuts[14]! :=
-  cut_plain (table[14]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_310 : CutOK DTF.plan DTF.plan.cuts[16]! :=
-  cut_plain (table[16]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_368 : CutOK DTF.plan DTF.plan.cuts[18]! :=
-  cut_plain (table[18]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_3dc : CutOK DTF.plan DTF.plan.cuts[20]! :=
-  cut_plain (table[20]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_454 : CutOK DTF.plan DTF.plan.cuts[22]! :=
-  cut_plain (table[22]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_4cc : CutOK DTF.plan DTF.plan.cuts[24]! :=
-  cut_plain (table[24]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_53c : CutOK DTF.plan DTF.plan.cuts[26]! :=
-  cut_plain (table[26]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_5b8 : CutOK DTF.plan DTF.plan.cuts[28]! :=
-  cut_plain (table[28]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_640 : CutOK DTF.plan DTF.plan.cuts[30]! :=
-  cut_plain (table[30]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_6b8 : CutOK DTF.plan DTF.plan.cuts[32]! :=
-  cut_plain (table[32]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_728 : CutOK DTF.plan DTF.plan.cuts[34]! :=
-  cut_plain (table[34]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_7a4 : CutOK DTF.plan DTF.plan.cuts[36]! :=
-  cut_plain (table[36]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_82c : CutOK DTF.plan DTF.plan.cuts[38]! :=
-  cut_plain (table[38]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_8a4 : CutOK DTF.plan DTF.plan.cuts[40]! :=
-  cut_plain (table[40]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_914 : CutOK DTF.plan DTF.plan.cuts[42]! :=
-  cut_plain (table[42]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_990 : CutOK DTF.plan DTF.plan.cuts[44]! :=
-  cut_plain (table[44]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_a18 : CutOK DTF.plan DTF.plan.cuts[46]! :=
-  cut_plain (table[46]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_a90 : CutOK DTF.plan DTF.plan.cuts[48]! :=
-  cut_plain (table[48]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_b00 : CutOK DTF.plan DTF.plan.cuts[50]! :=
-  cut_plain (table[50]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_b78 : CutOK DTF.plan DTF.plan.cuts[52]! :=
-  cut_plain (table[52]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_bf0 : CutOK DTF.plan DTF.plan.cuts[54]! :=
-  cut_plain (table[54]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ce4 : CutOK DTF.plan DTF.plan.cuts[57]! :=
-  cut_plain (table[57]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_cec : CutOK DTF.plan DTF.plan.cuts[58]! :=
-  cut_plain (table[58]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_d48 : CutOK DTF.plan DTF.plan.cuts[59]! :=
-  cut_plain (table[59]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_e40 : CutOK DTF.plan DTF.plan.cuts[61]! :=
-  cut_plain (table[61]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ef0 : CutOK DTF.plan DTF.plan.cuts[63]! :=
-  cut_plain (table[63]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ef4 : CutOK DTF.plan DTF.plan.cuts[64]! :=
-  cut_plain (table[64]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_fb0 : CutOK DTF.plan DTF.plan.cuts[66]! :=
-  cut_plain (table[66]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_10a4 : CutOK DTF.plan DTF.plan.cuts[68]! :=
-  cut_plain (table[68]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1198 : CutOK DTF.plan DTF.plan.cuts[70]! :=
-  cut_plain (table[70]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_131c : CutOK DTF.plan DTF.plan.cuts[76]! :=
-  cut_plain (table[76]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_15dc : CutOK DTF.plan DTF.plan.cuts[86]! :=
-  cut_plain (table[86]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1654 : CutOK DTF.plan DTF.plan.cuts[88]! :=
-  cut_plain (table[88]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1718 : CutOK DTF.plan DTF.plan.cuts[90]! :=
-  cut_plain (table[90]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_18c0 : CutOK DTF.plan DTF.plan.cuts[97]! :=
-  cut_plain (table[97]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_193c : CutOK DTF.plan DTF.plan.cuts[99]! :=
-  cut_plain (table[99]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1a48 : CutOK DTF.plan DTF.plan.cuts[103]! :=
-  cut_plain (table[103]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1af8 : CutOK DTF.plan DTF.plan.cuts[105]! :=
-  cut_plain (table[105]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1ba0 : CutOK DTF.plan DTF.plan.cuts[107]! :=
-  cut_plain (table[107]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1ce8 : CutOK DTF.plan DTF.plan.cuts[113]! :=
-  cut_plain (table[113]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1d68 : CutOK DTF.plan DTF.plan.cuts[115]! :=
-  cut_plain (table[115]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1dd8 : CutOK DTF.plan DTF.plan.cuts[116]! :=
-  cut_plain (table[116]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1de4 : CutOK DTF.plan DTF.plan.cuts[117]! :=
-  cut_plain (table[117]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1e44 : CutOK DTF.plan DTF.plan.cuts[119]! :=
-  cut_plain (table[119]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1ec0 : CutOK DTF.plan DTF.plan.cuts[121]! :=
-  cut_plain (table[121]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1f10 : CutOK DTF.plan DTF.plan.cuts[122]! :=
-  cut_plain (table[122]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1f14 : CutOK DTF.plan DTF.plan.cuts[123]! :=
-  cut_plain (table[123]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1fc4 : CutOK DTF.plan DTF.plan.cuts[125]! :=
-  cut_plain (table[125]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2068 : CutOK DTF.plan DTF.plan.cuts[128]! :=
-  cut_plain (table[128]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2184 : CutOK DTF.plan DTF.plan.cuts[131]! :=
-  cut_plain (table[131]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2204 : CutOK DTF.plan DTF.plan.cuts[133]! :=
-  cut_plain (table[133]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2290 : CutOK DTF.plan DTF.plan.cuts[135]! :=
-  cut_plain (table[135]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_235c : CutOK DTF.plan DTF.plan.cuts[137]! :=
-  cut_plain (table[137]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_24b8 : CutOK DTF.plan DTF.plan.cuts[139]! :=
-  cut_plain (table[139]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_24bc : CutOK DTF.plan DTF.plan.cuts[140]! :=
-  cut_plain (table[140]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2510 : CutOK DTF.plan DTF.plan.cuts[142]! :=
-  cut_plain (table[142]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_26a8 : CutOK DTF.plan DTF.plan.cuts[146]! :=
-  cut_plain (table[146]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_27f0 : CutOK DTF.plan DTF.plan.cuts[149]! :=
-  cut_plain (table[149]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_28ac : CutOK DTF.plan DTF.plan.cuts[150]! :=
-  cut_plain (table[150]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_28b0 : CutOK DTF.plan DTF.plan.cuts[151]! :=
-  cut_plain (table[151]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_28b8 : CutOK DTF.plan DTF.plan.cuts[152]! :=
-  cut_plain (table[152]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_29c0 : CutOK DTF.plan DTF.plan.cuts[153]! :=
-  cut_plain (table[153]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2ae4 : CutOK DTF.plan DTF.plan.cuts[158]! :=
-  cut_plain (table[158]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2bc8 : CutOK DTF.plan DTF.plan.cuts[160]! :=
-  cut_plain (table[160]!) (by decide) (by decide) (by decide) (by decide)
+variable {img : Image}
+
+theorem DTF.cut_7c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[2]! :=
+  fun img => cut_plain (table[2]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_d0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[4]! :=
+  fun img => cut_plain (table[4]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_128 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[6]! :=
+  fun img => cut_plain (table[6]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_190 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[8]! :=
+  fun img => cut_plain (table[8]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1e8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[10]! :=
+  fun img => cut_plain (table[10]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_250 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[12]! :=
+  fun img => cut_plain (table[12]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2a8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[14]! :=
+  fun img => cut_plain (table[14]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_310 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[16]! :=
+  fun img => cut_plain (table[16]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_368 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[18]! :=
+  fun img => cut_plain (table[18]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_3dc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[20]! :=
+  fun img => cut_plain (table[20]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_454 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[22]! :=
+  fun img => cut_plain (table[22]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_4cc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[24]! :=
+  fun img => cut_plain (table[24]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_53c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[26]! :=
+  fun img => cut_plain (table[26]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_5b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[28]! :=
+  fun img => cut_plain (table[28]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_640 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[30]! :=
+  fun img => cut_plain (table[30]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_6b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[32]! :=
+  fun img => cut_plain (table[32]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_728 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[34]! :=
+  fun img => cut_plain (table[34]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_7a4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[36]! :=
+  fun img => cut_plain (table[36]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_82c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[38]! :=
+  fun img => cut_plain (table[38]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_8a4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[40]! :=
+  fun img => cut_plain (table[40]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_914 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[42]! :=
+  fun img => cut_plain (table[42]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_990 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[44]! :=
+  fun img => cut_plain (table[44]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_a18 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[46]! :=
+  fun img => cut_plain (table[46]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_a90 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[48]! :=
+  fun img => cut_plain (table[48]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_b00 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[50]! :=
+  fun img => cut_plain (table[50]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_b78 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[52]! :=
+  fun img => cut_plain (table[52]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_bf0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[54]! :=
+  fun img => cut_plain (table[54]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ce4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[57]! :=
+  fun img => cut_plain (table[57]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_cec : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[58]! :=
+  fun img => cut_plain (table[58]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_d48 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[59]! :=
+  fun img => cut_plain (table[59]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_e40 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[61]! :=
+  fun img => cut_plain (table[61]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ef0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[63]! :=
+  fun img => cut_plain (table[63]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ef4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[64]! :=
+  fun img => cut_plain (table[64]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_fb0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[66]! :=
+  fun img => cut_plain (table[66]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_10a4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[68]! :=
+  fun img => cut_plain (table[68]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1198 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[70]! :=
+  fun img => cut_plain (table[70]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_131c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[76]! :=
+  fun img => cut_plain (table[76]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_15dc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[86]! :=
+  fun img => cut_plain (table[86]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1654 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[88]! :=
+  fun img => cut_plain (table[88]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1718 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[90]! :=
+  fun img => cut_plain (table[90]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_18c0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[97]! :=
+  fun img => cut_plain (table[97]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_193c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[99]! :=
+  fun img => cut_plain (table[99]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1a48 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[103]! :=
+  fun img => cut_plain (table[103]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1af8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[105]! :=
+  fun img => cut_plain (table[105]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1ba0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[107]! :=
+  fun img => cut_plain (table[107]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1ce8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[113]! :=
+  fun img => cut_plain (table[113]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1d68 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[115]! :=
+  fun img => cut_plain (table[115]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1dd8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[116]! :=
+  fun img => cut_plain (table[116]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1de4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[117]! :=
+  fun img => cut_plain (table[117]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1e44 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[119]! :=
+  fun img => cut_plain (table[119]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1ec0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[121]! :=
+  fun img => cut_plain (table[121]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1f10 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[122]! :=
+  fun img => cut_plain (table[122]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1f14 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[123]! :=
+  fun img => cut_plain (table[123]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1fc4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[125]! :=
+  fun img => cut_plain (table[125]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2068 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[128]! :=
+  fun img => cut_plain (table[128]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2184 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[131]! :=
+  fun img => cut_plain (table[131]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2204 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[133]! :=
+  fun img => cut_plain (table[133]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2290 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[135]! :=
+  fun img => cut_plain (table[135]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_235c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[137]! :=
+  fun img => cut_plain (table[137]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_24b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[139]! :=
+  fun img => cut_plain (table[139]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_24bc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[140]! :=
+  fun img => cut_plain (table[140]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2510 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[142]! :=
+  fun img => cut_plain (table[142]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_26a8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[146]! :=
+  fun img => cut_plain (table[146]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_27f0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[149]! :=
+  fun img => cut_plain (table[149]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_28ac : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[150]! :=
+  fun img => cut_plain (table[150]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_28b0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[151]! :=
+  fun img => cut_plain (table[151]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_28b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[152]! :=
+  fun img => cut_plain (table[152]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_29c0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[153]! :=
+  fun img => cut_plain (table[153]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2ae4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[158]! :=
+  fun img => cut_plain (table[158]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2bc8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[160]! :=
+  fun img => cut_plain (table[160]!) (by decide) (by decide) (by decide) (by decide)
 
 /-! ## Return sites (`cut_ret`) -/
 
-theorem DTF.cut_90 : CutOK DTF.plan DTF.plan.cuts[3]! :=
-  cut_ret (table[3]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_e4 : CutOK DTF.plan DTF.plan.cuts[5]! :=
-  cut_ret (table[5]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_150 : CutOK DTF.plan DTF.plan.cuts[7]! :=
-  cut_ret (table[7]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1a4 : CutOK DTF.plan DTF.plan.cuts[9]! :=
-  cut_ret (table[9]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_210 : CutOK DTF.plan DTF.plan.cuts[11]! :=
-  cut_ret (table[11]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_264 : CutOK DTF.plan DTF.plan.cuts[13]! :=
-  cut_ret (table[13]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2d0 : CutOK DTF.plan DTF.plan.cuts[15]! :=
-  cut_ret (table[15]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_324 : CutOK DTF.plan DTF.plan.cuts[17]! :=
-  cut_ret (table[17]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_390 : CutOK DTF.plan DTF.plan.cuts[19]! :=
-  cut_ret (table[19]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_404 : CutOK DTF.plan DTF.plan.cuts[21]! :=
-  cut_ret (table[21]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_488 : CutOK DTF.plan DTF.plan.cuts[23]! :=
-  cut_ret (table[23]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_4f4 : CutOK DTF.plan DTF.plan.cuts[25]! :=
-  cut_ret (table[25]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_564 : CutOK DTF.plan DTF.plan.cuts[27]! :=
-  cut_ret (table[27]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_5ec : CutOK DTF.plan DTF.plan.cuts[29]! :=
-  cut_ret (table[29]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_674 : CutOK DTF.plan DTF.plan.cuts[31]! :=
-  cut_ret (table[31]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_6e0 : CutOK DTF.plan DTF.plan.cuts[33]! :=
-  cut_ret (table[33]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_750 : CutOK DTF.plan DTF.plan.cuts[35]! :=
-  cut_ret (table[35]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_7d8 : CutOK DTF.plan DTF.plan.cuts[37]! :=
-  cut_ret (table[37]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_860 : CutOK DTF.plan DTF.plan.cuts[39]! :=
-  cut_ret (table[39]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_8cc : CutOK DTF.plan DTF.plan.cuts[41]! :=
-  cut_ret (table[41]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_93c : CutOK DTF.plan DTF.plan.cuts[43]! :=
-  cut_ret (table[43]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_9c4 : CutOK DTF.plan DTF.plan.cuts[45]! :=
-  cut_ret (table[45]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_a4c : CutOK DTF.plan DTF.plan.cuts[47]! :=
-  cut_ret (table[47]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ab8 : CutOK DTF.plan DTF.plan.cuts[49]! :=
-  cut_ret (table[49]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_b28 : CutOK DTF.plan DTF.plan.cuts[51]! :=
-  cut_ret (table[51]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_bac : CutOK DTF.plan DTF.plan.cuts[53]! :=
-  cut_ret (table[53]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_c18 : CutOK DTF.plan DTF.plan.cuts[55]! :=
-  cut_ret (table[55]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ca8 : CutOK DTF.plan DTF.plan.cuts[56]! :=
-  cut_ret (table[56]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_de4 : CutOK DTF.plan DTF.plan.cuts[60]! :=
-  cut_ret (table[60]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_ebc : CutOK DTF.plan DTF.plan.cuts[62]! :=
-  cut_ret (table[62]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_f5c : CutOK DTF.plan DTF.plan.cuts[65]! :=
-  cut_ret (table[65]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1050 : CutOK DTF.plan DTF.plan.cuts[67]! :=
-  cut_ret (table[67]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1144 : CutOK DTF.plan DTF.plan.cuts[69]! :=
-  cut_ret (table[69]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_11fc : CutOK DTF.plan DTF.plan.cuts[71]! :=
-  cut_ret (table[71]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_123c : CutOK DTF.plan DTF.plan.cuts[72]! :=
-  cut_ret (table[72]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1294 : CutOK DTF.plan DTF.plan.cuts[73]! :=
-  cut_ret (table[73]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_12cc : CutOK DTF.plan DTF.plan.cuts[75]! :=
-  cut_ret (table[75]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1398 : CutOK DTF.plan DTF.plan.cuts[77]! :=
-  cut_ret (table[77]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_13f0 : CutOK DTF.plan DTF.plan.cuts[78]! :=
-  cut_ret (table[78]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1434 : CutOK DTF.plan DTF.plan.cuts[79]! :=
-  cut_ret (table[79]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_148c : CutOK DTF.plan DTF.plan.cuts[80]! :=
-  cut_ret (table[80]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_14d0 : CutOK DTF.plan DTF.plan.cuts[81]! :=
-  cut_ret (table[81]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1528 : CutOK DTF.plan DTF.plan.cuts[82]! :=
-  cut_ret (table[82]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1598 : CutOK DTF.plan DTF.plan.cuts[85]! :=
-  cut_ret (table[85]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1604 : CutOK DTF.plan DTF.plan.cuts[87]! :=
-  cut_ret (table[87]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_16c0 : CutOK DTF.plan DTF.plan.cuts[89]! :=
-  cut_ret (table[89]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_17c0 : CutOK DTF.plan DTF.plan.cuts[93]! :=
-  cut_ret (table[93]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_187c : CutOK DTF.plan DTF.plan.cuts[96]! :=
-  cut_ret (table[96]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_18e8 : CutOK DTF.plan DTF.plan.cuts[98]! :=
-  cut_ret (table[98]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_19ec : CutOK DTF.plan DTF.plan.cuts[102]! :=
-  cut_ret (table[102]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1aa0 : CutOK DTF.plan DTF.plan.cuts[104]! :=
-  cut_ret (table[104]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1b58 : CutOK DTF.plan DTF.plan.cuts[106]! :=
-  cut_ret (table[106]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1bb4 : CutOK DTF.plan DTF.plan.cuts[108]! :=
-  cut_ret (table[108]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1ca4 : CutOK DTF.plan DTF.plan.cuts[112]! :=
-  cut_ret (table[112]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1d10 : CutOK DTF.plan DTF.plan.cuts[114]! :=
-  cut_ret (table[114]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1e00 : CutOK DTF.plan DTF.plan.cuts[118]! :=
-  cut_ret (table[118]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1e6c : CutOK DTF.plan DTF.plan.cuts[120]! :=
-  cut_ret (table[120]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1fe0 : CutOK DTF.plan DTF.plan.cuts[126]! :=
-  cut_ret (table[126]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2020 : CutOK DTF.plan DTF.plan.cuts[127]! :=
-  cut_ret (table[127]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_20f4 : CutOK DTF.plan DTF.plan.cuts[129]! :=
-  cut_ret (table[129]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2148 : CutOK DTF.plan DTF.plan.cuts[130]! :=
-  cut_ret (table[130]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_21c8 : CutOK DTF.plan DTF.plan.cuts[132]! :=
-  cut_ret (table[132]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2248 : CutOK DTF.plan DTF.plan.cuts[134]! :=
-  cut_ret (table[134]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2314 : CutOK DTF.plan DTF.plan.cuts[136]! :=
-  cut_ret (table[136]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_249c : CutOK DTF.plan DTF.plan.cuts[138]! :=
-  cut_ret (table[138]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_24fc : CutOK DTF.plan DTF.plan.cuts[141]! :=
-  cut_ret (table[141]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2644 : CutOK DTF.plan DTF.plan.cuts[145]! :=
-  cut_ret (table[145]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_275c : CutOK DTF.plan DTF.plan.cuts[147]! :=
-  cut_ret (table[147]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2788 : CutOK DTF.plan DTF.plan.cuts[148]! :=
-  cut_ret (table[148]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2a48 : CutOK DTF.plan DTF.plan.cuts[156]! :=
-  cut_ret (table[156]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2a84 : CutOK DTF.plan DTF.plan.cuts[157]! :=
-  cut_ret (table[157]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2b58 : CutOK DTF.plan DTF.plan.cuts[159]! :=
-  cut_ret (table[159]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1564 : CutOK DTF.plan DTF.plan.cuts[84]! :=
-  cut_ret (table[84]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_178c : CutOK DTF.plan DTF.plan.cuts[92]! :=
-  cut_ret (table[92]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1848 : CutOK DTF.plan DTF.plan.cuts[95]! :=
-  cut_ret (table[95]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_19b8 : CutOK DTF.plan DTF.plan.cuts[101]! :=
-  cut_ret (table[101]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_12b8 : CutOK DTF.plan DTF.plan.cuts[74]! :=
-  cut_ret (table[74]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1550 : CutOK DTF.plan DTF.plan.cuts[83]! :=
-  cut_ret (table[83]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1778 : CutOK DTF.plan DTF.plan.cuts[91]! :=
-  cut_ret (table[91]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1834 : CutOK DTF.plan DTF.plan.cuts[94]! :=
-  cut_ret (table[94]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_19a4 : CutOK DTF.plan DTF.plan.cuts[100]! :=
-  cut_ret (table[100]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_252c : CutOK DTF.plan DTF.plan.cuts[143]! :=
-  cut_ret (table[143]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_29d4 : CutOK DTF.plan DTF.plan.cuts[154]! :=
-  cut_ret (table[154]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2a08 : CutOK DTF.plan DTF.plan.cuts[155]! :=
-  cut_ret (table[155]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_2560 : CutOK DTF.plan DTF.plan.cuts[144]! :=
-  cut_both (table[144]!) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1c10 : CutOK DTF.plan DTF.plan.cuts[109]! :=
-  cut_ret (table[109]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1c74 : CutOK DTF.plan DTF.plan.cuts[111]! :=
-  cut_ret (table[111]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_90 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[3]! :=
+  fun img => cut_ret (table[3]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_e4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[5]! :=
+  fun img => cut_ret (table[5]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_150 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[7]! :=
+  fun img => cut_ret (table[7]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1a4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[9]! :=
+  fun img => cut_ret (table[9]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_210 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[11]! :=
+  fun img => cut_ret (table[11]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_264 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[13]! :=
+  fun img => cut_ret (table[13]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2d0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[15]! :=
+  fun img => cut_ret (table[15]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_324 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[17]! :=
+  fun img => cut_ret (table[17]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_390 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[19]! :=
+  fun img => cut_ret (table[19]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_404 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[21]! :=
+  fun img => cut_ret (table[21]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_488 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[23]! :=
+  fun img => cut_ret (table[23]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_4f4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[25]! :=
+  fun img => cut_ret (table[25]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_564 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[27]! :=
+  fun img => cut_ret (table[27]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_5ec : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[29]! :=
+  fun img => cut_ret (table[29]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_674 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[31]! :=
+  fun img => cut_ret (table[31]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_6e0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[33]! :=
+  fun img => cut_ret (table[33]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_750 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[35]! :=
+  fun img => cut_ret (table[35]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_7d8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[37]! :=
+  fun img => cut_ret (table[37]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_860 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[39]! :=
+  fun img => cut_ret (table[39]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_8cc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[41]! :=
+  fun img => cut_ret (table[41]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_93c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[43]! :=
+  fun img => cut_ret (table[43]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_9c4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[45]! :=
+  fun img => cut_ret (table[45]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_a4c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[47]! :=
+  fun img => cut_ret (table[47]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ab8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[49]! :=
+  fun img => cut_ret (table[49]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_b28 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[51]! :=
+  fun img => cut_ret (table[51]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_bac : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[53]! :=
+  fun img => cut_ret (table[53]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_c18 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[55]! :=
+  fun img => cut_ret (table[55]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ca8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[56]! :=
+  fun img => cut_ret (table[56]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_de4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[60]! :=
+  fun img => cut_ret (table[60]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_ebc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[62]! :=
+  fun img => cut_ret (table[62]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_f5c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[65]! :=
+  fun img => cut_ret (table[65]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1050 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[67]! :=
+  fun img => cut_ret (table[67]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1144 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[69]! :=
+  fun img => cut_ret (table[69]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_11fc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[71]! :=
+  fun img => cut_ret (table[71]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_123c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[72]! :=
+  fun img => cut_ret (table[72]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1294 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[73]! :=
+  fun img => cut_ret (table[73]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_12cc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[75]! :=
+  fun img => cut_ret (table[75]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1398 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[77]! :=
+  fun img => cut_ret (table[77]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_13f0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[78]! :=
+  fun img => cut_ret (table[78]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1434 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[79]! :=
+  fun img => cut_ret (table[79]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_148c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[80]! :=
+  fun img => cut_ret (table[80]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_14d0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[81]! :=
+  fun img => cut_ret (table[81]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1528 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[82]! :=
+  fun img => cut_ret (table[82]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1598 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[85]! :=
+  fun img => cut_ret (table[85]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1604 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[87]! :=
+  fun img => cut_ret (table[87]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_16c0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[89]! :=
+  fun img => cut_ret (table[89]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_17c0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[93]! :=
+  fun img => cut_ret (table[93]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_187c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[96]! :=
+  fun img => cut_ret (table[96]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_18e8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[98]! :=
+  fun img => cut_ret (table[98]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_19ec : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[102]! :=
+  fun img => cut_ret (table[102]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1aa0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[104]! :=
+  fun img => cut_ret (table[104]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1b58 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[106]! :=
+  fun img => cut_ret (table[106]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1bb4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[108]! :=
+  fun img => cut_ret (table[108]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1ca4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[112]! :=
+  fun img => cut_ret (table[112]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1d10 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[114]! :=
+  fun img => cut_ret (table[114]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1e00 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[118]! :=
+  fun img => cut_ret (table[118]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1e6c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[120]! :=
+  fun img => cut_ret (table[120]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1fe0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[126]! :=
+  fun img => cut_ret (table[126]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2020 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[127]! :=
+  fun img => cut_ret (table[127]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_20f4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[129]! :=
+  fun img => cut_ret (table[129]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2148 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[130]! :=
+  fun img => cut_ret (table[130]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_21c8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[132]! :=
+  fun img => cut_ret (table[132]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2248 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[134]! :=
+  fun img => cut_ret (table[134]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2314 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[136]! :=
+  fun img => cut_ret (table[136]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_249c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[138]! :=
+  fun img => cut_ret (table[138]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_24fc : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[141]! :=
+  fun img => cut_ret (table[141]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2644 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[145]! :=
+  fun img => cut_ret (table[145]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_275c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[147]! :=
+  fun img => cut_ret (table[147]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2788 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[148]! :=
+  fun img => cut_ret (table[148]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2a48 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[156]! :=
+  fun img => cut_ret (table[156]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2a84 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[157]! :=
+  fun img => cut_ret (table[157]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2b58 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[159]! :=
+  fun img => cut_ret (table[159]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1564 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[84]! :=
+  fun img => cut_ret (table[84]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_178c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[92]! :=
+  fun img => cut_ret (table[92]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1848 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[95]! :=
+  fun img => cut_ret (table[95]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_19b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[101]! :=
+  fun img => cut_ret (table[101]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_12b8 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[74]! :=
+  fun img => cut_ret (table[74]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1550 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[83]! :=
+  fun img => cut_ret (table[83]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1778 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[91]! :=
+  fun img => cut_ret (table[91]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1834 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[94]! :=
+  fun img => cut_ret (table[94]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_19a4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[100]! :=
+  fun img => cut_ret (table[100]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_252c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[143]! :=
+  fun img => cut_ret (table[143]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_29d4 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[154]! :=
+  fun img => cut_ret (table[154]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2a08 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[155]! :=
+  fun img => cut_ret (table[155]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_2560 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[144]! :=
+  fun img => cut_both (table[144]!) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1c10 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[109]! :=
+  fun img => cut_ret (table[109]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1c74 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[111]! :=
+  fun img => cut_ret (table[111]!) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 /-! ## The entry and the cuts with region 4 -/
 
-theorem DTF.cut_0 : CutOK DTF.plan DTF.plan.cuts[0]! :=
-  cut_entry (table[0]!) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_68 : CutOK DTF.plan DTF.plan.cuts[1]! :=
-  cut_table (table[1]!) (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1c2c : CutOK DTF.plan DTF.plan.cuts[110]! :=
-  cut_slot (table[110]!) 32 (by decide) (by decide) (by decide) (by decide) (by decide)
-theorem DTF.cut_1f28 : CutOK DTF.plan DTF.plan.cuts[124]! :=
-  cut_slot (table[124]!) 0x90 (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_0 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[0]! :=
+  fun img => cut_entry (table[0]!) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_68 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[1]! :=
+  fun img => cut_table (table[1]!) (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1c2c : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[110]! :=
+  fun img => cut_slot (table[110]!) 32 (by decide) (by decide) (by decide) (by decide) (by decide)
+theorem DTF.cut_1f28 : ∀ img : Image, CutOK (DTF.plan img) (DTF.plan img).cuts[124]! :=
+  fun img => cut_slot (table[124]!) 0x90 (by decide) (by decide) (by decide) (by decide) (by decide)
 
 end ZesuExec.Fn.DTF

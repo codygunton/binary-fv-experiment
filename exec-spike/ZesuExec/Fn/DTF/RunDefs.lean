@@ -1,6 +1,6 @@
 import ZesuExec.Fn.DTF.Regions
 import ZesuExec.Sym.Tactic
-import ZesuExec.Image.Names
+import ZesuExec.Fn.DTF.Image
 
 /-!
 # DTF runs (programme plan S7 step 3): one `sym_run` per cut point, all with the plan's cut list

@@ -12,6 +12,8 @@ or the slot (`writesLowS`); the slot lies in a live block, so the heap and `Comm
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-- Every write of `S` is a frame word below the save area, in the result, or in the slot. -/
 def writesLowS (S : SState) : Bool :=
   S.mem.all fun w =>
@@ -32,7 +34,7 @@ abbrev slotR (n : Nat) : Region := ⟨some n, 1, true⟩
 
 /-- An address of a writable region of a store cut's state: DTF's own, or the slot. -/
 theorem inWritable_slot {sh : Shape} {σ : Sig} {m : Machine} {S : SState}
-    (hpre : Pre σ.A σ.g σ.m) {n : Nat} (hS : S.regions = baseRegions ++ [slotR n])
+    (hpre : PreAt img σ.A σ.g σ.m) {n : Nat} (hS : S.regions = baseRegions ++ [slotR n])
     (hx : sh.extra = [slotR n]) (hram : RamRange (m.reg 10) n) {a : Word}
     (h : InWritable (envOf sh σ m) S a) : Owned σ a ∨ InRange (m.reg 10) n a := by
   obtain ⟨r, R, j, hR, hwr, hj, rfl⟩ := h

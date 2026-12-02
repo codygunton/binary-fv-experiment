@@ -1,6 +1,5 @@
 import ZesuExec.Fn.TX.Calls
 import ZesuExec.Fn.TX.Store
-import ZesuExec.Image.Names
 
 /-!
 # TX: leaves of the cuts after `ensureTotalCapacity`, `toOwnedSlice`, the allocator calls,
@@ -14,6 +13,8 @@ Cuts `TX+0x1f8`, `TX+0x25c`, `TX+0x340`, `TX+0x3d4`, `TX+0x400`, `TX+0x42c`,
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## What a leaf with writes keeps -/
 
 /-- `Common` survives a step that keeps `sp`, `s0`, `s1`, `s2`, `s3` and changes only TX's own
@@ -24,7 +25,7 @@ theorem common_keep {σ : Sig} {m m' : Machine} (hc : Common σ m)
     (hR : ∀ a, R a → (Owned σ a ∨ σ.A.Priv σ.g.L a) ∧ ¬ InRange (σ.sl 104) 104 a) :
     Common σ m' := by
   obtain ⟨hpc, hpre, hro, r2, r8, r9, r18, r19, hsv, hst, hres, hrest, hscr, hfr⟩ := hc
-  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => F1.zesu_rodata_low hb,
+  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => rodata_low σ.ro hb,
     (hr 2 (by decide)).trans r2, (hr 8 (by decide)).trans r8, (hr 9 (by decide)).trans r9,
     (hr 18 (by decide)).trans r18, (hr 19 (by decide)).trans r19, fun k hk => ?_,
     Present.of_preserved hst hp, Present.of_preserved hres hp, Present.of_preserved hrest hp,
@@ -86,7 +87,7 @@ theorem base_leaf {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState} {L X :
     Common σ m' ∧ Live σ m' L X ∧ Preserved m m' := by
   have hpre := hc.2.1
   have hp : Preserved m m' :=
-    F1.preserved_of_leaf hwf hm' (by rw [hS, hS']; exact Nat.le_refl _) hfr
+    preserved_of_leaf hwf hm' (by rw [hS, hS']; exact Nat.le_refl _) hfr
   have hown : ∀ a, InWritable env S a → Owned σ a := fun a h => he.owned hpre hS h
   have hso : SameOutside (fun a => InWritable env S a ∧ m'.mem a ≠ m.mem a) m m' := fun a ha => by
     by_cases hw : InWritable env S a
@@ -171,7 +172,7 @@ def Rcls (σ : Sig) (a : Word) : Prop :=
   InRange (σ.sl stackBytes) stackBytes a ∨ InRange scratch 8 a ∨ σ.A.Priv σ.g.L a
 
 /-- `rest` survives a call that writes only `Rcls` bytes. -/
-theorem rest_keep2 {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem rest_keep2 {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) (hR : ∀ a, R a → Rcls σ a) :
     m.load σ.rest 8 = mc.load σ.rest 8 ∧ m.load (σ.rest + 8) 8 = mc.load (σ.rest + 8) 8 := by
   have hfit := pre_fit hpre ((σ.rest, 16), restR) (by simp [shapeFull])
@@ -196,7 +197,7 @@ theorem rest_keep2 {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : 
   exact key _ (by omega)
 
 /-- `OuterOk` survives such a call. -/
-theorem outerOk_keep {σ : Sig} {mc m : Machine} {o : Obs} (hpre : Pre σ.A σ.g σ.m)
+theorem outerOk_keep {σ : Sig} {mc m : Machine} {o : Obs} (hpre : PreAt img σ.A σ.g σ.m)
     {R : Word → Prop} (hso : SameOutside R mc m) (hR : ∀ a, R a → Rcls σ a)
     (hok : OuterOk σ mc o) : OuterOk σ m o := by
   obtain ⟨k0, k8⟩ := rest_keep2 hpre hso hR
@@ -222,8 +223,8 @@ theorem envB_var (σ : Sig) (m : Machine) (i : Fin 32) :
 /-! ## `TX+0x1f8`: after `ensureTotalCapacity` -/
 
 /-- `ensureTotalCapacity` returned a nonzero code: OutOfMemory, the heap unchanged. -/
-theorem f1_oom {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
-    {mc m : Machine} (h : F1.Post A L items mc m) (hne : m.reg 10 ≠ 0) : A.Heap L m := by
+theorem f1_oom {A : AllocContract img} {L : List (Word × Nat)} {items : List Byte}
+    {mc m : Machine} (h : F1.PostAt img A L items mc m) (hne : m.reg 10 ≠ 0) : A.Heap L m := by
   obtain ⟨-, -, h⟩ := h
   split at h
   · exact absurd h.1 hne
@@ -255,9 +256,10 @@ theorem f1_rcls {σ : Sig} {mc : Machine} {o : Obs} {k : Kobs} {L : List (Word �
     exact .inr (.inr ((hlive.2.2 (k.kq, keySize * k.kc.toNat) (by simp [EX, KX, hc0])).2.2 a
       (by simpa [Nat.mul_comm, keySize, F1.elemBytes] using h)))
 
-theorem TX.leaf_1f8_0 :
-    LeafGoal TX.plan TX.plan.cuts[8]! ((TX.plan.leaves addr% TX + 0x1f8)[0]!) := by
-  show LeafGoal TX.plan cut1f8 (run1f8_leaves[0]!)
+theorem TX.leaf_1f8_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[8]! (((TX.plan img).leaves addr% TX + 0x1f8)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1f8 (run1f8_leaves[0]!)
   have hcs : (run1f8_leaves[0]!).conds = [SBool.ne (Sym.bin BinOp.srl
       (Sym.bin BinOp.sll (Sym.var 10) (Sym.lit 48)) (Sym.lit 48)) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (ret_1f8 hA).1) (by decide) (by decide)
@@ -282,7 +284,7 @@ theorem TX.leaf_1f8_0 :
 /-! ## `TX+0x25c`: after `toOwnedSlice` of the keys -/
 
 /-- An initial frame read of `n` bytes at `S - k + off`. -/
-theorem frame_init_n {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) {k off n : Nat}
+theorem frame_init_n {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {k off n : Nat}
     (hk : off + n ≤ k) (hk' : k ≤ 576) {v : Word} (h : m.load (σ.sl k + w off) n = some v) :
     (Sym.init 0 (576 - k + off) n).eval (envB σ m) = v := by
   apply init_eval_load (regs := shapeOf σ) (r := 0) (by simp [shapeOf])
@@ -295,9 +297,9 @@ theorem frame_init_n {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) {k off
     unfold Layout.ramLo frameBytes at *; omega
 
 /-- `toOwnedSlice` reported an error: OutOfMemory on a nonempty list, the heap unchanged. -/
-theorem f4_oom' {eb : Nat} {A : AllocContract zesuImage} {L : List (Word × Nat)}
+theorem f4_oom' {eb : Nat} {A : AllocContract img} {L : List (Word × Nat)}
     {items : List Byte} {empty : Word} {mc m : Machine}
-    (h : ToOwned.Post eb A L items empty mc m) (hne : m.load (mc.reg 10 + 16) 2 ≠ some 0) :
+    (h : ToOwned.PostAt img eb A L items empty mc m) (hne : m.load (mc.reg 10 + 16) 2 ≠ some 0) :
     A.Heap L m ∧ (ToOwned.listLen mc).toNat ≠ 0 := by
   obtain ⟨-, -, h⟩ := h
   split at h
@@ -307,9 +309,9 @@ theorem f4_oom' {eb : Nat} {A : AllocContract zesuImage} {L : List (Word × Nat)
     · exact absurd hri.2.2.1 hne
     · exact ⟨h.2.2.1, hn⟩
 
-theorem f4_oom {eb : Nat} {A : AllocContract zesuImage} {L : List (Word × Nat)}
+theorem f4_oom {eb : Nat} {A : AllocContract img} {L : List (Word × Nat)}
     {items : List Byte} {empty : Word} {mc m : Machine}
-    (h : ToOwned.Post eb A L items empty mc m) (hne : m.load (mc.reg 10 + 16) 2 ≠ some 0) :
+    (h : ToOwned.PostAt img eb A L items empty mc m) (hne : m.load (mc.reg 10 + 16) 2 ≠ some 0) :
     A.Heap L m := (f4_oom' h hne).1
 
 /-- What `toOwnedSlice` of the keys may write is in `Rcls`. -/
@@ -335,9 +337,10 @@ theorem f4_rcls {σ : Sig} {mc : Machine} {o : Obs} {k : Kobs} {L : List (Word �
   · exact .inr (.inr ((hlive.2.2 (k.kq, keySize * k.kc.toNat) (by simp [EX, KX, hc0])).2.2 a
       (by simpa [Nat.mul_comm, keySize, F4.elemBytes] using h)))
 
-theorem TX.leaf_25c_0 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[0]!) := by
-  show LeafGoal TX.plan cut25c (run25c_leaves[0]!)
+theorem TX.leaf_25c_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[10]! (((TX.plan img).leaves addr% TX + 0x25c)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut25c (run25c_leaves[0]!)
   have hcs : (run25c_leaves[0]!).conds = [SBool.ne (Sym.init 0 408 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (ret_25c hA).1) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -363,9 +366,10 @@ theorem TX.leaf_25c_0 :
 
 /-! ## `TX+0x3d4`: after `alloc` -/
 
-theorem TX.leaf_3d4_1 :
-    LeafGoal TX.plan TX.plan.cuts[12]! ((TX.plan.leaves addr% TX + 0x3d4)[1]!) := by
-  show LeafGoal TX.plan cut3d4 (run3d4_leaves[1]!)
+theorem TX.leaf_3d4_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[12]! (((TX.plan img).leaves addr% TX + 0x3d4)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut3d4 (run3d4_leaves[1]!)
   have hcs : (run3d4_leaves[1]!).conds = [SBool.eq (Sym.var 10) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A3d4_common hA)) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -393,9 +397,10 @@ theorem TX.leaf_3d4_1 :
 /-! ## `TX+0x340`: after `remap` -/
 
 /-- `s6` is `0` at the `remap` call and callee-saved: the branch on `s6 ≠ 0` is dead. -/
-theorem TX.leaf_340_0 :
-    LeafGoal TX.plan TX.plan.cuts[11]! ((TX.plan.leaves addr% TX + 0x340)[0]!) := by
-  show LeafGoal TX.plan cut340 (run340_leaves[0]!)
+theorem TX.leaf_340_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[11]! (((TX.plan img).leaves addr% TX + 0x340)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut340 (run340_leaves[0]!)
   have hcs : (run340_leaves[0]!).conds =
       [SBool.eq (Sym.var 10) (Sym.lit 0), SBool.ne (Sym.var 22) (Sym.lit 0)] := by decide
   intro σ m hA hc
@@ -442,9 +447,10 @@ theorem f5_rcls {σ : Sig} {mc : Machine} {o : Obs} {L : List (Word × Nat)}
   · exact .inr (.inr ((hlive.2.2 (o.ep, entrySize * o.ec.toNat) (by simp [EX, hc0])).2.2 a
       (by simpa [Nat.mul_comm, entrySize, F5.elemBytes] using h)))
 
-theorem TX.leaf_4a0_1 :
-    LeafGoal TX.plan TX.plan.cuts[16]! ((TX.plan.leaves addr% TX + 0x4a0)[1]!) := by
-  show LeafGoal TX.plan cut4a0 (run4a0_leaves[1]!)
+theorem TX.leaf_4a0_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[16]! (((TX.plan img).leaves addr% TX + 0x4a0)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut4a0 (run4a0_leaves[1]!)
   have hcs : (run4a0_leaves[1]!).conds = [SBool.ne (Sym.init 0 456 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (ret_4a0 hA).1) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -576,7 +582,7 @@ theorem in_self {a : Word} {n t : Nat} (hfit : a.toNat + n < 2 ^ 64) (ht : t < n
 /-- A callee that writes only free stack bytes, the scratch word, the allocator's memory or
 other live blocks `Y` keeps what `EntryDone` reads. -/
 theorem edsame_of {σ : Sig} {mc m : Machine} {o : Obs} {k : Kobs} {kp' : Word}
-    {L Y : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+    {L Y : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ mc L (EX o ++ KD k kp' ++ Y)) {R : Word → Prop} (hso : SameOutside R mc m)
     (hR : ∀ a, R a → (InRange (σ.sl stackBytes) stackBytes a ∧
         ∀ kn ∈ ([(0x1f0, 8), (0x1c0, 24), (0x158, 20), (0xa0, 20)] : List (Nat × Nat)),
@@ -697,12 +703,14 @@ theorem alloc_congr {σ : Sig} {m m' : Machine} {o : Obs} {k : Kobs} {L : List (
     growing_keep hG (fun i _ => hr i) (fun _ _ t _ => hm _), (hr 22).trans r22,
     (hr 24).trans r24, hp0, fun j hj => by rw [hm]; exact hpres j hj⟩
 
-theorem TX.leaf_400_0 :
-    LeafGoal TX.plan TX.plan.cuts[13]! ((TX.plan.leaves addr% TX + 0x400)[0]!) := by
-  show LeafGoal TX.plan cut400 (run400_leaves[0]!)
+theorem TX.leaf_400_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[13]! (((TX.plan img).leaves addr% TX + 0x400)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut400 (run400_leaves[0]!)
   have hcs : (run400_leaves[0]!).conds = [SBool.eq (Sym.var 27) (Sym.lit 0)] := by decide
   intro σ m hA hc
-  have hsteps : (run400_leaves[0]!).S.steps - cut400.S.steps = 1 := by decide
+  have hsteps : (run400_leaves[0]!).S.steps - (cut400 (img := img)).S.steps = 1 := by
+    simp only [cut400, mkCut]; decide
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
   have hx : (run400_leaves[0]!).exit = .at addr% TX + 0x42c := by decide

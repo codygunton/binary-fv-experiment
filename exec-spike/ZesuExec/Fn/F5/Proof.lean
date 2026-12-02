@@ -1,7 +1,5 @@
 import ZesuExec.Fn.F5.Runs
-import ZesuExec.Fn.F4.Lemmas
-import ZesuExec.Fn.F4.Witness
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F5.Steps
 
 /-!
 # F5 proof: `array_list.Aligned(input.AccessListEntry,null).toOwnedSlice` against its contract
@@ -11,6 +9,10 @@ for the overflow checks) and log2 alignment 3 for the allocator calls. Paths (ow
 bounds): length 0 and capacity 0 (45); length 0: `free`, return (96); length > 0: `remap` (F0,
 returns null), `alloc`, then OutOfMemory (137) or `memcpy`, `free` and return
 (97 + 9 + 53 + 3 + 42 = 204).
+
+Over any image `img` containing `image` (`hs : image.Sub img`) with `Image.RoRange img`, for
+any allocator `A : AllocContract img` and F0's contract over `img`; the runs are evaluated over
+`image` (`run_reaches_of_sub`). `Final.lean` takes `f5_contract_of` to `zesuImage`.
 -/
 
 namespace ZesuExec.Fn.F5
@@ -41,12 +43,13 @@ theorem ofNat_toNat_lt {k : Nat} (h : k < 2 ^ 32) : (BitVec.ofNat 64 k).toNat = 
   simp only [BitVec.toNat_ofNat]; omega
 
 section
-variable {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
+variable {img : Image} [Image.RoRange img] {A : AllocContract img} {L : List (Word × Nat)}
+  {items : List Byte}
   {m : Machine}
 
 /-- The end of the success path: the result holds the new block and the length, the header
 the old pointer with length and capacity 0. -/
-theorem stage4 (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' : Word}
+theorem stage4 (hs : image.Sub img) (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' : Word}
     (he : EnvOk m env) (hm : Match env S4 m4) (hwf : Env.WF env S4)
     (hpc : m4.pc.toNat = addr% F5 + 0x1f0) (hinv : Inv elemBytes A L m m4)
     (hn0 : 0 < (listLen m).toNat)
@@ -60,8 +63,8 @@ theorem stage4 (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' 
       [(p', (listLen m).toNat * elemBytes)]) a →
         A.Priv L a ∨ InRange (listPtr m) ((listCap m).toNat * elemBytes) a)
     (hblk : ∀ a, InRange p' ((listLen m).toNat * elemBytes) a → A.Priv L a) :
-    Reaches zesuImage 19 (Post A L items m) m4 := by
-  refine run_reaches' run4 hwf hm hpc (hinv.ro E) ?_
+    Reaches img 19 (PostAt img A L items m) m4 := by
+  refine run_reaches_of_sub hs run4 hwf hm hpc (hinv.ro E) ?_
   intro l hl hc
   simp only [run4_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   subst hl
@@ -72,7 +75,7 @@ theorem stage4 (E : Entry elemBytes A L items m) {env : Env} {m4 : Machine} {p' 
     hinv hfr hp hn0 hp'0 hp'ram hitems hscr hheap hpriv hblk
 
 /-- After `memcpy`: `free` the old buffer, then `stage4`. -/
-theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' : Word}
+theorem stage3 (hs : image.Sub img) (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' : Word}
     (he : EnvOk m env) (hm : Match env S3 m3) (hwf : Env.WF env S3)
     (hpc : m3.pc.toNat = addr% F5 + 0x1c0) (hinv : Inv elemBytes A L m m3)
     (hn0 : 0 < (listLen m).toNat)
@@ -83,9 +86,9 @@ theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' 
     (hheap : A.Heap (L ++ [(p', (listLen m).toNat * elemBytes)]) m3)
     (hpriv : ∀ a, A.Priv (L ++ [(p', (listLen m).toNat * elemBytes)]) a → A.Priv L a)
     (hblk : ∀ a, InRange p' ((listLen m).toNat * elemBytes) a → A.Priv L a) :
-    Reaches zesuImage 73 (Post A L items m) m3 := by
+    Reaches img 73 (PostAt img A L items m) m3 := by
   have hc0 : 0 < (listCap m).toNat := by have := E.nc; omega
-  refine run_reaches' run3 hwf hm hpc (hinv.ro E) ?_
+  refine run_reaches_of_sub hs run3 hwf hm hpc (hinv.ro E) ?_
   intro l hl hc
   simp only [run3_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl
@@ -118,7 +121,7 @@ theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' 
     intro a h1 h2
     have := (List.pairwise_append.mp hlive).2.2 _ hbufL _ (List.mem_singleton_self _)
     simp only [InRange] at h1 h2 this; omega
-  refine stage4 E (he.setVars (by decide) _) hm4 hwf4 (by rw [hret.1, g1]; decide) hinv4 hn0
+  refine stage4 hs E (he.setVars (by decide) _) hm4 hwf4 (by rw [hret.1, g1]; decide) hinv4 hn0
     (by simp [Env.setVars, hv310]) hp'0 hp'ram ?_ ?_ hheap4 hpriv4 hblk
   · intro i hi
     have hin : InRange p' ((listLen m).toNat * elemBytes) (p' + BitVec.ofNat 64 i) := by
@@ -139,7 +142,7 @@ theorem stage3 (E : Entry elemBytes A L items m) {env : Env} {m3 : Machine} {p' 
       simp [scratch, Layout.extraParams] at d h; omega
 
 /-- After `alloc`: OutOfMemory, or `memcpy` then `stage3`. -/
-theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
+theorem stage2 (hs : image.Sub img) (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
     (he : EnvOk m env) (hm : Match env S2 m2) (hwf : Env.WF env S2)
     (hpc : m2.pc.toNat = addr% F5 + 0x1a4) (hinv : Inv elemBytes A L m m2)
     (hn0 : 0 < (listLen m).toNat)
@@ -147,8 +150,8 @@ theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
     (hv322 : env.vars 322 = BitVec.ofNat 64 ((listLen m).toNat * elemBytes))
     (hitemsP : BytesAt m2 (listPtr m) items) (hscr : ScratchSame m m2)
     (hout : AllocOut A L ((listLen m).toNat * elemBytes) m2) :
-    Reaches zesuImage 83 (Post A L items m) m2 := by
-  refine run_reaches' run2 hwf hm hpc (hinv.ro E) ?_
+    Reaches img 83 (PostAt img A L items m) m2 := by
+  refine run_reaches_of_sub hs run2 hwf hm hpc (hinv.ro E) ?_
   intro l hl hc
   simp only [run2_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl
@@ -175,20 +178,20 @@ theorem stage2 (E : Entry elemBytes A L items m) {env : Env} {m2 : Machine}
       rw [he.init_eq _ _ _ (.inl rfl), E.ptr]
     · rw [Match.reg_eq hmc 12 12 rfl]; exact hv322
     intro m3 hm3 hwf3 hpc3 hinv3 hitems3 hscr3 hheap3
-    exact stage3 E he hm3 hwf3 (by rw [hpc3, g1]; decide) hinv3 hn0 hv310
+    exact stage3 hs E he hm3 hwf3 (by rw [hpc3, g1]; decide) hinv3 hn0 hv310
       (by have : (m2.reg 10).toNat ≠ 0 := fun e => hne (BitVec.eq_of_toNat_eq (by simpa using e))
           omega) hram' hitems3 hscr3 hheap3 hpriv hblk
 
 
 /-- After `remap` (which returned null): `alloc`, then `stage2`. -/
-theorem stage1 (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
+theorem stage1 (hs : image.Sub img) (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     (he : EnvOk m env) (hm : Match env S1 m1) (hwf : Env.WF env S1)
     (hpc : m1.pc.toNat = addr% F5 + 0xe4) (hinv : Inv elemBytes A L m m1)
     (hn0 : 0 < (listLen m).toNat) (hheap : A.Heap L m1) (hscr : ScratchSame m m1)
     (hitems : BytesAt m1 (listPtr m) items) :
-    Reaches zesuImage 154 (Post A L items m) m1 := by
+    Reaches img 154 (PostAt img A L items m) m1 := by
   have hb := E.lenBound
-  refine run_reaches' run1 hwf hm hpc (hinv.ro E) ?_
+  refine run_reaches_of_sub hs run1 hwf hm hpc (hinv.ro E) ?_
   intro l hl hc
   simp only [run1_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl | rfl
@@ -213,14 +216,14 @@ theorem stage1 (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     · rw [Match.reg_eq hmc 12 12 rfl]; show (BitVec.ofNat 64 3).toNat ≤ 4; decide
     · rw [Match.reg_eq hmc 2 2 rfl]; show env.base 0 + BitVec.ofInt 64 0 = _; rw [he.base0]; simp
     intro m2 hm2 hwf2 hret hinv2 hscr2 hitems2 hout
-    exact stage2 E (he.setVars (by decide) _) hm2 hwf2 (by rw [hret.1, g1]; decide) hinv2 hn0
+    exact stage2 hs E (he.setVars (by decide) _) hm2 hwf2 (by rw [hret.1, g1]; decide) hinv2 hn0
       (by simp [Env.setVars]) (by simp [Env.setVars]; rw [hret.2 22 (by decide), h22])
       hitems2 hscr2 hout
   · exfalso; sym_simp at hc; rw [he.init_eq _ _ _ (.inl rfl), E.len, hi40 hb] at hc
     simp at hc
 
 /-- Length 0, after `free` of the buffer: reset the list, return `{p, 0}`. -/
-theorem stage1f (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
+theorem stage1f (hs : image.Sub img) (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     (he : EnvOk m env) (hm : Match env S1f m1) (hwf : Env.WF env S1f)
     (hpc : m1.pc.toNat = addr% F5 + 0xa4) (hinv : Inv elemBytes A L m m1)
     (hn : (listLen m).toNat = 0) (hc0 : 0 < (listCap m).toNat)
@@ -228,9 +231,9 @@ theorem stage1f (E : Entry elemBytes A L items m) {env : Env} {m1 : Machine}
     (hpriv : ∀ a, A.Priv (L.erase (listPtr m, (listCap m).toNat * elemBytes)) a →
       A.Priv L a ∨ InRange (listPtr m) ((listCap m).toNat * elemBytes) a)
     (hscr : ScratchSame m m1) :
-    Reaches zesuImage 22 (Post A L items m) m1 := by
+    Reaches img 22 (PostAt img A L items m) m1 := by
   have hp0 := E.p0
-  refine run_reaches' run1f hwf hm hpc (hinv.ro E) ?_
+  refine run_reaches_of_sub hs run1f hwf hm hpc (hinv.ro E) ?_
   intro l hl hc
   simp only [run1f_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl | rfl | rfl
@@ -257,10 +260,10 @@ macro "f5_infeasible" : tactic => `(tactic| (
     | exact hc.1 (hcn hc.2.1)))
 
 /-- From the entry: length 0 (return, or `free` then `stage1f`) or `remap` then `stage1`. -/
-theorem stage0 (E : Entry elemBytes A L items m) (hpc : m.pc.toNat = entry) :
-    Reaches zesuImage bound (Post A L items m) m := by
+theorem stage0 (hs : image.Sub img) (hF0 : F0.Contract img) (E : Entry elemBytes A L items m)
+    (hpc : m.pc.toNat = entry) : Reaches img bound (PostAt img A L items m) m := by
   have hb := E.lenBound; have hp0 := E.p0; have hnc := E.nc
-  refine run_reaches' run0 E.wf E.match hpc E.ro ?_
+  refine run_reaches_of_sub hs run0 E.wf E.match hpc E.ro ?_
   intro l hl hc
   simp only [run0_leaves, List.mem_cons, List.mem_nil_iff, or_false] at hl
   rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -295,7 +298,7 @@ theorem stage0 (E : Entry elemBytes A L items m) (hpc : m.pc.toNat = entry) :
     · rw [Match.reg_eq hmc 2 2 rfl]; show (env0 m).base 0 + BitVec.ofInt 64 0 = _
       rw [(envOk0 m).base0]; simp
     intro m1 hm1 hwf1 hret hinv1 hheap1 hpriv1 hsame
-    refine stage1f E ((envOk0 m).setVars (by decide) _) hm1 hwf1 (by rw [hret.1, g1]; decide) hinv1
+    refine stage1f hs E ((envOk0 m).setVars (by decide) _) hm1 hwf1 (by rw [hret.1, g1]; decide) hinv1
       hn hc0 (by simpa using hheap1) (by simpa using hpriv1) fun j hj => ?_
     obtain ⟨hs1, hs2⟩ := E.scratchSafe hj
     refine hsame _ hs1 (fun h => ?_) hs2 (E.scratchNotOwn hj)
@@ -308,38 +311,21 @@ theorem stage0 (E : Entry elemBytes A L items m) (hpc : m.pc.toNat = entry) :
     refine ⟨fun o ho => by simp at ho, by decide, fun mc hmc hex hfr hp => ?_⟩
     have g1 : mc.reg 1 = BitVec.ofNat 64 addr% F5 + 0xe4 := by rw [Match.reg_eq hmc 1 1 rfl]; rfl
     refine Reaches.mono (b := 9 + 154) ?_ (by decide) fun _ h => h
-    refine remap_step E (by decide) hmc (by simpa [F0.entry] using hex) hfr hp (by decide)
+    refine remap_step hF0 E (by decide) hmc (by simpa [F0.entry] using hex) hfr hp (by decide)
       (by unfold RetAligned; rw [g1]; decide)
       (by rw [Match.reg_eq hmc 2 2 rfl]; show (env0 m).base 0 + BitVec.ofInt 64 0 = _
           rw [(envOk0 m).base0]; simp) ?_
     intro m1 hm1 hwf1 hret hinv1 hheap1 hscr1 hitems1
-    exact stage1 E ((envOk0 m).setVars (by decide) _) hm1 hwf1 (by rw [hret.1, g1]; decide) hinv1
+    exact stage1 hs E ((envOk0 m).setVars (by decide) _) hm1 hwf1 (by rw [hret.1, g1]; decide) hinv1
       hn0 hheap1 hscr1 hitems1
 
 end
 
-/-- F5 meets its contract for any allocator meeting `AllocContract` (TX calls this). -/
-theorem f5_spec_of (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte) :
-    Spec zesuImage entry bound (Pre A L items) (Post A L items) :=
-  fun _ hpc hpre => stage0 (Entry.of_pre hpre) hpc
-
-/-- F5 meets its contract over the proved allocator. -/
-theorem f5_spec (L : List (Word × Nat)) (items : List Byte) :
-    Spec zesuImage entry bound (Pre Alloc.contract L items) (Post Alloc.contract L items) :=
-  f5_spec_of Alloc.contract L items
-
-/--
-info: 'ZesuExec.Fn.F5.f5_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms f5_spec
-
-/-- Contract rule (a): `Pre` of the proved allocator holds of `Alloc.initRoM` with a free 4 KiB
-RAM window overwritten (`ToOwned.pre_satisfiable`). -/
-theorem pre_nonvacuous : ∃ m, Pre Alloc.contract [] [] m :=
-  ⟨_, pre_satisfiable elemBytes Alloc.contract Alloc.initRoM Alloc.contract_initRo
-    Alloc.initRo_rodata fun a hw hp => by
-      have := Alloc.contract_priv_nil hp
-      unfold Win at hw; unfold Alloc.Arena Alloc.flBase Alloc.posAddr Alloc.heapTop at this; omega⟩
+/-- F5 meets its contract over any image `img` containing `image` whose read-only bytes lie in
+`.rodata`, for every allocator meeting `AllocContract img`, given F0's contract over `img`. (The
+name `f5_spec_of` is the statement at `zesuImage` that TX calls, `Final.lean`.) -/
+theorem f5_contract_of (img : Image) [Image.RoRange img] (h : image.Sub img)
+    (hF0 : F0.Contract img) : Contract img :=
+  fun _ _ _ _ hpc hpre => stage0 h hF0 (Entry.of_pre hpre) hpc
 
 end ZesuExec.Fn.F5
