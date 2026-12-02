@@ -26,6 +26,9 @@
     "symbols": ["sort.block.mergeInPlace__anon_9098"], "rodata": []}]},
   {"item": "Ae", "dir": "ZesuExec/Fn/AeLessThan", "converted": true, "functions": [
    {"ns": "Ae", "lean_ns": "ZesuExec.Fn.AeLessThan", "dir": "ZesuExec/Fn/AeLessThan",
-    "symbols": ["main.buildAccessedEntries__struct_5732.lt"], "rodata": []}]}
+    "symbols": ["main.buildAccessedEntries__struct_5732.lt"], "rodata": []}]},
+  {"item": "BaLessThan", "dir": "ZesuExec/Fn/BaLessThan", "converted": true, "functions": [
+   {"ns": "L5392", "lean_ns": "ZesuExec.Fn.BaLessThan", "dir": "ZesuExec/Fn/BaLessThan",
+    "symbols": ["transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan"], "rodata": []}]}
  ]
 }

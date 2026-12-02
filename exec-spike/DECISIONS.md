@@ -1546,3 +1546,40 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Choice:** (c): the text of `Pre` stays, the elaborated value is the old one (`pp.all`
   identical), `zesu-status` spec/pre/post equal to 8cbbc61a. **Rule:** S38.5 (statements
   identical); anything else: fewer lines. **Undo:** drop the attribute line (the hashes change).
+
+## L5392: D-S38.5-L5392 a–d. `computeHash…lessThan` converted (CvL5392, 2026-12-02, branch `cv-l5392`)
+
+### L5392 D-S38.5-L5392-a. The `mergeInPlace` proof lemmas restated in `Fn/BaLessThan/Lib.lean`
+- **Question:** the proof imported `MergeInPlace/Cuts` and `Spill` (`ovL`, `match_ovL`, `keepsB`,
+  `keeps_of`, `reg_at`, `FrameU64`, `init_entry`, `slotB`, `slot_of`, `inW_entry`, `mem_nowrite`,
+  `lex_step`, `lex_prefix`, `init1_eval`, `byte_word_eq`, `byte_word_ult`); `zmap check` fails a
+  converted function importing another function's module other than `Spec`/`Addr`/`Image`
+  (`tools/zmap/gen.py` `import_failures`). **Options:** (a) keep the imports (check fails);
+  (b) move them to a shared library (files outside this item); (c) restate them here.
+- **Choice:** (c), the same text as `Fn/AeLessThan/Lib.lean` (D-S38.5-Ae a); `lexLt`,
+  `lexLt_irrefl` through `MergeInPlace/Spec.lean` (open to all). No trusted line added.
+  **Rule:** anything else: fewer trusted lines, then smaller scope. **Undo:** delete `Lib.lean`
+  and import the library once it is open.
+
+### L5392 D-S38.5-L5392-b. `Pre`'s register literals pinned to `Spec.lean`'s `frame._proof_1`
+- **Question:** `Pre` with its old text in `Final.lean` elaborates `m.reg 10`, `m.reg 11` with a
+  new auxiliary proof `Pre._proof_1` (before: `frame._proof_1`), so the `pre` and `spec` hashes
+  changed (`9f40f1a2…` → `62d52948…`). **Options:** (a) accept (forbidden); (b) local notations
+  `r10`, `r11` naming `frame._proof_1` explicitly (as `MergeInPlace/Final.lean`, CvMIP).
+  **Choice:** (b); hashes back to `d93f6838907dc3de`/`9f40f1a26bf1a5f5`; `pre_iff : Pre m ↔
+  PreAt zesuImage m := Iff.rfl`. **Rule:** S38.5 (statements identical). **Undo:** n/a.
+
+### L5392 D-S38.5-L5392-c. `Leaves.lean` split in three
+- **Choice:** `Leaves.lean` (macros, 20 cut lemmas, entry and epilogue leaves, 32 theorems),
+  `LeavesB.lean` (byte cuts 2–10, 36), `LeavesC.lean` (byte cuts 11–19, 34): the file held 102
+  theorems, above S38.8's 40. **Rule:** S38.8 (split by cut point). **Undo:** join them.
+
+### L5392 D-S38.5-L5392-d. `SortBlock/C10553/Vc.lean` imports `BaLessThan.Final`
+- **Question:** `l5392_spec` and `Pre` moved to `Final.lean`; `C10553/Vc.lean` imported
+  `BaLessThan.Proof` (cone 225, above the 100 a caller's import edit may rebuild). **Options:**
+  (a) keep `Proof.lean` as a one-line import of `Final.lean` (CvAe's route); (b) change the one
+  import line. **Choice:** (b): the module is inside this branch's rebuild set (cone of
+  `BaLessThan/Spec.lean`, 278, and of `Proof.lean`, 227, contain it), so the edit adds no
+  rebuild; no shim module. `ZesuExec.lean` likewise. `post_snapshot` stays in `Proof.lean`.
+  **Rule:** the assignment (caller import lines inside the rebuild set); fewer lines.
+  **Undo:** revert the two import lines with the conversion.
