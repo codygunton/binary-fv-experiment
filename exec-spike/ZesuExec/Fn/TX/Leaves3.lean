@@ -1,5 +1,8 @@
 import ZesuExec.Fn.TX.Leaves2
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F1.Addr
+import ZesuExec.Fn.F2.Addr
+import ZesuExec.Fn.F4.Addr
+import ZesuExec.Fn.F5.Addr
 
 /-!
 # TX: leaves that write memory and reach a cut or a call (programme plan S6 step 6)
@@ -14,6 +17,8 @@ words are read back with `load_cst`.
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## `toOwnedSlice`'s precondition at a call from TX -/
 
 /-- `toOwnedSlice(S-kr, S-kh, ao)` from a `Common` machine: the list header in the frame slot
@@ -26,7 +31,7 @@ theorem towned_pre {eb : Nat} {σ : Sig} {m : Machine} {L X : List (Word × Nat)
     {p n c : Word} (hH : F1.HeaderIs m (σ.sl kh) p n c) (hnc : n.toNat ≤ c.toNat)
     (hit : items.length = n.toNat * eb) (hp : 0 < p.toNat)
     (hX : 0 < c.toNat → RamRange p (c.toNat * eb) ∧ (p, c.toNat * eb) ∈ X)
-    (hb : BytesAt m p items) : ToOwned.Pre eb σ.A L items m := by
+    (hb : BytesAt m p items) : ToOwned.PreAt img eb σ.A L items m := by
   have hpre := hc.2.1
   obtain ⟨hlo, hhi, h16, -, -, -⟩ := entry_nums hpre
   have hS704 := sl_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -64,7 +69,7 @@ theorem towned_pre {eb : Nat} {σ : Sig} {m : Machine} {L X : List (Word × Nat)
   rw [hsc] at d31 d34
   have hblk : 0 < c.toNat → ∀ a, InRange p (c.toNat * eb) a → σ.A.Priv σ.g.L a := fun h0 a ha =>
     (hlive.2.2 _ (hX h0).2).2.2 a ha
-  simp only [ToOwned.Pre, e1, e2, e3, hres, hhdr, hao]
+  simp only [ToOwned.PreAt, e1, e2, e3, hres, hhdr, hao]
   refine ⟨hc.2.2.1, ⟨by rw [hsp]; omega, by rw [hsp]; unfold Layout.ramLo at *; omega,
     by rw [hsp]; omega, fun j hj => ?_⟩, hra, ?_, ?_, fun j hj => ?_, ?_, ?_, hH, hnc, hit, hp,
     fun h0 => ⟨(hX h0).1, hlive.2.1.symm.subset (List.mem_append_right _ (hX h0).2)⟩, hb,
@@ -192,9 +197,10 @@ theorem after068 {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit 
     · rw [show σ.sl 0x1c0 + 8 = σ.sl 0x1b8 by simp only [Sig.sl, w]; bv_omega, f8]; rfl
     · rw [show σ.sl 0x1c0 + 16 = σ.sl 0x1b0 by simp only [Sig.sl, w]; bv_omega, f16]; rfl
 
-theorem TX.leaf_68_3 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[3]!) := by
-  show LeafGoal TX.plan cut068 (run068_leaves[3]!)
+theorem TX.leaf_68_3 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[1]! (((TX.plan img).leaves addr% TX + 0x68)[3]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut068 (run068_leaves[3]!)
   have hcs : (run068_leaves[3]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.ne (Sym.init 0 96 8) (Sym.lit 0)] := by decide
@@ -246,9 +252,10 @@ theorem TX.leaf_68_3 :
   show 32 * (m'.reg 21).toNat + 300 ≤ 32 * σ.len + 323 - ((run068_leaves[3]!).S.steps - S068.steps)
   rw [hsteps, r21]; simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem TX.leaf_68_2 :
-    LeafGoal TX.plan TX.plan.cuts[1]! ((TX.plan.leaves addr% TX + 0x68)[2]!) := by
-  show LeafGoal TX.plan cut068 (run068_leaves[2]!)
+theorem TX.leaf_68_2 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[1]! (((TX.plan img).leaves addr% TX + 0x68)[2]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut068 (run068_leaves[2]!)
   have hcs : (run068_leaves[2]!).conds = [SBool.eq (Sym.init 0 120 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 104 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.eq (Sym.init 0 96 8) (Sym.lit 0)] := by decide
@@ -302,7 +309,7 @@ theorem TX.leaf_68_2 :
       · exact r10
       · exact r11
       · exact r12⟩
-  have hpre5 : F5.Pre σ.A L [] m' := towned_pre (eb := 40) hc' hlive' r10 r11 r12
+  have hpre5 : F5.PreAt img σ.A L [] m' := towned_pre (eb := 40) hc' hlive' r10 r11 r12
     (by unfold RetAligned; rw [r1]; decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) hel.1 (by simp) (by simp)
     (by show (0:Nat) < (8 : Word).toNat; decide)
@@ -403,7 +410,7 @@ theorem after230 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AKeyStore σ m)
     rw [Match.reg_eq hm' i i.val rfl, hr i hi, ← Match.reg_eq hm0 i i.val rfl]
   have hwf' : Env.WF (envS keySize σ m) S' := hwf.congr (by rw [hS']; rfl)
   have hso := slot_same hc hm' hS' hfr hall hram
-  have hp : Preserved m m' := F1.preserved_of_leaf hwf hm' (by rw [hS']; decide) hfr
+  have hp : Preserved m m' := preserved_of_leaf hwf hm' (by rw [hS']; decide) hfr
   unfold RamRange Layout.ramHi at hbram
   have h10n : (m.reg 10).toNat = k.kq.toNat + keySize * k.keys.length := by
     rw [h10]; exact toNat_add_ofNat (by omega)
@@ -523,9 +530,10 @@ theorem after230 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AKeyStore σ m)
           rw [h10, hfl, BitVec.add_assoc]; simp only [w]; rw [← BitVec.ofNat_add]; congr 2; omega]
         rw [hsb _ hu, hkb _ (by omega)]
 
-theorem TX.leaf_230_0 :
-    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves addr% TX + 0x230)[0]!) := by
-  show LeafGoal TX.plan cut230 (run230_leaves[0]!)
+theorem TX.leaf_230_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[9]! (((TX.plan img).leaves addr% TX + 0x230)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut230 (run230_leaves[0]!)
   have hcs : (run230_leaves[0]!).conds = [SBool.ne (Sym.var 22) (Sym.lit 0)] := by decide
   have hsteps : (run230_leaves[0]!).S.steps - S230.steps = 6 := by decide
   intro σ m hA hc
@@ -556,9 +564,10 @@ theorem TX.leaf_230_0 :
   rw [hsteps]; unfold bKeys afterEntry keysLeft
   rw [hr 21 (by decide), hr 22 (by decide), hr 26 (by decide)]; omega
 
-theorem TX.leaf_230_1 :
-    LeafGoal TX.plan TX.plan.cuts[9]! ((TX.plan.leaves addr% TX + 0x230)[1]!) := by
-  show LeafGoal TX.plan cut230 (run230_leaves[1]!)
+theorem TX.leaf_230_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[9]! (((TX.plan img).leaves addr% TX + 0x230)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut230 (run230_leaves[1]!)
   have hcs : (run230_leaves[1]!).conds = [SBool.eq (Sym.var 22) (Sym.lit 0)] := by decide
   have hsteps : (run230_leaves[1]!).S.steps - S230.steps = 11 := by decide
   intro σ m hA hc
@@ -610,7 +619,8 @@ theorem TX.leaf_230_1 :
       · exact r12⟩
   have hn : (w k.keys.length).toNat = k.keys.length := by
     simp only [w, BitVec.toNat_ofNat]; omega
-  have hpre4 : F4.Pre σ.A L k.keys.flatten m' := towned_pre (eb := 32) hc' hie.2.2.2.2.1 r10 r11
+  have hpre4 : ToOwned.PreAt img F4.elemBytes σ.A L k.keys.flatten m' :=
+    towned_pre (eb := 32) hc' hie.2.2.2.2.1 r10 r11
     r12 (by unfold RetAligned; rw [r1]; decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) hH (by rw [hn]; exact hlen)
     (by rw [hn, flatten_length _ hyl, Nat.mul_comm]; rfl) hq0
@@ -631,14 +641,15 @@ theorem TX.leaf_230_1 :
 
 /-- The window holds `p - i` bytes. -/
 theorem win_length {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o)
-    (hpre : Pre σ.A σ.g σ.m) : (win σ o).length = o.p - o.i := by
+    (hpre : PreAt img σ.A σ.g σ.m) : (win σ o).length = o.p - o.i := by
   have hil : σ.input.length = σ.len := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have := hok.2.1
   rw [win_eq]; simp only [List.length_take, List.length_drop]; omega
 
-theorem TX.leaf_d8_2 :
-    LeafGoal TX.plan TX.plan.cuts[3]! ((TX.plan.leaves addr% TX + 0xd8)[2]!) := by
-  show LeafGoal TX.plan cut0d8 (run0d8_leaves[2]!)
+theorem TX.leaf_d8_2 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[3]! (((TX.plan img).leaves addr% TX + 0xd8)[2]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut0d8 (run0d8_leaves[2]!)
   have hcs : (run0d8_leaves[2]!).conds = [SBool.eq (Sym.init 0 184 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 168 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
   have hsteps : (run0d8_leaves[2]!).S.steps - SBody.steps = 13 := by decide
@@ -712,7 +723,7 @@ theorem TX.leaf_d8_2 :
     · exact r10
     · exact r11
     · exact r12⟩
-  have hpre2 : F2.Pre m' := f2_pre hs'.1 r10 (by decide) (by decide) (by decide)
+  have hpre2 : F2.PreAt img m' := f2_pre hs'.1 r10 (by decide) (by decide) (by decide)
     (off := o.h + o.i + eh)
     (by rw [r11]; simp only [curPtr, w]; bv_omega)
     (by rw [r12]; simp only [w, BitVec.toNat_ofNat]; omega)
@@ -728,7 +739,7 @@ theorem TX.leaf_d8_2 :
 /-! ## `TX+0x15c`: the keys list -/
 
 /-- Two frame ranges that do not meet. -/
-theorem sl_apart {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k1 n1 k2 n2 : Nat} {a : Word}
+theorem sl_apart {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k1 n1 k2 n2 : Nat} {a : Word}
     (hk1 : k1 ≤ stackBytes) (hk2 : k2 ≤ stackBytes) (hd : k1 + n2 ≤ k2 ∨ k2 + n1 ≤ k1)
     (h1 : InRange (σ.sl k1) n1 a) (h2 : InRange (σ.sl k2) n2 a) : False := by
   have e1 := sl_toNat hpre hk1
@@ -898,9 +909,10 @@ theorem after15c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f2C (unit 
     hle, by omega, hs.2.2.1.2.1, r26,
     fun i hi => hreg i (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hi ⊢; omega)⟩
 
-theorem TX.leaf_15c_3 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[3]!) := by
-  show LeafGoal TX.plan cut15c (run15c_leaves[3]!)
+theorem TX.leaf_15c_3 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[5]! (((TX.plan img).leaves addr% TX + 0x15c)[3]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut15c (run15c_leaves[3]!)
   have hcs : (run15c_leaves[3]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.ne (Sym.init 0 264 8) (Sym.lit 0)] := by decide
@@ -947,9 +959,10 @@ theorem TX.leaf_15c_3 :
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
   omega
 
-theorem TX.leaf_15c_2 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[2]!) := by
-  show LeafGoal TX.plan cut15c (run15c_leaves[2]!)
+theorem TX.leaf_15c_2 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[5]! (((TX.plan img).leaves addr% TX + 0x15c)[2]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut15c (run15c_leaves[2]!)
   have hcs : (run15c_leaves[2]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.eq (Sym.init 0 264 8) (Sym.lit 0)] := by decide
@@ -1001,7 +1014,8 @@ theorem TX.leaf_15c_2 :
       · exact r11
       · exact r12⟩
   obtain ⟨hH, -, hq0, -, -, -, -, hkb⟩ := hkl
-  have hpre4 : F4.Pre σ.A L k.keys.flatten m' := towned_pre (eb := 32) hie.1 hie.2.2.2.2.1 r10
+  have hpre4 : ToOwned.PreAt img F4.elemBytes σ.A L k.keys.flatten m' :=
+    towned_pre (eb := 32) hie.1 hie.2.2.2.2.1 r10
     r11 r12 (by unfold RetAligned; rw [r1]; decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) hH
     (by rw [hc0]; simp) (by rw [hk0]; simp) hq0
@@ -1150,9 +1164,10 @@ theorem ret10c' {σ : Sig} {m : Machine} (h : ARet f2C (unit Site108) σ m) :
     hd, hle, (hpost.1.2 26 (by decide)).trans r26⟩, (hpost.1.2 23 (by decide)).trans r23,
     (hpost.1.2 22 (by decide)).trans r22, before, hb⟩
 
-theorem TX.leaf_10c_3 :
-    LeafGoal TX.plan TX.plan.cuts[4]! ((TX.plan.leaves addr% TX + 0x10c)[3]!) := by
-  show LeafGoal TX.plan cut10c (run10c_leaves[3]!)
+theorem TX.leaf_10c_3 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[4]! (((TX.plan img).leaves addr% TX + 0x10c)[3]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut10c (run10c_leaves[3]!)
   have hcs : (run10c_leaves[3]!).conds = [SBool.eq (Sym.init 0 224 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 208 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.eq (Sym.init 0 200 8) (Sym.var 24)] := by decide
@@ -1317,7 +1332,7 @@ theorem TX.leaf_10c_3 :
       · exact r10
       · exact r11
       · exact r12.trans (BitVec.ofNat_sub_ofNat_of_le k.el (ah + 20) (by omega) (by omega))⟩
-  have hpre2 : F2.Pre m' := f2_pre hc' r10 (by decide) (by decide) (by decide)
+  have hpre2 : F2.PreAt img m' := f2_pre hc' r10 (by decide) (by decide) (by decide)
     (off := o.h + o.i + k.eh + (ah + 20))
     (by rw [r11]; simp only [entPtr, curPtr, w, BitVec.ofNat_add, BitVec.add_assoc])
     (by rw [r12, BitVec.ofNat_sub_ofNat_of_le k.el (ah + 20) (by omega) (by omega)]
@@ -1418,7 +1433,7 @@ theorem f1_pre_tx {σ : Sig} {m : Machine} {L X : List (Word × Nat)} {items : L
     {p n c : Word} (hH : F1.HeaderIs m (σ.sl kh) p n c) (hnc : n.toNat ≤ c.toNat)
     (hit : items.length = n.toNat * F1.elemBytes) (hp : 0 < p.toNat)
     (hX : 0 < c.toNat → RamRange p (c.toNat * F1.elemBytes) ∧ (p, c.toNat * F1.elemBytes) ∈ X)
-    (hb : BytesAt m p items) : F1.Pre σ.A L items m := by
+    (hb : BytesAt m p items) : F1.PreAt img σ.A L items m := by
   have hpre := hc.2.1
   obtain ⟨hlo, hhi, h16, -, -, -⟩ := entry_nums hpre
   have hlo' : 2684355264 ≤ σ.S.toNat := by unfold Layout.ramLo at hlo; omega
@@ -1452,7 +1467,7 @@ theorem f1_pre_tx {σ : Sig} {m : Machine} {L X : List (Word × Nat)} {items : L
   have hblk : 0 < c.toNat → ∀ a, InRange p (c.toNat * F1.elemBytes) a → σ.A.Priv σ.g.L a :=
     fun h0 a ha => (hlive.2.2 _ (hX h0).2).2.2 a ha
   have hel : 0 < F1.elemBytes := by decide
-  simp only [F1.Pre, hhdr, hao, e1, e2, e3]
+  simp only [F1.PreAt, hhdr, hao, e1, e2, e3]
   refine ⟨hc.2.2.1, ⟨by rw [hsp]; omega, by rw [hsp]; unfold Layout.ramLo; omega,
     by rw [hsp]; omega, fun j hj => ?_⟩, hra, ?_, ?_, hH, hnc, hit, hp,
     fun h0 => ⟨(hX h0).1, hlive.2.1.symm.subset (List.mem_append_right _ (hX h0).2)⟩, hb,
@@ -1479,9 +1494,10 @@ theorem f1_pre_tx {σ : Sig} {m : Machine} {L X : List (Word × Nat)} {items : L
                    | omega)
   all_goals try (simpa only [hsp128] using h)
 
-theorem TX.leaf_1a0_3 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[3]!) := by
-  show LeafGoal TX.plan cut1a0 (run1a0_leaves[3]!)
+theorem TX.leaf_1a0_3 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[7]! (((TX.plan img).leaves addr% TX + 0x1a0)[3]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1a0 (run1a0_leaves[3]!)
   have hcs : (run1a0_leaves[3]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.eq (Sym.init 0 328 8) (Sym.var 27)] := by decide
@@ -1645,7 +1661,7 @@ theorem TX.leaf_1a0_3 :
       omega
   have hn' : (w k.keys.length).toNat = k.keys.length := by
     simp only [w, BitVec.toNat_ofNat]; omega
-  have hpre1 : F1.Pre σ.A L k.keys.flatten m' := f1_pre_tx hc' hie'.2.2.2.2.1 r10 r11
+  have hpre1 : F1.PreAt img σ.A L k.keys.flatten m' := f1_pre_tx hc' hie'.2.2.2.2.1 r10 r11
     (by rw [r12]; simp only [BitVec.toNat_ofNat]; omega)
     (by unfold RetAligned; rw [r1]; decide) (by decide) (by decide) (by decide) hH
     (by rw [hn']; exact hn) (by rw [hn', flatten_length _ hyl, Nat.mul_comm]; rfl) hq0

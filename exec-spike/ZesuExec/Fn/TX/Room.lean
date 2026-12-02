@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Finish
-import ZesuExec.Image.Names
 
 /-!
 # TX: room for the next key (`TX+0x1f8`, leaf 1)
@@ -12,6 +11,8 @@ key store `TX+0x230`.
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- `InEntry` carries over to a machine that keeps its bytes and registers, with the live list
 the new machine has and a possibly moved keys buffer `{q, c}`. -/
@@ -198,9 +199,10 @@ theorem after1f8 {σ : Sig} {m : Machine} (h : ARet f1C Site1f4 σ m)
       exact hR'
     · show k.keys.length + 1 ≤ (w (F1.grown (k.keys.length + 1))).toNat; rw [hGn]; exact hGle
 
-theorem TX.leaf_1f8_1 :
-    LeafGoal TX.plan TX.plan.cuts[8]! ((TX.plan.leaves addr% TX + 0x1f8)[1]!) := by
-  show LeafGoal TX.plan cut1f8 (run1f8_leaves[1]!)
+theorem TX.leaf_1f8_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[8]! (((TX.plan img).leaves addr% TX + 0x1f8)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1f8 (run1f8_leaves[1]!)
   have hcs : (run1f8_leaves[1]!).conds = [SBool.eq (Sym.bin BinOp.srl
       (Sym.bin BinOp.sll (Sym.var 10) (Sym.lit 48)) (Sym.lit 48)) (Sym.lit 0)] := by decide
   have hsteps : (run1f8_leaves[1]!).S.steps - SBody.steps = 14 := by decide

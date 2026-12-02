@@ -1,5 +1,5 @@
 import ZesuExec.Fn.TX.Grow
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F5.Addr
 
 /-!
 # TX: the entry store and the success exit (programme plan S6 step 6, third hand)
@@ -11,6 +11,8 @@ the entries buffer and advances the outer walk past the entry: back to the loop 
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-! ## The walk past a finished entry -/
 
@@ -157,7 +159,7 @@ theorem after460 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AEntryStore σ 
     rw [Match.reg_eq hm' i i.val rfl, h]
   have hwf' : Env.WF (envS entrySize σ m) S' := hwf.congr (by rw [hS']; rfl)
   have hso := slot_so hc rfl hm' hS' hfr hall hramS
-  have hp : Preserved m m' := F1.preserved_of_leaf hwf hm' (by rw [hS']; decide) hfr
+  have hp : Preserved m m' := preserved_of_leaf hwf hm' (by rw [hS']; decide) hfr
   have hbram' := hbram
   unfold RamRange Layout.ramHi at hbram
   have h10n : (m.reg 10).toNat = o.ep.toNat + entrySize * o.done.length := by
@@ -355,12 +357,14 @@ theorem after460 {σ : Sig} {m m' : Machine} {S' : SState} (hA : AEntryStore σ 
     simp only [w, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; omega
   · rw [e21, r21, hEO.2.2]; simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem TX.leaf_460_0 :
-    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves addr% TX + 0x460)[0]!) := by
-  show LeafGoal TX.plan cut460 (run460_leaves[0]!)
+theorem TX.leaf_460_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[15]! (((TX.plan img).leaves addr% TX + 0x460)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut460 (run460_leaves[0]!)
   have hcs : (run460_leaves[0]!).conds =
       [SBool.ne (Sym.bin .sub (Sym.var 21) (Sym.var 26)) (Sym.lit 0)] := by decide
-  have hsteps : (run460_leaves[0]!).S.steps - cut460.S.steps = 11 := by decide
+  have hsteps : (run460_leaves[0]!).S.steps - (cut460 (img := img)).S.steps = 11 := by
+    simp only [cut460, mkCut]; decide
   intro σ m hA hc
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
@@ -390,12 +394,14 @@ theorem TX.leaf_460_0 :
   show bOuter m' ≤ bTail m 311 - _
   rw [hsteps]; unfold bOuter bTail outerLeft afterEntry; rw [hb21]; omega
 
-theorem TX.leaf_460_1 :
-    LeafGoal TX.plan TX.plan.cuts[15]! ((TX.plan.leaves addr% TX + 0x460)[1]!) := by
-  show LeafGoal TX.plan cut460 (run460_leaves[1]!)
+theorem TX.leaf_460_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[15]! (((TX.plan img).leaves addr% TX + 0x460)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut460 (run460_leaves[1]!)
   have hcs : (run460_leaves[1]!).conds =
       [SBool.eq (Sym.bin .sub (Sym.var 21) (Sym.var 26)) (Sym.lit 0)] := by decide
-  have hsteps : (run460_leaves[1]!).S.steps - cut460.S.steps = 16 := by decide
+  have hsteps : (run460_leaves[1]!).S.steps - (cut460 (img := img)).S.steps = 16 := by
+    simp only [cut460, mkCut]; decide
   intro σ m hA hc
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
@@ -437,7 +443,7 @@ theorem TX.leaf_460_1 :
   have hn : (w o.done.length).toNat = o.done.length := by
     simp only [w, BitVec.toNat_ofNat]; omega
   have hlenB := entriesBytes_length o.done o.is hil fun x hx => ⟨(hz x hx).1, (hz x hx).2.1⟩
-  have hpre2 : F5.Pre σ.A L (entriesBytes o.done o.is) m' :=
+  have hpre2 : F5.PreAt img σ.A L (entriesBytes o.done o.is) m' :=
     towned_pre hc' hlive r10 r11 r12 hra (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) hH (by rw [hn]; exact hle)
       (by rw [hlenB, hn]; simp only [entrySize, F5.elemBytes]; omega) hp0

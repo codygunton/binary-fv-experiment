@@ -2401,3 +2401,15 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to 8cbbc61a (F2 cuts/callees changed); `make -C tools/zmap map test` rc 0,
   181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
   PASS); `zmap convert status`: F2 converted. Ledger 917 (CvF2).
+
+## S38.5 convert TX (CvTX, 2026-12-02, branch `cv-tx`)
+- Integration base `b5236459` (`cv-f4` + `cv-f5` + `cv-f2`, D-S38.5-TX-a). TX converted:
+  `Addr`/`Image` generated, `Spec` (`PreAt`, `OutcomeImageAt`, `PostAt`, `Contract img`),
+  plan over `img` with callee contracts in `Sig img`, `Proof` (`tx_contract_of`), `Final`
+  (`Pre`, `OutcomeImage`, `Post`, `tx_spec_of`, `tx_spec`, `pre_nonvacuous`). Outside the
+  directory only import lines: `DTF/Cuts`, `DTF/Spec`, `BaDetect/HashMap`, `ZesuExec.lean`
+  (D-S38.5-TX-a–j).
+- Checks: `tools/build.py` whole tree rc 0 (1100 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `exec-spike` and `b5236459` (TX cuts/callees changed); `make -C tools/zmap
+  map test` rc 0; `tools/verify.sh` PASS; `zmap convert status`: TX converted (11 of 35).
+  Ledger 920 (CvTX).

@@ -31,6 +31,9 @@
     "rodata": [["0x801136d8", 32]]}]},
   {"item": "F2", "dir": "ZesuExec/Fn/F2", "converted": true, "functions": [
    {"ns": "F2", "lean_ns": "ZesuExec.Fn.F2", "dir": "ZesuExec/Fn/F2",
-    "symbols": ["rlp.decodeItem"], "rodata": []}]}
+    "symbols": ["rlp.decodeItem"], "rodata": []}]},
+  {"item": "TX", "dir": "ZesuExec/Fn/TX", "converted": true, "functions": [
+   {"ns": "TX", "lean_ns": "ZesuExec.Fn.TX", "dir": "ZesuExec/Fn/TX",
+    "symbols": ["rlp_decode.txAccessList"], "rodata": [["0x801136d8", 32]]}]}
  ]
 }

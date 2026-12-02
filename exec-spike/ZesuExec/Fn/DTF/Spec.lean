@@ -1,4 +1,5 @@
 import ZesuExec.Fn.TX.Spec
+import ZesuExec.Fn.Alloc.Contract
 import ZesuExec.Image.Names
 
 /-!

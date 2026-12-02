@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Spec
-import ZesuExec.Image.Names
 
 /-!
 # TX regions and cut states (programme plan S6 steps 2-3)

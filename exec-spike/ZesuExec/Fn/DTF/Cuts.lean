@@ -5,7 +5,7 @@ import ZesuExec.Fn.F0.Final
 import ZesuExec.Fn.F1.Final
 import ZesuExec.Fn.F2.Final
 import ZesuExec.Fn.F4.Final
-import ZesuExec.Fn.TX.Proof
+import ZesuExec.Fn.TX.Final
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Tactics
 import ZesuExec.Image.Names

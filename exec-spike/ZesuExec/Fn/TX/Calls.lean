@@ -1,5 +1,5 @@
 import ZesuExec.Fn.TX.Keys
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F2.Addr
 
 /-!
 # TX: leaves that only set up a `decodeItem` call (programme plan S6 step 6)
@@ -11,6 +11,8 @@ argument registers: the loop assertion carries over to the call site (`os_congr`
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- A leaf of an `envB` cut that writes nothing leaves memory as it was. -/
 theorem mem_same_nowrite {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
@@ -54,11 +56,13 @@ theorem regs_keep {σ : Sig} {m m' : Machine} {S S' : SState} (hm : Match (envB 
 theorem nil_obligs {l : Leaf} {env : Env} (h : l.obligs = []) : ∀ o ∈ l.obligs, o.holds env := by
   rw [h]; intro o ho; cases ho
 
-theorem TX.leaf_c4_0 :
-    LeafGoal TX.plan TX.plan.cuts[2]! ((TX.plan.leaves addr% TX + 0xc4)[0]!) := by
-  show LeafGoal TX.plan cut0c4 (run0c4_leaves[0]!)
+theorem TX.leaf_c4_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[2]! (((TX.plan img).leaves addr% TX + 0xc4)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut0c4 (run0c4_leaves[0]!)
   rintro σ m ⟨hpc, o, L, hs⟩ -
-  have hsteps : (run0c4_leaves[0]!).S.steps - cut0c4.S.steps = 5 := by decide
+  have hsteps : (run0c4_leaves[0]!).S.steps - (cut0c4 (img := img)).S.steps = 5 := by
+    simp only [cut0c4, mkCut]; decide
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
   have hx : (run0c4_leaves[0]!).exit = .call addr% F2 addr% TX + 0xd8 := by decide
@@ -93,7 +97,7 @@ theorem TX.leaf_c4_0 :
     · exact r10
     · exact r11'
     · exact r12'⟩
-  have hpre2 : F2.Pre m' := f2_pre hs'.1 r10 (by decide) (by decide) (by decide)
+  have hpre2 : F2.PreAt img m' := f2_pre hs'.1 r10 (by decide) (by decide) (by decide)
     (off := o.h + o.i) r11' (by rw [r12']; simp only [w, BitVec.toNat_ofNat]; omega)
     (by unfold RetAligned; rw [r1]; decide)
   refine ⟨f2C, (), rfl, hex, hpre2, fun m'' hpost => ⟨cut0d8, by simp [TX.plan, vcPlan], rfl,
@@ -127,11 +131,13 @@ theorem ie_congr {σ : Sig} {m m' : Machine} {o : Obs} {k : Kobs} {L : List (Wor
     | (rw [hr 23 (by decide)]; exact h23) | (rw [hr 24 (by decide)]; exact h24)
     | (rw [hr 26 (by decide)]; exact h26) | (rw [hr 27 (by decide)]; exact h27)
 
-theorem TX.leaf_18c_0 :
-    LeafGoal TX.plan TX.plan.cuts[6]! ((TX.plan.leaves addr% TX + 0x18c)[0]!) := by
-  show LeafGoal TX.plan cut18c (run18c_leaves[0]!)
+theorem TX.leaf_18c_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[6]! (((TX.plan img).leaves addr% TX + 0x18c)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut18c (run18c_leaves[0]!)
   rintro σ m ⟨hpc, o, k, L, hie, hko, hK, hj⟩ -
-  have hsteps : (run18c_leaves[0]!).S.steps - cut18c.S.steps = 5 := by decide
+  have hsteps : (run18c_leaves[0]!).S.steps - (cut18c (img := img)).S.steps = 5 := by
+    simp only [cut18c, mkCut]; decide
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
   have hx : (run18c_leaves[0]!).exit = .call addr% F2 addr% TX + 0x1a0 := by decide
@@ -169,7 +175,7 @@ theorem TX.leaf_18c_0 :
     · exact r10
     · exact r11'
     · exact r12'⟩
-  have hpre2 : F2.Pre m' := f2_pre hie'.1 r10 (by decide) (by decide) (by decide)
+  have hpre2 : F2.PreAt img m' := f2_pre hie'.1 r10 (by decide) (by decide) (by decide)
     (off := o.h + o.i + k.eh + (k.ah + 20) + k.kh + k.j)
     (by rw [r11']; simp only [keyPtr, kplPtr, aftPtr, entPtr, curPtr, w]; bv_omega)
     (by rw [r12']; simp only [w, BitVec.toNat_ofNat]; omega)
