@@ -2100,3 +2100,8 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+## S38.5 MergeInPlace (CvMIP, 2026-12-02, branch `cv-mip`)
+- Converted R7964, R10916, R11564 (`Fn/MergeInPlace`); R9098 pending (D-S38.5-MIP-d).
+- Cones: family `Spec` 459 → 465, `Cuts` 447 → 451; `C7964/Proof` 6 → 7, `C10916/Proof` 6 → 7, `C11564/Leaves` 7 → 8; new `C7964/Spec` 13, family `Final` 11.
+- Hashes spec/pre/post unchanged (all MergeInPlace copies); cuts/callees of the three changed.
+- **Build:** modules rebuilt 272 (directory builds; whole-tree build not completed: killed at 1 h under memory waits), build minutes ≈ 25 incremental; slowest new module `C11564/Leaves` (≈120 s est.); hungriest new module `C11564/Leaves` (≈19 GiB cone est., not measured alone). Ledger 917.

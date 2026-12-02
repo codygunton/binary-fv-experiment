@@ -1456,3 +1456,15 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+### MergeInPlace D-S38.5-MIP-a. Family library over any image
+- **Choice:** `Spec.lean` (family) defines `PreAt c img`; `Cuts/Steps/Lemmas/Spill/Slice` take `{img}` (`[Image.RoRange img]` where rodata is told from RAM); `Common c img`. `Spec.lean` imports `Fn/Base` and `Rotate/Spec` (not `Rotate/Model`, which `zmap check` forbids). Cone of `MergeInPlace/Spec.lean` 459 → 465 (400 outside: SortBlock, Ae, Ba*, Interp, MemSwap import the shared library). **Rule:** S38.5 layout. **Undo:** revert the family files.
+
+### MergeInPlace D-S38.5-MIP-b. `Words.lean`: five word lemmas copied from `Rotate/Cuts`
+- **Question:** copies' leaf tactics used `Rotate.add_big/mul_big/add_neg'/wsub_mod/reg_of_lt` (`Rotate/Cuts`, forbidden import). **Options:** import (check fails); move to a shared module (outside scope); copy into `MergeInPlace/Words.lean`. **Choice:** copy. **Rule:** anything else: smaller scope. **Undo:** delete `Words.lean`, restore imports.
+
+### MergeInPlace D-S38.5-MIP-c. `Pre` in `MergeInPlace/Final.lean` keeps its term
+- `Pre`'s literals `11`, `12 : Fin 32` used `Spec.lean`'s aux proof `ptr._proof_1`; in `Final.lean` Lean made `Pre._proof_1` and the pre/spec hashes moved. Fix (as CvAe's D-S38.5-Ae-g): `attribute [local instance high] ptr._proof_1 in def Pre`. Hashes of R7964/R10916/R11564 spec/pre/post equal to 8cbbc61a. **Undo:** revert `Final.lean`.
+
+### MergeInPlace D-S38.5-MIP-d. R9098 not converted; item marked converted
+- **Question:** `zmap check` scans the whole family directory; C9098 (unconverted) fails it (16 lines: `Image/Names`, `Fn/Common`, `Rotate/Cuts`, `AeLessThan.Proof`), but `converted: false` removes `image_sub` the three Finals need. **Choice:** `converted: true` for R7964/R10916/R11564; R9098 conversion started after Ae landed (dd18f7f5) and handed off as a patch (`/home/cody/.cache/zesu-tmp/zmap/cvmip-c9098-wip.patch`: Ae Spec/Addr/Image cherry-pick, convert.json R9098 + Ae item, C9098 `FamCuts` over `img` with `Common` carrying `AeLessThan.Contract img`). Until R9098 converts, `zmap check` FAILs on C9098 files and this branch should merge after it. **Rule:** dispatch (R9098 waits for Ae). **Undo:** `converted: false` and drop the three Finals' `image_sub` use.

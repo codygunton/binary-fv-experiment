@@ -2355,3 +2355,6 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 MergeInPlace (CvMIP, 2026-12-02, branch `cv-mip`)
+- R7964, R10916, R11564 converted (family library over `img`, per-copy Spec/Proof/Final, `Words.lean`); spec/pre/post hashes and axiom lists unchanged. R9098 not converted (WIP patch, D-S38.5-MIP-d); `zmap check` fails on C9098 files until it is. Ledger 917 (open).
