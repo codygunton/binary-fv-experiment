@@ -1,5 +1,5 @@
 import ZesuExec.Fn.MergeInPlace.C9098.Runs
-import ZesuExec.Fn.AeLessThan.Proof
+import ZesuExec.Fn.AeLessThan.Final
 import ZesuExec.Vc.Tactics
 
 /-!

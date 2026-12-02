@@ -3824,3 +3824,5 @@
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:52Z", "fn": "R7964", "item": "S38.5 convert MergeInPlace", "kind": "infra", "agent": "CvMIP", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvMIP", "ts": "2026-12-02T11:38:38Z", "outcome": "open", "note": "R7964/R10916/R11564 converted; R9098 WIP patch cvmip-c9098-wip.patch"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:58:36Z", "fn": "Ae", "item": "S38.5 convert AeLessThan", "kind": "infra", "agent": "CvAe", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvAe", "ts": "2026-12-02T11:34:50Z", "outcome": "closed", "note": "Ae converted; spec/pre/post hashes unchanged; D-S38.5-Ae a-g"}

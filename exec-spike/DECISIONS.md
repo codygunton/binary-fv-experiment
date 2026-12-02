@@ -1468,3 +1468,65 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 
 ### MergeInPlace D-S38.5-MIP-d. R9098 not converted; item marked converted
 - **Question:** `zmap check` scans the whole family directory; C9098 (unconverted) fails it (16 lines: `Image/Names`, `Fn/Common`, `Rotate/Cuts`, `AeLessThan.Proof`), but `converted: false` removes `image_sub` the three Finals need. **Choice:** `converted: true` for R7964/R10916/R11564; R9098 conversion started after Ae landed (dd18f7f5) and handed off as a patch (`/home/cody/.cache/zesu-tmp/zmap/cvmip-c9098-wip.patch`: Ae Spec/Addr/Image cherry-pick, convert.json R9098 + Ae item, C9098 `FamCuts` over `img` with `Common` carrying `AeLessThan.Contract img`). Until R9098 converts, `zmap check` FAILs on C9098 files and this branch should merge after it. **Rule:** dispatch (R9098 waits for Ae). **Undo:** `converted: false` and drop the three Finals' `image_sub` use.
+
+## Ae: D-S38.5-Ae a–g. `main.buildAccessedEntries__struct_5732.lt` converted (CvAe, 2026-12-02, branch `cv-ae`)
+
+### Ae: D-S38.5-Ae a. The `mergeInPlace` proof lemmas Ae used are restated in `Fn/AeLessThan/Lib.lean`
+- **Question:** Ae's proof imported `Fn/MergeInPlace/Cuts`, `Spill` (and through them `Win`,
+  `Steps`, `Lemmas`) for `ovL`, `match_ovL`, `keepsB`, `keeps_of`, `reg_at`, `FrameU64`,
+  `init_entry`, `slotB`, `slot_of`, `inW_entry`, `mem_nowrite`, `lex_step`, `lex_prefix`,
+  `init1_eval`, `byte_word_eq`, `byte_word_ult`; `zmap check` fails a converted function that imports
+  a module of another function other than its `Spec`/`Addr`/`Image` (`tools/zmap/gen.py`
+  `import_failures`, lines 328–374). **Options:** (a) keep the imports (check fails); (b) move the
+  lemmas to a shared library or widen the check (files outside this item); (c) restate these 16
+  (with the helpers `ovL_mem`, `FrameU64.keep`, `byteList_shift`; same statements and proofs,
+  about 150 lines) in Ae's directory.
+- **Choice:** (c). No trusted line is added (all are proved); the precedent is
+  `Fn/Rotate/Cuts.lean`, which restates `keeps_of`/`reg_at`. **Rule:** anything else: fewer trusted
+  lines, then smaller scope. **Evidence:** `Fn/AeLessThan/Lib.lean`. **Undo:** when the
+  `mergeInPlace` library is open to other functions, delete `Lib.lean` and import it again.
+
+### Ae: D-S38.5-Ae b. `lexLt` reached through `Fn/MergeInPlace/Spec.lean`
+- **Question:** `Post` names `ZesuExec.Fn.MergeInPlace.lexLt` (`Fn/MergeInPlace/Model.lean`); the
+  `post` hash covers the constant's name, so it cannot be restated; importing `Model` fails `zmap
+  check`. **Options:** (a) import `Model` (check fails); (b) import `MergeInPlace/Spec.lean`, which
+  imports `Model` and is open to every function. **Choice:** (b). `Ae/Spec.lean` still reaches
+  `Fn/Common` and `Image/Gen` through it (as it did directly before) until the `mergeInPlace`
+  family's `Spec.lean` is converted. **Rule:** S38.5 (statements identical) and the check.
+  **Undo:** import whatever module holds `lexLt` once it is open.
+
+### Ae: D-S38.5-Ae c. `Proof.lean` kept as `import Final` for `SortBlock/C9057/Callees.lean`
+- **Question:** `C9057/Callees.lean` imports `AeLessThan.Proof` for `ae_spec` and `Pre`, which move
+  to `Final.lean`; `build.py --cone` of `Callees.lean` is 186 modules, above the 100 a caller's
+  import edit may rebuild. **Options:** (a) edit `Callees.lean` anyway; (b) leave it broken;
+  (c) the proof over `image` in `ProofOf.lean`, and `Proof.lean` one import of `Final.lean`.
+- **Choice:** (c). `C9098/Vc.lean` (cone 13) and `ZesuExec.lean` (cone 1) import `Final.lean`.
+  **Rule:** the assignment's 100-module rule; anything else: smaller scope. **Undo:** when
+  `C9057` is converted (it imports `Ae/Spec.lean`), delete `Proof.lean` and rename `ProofOf.lean`
+  to `Proof.lean`.
+
+### Ae: D-S38.5-Ae d. `C9098/FamCuts.lean` imports `AeLessThan.Final`
+- **Question:** `FamCuts.lean` states `AeLessThan.Pre mh` (lines 952, 967) with only
+  `AeLessThan.Spec` imported (through `C9098/Fam.lean`); `Pre` moved to `Final.lean` (D-S38.4f).
+  **Choice:** one import line (`build.py --cone` 19 modules). **Rule:** D-S38.4f, the assignment
+  (callers: import lines only). **Undo:** remove the line when C9098 states `PreAt`.
+
+### Ae: D-S38.5-Ae e. `Leaves.lean` split in three
+- **Choice:** `Leaves.lean` (macros, the 20 cut lemmas, the entry's and the epilogue's leaves,
+  32 theorems), `LeavesB.lean` (byte cuts 2–10, 36), `LeavesC.lean` (byte cuts 11–19, 34): the file
+  held 71 theorems, above S38.8's 40. **Rule:** S38.8 (split by cut point). **Undo:** join them.
+
+### Ae: D-S38.5-Ae f. `post_snapshot` stays beside the proof (`ProofOf.lean`)
+- **Choice:** where it was (old `Proof.lean`); it needs only `Snaps.lean`.
+  **Rule:** anything else: fewer lines changed. **Undo:** move it.
+
+### Ae: D-S38.5-Ae g. `Pre` in `Final.lean` takes the old auxiliary proof as a local instance
+- **Question:** with the old text in `Final.lean`, `Pre`'s `pre` hash (and so `spec`) changed:
+  the register literals `m.reg 10 : Fin 32` need `NeZero (31 + 1)`, which Lean abstracts as an
+  auxiliary theorem per module; in the old `Spec.lean` it was `frame._proof_1` (made for
+  `frame`, reused by `Pre`), in `Final.lean` a new `Pre._proof_1` (the only difference, by `#print`
+  with `pp.all` of both). **Options:** (a) record a changed hash (not allowed); (b) write the
+  instance terms out in `Pre`; (c) `attribute [local instance high] frame._proof_1 in def Pre`.
+- **Choice:** (c): the text of `Pre` stays, the elaborated value is the old one (`pp.all`
+  identical), `zesu-status` spec/pre/post equal to 8cbbc61a. **Rule:** S38.5 (statements
+  identical); anything else: fewer lines. **Undo:** drop the attribute line (the hashes change).

@@ -1,27 +1,25 @@
 import ZesuExec.Fn.AeLessThan.Runs
-import ZesuExec.Fn.MergeInPlace.Spill
 import ZesuExec.Vc.Assemble
 
 /-!
 # `buildAccessedEntries…lt` in the obligation framework
 
 As `BaLessThan/Vc.lean`. `σ` is the entry machine `m`. Bytes `X m j` and `Y m j` (`j < 20`) are
-the two address fields.
+the two address fields. The plan is over the function's own image `image` (programme plan S38.4).
 
-* entry: `mh = m` and `Pre m`.
-* byte cut `k` (`BA k`): `Pre m`, `Common` (`sp`, `s0` as the prologue sets them, the saved
-  registers in their slots, the frame present, memory changed only in the frame, rodata),
+* entry: `mh = m` and `PreAt image m`.
+* byte cut `k` (`BA k`): `PreAt image m`, `Common` (`sp`, `s0` as the prologue sets them, the
+  saved registers in their slots, the frame present, memory changed only in the frame, rodata),
   bytes `0 … k-1` equal, `a0 = 1`, and every byte `j ≥ k` of both fields at its location
   (`xloc j`, `yloc j`: a register, or a frame slot holding the zero-extended byte).
-* epilogue: `Pre m`, `Common`, `a0 = res (lexLt …)`.
+* epilogue: `PreAt image m`, `Common`, `a0 = res (lexLt …)`.
 
 Budgets: `bound` at the entry, `16 + 10 (20 - k)` at byte cut `k`, `16` at the epilogue.
 -/
 
 namespace ZesuExec.Fn.AeLessThan
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (lexLt ovL FrameU64 match_ovL lex_prefix byte_word_eq byte_word_ult
-  init1_eval init_entry keeps_of reg_at inW_entry mem_nowrite)
+open ZesuExec.Fn.MergeInPlace (lexLt)
 
 /-! ## The two fields and the locations of their bytes -/
 
@@ -57,21 +55,21 @@ def LocIs (f : Word) (mh : Machine) : Loc → Word → Prop
 
 /-- What every cut after the prologue keeps. -/
 def Common (m mh : Machine) : Prop :=
-  RodataLoaded zesuImage mh ∧ mh.reg 2 = frame m ∧ mh.reg 8 = m.reg 2 ∧
+  RodataLoaded image mh ∧ mh.reg 2 = frame m ∧ mh.reg 8 = m.reg 2 ∧
   (∀ s ∈ saved, FrameU64 mh (frame m) s.1 (m.reg (Fin.ofNat 32 s.2))) ∧
   (∀ j < fs, (mh.mem (frame m + w j)).isSome) ∧ SameOutside (InRange (frame m) fs) m mh
 
-def EntA (m mh : Machine) : Prop := mh = m ∧ mh.pc.toNat = entry ∧ Pre m
+def EntA (m mh : Machine) : Prop := mh = m ∧ mh.pc.toNat = entry ∧ PreAt image m
 
 /-- Byte cut `k`. -/
 def BA (k : Nat) (m mh : Machine) : Prop :=
-  Pre m ∧ mh.pc.toNat = pcB k ∧ Common m mh ∧ (∀ j < k, X m j = Y m j) ∧ mh.reg 10 = 1 ∧
+  PreAt image m ∧ mh.pc.toNat = pcB k ∧ Common m mh ∧ (∀ j < k, X m j = Y m j) ∧ mh.reg 10 = 1 ∧
   ∀ j, k ≤ j → j < klen →
     LocIs (frame m) mh (xloc j) (zx (X m j)) ∧ LocIs (frame m) mh (yloc j) (zx (Y m j))
 
 /-- The epilogue join: `a0` is the result. -/
 def EA (m mh : Machine) : Prop :=
-  Pre m ∧ mh.pc.toNat = epi ∧ Common m mh ∧
+  PreAt image m ∧ mh.pc.toNat = epi ∧ Common m mh ∧
     mh.reg 10 = res (lexLt (keyAt m (m.reg 10)) (keyAt m (m.reg 11)))
 
 /-! ## The plan -/
@@ -97,7 +95,7 @@ def cEp : Cut Machine where
   env := fun m mh => envE m mh
   budget := fun _ _ => 16
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine image where
   cuts := [cE, cB 2, cB 3, cB 4, cB 5, cB 6, cB 7, cB 8, cB 9, cB 10, cB 11, cB 12, cB 13, cB 14,
     cB 15, cB 16, cB 17, cB 18, cB 19, cEp]
   fuel := 400
