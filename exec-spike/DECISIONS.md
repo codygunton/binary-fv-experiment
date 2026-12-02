@@ -1456,3 +1456,30 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## Swap9080: D-S38.5-Swap9080 a–c. `mem.swap__anon_9080` converted (CvSwap9080, 2026-12-02, branch `cv-swap9080`)
+
+### Swap9080 D-S38.5-Swap9080-a. The `mergeInPlace` proof lemmas restated in `Fn/MemSwap/C9080/Lib.lean`
+- **Question:** the proof imported `MergeInPlace/Cuts`, `Steps`, `Lemmas`, `Bytes` (`ovL`,
+  `match_ovL`, `keepsB`, `keeps_of`, `reg_at`, `inW_entry`, `mem_of_src`, `memSrc`); `zmap check`
+  fails a converted function importing another function's module other than `Spec`/`Addr`/`Image`
+  (`tools/zmap/gen.py` `import_failures`). **Options:** (a) keep the imports (check fails);
+  (b) move them to a shared library (files outside this item); (c) restate them here.
+- **Choice:** (c), as D-S38.5-L5392-a: the same statements and proofs (with `srcB`, `srcB_sound`,
+  `memSrc_sound`, `byteList_getElem'`, `byteOf_byteList'`, `byteOf_sext`, `ovL_mem` they need).
+  No trusted line added. **Rule:** anything else: fewer trusted lines, then smaller scope.
+  **Undo:** delete `Lib.lean` and import the library once one is open to all.
+
+### Swap9080 D-S38.5-Swap9080-b. `SortBlock/C9057/Callees.lean` imports `MemSwap.C9080.Final`
+- **Question:** `swap9080_spec` and `Pre` moved to `Final.lean`; `C9057/Callees.lean` imported
+  `MemSwap.C9080.Proof`. **Options:** (a) keep `Proof.lean` as a one-line import of `Final.lean`;
+  (b) change the one import line. **Choice:** (b): `Callees.lean` is inside this branch's rebuild
+  set (cone of `MemSwap/C9080/Proof.lean`, 191 before; of `Spec.lean`, 198), so the edit adds no
+  rebuild; no shim module. **Rule:** the assignment (caller import lines inside the rebuild set);
+  fewer lines. **Undo:** revert the import line with the conversion.
+
+### Swap9080 D-S38.5-Swap9080-c. Lemmas generic in the image
+- **Choice:** the frame, cut and return lemmas (`pre_frame` … `Q_post`, `ret_al`) take
+  `{img : Image} (h : PreAt img m)` (they use no rodata fact) rather than `PreAt image`; the cuts
+  and the plan are over `image`. **Rule:** anything else: smaller scope of later edits (a caller
+  or a family copy can reuse them at any image). **Undo:** specialise `img` to `image`.

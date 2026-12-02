@@ -2355,3 +2355,19 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 Swap9080 converted (CvSwap9080, 2026-12-02, branch `cv-swap9080`)
+- `map/convert.json` item `MemSwap` (`ns Swap9080`, symbol `mem.swap__anon_9080`, no rodata),
+  `converted: true`; `zmap gen`: `Fn/MemSwap/C9080/Addr.lean`, `Image.lean`, `Image/All.lean`
+  (`image_sub`). `Spec.lean` imports `Addr`, `Fn/Base`; `PreAt img`, `Contract img`. `Lib.lean`
+  restates the `mergeInPlace` lemmas the proof used (D-S38.5-Swap9080-a); runs, plan over `image`,
+  lemmas generic in `img` (D-S38.5-Swap9080-c); `Proof.lean`: `swap9080_spec_image`,
+  `swap9080_spec_of`, `post_snapshot`; `Final.lean`: `Pre` (Fin literals pinned to
+  `frame._proof_1`, as D-S38.5-L5392-b), `pre_iff`, `swap9080_spec`, `swap9080_sail`, witness,
+  `pre_nonvacuous`. `SortBlock/C9057/Callees.lean` imports `MemSwap.C9080.Final`
+  (D-S38.5-Swap9080-b); `Axioms.lean` guards `swap9080_spec_of`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post of all 35 unchanged
+  (Swap9080 `802d86ca00d645aa`/`d916bdd933792ebb`/`ff3913f2c17d69b1`; its cuts/callees changed);
+  axiom guards unchanged plus `swap9080_spec_of` (all three); `make -C tools/zmap map test` rc 0
+  (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: Swap9080 converted.
+  Ledger 917 (CvSwap9080).

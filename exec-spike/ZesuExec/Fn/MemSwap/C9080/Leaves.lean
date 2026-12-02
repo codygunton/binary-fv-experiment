@@ -1,6 +1,5 @@
 import ZesuExec.Fn.MemSwap.C9080.Lemmas
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
 # `mem.swap__anon_9080`: cut lemmas and leaves
@@ -20,7 +19,7 @@ theorem Swap9080.cut_0_a1 : CutOK Swap9080.plan Swap9080.plan.cuts[1]! := by
   cut_intro; intro m mh hA; obtain ⟨rfl, hpc, hpre, he⟩ := hA
   exact ⟨(cutQ_facts hpre he).1, (cutQ_facts hpre he).2, hpre.1, hpc⟩
 
-theorem ret_al {m : Machine} (h : Pre m) :
+theorem ret_al {img : Image} {m : Machine} (h : PreAt img m) :
     ((m.reg 1 &&& BitVec.ofNat 64 18446744073709551614).toNat % 4 = 0) := h.2.2.1
 
 theorem Swap9080.leaf_0_0 :

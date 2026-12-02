@@ -14,6 +14,9 @@
   {"item": "F1", "dir": "ZesuExec/Fn/F1", "converted": true, "functions": [
    {"ns": "F1", "lean_ns": "ZesuExec.Fn.F1", "dir": "ZesuExec/Fn/F1",
     "symbols": ["array_list.Aligned([32]u8,null).ensureTotalCapacity"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "MemSwap", "dir": "ZesuExec/Fn/MemSwap", "converted": true, "functions": [
+   {"ns": "Swap9080", "lean_ns": "ZesuExec.Fn.MemSwap.C9080", "dir": "ZesuExec/Fn/MemSwap/C9080",
+    "symbols": ["mem.swap__anon_9080"], "rodata": []}]}
  ]
 }
