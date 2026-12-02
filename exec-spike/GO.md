@@ -2197,3 +2197,36 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
   callees' `Final`: TX 50 → 13, F1 53 → 16, F4 56 → 19, F2 66 → 29, F0 62 → 25.
 - **Build:** last whole-tree build 125 of 1099 modules, ≈ 2 min; slowest new module
   `DTF/Final` 4.3 s (slowest changed: `Run/R3` 65 s); hungriest not measured. Ledger 921 (CvDTF).
+
+## S38.5 convert F3 `rlp_decode.nextUint64` (CvF3, 2026-12-02, branch `cv-f3`)
+
+- **Converted:** `Fn/F3` (`converted: true`, no rodata): `Spec` (`PreAt img`, `Contract img`),
+  runs over `F3.image`, `Proof` `f3_spec_of (img) [RoRange img] (h) (hF2 : F2.Contract img)`,
+  `Final` (`Pre` with its old text, `f3_spec`, `pre_nonvacuous`); `Proof.lean` (58 theorems)
+  split into `Entry`, `Loop`, `Proof`; F2's generic lemmas copied into `F3/Lemmas`. Callers:
+  `F6/Lemmas` imports `F3.Final`, `F6/Spec` imports `Fn/Common` (D-S38.5-F3a–f).
+- **Hashes / axioms:** `zesu-status` output equal to `map/status.json` of fca9b143 for all 35
+  functions (`Pre._proof_1` pinned). Axiom guards unchanged, plus `f3_spec_of`.
+- **Cones (before → after):** `Spec` 23 → 26, `Proof` 14 → 15, `Lemmas` 15 → 18; new `Final`
+  14, `Entry` 17, `Loop` 16.
+- **Build:** modules rebuilt 110 (whole tree), build minutes ≈ 10 wall (three builds); slowest
+  new module `Fn/F3/Final` 24.0 s (the witness, moved from `Spec`, which falls 25.0 → 0.7 s);
+  hungriest new module `Fn/F3/Final` 3.63 GiB. Ledger 918 (CvF3).
+
+## S38.5 convert F6 `rlp_decode.decodeParentHeader` (CvF6, 2026-12-02, branch `cv-f6`)
+
+- **Converted:** `Fn/F6` (`converted: true`, rodata `__anon_18759` and `__anon_17344`): `Spec`
+  (`PreAt img`, `Contract img`), plan `F6.plan img` with ghost `Sig img` (decodeItem's and
+  nextUint64's contracts over `img`), runs over `F6.image`, `Proof` `f6_spec_of (img) [RoRange img]
+  (h) (hF2) (hF3)`, `Final` (`Pre` with its old text, `f6_spec`, `pre_nonvacuous`); `Lemmas`
+  (72 theorems) and `Vc` (185) split into `Lemmas`/`Exits`/`Steps`/`Vc`/`Cuts`/`Leaves*`, each
+  under 40; callee lemmas copied into `Shared` (D-S38.5-F6a–h).
+- **Hashes / axioms:** spec/pre/post hashes of all 35 functions equal to 7b910a6f's
+  `map/status.json` (`Pre._proof_1` pinned); F6's `cuts`/`callees` hashes change. Axiom guards
+  unchanged, plus `f6_spec_of`.
+- **Cones (before → after):** `Spec` 15 → 23, `Regions` 12 → 20, `Lemmas` 10 → 18, `Runs` 10 → 16,
+  `Vc` 9 → 15, `Proof` 8 → 9, `Sail` 7 → 7, `Axioms` 5 → 5; new `Shared` 19, `Exits` 17, `Steps`
+  16, `Cuts` and each `Leaves*` 10, `Final` 8.
+- **Build:** modules rebuilt 277 (whole tree, after `Image/All`), build minutes ≈ 19 wall (seven
+  builds); slowest new module `Fn/F6/Proof` 10.0 s; hungriest new module `Fn/F6/Proof` 2.15 GiB.
+  Ledger 919 (CvF6).

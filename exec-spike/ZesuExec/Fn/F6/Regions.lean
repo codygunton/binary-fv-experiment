@@ -1,5 +1,4 @@
 import ZesuExec.Fn.F6.Spec
-import ZesuExec.Image.Names
 
 /-!
 # F6 regions and cut states

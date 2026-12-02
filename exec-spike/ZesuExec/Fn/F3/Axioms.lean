@@ -1,4 +1,4 @@
-import ZesuExec.Fn.F3.Proof
+import ZesuExec.Fn.F3.Final
 import ZesuExec.Fn.F3.Sail
 import ZesuExec.Compliance.F3
 import ZesuExec.Fn.F3.Spec
@@ -11,6 +11,12 @@ info: 'ZesuExec.Fn.F3.f3_spec' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.F3.f3_spec
+
+/--
+info: 'ZesuExec.Fn.F3.f3_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.F3.f3_spec_of
 
 /--
 info: 'ZesuExec.Fn.F3.f3_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
