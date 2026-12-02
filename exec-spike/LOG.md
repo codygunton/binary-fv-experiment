@@ -2355,3 +2355,11 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 FreeF (CvFreeF, 2026-12-02, branch `cv-freef`)
+- FreeF converted into `Fn/Alloc/FreeF` (separate item, agreed with CvAllocF); import lines only in
+  `Alloc/NonVacuous.lean`, `Alloc/Axioms.lean`, `ZesuExec.lean`; `map/autoleaves.json` FreeF entry.
+- Checks: `tools/build.py` whole tree rc 0 (323 of 1075 rebuilt); `zesu-status` spec/pre/post of
+  all 35 functions equal to 8cbbc61a (cuts/callees changed: FreeF); `make -C tools/zmap map test`
+  rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap
+  check` PASS); `zmap convert status`: FreeF converted. Ledger 917 (CvFreeF).

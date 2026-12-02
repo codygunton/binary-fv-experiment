@@ -1,6 +1,6 @@
 import ZesuExec.Fn.Alloc.AllocProof
 import ZesuExec.Fn.Alloc.Inv
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Fn.Alloc.FreeF.Axioms
 import ZesuExec.Fn.Alloc.NonVacuous
 
 /-! Axiom guards for the end theorems of `Fn/Alloc` (plan Verification item 4). -/

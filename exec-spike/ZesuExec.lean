@@ -14,7 +14,7 @@ import ZesuExec.Fn.F0.Proof
 import ZesuExec.Fn.F0.Regions
 import ZesuExec.Fn.F0.Sail
 import ZesuExec.Fn.Alloc.AllocProof
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Fn.Alloc.FreeF.Final
 import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.Scratch.RemapProof
 import ZesuExec.Fn.Scratch.NonVacuous

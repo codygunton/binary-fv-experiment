@@ -1456,3 +1456,51 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## D-S38.5-FreeF-a–f. `alt_fl_alloc.free` converted (CvFreeF, 2026-12-02, branch `cv-freef`)
+
+### D-S38.5-FreeF-a. FreeF gets its own directory `Fn/Alloc/FreeF`
+- **Question:** FreeF's files lay in `Fn/Alloc` beside AllocF's; `zmap gen` writes
+  `<dir>/Addr.lean`/`Image.lean` per function and `import_failures` scans an item's directory
+  recursively, so the two cannot share one function directory. **Options:** (a) one item `Alloc`
+  for both (one `converted` flag, both agents in the same files); (b) item `FreeF`, directory
+  `Fn/Alloc/FreeF`. **Choice:** (b), agreed with CvAllocF (AllocF keeps item and directory
+  `Fn/Alloc`). `FreeRuns/FreeVc/FreeLeaves/FreeProof/Auto/Auto1` moved there as
+  `Runs/Vc/Leaves/Proof/Auto/Auto1`; new `Spec`, `Lemmas`, `Final`, `Axioms`. **Rule:** anything
+  else: smaller scope. **Undo:** move the files back, drop the `convert.json` entry.
+
+### D-S38.5-FreeF-b. Generic helpers copied into `FreeF/Lemmas.lean`
+- **Question:** FreeF used `Sig`, `envOf`, `wordR`, `frameR`, `sp16`, `regionOk_frame`, `rd_cst`,
+  `written_only` … from AllocF's `Runs/Lemmas/AllocVc/AllocCuts`, which a converted function may
+  not import (only another function's `Spec`, `Addr`, `Image`). **Options:** (a) import them
+  (fails `zmap check`); (b) move them into `Alloc/Spec.lean` (AllocF's file, a 172-module cone);
+  (c) copy the 24 declarations into `FreeF/Lemmas.lean` under `ZesuExec.Fn.Alloc.FreeF` (no name
+  clash where both are imported). **Choice:** (c). **Rule:** S38.5 layout (`Lemmas*`: this
+  function only). **Undo:** delete the copies, import AllocF's modules.
+
+### D-S38.5-FreeF-c. `FreePre`, `FreePost`, `freeEntry` stay in `Alloc/Spec.lean`
+- **Choice:** they mention no image and `AllocContract.free_spec` uses them; `FreeF/Spec.lean`
+  adds only `bound` and `Contract img := ∀ L, Spec img freeEntry bound (FreePre L) (FreePost L)`.
+  `FreeF.freef_spec` keeps its text; spec/pre/post hashes unchanged, cuts/callees hashes of
+  FreeF change (plan over `FreeF.image`, own `Sig`). **Rule:** fewer trusted lines. **Undo:** n/a.
+
+### D-S38.5-FreeF-d. Non-vacuity, snapshot and their data stay with `Fn/Alloc`
+- **Choice:** `FreeF.pre_nonvacuous`, `FreeF.post_snapshot` (`Alloc/NonVacuous.lean`, joint with
+  AllocF's `alloc_free_alloc`) and `SnapsFree.lean` (imports `Alloc/Snap`) are not moved;
+  `NonVacuous.lean`, `Alloc/Axioms.lean` and `ZesuExec.lean` change only their import line
+  (`FreeF.Final`, `FreeF.Axioms`). The `freef_sail` guard stays in `Alloc/Axioms.lean` and is
+  repeated in `FreeF/Axioms.lean` with `freef_spec`, `freef_spec_of`. **Rule:** smaller scope.
+  **Undo:** n/a.
+
+### D-S38.5-FreeF-e. `map/autoleaves.json` FreeF entry follows the move
+- **Choice:** `dir`, `imports`, `assemble`, `peak_module` point at `Fn/Alloc/FreeF`; the query was
+  re-run (`zmap autoleaves FreeF`); items and statements unchanged (the plan has no image binder).
+  **Rule:** S38.5 step 8 (generated files fresh). **Undo:** restore the four fields.
+
+### D-S38.5-FreeF-f. Cones over budget until the callers are converted
+- **Measured:** `build.py --cone`: `Alloc/FreeProof` 135 → `FreeF/Proof` 137 (134 outside the
+  directory, budget 5), `Alloc/FreeVc` 139 → `FreeF/Vc` 141, `Alloc/Spec` 172 → 176 (+ the new
+  `FreeF` modules) and the new `FreeF/Spec` 144; `Image/All.lean` (generated, written by every conversion) 317. The outside
+  modules come through `Alloc/NonVacuous` → `FreeF/Final` (Entry, Scratch, Top). **Choice:** leave
+  them; they shrink when `NonVacuous` and its importers use `FreeF/Spec` only (AllocF, S38.5).
+  **Rule:** a gate fails: record the measured value. **Undo:** n/a.

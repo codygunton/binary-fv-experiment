@@ -1,5 +1,5 @@
 import ZesuExec.Fn.Alloc.AllocProof
-import ZesuExec.Fn.Alloc.FreeProof
+import ZesuExec.Fn.Alloc.FreeF.Final
 import ZesuExec.Fn.Alloc.SnapsAlloc
 import ZesuExec.Fn.Alloc.SnapsFree
 import ZesuExec.Image.Names

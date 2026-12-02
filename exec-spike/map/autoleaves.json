@@ -55,13 +55,13 @@
   },
   "FreeF": {
    "fn": "ZesuExec.Fn.Alloc.FreeF",
-   "dir": "ZesuExec/Fn/Alloc",
+   "dir": "ZesuExec/Fn/Alloc/FreeF",
    "command": "zesu_auto",
-   "imports": ["ZesuExec.Fn.Alloc.FreeLeaves", "ZesuExec.Vc.LeafCheck"],
+   "imports": ["ZesuExec.Fn.Alloc.FreeF.Leaves", "ZesuExec.Vc.LeafCheck"],
    "open": ["ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc"],
    "options": [["maxHeartbeats", "400000"]],
-   "assemble": "ZesuExec.Fn.Alloc.FreeProof",
-   "peak_module": "ZesuExec.Fn.Alloc.FreeProof"
+   "assemble": "ZesuExec.Fn.Alloc.FreeF.Proof",
+   "peak_module": "ZesuExec.Fn.Alloc.FreeF.Proof"
   },
   "R10572": {
    "fn": "ZesuExec.Fn.Rotate.C10572.R10572",

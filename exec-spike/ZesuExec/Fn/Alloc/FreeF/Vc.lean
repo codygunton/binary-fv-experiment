@@ -1,13 +1,12 @@
-import ZesuExec.Fn.Alloc.FreeRuns
-import ZesuExec.Fn.Alloc.AllocCuts
+import ZesuExec.Fn.Alloc.FreeF.Runs
+import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.Form
 import ZesuExec.Vc.Facts
-import ZesuExec.Image.Names
 
 /-!
 # `alt_fl_alloc.free` in the obligation framework
 
-Plan `FreeF` over `allocImage`, `σ = Sig` as for `alloc`. `free` saves `ra` and `s0` in its
+Plan `FreeF` over `FreeF.image`, `σ = Sig` (`Lemmas.lean`). `free` saves `ra` and `s0` in its
 frame at entry, so every later assertion states the frame (`Saved`); the entry leaves end at the
 two joins of the size-class search with `a2 = sizeClassOfBytes len`; the push cut
 (`FreeF+0x238`) has `a0 = free_lists + 8 * class - 8` with the class exactly `sizeClassOfBytes len`
@@ -23,7 +22,7 @@ Budgets: entry (25) → `FreeF+0x1f8` (1) → `FreeF+0x1fc` (9) → `FreeF+0x238
 -/
 
 namespace ZesuExec.Fn.Alloc
-open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.Fn.Alloc.FreeF
 
 @[zesu_simp] def flen (g : Sig) : Nat := (g.m.reg 12).toNat
 @[zesu_simp] def falg (g : Sig) : Nat := (g.m.reg 13).toNat
@@ -179,7 +178,7 @@ def fJ1 : Cut Sig := ⟨addr% FreeF + 0x1f8, SFJ, fJ1F.A, envOf shapeFJ, fun _ _
 def fJ2 : Cut Sig := ⟨addr% FreeF + 0x1fc, SFJ, fJ2F.A, envOf shapeFJ, fun _ _ => 16⟩
 def fF : Cut Sig := ⟨addr% FreeF + 0x238, SFF, fFF.A, envOf shapeFF, fun _ _ => 7⟩
 
-def freePlan : Plan Sig allocImage where
+def freePlan : Plan Sig FreeF.image where
   cuts := [fE, fJ1, fJ2, fF]
   fuel := 64
   leaves := fun pc =>
@@ -191,6 +190,10 @@ def freePlan : Plan Sig allocImage where
 zesu_plan FreeF := freePlan
 
 /-! ## Cut points -/
+
+/-- `free` reads no rodata: `RodataLoaded FreeF.image` holds of every machine. -/
+theorem rodata_image (m : Machine) : RodataLoaded FreeF.image m := fun a b h => by
+  simp [FreeF.image, Image.rodataByte?] at h
 
 theorem cutOK_entryF {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
     {A : Sig → Machine → Prop} {sh : Machine → Shape} {bud : Sig → Machine → Nat}
@@ -208,7 +211,7 @@ theorem cutOK_entryF {pc : Nat} {ov : Nat → Option Sym} {rs : List Region}
   have hmt := entry_match (m := m) (regs := (sh m).map (·.1)) (ov := ov) (rs := rs) (ks := [])
     hov hpres (by simp)
   rw [hrs m] at hwf
-  exact ⟨hwf, hmt, rodata_allocImage m, hpc⟩
+  exact ⟨hwf, hmt, rodata_image m, hpc⟩
 
 theorem FreeF.cut_0 : CutOK FreeF.plan FreeF.plan.cuts[0]! :=
   cutOK_entryF (sh := shapeFE) (fun _ => rfl) fun g m hA => by
