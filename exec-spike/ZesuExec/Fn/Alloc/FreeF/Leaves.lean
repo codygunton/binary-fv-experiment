@@ -1,3 +1,4 @@
+import ZesuExec.Fn.Alloc.FreeF.Addr
 import ZesuExec.Fn.Alloc.FreeF.Vc
 
 /-! # `free`: leaf lemmas and the three hand-written leaves of the plan's 32 -/
