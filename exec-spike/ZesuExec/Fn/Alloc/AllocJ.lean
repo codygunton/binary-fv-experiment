@@ -1,6 +1,5 @@
 import ZesuExec.Fn.Alloc.AllocVc
 import ZesuExec.Fn.Alloc.Lemmas
-import ZesuExec.Image.Names
 
 /-! # `alloc`: the leaves from the two joins of the size-class search -/
 

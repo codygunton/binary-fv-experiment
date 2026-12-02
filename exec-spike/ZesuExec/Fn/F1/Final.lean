@@ -1,6 +1,6 @@
 import ZesuExec.Fn.F1.Proof
 import ZesuExec.Fn.F0.Final
-import ZesuExec.Fn.Alloc.Contract
+import ZesuExec.Fn.Alloc.Final
 import ZesuExec.Image.All
 import ZesuExec.Fn.Common
 

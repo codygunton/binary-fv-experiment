@@ -17,6 +17,9 @@
     "rodata": [["0x801136d8", 32]]}]},
   {"item": "FreeF", "dir": "ZesuExec/Fn/Alloc/FreeF", "converted": true, "functions": [
    {"ns": "FreeF", "lean_ns": "ZesuExec.Fn.Alloc.FreeF", "dir": "ZesuExec/Fn/Alloc/FreeF",
-    "symbols": ["alt_fl_alloc.free"], "rodata": []}]}
+    "symbols": ["alt_fl_alloc.free"], "rodata": []}]},
+  {"item": "AllocF", "dir": "ZesuExec/Fn/Alloc", "converted": true, "functions": [
+   {"ns": "AllocF", "lean_ns": "ZesuExec.Fn.Alloc.AllocF", "dir": "ZesuExec/Fn/Alloc",
+    "symbols": ["alt_fl_alloc.alloc"], "rodata": []}]}
  ]
 }

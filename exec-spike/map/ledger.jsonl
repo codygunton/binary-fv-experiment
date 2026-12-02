@@ -3824,3 +3824,5 @@
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:59:33Z", "fn": "FreeF", "item": "S38.5 convert FreeF", "kind": "infra", "agent": "CvFreeF", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvFreeF", "ts": "2026-12-02T11:24:00Z", "outcome": "closed", "note": "FreeF converted into Fn/Alloc/FreeF; hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T09:59:47Z", "fn": "AllocF", "item": "S38.5 convert AllocF", "kind": "infra", "agent": "CvAllocF", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvAllocF", "ts": "2026-12-02T12:22:12Z", "outcome": "closed", "note": "AllocF converted in Fn/Alloc (on FreeF 3aa0e495); spec/pre/post hashes and axiom lists unchanged; Alloc.contract into Alloc/Final"}

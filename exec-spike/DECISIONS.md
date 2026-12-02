@@ -1504,3 +1504,58 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   modules come through `Alloc/NonVacuous` → `FreeF/Final` (Entry, Scratch, Top). **Choice:** leave
   them; they shrink when `NonVacuous` and its importers use `FreeF/Spec` only (AllocF, S38.5).
   **Rule:** a gate fails: record the measured value. **Undo:** n/a.
+
+## D-S38.5-AllocF-a–f. `alt_fl_alloc.alloc` converted (CvAllocF, 2026-12-02, branch `cv-allocf`)
+
+### D-S38.5-AllocF-a. AllocF keeps `Fn/Alloc` as item and function directory
+- **Question:** `Fn/Alloc` holds the allocator model shared by `alloc` and `free` (`Spec`, `Inv`,
+  `Lemmas`) and both functions' files; `zmap gen` writes `<dir>/Addr.lean` per function and the
+  import rule walks an item's directory. **Options:** (a) one item for both; (b) AllocF in a
+  subdirectory `Fn/Alloc/AllocF` (its proofs then import `Fn/Alloc/Inv`, `Lemmas`: a module of
+  another function, fails the rule); (c) AllocF item and function directory `Fn/Alloc`
+  (`Addr.lean`, `Image.lean` at top level, `lean_ns` `ZesuExec.Fn.Alloc.AllocF`), FreeF its own
+  item in `Fn/Alloc/FreeF` (D-S38.5-FreeF-a). **Choice:** (c), agreed with CvFreeF; AllocF's
+  `own_files` scan covers the shared files' `sym%` names. AllocF was converted on top of FreeF's
+  commit (`3aa0e495`), since its item's import check also walks `Fn/Alloc/FreeF`. **Rule:**
+  anything else: fewer trusted lines (no file moves). **Undo:** revert the AllocF commit.
+
+### D-S38.5-AllocF-b. `Alloc.contract` moves into `Fn/Alloc/Final.lean`; `Contract.lean` kept as an import
+- **Question:** `F1/Final` (converted) imported `Alloc/Contract`, which the import rule allows
+  only for a `Final.lean` once Alloc is converted; `TX/Spec` also imports `Alloc/Contract`, and
+  editing its import line rebuilds 102 modules (> 100, S38.8). **Options:** (a) leave `F1/Final`
+  failing `zmap check`; (b) move `Alloc.contract`, `contract_init`, `contract_priv_nil`,
+  `initRoM`, `initRo_rodata`, `contract_initRo` (text unchanged) into `Alloc/Final.lean`, switch
+  `F1/Final` to it (cone 71), and keep `Contract.lean` as one `import Fn.Alloc.Final` for the
+  unconverted `F4/Spec`, `TX/Spec`, `Scratch/AllocSpec`, `ZesuExec.lean`. **Choice:** (b).
+  `Final.lean` now imports `NonVacuous` (which uses `allocf_spec_of zesuImage AllocF.image_sub`
+  in place of `allocf_spec`, so that `Final` can sit above it). **Rule:** S38.5 layout; S38.8
+  (no edit rebuilding > 100 modules). **Undo:** move the block back into `Contract.lean`; `F1/Final`
+  imports `Contract`. Delete `Contract.lean` when its last importer is converted.
+
+### D-S38.5-AllocF-c. `allocImage`, `runsIn_text`, `rodata_allocImage` move into `Fn/Alloc/Final.lean`
+- **Question:** they mention `zesuImage` (needs `Image/Gen`, forbidden outside `Final.lean`), and
+  the unconverted `Fn/Scratch` plans (FS, RS) still run over `allocImage`. **Options:** (a) keep
+  them in `Runs`/`AllocVc` (fails the import rule); (b) move them, text unchanged, into
+  `Final.lean` and switch `Scratch/Runs.lean`'s import `Alloc.Runs` → `Alloc.Final` (cone 14).
+  **Choice:** (b). **Rule:** anything else: smaller scope. **Undo:** move back; delete them when FS
+  and RS are converted.
+
+### D-S38.5-AllocF-d. `Alloc/Inv.lean` imports `Fn/Base` and `Fn/Alloc/Addr`; `Alloc/Spec.lean` imports `FreeF/Addr`
+- **Choice:** `Inv` replaced `Fn/Common`, `Image/Names` (it uses neither `zesuImage` nor
+  `zesu_rodata_range`); `Spec` replaced `Image/Names` by `FreeF/Addr` (`freeEntry := addr% FreeF`).
+  Every importer of `Inv`/`Spec` still builds (whole tree rc 0). **Rule:** S38.5 layout. **Undo:**
+  restore the two import pairs.
+
+### D-S38.5-AllocF-e. `AllocF.rodata_image` in the plan's namespace
+- **Question:** `FreeF/Vc` defines `ZesuExec.Fn.Alloc.rodata_image`; `NonVacuous` imports both
+  plans. **Choice:** AllocF's is `AllocF.rodata_image`. **Rule:** anything else: smaller scope.
+  **Undo:** rename.
+
+### D-S38.5-AllocF-f. AllocF `callees` hash changes; cones grow until callers are converted
+- **Measured:** `zesu-status`: AllocF spec/pre/post/cuts unchanged, `callees` `f476250a4c23fe6f`
+  → `7baf6a9309f3dcd3` (the plan is over `AllocF.image`); spec/pre/post of all 35 functions
+  unchanged. `build.py --cone` before → after: `Alloc/Spec` 172 → 177, `Alloc/Inv` 184 → 189,
+  `Alloc/Runs` 156 → 151, `Alloc/AllocProof` 135 → 141, `Alloc/AllocE` 136 → 142, new
+  `Alloc/Final` 135. The outside modules come through `Contract`/`Final`/`NonVacuous` (F1, F4,
+  F5, TX, DTF, Scratch, Entry, Top). **Choice:** leave them; they shrink when those callers import
+  `Alloc/Spec` only. **Rule:** a gate fails: record the measured value. **Undo:** n/a.

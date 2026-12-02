@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Alloc.AllocVc
-import ZesuExec.Image.Names
 
 /-! # `alloc`: the 26 entry leaves (size-class search), by `leafE` -/
 

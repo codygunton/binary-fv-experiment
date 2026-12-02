@@ -1,7 +1,6 @@
 import ZesuExec.Fn.Alloc.AllocP
 import ZesuExec.Fn.Alloc.AllocPop
 import ZesuExec.Fn.Alloc.AllocBump
-import ZesuExec.Image.Names
 
 /-! # `alloc`: the plan's leaves after the size-class search, by the lemmas of `AllocP`,
 `AllocPop`, `AllocBump` -/

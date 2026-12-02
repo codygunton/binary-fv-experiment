@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Alloc.AllocCuts
-import ZesuExec.Image.Names
 
 /-! # `alloc`: the leaves from the head cell (`AllocF+0x20c`) and the pop path (`AllocF+0x214`) -/
 

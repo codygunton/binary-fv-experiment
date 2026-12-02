@@ -1,7 +1,7 @@
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Base
+import ZesuExec.Fn.Alloc.Addr
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Form
-import ZesuExec.Image.Names
 
 /-!
 # The free-list invariant of `alt_fl_alloc` (programme plan S13)

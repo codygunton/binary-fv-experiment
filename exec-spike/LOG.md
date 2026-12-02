@@ -2363,3 +2363,13 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   all 35 functions equal to 8cbbc61a (cuts/callees changed: FreeF); `make -C tools/zmap map test`
   rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap
   check` PASS); `zmap convert status`: FreeF converted. Ledger 917 (CvFreeF).
+
+## S38.5 AllocF (CvAllocF, 2026-12-02, branch `cv-allocf`)
+- AllocF converted in `Fn/Alloc` on top of FreeF (`3aa0e495`); outside the directory only import
+  lines: `F1/Final` (`Alloc.Contract` → `Alloc.Final`, cone 71), `Scratch/Runs` (`Alloc.Runs` →
+  `Alloc.Final`, cone 14), `ZesuExec.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1081 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `3aa0e495` (AllocF callees changed); `make -C tools/zmap map test` rc 0, 181
+  tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: AllocF converted (7 of 35). Ledger 918 (CvAllocF; the start
+  record first got id 917, already used by CvFreeF on its branch, renumbered).
