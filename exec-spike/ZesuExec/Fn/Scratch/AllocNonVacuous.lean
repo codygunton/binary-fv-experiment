@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Scratch.AllocProof
+import ZesuExec.Fn.Scratch.SA.Final
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsAlloc
 import ZesuExec.Image.Names

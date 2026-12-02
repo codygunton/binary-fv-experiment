@@ -1,22 +1,24 @@
-import ZesuExec.Fn.Scratch.AllocVc
-import ZesuExec.Sail.Run
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Scratch.SA.Vc
+import ZesuExec.Fn.Alloc.Addr
 
 /-!
-# `scratch_arena.alloc` (`SA+0x0`) meets `AllocPreS`/`AllocPostS`
+# `scratch_arena.alloc` (`SA+0x0`) meets `AllocPreSAt`/`AllocPostSAt` over any image
 
-Thirteen leaves over the five cuts of `Fn/Scratch/AllocVc.lean`: from the entry, to the request
+Thirteen leaves over the five cuts of `Fn/Scratch/SA/Vc.lean`: from the entry, to the request
 of a new chunk (null `chunks`) or after the null test; after it, the fast return, and the
 request when the bump does not fit (or its result is null, which `Pre` rules out); the four
 size choices of the request, each calling the child's `alloc`; after the call, null or the new
 chunk; the new chunk's fast return (the other branch is infeasible: `newSize` leaves room).
-End theorems `SA.sa_spec` (over `Alloc.contract`) and `SA.sa_sail`; `sa_spec_of` for any
-`AllocContract`.
+`zesu_assemble SA` gives `SA.reach` for every image containing `SA.image`; `SA.sa_spec_of` is
+the contract over such an image (programme plan S38.5). `Final.lean` states the end theorems
+`SA.sa_spec` (over `Alloc.contract`), `SA.sa_sail` and `sa_spec_of` at `zesuImage`.
 -/
 
 namespace ZesuExec.Fn.Scratch
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
-open ZesuExec.Fn.Alloc (wf_regions written_only pres_of)
+open ZesuExec.Fn.Scratch.SA
+
+variable {img : Image}
 
 /-! ## Leaf helpers -/
 
@@ -79,7 +81,7 @@ theorem fr80_present {e m : Machine} (hp : Present m (e.reg 2 - 80) 80) {a : Wor
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega] at this
 
 /-- `Heap L` survives changes outside `Priv L` that keep the live blocks present. -/
-theorem heap_of {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : Machine}
+theorem heap_of {A : AllocContract img} {L : List (Word × Nat)} {e m : Machine}
     (h : A.Heap L e) {R : Word → Prop} (hso : SameOutside R e m) (hR : ∀ a, R a → ¬ A.Priv L a)
     (hp : ∀ a, (e.mem a).isSome → (m.mem a).isSome) : A.Heap L m :=
   A.heap_frame L e m h (fun a ha => hso a fun hr => hR a hr ha)
@@ -87,14 +89,14 @@ theorem heap_of {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : Ma
 
 /-! ## Entry leaves -/
 
-theorem envE (g : SigA) : (envA shapeAE g g.e).base 0 = g.e.reg 2 - 64 ∧
+theorem envE (g : SigA img) : (envA shapeAE g g.e).base 0 = g.e.reg 2 - 64 ∧
     (envA shapeAE g g.e).base 1 = g.e.reg 10 ∧ (envA shapeAE g g.e).size 0 = 64 ∧
     (envA shapeAE g g.e).size 1 = 32 := by
   simp [envA, entryEnv, Env.base, Env.size, shapeAE]
 
 /-- What an entry leaf leaves: the prologue's registers and frame, changes in the frame only,
 the 80 bytes below `sp` present, and `chunks`. -/
-theorem entry_exit {g : SigA} {l : Leaf} {m' : Machine} (hA : AE g g.e)
+theorem entry_exit {g : SigA img} {l : Leaf} {m' : Machine} (hA : AE g g.e)
     (hm' : Match (envA shapeAE g g.e) l.S m') (hr : l.S.regions = SAE.regions)
     (hso : SameOutside (InWritable (envA shapeAE g g.e) SAE) g.e m')
     (hregs : l.S.reg 2 = .ptr 0 0 ∧ l.S.reg 8 = .ptr 0 64 ∧ l.S.reg 9 = .var 11 ∧
@@ -107,7 +109,7 @@ theorem entry_exit {g : SigA} {l : Leaf} {m' : Machine} (hA : AE g g.e)
     EntryS g.A g.L g.e ∧ FrRegs g.e m' ∧ FrMem g.e m' ∧ SameOutside (Fr64 g.e) g.e m' ∧
       Present m' (g.e.reg 2 - 80) 80 ∧
       (Sym.init 1 16 8).eval (envA shapeAE g g.e) = chunks g.e := by
-  have hcut := SA.cut_0 g g.e hA
+  have hcut := SA.cut_0 _ g g.e hA
   have hwf : Env.WF (envA shapeAE g g.e) SAE := hcut.1
   have hm : Match (envA shapeAE g g.e) SAE g.e := hcut.2.1
   have E := EntryS.of hA.2.2
@@ -151,7 +153,8 @@ theorem entry_exit {g : SigA} {l : Leaf} {m' : Machine} (hA : AE g g.e)
     rw [← this]; rfl
 
 theorem SA.leaf_0_0 :
-    LeafGoal SA.plan SA.plan.cuts[0]! (SA.plan.leaves addr% SA)[0]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[0]! ((SA.plan img).leaves addr% SA)[0]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨rfl, -, hpre⟩ := id hA
@@ -166,7 +169,8 @@ theorem SA.leaf_0_0 :
     ⟨hpre, he, hfr, hfm, fun h => h.1 h0, hso', hp⟩, Nat.le_of_ble_eq_true rfl⟩
 
 theorem SA.leaf_0_1 :
-    LeafGoal SA.plan SA.plan.cuts[0]! (SA.plan.leaves addr% SA)[1]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[0]! ((SA.plan img).leaves addr% SA)[1]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨rfl, -, hpre⟩ := id hA
@@ -199,7 +203,7 @@ theorem eval_align2 (env : Env) (a b : Sym) :
   rw [← this]; congr 1; ac_rfl
 
 /-- The saved registers, read from the frame of a cut state. -/
-theorem saved_val {g : SigA} {env : Env} {S : SState} {m : Machine} (hwf : Env.WF env S)
+theorem saved_val {g : SigA img} {env : Env} {S : SState} {m : Machine} (hwf : Env.WF env S)
     (hm : Match env S m) (hR0 : S.regions[0]? = some frame64R) (hb0 : env.base 0 = g.e.reg 2 - 64)
     (hs0 : env.size 0 = 64) (hrc : ∀ p ∈ savedRegs, readConst S 0 p.1 8 = .init 0 p.1 8)
     (hfm : FrMem g.e m) : ∀ p ∈ savedRegs, (Sym.init 0 p.1 8).eval env = g.e.reg p.2 := by
@@ -208,7 +212,7 @@ theorem saved_val {g : SigA} {env : Env} {S : SState} {m : Machine} (hwf : Env.W
   exact init_val hwf hm hR0 (by rw [hs0]; exact hb) (hrc p hp) (by rw [hb0]; exact hfm.1 p hp)
 
 /-- A leaf from a cut inside the frame that restores the saved registers returns. -/
-theorem returns_in {g : SigA} {env : Env} {S' : SState} {m m' : Machine}
+theorem returns_in {g : SigA img} {env : Env} {S' : SState} {m m' : Machine}
     (hsv : ∀ p ∈ savedRegs, (Sym.init 0 p.1 8).eval env = g.e.reg p.2)
     (hb0 : env.base 0 = g.e.reg 2 - 64) (hfr : FrRegs g.e m) (hv : ∀ i : Fin 32, env.vars i = m.reg i)
     (hm' : Match env S' m')
@@ -237,7 +241,7 @@ theorem returns_in {g : SigA} {env : Env} {S' : SState} {m m' : Machine}
 
 /-- The prologue's frame survives a leaf that writes no saved byte and keeps the prologue's
 registers. -/
-theorem keep_fr {g : SigA} {env : Env} {S S' : SState} {m m' : Machine} (hm : Match env S m)
+theorem keep_fr {g : SigA img} {env : Env} {S S' : SState} {m m' : Machine} (hm : Match env S m)
     (hS : S.mem = []) (hm' : Match env S' m') (hr : S'.regions = S.regions)
     (hR0 : 0 < S.regions.length) (hb0 : env.base 0 = g.e.reg 2 - 64) (hs0 : env.size 0 = 64)
     (hw0 : S'.mem.all (fun w => w.r != 0 || (decide (6 ≤ w.off) && decide (w.off + w.n ≤ 8))) = true)
@@ -274,7 +278,7 @@ theorem keep_fr {g : SigA} {env : Env} {S S' : SState} {m m' : Machine} (hm : Ma
     exact kept _ (.inl rfl)
 
 /-- The return target is a valid `jalr` target. -/
-theorem ret_ok {g : SigA} {env : Env}
+theorem ret_ok {g : SigA img} {env : Env}
     (hsv : ∀ p ∈ savedRegs, (Sym.init 0 p.1 8).eval env = g.e.reg p.2) (hra : RetAligned g.e) :
     (Oblig.aligned (.bin .and (.init 0 56 8) (.lit 18446744073709551614)) 4).holds env := by
   simp only [Oblig.holds, Sym.eval_bin, Sym.eval_lit, BinOp.eval]
@@ -286,14 +290,14 @@ theorem eval_add (env : Env) (a b : Sym) : (Sym.bin .add a b).eval env = a.eval 
 theorem eval_sub (env : Env) (a b : Sym) : (Sym.bin .sub a b).eval env = a.eval env - b.eval env :=
   rfl
 
-theorem fr64_in {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Machine}
+theorem fr64_in {A : AllocContract img} {L : List (Word × Nat)} {e : Machine}
     (E : EntryS A L e) {j : Nat} (hj : j < 64) : Fr64 e (e.reg 2 - 64 + BitVec.ofNat 64 j) := by
   obtain ⟨h64, -, -, hlo, hhi⟩ := sp_facts E
   unfold Layout.ramHi at hhi
   exact inRange_add (by omega) hj
 
 /-- The newest chunk's numbers: no wrap anywhere. -/
-theorem chunk_arith {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Machine}
+theorem chunk_arith {A : AllocContract img} {L : List (Word × Nat)} {e : Machine}
     (E : EntryS A L e) (hne : chunks e ≠ 0) :
     (chunks e + used e).toNat = (chunks e).toNat + (used e).toNat ∧
     (chunks e + cap e).toNat = (chunks e).toNat + (cap e).toNat ∧
@@ -308,7 +312,7 @@ theorem chunk_arith {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : 
 
 /-! ## Leaves after the null test -/
 
-theorem j_vals {g : SigA} {m : Machine} (hA : AJ g m) :
+theorem j_vals {g : SigA img} {m : Machine} (hA : AJ g m) :
     EntryS g.A g.L g.e ∧ (envA shapeAJ g m).base 0 = g.e.reg 2 - 64 ∧
     (envA shapeAJ g m).size 0 = 64 ∧ (envA shapeAJ g m).base 2 = chunks g.e + 8 ∧
     (Sym.ptr 2 (-8)).eval (envA shapeAJ g m) = chunks g.e ∧
@@ -316,7 +320,7 @@ theorem j_vals {g : SigA} {m : Machine} (hA : AJ g m) :
     (Sym.init 2 8 8).eval (envA shapeAJ g m) = used g.e ∧
     (envA shapeAJ g m).vars 9 = g.e.reg 11 ∧ (envA shapeAJ g m).vars 18 = g.e.reg 12 ∧
     ∀ p ∈ savedRegs, (Sym.init 0 p.1 8).eval (envA shapeAJ g m) = g.e.reg p.2 := by
-  have hcut := SA.cut_40 g m hA
+  have hcut := SA.cut_40 _ g m hA
   have hwf : Env.WF (envA shapeAJ g m) SAJ := hcut.1
   have hm : Match (envA shapeAJ g m) SAJ m := hcut.2.1
   obtain ⟨hpre, -, hfr, hfm, h10, hne, hso, -⟩ := hA
@@ -349,11 +353,12 @@ theorem j_vals {g : SigA} {m : Machine} (hA : AJ g m) :
     rw [← hu, hl]; rfl
 
 theorem SA.leaf_40_0 :
-    LeafGoal SA.plan SA.plan.cuts[1]! (SA.plan.leaves addr% SA + 0x40)[0]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[1]! ((SA.plan img).leaves addr% SA + 0x40)[0]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨E, b0, s0, -, hch, hcap, hused, h9, h18, -⟩ := j_vals hA
-  have hcut := SA.cut_40 g m hA
+  have hcut := SA.cut_40 _ g m hA
   refine ⟨by simp, Nat.le_of_ble_eq_true rfl, fun m' hm' he hso => ?_⟩
   have c : SBool.eval (envA shapeAJ g m) (.ltu (.bin .add (.ptr 2 (-8)) (.init 2 0 8))
       (.bin .add (.bin .and (.bin .add (.init 2 8 8) (.bin .add (.ptr 2 (-8)) padS)) maskS)
@@ -362,11 +367,12 @@ theorem SA.leaf_40_0 :
   have hnf : ¬ Fits g.e := fun ⟨_, hle⟩ => by
     rw [BitVec.le_def] at hle; simp only [BitVec.ult, decide_eq_true_eq] at c; omega
   obtain ⟨hpre, -, hfr, hfm, -, -, hso0, hp⟩ := hA
-  have hwo := written_only hcut.2.1 rfl hm' (by decide) hso
-  obtain ⟨hfr', hfm'⟩ := keep_fr hcut.2.1 rfl hm' (by decide) (by decide) b0 s0 (by decide)
+  have hm0 : Match (envA shapeAJ g m) SAJ m := hcut.2.1
+  have hwo := written_only hm0 rfl hm' (by decide) hso
+  obtain ⟨hfr', hfm'⟩ := keep_fr hm0 rfl hm' (by decide) (by decide) b0 s0 (by decide)
     (by decide) hfr hfm
   refine ExitGoal.at_cut rfl ⟨cAS, by simp [SA.plan, saPlan], he,
-    ⟨hpre, he, hfr', hfm', hnf, fun a ha => ?_, fun j hj => pres_of hm' (by decide) hso _ (hp j hj)⟩,
+    ⟨hpre, he, hfr', hfm', hnf, fun a ha => ?_, fun j hj => pres_of (S := SAJ) hm' (by decide) hso _ (hp j hj)⟩,
     Nat.le_of_ble_eq_true rfl⟩
   rw [hwo a fun hw' => ha ?_]
   · exact hso0 a ha
@@ -375,7 +381,8 @@ theorem SA.leaf_40_0 :
     show Fr64 g.e ((envA shapeAJ g m).base 0 + _); rw [b0]; exact fr64_in E hj) a hw'
 
 theorem SA.leaf_40_2 :
-    LeafGoal SA.plan SA.plan.cuts[1]! (SA.plan.leaves addr% SA + 0x40)[2]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[1]! ((SA.plan img).leaves addr% SA + 0x40)[2]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨E, -, -, -, hch, -, hused, -, h18, -⟩ := j_vals hA
@@ -392,11 +399,12 @@ theorem SA.leaf_40_2 :
   rw [c, hx] at hb; unfold Layout.ramLo at hlo; simp at hb; omega
 
 theorem SA.leaf_40_1 :
-    LeafGoal SA.plan SA.plan.cuts[1]! (SA.plan.leaves addr% SA + 0x40)[1]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[1]! ((SA.plan img).leaves addr% SA + 0x40)[1]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨E, b0, s0, b2, hch, hcap, hused, h9, h18, hsv⟩ := j_vals hA
-  have hcut := SA.cut_40 g m hA
+  have hcut := SA.cut_40 _ g m hA
   refine ⟨?_, Nat.le_of_ble_eq_true rfl, fun m' hm' he hso => ?_⟩
   · simp only [List.mem_singleton, forall_eq]; exact ret_ok hsv E.ra
   have c1 : SBool.eval (envA shapeAJ g m) (.geu (.bin .add (.ptr 2 (-8)) (.init 2 0 8))
@@ -441,7 +449,7 @@ theorem SA.leaf_40_1 :
         show (chunks g.e + 16).toNat = (chunks g.e).toNat + 16 by rw [BitVec.toNat_add]; simp; omega]
       omega
     · right; show Fr64 g.e ((envA shapeAJ g m).base 0 + _); rw [b0]; exact fr64_in E hj
-  show AllocPostS g.A g.L g.e m'
+  show AllocPostSAt g.A g.L g.e m'
   refine ⟨returns_in hsv b0 hfr (envA_var shapeAJ g m) hm'' (by decide) he, fun _ => ⟨hr10, ?_,
     hso', ?_⟩, fun h => absurd hfits h⟩
   · rw [← hr10] at hw; exact hw
@@ -456,8 +464,9 @@ theorem SA.leaf_40_1 :
 
 /-! ## The request of a new chunk -/
 
-theorem rodata_low {a b : Nat} (h : zesuImage.rodataByte? a = some b) : a < Layout.ramLo := by
-  have := zesu_rodata_range h; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
+theorem rodata_low [Image.RoRange img] {a b : Nat} (h : img.rodataByte? a = some b) :
+    a < Layout.ramLo := by
+  have := (Image.RoRange.range h).2; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
 
 /-- The saved frame survives byte-for-byte equality at the saved offsets. -/
 theorem frMem_congr {e m m2 : Machine} (hfm : FrMem e m)
@@ -476,7 +485,7 @@ theorem frMem_congr {e m m2 : Machine} (hfm : FrMem e m)
     exact h _ (.inl rfl)
 
 /-- The saved bytes are neither the child's memory nor the child's frame. -/
-theorem saved_out {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Machine}
+theorem saved_out {A : AllocContract img} {L : List (Word × Nat)} {e : Machine}
     (E : EntryS A L e) {j : Nat} (hj : j = 5 ∨ (8 ≤ j ∧ j < 64)) :
     ¬ (A.Priv L (e.reg 2 - 64 + BitVec.ofNat 64 j) ∨
       InRange (e.reg 2 - 64 - 16) 16 (e.reg 2 - 64 + BitVec.ofNat 64 j)) := by
@@ -491,7 +500,7 @@ theorem saved_out {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Ma
 
 /-- What the cuts with shape `shapeIn` read: the alignment byte, the arena's words, `len`,
 `align` and the saved registers. -/
-theorem in_vals {g : SigA} {m : Machine} {R : Word → Prop} (hwf : Env.WF (envA shapeIn g m) SAS)
+theorem in_vals {g : SigA img} {m : Machine} {R : Word → Prop} (hwf : Env.WF (envA shapeIn g m) SAS)
     (hm : Match (envA shapeIn g m) SAS m) (E : EntryS g.A g.L g.e) (hfr : FrRegs g.e m)
     (hfm : FrMem g.e m) (hso : SameOutside R g.e m) (hR : ∀ a, R a → g.A.Priv g.L a ∨ Fr80 g.e a) :
     (envA shapeIn g m).base 0 = g.e.reg 2 - 64 ∧ (envA shapeIn g m).size 0 = 64 ∧
@@ -560,11 +569,12 @@ theorem slow_call {l : Leaf} (sz : Sym) (hex : l.exit = .call addr% AllocF addr%
     (hmem : l.S.mem = []) (h1 : l.S.reg 1 = .lit addr% SA + 0xd8) (h11 : l.S.reg 11 = sz)
     (h12 : l.S.reg 12 = .lit 3) (h20 : l.S.reg 20 = sz)
     (hk : ∀ i ∈ [2, 8, 9, 18, 19, 22, 23, 24, 25, 26, 27], l.S.reg i = SAS.reg i)
-    (hsz : ∀ g m, AS g m → (∀ b ∈ l.conds, b.eval (envA shapeIn g m) = true) →
+    (hsz : ∀ (g : SigA img) m, AS g m → (∀ b ∈ l.conds, b.eval (envA shapeIn g m) = true) →
       sz.eval (envA shapeIn g m) = BitVec.ofNat 64 (newSize g.e)) :
-    LeafGoal saPlan cAS l := by
+    LeafGoal (saPlan img) cAS l := by
   intro g m hA hc
-  have hcut := SA.cut_7c g m hA
+  haveI := g.ro
+  have hcut := SA.cut_7c _ g m hA
   have hwf : Env.WF (envA shapeIn g m) SAS := hcut.1
   have hm : Match (envA shapeIn g m) SAS m := hcut.2.1
   have hs := hsz g m hA hc
@@ -612,7 +622,7 @@ theorem slow_call {l : Leaf} (sz : Sym) (hex : l.exit = .call addr% AllocF addr%
   have hso3 : SameOutside (fun a => g.A.Priv g.L a ∨ Fr80 g.e a) g.e m'' := fun a ha => by
     rw [hso2 a fun h => ha (h.elim .inl fun h => .inr (hcf a h)), hmm]
     exact hso0 a fun h => ha (.inr (fr64_80 E h))
-  have hro' : RodataLoaded zesuImage m' := ro_of E hso' fun a h => fr80_ram E (fr64_80 E h)
+  have hro' : RodataLoaded img m' := ro_of E hso' fun a h => fr80_ram E (fr64_80 E h)
   obtain ⟨r2', r8', r9', r18', r19', rk'⟩ := hfr
   refine ⟨cAR, by simp [SA.plan, saPlan], rfl, hpc, ⟨hpre, hpc, ⟨?_, ?_, ?_, ?_, ?_, fun i hi => ?_⟩,
     frMem_congr hfm fun j hj => ?_, hnf, ?_, hso3, fun j hj => hpres.1 _ (by rw [hmm]; exact hp j hj),
@@ -631,11 +641,12 @@ theorem slow_call {l : Leaf} (sz : Sym) (hex : l.exit = .call addr% AllocF addr%
   · unfold Out; rw [n11] at hout; exact hout
 
 theorem SA.leaf_7c_0 :
-    LeafGoal SA.plan SA.plan.cuts[2]! (SA.plan.leaves addr% SA + 0x7c)[0]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[2]! ((SA.plan img).leaves addr% SA + 0x7c)[0]! := by
+  intro img
   leaf_intro
   refine slow_call satS (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) fun g m hA hc => ?_
-  have hcut := SA.cut_7c g m hA
+  have hcut := SA.cut_7c _ g m hA
   obtain ⟨hpre, -, hfr, hfm, -, hso0, -⟩ := hA
   have E := EntryS.of hpre
   obtain ⟨-, -, -, hb, hl, -, h9, -, -, -⟩ := in_vals hcut.1 hcut.2.1 E hfr hfm hso0
@@ -650,11 +661,12 @@ theorem SA.leaf_7c_0 :
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at c2; omega
 
 theorem SA.leaf_7c_1 :
-    LeafGoal SA.plan SA.plan.cuts[2]! (SA.plan.leaves addr% SA + 0x7c)[1]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[2]! ((SA.plan img).leaves addr% SA + 0x7c)[1]! := by
+  intro img
   leaf_intro
   refine slow_call needS (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) fun g m hA hc => ?_
-  have hcut := SA.cut_7c g m hA
+  have hcut := SA.cut_7c _ g m hA
   obtain ⟨hpre, -, hfr, hfm, -, hso0, -⟩ := hA
   have E := EntryS.of hpre
   obtain ⟨-, -, -, hb, hl, -, h9, -, -, -⟩ := in_vals hcut.1 hcut.2.1 E hfr hfm hso0
@@ -669,11 +681,12 @@ theorem SA.leaf_7c_1 :
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at c2; omega
 
 theorem SA.leaf_7c_2 :
-    LeafGoal SA.plan SA.plan.cuts[2]! (SA.plan.leaves addr% SA + 0x7c)[2]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[2]! ((SA.plan img).leaves addr% SA + 0x7c)[2]! := by
+  intro img
   leaf_intro
   refine slow_call needS (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) fun g m hA hc => ?_
-  have hcut := SA.cut_7c g m hA
+  have hcut := SA.cut_7c _ g m hA
   obtain ⟨hpre, -, hfr, hfm, -, hso0, -⟩ := hA
   have E := EntryS.of hpre
   obtain ⟨-, -, -, hb, hl, -, h9, -, -, -⟩ := in_vals hcut.1 hcut.2.1 E hfr hfm hso0
@@ -689,11 +702,12 @@ theorem SA.leaf_7c_2 :
   rw [Nat.mod_eq_of_lt (by omega)] at c2; omega
 
 theorem SA.leaf_7c_3 :
-    LeafGoal SA.plan SA.plan.cuts[2]! (SA.plan.leaves addr% SA + 0x7c)[3]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[2]! ((SA.plan img).leaves addr% SA + 0x7c)[3]! := by
+  intro img
   leaf_intro
   refine slow_call (.lit 4096) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) fun g m hA hc => ?_
-  have hcut := SA.cut_7c g m hA
+  have hcut := SA.cut_7c _ g m hA
   obtain ⟨hpre, -, hfr, hfm, -, hso0, -⟩ := hA
   have E := EntryS.of hpre
   obtain ⟨-, -, -, hb, hl, -, h9, -, -, -⟩ := in_vals hcut.1 hcut.2.1 E hfr hfm hso0
@@ -710,16 +724,17 @@ theorem SA.leaf_7c_3 :
 
 /-! ## After the child's `alloc` -/
 
-theorem heap_memeq {A : AllocContract zesuImage} {L : List (Word × Nat)} {m m' : Machine}
+theorem heap_memeq {A : AllocContract img} {L : List (Word × Nat)} {m m' : Machine}
     (h : A.Heap L m) (hmm : m'.mem = m.mem) : A.Heap L m' :=
   A.heap_frame L m m' h (fun a _ => by rw [hmm]) fun b hb j hj => by
     rw [hmm]; exact ((A.live_ok L m h).2 b hb).2 j hj
 
 theorem SA.leaf_d8_0 :
-    LeafGoal SA.plan SA.plan.cuts[3]! (SA.plan.leaves addr% SA + 0xd8)[0]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[3]! ((SA.plan img).leaves addr% SA + 0xd8)[0]! := by
+  intro img
   leaf_intro
   intro g m hA hc
-  have hcut := SA.cut_d8 g m hA
+  have hcut := SA.cut_d8 _ g m hA
   have hwf : Env.WF (envA shapeIn g m) SAS := hcut.1
   have hm : Match (envA shapeIn g m) SAS m := hcut.2.1
   obtain ⟨hpre, -, hfr, hfm, hnf, -, hso0, -, -, hout⟩ := hA
@@ -736,7 +751,7 @@ theorem SA.leaf_d8_0 :
     simp only [SBool.eval, Sym.eval_var, Sym.eval_lit, beq_iff_eq] at this
     rw [← envA_var shapeIn g m 10]; exact this
   obtain ⟨-, hheap⟩ | ⟨hne, -⟩ := hout
-  · show AllocPostS g.A g.L g.e m'
+  · show AllocPostSAt g.A g.L g.e m'
     refine ⟨returns_in hsv b0 hfr (envA_var shapeIn g m) hm' (by decide) he,
       fun h => absurd h hnf, fun _ => ⟨fun a ha => ?_, .inl ⟨?_, heap_memeq hheap hmm⟩⟩⟩
     · rw [hmm]; exact hso0 a fun h => ha (h.elim .inl fun h => .inr (.inl h))
@@ -744,10 +759,11 @@ theorem SA.leaf_d8_0 :
   · exact absurd h0 hne
 
 theorem SA.leaf_d8_1 :
-    LeafGoal SA.plan SA.plan.cuts[3]! (SA.plan.leaves addr% SA + 0xd8)[1]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[3]! ((SA.plan img).leaves addr% SA + 0xd8)[1]! := by
+  intro img
   leaf_intro
   intro g m hA hc
-  have hcut := SA.cut_d8 g m hA
+  have hcut := SA.cut_d8 _ g m hA
   have hm : Match (envA shapeIn g m) SAS m := hcut.2.1
   refine ⟨by simp, Nat.le_of_ble_eq_true rfl, fun m' hm0' he hso => ?_⟩
   have hm' : Match (envA shapeIn g m) (saRunR_leaves[1]!).S m' := hm0'
@@ -782,7 +798,7 @@ theorem SA.leaf_d8_1 :
 /-! ## The new chunk -/
 
 /-- What the cut after the call's null test reads. -/
-theorem n_vals {g : SigA} {m : Machine} (hA : AN g m) :
+theorem n_vals {g : SigA img} {m : Machine} (hA : AN g m) :
     EntryS g.A g.L g.e ∧ (envA shapeAN g m).base 0 = g.e.reg 2 - 64 ∧
     (envA shapeAN g m).size 0 = 64 ∧ (envA shapeAN g m).base 1 = g.e.reg 10 ∧
     (envA shapeAN g m).base 2 = m.reg 10 ∧
@@ -790,7 +806,7 @@ theorem n_vals {g : SigA} {m : Machine} (hA : AN g m) :
     (envA shapeAN g m).vars 9 = g.e.reg 11 ∧ (envA shapeAN g m).vars 18 = g.e.reg 12 ∧
     (envA shapeAN g m).vars 20 = BitVec.ofNat 64 (newSize g.e) ∧
     ∀ p ∈ savedRegs, (Sym.init 0 p.1 8).eval (envA shapeAN g m) = g.e.reg p.2 := by
-  have hcut := SA.cut_dc g m hA
+  have hcut := SA.cut_dc _ g m hA
   have hwf : Env.WF (envA shapeAN g m) SAN := hcut.1
   have hm : Match (envA shapeAN g m) SAN m := hcut.2.1
   obtain ⟨hpre, -, hfr, hfm, -, h20, hso, -⟩ := hA
@@ -816,7 +832,8 @@ theorem n_vals {g : SigA} {m : Machine} (hA : AN g m) :
   rw [← hc, hl]; rfl
 
 theorem SA.leaf_dc_1 :
-    LeafGoal SA.plan SA.plan.cuts[4]! (SA.plan.leaves addr% SA + 0xdc)[1]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[4]! ((SA.plan img).leaves addr% SA + 0xdc)[1]! := by
+  intro img
   leaf_intro
   intro g m hA hc
   obtain ⟨E, -, -, -, b2, -, h9, h18, h20, -⟩ := n_vals hA
@@ -847,11 +864,12 @@ theorem SA.leaf_dc_1 :
     omega
 
 theorem SA.leaf_dc_0 :
-    LeafGoal SA.plan SA.plan.cuts[4]! (SA.plan.leaves addr% SA + 0xdc)[0]! := by
+    ∀ img : Image, LeafGoal (SA.plan img) (SA.plan img).cuts[4]! ((SA.plan img).leaves addr% SA + 0xdc)[0]! := by
+  intro img
   leaf_intro
   intro g m hA _
   obtain ⟨E, b0, -, b1, b2, hch, h9, h18, h20, hsv⟩ := n_vals hA
-  have hcut := SA.cut_dc g m hA
+  have hcut := SA.cut_dc _ g m hA
   have hwf : Env.WF (envA shapeAN g m) SAN := hcut.1
   have hm : Match (envA shapeAN g m) SAN m := hcut.2.1
   refine ⟨?_, Nat.le_of_ble_eq_true rfl, fun m' hm0' he hso0' => ?_⟩
@@ -894,7 +912,7 @@ theorem SA.leaf_dc_0 :
     rw [show (g.e.reg 10 + 16).toNat = (g.e.reg 10).toNat + 16 by
       rw [BitVec.toNat_add]; simp; omega] at h
     omega
-  show AllocPostS g.A g.L g.e m'
+  show AllocPostSAt g.A g.L g.e m'
   refine ⟨returns_in hsv b0 hfr (envA_var shapeAN g m) hm' (by decide) he, fun h => absurd h hnf,
     fun _ => ⟨fun a ha => ?_, .inr ⟨m.reg 10, hne, ?_, hbr, hbpv, ?_, ?_, ?_, ?_, hr10, ?_⟩⟩⟩
   · rw [hwo a fun h => ?_]
@@ -933,22 +951,12 @@ theorem SA.leaf_dc_0 :
 
 zesu_assemble SA
 
-/-- `scratch_arena.alloc` meets its contract for any child allocator meeting `AllocContract`. -/
-theorem sa_spec_of (A : AllocContract zesuImage) (L : List (Word × Nat)) :
-    Spec zesuImage allocEntryS 133 (AllocPreS A L) (AllocPostS A L) := fun m hpc hpre => by
-  obtain ⟨k, m', hk, hr, hq⟩ := SA.reach cAE (by simp [SA.plan, saPlan]) ⟨A, L, m⟩ m ⟨rfl, hpc, hpre⟩
-  exact ⟨k, m', hk, hr, hq⟩
-
-/-- `scratch_arena.alloc` over the proved `alt_fl_alloc` (`Alloc.contract`). -/
-theorem SA.sa_spec (L : List (Word × Nat)) :
-    Spec zesuImage allocEntryS 133 (AllocPreS Alloc.contract L) (AllocPostS Alloc.contract L) :=
-  sa_spec_of Alloc.contract L
-
-theorem SA.sa_sail {L : List (Word × Nat)} {m : Machine} {s : BinaryFv.RiscV.State}
-    (h : SailLink.Rel zesuImage m s) (hpc : m.pc.toNat = allocEntryS)
-    (hpre : AllocPreS Alloc.contract L m) :
-    SailLink.SailReaches zesuImage 133
-      (fun s' => ∃ m', SailLink.Rel zesuImage m' s' ∧ AllocPostS Alloc.contract L m m') s :=
-  SailLink.sail_reaches h (SA.sa_spec L m hpc hpre)
+/-- `scratch_arena.alloc` meets its contract over any image containing `SA.image` whose read-only
+bytes lie in `.rodata`, for any child allocator meeting `AllocContract`. -/
+theorem SA.sa_spec_of (img : Image) [Image.RoRange img] (h : SA.image.Sub img) : SA.Contract img :=
+  fun A L m hpc hpre => by
+    obtain ⟨k, m', hk, hr, hq⟩ :=
+      SA.reach img h cAE (by simp [SA.plan, saPlan]) ⟨A, L, m, inferInstance⟩ m ⟨rfl, hpc, hpre⟩
+    exact ⟨k, m', hk, hr, hq⟩
 
 end ZesuExec.Fn.Scratch

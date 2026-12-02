@@ -20,6 +20,9 @@
     "symbols": ["alt_fl_alloc.free"], "rodata": []}]},
   {"item": "AllocF", "dir": "ZesuExec/Fn/Alloc", "converted": true, "functions": [
    {"ns": "AllocF", "lean_ns": "ZesuExec.Fn.Alloc.AllocF", "dir": "ZesuExec/Fn/Alloc",
-    "symbols": ["alt_fl_alloc.alloc"], "rodata": []}]}
+    "symbols": ["alt_fl_alloc.alloc"], "rodata": []}]},
+  {"item": "SA", "dir": "ZesuExec/Fn/Scratch/SA", "converted": true, "functions": [
+   {"ns": "SA", "lean_ns": "ZesuExec.Fn.Scratch.SA", "dir": "ZesuExec/Fn/Scratch/SA",
+    "symbols": ["scratch_arena.alloc"], "rodata": [["0x801136d8", 32]]}]}
  ]
 }

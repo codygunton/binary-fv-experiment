@@ -1,15 +1,15 @@
-import ZesuExec.Fn.Scratch.AllocRuns
-import ZesuExec.Fn.Scratch.AllocSpec
-import ZesuExec.Fn.Scratch.Vc
+import ZesuExec.Fn.Scratch.SA.Runs
 import ZesuExec.Fn.Stage
-import ZesuExec.Image.Names
+import ZesuExec.Vc.Tactics
+import ZesuExec.Vc.Facts
 
 /-!
 # `scratch_arena.alloc` in the obligation framework: assertions, plan, cut lemmas
 
-Plan `SA` over `zesuImage` (the run reads the child's vtable from rodata), `σ = SigA`: the child
-allocator's contract `A`, its live blocks `L`, the entry machine `e`. Cut points and regions as
-in `Fn/Scratch/AllocRuns.lean`. Inside the frame every assertion states `FrRegs` (the registers
+Plan `SA` over any image `img` containing `SA.image` (the run reads the child's vtable from
+rodata), `σ = SigA img`: the child allocator's contract `A : AllocContract img`, its live blocks
+`L`, the entry machine `e`, and `img.RoRange` (rodata lies below RAM, so it survives the child).
+Cut points and regions as in `Fn/Scratch/SA/Runs.lean`. Inside the frame every assertion states `FrRegs` (the registers
 the prologue set: `sp`, `s0 = e.sp`, `s1 = len`, `s2 = align`, `s3 = ctx`) and `FrMem` (the saved
 `ra`, `s0`–`s5` and the byte `align & 63 = align` at `e.sp - 59`). The call of the child's `alloc` returns
 to `SA+0xd8`; its callee contract is `A.alloc_spec L` with `Preserved` added
@@ -17,16 +17,19 @@ to `SA+0xd8`; its callee contract is `A.alloc_spec L` with `Preserved` added
 -/
 
 namespace ZesuExec.Fn.Scratch
-open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.Fn.Scratch.SA
 
-structure SigA where
-  A : AllocContract zesuImage
+structure SigA (img : Image) where
+  A : AllocContract img
   L : List (Word × Nat)
   e : Machine
+  ro : img.RoRange
 
-/-- `AllocPreS` with names. -/
-structure EntryS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop where
-  ro : RodataLoaded zesuImage m
+variable {img : Image}
+
+/-- `AllocPreSAt` with names. -/
+structure EntryS (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop where
+  ro : RodataLoaded img m
   ra : RetAligned m
   stack : StackOk m 80
   ctxRam : RamRange (m.reg 10) 32
@@ -44,8 +47,8 @@ structure EntryS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Mac
     Fn.Disjoint (chunks m + 8, 16) (m.reg 2 - 80, 80) ∧
     ∀ a, InRange (chunks m + 8) 16 a → ¬ A.Priv L a
 
-theorem EntryS.of {A : AllocContract zesuImage} {L : List (Word × Nat)} {m : Machine}
-    (h : AllocPreS A L m) : EntryS A L m := by
+theorem EntryS.of {A : AllocContract img} {L : List (Word × Nat)} {m : Machine}
+    (h : AllocPreSAt img A L m) : EntryS A L m := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
 
@@ -66,56 +69,56 @@ def FrMem (e m : Machine) : Prop :=
 def Fr64 (e : Machine) (a : Word) : Prop := InRange (e.reg 2 - 64) 64 a
 def Fr80 (e : Machine) (a : Word) : Prop := InRange (e.reg 2 - 80) 80 a
 
-def AE (g : SigA) (m : Machine) : Prop :=
-  m = g.e ∧ m.pc.toNat = addr% SA ∧ AllocPreS g.A g.L g.e
+def AE (g : SigA img) (m : Machine) : Prop :=
+  m = g.e ∧ m.pc.toNat = addr% SA ∧ AllocPreSAt img g.A g.L g.e
 
-def AJ (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x40 ∧ FrRegs g.e m ∧ FrMem g.e m ∧
+def AJ (g : SigA img) (m : Machine) : Prop :=
+  AllocPreSAt img g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x40 ∧ FrRegs g.e m ∧ FrMem g.e m ∧
     m.reg 10 = chunks g.e ∧ chunks g.e ≠ 0 ∧ SameOutside (Fr64 g.e) g.e m ∧
     Present m (g.e.reg 2 - 80) 80
 
-def AS (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x7c ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
-    SameOutside (Fr64 g.e) g.e m ∧ Present m (g.e.reg 2 - 80) 80
+def AS (g : SigA img) (m : Machine) : Prop :=
+  AllocPreSAt img g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0x7c ∧ FrRegs g.e m ∧ FrMem g.e m ∧
+    ¬ Fits g.e ∧ SameOutside (Fr64 g.e) g.e m ∧ Present m (g.e.reg 2 - 80) 80
 
 /-- The child's answer, as `A.alloc_spec` gives it for `newSize` bytes. -/
-def Out (g : SigA) (m : Machine) : Prop :=
+def Out (g : SigA img) (m : Machine) : Prop :=
   (m.reg 10 = 0 ∧ g.A.Heap g.L m) ∨
   (m.reg 10 ≠ 0 ∧ g.A.Heap (g.L ++ [(m.reg 10, newSize g.e)]) m ∧
     RamRange (m.reg 10) (newSize g.e) ∧ Present m (m.reg 10) (newSize g.e) ∧
     (∀ a, InRange (m.reg 10) (newSize g.e) a → g.A.Priv g.L a) ∧
     (∀ a, g.A.Priv (g.L ++ [(m.reg 10, newSize g.e)]) a → g.A.Priv g.L a))
 
-def AR (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xd8 ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
-    m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
+def AR (g : SigA img) (m : Machine) : Prop :=
+  AllocPreSAt img g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xd8 ∧ FrRegs g.e m ∧ FrMem g.e m ∧
+    ¬ Fits g.e ∧ m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
     SameOutside (fun a => g.A.Priv g.L a ∨ Fr80 g.e a) g.e m ∧
-    Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded zesuImage m ∧ Out g m
+    Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded img m ∧ Out g m
 
-def AN (g : SigA) (m : Machine) : Prop :=
-  AllocPreS g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xdc ∧ FrRegs g.e m ∧ FrMem g.e m ∧ ¬ Fits g.e ∧
-    m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
+def AN (g : SigA img) (m : Machine) : Prop :=
+  AllocPreSAt img g.A g.L g.e ∧ m.pc.toNat = addr% SA + 0xdc ∧ FrRegs g.e m ∧ FrMem g.e m ∧
+    ¬ Fits g.e ∧ m.reg 20 = BitVec.ofNat 64 (newSize g.e) ∧
     SameOutside (fun a => g.A.Priv g.L a ∨ Fr80 g.e a) g.e m ∧
-    Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded zesuImage m ∧ m.reg 10 ≠ 0 ∧ Out g m
+    Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded img m ∧ m.reg 10 ≠ 0 ∧ Out g m
 
 def shapeAE (m : Machine) : Shape := [((m.reg 2 - 64, 64), frame64R), ((m.reg 10, 32), arenaR)]
 def shapeIn (m : Machine) : Shape := [((m.reg 2, 64), frame64R), ((m.reg 19, 32), arenaR)]
 def shapeAJ (m : Machine) : Shape := shapeIn m ++ [((m.reg 10 + 8, 16), capR)]
 def shapeAN (m : Machine) : Shape := shapeIn m ++ [((m.reg 10, 24), hdrR)]
 
-def envA (sh : Machine → Shape) (_ : SigA) (m : Machine) : Env := entryEnv m ((sh m).map (·.1))
+def envA (sh : Machine → Shape) (_ : SigA img) (m : Machine) : Env := entryEnv m ((sh m).map (·.1))
 
-theorem envA_var (sh : Machine → Shape) (g : SigA) (m : Machine) (i : Fin 32) :
+theorem envA_var (sh : Machine → Shape) (g : SigA img) (m : Machine) (i : Fin 32) :
     (envA sh g m).vars i.val = m.reg i := by simp [envA, entryEnv]
 
-def cAE : Cut SigA := ⟨addr% SA, SAE, AE, envA shapeAE, fun _ _ => 133⟩
-def cAJ : Cut SigA := ⟨addr% SA + 0x40, SAJ, AJ, envA shapeAJ, fun _ _ => 117⟩
-def cAS : Cut SigA := ⟨addr% SA + 0x7c, SAS, AS, envA shapeIn, fun _ _ => 105⟩
-def cAR : Cut SigA := ⟨addr% SA + 0xd8, SAS, AR, envA shapeIn, fun _ _ => 32⟩
-def cAN : Cut SigA := ⟨addr% SA + 0xdc, SAN, AN, envA shapeAN, fun _ _ => 31⟩
+def cAE : Cut (SigA img) := ⟨addr% SA, SAE, AE, envA shapeAE, fun _ _ => 133⟩
+def cAJ : Cut (SigA img) := ⟨addr% SA + 0x40, SAJ, AJ, envA shapeAJ, fun _ _ => 117⟩
+def cAS : Cut (SigA img) := ⟨addr% SA + 0x7c, SAS, AS, envA shapeIn, fun _ _ => 105⟩
+def cAR : Cut (SigA img) := ⟨addr% SA + 0xd8, SAS, AR, envA shapeIn, fun _ _ => 32⟩
+def cAN : Cut (SigA img) := ⟨addr% SA + 0xdc, SAN, AN, envA shapeAN, fun _ _ => 31⟩
 
 /-- The child's `alloc` (`A.alloc_spec`), with `Preserved`. -/
-def childAlloc : Callee SigA zesuImage where
+def childAlloc : Callee (SigA img) img where
   entry := Fn.allocEntry
   bound := 53
   Pre g _ m := g.A.Heap g.L m ∧ 0 < (m.reg 11).toNat ∧ (m.reg 11).toNat < 2 ^ 63 ∧
@@ -130,22 +133,22 @@ def childAlloc : Callee SigA zesuImage where
       Preserved m m'
   spec g _ := fun m hpc hpre => Reaches.preserve (g.A.alloc_spec g.L m hpc hpre)
 
-def saPlan : Plan SigA zesuImage where
+def saPlan (img : Image) : Plan (SigA img) img where
   cuts := [cAE, cAJ, cAS, cAR, cAN]
   fuel := 64
   leaves := fun pc => if pc = addr% SA then saRunE_leaves else if pc = addr% SA + 0x40 then saRunJ_leaves
     else if pc = addr% SA + 0x7c then saRunS_leaves else if pc = addr% SA + 0xd8 then saRunR_leaves
     else if pc = addr% SA + 0xdc then saRunN_leaves else []
   callee := fun r => if r = addr% SA + 0xd8 then some childAlloc else none
-  Post g m' := AllocPostS g.A g.L g.e m'
+  Post g m' := AllocPostSAt g.A g.L g.e m'
 
-zesu_plan SA := saPlan
+zesu_plan SA (img) over SA.image := saPlan img
 
 /-! ## Cut lemmas -/
 
-theorem cutOK_A {P : Plan SigA zesuImage} {pc : Nat} {ov : Nat → Option Sym}
-    {rs : List Region} {A : SigA → Machine → Prop} {sh : Machine → Shape}
-    {bud : SigA → Machine → Nat}
+theorem cutOK_A {P : Plan (SigA img) img} {pc : Nat} {ov : Nat → Option Sym}
+    {rs : List Region} {A : SigA img → Machine → Prop} {sh : Machine → Shape}
+    {bud : SigA img → Machine → Nat}
     (hrs : ∀ m, (sh m).map (·.2) = rs)
     (h : ∀ g m, A g m → (∀ p ∈ sh m, RegionOk p) ∧ ((sh m).map (·.1)).Pairwise Fn.Disjoint ∧
       (∀ i : Fin 32, i.val ≠ 0 → ∀ s, ov i.val = some s →
@@ -153,9 +156,9 @@ theorem cutOK_A {P : Plan SigA zesuImage} {pc : Nat} {ov : Nat → Option Sym}
       (∀ r j, r < rs.length → j < (entryEnv m ((sh m).map (·.1))).size r →
         (m.mem ((entryEnv m ((sh m).map (·.1))).base r + BitVec.ofNat 64 j)).isSome) ∧
       m.load ((entryEnv m ((sh m).map (·.1))).base 1 + 8) 8 = some (BitVec.ofNat 64 allocVt) ∧
-      RodataLoaded zesuImage m ∧ m.pc.toNat = pc) :
+      RodataLoaded img m ∧ m.pc.toNat = pc) :
     CutOK P (⟨pc, Fn.entryState ov rs knownS, A, fun _ m => entryEnv m ((sh m).map (·.1)), bud⟩ :
-      Cut SigA) := by
+      Cut (SigA img)) := by
   intro g m hA
   obtain ⟨hok, hd, hov, hpres, hvt, hro, hpc⟩ := h g m hA
   have hwf := entry_wf (m := m) (ov := ov) (ks := knownS) (sh m) hok hd
@@ -174,7 +177,7 @@ theorem cutOK_A {P : Plan SigA zesuImage} {pc : Nat} {ov : Nat → Option Sym}
 /-! ## Facts the cuts share -/
 
 section
-variable {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : Machine}
+variable {A : AllocContract img} {L : List (Word × Nat)} {e m : Machine}
 
 theorem sp_facts (E : EntryS A L e) :
     (e.reg 2 - 64).toNat = (e.reg 2).toNat - 64 ∧ (e.reg 2 - 80).toNat = (e.reg 2).toNat - 80 ∧
@@ -237,10 +240,10 @@ theorem vt_of (E : EntryS A L e) {R : Word → Prop} (hso : SameOutside R e m)
   rw [show e.reg 10 + 8 + BitVec.ofNat 64 t = e.reg 10 + BitVec.ofNat 64 (8 + t) by bv_omega]
   exact ctx_mem E hso hR (by omega)
 
-theorem ro_of (E : EntryS A L e) {R : Word → Prop} (hso : SameOutside R e m)
-    (hR : ∀ a, R a → Layout.ramLo ≤ a.toNat) : RodataLoaded zesuImage m := by
+theorem ro_of [Image.RoRange img] (E : EntryS A L e) {R : Word → Prop} (hso : SameOutside R e m)
+    (hR : ∀ a, R a → Layout.ramLo ≤ a.toNat) : RodataLoaded img m := by
   intro a b h
-  have ha := zesu_rodata_range h
+  have ha := Image.RoRange.range h
   unfold Layout.rodataHi at ha
   rw [hso _ fun hr => by have := hR _ hr; simp at this; unfold Layout.ramLo at this; omega]
   exact E.ro a b h
@@ -284,7 +287,7 @@ end
 
 /-! ## Cut lemmas -/
 
-theorem SA.cut_0 : CutOK SA.plan SA.plan.cuts[0]! :=
+theorem SA.cut_0 : ∀ img : Image, CutOK (SA.plan img) (SA.plan img).cuts[0]! := fun _ =>
   cutOK_A (sh := shapeAE) (fun _ => rfl) fun g m h => by
     obtain ⟨rfl, hpc, hpre⟩ := h
     have E := EntryS.of hpre
@@ -312,7 +315,7 @@ theorem SA.cut_0 : CutOK SA.plan SA.plan.cuts[0]! :=
     · simpa [Env.base, entryEnv, shapeAE] using E.vt
 
 /-- The obligations of a cut inside the frame, for the frame and the arena. -/
-theorem in_frame {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : Machine}
+theorem in_frame {A : AllocContract img} {L : List (Word × Nat)} {e m : Machine}
     (E : EntryS A L e) (hfr : FrRegs e m) {R : Word → Prop} (hso : SameOutside R e m)
     (hR : ∀ a, R a → A.Priv L a ∨ Fr80 e a) (hp : Present m (e.reg 2 - 80) 80) :
     RegionOk ((m.reg 2, 64), frame64R) ∧ RegionOk ((m.reg 19, 32), arenaR) ∧
@@ -326,8 +329,9 @@ theorem in_frame {A : AllocContract zesuImage} {L : List (Word × Nat)} {e m : M
     fun j hj => ?_, vt_of E hso hR, by bv_omega⟩
   rw [ctx_mem E hso hR hj]; exact E.ctxP j hj
 
-theorem SA.cut_40 : CutOK SA.plan SA.plan.cuts[1]! :=
+theorem SA.cut_40 : ∀ img : Image, CutOK (SA.plan img) (SA.plan img).cuts[1]! := fun _ =>
   cutOK_A (sh := shapeAJ) (fun _ => rfl) fun g m h => by
+    haveI := g.ro
     obtain ⟨hpre, hpc, hfr, -, h10, hne, hso, hp⟩ := h
     have E := EntryS.of hpre
     have hR : ∀ a, Fr64 g.e a → g.A.Priv g.L a ∨ Fr80 g.e a := fun a h => .inr (fr64_80 E h)
@@ -371,12 +375,12 @@ theorem SA.cut_40 : CutOK SA.plan SA.plan.cuts[1]! :=
     · simpa [Env.base, entryEnv, shapeAJ, shapeIn] using hvt
 
 /-- Cut lemma for the cuts whose shape is `shapeIn`. -/
-theorem cut_in {P : Plan SigA zesuImage} {pc : Nat} {A : SigA → Machine → Prop}
-    {bud : SigA → Machine → Nat}
+theorem cut_in {P : Plan (SigA img) img} {pc : Nat} {A : SigA img → Machine → Prop}
+    {bud : SigA img → Machine → Nat}
     (h : ∀ g m, A g m → ∃ R : Word → Prop, EntryS g.A g.L g.e ∧ FrRegs g.e m ∧
       SameOutside R g.e m ∧ (∀ a, R a → g.A.Priv g.L a ∨ Fr80 g.e a) ∧
-      Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded zesuImage m ∧ m.pc.toNat = pc) :
-    CutOK P (⟨pc, SAS, A, envA shapeIn, bud⟩ : Cut SigA) :=
+      Present m (g.e.reg 2 - 80) 80 ∧ RodataLoaded img m ∧ m.pc.toNat = pc) :
+    CutOK P (⟨pc, SAS, A, envA shapeIn, bud⟩ : Cut (SigA img)) :=
   cutOK_A (sh := shapeIn) (fun _ => rfl) fun g m hA => by
     obtain ⟨R, E, hfr, hso, hR, hp, hro, hpc⟩ := h g m hA
     obtain ⟨o0, o1, d01, p0, p1, hvt, h28⟩ := in_frame E hfr hso hR hp
@@ -406,14 +410,15 @@ theorem cut_in {P : Plan SigA zesuImage} {pc : Nat} {A : SigA → Machine → Pr
       · exact p1 j hj
     · simpa [Env.base, entryEnv, shapeIn] using hvt
 
-theorem SA.cut_7c : CutOK SA.plan SA.plan.cuts[2]! :=
+theorem SA.cut_7c : ∀ img : Image, CutOK (SA.plan img) (SA.plan img).cuts[2]! := fun _ =>
   cut_in fun g m h => by
+    haveI := g.ro
     obtain ⟨hpre, hpc, hfr, -, -, hso, hp⟩ := h
     have E := EntryS.of hpre
     exact ⟨_, E, hfr, hso, fun a h => .inr (fr64_80 E h), hp,
       ro_of E hso (fun a h => fr80_ram E (fr64_80 E h)), hpc⟩
 
-theorem SA.cut_d8 : CutOK SA.plan SA.plan.cuts[3]! :=
+theorem SA.cut_d8 : ∀ img : Image, CutOK (SA.plan img) (SA.plan img).cuts[3]! := fun _ =>
   cut_in fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, -, -, hso, hp, hro, -⟩ := h
     exact ⟨_, EntryS.of hpre, hfr, hso, fun a h => h, hp, hro, hpc⟩
@@ -426,13 +431,13 @@ theorem newSize_ge (m : Machine) : needN m ≤ newSize m := by
 
 theorem newSize_24 (m : Machine) : 24 ≤ newSize m := Nat.le_trans (needN_ge m) (newSize_ge m)
 
-theorem newSize_lt {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Machine}
+theorem newSize_lt {A : AllocContract img} {L : List (Word × Nat)} {e : Machine}
     (E : EntryS A L e) : newSize e < 2 ^ 63 := by
   have := E.need; have := E.last; unfold newSize; split <;> omega
 
 /-- The child's new block, 24 header bytes at least, is in RAM, in `Priv L`, apart from the frame
 and the arena. -/
-theorem blk_facts {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Machine}
+theorem blk_facts {A : AllocContract img} {L : List (Word × Nat)} {e : Machine}
     (E : EntryS A L e) {b : Word} (hr : RamRange b (newSize e))
     (hpv : ∀ a, InRange b (newSize e) a → A.Priv L a) :
     RegionOk ((b, 24), hdrR) ∧ Fn.Disjoint (e.reg 2 - 64, 64) (b, 24) ∧
@@ -442,12 +447,12 @@ theorem blk_facts {A : AllocContract zesuImage} {L : List (Word × Nat)} {e : Ma
   have hin : ∀ a, InRange b 24 a → A.Priv L a := fun a h => hpv a ⟨h.1, by have := h.2; omega⟩
   refine ⟨⟨by simp [hdrR], by simp [hdrR, Nat.mod_one], ?_⟩, ?_, ?_⟩
   · simp [hdrR, writable, inRange]; omega
-  · exact Alloc.disjoint_of_avoid (by decide) (by decide) fun a ha hb =>
+  · exact disjoint_of_avoid (by decide) (by decide) fun a ha hb =>
       E.priv a (.inr (by unfold InRange at *; obtain ⟨h64, h80, -⟩ := sp_facts E; omega)) (hin a hb)
-  · exact Alloc.disjoint_of_avoid (by decide) (by decide) fun a ha hb =>
+  · exact disjoint_of_avoid (by decide) (by decide) fun a ha hb =>
       E.priv a (.inl ha) (hin a hb)
 
-theorem SA.cut_dc : CutOK SA.plan SA.plan.cuts[4]! :=
+theorem SA.cut_dc : ∀ img : Image, CutOK (SA.plan img) (SA.plan img).cuts[4]! := fun _ =>
   cutOK_A (sh := shapeAN) (fun _ => rfl) fun g m h => by
     obtain ⟨hpre, hpc, hfr, -, -, -, hso, hp, hro, hne, hout⟩ := h
     have E := EntryS.of hpre

@@ -1559,3 +1559,57 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `Alloc/Final` 135. The outside modules come through `Contract`/`Final`/`NonVacuous` (F1, F4,
   F5, TX, DTF, Scratch, Entry, Top). **Choice:** leave them; they shrink when those callers import
   `Alloc/Spec` only. **Rule:** a gate fails: record the measured value. **Undo:** n/a.
+
+## D-S38.5-SA-a–e. `scratch_arena.alloc` converted (CvSA, 2026-12-02, branch `cv-sa`)
+
+### D-S38.5-SA-a. SA gets its own directory `Fn/Scratch/SA`
+- **Question:** SA shared `Fn/Scratch` with FS and RS. **Options:** (a) one item for the
+  directory; (b) item `SA`, directory `Fn/Scratch/SA`, as CvFS and CvRS did for FS and RS.
+  **Choice:** (b). `AllocSpec`, `AllocRuns`, `AllocVc`, `AllocProof` moved to `SA/Spec`, `Runs`,
+  `Vc`, `Proof`; new `Lemmas`, `Final`, `Axioms`. `map/convert.json`: rodata
+  `["0x801136d8", 32]` (`alt_fl_alloc.vtable`; the run reads the child's `alloc` from it).
+  **Rule:** anything else: smaller scope. **Undo:** move the files back, drop the entry.
+
+### D-S38.5-SA-b. Shared helpers copied into `SA/Lemmas.lean`
+- **Question:** SA used `capR`, `regionOk_cap`, `load_same`, `word_cst`, `inRange_add`
+  (`Fn/Scratch/Runs`, `Vc`) and `wf_regions`, `written_only`, `pres_of`, `disjoint_of_avoid`
+  (`Fn/Alloc/Lemmas`), modules a converted function may not import. **Choice:** copy them, text
+  unchanged, under `ZesuExec.Fn.Scratch.SA` (no clash with the originals); SA's own definitions
+  keep their names in `ZesuExec.Fn.Scratch`. **Rule:** S38.5 layout (pitfall 3). **Undo:** delete
+  the copies, import the old modules.
+
+### D-S38.5-SA-c. Contract over `img` with the child as an `AllocContract img`
+- **Question:** SA's statement names the child's `Heap`/`Priv`, so `AllocF.Contract img` alone
+  does not express it. **Options:** (a) `SA.Contract img := ∀ (A : AllocContract img) L, Spec img
+  allocEntryS SA.bound (AllocPreSAt img A L) (AllocPostSAt A L)` (the shape of the old
+  `sa_spec_of`); (b) a new interface over `AllocF.Contract`. **Choice:** (a). The plan is
+  `saPlan img`, `σ = SigA img` with `ro : img.RoRange` (as F1's `Sig`), runs over `SA.image`;
+  `SA.sa_spec_of (img) [Image.RoRange img] (h : SA.image.Sub img) : SA.Contract img`.
+  `Final.lean` has `AllocPreS`, `SlowOut`, `AllocPostS` with their old text at `zesuImage`, the old
+  `sa_spec_of` (generic in `A : AllocContract zesuImage`, statement unchanged), `SA.sa_spec`,
+  `SA.sa_sail`. `allocEntryS` moved from `Runs` to `Spec` (same name and value). spec/pre/post
+  hashes of all 35 functions unchanged; SA cuts/callees hashes change (plan over a variable image).
+  Pitfall (1) does not arise (`sa_spec` already had `Classical.choice`), nor (2) (`AllocPreS`
+  keeps its name and namespace). **Rule:** fewer trusted lines; S38.5 layout. **Undo:** revert.
+
+### D-S38.5-SA-d. Non-vacuity and snapshot stay in `Fn/Scratch/AllocNonVacuous.lean`
+- **Choice:** as D-S38.5-RS-d: `SA.pre_nonvacuous`, `SA.post_snapshot` and their guards stay in
+  the shared files; `AllocNonVacuous` imports `SA/Final`, `Snap` imports `SA/Spec` (was
+  `AllocSpec`). The `sa_spec`/`sa_sail` guards move from `Fn/Scratch/Axioms.lean` to
+  `SA/Axioms.lean` (with `SA.sa_spec_of`); `Fn/Scratch/Axioms` imports `SA/Axioms`.
+  **Rule:** smaller scope. **Undo:** n/a.
+
+### D-S38.5-SA-e. Stale doc line in `Fn/Alloc/Contract.lean` left
+- **Question:** its doc comment lists `Fn/Scratch/AllocSpec` among its importers, no longer true.
+  **Choice:** leave it (AllocF's file, outside this item; it goes with `Contract.lean`).
+  **Rule:** anything else: smaller scope. **Undo:** n/a.
+
+### D-S38.5-SA-f. `AllocPreS`, `SlowOut`, `AllocPostS` in `Final.lean` take the old auxiliary proof
+- **Question:** with the old text in `Final.lean`, the `spec`/`pre`/`post` hashes of SA changed:
+  the register literals (`10 : Fin 32`) need `NeZero 32`, abstracted per module; the old
+  `AllocSpec.lean` used `lastSize._proof_1` (made for `lastSize`), `Final.lean` made
+  `AllocPreS._proof_1` (the only difference, `#print` with `pp.all` of both). **Options:** as
+  D-S38.5-Ae g. **Choice:** `attribute [local instance high] lastSize._proof_1 in` on each of the
+  three definitions (`lastSize` is still the first user in `SA/Spec.lean`); per-constant hashes
+  of all three and `SA.sa_spec` equal to `fefe0307`. **Rule:** S38.5 (statements identical).
+  **Undo:** drop the attribute lines (the hashes change).

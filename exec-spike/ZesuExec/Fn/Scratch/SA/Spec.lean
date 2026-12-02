@@ -1,6 +1,7 @@
+import ZesuExec.Fn.Scratch.SA.Addr
+import ZesuExec.Fn.Base
 import ZesuExec.Fn.Scratch.Spec
-import ZesuExec.Fn.Alloc.Contract
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Alloc.Spec
 
 /-!
 # Contract of `scratch_arena.alloc` (programme plan S13)
@@ -27,6 +28,10 @@ outside `Priv L`. `Post`, besides `Returns`: on the fast path only `used` and th
 `Heap L` holds; otherwise changes stay in `Priv L`, the 80 bytes below `sp` and
 `ctx.chunks`/`last_chunk_size`, and either the answer is null with `Heap L`, or the child's new
 live block `b` of `newSize` bytes (from `Priv L`, in RAM) carries the new header and the answer.
+
+Over any image `img` (programme plan S38.5): `AllocPreSAt img A L`, `SlowOutAt`, `AllocPostSAt`
+for a child allocator `A : AllocContract img`, and `SA.Contract img`. `Final.lean` states
+`AllocPreS`, `SlowOut` and `AllocPostS` with their old text at `zesuImage` (`SA.sa_spec`).
 -/
 
 namespace ZesuExec.Fn.Scratch
@@ -55,8 +60,16 @@ def newSize (m : Machine) : Nat :=
 def Fits (m : Machine) : Prop :=
   chunks m ≠ 0 ∧ alignUp (chunks m + used m) (m.reg 12) + m.reg 11 ≤ chunks m + cap m
 
-def AllocPreS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ RetAligned m ∧ StackOk m 80 ∧
+/-- `scratch_arena.alloc`'s entry. -/
+def allocEntryS : Nat := addr% SA
+
+def SA.bound : Nat := 133
+
+section
+variable (img : Image)
+
+def AllocPreSAt (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ RetAligned m ∧ StackOk m 80 ∧
   RamRange (m.reg 10) 32 ∧ Present m (m.reg 10) 32 ∧
   m.load (m.reg 10 + 8) 8 = some (BitVec.ofNat 64 allocVt) ∧
   (m.reg 12).toNat < 64 ∧ needN m ≤ 2 ^ 62 ∧ (lastSize m).toNat < 2 ^ 62 ∧
@@ -68,8 +81,13 @@ def AllocPreS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machin
     Fn.Disjoint (chunks m + 8, 16) (m.reg 2 - 80, 80) ∧
     ∀ a, InRange (chunks m + 8) 16 a → ¬ A.Priv L a)
 
+end
+
+section
+variable {img : Image}
+
 /-- After a new chunk was requested. -/
-def SlowOut (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def SlowOutAt (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   (m'.reg 10 = 0 ∧ A.Heap L m') ∨
   ∃ b : Word, b ≠ 0 ∧ A.Heap (L ++ [(b, newSize m)]) m' ∧ RamRange b (newSize m) ∧
     (∀ a, InRange b (newSize m) a → A.Priv L a) ∧
@@ -77,7 +95,7 @@ def SlowOut (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machi
     word m' b = chunks m ∧ word m' (b + 8) = BitVec.ofNat 64 (newSize m) ∧
     m'.reg 10 = alignUp (b + 24) (m.reg 12) ∧ word m' (b + 16) = m'.reg 10 + m.reg 11 - b
 
-def AllocPostS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
+def AllocPostSAt (A : AllocContract img) (L : List (Word × Nat)) (m m' : Machine) : Prop :=
   Returns m m' ∧
   (Fits m → m'.reg 10 = alignUp (chunks m + used m) (m.reg 12) ∧
     word m' (chunks m + 16) = m'.reg 10 + m.reg 11 - chunks m ∧
@@ -85,6 +103,14 @@ def AllocPostS (A : AllocContract zesuImage) (L : List (Word × Nat)) (m m' : Ma
     A.Heap L m') ∧
   (¬ Fits m →
     SameOutside (fun a => A.Priv L a ∨ InRange (m.reg 2 - 80) 80 a ∨
-      InRange (m.reg 10 + 16) 16 a) m m' ∧ SlowOut A L m m')
+      InRange (m.reg 10 + 16) 16 a) m m' ∧ SlowOutAt A L m m')
+
+end
+
+/-- `alloc`'s contract over the image `img`: for every child allocator meeting `AllocContract img`
+and its live blocks `L`. -/
+def SA.Contract (img : Image) : Prop :=
+  ∀ (A : AllocContract img) (L : List (Word × Nat)),
+    Spec img allocEntryS SA.bound (AllocPreSAt img A L) (AllocPostSAt A L)
 
 end ZesuExec.Fn.Scratch

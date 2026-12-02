@@ -2129,3 +2129,19 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - Modules rebuilt ≈ 330 (the cones of `Alloc/Inv` and the regenerated `Image/All.lean`); build
   minutes ≈ 71 (whole tree 45, under memory admission); slowest new module `Alloc/Final` 0.7 s;
   hungriest new module `Alloc/Final` 1.10 GiB. Ledger 918 (CvAllocF).
+
+## S38.5 SA converted (CvSA, 2026-12-02, branch `cv-sa`)
+- `scratch_arena.alloc` in its own directory `Fn/Scratch/SA` (as FS, RS): generated
+  `Addr.lean`/`Image.lean` (code and `alt_fl_alloc.vtable`), `Spec` (`AllocPreSAt`,
+  `AllocPostSAt`, `SA.Contract img` over a child `AllocContract img`), `Lemmas` (copied helpers),
+  runs and plan over `SA.image` / any `img`, `Proof` (`SA.sa_spec_of`), `Final` (`AllocPreS`,
+  `SlowOut`, `AllocPostS` old text with `lastSize._proof_1` pinned; `sa_spec_of`, `SA.sa_spec`,
+  `SA.sa_sail` unchanged) (D-S38.5-SA-a–f).
+- Hashes: spec/pre/post of all 35 functions unchanged; SA cuts/callees changed. Axiom lists
+  unchanged (`sa_spec`, `sa_sail`, new `SA.sa_spec_of`: propext, Classical.choice, Quot.sound).
+- Cones (`build.py --cone`) before → after: `AllocSpec` 11 → `SA/Spec` 15, `AllocRuns` 9 →
+  `SA/Runs` 11, `AllocVc` 8 → `SA/Vc` 10, `AllocProof` 7 → `SA/Proof` 9, `AllocNonVacuous` 6 → 6;
+  new `SA/Lemmas` 12, `SA/Final` 8.
+- Modules rebuilt 307 of 1083 (mostly the regenerated `Image/All.lean`); build minutes ≈ 37
+  (whole tree, under memory admission); slowest new module `SA/Proof` 3.1 s; hungriest new
+  module `SA/Proof` 1.80 GiB. Ledger 919 (CvSA).
