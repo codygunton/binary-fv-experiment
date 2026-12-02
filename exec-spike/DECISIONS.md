@@ -2055,3 +2055,43 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Choice:** `FS.pre_nonvacuous`, `FS.post_snapshot` (joint with RS's, `scrM` witness) and
   `SnapsFree.lean` are not moved; `NonVacuous.lean` imports `FS/Spec.lean` (all it needs), so an
   edit to FS's proofs no longer rebuilds it. **Rule:** smaller scope. **Undo:** n/a.
+
+## D-S38.5-RS-a–e. `scratch_arena.remap` converted (CvRS, 2026-12-02, branch `cv-rs`)
+
+### D-S38.5-RS-a. RS gets its own directory `Fn/Scratch/RS`
+- **Question:** RS shared `Fn/Scratch` with FS and SA (`Spec`, `Runs`, `Vc`, `NonVacuous`,
+  `Axioms`). **Options:** (a) one item for the directory; (b) item `RS`, directory
+  `Fn/Scratch/RS` (as FreeF in `Fn/Alloc/FreeF`). **Choice:** (b); CvFS does the same for FS
+  (`Fn/Scratch/FS`). `RemapProof.lean` moved to `RS/Proof.lean`; new `Spec`, `Lemmas`, `Runs`,
+  `Vc`, `Final`, `Axioms`. **Rule:** anything else: smaller scope. **Undo:** move the files back,
+  drop the `convert.json` entry.
+
+### D-S38.5-RS-b. Shared helpers copied into `RS/Lemmas.lean`, `RS/Runs.lean`, `RS/Vc.lean`
+- **Question:** RS used `envS`, `cutOK_S`, `cutE`, `chunks_eval`, `word_cst`, `returns_S`, `SE`,
+  `capR` … (`Fn/Scratch/Vc`, `Runs`) and `wordR`, `frameR`, `written_only`, `reg_var`, `sp16`,
+  `regionOk_frame` … (`Fn/Alloc/*`), modules a converted function may not import. **Choice:** copy
+  them under `ZesuExec.Fn.Scratch.RS` (no clash where the old ones are imported too); RS-only
+  definitions (`remapJ`, `ovRJ`, `SRJ`, `rsRunE/J`, `rsAE`, `rsAJ`, `rsE`, `rsJ`, `rsPlan`) keep
+  their names and are deleted from `Fn/Scratch/Runs.lean`. **Rule:** S38.5 layout. **Undo:**
+  delete the copies, import the old modules.
+
+### D-S38.5-RS-c. `RemapPre`, `RemapPost` stay in `Fn/Scratch/Spec.lean`; `remapEntry` moves
+- **Choice:** they mention no image and share `word`/`chunks`/`used`/`cap`/`CtxOk` with FS, so
+  `Fn/Scratch/Spec.lean` is untouched; `RS/Spec.lean` imports it (another function's `Spec`) and
+  holds `remapEntry` (same name and value, moved from `Runs.lean`), `RS.bound`, `RS.Contract img`.
+  spec/pre/post hashes of all 35 functions unchanged; RS cuts/callees hashes change (plan over
+  `RS.image`). Pitfalls (1)–(2) do not arise: `rs_spec` already had `Classical.choice`, `Pre`
+  did not move. **Rule:** fewer trusted lines. **Undo:** n/a.
+
+### D-S38.5-RS-d. Non-vacuity and snapshot stay in `Fn/Scratch/NonVacuous.lean`
+- **Choice:** `RS.pre_nonvacuous`, `RS.post_snapshot` (joint witness `scrM` with FS) are not moved;
+  `NonVacuous.lean` imports `RS/Spec` (all they need) and `FreeProof` (formerly via
+  `RemapProof`), which keeps `RS/Proof`'s cone at 5 modules outside `RS/`. The `rs_sail` guard
+  moves from `Fn/Scratch/Axioms.lean` to `RS/Axioms.lean` (with `rs_spec`, `rs_spec_of`).
+  **Rule:** smaller scope. **Undo:** n/a.
+
+### D-S38.5-RS-e. Shared-file edits coordinated with CvFS
+- **Choice:** both branches only delete their own lines from `Fn/Scratch/Runs.lean` and change
+  import lines of `NonVacuous.lean`, `Fn/Scratch/Axioms.lean`; the merge of `cv-rs` and `cv-fs`
+  conflicts only in those import lines (keep both sides; `FreeProof` → `FS/Final` once FS lands).
+  **Rule:** anything else: smaller scope. **Undo:** n/a.

@@ -2260,3 +2260,16 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - Modules rebuilt 1080 (whole tree: regenerated `Image/All.lean`); build minutes ≈ 9 (408 s +
   45 s); slowest new module `FS/Lemmas` 1.8 s; hungriest new module `FS/Axioms` 1.52 GiB.
   Ledger 917 (CvFS).
+
+## S38.5 RS converted (CvRS, 2026-12-02, branch `cv-rs`)
+- `scratch_arena.remap` in item and directory `Fn/Scratch/RS`: `Spec` (`remapEntry`, `bound`,
+  `Contract img`), `Lemmas`/`Runs`/`Vc` (helpers copied from `Fn/Scratch` and `Fn/Alloc`; plan over
+  `RS.image`), `Proof` (`RS.rs_spec_of`), `Final` (`rs_spec`, `rs_sail` unchanged), `Axioms`
+  (D-S38.5-RS-a–e).
+- Hashes: spec/pre/post of all 35 functions unchanged; RS cuts/callees changed. Axiom lists
+  unchanged (`rs_spec`, `rs_spec_of`, `rs_sail`: propext, Classical.choice, Quot.sound).
+- Cones: `RemapProof` 7 → `RS/Proof` 8 (5 outside `RS/`), `Fn/Scratch/Spec` 15 → 21, `Runs`
+  14 → 13; new `RS/Spec` 13, `RS/Vc` 10.
+- Modules rebuilt 259 of 1077 (most from regenerated `Image/All.lean`); build minutes 29 (whole
+  tree, under memory admission); slowest new module `RS/Proof` 2.4 s; hungriest new module not
+  recorded separately (all RS modules under 2.5 s).

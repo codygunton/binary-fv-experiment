@@ -2462,3 +2462,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to 8cbbc61a (cuts/callees changed: FS); `make -C tools/zmap map test` rc 0, 181
   tests OK; `tools/verify.sh` (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap
   convert status`: 6 of 35 converted, FS among them. Ledger 917 (CvFS).
+
+## S38.5 RS (CvRS, 2026-12-02, branch `cv-rs`)
+- RS converted into `Fn/Scratch/RS`; outside it only: deletions in `Fn/Scratch/Runs.lean`, import
+  lines of `Fn/Scratch/NonVacuous.lean`, `Fn/Scratch/Axioms.lean`, `ZesuExec.lean`;
+  `RemapProof.lean` removed (no other importer).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post of all 35 functions equal
+  to 8cbbc61a (cuts/callees changed: RS); `make -C tools/zmap map test` rc 0, 181 tests OK;
+  `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap
+  convert status`: RS converted. Ledger 917 (CvRS).

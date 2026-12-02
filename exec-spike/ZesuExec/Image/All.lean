@@ -17,6 +17,7 @@ import ZesuExec.Fn.F3.Image
 import ZesuExec.Fn.F6.Image
 import ZesuExec.Fn.Scratch.SA.Image
 import ZesuExec.Fn.Scratch.FS.Image
+import ZesuExec.Fn.Scratch.RS.Image
 
 /-!
 # The global image and the converted functions' images
@@ -74,3 +75,6 @@ theorem ZesuExec.Fn.Scratch.SA.image_sub : ZesuExec.Fn.Scratch.SA.image.Sub Zesu
 
 theorem ZesuExec.Fn.Scratch.FS.image_sub : ZesuExec.Fn.Scratch.FS.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [24]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Scratch.RS.image_sub : ZesuExec.Fn.Scratch.RS.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [25]) (ri := []) (by decide +kernel)

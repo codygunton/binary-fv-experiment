@@ -1,74 +1,16 @@
-import ZesuExec.Fn.Scratch.Vc
-import ZesuExec.Sail.Run
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Scratch.RS.Vc
 
 /-!
-# `scratch_arena.remap` (`RS+0x0`, 35 instructions) meets `RemapPre`/`RemapPost`
+# `scratch_arena.remap` (`RS+0x0`, 35 instructions) over its own image: `RS.rs_spec_of`
 
-Plan `RS`: the entry (budget 22) and `RS+0x8` after the null test (budget 20; region 0 the
-newest chunk's `cap` and `used` words, region 1 the frame). Seven leaves. End theorems
-`RS.rs_spec` and `RS.rs_sail` (in the plan's namespace, named after it, where `zesu-status` looks).
+Plan `RS` (`Vc.lean`): the entry (budget 22) and `RS+0x8` after the null test (budget 20; region 0
+the newest chunk's `cap` and `used` words, region 1 the frame). Seven leaves. `zesu_assemble RS`
+gives `RS.reach` on `RS.image`; `Spec.of_sub` moves it to any image that contains `RS.image`
+(programme plan S38.5). `Final.lean` states the end theorems at `zesuImage`.
 -/
 
 namespace ZesuExec.Fn.Scratch
-open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.Fn.Alloc
-
-def rsAE (e m : Machine) : Prop := m = e ∧ m.pc.toNat = remapEntry ∧ RemapPre e
-def rsAJ (e m : Machine) : Prop :=
-  RemapPre e ∧ m.pc.toNat = remapJ ∧ m.mem = e.mem ∧ (∀ i : Fin 32, i.val ≠ 13 → m.reg i = e.reg i) ∧
-    m.reg 13 = chunks e ∧ chunks e ≠ 0
-
-def shapeRJ (m : Machine) : Shape := [((m.reg 13 + 8, 16), capR), ((m.reg 2 - 16, 16), frameR)]
-
-def rsE : Cut Machine := ⟨addr% RS, SE, rsAE, envS shapeE, fun _ _ => 22⟩
-def rsJ : Cut Machine := ⟨addr% RS + 0x8, SRJ, rsAJ, envS shapeRJ, fun _ _ => 20⟩
-
-def rsPlan : Plan Machine allocImage where
-  cuts := [rsE, rsJ]
-  fuel := 48
-  leaves := fun pc => if pc = addr% RS then rsRunE_leaves else if pc = addr% RS + 0x8 then rsRunJ_leaves
-    else []
-  callee := fun _ => none
-  Post := RemapPost
-
-zesu_plan RS := rsPlan
-
-theorem RS.cut_0 : CutOK RS.plan RS.plan.cuts[0]! :=
-  cutE fun _ _ h => by obtain ⟨rfl, hpc, hpre⟩ := h; exact ⟨hpre.2.1, hpc⟩
-
-theorem RS.cut_8 : CutOK RS.plan RS.plan.cuts[1]! :=
-  cutOK_S (sh := shapeRJ) (fun _ => rfl) fun e m h => by
-    obtain ⟨hpre, hpc, hmem, hreg, h13, hne⟩ := h
-    obtain ⟨hstk, hR, hP, hd⟩ := hpre.2.2 hne
-    have h2 : m.reg 2 = e.reg 2 := hreg 2 (by decide)
-    have hstk' := stack_same hstk h2 hmem
-    refine ⟨?_, ?_, fun i hi s hs => ?_, fun r j hr hj => ?_, hpc⟩
-    · simp only [shapeRJ, List.mem_cons, List.mem_nil_iff, or_false]
-      rintro q (rfl | rfl)
-      · rw [h13]; exact regionOk_cap hR.1 hR.2
-      · exact regionOk_frame hstk'
-    · simp only [shapeRJ, List.map_cons, List.map_nil, List.pairwise_cons, List.mem_singleton,
-        forall_eq, List.Pairwise.nil, and_true, List.not_mem_nil, false_implies, implies_true]
-      rw [h13, h2]; exact hd
-    · simp only [ovRJ] at hs
-      by_cases e13 : i.val = 13
-      · simp [e13] at hs; subst hs; have : i = 13 := Fin.ext e13
-        subst this; show m.reg 13 + 8 + BitVec.ofInt 64 (-8) = m.reg 13; simp; bv_omega
-      by_cases e2 : i.val = 2
-      · simp [e2] at hs; subst hs; have : i = 2 := Fin.ext e2
-        subst this; show m.reg 2 - 16 + BitVec.ofInt 64 16 = m.reg 2; simp [BitVec.sub_add_cancel]
-      simp [e13, e2] at hs
-    · simp only [List.length_cons, List.length_nil] at hr
-      have hr2 : r = 0 ∨ r = 1 := by omega
-      rcases hr2 with rfl | rfl
-      · have hj16 : j < 16 := by simpa [Env.size, entryEnv, shapeRJ] using hj
-        simp only [Env.base, entryEnv, shapeRJ, List.map_cons, List.map_nil, List.getD_cons_zero, h13,
-          hmem]
-        exact hP j hj16
-      · have hj16 : j < 16 := by simpa [Env.size, entryEnv, shapeRJ] using hj
-        simp only [Env.base, entryEnv, shapeRJ, List.map_cons, List.map_nil, List.getD_cons_succ,
-          List.getD_cons_zero]
-        simpa using hstk'.2.2.2 j hj16
+open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.Fn.Scratch.RS
 
 /-! ## Entry leaves -/
 
@@ -257,13 +199,10 @@ theorem RS.leaf_8_4 :
 
 zesu_assemble RS
 
-theorem RS.rs_spec : Spec zesuImage remapEntry 22 RemapPre RemapPost := fun m hpc hpre => by
-  obtain ⟨k, m', hk, hr, hq⟩ := RS.reach rsE (by simp [RS.plan, rsPlan]) m m ⟨rfl, hpc, hpre⟩
-  exact ⟨k, m', hk, runsIn_text hr, hq⟩
+theorem RS.rs_spec_image : Spec RS.image remapEntry RS.bound RemapPre RemapPost := fun m hpc hpre =>
+  RS.reach rsE (by simp [RS.plan, rsPlan]) m m ⟨rfl, hpc, hpre⟩
 
-theorem RS.rs_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : SailLink.Rel zesuImage m s)
-    (hpc : m.pc.toNat = remapEntry) (hpre : RemapPre m) :
-    SailLink.SailReaches zesuImage 22 (fun s' => ∃ m', SailLink.Rel zesuImage m' s' ∧ RemapPost m m') s :=
-  SailLink.sail_reaches h (RS.rs_spec m hpc hpre)
+theorem RS.rs_spec_of (img : Image) (h : RS.image.Sub img) : RS.Contract img :=
+  Spec.of_sub h RS.rs_spec_image fun _ hp => hp
 
 end ZesuExec.Fn.Scratch

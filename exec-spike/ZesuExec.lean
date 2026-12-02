@@ -16,7 +16,7 @@ import ZesuExec.Fn.F0.Sail
 import ZesuExec.Fn.Alloc.Final
 import ZesuExec.Fn.Alloc.FreeF.Final
 import ZesuExec.Fn.Alloc.NonVacuous
-import ZesuExec.Fn.Scratch.RemapProof
+import ZesuExec.Fn.Scratch.RS.Final
 import ZesuExec.Fn.Scratch.NonVacuous
 import ZesuExec.Fn.Scratch.AllocNonVacuous
 import ZesuExec.Fn.F0.Spec
