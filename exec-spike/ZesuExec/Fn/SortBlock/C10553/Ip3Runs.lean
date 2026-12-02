@@ -1,123 +1,13 @@
-import ZesuExec.Fn.SortBlock.C10553.Ip3States
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SortBlock.C10553.Ip3RunDefs
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R1
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R2
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R3
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R4
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R5
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R6
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R7
+import ZesuExec.Fn.SortBlock.C10553.Ip3Run.R8
 
-/-!
-# `sort.block.block__anon_10553`: runs of the in-place pair loop (programme plan S28, phase P3)
-
-One run per cut point of the pair loop `B10553+0x3edc … B10553+0x5684`: from the frame state `SF` at
-call returns, joins and loop heads, from `SBK` (`Ip3States.lean`) at the 22 byte-swap loops; `B10553+0x4580` (`blockSwap(blockA.start, minA)`) has a second run
-from `SB1` for `minA = blockA.start` (the two addresses coincide).
--/
-
-namespace ZesuExec.Fn.SortBlock.C10553
-open ZesuExec ZesuExec.Sym
-
-sym_run runI3_adac := run zesuImage netStops 400 addr% B10553 + 0x3edc (SF cfg)
-sym_run runI3_add0 := run zesuImage netStops 400 addr% B10553 + 0x3f00 (SF cfg)
-sym_run runI3_adfc := run zesuImage netStops 400 addr% B10553 + 0x3f2c (SF cfg)
-sym_run runI3_aed0 := run zesuImage netStops 400 addr% B10553 + 0x4000 (SF cfg)
-sym_run runI3_af2c := run zesuImage netStops 400 addr% B10553 + 0x405c (SF cfg)
-sym_run runI3_af6c := run zesuImage netStops 400 addr% B10553 + 0x409c (SF cfg)
-sym_run runI3_af88 := run zesuImage netStops 400 addr% B10553 + 0x40b8 (SF cfg)
-sym_run runI3_afd4 := run zesuImage netStops 400 addr% B10553 + 0x4104 (SF cfg)
-sym_run runI3_afe4 := run zesuImage netStops 400 addr% B10553 + 0x4114 (SBK cfg 14 (some 13) 15 none)
-sym_run runI3_b020 := run zesuImage netStops 400 addr% B10553 + 0x4150 (SF cfg)
-sym_run runI3_b048 := run zesuImage netStops 400 addr% B10553 + 0x4178 (SF cfg)
-sym_run runI3_b07c := run zesuImage netStops 400 addr% B10553 + 0x41ac (SF cfg)
-sym_run runI3_b09c := run zesuImage netStops 400 addr% B10553 + 0x41cc (SBK cfg 15 none 14 none)
-sym_run runI3_b0c8 := run zesuImage netStops 400 addr% B10553 + 0x41f8 (SF cfg)
-sym_run runI3_b0f0 := run zesuImage netStops 400 addr% B10553 + 0x4220 (SF cfg)
-sym_run runI3_b114 := run zesuImage netStops 400 addr% B10553 + 0x4244 (SF cfg)
-sym_run runI3_b134 := run zesuImage netStops 400 addr% B10553 + 0x4264 (SF cfg)
-sym_run runI3_b148 := run zesuImage netStops 400 addr% B10553 + 0x4278 (SF cfg)
-sym_run runI3_b168 := run zesuImage netStops 400 addr% B10553 + 0x4298 (SF cfg)
-sym_run runI3_b19c := run zesuImage netStops 400 addr% B10553 + 0x42cc (SF cfg)
-sym_run runI3_b1cc := run zesuImage netStops 400 addr% B10553 + 0x42fc (SF cfg)
-sym_run runI3_b1dc := run zesuImage netStops 400 addr% B10553 + 0x430c (SF cfg)
-sym_run runI3_b1fc := run zesuImage netStops 400 addr% B10553 + 0x432c (SF cfg)
-sym_run runI3_b258 := run zesuImage netStops 400 addr% B10553 + 0x4388 (SF cfg)
-sym_run runI3_b29c := run zesuImage netStops 400 addr% B10553 + 0x43cc (SF cfg)
-sym_run runI3_b2b4 := run zesuImage netStops 400 addr% B10553 + 0x43e4 (SF cfg)
-sym_run runI3_b300 := run zesuImage netStops 400 addr% B10553 + 0x4430 (SF cfg)
-sym_run runI3_b33c := run zesuImage netStops 400 addr% B10553 + 0x446c (SF cfg)
-sym_run runI3_b380 := run zesuImage netStops 400 addr% B10553 + 0x44b0 (SF cfg)
-sym_run runI3_b3a0 := run zesuImage netStops 400 addr% B10553 + 0x44d0 (SF cfg)
-sym_run runI3_b3c0 := run zesuImage netStops 400 addr% B10553 + 0x44f0 (SF cfg)
-sym_run runI3_b410 := run zesuImage netStops 400 addr% B10553 + 0x4540 (SF cfg)
-sym_run runI3_b43c := run zesuImage netStops 400 addr% B10553 + 0x456c (SF cfg)
-sym_run runI3_b450a := run zesuImage netStops 400 addr% B10553 + 0x4580 (SBK cfg 13 (some 12) 14 none)
-sym_run runI3_b450b := run zesuImage netStops 400 addr% B10553 + 0x4580 (SB1 cfg 13 (some 12) 14)
-sym_run runI3_b48c := run zesuImage netStops 400 addr% B10553 + 0x45bc (SBK cfg 20 (some 10) 11 none)
-sym_run runI3_b4fc := run zesuImage netStops 400 addr% B10553 + 0x462c (SF cfg)
-sym_run runI3_b540 := run zesuImage netStops 400 addr% B10553 + 0x4670 (SF cfg)
-sym_run runI3_b554 := run zesuImage netStops 400 addr% B10553 + 0x4684 (SF cfg)
-sym_run runI3_b570 := run zesuImage netStops 400 addr% B10553 + 0x46a0 (SF cfg)
-sym_run runI3_b594 := run zesuImage netStops 400 addr% B10553 + 0x46c4 (SF cfg)
-sym_run runI3_b62c := run zesuImage netStops 400 addr% B10553 + 0x475c (SF cfg)
-sym_run runI3_b644 := run zesuImage netStops 400 addr% B10553 + 0x4774 (SF cfg)
-sym_run runI3_b678 := run zesuImage netStops 400 addr% B10553 + 0x47a8 (SF cfg)
-sym_run runI3_b69c := run zesuImage netStops 400 addr% B10553 + 0x47cc (SF cfg)
-sym_run runI3_b6bc := run zesuImage netStops 400 addr% B10553 + 0x47ec (SF cfg)
-sym_run runI3_b6d0 := run zesuImage netStops 400 addr% B10553 + 0x4800 (SF cfg)
-sym_run runI3_b6f0 := run zesuImage netStops 400 addr% B10553 + 0x4820 (SF cfg)
-sym_run runI3_b748 := run zesuImage netStops 400 addr% B10553 + 0x4878 (SF cfg)
-sym_run runI3_b75c := run zesuImage netStops 400 addr% B10553 + 0x488c (SBK cfg 5 none 17 none)
-sym_run runI3_b7a8 := run zesuImage netStops 400 addr% B10553 + 0x48d8 (SF cfg)
-sym_run runI3_b7bc := run zesuImage netStops 400 addr% B10553 + 0x48ec (SBK cfg 5 none 17 none)
-sym_run runI3_b7e8 := run zesuImage netStops 400 addr% B10553 + 0x4918 (SF cfg)
-sym_run runI3_b7f8 := run zesuImage netStops 400 addr% B10553 + 0x4928 (SF cfg)
-sym_run runI3_b80c := run zesuImage netStops 400 addr% B10553 + 0x493c (SBK cfg 16 none 15 none)
-sym_run runI3_b838 := run zesuImage netStops 400 addr% B10553 + 0x4968 (SF cfg)
-sym_run runI3_b85c := run zesuImage netStops 400 addr% B10553 + 0x498c (SF cfg)
-sym_run runI3_b86c := run zesuImage netStops 400 addr% B10553 + 0x499c (SF cfg)
-sym_run runI3_b88c := run zesuImage netStops 400 addr% B10553 + 0x49bc (SF cfg)
-sym_run runI3_b92c := run zesuImage netStops 400 addr% B10553 + 0x4a5c (SF cfg)
-sym_run runI3_b958 := run zesuImage netStops 400 addr% B10553 + 0x4a88 (SF cfg)
-sym_run runI3_b964 := run zesuImage netStops 400 addr% B10553 + 0x4a94 (SF cfg)
-sym_run runI3_b9b8 := run zesuImage netStops 400 addr% B10553 + 0x4ae8 (SF cfg)
-sym_run runI3_b9fc := run zesuImage netStops 400 addr% B10553 + 0x4b2c (SF cfg)
-sym_run runI3_ba10 := run zesuImage netStops 400 addr% B10553 + 0x4b40 (SBK cfg 16 (some 15) 17 none)
-sym_run runI3_ba3c := run zesuImage netStops 400 addr% B10553 + 0x4b6c (SF cfg)
-sym_run runI3_ba54 := run zesuImage netStops 400 addr% B10553 + 0x4b84 (SF cfg)
-sym_run runI3_ba6c := run zesuImage netStops 400 addr% B10553 + 0x4b9c (SBK cfg 16 (some 15) 17 (some 15))
-sym_run runI3_baa0 := run zesuImage netStops 400 addr% B10553 + 0x4bd0 (SF cfg)
-sym_run runI3_bab4 := run zesuImage netStops 400 addr% B10553 + 0x4be4 (SBK cfg 15 (some 14) 16 none)
-sym_run runI3_baf4 := run zesuImage netStops 400 addr% B10553 + 0x4c24 (SF cfg)
-sym_run runI3_bb08 := run zesuImage netStops 400 addr% B10553 + 0x4c38 (SBK cfg 13 (some 12) 14 none)
-sym_run runI3_bb50 := run zesuImage netStops 400 addr% B10553 + 0x4c80 (SF cfg)
-sym_run runI3_bb60 := run zesuImage netStops 400 addr% B10553 + 0x4c90 (SBK cfg 14 (some 13) 15 none)
-sym_run runI3_bbe8 := run zesuImage netStops 400 addr% B10553 + 0x4d18 (SF cfg)
-sym_run runI3_bc64 := run zesuImage netStops 400 addr% B10553 + 0x4d94 (SF cfg)
-sym_run runI3_bc84 := run zesuImage netStops 400 addr% B10553 + 0x4db4 (SF cfg)
-sym_run runI3_bcac := run zesuImage netStops 400 addr% B10553 + 0x4ddc (SBK cfg 12 none 11 none)
-sym_run runI3_bd28 := run zesuImage netStops 400 addr% B10553 + 0x4e58 (SBK cfg 10 none 26 none)
-sym_run runI3_be50 := run zesuImage netStops 400 addr% B10553 + 0x4f80 (SF cfg)
-sym_run runI3_be64 := run zesuImage netStops 400 addr% B10553 + 0x4f94 (SBK cfg 17 none 16 none)
-sym_run runI3_bef8 := run zesuImage netStops 400 addr% B10553 + 0x5028 (SF cfg)
-sym_run runI3_bf10 := run zesuImage netStops 400 addr% B10553 + 0x5040 (SBK cfg 16 (some 15) 17 (some 15))
-sym_run runI3_bf54 := run zesuImage netStops 400 addr% B10553 + 0x5084 (SF cfg)
-sym_run runI3_bf64 := run zesuImage netStops 400 addr% B10553 + 0x5094 (SBK cfg 5 (some 17) 6 none)
-sym_run runI3_bf90 := run zesuImage netStops 400 addr% B10553 + 0x50c0 (SF cfg)
-sym_run runI3_bfa0 := run zesuImage netStops 400 addr% B10553 + 0x50d0 (SF cfg)
-sym_run runI3_bfb0 := run zesuImage netStops 400 addr% B10553 + 0x50e0 (SBK cfg 16 (some 15) 17 none)
-sym_run runI3_bfdc := run zesuImage netStops 400 addr% B10553 + 0x510c (SF cfg)
-sym_run runI3_c050 := run zesuImage netStops 400 addr% B10553 + 0x5180 (SF cfg)
-sym_run runI3_c064 := run zesuImage netStops 400 addr% B10553 + 0x5194 (SBK cfg 13 (some 12) 14 (some 12))
-sym_run runI3_c0e4 := run zesuImage netStops 400 addr% B10553 + 0x5214 (SF cfg)
-sym_run runI3_c120 := run zesuImage netStops 400 addr% B10553 + 0x5250 (SF cfg)
-sym_run runI3_c150 := run zesuImage netStops 400 addr% B10553 + 0x5280 (SF cfg)
-sym_run runI3_c164 := run zesuImage netStops 400 addr% B10553 + 0x5294 (SF cfg)
-sym_run runI3_c180 := run zesuImage netStops 400 addr% B10553 + 0x52b0 (SF cfg)
-sym_run runI3_c1a4 := run zesuImage netStops 400 addr% B10553 + 0x52d4 (SF cfg)
-sym_run runI3_c254 := run zesuImage netStops 400 addr% B10553 + 0x5384 (SF cfg)
-sym_run runI3_c280 := run zesuImage netStops 400 addr% B10553 + 0x53b0 (SF cfg)
-sym_run runI3_c2f0 := run zesuImage netStops 400 addr% B10553 + 0x5420 (SF cfg)
-sym_run runI3_c360 := run zesuImage netStops 400 addr% B10553 + 0x5490 (SF cfg)
-sym_run runI3_c380 := run zesuImage netStops 400 addr% B10553 + 0x54b0 (SF cfg)
-sym_run runI3_c39c := run zesuImage netStops 400 addr% B10553 + 0x54cc (SBK cfg 12 none 11 none)
-sym_run runI3_c430 := run zesuImage netStops 400 addr% B10553 + 0x5560 (SBK cfg 10 none 25 none)
-sym_run runI3_c500 := run zesuImage netStops 400 addr% B10553 + 0x5630 (SF cfg)
-sym_run runI3_c540 := run zesuImage netStops 400 addr% B10553 + 0x5670 (SF cfg)
-sym_run runI3_c554 := run zesuImage netStops 400 addr% B10553 + 0x5684 (SBK cfg 17 none 16 none)
-
-end ZesuExec.Fn.SortBlock.C10553
+/-! The runs of `Ip3Runs.lean`, split for parallel elaboration (plan S38.2): definitions in
+`Ip3RunDefs.lean`, runs in `Ip3Run/R1.lean` … `R8.lean`.
+Rendered by `python3 tools/splitruns.py split`; edit with `join` and `split`. -/
