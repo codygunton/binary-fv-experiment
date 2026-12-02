@@ -1,7 +1,8 @@
 import ZesuExec.Fn.Memset.Spec
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Memset.Image
+import ZesuExec.Fn.SvcSteps
 
-/-! # `memset`: the code facts its proof reads from `zesuImage` (kernel evaluation) -/
+/-! # `memset`: the code facts its proof reads from its own `image` (kernel evaluation) -/
 
 namespace ZesuExec.Fn.Memset
 open ZesuExec ZesuExec.Sym
@@ -11,9 +12,9 @@ def addiWord (b : Nat) : Nat := b * 2 ^ 20 + 0x60013
 
 /-! ## The table's words, one block of at most 256 words at a time
 
-`zesuImage.word? pc` scans the image's segments for every `pc`, so one `decide` over the
-table's 768 words evaluated the image 768 times (41 GiB, S37). Instead each block of at most
-64 entries is checked once, against the one segment that meets it (rule 26). -/
+`img.word? pc` scans the image's segments for every `pc`, so one `decide` over the table's 768
+words evaluated `zesuImage` 768 times (41 GiB, S37). Instead each block of at most 64 entries is
+checked once, against the one segment of `image` (`Image.lean`) that meets it (rule 26). -/
 
 /-- `t` meets the bytes `[lo, hi]`. -/
 def segHits (lo hi : Nat) (t : Seg) : Bool :=
@@ -81,15 +82,15 @@ def entriesOk (b0 n : Nat) (s : Seg) : Bool :=
     s.word? (table + 16 * (b0 + j) + 4) == some (addiWord (b0 + j)) &&
     s.word? (table + 16 * (b0 + j) + 8) == some 0x8067
 
-/-- Entries `b0`, …, `b0 + n - 1` (`4 n` words) in the one segment of `zesuImage` holding them. -/
+/-- Entries `b0`, …, `b0 + n - 1` (`4 n` words) in the one segment of `image` holding them. -/
 def blockOk (b0 n : Nat) : Bool :=
-  segCheck zesuImage (table + 16 * b0) (table + 16 * (b0 + n) - 1) (entriesOk b0 n)
+  segCheck image (table + 16 * b0) (table + 16 * (b0 + n) - 1) (entriesOk b0 n)
 
 theorem block_words {b0 n : Nat} (h : blockOk b0 n = true) {b : Nat} (h0 : b0 ≤ b)
     (h1 : b < b0 + n) :
-    zesuImage.word? (table + 16 * b) = some 0x81652073 ∧
-    zesuImage.word? (table + 16 * b + 4) = some (addiWord b) ∧
-    zesuImage.word? (table + 16 * b + 8) = some 0x8067 := by
+    image.word? (table + 16 * b) = some 0x81652073 ∧
+    image.word? (table + 16 * b + 4) = some (addiWord b) ∧
+    image.word? (table + 16 * b + 8) = some 0x8067 := by
   obtain ⟨s, hc, hs⟩ := segCheck_spec h
   have hj := List.all_eq_true.mp hc (b - b0) (List.mem_range.mpr (by omega))
   rw [show b0 + (b - b0) = b by omega] at hj
@@ -118,16 +119,16 @@ theorem table_range :
 
 /-- The table: entry `b` is `csrs 0x816, a0; addi zero, a2, b; ret`. -/
 theorem table_words : ∀ b : Fin 256,
-    fetchI zesuImage (table + 16 * b.val) = none ∧
-    Svc.fetch zesuImage (table + 16 * b.val) = some 0x81652073 ∧
-    Svc.fetch zesuImage (table + 16 * b.val + 4) = some (addiWord b.val) ∧
-    fetchI zesuImage (table + 16 * b.val + 8) = some (.jalr 0 1 0) ∧
+    fetchI image (table + 16 * b.val) = none ∧
+    Svc.fetch image (table + 16 * b.val) = some 0x81652073 ∧
+    Svc.fetch image (table + 16 * b.val + 4) = some (addiWord b.val) ∧
+    fetchI image (table + 16 * b.val + 8) = some (.jalr 0 1 0) ∧
     Svc.isAddiX0 (addiWord b.val) = true ∧ Decode.reg (addiWord b.val) 15 = 12 ∧
     Svc.byteImm? (addiWord b.val) = some (BitVec.ofNat 8 b.val) := by
   intro ⟨b, hb⟩
-  obtain ⟨w0, w1, w2⟩ : zesuImage.word? (table + 16 * b) = some 0x81652073 ∧
-      zesuImage.word? (table + 16 * b + 4) = some (addiWord b) ∧
-      zesuImage.word? (table + 16 * b + 8) = some 0x8067 := by
+  obtain ⟨w0, w1, w2⟩ : image.word? (table + 16 * b) = some 0x81652073 ∧
+      image.word? (table + 16 * b + 4) = some (addiWord b) ∧
+      image.word? (table + 16 * b + 8) = some 0x8067 := by
     by_cases h1 : b < 64; · exact block_words block0 (by omega) (by omega)
     by_cases h2 : b < 128; · exact block_words block1 (by omega) (by omega)
     by_cases h3 : b < 192; · exact block_words block2 (by omega) (by omega)
@@ -146,16 +147,16 @@ theorem table_words : ∀ b : Fin 256,
   · unfold Svc.fetch; rw [if_pos (hin 4 (by decide) (by decide)), w1]
   · unfold fetchI; rw [if_pos (hin 8 (by decide) (by decide)), w2]; decide
 
-theorem fetch_bne : fetchI zesuImage addr% memset = some (.bne 11 0 16) := by decide +kernel
-theorem fetch_zero_csr : fetchI zesuImage addr% memset + 0x4 = none := by decide +kernel
-theorem svc_zero_w0 : Svc.fetch zesuImage addr% memset + 0x4 = some 0x81652073 := by decide +kernel
-theorem svc_zero_w1 : Svc.fetch zesuImage addr% memset + 0x8 = some 0x00060013 := by decide +kernel
-theorem fetch_zero_ret : fetchI zesuImage addr% memset + 0xc = some (.jalr 0 1 0) := by decide +kernel
-theorem fetch_andi : fetchI zesuImage addr% memset + 0x10 = some (.andi 11 11 0xff) := by decide +kernel
-theorem fetch_slli : fetchI zesuImage addr% memset + 0x14 = some (.slli 11 11 4) := by decide +kernel
-theorem fetch_auipc : fetchI zesuImage addr% memset + 0x18 = some (.auipc 5 0) := by decide +kernel
-theorem fetch_addi : fetchI zesuImage addr% memset + 0x1c = some (.addi 5 5 0x18) := by decide +kernel
-theorem fetch_add : fetchI zesuImage addr% memset + 0x20 = some (.add 5 5 11) := by decide +kernel
-theorem fetch_jr : fetchI zesuImage addr% memset + 0x24 = some (.jalr 0 5 0) := by decide +kernel
+theorem fetch_bne : fetchI image addr% memset = some (.bne 11 0 16) := by decide +kernel
+theorem fetch_zero_csr : fetchI image addr% memset + 0x4 = none := by decide +kernel
+theorem svc_zero_w0 : Svc.fetch image addr% memset + 0x4 = some 0x81652073 := by decide +kernel
+theorem svc_zero_w1 : Svc.fetch image addr% memset + 0x8 = some 0x00060013 := by decide +kernel
+theorem fetch_zero_ret : fetchI image addr% memset + 0xc = some (.jalr 0 1 0) := by decide +kernel
+theorem fetch_andi : fetchI image addr% memset + 0x10 = some (.andi 11 11 0xff) := by decide +kernel
+theorem fetch_slli : fetchI image addr% memset + 0x14 = some (.slli 11 11 4) := by decide +kernel
+theorem fetch_auipc : fetchI image addr% memset + 0x18 = some (.auipc 5 0) := by decide +kernel
+theorem fetch_addi : fetchI image addr% memset + 0x1c = some (.addi 5 5 0x18) := by decide +kernel
+theorem fetch_add : fetchI image addr% memset + 0x20 = some (.add 5 5 11) := by decide +kernel
+theorem fetch_jr : fetchI image addr% memset + 0x24 = some (.jalr 0 5 0) := by decide +kernel
 
 end ZesuExec.Fn.Memset

@@ -1,5 +1,5 @@
 import ZesuExec.Fn.BaDetect.Spec
-import ZesuExec.Fn.Memset.Proof
+import ZesuExec.Fn.Memset.Final
 import ZesuExec.Vc.Assemble
 
 /-!

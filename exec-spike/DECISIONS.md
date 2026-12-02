@@ -1456,3 +1456,26 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## Memset: D-S38.5-Memset-a–c. `memset` converted (CvMemset, 2026-12-02, branch `cv-memset`)
+
+### Memset D-S38.5-Memset-a. `Pre` stays in `Spec.lean`; no `PreAt`
+- **Question:** RECIPE step 3 turns `Pre` into `PreAt img`; memset's `Pre` (return address
+  aligned, destination empty or present RAM) mentions no image. **Options:** (a) `PreAt img :=`
+  the same body, `Pre` restated in `Final.lean`; (b) keep `Pre` in `Spec.lean`, `Contract img :=
+  Spec img entry bound Pre Post`. **Choice:** (b). **Rule:** anything else: fewer trusted lines.
+  **Evidence:** `Fn/Memset/Spec.lean` `Pre`. **Undo:** add `PreAt` and move `Pre` to `Final.lean`.
+
+### Memset D-S38.5-Memset-b. `nvMachine`, `pre_nonvacuous` moved from `Sail.lean` to `Final.lean`
+- **Choice:** as RECIPE step 6 (`Final.lean` holds the witness); `Sail.lean` imports `Final.lean`.
+  Names, statements and axiom lists unchanged. **Rule:** S38.5 layout. **Undo:** move them back.
+
+### Memset D-S38.5-Memset-c. Callers' import lines with cones above 100
+- **Question:** `memset_spec` moved to `Final.lean`, so `SortBlock/C10553/Ip1Lib.lean` (cone 175)
+  and `SortBlock/C9057/Callees.lean` (cone 186) must import `Memset.Final` instead of
+  `Memset.Proof`; the per-edit limit is 100 modules. **Options:** (a) leave them (they no longer
+  build); (b) change the one import line. **Choice:** (b): both import `Memset.Proof`, whose cone
+  (264) this conversion rebuilds anyway, so their cones are subsets and the branch's rebuild set
+  does not grow (whole-tree build: 346 rebuilt). `BaDetect/Plan.lean` (cone 8) likewise.
+  **Rule:** anything else: smaller scope. **Undo:** revert the three import lines with the
+  conversion.

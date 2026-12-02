@@ -1,6 +1,5 @@
-import ZesuExec.Fn.SvcSteps
-import ZesuExec.Image.Gen
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Memset.Addr
+import ZesuExec.Fn.Base
 
 /-!
 # `memset` (`memset+0x0`, 1,036 instructions): contract
@@ -21,6 +20,9 @@ fill `[a0, a0 + a2)` with the byte `b`) and a return.
 `Pre`: the return address is 4-aligned and the destination is empty or present RAM.
 `Post`: memory is `fillMem` with the low byte of `a1`; `pc` is the return address; every register
 except `t0` (`x5`) and `a1` (`x11`) is unchanged.
+
+Neither mentions an image, so `Pre` serves every image: `Contract img` is `Spec` over `img`
+(programme plan S38.5); `Final.lean` states it at `zesuImage` (`memset_spec`).
 -/
 
 namespace ZesuExec.Fn.Memset
@@ -39,5 +41,8 @@ def Post (m m' : Machine) : Prop :=
   m'.mem = fillMem m.mem (m.reg 10).toNat (m.reg 12).toNat ((m.reg 11).setWidth 8) ∧
   m'.pc = (m.reg 1 &&& ~~~(1 : Word)) ∧
   ∀ i : Fin 32, i ≠ 5 → i ≠ 11 → m'.reg i = m.reg i
+
+/-- `memset`'s contract over the image `img`. -/
+def Contract (img : Image) : Prop := Spec img entry bound Pre Post
 
 end ZesuExec.Fn.Memset

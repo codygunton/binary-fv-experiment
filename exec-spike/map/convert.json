@@ -14,6 +14,9 @@
   {"item": "F1", "dir": "ZesuExec/Fn/F1", "converted": true, "functions": [
    {"ns": "F1", "lean_ns": "ZesuExec.Fn.F1", "dir": "ZesuExec/Fn/F1",
     "symbols": ["array_list.Aligned([32]u8,null).ensureTotalCapacity"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "Memset", "dir": "ZesuExec/Fn/Memset", "converted": true, "functions": [
+   {"ns": "memset", "lean_ns": "ZesuExec.Fn.Memset", "dir": "ZesuExec/Fn/Memset",
+    "symbols": ["memset"], "rodata": []}]}
  ]
 }
