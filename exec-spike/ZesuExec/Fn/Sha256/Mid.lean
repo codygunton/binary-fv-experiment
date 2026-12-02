@@ -1,6 +1,5 @@
 import ZesuExec.Fn.Sha256.Seg
 import ZesuExec.Fn.Sha256.Facts
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -56,7 +55,7 @@ structure Mid (m0 m : Machine) : Prop where
   stage : ∀ j < 8, (m.mem (stageW + BitVec.ofNat 64 j)).isSome
 
 /-- The numbers `Pre` gives about the stack: `spM` is 16-aligned and its frame lies in RAM. -/
-theorem spM_facts {m0 : Machine} (h : Pre m0) :
+theorem spM_facts {m0 : Machine} (h : PreAt image m0) :
     (spM m0).toNat = (m0.reg 2).toNat - frameSize ∧ (spM m0).toNat % 16 = 0 ∧
       Layout.ramLo ≤ (spM m0).toNat ∧ (spM m0).toNat + frameSize ≤ Layout.ramHi := by
   obtain ⟨-, ⟨hal, hlo, hhi, -⟩, -⟩ := h
@@ -75,11 +74,11 @@ theorem envM_size0 (m : Machine) : (envM m).size 0 = 0xe0 := rfl
 
 /-- A symbolic piece in shape `shapeM` from a machine satisfying `Mid`. -/
 theorem segM {cuts : List Nat} {fuel pc : Nat} {ls : List Leaf}
-    (h : run zesuImage cuts fuel pc SM = some ls) {m0 m : Machine} (hpre : Pre m0)
-    (hmid : Mid m0 m) (hro : RodataLoaded zesuImage m) (hpc : m.pc.toNat = pc) :
+    (h : run image cuts fuel pc SM = some ls) {m0 m : Machine} (hpre : PreAt image m0)
+    (hmid : Mid m0 m) (hro : RodataLoaded image m) (hpc : m.pc.toNat = pc) :
     ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval (envM m) = true) ∧
       ((∀ o ∈ l.obligs, o.holds (envM m)) →
-        ∃ m', RunsIn zesuImage l.S.steps m m' ∧ Match (envM m) l.S m' ∧
+        ∃ m', RunsIn image l.S.steps m m' ∧ Match (envM m) l.S m' ∧
           ExitOk (envM m) l.exit m' ∧ SameOutside (InRange (m.reg 2) 0xe0) m m') := by
   obtain ⟨_, hal, hlo, hhi⟩ := spM_facts hpre
   rw [← hmid.sp] at hal hlo hhi
@@ -257,7 +256,7 @@ structure Nums (m0 : Machine) : Prop where
   olo : plat% ramAddr ≤ (m0.reg 12).toNat
   ohi : (m0.reg 12).toNat + 32 ≤ 0xc0000000
 
-theorem nums {m0 : Machine} (h : Pre m0) : Nums m0 := by
+theorem nums {m0 : Machine} (h : PreAt image m0) : Nums m0 := by
   have h' := h
   obtain ⟨-, -, -, -, hout, -, -, hdis, -⟩ := h'
   obtain ⟨hspn, hspal, hsplo, hsphi⟩ := spM_facts h

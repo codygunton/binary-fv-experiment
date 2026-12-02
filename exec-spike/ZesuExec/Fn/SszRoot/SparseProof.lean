@@ -1,5 +1,5 @@
 import ZesuExec.Fn.SszRoot.SparseRec
-import ZesuExec.Fn.Sha256.Proof
+import ZesuExec.Fn.Sha256.Final
 import ZesuExec.Image.Names
 import ZesuExec.Platform
 

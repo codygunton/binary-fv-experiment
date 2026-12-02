@@ -1,5 +1,5 @@
 import ZesuExec.Fn.SszRoot.Model
-import ZesuExec.Fn.Sha256.Spec
+import ZesuExec.Fn.Sha256.Final
 import ZesuExec.Image.Names
 
 /-!

@@ -2355,3 +2355,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 convert `zkvm_sha256` (CvSha256, 2026-12-02, branch `cv-sha256`)
+- `Fn/Sha256` converted by `OPEN/convert/RECIPE.md`; `Image/All.lean` regenerated
+  (`zkvm_sha256` `image_sub`); theorem `pad` renamed `pad_blocks`; `Pre` reuses
+  `msgOf._proof_1` (DECISIONS Sha256-a, -b, -c).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions equal to 8cbbc61a; `make -C tools/zmap map test` rc 0, 181 tests OK;
+  `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check` PASS);
+  `zmap convert status`: `zkvm_sha256` converted (6 of 35). Ledger 917 (CvSha256).

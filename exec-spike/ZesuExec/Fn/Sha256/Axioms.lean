@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Sha256.Proof
+import ZesuExec.Fn.Sha256.Final
 import ZesuExec.Fn.Sha256.Sail
 import ZesuExec.Fn.Sha256.Snap
 
@@ -9,6 +9,12 @@ info: 'ZesuExec.Fn.Sha256.sha256_spec' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.Sha256.sha256_spec
+
+/--
+info: 'ZesuExec.Fn.Sha256.sha256_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Sha256.sha256_spec_of
 
 /--
 info: 'ZesuExec.Fn.Sha256.sha256_sail' depends on axioms: [propext, Classical.choice, Quot.sound]

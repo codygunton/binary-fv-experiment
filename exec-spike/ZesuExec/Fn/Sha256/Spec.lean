@@ -1,6 +1,6 @@
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Sha256.Addr
+import ZesuExec.Fn.Base
 import ZesuExec.Fn.SvcSteps
-import ZesuExec.Image.Names
 
 /-!
 # `zkvm_sha256` (`zkvm_sha256+0x0`, 242 instructions): contract
@@ -27,6 +27,10 @@ the frame, the bump words and the staging word.
 
 `Post`: return; `a0 = 0`; the 32 bytes at `out` are `Sha256.hash` of the input; the bump words;
 memory changed only in the frame, `out`, the bump words and the staging word.
+
+The contract is stated over any image `img` (programme plan S38.5): `PreAt img` and `Post`;
+`Contract img` is `Spec` over `img` for every input length. `Final.lean` states it at `zesuImage`
+(`Pre`, `sha256_spec`).
 -/
 
 namespace ZesuExec.Fn.Sha256
@@ -56,8 +60,8 @@ def bumpR : Word × Nat := (BitVec.ofNat 64 bump, 16)
 def stageR : Word × Nat := (BitVec.ofNat 64 Layout.extraParams, 8)
 def inR (m : Machine) : Word × Nat := (m.reg 10, (m.reg 11).toNat)
 
-def Pre (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m frameSize ∧ RetAligned m ∧
+def PreAt (img : Image) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m frameSize ∧ RetAligned m ∧
   ((m.reg 11).toNat = 0 ∨ srcOk m.mem (m.reg 10).toNat (m.reg 11).toNat = true) ∧
   dstOk m.mem (m.reg 12).toNat 32 = true ∧ dstOk m.mem bump 16 = true ∧
   dstOk m.mem Layout.extraParams 8 = true ∧
@@ -73,5 +77,9 @@ def Written (m : Machine) (a : Word) : Prop :=
 def Post (m m' : Machine) : Prop :=
   Returns m m' ∧ m'.reg 10 = 0 ∧ BytesAt m' (m.reg 12) (ZesuExec.Sha256.hash (msgOf m)) ∧
   BytesAt m' (BitVec.ofNat 64 bump) bumpBytes ∧ SameOutside (Written m) m m'
+
+/-- `zkvm_sha256`'s contract over the image `img`, for an input of `n` bytes. -/
+def Contract (img : Image) : Prop :=
+  ∀ n, Spec img entry (bound n) (fun m => PreAt img m ∧ (m.reg 11).toNat = n) Post
 
 end ZesuExec.Fn.Sha256

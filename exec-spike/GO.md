@@ -2100,3 +2100,16 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+
+## S38.5 convert `zkvm_sha256` (CvSha256, 2026-12-02, branch `cv-sha256`)
+- **Converted** (`map/convert.json` item `Sha256`, rodata `.rodata+0x5660`, 32 bytes): `Spec.lean`
+  `PreAt img`, `Contract img` (all input lengths); every run and lemma over `image`;
+  `Proof.lean` `sha256_spec_image`, `sha256_spec_of img (h : image.Sub img)`; `Final.lean` `Pre`,
+  `sha256_spec`, the witness and `pre_nonvacuous`; `SszRoot/Spec`, `SszRoot/SparseProof` import
+  `Final.lean`.
+- **Hashes and axioms:** spec/pre/post of all 35 functions equal to `8cbbc61a`; axiom lists
+  unchanged, `sha256_spec_of` guarded (`[propext, Classical.choice, Quot.sound]`).
+- **Cones (`build.py --cone`, before → after):** `Spec.lean` 33 → 34, `Loop.lean` 15 → 27
+  (SszRoot imports `Final.lean` until it is converted, D-S38.5-Sha256 a).
+- **Build:** modules rebuilt 259 + 22, build minutes 11 + 22 (whole tree under admission);
+  slowest new module `Fn/Sha256/Final` 0.8 s; hungriest new module `Fn/Sha256/Final` 1.45 GiB.

@@ -261,6 +261,8 @@ import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.RunWith
 import ZesuExec.Vc.SoundW
 import ZesuExec.Vc.SoundRec
+import ZesuExec.Fn.Sha256.Addr
+import ZesuExec.Fn.Sha256.Image
 import ZesuExec.Fn.Sha256.Spec
 import ZesuExec.Fn.Sha256.Model
 import ZesuExec.Fn.Sha256.Facts
@@ -274,6 +276,7 @@ import ZesuExec.Fn.Sha256.Tail
 import ZesuExec.Fn.Sha256.Pad
 import ZesuExec.Fn.Sha256.Out
 import ZesuExec.Fn.Sha256.Proof
+import ZesuExec.Fn.Sha256.Final
 import ZesuExec.Fn.Sha256.Sail
 import ZesuExec.Fn.SszRoot.Model
 import ZesuExec.Fn.SszRoot.Spec

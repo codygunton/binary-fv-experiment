@@ -1456,3 +1456,28 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## D-S38.5-Sha256. `zkvm_sha256` converted (CvSha256, 2026-12-02, branch `cv-sha256`)
+
+### Sha256-a. Callers in `SszRoot` import `Sha256/Final.lean`
+- **Question:** `SszRoot/Spec.lean` (`ShaSpec`) names `Sha256.Pre`, which moves to `Final.lean`.
+  **Options:** (a) import `Final.lean` (cone of `SszRoot/Spec.lean` 19 modules); (b) rewrite
+  `ShaSpec` over `Sha256.PreAt zesuImage` (outside this item, changes SszRoot text); (c) keep
+  `Pre` in a Sha256 module that imports the global image (fails `zmap check`). **Choice:** (a),
+  also for `SparseProof.lean`; the cone of a Sha256 proof file grows (Loop 15 → 27) until
+  SszRoot is converted and imports `Sha256/Spec.lean`. **Rule:** RECIPE step 7; anything else:
+  fewer trusted lines. **Undo:** restore the two imports of `Sha256.Spec`/`Sha256.Proof`.
+
+### Sha256-b. Theorem `pad` renamed `pad_blocks`
+- **Question:** with `Final.lean` imported, `Sha256.pad` in `SszRoot/Lemmas.lean` became
+  ambiguous between `ZesuExec.Sha256.pad` (the model) and the theorem `ZesuExec.Fn.Sha256.pad`.
+  **Options:** rename the internal theorem; edit SszRoot (outside this item). **Choice:** rename
+  (`Pad.lean`, `Proof.lean`). **Rule:** anything else: smaller scope. **Undo:** rename back.
+
+### Sha256-c. `Pre` in `Final.lean` reuses `msgOf._proof_1`
+- **Question:** `Pre` with its old text in `Final.lean` elaborated `m.reg 11`'s `NeZero 32` proof as
+  a new `Pre._proof_1` (in `Spec.lean` it shared `msgOf._proof_1`), changing the pre/spec hashes.
+  **Options:** accept (not allowed); `attribute [local instance high] msgOf._proof_1 in def Pre`.
+  **Choice:** the attribute: the elaborated value equals the old one (checked: equals `PreAt`'s
+  body at `zesuImage`; `zesu-status` hashes equal). **Rule:** D-S38.4f (statements identical).
+  **Undo:** drop the attribute line.
