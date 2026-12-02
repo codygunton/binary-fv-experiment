@@ -35,6 +35,9 @@
     "symbols": ["memmove"], "rodata": []}]},
   {"item": "Memset", "dir": "ZesuExec/Fn/Memset", "converted": true, "functions": [
    {"ns": "memset", "lean_ns": "ZesuExec.Fn.Memset", "dir": "ZesuExec/Fn/Memset",
-    "symbols": ["memset"], "rodata": []}]}
+    "symbols": ["memset"], "rodata": []}]},
+  {"item": "MemSwap", "dir": "ZesuExec/Fn/MemSwap", "converted": true, "functions": [
+   {"ns": "Swap9080", "lean_ns": "ZesuExec.Fn.MemSwap.C9080", "dir": "ZesuExec/Fn/MemSwap/C9080",
+    "symbols": ["mem.swap__anon_9080"], "rodata": []}]}
  ]
 }
