@@ -66,9 +66,25 @@ theorem regs_of_all {env : Env} {S : SState} {m : Machine}
     (by rw [show regIdx = List.range 32 from rfl]; exact List.mem_range.mpr i.isLt)
   simpa [Fin.ofNat, Nat.mod_eq_of_lt i.isLt] using this
 
-/-- The value of a closed term, computed with compiled code. -/
-unsafe def evalClosed (α : Type) [ToExpr α] (ty e : Expr) : MetaM Expr := do
+/-- `e` with every local image `x : Image` (the binder of a plan over a variable image,
+`zesu_plan F (x) over E`) replaced by the empty image, for evaluation by `evalExpr`: the cut
+points, leaves and states of such a plan do not depend on it, and what the evaluation computes
+enters a goal only up to the kernel's definitional check. -/
+def closeImg (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
+  unless e.hasFVar do return e
+  let imgs ← (collectFVars {} e).fvarIds.filterM fun x => do
+    return (← instantiateMVars (← x.getType)).isConstOf ``Image
+  let nil (t : Name) := mkApp (mkConst ``List.nil [0]) (mkConst t)
+  return e.replaceFVars (imgs.map mkFVar)
+    (imgs.map fun _ => mkApp2 (mkConst ``Image.mk) (nil ``Seg) (nil ``RoSeg))
+
+/-- `evalExpr` of `e` after `closeImg`. -/
+unsafe def evalImg (α : Type) (ty e : Expr) : MetaM α := do evalExpr α ty (← closeImg e)
+
+/-- The value of a closed term (after `closeImg`), computed with compiled code. -/
+unsafe def evalClosed (α : Type) [ToExpr α] (ty e : Expr) : MetaM Expr := do
+  let e ← closeImg e
   if e.hasFVar || e.hasMVar then throwError "zesu: {e} is not closed"
   return toExpr (← evalExpr α ty e)
 
@@ -130,9 +146,9 @@ syntax (name := symShowCmd) "sym_show" : tactic
       pure (some (mkApp2 (mkConst ``Cut.S) a[0]! a[3]!), some a[4]!)
     else pure (none, ← findClosedOf (mkConst ``Leaf) t)
   let some l := l | throwError "sym_show: no closed leaf in the goal"
-  let lv ← evalExpr Leaf (mkConst ``Leaf) l
+  let lv ← evalImg Leaf (mkConst ``Leaf) l
   let Sv ← match S with
-    | some S => evalExpr SState (mkConst ``SState) S
+    | some S => evalImg SState (mkConst ``SState) S
     | none => pure default
   logInfo (Leaf.pp Sv lv)
 
@@ -145,7 +161,7 @@ register whose term is not `var i`, as hypotheses `h_r<i>`. -/
   let ht ← whnfR (← instantiateMVars (← h.getType))
   unless ht.isAppOfArity ``Match 3 do throwError "match_regs: not a `Match` hypothesis"
   let a := ht.getAppArgs
-  let S ← evalExpr SState (mkConst ``SState) a[1]!
+  let S ← evalImg SState (mkConst ``SState) a[1]!
   let mut g ← getMainGoal
   for i in [1:32] do
     let s := S.reg i
@@ -188,7 +204,7 @@ Leaves the cut's fields as goals. -/
   unless t.isAppOfArity ``ExitGoal 7 do throwError "exit_intro: goal is not `ExitGoal`"
   let a := t.getAppArgs
   let (σ, img, P) := (a[0]!, a[1]!, a[2]!)
-  let pcs ← evalExpr (List Nat) (← mkAppM ``List #[mkConst ``Nat])
+  let pcs ← evalImg (List Nat) (← mkAppM ``List #[mkConst ``Nat])
     (← mkAppM ``List.map #[mkApp (mkConst ``Cut.pc) σ, mkAppN (mkConst ``Plan.cuts) #[σ, img, P]])
   let cutsE := mkAppN (mkConst ``Plan.cuts) #[σ, img, P]
   -- the cut at index `i`, unfolded, as syntax for `refine`
@@ -204,8 +220,8 @@ Leaves the cut's fields as goals. -/
   let e ← whnf a[6]!
   match e.getAppFn.constName?, e.getAppArgs with
   | some ``Exit.at, #[pcE] =>
-    let pc ← evalExpr Nat (mkConst ``Nat) pcE
-    let isTail ← evalExpr Bool (mkConst ``Bool)
+    let pc ← evalImg Nat (mkConst ``Nat) pcE
+    let isTail ← evalImg Bool (mkConst ``Bool)
       (← mkAppM ``Option.isSome #[mkApp2 (mkAppN (mkConst ``Plan.tail) #[σ, img]) P pcE])
     if isTail then
       evalTactic (← `(tactic| (
@@ -223,7 +239,7 @@ Leaves the cut's fields as goals. -/
     let g ← getMainGoal
     replaceMainGoal [← g.replaceTargetDefEq (mkApp2 post a[3]! a[4]!).headBeta]
   | some ``Exit.call, #[_, rE] | some ``Exit.callInd, #[_, rE] =>
-    let r ← evalExpr Nat (mkConst ``Nat) rE
+    let r ← evalImg Nat (mkConst ``Nat) rE
     let some i := pcs.idxOf? r | throwError "exit_intro: no cut at the return address {r}"
     let c ← cutStx i
     evalTactic (← `(tactic| (
@@ -582,12 +598,12 @@ it, so a leaf that fails runs each stage once and stops at its first open conjun
   let t ← whnfR (← instantiateMVars (← getMainTarget))
   unless t.isAppOfArity ``LeafGoal 5 do throwError "class other: not a LeafGoal"
   let a := t.getAppArgs
-  let l ← evalExpr Leaf (mkConst ``Leaf) a[4]!
+  let l ← evalImg Leaf (mkConst ``Leaf) a[4]!
   let tailOf := mkAppN (mkConst ``Plan.tail) #[a[0]!, a[1]!, a[2]!]
   let kind ← match l.exit with
     | .ret _ => pure "post"
     | .at pc => do
-      let isTail ← evalExpr Bool (mkConst ``Bool)
+      let isTail ← evalImg Bool (mkConst ``Bool)
         (← mkAppM ``Option.isSome #[mkApp tailOf (mkNatLit pc)])
       pure (if isTail then "tail" else "cut")
     | .jumpInd _ => pure "cut"

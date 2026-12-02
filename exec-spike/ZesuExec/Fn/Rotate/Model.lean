@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Base
 
 /-!
 # `std.mem.rotate`: the byte model shared by every copy (programme plan S16)

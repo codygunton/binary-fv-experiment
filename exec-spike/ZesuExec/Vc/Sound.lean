@@ -11,6 +11,10 @@ budget: each leaf spends at least one instruction and hands a smaller budget to 
 The leaves of a cut are `P.leavesOf c` (alt cuts, S28-engine-2); for a cut with alt `0` that is
 `P.leaves c.pc`.
 
+`vc_sound_of ev hev P` (programme plan S38.4): the runs evaluated over `ev`, a sub-image of the
+plan's image (`Image.Sub`, `Image/Mono.lean`): a plan over an arbitrary image whose runs are over
+the function's own image `F.image`. `vc_sound` is the case `ev = img`.
+
 `AllL` and `forall_mem_of_idx` let `zesu_assemble` prove `∀ x ∈ l, Q x` from one proof per
 index of `l`.
 -/
@@ -20,8 +24,8 @@ open ZesuExec ZesuExec.Sym
 
 variable {σ : Type} {img : Image}
 
-theorem vc_sound (P : Plan σ img)
-    (hruns : ∀ c ∈ P.cuts, run img (P.cuts.map (·.pc)) P.fuel c.pc c.S = some (P.leavesOf c))
+theorem vc_sound_of (ev : Image) (hev : ev.Sub img) (P : Plan σ img)
+    (hruns : ∀ c ∈ P.cuts, run ev (P.cuts.map (·.pc)) P.fuel c.pc c.S = some (P.leavesOf c))
     (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, c.S.steps < l.S.steps)
     (hcut : ∀ c ∈ P.cuts, CutOK P c)
     (hleaf : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, LeafGoal P c l) :
@@ -34,7 +38,7 @@ theorem vc_sound (P : Plan σ img)
   | ind n ih =>
   intro c hc g m hA hb
   obtain ⟨hwf, hm, hro, hpc⟩ := hcut c hc g m hA
-  obtain ⟨l, hl, hconds, hrun⟩ := run_sound (hruns c hc) hwf hm hpc hro
+  obtain ⟨l, hl, hconds, hrun⟩ := run_sound_of_sub hev (hruns c hc) hwf hm hpc hro
   obtain ⟨hob, hbud, hexit⟩ := hleaf c hc l hl g m hA hconds
   obtain ⟨m', hr, hm', he, hso⟩ := hrun hob
   have hp := hpos c hc l hl
@@ -77,6 +81,14 @@ theorem vc_sound (P : Plan σ img)
     exact atCut c' hc' m' hA' 0 .refl (by omega)
   | call t r => rw [hE] at hx; exact call r hx
   | callInd t r => rw [hE] at hx; exact call r hx
+
+theorem vc_sound (P : Plan σ img)
+    (hruns : ∀ c ∈ P.cuts, run img (P.cuts.map (·.pc)) P.fuel c.pc c.S = some (P.leavesOf c))
+    (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, c.S.steps < l.S.steps)
+    (hcut : ∀ c ∈ P.cuts, CutOK P c)
+    (hleaf : ∀ c ∈ P.cuts, ∀ l ∈ P.leavesOf c, LeafGoal P c l) :
+    ∀ c ∈ P.cuts, ∀ g m, c.A g m → Reaches img (c.budget g m) (P.Post g) m :=
+  vc_sound_of img (.refl img) P hruns hpos hcut hleaf
 
 /-- `Q` holds for every element of the list. -/
 def AllL {α : Type} (Q : α → Prop) : List α → Prop

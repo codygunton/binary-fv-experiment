@@ -161,7 +161,7 @@ example : (addr% TX + 0xc4 : Nat) = 0x800000c4 := rfl
 /-- error: addr%: offset 0x50c is outside TX (size 0x50c) -/
 #guard_msgs in example : Nat := addr% TX + 0x50c
 
-/-- error: addr%: no entry NoSuchPlan in the names table (ZesuExec/Image/Names.lean) -/
+/-- error: addr%: no entry NoSuchPlan (no zesu_fn registration imported, and not in the names table ZesuExec/Image/Names.lean) -/
 #guard_msgs in example : Nat := addr% NoSuchPlan
 
 end ZesuExec.Test.AddrGen

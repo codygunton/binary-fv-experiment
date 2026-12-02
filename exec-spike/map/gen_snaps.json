@@ -1,0 +1,385 @@
+{
+ "_doc": "Renderer of each generated snapshot-data file (`python3 -m zmap gen`, programme plan S38.4 step 4): `tool args --out out`.",
+ "files": [
+  {
+   "out": "ZesuExec/Fn/AeLessThan/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "A4980",
+    "--ns",
+    "ZesuExec.Fn.AeLessThan",
+    "--snaps",
+    "test/snapshots/A4980",
+    "--kind",
+    "lessthan",
+    "--mod",
+    "AeLessThan",
+    "--off",
+    "4"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Alloc/SnapsAlloc.lean",
+   "tool": "tools/snap_alloc.py",
+   "args": [
+    "--fn",
+    "Alloc",
+    "--ns",
+    "ZesuExec.Fn.Alloc.AllocF",
+    "--snaps",
+    "test/snapshots/Alloc",
+    "--inputs",
+    "tools/snap_inputs/alloc.json"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Alloc/SnapsFree.lean",
+   "tool": "tools/snap_alloc.py",
+   "args": [
+    "--fn",
+    "Free",
+    "--ns",
+    "ZesuExec.Fn.Alloc.FreeF",
+    "--snaps",
+    "test/snapshots/Free",
+    "--inputs",
+    "tools/snap_inputs/free.json"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/BaLessThan/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "L5392",
+    "--ns",
+    "ZesuExec.Fn.BaLessThan",
+    "--snaps",
+    "test/snapshots/L5392",
+    "--kind",
+    "lessthan"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/DTF/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "DTF",
+    "--ns",
+    "ZesuExec.Fn.DTF",
+    "--snaps",
+    "test/snapshots/DTF",
+    "--kind",
+    "dtf"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F0/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F0",
+    "--ns",
+    "ZesuExec.Fn.F0",
+    "--snaps",
+    "test/snapshots/F0",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F1/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F1",
+    "--ns",
+    "ZesuExec.Fn.F1",
+    "--snaps",
+    "test/snapshots/F1",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F2/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F2",
+    "--ns",
+    "ZesuExec.Fn.F2",
+    "--snaps",
+    "test/snapshots/F2",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F3/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F3",
+    "--ns",
+    "ZesuExec.Fn.F3",
+    "--snaps",
+    "test/snapshots/F3",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F4/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F4",
+    "--ns",
+    "ZesuExec.Fn.F4",
+    "--snaps",
+    "test/snapshots/F4",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F5/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F5",
+    "--ns",
+    "ZesuExec.Fn.F5",
+    "--snaps",
+    "test/snapshots/F5",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/F6/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "F6",
+    "--ns",
+    "ZesuExec.Fn.F6",
+    "--snaps",
+    "test/snapshots/F6",
+    "--kind",
+    "win"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/MemSwap/C9080/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "S9080",
+    "--ns",
+    "ZesuExec.Fn.MemSwap.C9080",
+    "--snaps",
+    "test/snapshots/S9080",
+    "--kind",
+    "swap",
+    "--elem",
+    "24",
+    "--mod",
+    "MemSwap.C9080"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/MergeInPlace/C10916/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "M10916",
+    "--ns",
+    "ZesuExec.Fn.MergeInPlace.C10916",
+    "--snaps",
+    "test/snapshots/M10916",
+    "--kind",
+    "merge"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/MergeInPlace/C11564/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "M11564",
+    "--ns",
+    "ZesuExec.Fn.MergeInPlace.C11564",
+    "--snaps",
+    "test/snapshots/M11564",
+    "--kind",
+    "keyed"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/MergeInPlace/C7964/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "M7964",
+    "--ns",
+    "ZesuExec.Fn.MergeInPlace.C7964",
+    "--snaps",
+    "test/snapshots/M7964",
+    "--kind",
+    "merge"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/MergeInPlace/C9098/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "M9098",
+    "--ns",
+    "ZesuExec.Fn.MergeInPlace.C9098",
+    "--snaps",
+    "test/snapshots/M9098",
+    "--kind",
+    "merge",
+    "--elem",
+    "24",
+    "--mod",
+    "MergeInPlace.C9098"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Rotate/C10572/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "R10572",
+    "--ns",
+    "ZesuExec.Fn.Rotate.C10572",
+    "--snaps",
+    "test/snapshots/R10572",
+    "--elem",
+    "104"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Rotate/C12629/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "R12629",
+    "--ns",
+    "ZesuExec.Fn.Rotate.C12629",
+    "--snaps",
+    "test/snapshots/R12629",
+    "--elem",
+    "64"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Rotate/C8330/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "R8330",
+    "--ns",
+    "ZesuExec.Fn.Rotate.C8330",
+    "--snaps",
+    "test/snapshots/R8330",
+    "--elem",
+    "48"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Scratch/SnapsAlloc.lean",
+   "tool": "tools/snap_alloc.py",
+   "args": [
+    "--fn",
+    "ScratchAlloc",
+    "--ns",
+    "ZesuExec.Fn.Scratch.SA",
+    "--snaps",
+    "test/snapshots/ScratchAlloc",
+    "--inputs",
+    "tools/snap_inputs/scratch_alloc.json"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Scratch/SnapsFree.lean",
+   "tool": "tools/snap_alloc.py",
+   "args": [
+    "--fn",
+    "ScratchFree",
+    "--ns",
+    "ZesuExec.Fn.Scratch.FS",
+    "--snaps",
+    "test/snapshots/ScratchFree",
+    "--inputs",
+    "tools/snap_inputs/scratch_free.json"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/Scratch/SnapsRemap.lean",
+   "tool": "tools/snap_alloc.py",
+   "args": [
+    "--fn",
+    "ScratchRemap",
+    "--ns",
+    "ZesuExec.Fn.Scratch.RS",
+    "--snaps",
+    "test/snapshots/ScratchRemap",
+    "--inputs",
+    "tools/snap_inputs/scratch_remap.json"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/SortBlock/C10553/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "B10553",
+    "--ns",
+    "ZesuExec.Fn.SortBlock.C10553",
+    "--snaps",
+    "test/snapshots/B10553",
+    "--kind",
+    "block",
+    "--elem",
+    "104"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/SortBlock/C9057/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "B9057",
+    "--ns",
+    "ZesuExec.Fn.SortBlock.C9057",
+    "--snaps",
+    "test/snapshots/B9057",
+    "--kind",
+    "block",
+    "--elem",
+    "24"
+   ]
+  },
+  {
+   "out": "ZesuExec/Fn/TX/Snaps.lean",
+   "tool": "tools/snap_post.py",
+   "args": [
+    "--fn",
+    "TX",
+    "--ns",
+    "ZesuExec.Fn.TX",
+    "--snaps",
+    "test/snapshots/TX",
+    "--kind",
+    "win"
+   ]
+  }
+ ]
+}

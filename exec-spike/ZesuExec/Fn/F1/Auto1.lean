@@ -5,15 +5,15 @@ import ZesuExec.Fn.F1.Vc
 namespace ZesuExec.Fn.F1
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
-theorem F1.leaf_0_1 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[1]!).leaf) := by leaf_diag
-theorem F1.leaf_0_3 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[3]!).leaf) := by leaf_diag
-theorem F1.leaf_0_4 : ZesuExec.Vc.LeafGoalC _root_.ZesuExec.Fn.F1.F1.plan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) ((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[4]!) := by leafc_auto
-theorem F1.leaf_0_6 : ZesuExec.Vc.LeafGoalC _root_.ZesuExec.Fn.F1.F1.plan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) ((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[6]!) := by leafc_auto
-theorem F1.leaf_0_7 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[7]!).leaf) := by leaf_diag
-theorem F1.leaf_0_8 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[8]!).leaf) := by leaf_diag
-theorem F1.leaf_0_9 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[9]!).leaf) := by leaf_diag
-theorem F1.cut_150 : ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[1]!) := by cut_auto
-theorem F1.cut_17c : ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[2]!) := by cut_auto
-theorem F1.cut_19c : ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[3]!) := by cut_auto
+theorem F1.leaf_0_1 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) ((((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[1]!).leaf) := by intro img; leaf_diag
+theorem F1.leaf_0_3 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) ((((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[3]!).leaf) := by intro img; leaf_diag
+theorem F1.leaf_0_4 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoalC (_root_.ZesuExec.Fn.F1.F1.plan img) ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[4]!) := by intro img; leafc_auto
+theorem F1.leaf_0_6 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoalC (_root_.ZesuExec.Fn.F1.F1.plan img) ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[6]!) := by intro img; leafc_auto
+theorem F1.leaf_0_7 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) ((((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[7]!).leaf) := by intro img; leaf_diag
+theorem F1.leaf_0_8 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) ((((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[8]!).leaf) := by intro img; leaf_diag
+theorem F1.leaf_0_9 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[0]!) ((((_root_.ZesuExec.Fn.F1.F1.plan img).wleaves 2148316172)[9]!).leaf) := by intro img; leaf_diag
+theorem F1.cut_150 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[1]!) := by intro img; cut_auto
+theorem F1.cut_17c : ∀ (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[2]!) := by intro img; cut_auto
+theorem F1.cut_19c : ∀ (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.F1.F1.plan img).toPlan ((_root_.ZesuExec.Fn.F1.F1.plan img).cuts[3]!) := by intro img; cut_auto
 
 end ZesuExec.Fn.F1

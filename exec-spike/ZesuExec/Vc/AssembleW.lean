@@ -21,7 +21,9 @@ each leaf by kernel `decide`. `zesu_autow` is the query of `zesu_auto` (`Vc/Asse
 plan S38.2): it tries `cut_auto`, `leaf_diag` (`leaf_auto` in one pass) on leaves without calls
 and `leafc_auto` on the others, and adds nothing. `unsafe` only evaluates the plan to
 list its items. A `PlanW` has no alt cuts (`Cut.alt`; `vc_soundW` gives every cut at a pc the
-leaves `wleaves pc`): the commands reject a cut with alt `k > 0`.
+leaves `wleaves pc`): the commands reject a cut with alt `k > 0`. `zesu_planw F (x) over E := P`
+is a `PlanW` over a variable image, as for `zesu_plan` (`Vc/Assemble`): items `∀ x, …` with
+`F.plan x`, tactics after `intro x`, assembled by `vc_soundW_of E hsub (F.plan x)`.
 -/
 
 namespace ZesuExec.Vc
@@ -30,19 +32,21 @@ open ZesuExec.Sym
 
 def callItem (fn : Name) (off k : Nat) : Name := fn ++ Name.mkSimple s!"call_{hexNat off}_{k}"
 
-def planTxt (fn : Name) : String := rootTxt (fn ++ `plan)
+def planTxt (fn : Name) (arg : Option String := none) : String := planRef fn arg
 
-def cutGoalTxtW (fn : Name) (i : Nat) : String :=
-  s!"ZesuExec.Vc.CutOK {planTxt fn}.toPlan {cutTxt fn i}"
+def cutGoalTxtW (fn : Name) (i : Nat) (arg : Option String := none) : String :=
+  s!"ZesuExec.Vc.CutOK {planTxt fn arg}.toPlan {cutTxt fn i arg}"
 
-def leafGoalTxtW (fn : Name) (i pc j : Nat) (plain : Bool) : String :=
+def leafGoalTxtW (fn : Name) (i pc j : Nat) (plain : Bool) (arg : Option String := none) :
+    String :=
+  let p := planTxt fn arg
   if plain then
-    s!"ZesuExec.Vc.LeafGoal {planTxt fn}.toPlan {cutTxt fn i} ((({planTxt fn}.wleaves {pc})[{j}]!).leaf)"
+    s!"ZesuExec.Vc.LeafGoal {p}.toPlan {cutTxt fn i arg} ((({p}.wleaves {pc})[{j}]!).leaf)"
   else
-    s!"ZesuExec.Vc.LeafGoalC {planTxt fn} {cutTxt fn i} (({planTxt fn}.wleaves {pc})[{j}]!)"
+    s!"ZesuExec.Vc.LeafGoalC {p} {cutTxt fn i arg} (({p}.wleaves {pc})[{j}]!)"
 
-def callGoalTxt (fn : Name) (i pc k : Nat) : String :=
-  s!"ZesuExec.Vc.CallGoal {planTxt fn} {cutTxt fn i} (({planTxt fn}.callsAt {pc})[{k}]!)"
+def callGoalTxt (fn : Name) (i pc k : Nat) (arg : Option String := none) : String :=
+  s!"ZesuExec.Vc.CallGoal {planTxt fn arg} {cutTxt fn i arg} (({planTxt fn arg}.callsAt {pc})[{k}]!)"
 
 /-- Per cut point: pc, whether each leaf is free of summarised calls, the number of distinct calls. -/
 structure CutW where
@@ -51,9 +55,9 @@ structure CutW where
   calls : Nat
   deriving Inhabited
 
-unsafe def evalCutsW (fn : Name) : TermElabM (Array CutW × Array CutInfo) := do
-  let p := planTxt fn
-  let ty ← inferType (mkConst (fn ++ `plan))
+unsafe def evalCutsW (fn : Name) (pp : Option PlanParam) : TermElabM (Array CutW × Array CutInfo) := do
+  let p := planTxt fn (evalArg pp)
+  let ty ← inferType (planAt fn pp (mkConst ((pp.map (·.runImg)).getD .anonymous)))
   unless (← whnfR ty).isAppOfArity ``PlanW 2 do throwError "zesu: {fn}.plan is not a PlanW"
   let natNat ← elabClosed "List (Nat × Nat × Nat)"
   let cs ← evalExpr (List (Nat × Nat × Nat)) natNat
@@ -86,17 +90,14 @@ function files. Placeholder: fails. -/
 syntax (name := leafcAuto) "leafc_auto" : tactic
 macro_rules | `(tactic| leafc_auto) => `(tactic| fail "leafc_auto: no rule closed the goal")
 
-syntax (name := zesuPlanWCmd) "zesu_planw " ident " := " term : command
+syntax (name := zesuPlanWCmd) "zesu_planw " ident (zesuPlanImg)? " := " term : command
 syntax (name := zesuAutoWCmd) "zesu_autow " ident : command
 syntax (name := zesuAssembleWCmd) "zesu_assemblew " ident : command
 
 @[command_elab zesuPlanWCmd]
 unsafe def elabZesuPlanW : CommandElab := fun stx => do
-  let fn ← fnName stx[1]
-  if (planOf? (← getEnv) fn).isSome then throwError "zesu_planw: {fn} already has a plan"
-  let pid := mkIdent (`_root_ ++ fn ++ `plan)
-  elabCommand (← `(command| def $pid := $(⟨stx[3]⟩)))
-  let (ws, cuts) ← liftTermElabM (evalCutsW fn)
+  let (fn, pp) ← elabPlanDef "zesu_planw" stx
+  let (ws, cuts) ← liftTermElabM (evalCutsW fn pp)
   modifyEnv (zesuExt.addEntry · (.plan fn cuts))
   let mut msg := s!"{fn}: {cuts.size} cut points"
   for c in ws do
@@ -108,19 +109,21 @@ unsafe def elabZesuPlanW : CommandElab := fun stx => do
 unsafe def elabZesuAutoW : CommandElab := fun stx => do
   let fn ← fnName stx[1]
   unless (planOf? (← getEnv) fn).isSome do throwError "zesu_autow: no plan for {fn}"
-  let (ws, _) ← liftTermElabM (evalCutsW fn)
+  let pp := planParam? (← getEnv) fn
+  let a := stmtArg pp
+  let (ws, _) ← liftTermElabM (evalCutsW fn pp)
   let mut items : Array AutoItem := #[]
   for h : i in [0:ws.size] do
     let c := ws[i]
     let off := c.pc - ws[0]!.pc
-    items := items.push { name := cutItem fn off, goal := cutGoalTxtW fn i,
-                          tac := ← `(tactic| cut_auto), genTac := "cut_auto" }
+    items := items.push (← autoItem pp (cutItem fn off) (cutGoalTxtW fn i a)
+      (← `(tactic| cut_auto)) "cut_auto")
     for h : j in [0:c.plain.size] do
       let plain := c.plain[j]
       let tac ← if plain then `(tactic| leaf_diag) else `(tactic| leafc_auto)
       let genTac := if plain then "leaf_diag" else "leafc_auto"
-      items := items.push { name := leafItem fn off j, goal := leafGoalTxtW fn i c.pc j plain,
-                            tac, genTac }
+      items := items.push (← autoItem pp (leafItem fn off j) (leafGoalTxtW fn i c.pc j plain a)
+        tac genTac)
   autoQuery "zesu_autow" fn items
 
 /-- A kernel `decide` proof of the proposition `txt`. -/
@@ -134,7 +137,9 @@ def decideTxt (txt : String) : TermElabM Expr := do
 unsafe def elabZesuAssembleW : CommandElab := fun stx => do
   let fn ← fnName stx[1]
   unless (planOf? (← getEnv) fn).isSome do throwError "zesu_assemblew: no plan for {fn}"
-  let (ws, _) ← liftTermElabM (evalCutsW fn)
+  let pp := planParam? (← getEnv) fn
+  let a := stmtArg pp
+  let (ws, _) ← liftTermElabM (evalCutsW fn pp)
   let env ← getEnv
   let autos : Array Name := (zesuEntries env).filterMap fun
     | .attempt f n true _ => if f == fn then some n else none
@@ -144,13 +149,14 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
     let c := ws[i]
     let off := c.pc - ws[0]!.pc
     let cn := cutItem fn off
-    items := items.push (cn, Name.mkSimple cn.getString!, cutGoalTxtW fn i)
+    items := items.push (cn, Name.mkSimple cn.getString!, stmtTxt pp (cutGoalTxtW fn i a))
     for h : j in [0:c.plain.size] do
       let ln := leafItem fn off j
-      items := items.push (ln, Name.mkSimple ln.getString!, leafGoalTxtW fn i c.pc j c.plain[j])
+      items := items.push (ln, Name.mkSimple ln.getString!,
+        stmtTxt pp (leafGoalTxtW fn i c.pc j c.plain[j] a))
     for k in [0:c.calls] do
       let kn := callItem fn off k
-      items := items.push (kn, Name.mkSimple kn.getString!, callGoalTxt fn i c.pc k)
+      items := items.push (kn, Name.mkSimple kn.getString!, stmtTxt pp (callGoalTxt fn i c.pc k a))
   let mut manual := #[]
   let mut opens := #[]
   for (n, _, txt) in items do
@@ -167,16 +173,20 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
   let structTxt := s!"structure {rootTxt openName} : Prop" ++
     (if fields.isEmpty then "" else " where" ++ String.join fields.toList)
   elabCommand (← liftCoreM (parseTxt `command structTxt))
-  liftTermElabM do
-    let P := mkConst (fn ++ `plan)
-    let pty ← whnfR (← inferType P)
-    let #[σ, img] := pty.getAppArgs | throwError "zesu_assemblew: {fn}.plan is not a PlanW"
-    let vc := mkApp3 (mkConst ``vc_soundW) σ img P
+  -- a plan over a variable image: each run equation without a theorem as `F.run_<off>`, closed
+  -- at the run image (`addRunThm`); a closed plan checks them inline below
+  if pp.isSome then
+    for h : i in [0:ws.size] do
+      let rn := runItem fn (ws[i].pc - ws[0]!.pc)
+      unless (← getEnv).contains rn do
+        addRunThm fn rn pp true i s!"{planTxt fn a}.wleaves {ws[i].pc}" ``LeafW
+  liftTermElabM <| withPlan fn pp true fun xs σ img P vc => do
+    let xi := xs.extract 0 1
     let vcTy ← inferType vc
     let cutTy := mkApp (mkConst ``Cut) σ
-    let cutsE ← elabClosed s!"{planTxt fn}.cuts"
+    let cutsE ← elabClosed s!"{planTxt fn a}.cuts"
     let n := ws.size
-    let cutE (i : Nat) : TermElabM Expr := elabClosed (cutTxt fn i)
+    let cutE (i : Nat) : TermElabM Expr := elabClosed (cutTxt fn i a)
     let predOf (t : Expr) : TermElabM Expr :=
       forallBoundedTelescope t (some 2) fun xs b => mkLambdaFVars #[xs[0]!] b
     let b1 := vcTy.bindingBody!
@@ -190,8 +200,9 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
     let hleafTy := b4.bindingDomain!
     let leafListTy := mkApp (mkConst ``List [0]) (mkConst ``LeafW)
     let hruns ← allOfIdx cutTy (← predOf hrunsTy) cutsE n fun i => do
-      let ls ← elabClosed s!"{planTxt fn}.wleaves {ws[i]!.pc}"
-      match ← runProof? fn ws[i]!.pc (ws[i]!.pc - ws[0]!.pc) 0 ((← predOf hrunsTy).beta #[← cutE i]) ls with
+      let ls ← elabClosed s!"{planTxt fn a}.wleaves {ws[i]!.pc}"
+      match ← runProof? fn ws[i]!.pc (ws[i]!.pc - ws[0]!.pc) 0
+          ((← predOf hrunsTy).beta #[← cutE i]) ls xi with
       | some p => pure p
       | none =>
         pure (mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
@@ -201,8 +212,9 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
       (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true))
     withLocalDeclD `o (mkConst openName) fun o => do
       let proofOf (name : Name) : Expr :=
-        if opens.contains name then mkApp (mkConst (openName ++ Name.mkSimple name.getString!)) o
-        else mkConst name
+        if opens.contains name then
+          mkAppN (mkApp (mkConst (openName ++ Name.mkSimple name.getString!)) o) xi
+        else mkAppN (mkConst name) xi
       let hcut ← allOfIdx cutTy (← predOf hcutTy) cutsE n fun i =>
         pure (proofOf (cutItem fn (ws[i]!.pc - ws[0]!.pc)))
       let hcall ← allOfIdx cutTy (← predOf hcallTy) cutsE n fun i => do
@@ -210,28 +222,30 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
         let ci ← cutE i
         let Q ← withLocalDeclD `x (mkConst ``CallRec) fun x => do
           mkLambdaFVars #[x] (mkAppN (mkConst ``CallGoal) #[σ, img, P, ci, x])
-        let cs ← elabClosed s!"{planTxt fn}.callsAt {c.pc}"
+        let cs ← elabClosed s!"{planTxt fn a}.callsAt {c.pc}"
         allOfIdx (mkConst ``CallRec) Q cs c.calls fun k => pure (proofOf (callItem fn (c.pc - ws[0]!.pc) k))
       let hleaf ← allOfIdx cutTy (← predOf hleafTy) cutsE n fun i => do
         let c := ws[i]!
         let ci ← cutE i
         let Q ← withLocalDeclD `l (mkConst ``LeafW) fun l => do
           mkLambdaFVars #[l] (mkAppN (mkConst ``LeafGoalW) #[σ, img, P, ci, l])
-        let ls ← elabClosed s!"{planTxt fn}.wleaves {c.pc}"
+        let ls ← elabClosed s!"{planTxt fn a}.wleaves {c.pc}"
         allOfIdx (mkConst ``LeafW) Q ls c.plain.size fun j => do
           let pf := proofOf (leafItem fn (c.pc - ws[0]!.pc) j)
-          let lj := s!"(({planTxt fn}.wleaves {c.pc})[{j}]!)"
+          let lj := s!"(({planTxt fn a}.wleaves {c.pc})[{j}]!)"
           if c.plain[j]! then
             mkAppM ``LeafGoalW.of_plain #[← decideTxt s!"{lj}.calls = []", pf]
           else
             mkAppM ``LeafGoalW.of_calls #[← decideTxt s!"{lj}.calls ≠ []", pf]
       let concl := b4.bindingBody!
-      let val ← mkLambdaFVars #[o] (mkApp5 vc hruns hpos hcut hcall hleaf)
-      let ty ← mkForallFVars #[o] concl
+      let val ← mkLambdaFVars (xs.push o) (mkApp5 vc hruns hpos hcut hcall hleaf)
+      let ty ← mkForallFVars (xs.push o) concl
       addDecl (.thmDecl { name := fn ++ `reach_from, levelParams := [], type := ty, value := val })
       if opens.isEmpty then
-        let v := mkApp (mkConst (fn ++ `reach_from)) (mkConst (openName ++ `mk))
-        addDecl (.thmDecl { name := fn ++ `reach, levelParams := [], type := concl, value := v })
+        let v ← mkLambdaFVars xs (mkApp (mkAppN (mkConst (fn ++ `reach_from)) xs)
+          (mkConst (openName ++ `mk)))
+        let ty ← mkForallFVars xs concl
+        addDecl (.thmDecl { name := fn ++ `reach, levelParams := [], type := ty, value := v })
   modifyEnv (zesuExt.addEntry · (.assembled fn manual opens))
   logInfo s!"{fn}: {items.size} items, {items.size - manual.size - opens.size} auto, \
     {manual.size} manual, {opens.size} open"
@@ -244,6 +258,15 @@ open Lean.Elab.Tactic in
 /-- `call_intro`: `CallGoal σ img P c call` with the cut unfolded and the call evaluated. -/
 syntax (name := callIntroCmd) "call_intro" : tactic
 
+/-- The goal `t` (`LeafGoalC` / `CallGoal` of the plan `P`) for a plan over a variable image (`P`
+has a free variable): unfolded once, with `P.F0` replaced by its value, so that `decide` on the
+conditions it passes to `Env.Agree` meets no free variable. Otherwise `t`. -/
+def closeF0 (P t : Expr) : MetaM Expr := do
+  unless P.hasFVar do return t
+  let some t ← unfoldDefinition? t | return t
+  Meta.transform t (pre := fun e => do
+    if e.isAppOfArity ``PlanW.F0 3 then return .done (← whnf e) else return .continue)
+
 open Lean.Elab.Tactic in
 @[tactic leafcIntroCmd] unsafe def evalLeafCIntro : Tactic := fun _ => withMainContext do
   let g ← getMainGoal
@@ -252,7 +275,8 @@ open Lean.Elab.Tactic in
   let a := t.getAppArgs
   let c ← unfoldCut a[3]!
   let l ← evalClosed LeafW (mkConst ``LeafW) a[4]!
-  replaceMainGoal [← g.replaceTargetDefEq (mkAppN (mkConst ``LeafGoalC) #[a[0]!, a[1]!, a[2]!, c, l])]
+  replaceMainGoal [← g.replaceTargetDefEq
+    (← closeF0 a[2]! (mkAppN (mkConst ``LeafGoalC) #[a[0]!, a[1]!, a[2]!, c, l]))]
 
 open Lean.Elab.Tactic in
 @[tactic callIntroCmd] unsafe def evalCallIntro : Tactic := fun _ => withMainContext do
@@ -262,7 +286,8 @@ open Lean.Elab.Tactic in
   let a := t.getAppArgs
   let c ← unfoldCut a[3]!
   let k ← evalClosed CallRec (mkConst ``CallRec) a[4]!
-  replaceMainGoal [← g.replaceTargetDefEq (mkAppN (mkConst ``CallGoal) #[a[0]!, a[1]!, a[2]!, c, k])]
+  replaceMainGoal [← g.replaceTargetDefEq
+    (← closeF0 a[2]! (mkAppN (mkConst ``CallGoal) #[a[0]!, a[1]!, a[2]!, c, k]))]
 
 /-- A leaf through summarised calls, as `leaf_auto`: the assertion facts, then either the leaf is
 infeasible (its conditions moved back to the cut's `Env` by `SBool.conds_agree`, checked by

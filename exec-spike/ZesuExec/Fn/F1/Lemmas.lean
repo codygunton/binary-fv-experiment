@@ -1,7 +1,6 @@
 import ZesuExec.Fn.F1.Regions
 import ZesuExec.Fn.Stage
-import ZesuExec.Fn.F0.Proof
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F0.Spec
 
 /-!
 # F1: entry facts, environments and the call steps its plan's leaves share
@@ -15,9 +14,9 @@ namespace ZesuExec.Fn.F1
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
 
 /-- The entry facts of `Pre`, with names. -/
-structure Entry (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte)
+structure Entry {img : Image} (A : AllocContract img) (L : List (Word × Nat)) (items : List Byte)
     (m : Machine) : Prop where
-  ro : RodataLoaded zesuImage m
+  ro : RodataLoaded img m
   stack : StackOk m 128
   ra : RetAligned m
   hdrRam : RamRange (m.reg 10) 24
@@ -52,8 +51,8 @@ structure Entry (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : 
   priv : ∀ a, InRange (m.reg 10) 24 a ∨ InRange (m.reg 11) 16 a ∨ InRange (m.reg 2 - 128) 128 a ∨
     InRange (BitVec.ofNat 64 Layout.extraParams) 8 a → ¬ A.Priv L a
 
-theorem Entry.of_pre {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
-    {m : Machine} (h : Pre A L items m) : Entry A L items m := by
+theorem Entry.of_pre {img : Image} {A : AllocContract img} {L : List (Word × Nat)}
+    {items : List Byte} {m : Machine} (h : PreAt img A L items m) : Entry A L items m := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
@@ -78,7 +77,7 @@ theorem g_or (v : Word) (h : v.toNat < 2^32) :
   apply BitVec.eq_of_toNat_eq; rw [hg]; simp [grown]; omega
 
 section
-variable {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
+variable {img : Image} {A : AllocContract img} {L : List (Word × Nat)} {items : List Byte}
   {m : Machine}
 
 /-- The entry environment. -/
@@ -322,24 +321,27 @@ theorem Entry.scratchNotOwn (E : Entry A L items m) {j : Nat} (hj : j < 8)
   omega
 
 /-- What F1 may change. -/
-def Allowed (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine) (a : Word) : Prop :=
+def Allowed {img : Image} (A : AllocContract img) (L : List (Word × Nat)) (m : Machine) (a : Word) :
+    Prop :=
   InRange (m.reg 10) 24 a ∨ InRange (m.reg 2 - 128) 128 a ∨
     InRange (BitVec.ofNat 64 Layout.extraParams) 8 a ∨ A.Priv L a ∨
     (0 < (wordAt m (m.reg 10 + 16)).toNat ∧
       InRange (wordAt m (m.reg 10)) ((wordAt m (m.reg 10 + 16)).toNat * elemBytes) a)
 
-theorem zesu_rodata_low {a b : Nat} (h : zesuImage.rodataByte? a = some b) : a < Layout.ramLo := by
-  have := zesu_rodata_range h; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
+/-- The read-only bytes of an image with `Image.RoRange` lie below RAM. -/
+theorem rodata_low [Image.RoRange img] {a b : Nat} (h : img.rodataByte? a = some b) :
+    a < Layout.ramLo := by
+  have := (Image.RoRange.range h).2; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
 
 /-- What holds of every machine along F1's run: changes stay in `Allowed`, bytes survive. -/
-def Inv (A : AllocContract zesuImage) (L : List (Word × Nat)) (m mk : Machine) : Prop :=
+def Inv {img : Image} (A : AllocContract img) (L : List (Word × Nat)) (m mk : Machine) : Prop :=
   SameOutside (Allowed A L m) m mk ∧ Preserved m mk
 
 theorem Inv.refl : Inv A L m m := ⟨fun _ _ => rfl, Preserved.refl m⟩
 
-theorem Inv.ro (E : Entry A L items m) {mk : Machine} (h : Inv A L m mk) :
-    RodataLoaded zesuImage mk :=
-  RodataLoaded.preserved E.ro h.2 fun _ _ hb => zesu_rodata_low hb
+theorem Inv.ro [Image.RoRange img] (E : Entry A L items m) {mk : Machine} (h : Inv A L m mk) :
+    RodataLoaded img mk :=
+  RodataLoaded.preserved E.ro h.2 fun _ _ hb => rodata_low hb
 
 theorem Inv.step {mk mf : Machine} {R : Word → Prop} (h : Inv A L m mk)
     (hfr : SameOutside R mk mf) (hR : ∀ a, R a → Allowed A L m a) (hp : Preserved mk mf) :
@@ -506,7 +508,8 @@ theorem Entry.calleeNotOld (E : Entry A L items m) (hc0 : 0 < (wordAt m (m.reg 1
   simp only [Apart, InRange, this, h128] at ds ha hb; omega
 
 /-- The allocator's answer, as `alloc_spec` states it for F1's request. -/
-def AllocOut (A : AllocContract zesuImage) (L : List (Word × Nat)) (g : Nat) (m2 : Machine) : Prop :=
+def AllocOut {img : Image} (A : AllocContract img) (L : List (Word × Nat)) (g : Nat) (m2 : Machine) :
+    Prop :=
   (m2.reg 10 = 0 ∧ A.Heap L m2) ∨
   (m2.reg 10 ≠ 0 ∧ A.Heap (L ++ [(m2.reg 10, g)]) m2 ∧ RamRange (m2.reg 10) g ∧ Present m2 (m2.reg 10) g ∧
     (∀ a, InRange (m2.reg 10) g a → A.Priv L a) ∧ (∀ a, A.Priv (L ++ [(m2.reg 10, g)]) a → A.Priv L a))
@@ -520,7 +523,7 @@ theorem oom_post (E : Entry A L items m) {env : Env} {S Sf : SState} {mk mf : Ma
     (hex : mf.pc = (Sym.bin .and (.var 1) (.lit 18446744073709551614)).eval env)
     (hinv : Inv A L m mk) (hfr : SameOutside (InWritable env S) mk mf) (hp : Preserved mk mf)
     (hlt : (wordAt m (m.reg 10 + 16)).toNat < (m.reg 12).toNat)
-    (hheap : A.Heap L mk) (hscr : ScratchSame m mk) : Post A L items m mf := by
+    (hheap : A.Heap L mk) (hscr : ScratchSame m mk) : PostAt img A L items m mf := by
   have own : ∀ a, InWritable env S a → InRange (m.reg 2 - 112) 112 a ∨ InRange (m.reg 10) 24 a :=
     fun a h => E.inWritable2 he hS h
   have hret : Returns m mf := returns_leaf hmf he.vars hregs

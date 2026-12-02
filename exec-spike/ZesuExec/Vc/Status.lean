@@ -211,14 +211,18 @@ def specFacts (spec : Name) : MetaM (List (String × Json)) := do
           |>.toArray.qsort (· < ·)))]
     return out
 
-/-- Hashes of a plan's cut points and callee fields. -/
+/-- Hashes of a plan's cut points and callee fields. A plan over a variable image
+(`zesu_plan F (x) over E`) is read under its binder: the `∀` of its type and the `fun` of its
+value are peeled (the hashed fields mention the image as a loose bound variable). -/
 def planHashes (env : Environment) (fn : Name) : List (String × Json) :=
   match env.find? (fn ++ `plan) with
   | none => []
   | some ci =>
-  let S := if (ci.type.getAppFn.constName?) == some `ZesuExec.Vc.PlanW then `ZesuExec.Vc.PlanW
-    else `ZesuExec.Vc.Plan
-  let fs := structFields env S ci.value!
+  let rec peelTy : Expr → Expr | .forallE _ _ b _ => peelTy b | e => e
+  let rec peelVal : Expr → Expr | .lam _ _ b _ => peelVal b | e => e
+  let S := if ((peelTy ci.type).getAppFn.constName?) == some `ZesuExec.Vc.PlanW then
+    `ZesuExec.Vc.PlanW else `ZesuExec.Vc.Plan
+  let fs := structFields env S (peelVal ci.value!)
   if fs.isEmpty then [] else
   let pick (names : List Name) : HashM UInt64 := do
     let mut h : UInt64 := 7

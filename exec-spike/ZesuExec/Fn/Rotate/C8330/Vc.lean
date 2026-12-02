@@ -22,8 +22,6 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.Rotate
 @[rot_simp] def R2 (m : Machine) : Nat := H3 m * 345 + 13
 @[rot_simp] def R1 (m : Machine) : Nat := 12 + H2 m * 345 + R2 m
 
-@[rot_simp] def bound : Nat := 2 ^ 32 + 40
-
 @[rot_simp] def bO (H R : Machine → Nat) (ir : Nat) (m mh : Machine) : Nat := (H m - ix mh ir) * 345 + R m
 @[rot_simp] def bI (H R : Machine → Nat) (ir lo base : Nat) (m mh : Machine) : Nat :=
   (H m - ix mh ir) * 345 - 5 - 7 * kx mh lo base + R m
@@ -33,12 +31,12 @@ open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.Rotate
 section
 variable {m mh : Machine} {i k : Nat}
 
-theorem bO_val {H R : Machine → Nat} {ir : Nat} (h : Pre cfg m) (hb : 2 * i + 2 ≤ len m)
+theorem bO_val {H R : Machine → Nat} {ir : Nat} (h : PreAt cfg image m) (hb : 2 * i + 2 ≤ len m)
     (hr : mh.reg (Fin.ofNat 32 ir) = w i) : bO H R ir m mh = (H m - i) * 345 + R m := by
   have hfit := pre_hfit h; simp only [cfg] at hfit
   unfold bO; rw [ix_eq hr (by omega)]
 
-theorem bI_val {H R : Machine → Nat} {ir lo base : Nat} {b : Nat} (h : Pre cfg m)
+theorem bI_val {H R : Machine → Nat} {ir lo base : Nat} {b : Nat} (h : PreAt cfg image m)
     (hb : 2 * i + 2 ≤ len m) (hbl : b + k < 48 * len m)
     (hr : mh.reg (Fin.ofNat 32 ir) = w i) (hl : mh.reg (Fin.ofNat 32 lo) = ptr m + w (b + k))
     (hbase : mh.reg (Fin.ofNat 32 base) = ptr m + w b) :
@@ -107,7 +105,7 @@ def cEp : Cut Machine where
   env := fun m mh => envE cfg m mh
   budget := fun _ _ => 5
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine image where
   cuts := [cE, cO1, cI1, cO2, cI2, cO3, cI3, cEp]
   fuel := 200
   leaves := fun pc =>

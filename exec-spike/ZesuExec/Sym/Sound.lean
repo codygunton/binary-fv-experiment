@@ -1,4 +1,5 @@
 import ZesuExec.Sym.LoadStore
+import ZesuExec.Image.Mono
 
 /-!
 # Soundness of the symbolic executor
@@ -607,6 +608,11 @@ theorem RoLoaded.frame {img : Image} {env : Env} {S : SState} {m m' : Machine}
     rw [Nat.mod_eq_of_lt (by omega)] at this
     omega
 
+/-- `RoLoaded` from an image back to a sub-image. -/
+theorem RoLoaded.of_sub {ev img : Image} (hev : ev.Sub img) {m : Machine}
+    (hro : RoLoaded img m) : RoLoaded ev m :=
+  fun a b hlo hhi hb => hro a b hlo hhi (hev.rodata a b hb)
+
 theorem SameOutside.trans {R : Word → Prop} {m₁ m₂ m₃ : Machine}
     (h₁ : SameOutside R m₁ m₂) (h₂ : SameOutside R m₂ m₃) : SameOutside R m₁ m₃ :=
   fun a ha => (h₂ a ha).trans (h₁ a ha)
@@ -630,19 +636,22 @@ def LeafRuns (img : Image) (env : Env) (S : SState) (pc : Nat) (l : Leaf) : Prop
     S.steps ≤ l.S.steps ∧ ∃ m', RunsIn img (l.S.steps - S.steps) m m' ∧ Match env l.S m' ∧
       ExitOk env l.exit m' ∧ SameOutside (InWritable env S) m m'
 
-/-- One machine step under `stepI`, then the rest of the run. -/
-theorem stepThen {img : Image} {env : Env} {pc : Nat} {i : Instr} {S S' : SState} {e : StepExit}
-    {ob : List Oblig} {l : Leaf} (hf : fetchI img pc = some i)
-    (hs : stepI img pc i S = some (S', e, ob)) (hmc : pc ≠ Layout.memcpyEntry)
+/-- One machine step under `stepI` (evaluated over `ev`, a sub-image of `img`), then the rest of
+the run. -/
+theorem stepThen {ev img : Image} (hev : ev.Sub img) {env : Env} {pc : Nat} {i : Instr}
+    {S S' : SState} {e : StepExit}
+    {ob : List Oblig} {l : Leaf} (hf : fetchI ev pc = some i)
+    (hs : stepI ev pc i S = some (S', e, ob)) (hmc : pc ≠ Layout.memcpyEntry)
     (hob : ∀ o ∈ ob, o.holds env)
     (rest : ∀ m₁, Env.WF env S' → Match env S' m₁ → StepExitOk env e m₁ → RoLoaded img m₁ →
       S'.steps ≤ l.S.steps ∧ ∃ m', RunsIn img (l.S.steps - S'.steps) m₁ m' ∧ Match env l.S m' ∧
         ExitOk env l.exit m' ∧ SameOutside (InWritable env S') m₁ m') :
     LeafRuns img env S pc l := by
   intro m hwf hm hpc hro
-  obtain ⟨m₁, hx, hok⟩ := stepI_sound hs hwf hm hpc hro hob
-  have hn : next img m = some (m₁, 1) := by
+  obtain ⟨m₁, hx, hok⟩ := stepI_sound hs hwf hm hpc (hro.of_sub hev) hob
+  have hn : next ev m = some (m₁, 1) := by
     simp [next, hpc, hmc, fetch_step hpc hf, hx]
+  replace hn := hev.next _ _ hn
   have hwf' := hwf.congr hok.regions
   obtain ⟨hle, m', hr, hm', hex, hfr⟩ := rest m₁ hwf' hok.hmatch hok.exit (hro.frame hwf hok.frame)
   rw [InWritable.congr hok.regions] at hfr
@@ -652,8 +661,9 @@ theorem stepThen {img : Image} {env : Env} {pc : Nat} {i : Instr} {S S' : SState
   rwa [show 1 + (l.S.steps - S'.steps) = l.S.steps - S.steps by rw [hok.steps] at hle ⊢; omega]
     at this
 
-theorem go_sound {img : Image} {cuts : List Nat} {env : Env} :
-    ∀ fuel started pc S cs os ls, go img cuts fuel started pc S cs os = some ls →
+/-- `go` evaluated over `ev`; its leaves hold of runs over any `img` that contains `ev`. -/
+theorem go_sound {ev img : Image} (hev : ev.Sub img) {cuts : List Nat} {env : Env} :
+    ∀ fuel started pc S cs os ls, go ev cuts fuel started pc S cs os = some ls →
       (∀ c ∈ cs, c.eval env = true) →
       ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval env = true) ∧ (∀ o ∈ os, o ∈ l.obligs) ∧
         ((∀ o ∈ l.obligs, o.holds env) → LeafRuns img env S pc l)
@@ -667,14 +677,14 @@ theorem go_sound {img : Image} {cuts : List Nat} {env : Env} :
       simpa using (RunsIn.refl : RunsIn img 0 m m)
     · next hcut =>
       have hmc : pc ≠ Layout.memcpyEntry := by intro e; apply hcut; simp [e]
-      cases hf : fetchI img pc with
+      cases hf : fetchI ev pc with
       | none =>
         simp [hf] at h; subst h
         refine ⟨_, List.mem_singleton_self _, hcs, fun o ho => by simp [ho], fun hl => ?_⟩
         exact absurd (hl (.unreachable pc) (by simp)) (by simp [Oblig.holds])
       | some i =>
         simp only [hf] at h
-        cases hs : stepI img pc i S with
+        cases hs : stepI ev pc i S with
         | none => simp [hs] at h
         | some res =>
           obtain ⟨S', e, ob⟩ := res
@@ -691,41 +701,55 @@ theorem go_sound {img : Image} {cuts : List Nat} {env : Env} :
             intro x hx hh
             simp at hh; subst hh
             refine ⟨_, List.mem_singleton_self _, hcs, fun o ho => by simp [ho], fun hl => ?_⟩
-            refine stepThen hf hs hmc (sub _ (fun o ho => ho) hl) fun m₁ _ hm₁ he _ =>
+            refine stepThen hev hf hs hmc (sub _ (fun o ho => ho) hl) fun m₁ _ hm₁ he _ =>
               ⟨Nat.le_refl _, m₁, ?_, hm₁, hx ▸ he, fun _ _ => rfl⟩
             simpa using (RunsIn.refl : RunsIn img 0 m₁ m₁)
           cases e with
           | next pc' =>
-            obtain ⟨l, hl, hc, ho, hr⟩ := go_sound fuel true pc' S' cs (os ++ ob) ls h hcs
-            refine ⟨l, hl, hc, osub l ho, fun hlo => stepThen hf hs hmc (sub l ho hlo)
+            obtain ⟨l, hl, hc, ho, hr⟩ := go_sound hev fuel true pc' S' cs (os ++ ob) ls h hcs
+            refine ⟨l, hl, hc, osub l ho, fun hlo => stepThen hev hf hs hmc (sub l ho hlo)
               fun m₁ hwf₁ hm₁ he hro₁ => hr hlo m₁ hwf₁ hm₁ he hro₁⟩
           | branch c t f =>
-            cases h₁ : go img cuts fuel true t S' (cs ++ [c]) (os ++ ob) with
+            cases h₁ : go ev cuts fuel true t S' (cs ++ [c]) (os ++ ob) with
             | none => simp [h₁] at h
             | some l₁ =>
-              cases h₂ : go img cuts fuel true f S' (cs ++ [c.neg]) (os ++ ob) with
+              cases h₂ : go ev cuts fuel true f S' (cs ++ [c.neg]) (os ++ ob) with
               | none => simp [h₁, h₂] at h
               | some l₂ =>
                 simp [h₁, h₂] at h; subst h
                 cases hce : c.eval env
-                · obtain ⟨l, hl, hc, ho, hr⟩ := go_sound fuel true f S' (cs ++ [c.neg]) (os ++ ob)
+                · obtain ⟨l, hl, hc, ho, hr⟩ := go_sound hev fuel true f S' (cs ++ [c.neg]) (os ++ ob)
                     l₂ h₂ (by intro c' hc'; simp at hc'; rcases hc' with hc' | rfl
                               · exact hcs c' hc'
                               · simp [SBool.neg_eval, hce])
-                  refine ⟨l, by simp [hl], hc, osub l ho, fun hlo => stepThen hf hs hmc (sub l ho hlo)
+                  refine ⟨l, by simp [hl], hc, osub l ho, fun hlo => stepThen hev hf hs hmc (sub l ho hlo)
                     fun m₁ hwf₁ hm₁ he hro₁ => hr hlo m₁ hwf₁ hm₁ (by simpa [StepExitOk, hce] using he)
                       hro₁⟩
-                · obtain ⟨l, hl, hc, ho, hr⟩ := go_sound fuel true t S' (cs ++ [c]) (os ++ ob)
+                · obtain ⟨l, hl, hc, ho, hr⟩ := go_sound hev fuel true t S' (cs ++ [c]) (os ++ ob)
                     l₁ h₁ (by intro c' hc'; simp at hc'; rcases hc' with hc' | rfl
                               · exact hcs c' hc'
                               · exact hce)
-                  refine ⟨l, by simp [hl], hc, osub l ho, fun hlo => stepThen hf hs hmc (sub l ho hlo)
+                  refine ⟨l, by simp [hl], hc, osub l ho, fun hlo => stepThen hev hf hs hmc (sub l ho hlo)
                     fun m₁ hwf₁ hm₁ he hro₁ => hr hlo m₁ hwf₁ hm₁ (by simpa [StepExitOk, hce] using he)
                       hro₁⟩
           | call t r => exact leafHere (.call t r) rfl h
           | callInd t r => exact leafHere (.callInd t r) rfl h
           | ret t => exact leafHere (.ret t) rfl h
           | jumpInd t => exact leafHere (.jumpInd t) rfl h
+
+/-- Soundness of `run` evaluated over `ev`, for a machine over any `img` that contains `ev`: some
+leaf's conditions hold, and if its obligations hold, the machine runs over `img` to a state that
+matches the leaf in exactly the leaf's number of steps. -/
+theorem run_sound_of_sub {ev img : Image} (hev : ev.Sub img) {cuts : List Nat} {fuel pc : Nat}
+    {S : SState} {ls : List Leaf} {env : Env} {m : Machine}
+    (h : run ev cuts fuel pc S = some ls) (hwf : Env.WF env S) (hm : Match env S m)
+    (hpc : m.pc.toNat = pc) (hro : RodataLoaded img m) :
+    ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval env = true) ∧
+      ((∀ o ∈ l.obligs, o.holds env) →
+        ∃ m', RunsIn img (l.S.steps - S.steps) m m' ∧ Match env l.S m' ∧ ExitOk env l.exit m' ∧
+          SameOutside (InWritable env S) m m') := by
+  obtain ⟨l, hl, hc, -, hr⟩ := go_sound hev fuel false pc S [] [] ls h (by simp)
+  exact ⟨l, hl, hc, fun ho => (hr ho m hwf hm hpc fun a b _ _ hb => hro a b hb).2⟩
 
 /-- Soundness of `run`: some leaf's conditions hold, and if its obligations hold, the machine
 runs to a state that matches the leaf in exactly the leaf's number of steps. -/
@@ -736,8 +760,7 @@ theorem run_sound {img : Image} {cuts : List Nat} {fuel pc : Nat} {S : SState} {
     ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval env = true) ∧
       ((∀ o ∈ l.obligs, o.holds env) →
         ∃ m', RunsIn img (l.S.steps - S.steps) m m' ∧ Match env l.S m' ∧ ExitOk env l.exit m' ∧
-          SameOutside (InWritable env S) m m') := by
-  obtain ⟨l, hl, hc, -, hr⟩ := go_sound fuel false pc S [] [] ls h (by simp)
-  exact ⟨l, hl, hc, fun ho => (hr ho m hwf hm hpc fun a b _ _ hb => hro a b hb).2⟩
+          SameOutside (InWritable env S) m m') :=
+  run_sound_of_sub (.refl img) h hwf hm hpc hro
 
 end ZesuExec.Sym

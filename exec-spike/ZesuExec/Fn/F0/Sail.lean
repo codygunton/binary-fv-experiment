@@ -1,4 +1,4 @@
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Final
 import ZesuExec.Sail.Run
 
 /-! # F0 at the Sail level: `sail_reaches` applied to `f0_spec` -/

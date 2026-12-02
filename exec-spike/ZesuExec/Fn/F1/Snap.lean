@@ -1,7 +1,7 @@
 import ZesuExec.Fn.F1.Spec
 import ZesuExec.Fn.F1.Snaps
 import ZesuExec.Fn.WinSnap
-import ZesuExec.Fn.Alloc.Snap
+import ZesuExec.Fn.Alloc.Spec
 
 /-!
 # F1 `ensureTotalCapacity`: `Pre` and `Post` on Unicorn snapshots (contract rule (b))

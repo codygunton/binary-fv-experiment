@@ -347,7 +347,7 @@ def gen_names(m, registered):
          '`fns`: each plan namespace and registered namespace (`tools/zmap/namespaces.json`) with',
          'its function\'s entry and size, for `addr% NS + off`; `syms`: each data name (ELF data',
          'symbols, linker symbols, sections, the map\'s jump tables `<ns>.jt<k>`) with its address',
-         'and size, for `sym% name + off`. The rules below expand both to the numeral.', '-/', '',
+         'and size, for `sym% name + off`, registered as their fallback at the end.', '-/', '',
          'namespace ZesuExec.Names', '',
          '/-- `(namespace, entry, size)` -/',
          'def fns : List (String × Nat × Nat) := [']
@@ -357,10 +357,9 @@ def gen_names(m, registered):
     L += [f'  ({lean_str(d["name"])}, {d["addr"]:#x}, {d["size"]:#x}),' for d in r.data]
     L[-1] = L[-1].rstrip(',')
     L += [']', '', 'end ZesuExec.Names', '',
-          'macro_rules',
-          '  | `(addr% $x:ident $[+ $o:num]?) => ZesuExec.Vc.addrLit "addr%" ZesuExec.Names.fns false x o',
-          'macro_rules',
-          '  | `(sym% $x:ident $[+ $o:num]?) => ZesuExec.Vc.addrLit "sym%" ZesuExec.Names.syms true x o',
+          '-- The fallback of `addr%` and `sym%` (`ZesuExec/Vc/Addr.lean`): read when no imported',
+          '-- `zesu_fn` registration names the entry.',
+          'zesu_names_fallback ZesuExec.Names.fns ZesuExec.Names.syms',
           '']
     names_text = '\n'.join(L)
 
@@ -390,7 +389,7 @@ def gen_names(m, registered):
         size = by_ns['TX']['size']
         T += ['', f'/-- error: addr%: offset {size:#x} is outside TX (size {size:#x}) -/',
               f'#guard_msgs in example : Nat := addr% TX + {size:#x}']
-    T += ['', '/-- error: addr%: no entry NoSuchPlan in the names table (ZesuExec/Image/Names.lean) -/',
+    T += ['', '/-- error: addr%: no entry NoSuchPlan (no zesu_fn registration imported, and not in the names table ZesuExec/Image/Names.lean) -/',
           '#guard_msgs in example : Nat := addr% NoSuchPlan', '',
           'end ZesuExec.Test.AddrGen', '']
     return names_text, '\n'.join(T)

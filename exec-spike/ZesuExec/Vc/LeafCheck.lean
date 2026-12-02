@@ -279,7 +279,7 @@ partial def stepFor (depth : Nat) (n : Name) (head : Name) (goal : Expr)
   let c ← mkConstWithFreshMVarLevels n
   -- the lemma's own binders only: a conclusion that is a definition of a `∀` (`SliceIs`) stays
   let ty ← inferType c
-  let (mvs, _, concl) ← forallMetaTelescopeReducing ty (some ty.getForallArity)
+  let (mvs, bis, concl) ← forallMetaTelescopeReducing ty (some ty.getForallArity)
   let prf := mkAppN c mvs
   for (cty, cp) in ← conjuncts concl prf do
     let h1 ← headOf cty
@@ -299,6 +299,11 @@ partial def stepFor (depth : Nat) (n : Name) (head : Name) (goal : Expr)
         let ty ← instantiateMVars (← inferType mv)
         unless ← isProp ty do return none
         return some ty
+      -- instance premises (`[Image.RoRange img]`) by instance synthesis, once unified
+      for (mv, bi) in mvs.zip bis do
+        if bi.isInstImplicit && !(← mv.mvarId!.isAssigned) then
+          if let some inst ← synthInstance? (← instantiateMVars (← inferType mv)) then
+            mv.mvarId!.assign inst
       -- non-arithmetic premises from hypotheses, in order
       for mv in mvs do
         let some ty ← open? mv | continue

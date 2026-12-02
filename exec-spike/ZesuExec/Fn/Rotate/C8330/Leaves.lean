@@ -1,6 +1,5 @@
 import ZesuExec.Fn.Rotate.C8330.Vc
 import ZesuExec.Fn.Rotate.Steps
-import ZesuExec.Image.Names
 
 /-!
 # `mem.rotate__anon_8330`: cut lemmas and leaves

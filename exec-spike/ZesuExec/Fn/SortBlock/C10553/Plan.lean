@@ -8,7 +8,7 @@ import ZesuExec.Fn.SortBlock.C10553.QwForms
 import ZesuExec.Fn.SortBlock.C10553.Ip4Cuts
 import ZesuExec.Fn.SortBlock.C10553.Ip1Lib
 import ZesuExec.Fn.SortBlock.C10553.Ip3Cuts
-import ZesuExec.Fn.Rotate.C10572.Proof
+import ZesuExec.Fn.Rotate.C10572.Final
 import ZesuExec.Fn.Memmove.Proof
 import ZesuExec.Image.Names
 

@@ -50,6 +50,48 @@ info: 'ZesuExec.Sym.run_sound' depends on axioms: [propext, Classical.choice, Qu
 #print axioms ZesuExec.Sym.run_sound
 
 /--
+info: 'ZesuExec.Sym.run_sound_of_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Sym.run_sound_of_sub
+
+/--
+info: 'ZesuExec.Sym.runWith_sound_of_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Sym.runWith_sound_of_sub
+
+/--
+info: 'ZesuExec.Vc.vc_sound_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Vc.vc_sound_of
+
+/--
+info: 'ZesuExec.Vc.vc_soundW_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Vc.vc_soundW_of
+
+/--
+info: 'ZesuExec.Image.Sub.of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Image.Sub.of_check
+
+/--
+info: 'ZesuExec.Spec.of_sub' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Spec.of_sub
+
+/--
+info: 'ZesuExec.Image.RoRange.of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Image.RoRange.of_check
+
+/--
 info: 'ZesuExec.SailLink.sail_step_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

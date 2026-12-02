@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Base
 
 /-!
 # Emulator snapshots (contract rule (b) for functions Unicorn cannot run)

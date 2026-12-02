@@ -1,28 +1,26 @@
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Spec
 import ZesuExec.Sym.Summary
 
 /-!
-# F0 `alt_fl_alloc.remap` as a `runWith` summary (programme plan S5 probe 2)
+# F1's call of F0 `alt_fl_alloc.remap` as a `runWith` summary (programme plan S5 probe 2)
 
-`summary`: at most `bound` (9) instructions, the ABI's caller-saved registers clobbered, `a0 = 0`,
-no caller bytes written. `callPost` turns `f0_spec`'s `Post` into the `CallPost` a caller's
+`remapSummary`: at most `F0.bound` (9) instructions, the ABI's caller-saved registers clobbered,
+`a0 = 0`, no caller bytes written. `remapPost` turns F0's `Post` into the `CallPost` a caller's
 `CallHyp` must give at a call recorded with this summary: the callee's only footprint is its
 16-byte frame below the caller's `sp`, which the caller must place inside its `X` and outside its
-regions.
-
-Not used by F1 yet: F1's proof is a `Vc.Plan`, and `vc_sound` runs `run`, not `runWith`; the
-change is recorded in `LOG.md` (S5-p2).
+regions. Here, not in `Fn/F0`, since programme plan S38.4: F1 is its only user, and a converted
+caller imports only its callee's `Spec.lean`.
 -/
 
-namespace ZesuExec.Fn.F0
+namespace ZesuExec.Fn.F1
 open ZesuExec ZesuExec.Sym
 
-def summary : Summary := ⟨bound, abiClobbers, some (.lit 0), []⟩
+def remapSummary : Summary := ⟨F0.bound, abiClobbers, some (.lit 0), []⟩
 
-/-- `f0_spec`'s postcondition gives `CallPost` for a call recorded with `summary`. -/
-theorem callPost {img : Image} {X : Word → Prop} {c : CallRec} {env : Env} {m₁ m₂ : Machine}
+/-- F0's postcondition gives `CallPost` for a call recorded with `remapSummary`. -/
+theorem remapPost {img : Image} {X : Word → Prop} {c : CallRec} {env : Env} {m₁ m₂ : Machine}
     (hk : c.keptB = true) (hres : c.result = some (.lit 0)) (hwr : c.wr = [])
-    (hra : (m₁.reg 1 &&& ~~~(1 : Word)).toNat = c.ret) (hpost : Post m₁ m₂)
+    (hra : (m₁.reg 1 &&& ~~~(1 : Word)).toNat = c.ret) (hpost : F0.Post m₁ m₂)
     (hstk : StackOk m₁ 16) (hro : RoLoaded img m₁)
     (hfr : ∀ r j, r < c.S.regions.length → j < env.size r →
       ¬ InRange (m₁.reg 2 - 16) 16 (env.base r + BitVec.ofNat 64 j))
@@ -44,4 +42,4 @@ theorem callPost {img : Image} {X : Word → Prop} {c : CallRec} {env : Env} {m�
       rw [h16, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by unfold Layout.rodataHi at hhi; omega)] at h
       unfold Layout.rodataHi at hhi; unfold Layout.ramLo at hsplo; omega
 
-end ZesuExec.Fn.F0
+end ZesuExec.Fn.F1
