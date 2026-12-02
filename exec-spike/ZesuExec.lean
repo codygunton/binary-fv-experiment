@@ -20,6 +20,7 @@ import ZesuExec.Fn.Scratch.RemapProof
 import ZesuExec.Fn.Scratch.NonVacuous
 import ZesuExec.Fn.Scratch.AllocNonVacuous
 import ZesuExec.Fn.F0.Spec
+import ZesuExec.Fn.Scratch.FS.Final
 import ZesuExec.Fn.F1.Addr
 import ZesuExec.Fn.F1.Final
 import ZesuExec.Fn.F1.Image
