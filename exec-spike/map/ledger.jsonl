@@ -3811,3 +3811,4 @@
 {"schema": 2, "rec": "start", "id": 910, "ts": "2026-11-30T21:06:08Z", "fn": "f_8006b858", "item": "S33 last: S33-18 forms, 12 open leaves, B9057 assembly", "kind": "leaf", "agent": "S33Last", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 910, "agent": "S33Last", "ts": "2026-11-30T21:43:43Z", "outcome": "open", "note": "S33Last: S33-18 forms changed (S33-21..23), 7 leaves proved (5cc4_0 621c_1 63f0_1 578c_a1_1/a3_1/a1_3/a3_3); 12 time-only leaves open; no RunAliases/assembly (S33-24)"}
 {"schema": 2, "rec": "start", "id": 914, "ts": "2026-12-01T17:17:21Z", "fn": null, "item": "S38.2 item 1: zesu_auto out of the build (autoleaves)", "kind": "infra", "agent": "S38Auto", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 914, "agent": "S38Auto", "ts": "2026-12-02T03:57:02Z", "outcome": "closed", "note": "S38.2 item 1 done, d61573cf"}
