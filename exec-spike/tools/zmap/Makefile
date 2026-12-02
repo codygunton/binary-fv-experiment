@@ -1,3 +1,5 @@
+# make -C tools/zmap map writes no file under ZesuExec/ (programme plan S38.4): it runs
+# `zmap gen --check`, which fails when a generated Lean file is stale.
 # make -C tools/zmap map: static map (only when the ELF hash differs from static.json's or it was
 # built without join cuts or without data names and keys, plan S31), proof status, merge, queue, variable locations (only when the ELF,
 # object or cut points changed) and their check against hand-written assertions, page, cost
@@ -15,7 +17,7 @@ map: static status
 	$(ZMAP) cost backfill
 	$(ZMAP) merge --static $(MAP)/static.json --status $(MAP)/status.json \
 	  --reviews $(MAP)/reviews.json --ledger $(MAP)/ledger.jsonl --out $(MAP)/map.json
-	$(ZMAP) names gen --check --map $(MAP)/map.json
+	$(ZMAP) gen --check
 	$(ZMAP) queue --map $(MAP)/map.json --out $(MAP)/QUEUE.md --json $(MAP)/queue.json
 	$(ZMAP) varloc build --map $(MAP)/map.json --elf $(ELF) --debug-object $(OBJ) --out $(MAP)/varloc
 	$(ZMAP) varloc validate --map $(MAP)/map.json --elf $(ELF) --debug-object $(OBJ) --out $(MAP)/varloc/validation.json

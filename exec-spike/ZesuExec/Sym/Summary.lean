@@ -437,16 +437,17 @@ theorem Match.post {img : Image} {X : Word → Prop} {c : CallRec} {env : Env} {
     rw [Env.byte0, ha.mem0 _ _ (Ranges.covers_of_overlaps hk'.2 ht), Sym.eval_agree ha _ hk'.1]
     exact hm.known k hk t ht
 
-/-- One machine step of `stepI`. -/
-theorem stepW {img : Image} {env : Env} {pc : Nat} {i : Instr} {S S' : SState} {e : StepExit}
-    {ob : List Oblig} {m : Machine} (hf : fetchI img pc = some i)
-    (hs : stepI img pc i S = some (S', e, ob)) (hmc : pc ≠ Layout.memcpyEntry)
+/-- One machine step of `stepI`, evaluated over `ev`, over an image `img` that contains it. -/
+theorem stepW {ev img : Image} (hev : ev.Sub img) {env : Env} {pc : Nat} {i : Instr}
+    {S S' : SState} {e : StepExit}
+    {ob : List Oblig} {m : Machine} (hf : fetchI ev pc = some i)
+    (hs : stepI ev pc i S = some (S', e, ob)) (hmc : pc ≠ Layout.memcpyEntry)
     (hwf : Env.WF env S) (hm : Match env S m) (hpc : m.pc.toNat = pc) (hro : RoLoaded img m)
     (hob : ∀ o ∈ ob, o.holds env) :
     ∃ m₁, RunsIn img 1 m m₁ ∧ StepOk env S S' m m₁ e ∧ RoLoaded img m₁ ∧ Env.WF env S' := by
-  obtain ⟨m₁, hx, hok⟩ := stepI_sound hs hwf hm hpc hro hob
-  have hn : next img m = some (m₁, 1) := by simp [next, hpc, hmc, fetch_step hpc hf, hx]
-  exact ⟨m₁, by simpa using RunsIn.step hn .refl, hok, hro.frame hwf hok.frame,
+  obtain ⟨m₁, hx, hok⟩ := stepI_sound hs hwf hm hpc (hro.of_sub hev) hob
+  have hn : next ev m = some (m₁, 1) := by simp [next, hpc, hmc, fetch_step hpc hf, hx]
+  exact ⟨m₁, by simpa using RunsIn.step (hev.next _ _ hn) .refl, hok, hro.frame hwf hok.frame,
     hwf.congr hok.regions⟩
 
 /-! ## Following one environment through a run (no machine) -/
@@ -627,8 +628,9 @@ theorem ConclW.vac {env : Env} {cl : List CallRec} {wr : Ranges} {ls : List Leaf
   refine ⟨l, hl, env, ⟨rest, hw, Env.Agree.refl _ _ _⟩, fun _ => rfl, hc, fun hall => absurd ?_ hob⟩
   exact fun o h' => hall o (ho o (by simp [h']))
 
-theorem goW_sound :
-    ∀ fuel started pc S cs os cl wr ls, goW img sums cuts F0 fuel started pc S cs os cl wr = some ls →
+/-- `goW` evaluated over `ev`; the runs and calls are over any `img` that contains `ev`. -/
+theorem goW_sound {ev : Image} (hev : ev.Sub img) :
+    ∀ fuel started pc S cs os cl wr ls, goW ev sums cuts F0 fuel started pc S cs os cl wr = some ls →
     (∀ l ∈ ls, ∀ c ∈ l.calls, CallHyp img X Qc env₀ S₀ m₀ F0 c) →
     ∀ env m k, Env.Agree env₀ env F0 wr → (∀ c ∈ cs, c.eval env = true) → Env.WF env S →
       Match env S m → m.pc.toNat = pc → RoLoaded img m → RunsIn img k m₀ m →
@@ -654,14 +656,14 @@ theorem goW_sound :
         fun h => hplain h
     · next hcut =>
       have hmc : pc ≠ Layout.memcpyEntry := by intro e; apply hcut; simp [e]
-      cases hf : fetchI img pc with
+      cases hf : fetchI ev pc with
       | none =>
         simp [hf] at h; subst h
         exact ConclW.vac (os := os) (ob := [.unreachable pc]) (by simp [Oblig.holds])
           ⟨_, List.mem_singleton_self _, hcs, fun o ho => ho, ⟨[], by simp⟩, ⟨[], by simp⟩⟩
       | some i =>
         simp only [hf] at h
-        cases hs : stepI img pc i S with
+        cases hs : stepI ev pc i S with
         | none => simp [hs] at h
         | some res =>
           obtain ⟨S', e, ob⟩ := res
@@ -673,7 +675,7 @@ theorem goW_sound :
             intro x hx hh
             simp at hh; subst hh
             by_cases hob : ∀ o ∈ ob, o.holds env
-            · obtain ⟨m₁, h1, hok, -, -⟩ := stepW hf hs hmc hwf hm hpc hro hob
+            · obtain ⟨m₁, h1, hok, -, -⟩ := stepW hev hf hs hmc hwf hm hpc hro hob
               exact ConclW.here (List.mem_singleton_self _) rfl rfl hcs
                 (by show _ ≤ S'.steps; rw [hok.steps]; omega) (hrun.trans h1) hok.hmatch
                 (hx m₁ hok.exit) (footStep m₁ hreg hok.frame) (fun h => plainStep m₁ hreg hok.frame h)
@@ -682,16 +684,16 @@ theorem goW_sound :
           cases e with
           | next pc' =>
             by_cases hob : ∀ o ∈ ob, o.holds env
-            · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hf hs hmc hwf hm hpc hro hob
-              exact goW_sound fuel true pc' S' cs (os ++ ob) cl wr ls h hcall env m₁ (k + 1) hag hcs
+            · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hev hf hs hmc hwf hm hpc hro hob
+              exact goW_sound hev fuel true pc' S' cs (os ++ ob) cl wr ls h hcall env m₁ (k + 1) hag hcs
                 hwf₁ hok.hmatch hok.exit hro₁ (hrun.trans h1) (by rw [hok.steps]; omega)
                 (footStep m₁ hreg hok.frame) (hok.regions.trans hreg) (plainStep m₁ hreg hok.frame)
             · exact ConclW.vac hob (goW_follow env fuel true pc' S' cs (os ++ ob) cl wr ls h hcs)
           | branch c t f =>
-            cases h₁ : goW img sums cuts F0 fuel true t S' (cs ++ [c]) (os ++ ob) cl wr with
+            cases h₁ : goW ev sums cuts F0 fuel true t S' (cs ++ [c]) (os ++ ob) cl wr with
             | none => simp [h₁] at h
             | some l₁ =>
-              cases h₂ : goW img sums cuts F0 fuel true f S' (cs ++ [c.neg]) (os ++ ob) cl wr with
+              cases h₂ : goW ev sums cuts F0 fuel true f S' (cs ++ [c.neg]) (os ++ ob) cl wr with
               | none => simp [h₁, h₂] at h
               | some l₂ =>
                 simp [h₁, h₂] at h; subst h
@@ -704,16 +706,16 @@ theorem goW_sound :
                   · exact hcs c' hc'
                   · exact hce
                 by_cases hob : ∀ o ∈ ob, o.holds env
-                · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hf hs hmc hwf hm hpc hro hob
+                · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hev hf hs hmc hwf hm hpc hro hob
                   have hpc₁ := hok.exit
                   simp only [StepExitOk] at hpc₁
                   cases hce : c.eval env
-                  · refine ConclW.mono (fun l hl => by simp [hl]) (goW_sound fuel true f S'
+                  · refine ConclW.mono (fun l hl => by simp [hl]) (goW_sound hev fuel true f S'
                       (cs ++ [c.neg]) (os ++ ob) cl wr l₂ h₂ (fun l hl => hcall l (by simp [hl]))
                       env m₁ (k + 1) hag (hc₂ hce) hwf₁ hok.hmatch (by simpa [hce] using hpc₁) hro₁
                       (hrun.trans h1) (by rw [hok.steps]; omega)
                       (footStep m₁ hreg hok.frame) (hok.regions.trans hreg) (plainStep m₁ hreg hok.frame))
-                  · refine ConclW.mono (fun l hl => by simp [hl]) (goW_sound fuel true t S'
+                  · refine ConclW.mono (fun l hl => by simp [hl]) (goW_sound hev fuel true t S'
                       (cs ++ [c]) (os ++ ob) cl wr l₁ h₁ (fun l hl => hcall l (by simp [hl]))
                       env m₁ (k + 1) hag (hc₁ hce) hwf₁ hok.hmatch (by simpa [hce] using hpc₁) hro₁
                       (hrun.trans h1) (by rw [hok.steps]; omega)
@@ -738,7 +740,7 @@ theorem goW_sound :
                 · next hokc =>
                   obtain ⟨hcS, hct, hcr, hcc, hcF, hcp⟩ := mkCall_spec hmk
                   by_cases hob : ∀ o ∈ ob, o.holds env
-                  · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hf hs hmc hwf hm hpc hro hob
+                  · obtain ⟨m₁, h1, hok, hro₁, hwf₁⟩ := stepW hev hf hs hmc hwf hm hpc hro hob
                     have hreg₁ : c.S.regions = S₀.regions := by rw [hcS]; exact hok.regions.trans hreg
                     have hm₁c : Match env c.S m₁ := hcS ▸ hok.hmatch
                     obtain ⟨l₀, hl₀, -, -, ⟨nc₀, hnc₀⟩, -⟩ :=
@@ -762,7 +764,7 @@ theorem goW_sound :
                     have hst₂ : S₀.steps + (k + 1 + k₂) ≤ c.post.steps := by
                       show _ ≤ c.S.steps + c.bound
                       rw [hcS, hok.steps]; omega
-                    have IH := goW_sound fuel true r c.post cs (os ++ ob) (cl ++ [c]) (wr ++ c.wr) ls h
+                    have IH := goW_sound hev fuel true r c.post cs (os ++ ob) (cl ++ [c]) (wr ++ c.wr) ls h
                       hcall (env.havoc c.F m₂ c.wr) m₂ (k + 1 + k₂)
                       (hag.trans hagh (by rw [hcF]; omega)) hcs₂ hwf₂ (Match.post hm₁c hokc hpost)
                       (by rw [hpost.pc, hcr]) hpost.ro ((hrun.trans h1).trans hr₂) hst₂ hfoot₂
@@ -797,12 +799,14 @@ theorem goW_sound :
           | ret t => exact leafHere (.ret t) (fun _ h => h) h
           | jumpInd t => exact leafHere (.jumpInd t) (fun _ h => h) h
 
-/-- Soundness of `runWith`: some leaf's conditions hold under an extension `env'` of `env` by the
-calls' fresh variables and written bytes; if its obligations hold, every call on its path has its
-`CallFact` and the machine runs to a state matching the leaf within the leaf's steps, changing
-memory only in the caller's writable regions and `X`. -/
-theorem runWith_sound {fuel pc : Nat} {S : SState} {ls : List LeafW} {env : Env} {m : Machine}
-    (h : runWith img sums cuts F0 fuel pc S = some ls)
+/-- Soundness of `runWith` evaluated over `ev`, for a machine over any `img` that contains `ev`:
+some leaf's conditions hold under an extension `env'` of `env` by the calls' fresh variables and
+written bytes; if its obligations hold, every call on its path has its `CallFact` and the machine
+runs over `img` to a state matching the leaf within the leaf's steps, changing memory only in
+the caller's writable regions and `X`. -/
+theorem runWith_sound_of_sub {ev : Image} (hev : ev.Sub img) {fuel pc : Nat} {S : SState}
+    {ls : List LeafW} {env : Env} {m : Machine}
+    (h : runWith ev sums cuts F0 fuel pc S = some ls)
     (hcall : ∀ l ∈ ls, ∀ c ∈ l.calls, CallHyp img X Qc env S m F0 c)
     (hwf : Env.WF env S) (hm : Match env S m) (hpc : m.pc.toNat = pc) (hro : RodataLoaded img m) :
     ∃ l ∈ ls, ∃ env', Env.Agree env env' F0 l.wr ∧ (l.calls = [] → env' = env) ∧
@@ -813,11 +817,26 @@ theorem runWith_sound {fuel pc : Nat} {S : SState} {ls : List LeafW} {env : Env}
           ExitOk env' l.leaf.exit m' ∧ SameOutside (FootW env S X) m m' ∧
           (l.calls = [] → SameOutside (InWritable env S) m m')) := by
   obtain ⟨l, hl, env', ⟨rest, hw, hag⟩, henv, hc, himp⟩ :=
-    goW_sound fuel false pc S [] [] [] [] ls h hcall env m 0 (Env.Agree.refl _ _ _) (by simp) hwf hm
-      hpc (fun a b _ _ hb => hro a b hb) .refl (by omega) (fun _ _ => rfl) rfl (fun _ _ _ => rfl)
+    goW_sound hev fuel false pc S [] [] [] [] ls h hcall env m 0 (Env.Agree.refl _ _ _) (by simp)
+      hwf hm hpc (fun a b _ _ hb => hro a b hb) .refl (by omega) (fun _ _ => rfl) rfl
+      (fun _ _ _ => rfl)
   refine ⟨l, hl, env', by simpa [hw] using hag, henv, hc, fun ho => ?_⟩
   obtain ⟨⟨nc, hnc, hf⟩, k, m', hk, hr, hm', he, hfo, hpl⟩ := himp ho
   exact ⟨fun c hc' => hf c (by simpa [hnc] using hc'), k, m', by omega, hr, hm', he, hfo, hpl⟩
+
+/-- Soundness of `runWith`: `runWith_sound_of_sub` with one image. -/
+theorem runWith_sound {fuel pc : Nat} {S : SState} {ls : List LeafW} {env : Env} {m : Machine}
+    (h : runWith img sums cuts F0 fuel pc S = some ls)
+    (hcall : ∀ l ∈ ls, ∀ c ∈ l.calls, CallHyp img X Qc env S m F0 c)
+    (hwf : Env.WF env S) (hm : Match env S m) (hpc : m.pc.toNat = pc) (hro : RodataLoaded img m) :
+    ∃ l ∈ ls, ∃ env', Env.Agree env env' F0 l.wr ∧ (l.calls = [] → env' = env) ∧
+      (∀ c ∈ l.leaf.conds, c.eval env' = true) ∧
+      ((∀ o ∈ l.leaf.obligs, o.holds env') →
+        (∀ c ∈ l.calls, CallFact img X Qc env F0 env' l.wr c) ∧
+        ∃ k m', k ≤ l.leaf.S.steps - S.steps ∧ RunsIn img k m m' ∧ Match env' l.leaf.S m' ∧
+          ExitOk env' l.leaf.exit m' ∧ SameOutside (FootW env S X) m m' ∧
+          (l.calls = [] → SameOutside (InWritable env S) m m')) :=
+  runWith_sound_of_sub (.refl img) h hcall hwf hm hpc hro
 
 /-- `runWith_sound` as a `Reaches` step: each leaf whose conditions hold meets its obligations
 and continues to `Q` within the remaining budget. -/

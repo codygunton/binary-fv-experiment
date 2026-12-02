@@ -1,6 +1,6 @@
 {
  "schema": "zmap.metrics.v1",
- "generated": "2026-12-02T06:32:12Z",
+ "generated": "2026-12-02T08:52:42Z",
  "coverage": {
   "headline": {
    "cut_points_closed": 881,
@@ -223,7 +223,7 @@
    ]
   },
   "trusted_lines": {
-   "contracts": 3211,
+   "contracts": 3135,
    "service_definitions": 528,
    "sail_patch_hunks": 19,
    "configured": 28
@@ -553,7 +553,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C8330.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C8330.post_snapshot",
-     16
+     17
     ],
     [
      "f_8006b6e0",
@@ -625,7 +625,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C10572.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C10572.post_snapshot",
-     16
+     17
     ],
     [
      "f_8007cdbc",
@@ -661,7 +661,7 @@
      "unreviewed",
      "ZesuExec.Fn.Rotate.C12629.pre_nonvacuous",
      "ZesuExec.Fn.Rotate.C12629.post_snapshot",
-     16
+     17
     ],
     [
      "f_800ab11c",
@@ -1357,18 +1357,18 @@
  },
  "effort": {
   "total": {
-   "usd": 2403.93,
-   "totalTokens": 7076684657.15,
-   "requests": 28603.35,
-   "minutes": 15848.82,
+   "usd": 2431.4,
+   "totalTokens": 7166588251.15,
+   "requests": 28832.35,
+   "minutes": 15950.71,
    "builds": 3953.84
   },
-  "session_usd": 3158.11,
-  "unattributed_usd": 751.47,
-  "unattributed_share": 0.238,
+  "session_usd": 3188.57,
+  "unattributed_usd": 754.47,
+  "unattributed_share": 0.2366,
   "unknown_cost_requests": 0,
   "unknown_cost_share": 0.0,
-  "infrastructure_share": 0.2038,
+  "infrastructure_share": 0.2128,
   "abandoned": {
    "usd": 24.01,
    "totalTokens": 79384274.0,
@@ -1443,11 +1443,11 @@
     ],
     [
      "infra",
-     74,
-     490.01,
-     1530188214.83,
-     6278.11,
-     6338.08,
+     75,
+     517.49,
+     1620091808.83,
+     6507.11,
+     6439.97,
      541.5
     ],
     [
@@ -1990,10 +1990,10 @@
    "rows": [
     [
      "coordinator",
-     209.13,
+     211.82,
      34.42,
-     174.71,
-     0.8354,
+     177.39,
+     0.8375,
      0
     ],
     [
@@ -2090,6 +2090,14 @@
      0.0,
      28.15,
      1.0,
+     0
+    ],
+    [
+     "S38Frame",
+     27.78,
+     27.48,
+     0.3,
+     0.0109,
      0
     ],
     [
@@ -7384,13 +7392,13 @@
   }
  },
  "build": {
-  "generated": "2026-12-02T06:31:56Z",
+  "generated": "2026-12-02T08:52:25Z",
   "total": {
-   "wall_s": 11547.9,
-   "cpu_s": 19022.3,
-   "peak_gib_max": 41.4
+   "wall_s": 10795.1,
+   "cpu_s": 19403.0,
+   "peak_gib_max": 24.112
   },
-  "cpu_s_per_proved_instruction": 1.2713,
+  "cpu_s_per_proved_instruction": 1.2967,
   "modules": {
    "columns": [
     "module",
@@ -9159,23 +9167,23 @@
     ],
     [
      "ZesuExec",
-     0.684,
-     0.4,
-     2.276,
+     0.748,
+     0.36,
+     1.952,
      true
     ],
     [
      "ZesuExec.Axioms",
-     2.3,
-     1.73,
-     2.252,
+     2.7,
+     2.53,
+     2.257,
      true
     ],
     [
      "ZesuExec.Census.Exec",
-     1.5,
-     1.17,
-     1.386,
+     0.837,
+     0.59,
+     1.407,
      true
     ],
     [
@@ -9187,51 +9195,51 @@
     ],
     [
      "ZesuExec.Compliance.DTF",
-     1.4,
-     1.3,
-     1.747,
+     1.7,
+     1.9,
+     1.81,
      true
     ],
     [
      "ZesuExec.Compliance.DTFAgree",
-     2.1,
-     5.8,
-     1.978,
+     1.0,
+     5.18,
+     1.925,
      true
     ],
     [
      "ZesuExec.Compliance.DTFEval",
      11.0,
-     29.49,
-     2.487,
+     29.46,
+     2.622,
      true
     ],
     [
      "ZesuExec.Compliance.DTFSail",
      2.5,
-     3.23,
-     1.707,
+     3.63,
+     1.691,
      true
     ],
     [
      "ZesuExec.Compliance.F2",
      1.6,
-     1.71,
-     1.614,
+     1.78,
+     1.624,
      true
     ],
     [
      "ZesuExec.Compliance.F3",
-     1.6,
-     1.41,
-     1.607,
+     1.7,
+     1.53,
+     1.61,
      true
     ],
     [
      "ZesuExec.Compliance.F6",
      1.8,
-     1.75,
-     1.628,
+     1.42,
+     1.615,
      true
     ],
     [
@@ -9243,30 +9251,30 @@
     ],
     [
      "ZesuExec.Compliance.ParentHeaderAgree",
-     1.7,
-     2.9,
-     1.649,
+     1.6,
+     3.09,
+     1.669,
      true
     ],
     [
      "ZesuExec.Compliance.ParentHeaderSail",
-     2.5,
-     2.64,
-     1.503,
+     1.9,
+     2.02,
+     1.493,
      true
     ],
     [
      "ZesuExec.Compliance.RlpItem",
-     2.0,
-     2.3,
-     1.483,
+     1.2,
+     1.28,
+     1.475,
      true
     ],
     [
      "ZesuExec.Compliance.RlpUint",
-     2.0,
-     2.52,
-     1.47,
+     1.6,
+     1.82,
+     1.494,
      true
     ],
     [
@@ -9278,1318 +9286,1388 @@
     ],
     [
      "ZesuExec.Compliance.TX",
-     2.2,
-     2.96,
-     1.697,
+     2.0,
+     2.77,
+     1.703,
      true
     ],
     [
      "ZesuExec.Compliance.TXSail",
-     2.0,
-     2.08,
-     1.53,
+     1.2,
+     1.03,
+     1.488,
      true
     ],
     [
      "ZesuExec.Decode",
-     2.0,
-     2.14,
-     1.422,
+     1.3,
+     1.64,
+     1.45,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Abort.Axioms",
+     1.2,
+     1.11,
+     1.528,
      true
     ],
     [
      "ZesuExec.Fn.Abort.Proof",
-     24.52,
-     24.07,
-     2.439,
+     23.0,
+     22.72,
+     2.434,
      true
     ],
     [
      "ZesuExec.Fn.Abort.Snap",
-     1.5,
-     1.26,
-     1.474,
+     1.0,
+     0.61,
+     1.434,
      true
     ],
     [
      "ZesuExec.Fn.Abort.SnapData",
-     1.0,
-     0.88,
-     1.389,
+     0.653,
+     0.26,
+     1.023,
      true
     ],
     [
      "ZesuExec.Fn.Abort.Spec",
-     1.0,
-     0.85,
-     1.356,
+     0.621,
+     0.16,
+     0.496,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Axioms",
      1.3,
-     0.93,
-     1.536,
+     1.0,
+     1.537,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Leaves",
-     5.8,
-     35.82,
-     2.25,
+     5.7,
+     45.66,
+     2.207,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Lemmas",
      1.2,
-     3.06,
-     1.516,
+     3.12,
+     1.641,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Proof",
      1.4,
-     1.03,
-     1.549,
+     1.16,
+     1.582,
+     true
+    ],
+    [
+     "ZesuExec.Fn.AeLessThan.Run.R1",
+     73.0,
+     73.18,
+     10.409,
+     true
+    ],
+    [
+     "ZesuExec.Fn.AeLessThan.Run.R2",
+     49.0,
+     49.23,
+     3.371,
+     true
+    ],
+    [
+     "ZesuExec.Fn.AeLessThan.RunDefs",
+     0.617,
+     0.56,
+     1.428,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Runs",
-     129.09,
-     128.1,
-     10.385,
+     0.517,
+     0.04,
+     0.161,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Snap",
-     1.0,
-     0.83,
-     1.36,
+     0.598,
+     0.37,
+     1.273,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Snaps",
-     1.5,
-     1.6,
-     1.416,
+     1.2,
+     1.23,
+     1.429,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Spec",
-     1.0,
-     0.82,
-     1.344,
+     0.582,
+     0.46,
+     1.384,
      true
     ],
     [
      "ZesuExec.Fn.AeLessThan.Vc",
-     0.67,
-     0.45,
-     1.358,
+     0.692,
+     0.64,
+     1.444,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocBump",
-     0.975,
-     1.03,
-     1.46,
+     0.908,
+     0.53,
+     1.438,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocCuts",
      1.1,
-     0.7,
-     1.445,
+     1.71,
+     1.531,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocE",
      16.0,
-     278.82,
-     2.092,
+     276.49,
+     2.042,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocJ",
-     1.1,
-     1.4,
-     1.493,
+     1.0,
+     1.32,
+     1.518,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocLeaves",
-     0.779,
-     0.39,
-     1.327,
+     0.768,
+     0.41,
+     1.345,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocP",
-     0.755,
-     0.57,
-     1.435,
+     0.761,
+     0.25,
+     0.989,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocPop",
      1.2,
-     0.78,
-     1.457,
+     1.25,
+     1.486,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocPost",
-     0.592,
-     0.11,
-     0.365,
+     0.602,
+     0.35,
+     1.25,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocProof",
      19.0,
-     19.15,
-     4.589,
+     19.39,
+     4.583,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.AllocVc",
-     0.951,
-     0.63,
-     1.437,
+     0.879,
+     0.43,
+     1.376,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Auto",
-     0.558,
-     0.33,
-     1.249,
+     0.523,
+     0.32,
+     1.25,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Auto1",
      27.0,
-     456.1,
-     2.34,
+     449.66,
+     2.36,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Axioms",
-     2.2,
-     1.98,
-     1.568,
+     2.1,
+     1.6,
+     1.569,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Contract",
-     0.733,
-     0.54,
-     1.513,
+     0.712,
+     0.3,
+     1.303,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.FreeLeaves",
      1.1,
-     1.45,
-     1.506,
+     1.15,
+     1.485,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.FreeProof",
      15.0,
-     15.04,
-     4.674,
+     14.75,
+     4.677,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.FreeRuns",
-     16.01,
-     15.53,
-     4.551,
+     14.0,
+     14.61,
+     4.579,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.FreeVc",
      1.3,
-     1.57,
-     1.501,
+     1.45,
+     1.525,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Inv",
-     3.0,
-     5.46,
-     1.521,
+     2.2,
+     4.92,
+     1.515,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Lemmas",
-     1.5,
-     1.53,
-     1.429,
+     1.0,
+     0.91,
+     1.466,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.NonVacuous",
      1.4,
-     1.52,
-     1.726,
+     1.37,
+     1.697,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Runs",
-     20.01,
-     19.83,
-     4.461,
+     19.0,
+     19.39,
+     4.492,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Snap",
-     1.0,
-     0.99,
-     1.399,
+     0.683,
+     0.37,
+     1.267,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.SnapsAlloc",
-     1.5,
-     1.21,
-     1.38,
+     0.871,
+     0.34,
+     1.233,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.SnapsFree",
-     1.5,
-     1.07,
-     1.357,
+     0.768,
+     0.64,
+     1.426,
      true
     ],
     [
      "ZesuExec.Fn.Alloc.Spec",
-     1.0,
-     0.84,
-     1.361,
+     0.564,
+     0.17,
+     0.623,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Contracts",
-     0.672,
-     0.23,
-     0.905,
+     0.682,
+     0.38,
+     1.35,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.CutOk",
-     0.79,
-     0.43,
-     1.432,
+     0.822,
+     0.41,
+     1.37,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.HashMap",
-     0.677,
-     0.1,
-     0.327,
+     0.678,
+     0.44,
+     1.457,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Inner",
-     0.834,
-     0.7,
-     1.561,
+     0.826,
+     0.8,
+     1.57,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Lemmas",
-     1.4,
+     1.5,
      1.94,
-     1.649,
+     1.641,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Outer",
-     1.0,
-     0.63,
-     1.559,
+     0.998,
+     0.99,
+     1.591,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Plan",
-     1.3,
-     1.31,
-     1.577,
+     0.949,
+     0.99,
+     1.58,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Proof",
-     0.895,
-     0.52,
-     1.522,
+     0.866,
+     0.56,
+     1.548,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Run.R1",
-     76.0,
-     76.17,
-     13.004,
+     87.0,
+     85.9,
+     13.013,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Run.R2",
      87.0,
-     86.93,
+     86.38,
      14.38,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Run.R3",
-     87.0,
-     87.29,
-     5.572,
+     88.0,
+     87.66,
+     5.542,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.RunDefs",
-     1.7,
-     1.34,
-     1.541,
+     1.6,
+     1.57,
+     1.553,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Runs",
-     0.636,
-     0.32,
-     1.324,
+     0.562,
+     0.38,
+     1.346,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Spec",
-     0.723,
-     0.22,
-     0.882,
+     0.715,
+     0.63,
+     1.557,
      true
     ],
     [
      "ZesuExec.Fn.BaDetect.Step",
-     0.956,
-     0.76,
-     1.579,
+     0.935,
+     0.43,
+     1.447,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Axioms",
      1.3,
-     0.99,
+     0.84,
      1.534,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Leaves",
-     5.8,
-     35.16,
-     2.199,
+     5.4,
+     45.11,
+     2.324,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Lemmas",
      1.2,
-     3.13,
-     1.475,
+     3.46,
+     1.567,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Proof",
      1.4,
-     0.94,
-     1.531,
+     0.99,
+     1.539,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Runs",
-     100.56,
-     99.74,
-     8.453,
+     97.0,
+     96.72,
+     8.473,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Snap",
-     1.0,
-     0.85,
-     1.362,
+     0.61,
+     0.51,
+     1.41,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Snaps",
-     1.5,
-     1.66,
-     1.426,
+     1.1,
+     1.26,
+     1.45,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Spec",
-     1.0,
-     0.85,
-     1.387,
+     0.58,
+     0.18,
+     0.647,
      true
     ],
     [
      "ZesuExec.Fn.BaLessThan.Vc",
-     0.67,
-     0.45,
-     1.363,
+     0.696,
+     0.16,
+     0.446,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Base",
+     0.842,
+     0.69,
+     1.365,
      true
     ],
     [
      "ZesuExec.Fn.Common",
-     1.5,
-     1.33,
-     1.396,
+     0.668,
+     0.22,
+     0.882,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AlOrigin",
      1.8,
-     3.46,
-     1.737,
+     3.92,
+     1.936,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthBack",
-     1.4,
-     2.74,
-     1.762,
+     1.5,
+     2.49,
+     1.744,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthExit",
-     3.5,
-     9.9,
-     2.149,
+     3.7,
+     9.87,
+     2.166,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthFields",
-     6.7,
-     32.84,
-     2.205,
+     7.0,
+     33.69,
+     2.298,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthFront",
-     2.0,
-     1.59,
-     1.679,
+     2.2,
+     2.14,
+     1.76,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthGrow",
-     5.3,
-     18.95,
-     2.2,
+     5.7,
+     20.09,
+     2.226,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthLib",
-     2.5,
-     4.87,
-     1.818,
+     2.6,
+     5.28,
+     1.803,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthOrigin",
-     2.4,
-     3.22,
-     1.702,
+     2.6,
+     3.66,
+     1.848,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthOwn",
-     2.7,
-     7.74,
-     2.05,
+     2.9,
+     8.01,
+     2.044,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthStep",
-     2.4,
-     6.89,
-     2.009,
+     2.5,
+     7.1,
+     1.986,
      true
     ],
     [
      "ZesuExec.Fn.DTF.AuthStore",
-     3.5,
-     6.3,
-     1.874,
+     3.7,
+     6.66,
+     1.944,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Axioms",
-     7.8,
-     7.53,
-     1.817,
+     8.9,
+     8.44,
+     1.82,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Bridge",
      1.2,
-     1.58,
-     1.673,
+     1.48,
+     1.668,
      true
     ],
     [
      "ZesuExec.Fn.DTF.BufRows",
-     0.784,
-     0.43,
-     1.439,
+     0.785,
+     0.49,
+     1.513,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Bufs",
-     0.713,
-     0.72,
-     1.64,
+     0.684,
+     0.68,
+     1.642,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Cuts",
-     1.0,
-     2.37,
-     1.724,
+     1.9,
+     1.99,
+     1.682,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Dc4",
-     1.5,
-     1.55,
-     1.705,
+     1.7,
+     2.13,
+     1.693,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Entry",
-     1.3,
-     1.36,
-     1.7,
+     1.5,
+     1.31,
+     1.67,
      true
     ],
     [
      "ZesuExec.Fn.DTF.ErrWrite",
-     1.2,
-     2.13,
-     1.641,
+     1.3,
+     2.78,
+     1.758,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Exit",
      1.3,
-     1.16,
-     1.672,
+     1.11,
+     1.668,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Field",
-     0.894,
-     0.5,
-     1.509,
+     0.847,
+     0.81,
+     1.556,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Fields",
-     2.6,
-     4.16,
-     1.78,
+     2.5,
+     3.65,
+     1.751,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Gen",
      10.0,
-     23.57,
-     2.402,
+     23.03,
+     2.414,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Hand",
      1.1,
-     1.46,
-     1.688,
+     1.42,
+     1.689,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Hash",
-     5.2,
-     10.52,
-     2.155,
+     4.9,
+     10.34,
+     2.233,
      true
     ],
     [
      "ZesuExec.Fn.DTF.HashF1",
      2.9,
-     5.72,
-     1.87,
+     5.99,
+     1.97,
      true
     ],
     [
      "ZesuExec.Fn.DTF.HashOrigin",
      1.5,
-     1.59,
-     1.663,
+     1.83,
+     1.72,
      true
     ],
     [
      "ZesuExec.Fn.DTF.HashSlot",
-     1.9,
-     2.48,
-     1.703,
+     2.3,
+     2.94,
+     1.71,
      true
     ],
     [
      "ZesuExec.Fn.DTF.HashStore",
-     2.3,
-     4.08,
-     1.781,
+     2.7,
+     5.0,
+     1.779,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Head",
-     0.923,
-     0.92,
-     1.68,
+     0.825,
+     0.66,
+     1.663,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Jump",
-     1.5,
-     1.85,
-     1.718,
+     1.7,
+     2.07,
+     1.72,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Keep",
      1.0,
-     1.33,
-     1.681,
+     1.28,
+     1.674,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Leaves",
-     2.2,
-     12.61,
-     1.838,
+     2.1,
+     12.72,
+     1.879,
      true
     ],
     [
      "ZesuExec.Fn.DTF.LeavesGen",
-     36.0,
-     190.34,
-     4.287,
+     38.0,
+     190.09,
+     4.218,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Lemmas",
-     2.4,
-     5.0,
-     1.849,
+     2.3,
+     4.59,
+     1.815,
      true
     ],
     [
      "ZesuExec.Fn.DTF.NonVacuous",
-     4.0,
-     3.74,
-     2.02,
+     4.1,
+     3.99,
+     2.011,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Proof",
-     3.0,
-     2.48,
-     2.284,
+     3.6,
+     3.28,
+     2.288,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Reach",
-     8.5,
-     8.38,
-     2.27,
+     10.0,
+     10.72,
+     2.273,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Regions",
      2.8,
-     2.27,
-     1.604,
+     2.34,
+     1.611,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Ret",
-     3.8,
-     7.45,
-     2.091,
+     3.6,
+     6.77,
+     2.048,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Rows",
      2.8,
-     2.87,
-     1.679,
+     2.34,
+     1.628,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Run.R1",
-     78.0,
-     82.5,
-     2.552,
+     70.0,
+     73.98,
+     2.675,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Run.R2",
-     78.0,
-     79.88,
-     3.485,
+     71.0,
+     72.85,
+     3.616,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Run.R3",
-     72.0,
-     73.64,
-     3.57,
+     71.0,
+     72.93,
+     3.496,
      true
     ],
     [
      "ZesuExec.Fn.DTF.RunDefs",
-     0.592,
-     0.36,
-     1.34,
+     0.567,
+     0.37,
+     1.341,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Runs",
-     0.755,
-     0.47,
-     1.343,
+     0.548,
+     0.39,
+     1.388,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Sail",
-     0.574,
-     0.43,
-     1.574,
+     0.65,
+     0.21,
+     0.873,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Slot",
-     0.848,
-     0.95,
-     1.679,
+     1.0,
+     1.02,
+     1.667,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Snap",
-     0.744,
-     0.43,
-     1.428,
+     0.736,
+     0.47,
+     1.504,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Snaps",
-     5.4,
-     6.32,
-     1.839,
+     5.5,
+     6.59,
+     1.847,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Spec",
-     0.986,
-     0.47,
-     1.501,
+     0.966,
+     1.01,
+     1.581,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Success",
-     5.6,
-     9.0,
-     1.967,
+     6.4,
+     10.72,
+     2.089,
      true
     ],
     [
      "ZesuExec.Fn.DTF.Vc",
-     3.1,
-     2.52,
-     1.606,
+     2.7,
+     2.53,
+     1.614,
      true
     ],
     [
      "ZesuExec.Fn.EmuSnap",
-     1.0,
-     0.87,
-     1.395,
+     0.611,
+     0.3,
+     1.217,
      true
     ],
     [
      "ZesuExec.Fn.Entry.Axioms",
-     3.0,
-     2.71,
-     1.599,
+     2.0,
+     2.57,
+     1.602,
      true
     ],
     [
      "ZesuExec.Fn.Entry.GuestPre",
-     0.879,
-     0.54,
-     1.545,
+     0.885,
+     0.49,
+     1.533,
      true
     ],
     [
      "ZesuExec.Fn.Entry.Proof",
      16.0,
-     17.16,
-     3.137,
+     16.66,
+     3.099,
      true
     ],
     [
      "ZesuExec.Fn.Entry.Sail",
-     0.664,
-     0.39,
-     1.374,
+     0.649,
+     0.33,
+     1.342,
      true
     ],
     [
      "ZesuExec.Fn.Entry.Spec",
-     1.0,
-     0.86,
-     1.355,
+     0.616,
+     0.43,
+     1.36,
+     true
+    ],
+    [
+     "ZesuExec.Fn.F0.Addr",
+     0.504,
+     0.25,
+     1.003,
+     true
+    ],
+    [
+     "ZesuExec.Fn.F0.Axioms",
+     1.3,
+     1.16,
+     1.529,
+     true
+    ],
+    [
+     "ZesuExec.Fn.F0.Final",
+     2.1,
+     1.54,
+     1.854,
+     true
+    ],
+    [
+     "ZesuExec.Fn.F0.Image",
+     0.567,
+     0.18,
+     0.644,
      true
     ],
     [
      "ZesuExec.Fn.F0.Proof",
-     1.5,
-     1.34,
-     1.412,
+     0.872,
+     0.86,
+     1.453,
      true
     ],
     [
      "ZesuExec.Fn.F0.Regions",
-     1.0,
-     0.79,
-     1.389,
+     0.516,
+     0.18,
+     0.719,
      true
     ],
     [
      "ZesuExec.Fn.F0.Sail",
-     1.0,
-     0.84,
-     1.462,
+     0.614,
+     0.39,
+     1.328,
      true
     ],
     [
      "ZesuExec.Fn.F0.Snap",
-     1.0,
-     0.85,
-     1.39,
+     0.623,
+     0.15,
+     0.429,
      true
     ],
     [
      "ZesuExec.Fn.F0.Snaps",
-     1.0,
-     0.81,
-     1.351,
+     0.582,
+     0.33,
+     1.218,
      true
     ],
     [
      "ZesuExec.Fn.F0.Spec",
-     2.5,
-     2.4,
-     1.828,
+     0.559,
+     0.35,
+     1.232,
      true
     ],
     [
      "ZesuExec.Fn.F0.Summary",
-     1.0,
-     0.93,
-     1.381,
+     0.668,
+     0.2,
+     0.845,
      true
     ],
     [
      "ZesuExec.Fn.F1.Auto",
-     0.611,
-     0.05,
-     0.175,
+     0.559,
+     0.45,
+     1.471,
      true
     ],
     [
      "ZesuExec.Fn.F1.Auto1",
-     1.0,
-     5.09,
-     1.723,
+     1.9,
+     5.02,
+     1.772,
      true
     ],
     [
      "ZesuExec.Fn.F1.Axioms",
-     1.0,
-     1.89,
-     1.581,
+     2.0,
+     1.72,
+     1.585,
      true
     ],
     [
      "ZesuExec.Fn.F1.Lemmas",
-     3.2,
-     6.22,
-     1.771,
+     3.3,
+     6.74,
+     1.783,
      true
     ],
     [
      "ZesuExec.Fn.F1.Proof",
-     3.1,
-     2.5,
-     1.852,
+     2.8,
+     2.34,
+     1.863,
      true
     ],
     [
      "ZesuExec.Fn.F1.Regions",
-     0.621,
-     0.48,
-     1.5,
+     0.639,
+     0.52,
+     1.514,
      true
     ],
     [
      "ZesuExec.Fn.F1.Sail",
-     0.623,
-     0.43,
-     1.452,
+     0.621,
+     0.34,
+     1.351,
      true
     ],
     [
      "ZesuExec.Fn.F1.Snap",
      1.9,
-     1.73,
-     1.762,
+     1.49,
+     1.754,
      true
     ],
     [
      "ZesuExec.Fn.F1.Snaps",
-     1.5,
-     1.24,
-     1.421,
+     0.964,
+     0.79,
+     1.414,
      true
     ],
     [
      "ZesuExec.Fn.F1.Spec",
-     9.3,
-     9.76,
-     2.578,
+     9.4,
+     9.93,
+     2.535,
      true
     ],
     [
      "ZesuExec.Fn.F1.Vc",
-     9.9,
-     10.92,
-     1.91,
+     9.7,
+     10.48,
+     1.931,
      true
     ],
     [
      "ZesuExec.Fn.F2.Axioms",
-     2.2,
-     1.88,
+     2.1,
+     2.03,
      1.561,
      true
     ],
     [
      "ZesuExec.Fn.F2.Lemmas",
-     1.5,
-     2.33,
-     1.467,
+     1.1,
+     1.7,
+     1.511,
      true
     ],
     [
      "ZesuExec.Fn.F2.Proof",
-     2.2,
-     1.86,
-     1.651,
+     1.8,
+     1.43,
+     1.597,
      true
     ],
     [
      "ZesuExec.Fn.F2.Regions",
-     1.0,
-     0.82,
-     1.351,
+     0.58,
+     0.47,
+     1.391,
      true
     ],
     [
      "ZesuExec.Fn.F2.Sail",
-     0.572,
-     0.06,
-     0.187,
+     0.601,
+     0.05,
+     0.176,
      true
     ],
     [
      "ZesuExec.Fn.F2.Snap",
-     2.0,
-     1.84,
-     1.598,
+     1.6,
+     1.23,
+     1.617,
      true
     ],
     [
      "ZesuExec.Fn.F2.Snaps",
-     1.5,
-     1.17,
-     1.392,
+     0.879,
+     0.65,
+     1.405,
      true
     ],
     [
      "ZesuExec.Fn.F2.Spec",
-     6.5,
-     6.25,
-     2.379,
+     5.9,
+     5.6,
+     2.388,
      true
     ],
     [
      "ZesuExec.Fn.F2.Vc",
-     6.8,
-     12.71,
-     1.928,
+     6.2,
+     12.07,
+     1.906,
      true
     ],
     [
      "ZesuExec.Fn.F3.Axioms",
-     2.2,
-     1.9,
-     1.573,
+     2.3,
+     2.12,
+     1.574,
      true
     ],
     [
      "ZesuExec.Fn.F3.Lemmas",
-     0.773,
-     0.33,
-     1.237,
+     0.748,
+     0.39,
+     1.324,
      true
     ],
     [
      "ZesuExec.Fn.F3.Proof",
-     7.2,
-     14.13,
+     6.9,
+     13.47,
      1.865,
      true
     ],
     [
      "ZesuExec.Fn.F3.Regions",
-     1.0,
-     0.84,
-     1.35,
+     0.563,
+     0.05,
+     0.181,
      true
     ],
     [
      "ZesuExec.Fn.F3.Sail",
-     0.597,
-     0.45,
-     1.468,
+     0.618,
+     0.49,
+     1.492,
      true
     ],
     [
      "ZesuExec.Fn.F3.Snap",
-     1.5,
-     1.41,
-     1.494,
+     1.0,
+     0.59,
+     1.448,
      true
     ],
     [
      "ZesuExec.Fn.F3.Snaps",
-     1.5,
-     1.06,
-     1.357,
+     0.858,
+     0.53,
+     1.396,
      true
     ],
     [
      "ZesuExec.Fn.F3.Spec",
-     24.51,
-     24.17,
-     3.56,
+     22.0,
+     22.21,
+     3.6,
      true
     ],
     [
      "ZesuExec.Fn.F4.Axioms",
-     1.7,
-     1.18,
-     1.545,
+     1.6,
+     1.5,
+     1.58,
      true
     ],
     [
      "ZesuExec.Fn.F4.Lemmas",
-     3.4,
-     8.56,
-     1.852,
+     3.3,
+     8.41,
+     1.834,
      true
     ],
     [
      "ZesuExec.Fn.F4.Proof",
-     1.0,
-     2.38,
-     1.65,
+     2.1,
+     2.42,
+     1.626,
      true
     ],
     [
      "ZesuExec.Fn.F4.Regions",
-     0.633,
-     0.24,
-     0.943,
+     0.62,
+     0.5,
+     1.517,
      true
     ],
     [
      "ZesuExec.Fn.F4.Runs",
      3.7,
-     3.24,
-     1.849,
+     3.46,
+     1.818,
      true
     ],
     [
      "ZesuExec.Fn.F4.Sail",
-     0.621,
-     0.52,
-     1.52,
+     0.624,
+     0.2,
+     0.813,
      true
     ],
     [
      "ZesuExec.Fn.F4.Snap",
-     1.3,
+     1.2,
      0.73,
-     1.58,
+     1.587,
      true
     ],
     [
      "ZesuExec.Fn.F4.Snaps",
-     1.0,
-     0.95,
-     1.357,
+     0.731,
+     0.17,
+     0.579,
      true
     ],
     [
      "ZesuExec.Fn.F4.Spec",
-     0.71,
+     0.681,
      0.32,
-     1.323,
+     1.332,
      true
     ],
     [
      "ZesuExec.Fn.F4.Witness",
-     0.882,
-     0.81,
-     1.576,
+     0.869,
+     0.79,
+     1.574,
      true
     ],
     [
      "ZesuExec.Fn.F5.Axioms",
-     1.7,
-     1.47,
-     1.565,
+     1.6,
+     1.38,
+     1.575,
      true
     ],
     [
      "ZesuExec.Fn.F5.Proof",
      2.0,
-     2.38,
-     1.621,
+     2.41,
+     1.623,
      true
     ],
     [
      "ZesuExec.Fn.F5.Runs",
-     4.1,
-     3.87,
-     1.875,
+     4.0,
+     3.48,
+     1.869,
      true
     ],
     [
      "ZesuExec.Fn.F5.Sail",
-     0.642,
-     0.36,
-     1.346,
+     0.62,
+     0.07,
+     0.227,
      true
     ],
     [
      "ZesuExec.Fn.F5.Snap",
      1.2,
-     1.13,
-     1.651,
+     0.69,
+     1.583,
      true
     ],
     [
      "ZesuExec.Fn.F5.Snaps",
-     1.0,
-     0.97,
-     1.396,
+     0.722,
+     0.44,
+     1.369,
      true
     ],
     [
      "ZesuExec.Fn.F5.Spec",
      0.552,
-     0.28,
-     1.278,
+     0.27,
+     1.133,
      true
     ],
     [
      "ZesuExec.Fn.F6.Axioms",
      2.9,
-     2.42,
-     1.598,
+     2.41,
+     1.603,
      true
     ],
     [
      "ZesuExec.Fn.F6.Lemmas",
-     5.1,
-     9.59,
-     1.93,
+     5.7,
+     10.65,
+     1.934,
      true
     ],
     [
      "ZesuExec.Fn.F6.Proof",
      12.0,
-     12.41,
-     1.898,
+     12.13,
+     2.101,
      true
     ],
     [
      "ZesuExec.Fn.F6.Regions",
-     1.0,
-     0.89,
-     1.387,
+     0.619,
+     0.51,
+     1.412,
      true
     ],
     [
      "ZesuExec.Fn.F6.Runs",
-     13.01,
-     13.58,
-     2.106,
+     11.0,
+     12.73,
+     2.198,
      true
     ],
     [
      "ZesuExec.Fn.F6.Sail",
-     0.631,
-     0.13,
-     0.374,
+     0.62,
+     0.29,
+     1.285,
      true
     ],
     [
      "ZesuExec.Fn.F6.Snap",
-     7.0,
-     6.82,
-     2.495,
+     6.4,
+     5.95,
+     2.475,
      true
     ],
     [
      "ZesuExec.Fn.F6.Snaps",
-     2.5,
-     2.42,
-     1.48,
+     2.1,
+     1.86,
+     1.491,
      true
     ],
     [
      "ZesuExec.Fn.F6.Spec",
-     1.5,
-     1.34,
-     1.464,
+     0.901,
+     0.49,
+     1.422,
      true
     ],
     [
      "ZesuExec.Fn.F6.Vc",
-     7.0,
-     24.16,
-     2.146,
+     7.3,
+     26.19,
+     2.14,
+     true
+    ],
+    [
+     "ZesuExec.Fn.GuestMain.Axioms",
+     0.511,
+     0.34,
+     1.244,
      true
     ],
     [
@@ -10601,44 +10679,44 @@
     ],
     [
      "ZesuExec.Fn.GuestMain.Model",
-     1.0,
-     0.9,
-     1.408,
+     0.645,
+     0.51,
+     1.429,
      true
     ],
     [
      "ZesuExec.Fn.GuestMain.Spec",
-     1.0,
-     0.88,
-     1.433,
+     0.622,
+     0.22,
+     0.952,
      true
     ],
     [
      "ZesuExec.Fn.Interp.Exits",
-     0.738,
-     0.38,
-     1.292,
+     0.747,
+     0.25,
+     0.979,
      true
     ],
     [
      "ZesuExec.Fn.Interp.ItemsD",
-     0.778,
-     0.97,
-     1.519,
+     0.742,
+     0.46,
+     1.431,
      true
     ],
     [
      "ZesuExec.Fn.Interp.LeavesD",
-     0.876,
-     1.13,
-     1.523,
+     0.846,
+     0.42,
+     1.381,
      true
     ],
     [
      "ZesuExec.Fn.Interp.Lemmas",
-     105.0,
-     105.26,
-     11.944,
+     102.0,
+     101.86,
+     11.956,
      true
     ],
     [
@@ -10649,563 +10727,640 @@
      true
     ],
     [
-     "ZesuExec.Fn.Interp.Runs",
-     317.19,
-     315.17,
-     18.314,
+     "ZesuExec.Fn.Interp.Run.R1",
+     64.0,
+     63.82,
+     7.043,
      true
     ],
     [
-     "ZesuExec.Fn.Interp.Spec",
-     1.0,
-     0.95,
+     "ZesuExec.Fn.Interp.Run.R2",
+     73.0,
+     72.48,
+     7.32,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Interp.Run.R3",
+     81.0,
+     80.16,
+     7.416,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Interp.Run.R4",
+     77.0,
+     76.5,
+     17.659,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Interp.RunDefs",
+     1.1,
+     0.92,
      1.423,
      true
     ],
     [
+     "ZesuExec.Fn.Interp.Runs",
+     0.517,
+     0.39,
+     1.31,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Interp.Spec",
+     0.679,
+     0.18,
+     0.774,
+     true
+    ],
+    [
      "ZesuExec.Fn.Interp.Vc",
-     0.771,
-     0.45,
-     1.413,
+     0.776,
+     0.66,
+     1.486,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Axioms",
-     1.3,
-     0.83,
-     1.526,
+     1.2,
+     1.08,
+     1.545,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Leaves",
-     0.839,
-     0.92,
-     1.454,
+     0.82,
+     0.36,
+     1.256,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Lemmas",
-     0.88,
-     0.43,
-     1.356,
+     0.864,
+     0.49,
+     1.405,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Proof",
-     0.873,
-     0.52,
-     1.489,
+     0.832,
+     0.33,
+     1.325,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Runs",
-     74.05,
-     73.16,
-     9.815,
+     70.0,
+     69.5,
+     9.849,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Snap",
-     1.0,
-     0.87,
-     1.346,
+     0.595,
+     0.27,
+     1.21,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Snaps",
-     1.5,
-     1.13,
-     1.355,
+     0.808,
+     0.36,
+     1.235,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Spec",
-     1.0,
-     0.83,
-     1.346,
+     0.578,
+     0.07,
+     0.242,
      true
     ],
     [
      "ZesuExec.Fn.MemSwap.C9080.Vc",
-     0.523,
-     0.46,
-     1.353,
+     0.528,
+     0.05,
+     0.176,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Memmove.Axioms",
+     1.1,
+     0.65,
+     1.492,
      true
     ],
     [
      "ZesuExec.Fn.Memmove.Proof",
-     2.5,
-     2.4,
-     1.677,
+     2.0,
+     1.62,
+     1.631,
      true
     ],
     [
      "ZesuExec.Fn.Memmove.Sail",
-     1.0,
-     0.84,
-     1.482,
+     0.637,
+     0.57,
+     1.508,
      true
     ],
     [
      "ZesuExec.Fn.Memmove.Snap",
-     2.0,
-     1.48,
-     1.501,
+     1.2,
+     0.95,
+     1.557,
      true
     ],
     [
      "ZesuExec.Fn.Memmove.SnapData",
-     1.0,
-     0.91,
-     1.343,
+     0.674,
+     0.46,
+     1.375,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Memset.Axioms",
+     1.2,
+     0.67,
+     1.494,
      true
     ],
     [
      "ZesuExec.Fn.Memset.Proof",
-     2.0,
-     1.95,
-     1.439,
+     1.3,
+     1.39,
+     1.5,
      true
     ],
     [
      "ZesuExec.Fn.Memset.Sail",
-     1.0,
-     0.88,
-     1.476,
+     0.622,
+     0.26,
+     1.028,
      true
     ],
     [
      "ZesuExec.Fn.Memset.Snap",
-     1.5,
-     1.02,
-     1.464,
+     0.75,
+     0.42,
+     1.319,
      true
     ],
     [
      "ZesuExec.Fn.Memset.SnapData",
-     1.0,
-     0.91,
-     1.394,
+     0.648,
+     0.23,
+     0.922,
      true
     ],
     [
      "ZesuExec.Fn.Memset.Spec",
-     1.0,
-     0.74,
-     1.385,
+     0.564,
+     0.29,
+     1.214,
      true
     ],
     [
      "ZesuExec.Fn.Memset.Table",
-     179.09,
-     177.69,
-     41.4,
+     27.0,
+     27.0,
+     3.5,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.Bytes",
-     1.0,
-     1.08,
-     1.386,
+     0.699,
+     0.17,
+     0.474,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Auto",
-     0.522,
-     0.36,
-     1.255,
+     0.524,
+     0.2,
+     0.819,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Auto1",
-     0.665,
-     0.47,
-     1.401,
+     0.654,
+     0.16,
+     0.472,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Axioms",
-     1.7,
-     1.51,
-     1.584,
+     1.6,
+     1.06,
+     1.566,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Cfg",
-     1.0,
-     0.84,
-     1.358,
+     0.599,
+     0.15,
+     0.419,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Gen",
-     1.5,
-     1.06,
-     1.357,
+     0.736,
+     0.39,
+     1.297,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Key",
-     1.5,
-     1.83,
-     1.497,
+     1.0,
+     1.46,
+     1.55,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Leaves",
-     68.0,
-     175.01,
-     3.643,
+     65.0,
+     166.87,
+     3.556,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Proof",
-     0.764,
-     0.21,
-     0.866,
+     0.765,
+     0.59,
+     1.554,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Runs",
-     93.55,
-     92.5,
-     6.735,
+     88.0,
+     87.56,
+     6.964,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.SnapCheck",
-     10.01,
-     9.71,
-     3.679,
+     9.2,
+     8.98,
+     3.698,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Snaps",
-     2.5,
-     2.55,
-     1.44,
+     1.9,
+     1.73,
+     1.471,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C10916.Vc",
-     1.1,
-     0.97,
-     1.437,
+     0.776,
+     0.47,
+     1.408,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Auto",
-     0.522,
-     0.01,
-     0.092,
+     0.519,
+     0.05,
+     0.183,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Auto1",
-     0.66,
-     0.45,
-     1.374,
+     0.655,
+     0.6,
+     1.452,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Axioms",
-     1.7,
-     1.35,
-     1.585,
+     1.6,
+     1.33,
+     1.59,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Cfg",
-     1.0,
-     0.82,
-     1.406,
+     0.611,
+     0.46,
+     1.392,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Leaves",
-     59.0,
-     208.31,
-     4.34,
+     57.0,
+     205.19,
+     4.203,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Proof",
-     0.81,
-     0.44,
-     1.465,
+     0.805,
+     0.5,
+     1.517,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Runs",
-     96.56,
-     95.82,
-     6.8,
+     92.0,
+     91.66,
+     6.88,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.SnapCheck",
-     11.01,
-     10.53,
-     3.87,
+     9.8,
+     9.23,
+     3.897,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Snaps",
-     3.0,
-     2.9,
-     1.505,
+     2.2,
+     1.93,
+     1.479,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C11564.Vc",
      1.0,
-     0.75,
-     1.439,
+     0.59,
+     1.443,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Auto",
-     0.506,
-     0.04,
-     0.151,
+     0.523,
+     0.1,
+     0.321,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Auto1",
-     0.711,
-     0.15,
-     0.431,
+     0.644,
+     0.08,
+     0.265,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Axioms",
-     1.6,
-     1.28,
-     1.553,
+     1.5,
+     1.38,
+     1.581,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Leaves",
-     31.0,
-     107.17,
-     3.665,
+     29.0,
+     105.51,
+     3.684,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Proof",
-     0.759,
-     0.21,
-     0.885,
+     0.797,
+     0.26,
+     1.029,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Runs",
-     65.54,
-     64.73,
-     5.237,
+     63.0,
+     63.04,
+     5.215,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.SnapCheck",
-     10.01,
-     9.72,
-     3.73,
+     9.3,
+     9.02,
+     3.735,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Snaps",
-     2.5,
-     2.34,
-     1.446,
+     1.8,
+     1.68,
+     1.471,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C7964.Vc",
-     0.908,
-     0.34,
-     1.24,
+     0.899,
+     0.7,
+     1.449,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Auto",
-     0.522,
-     0.11,
-     0.354,
+     0.548,
+     0.35,
+     1.336,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Auto1",
-     0.664,
-     0.5,
-     1.509,
+     0.674,
+     0.29,
+     1.317,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Axioms",
-     1.8,
-     1.26,
-     1.58,
+     1.7,
+     1.5,
+     1.595,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Cfg",
-     1.0,
-     0.84,
-     1.362,
+     0.589,
+     0.11,
+     0.338,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Fam",
-     1.5,
-     1.74,
-     1.464,
+     1.1,
+     1.35,
+     1.501,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.FamCuts",
-     2.5,
-     6.37,
-     1.644,
+     2.2,
+     5.47,
+     1.615,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Leaves",
-     1.6,
-     1.7,
-     1.613,
+     1.5,
+     1.48,
+     1.62,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.LeavesR",
-     49.0,
-     103.81,
-     3.291,
+     46.0,
+     94.08,
+     3.449,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.LeavesS",
-     9.8,
-     21.93,
-     2.349,
+     9.7,
+     21.73,
+     2.231,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Lib",
      2.1,
-     2.89,
-     1.669,
+     2.67,
+     1.654,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Proof",
-     0.824,
-     0.32,
-     1.344,
+     0.754,
+     0.28,
+     1.271,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.C9098.Run.R1",
+     68.0,
+     67.87,
+     7.385,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.C9098.Run.R2",
+     81.0,
+     80.29,
+     12.482,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.C9098.Run.R3",
+     73.0,
+     72.85,
+     10.001,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.C9098.RunDefs",
+     0.575,
+     0.46,
+     1.408,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Runs",
-     236.66,
-     234.73,
-     12.741,
+     0.524,
+     0.5,
+     1.41,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Snap",
-     1.0,
-     0.79,
-     1.36,
+     0.551,
+     0.1,
+     0.313,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.SnapCheck",
-     6.5,
-     5.99,
-     2.683,
+     5.4,
+     4.86,
+     2.719,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Snaps",
-     2.5,
-     2.25,
+     1.7,
      1.46,
+     1.454,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.C9098.Vc",
-     0.904,
+     0.87,
      0.6,
-     1.536,
+     1.538,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.Cuts",
-     1.5,
-     1.55,
-     1.462,
-     true
-    ],
-    [
-     "ZesuExec.Fn.MergeInPlace.Lemmas",
-     2.5,
-     4.88,
-     1.56,
-     true
-    ],
-    [
-     "ZesuExec.Fn.MergeInPlace.Model",
-     1.0,
-     1.07,
-     1.368,
-     true
-    ],
-    [
-     "ZesuExec.Fn.MergeInPlace.Slice",
-     1.5,
-     1.81,
-     1.48,
-     true
-    ],
-    [
-     "ZesuExec.Fn.MergeInPlace.Snap",
-     1.0,
-     0.9,
-     1.352,
-     true
-    ],
-    [
-     "ZesuExec.Fn.MergeInPlace.Spec",
-     1.0,
-     0.9,
+     0.971,
+     0.41,
      1.351,
      true
     ],
     [
+     "ZesuExec.Fn.MergeInPlace.Lemmas",
+     1.9,
+     4.03,
+     1.593,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.Model",
+     0.641,
+     0.16,
+     0.558,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.Slice",
+     0.938,
+     1.38,
+     1.507,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.Snap",
+     0.66,
+     0.38,
+     1.261,
+     true
+    ],
+    [
+     "ZesuExec.Fn.MergeInPlace.Spec",
+     0.639,
+     0.09,
+     0.293,
+     true
+    ],
+    [
      "ZesuExec.Fn.MergeInPlace.Spill",
-     1.5,
-     2.01,
-     1.472,
+     0.978,
+     1.56,
+     1.482,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.Steps",
-     1.5,
-     1.62,
-     1.416,
+     0.901,
+     1.02,
+     1.461,
      true
     ],
     [
      "ZesuExec.Fn.MergeInPlace.Win",
-     2.0,
-     2.05,
-     1.502,
+     1.2,
+     1.49,
+     1.503,
      true
     ],
     [
      "ZesuExec.Fn.Preserve",
-     2.0,
-     3.08,
-     1.5,
+     1.4,
+     2.51,
+     1.509,
      true
     ],
     [
@@ -11216,3020 +11371,3426 @@
      true
     ],
     [
+     "ZesuExec.Fn.Rotate.C10572.Addr",
+     0.511,
+     0.2,
+     0.78,
+     true
+    ],
+    [
      "ZesuExec.Fn.Rotate.C10572.Axioms",
-     1.4,
-     0.83,
-     1.53,
+     1.6,
+     1.18,
+     1.541,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C10572.Final",
+     0.622,
+     0.32,
+     1.317,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C10572.Image",
+     0.604,
+     0.23,
+     0.89,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C10572.Leaves",
-     26.0,
-     51.26,
-     3.257,
+     12.0,
+     36.48,
+     2.317,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C10572.Proof",
-     0.625,
-     0.23,
-     0.967,
+     0.602,
+     0.41,
+     1.341,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C10572.Runs",
-     14.51,
-     14.06,
-     2.455,
+     1.1,
+     0.65,
+     1.454,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C10572.SnapCheck",
+     60.0,
+     59.94,
+     7.076,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C10572.Snaps",
-     5.5,
-     5.92,
-     1.662,
+     4.9,
+     5.35,
+     1.629,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C10572.Spec",
+     0.539,
+     0.19,
+     0.746,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C10572.Vc",
-     0.715,
-     0.28,
-     1.188,
+     0.691,
+     0.57,
+     1.367,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Addr",
+     0.505,
+     0.19,
+     0.779,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C12629.Axioms",
-     1.4,
-     1.01,
-     1.538,
+     1.6,
+     1.03,
+     1.533,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Final",
+     0.633,
+     0.16,
+     0.471,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Image",
+     0.596,
+     0.23,
+     0.891,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C12629.Leaves",
-     25.0,
-     50.71,
-     3.0,
+     13.0,
+     37.33,
+     2.355,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C12629.Proof",
-     0.629,
-     0.36,
-     1.33,
+     0.589,
+     0.25,
+     0.99,
      true
     ],
     [
      "ZesuExec.Fn.Rotate.C12629.Runs",
-     13.01,
-     12.52,
-     2.369,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C12629.Snaps",
-     3.5,
-     3.75,
-     1.55,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C12629.Vc",
-     0.717,
-     0.57,
-     1.426,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Auto",
-     0.571,
-     0.46,
-     1.392,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Auto1",
-     10.0,
-     40.7,
-     2.192,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Axioms",
-     1.4,
-     1.2,
-     1.562,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Forms",
-     1.5,
-     1.17,
-     1.417,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Leaves",
-     3.9,
-     7.53,
-     1.78,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Proof",
-     13.0,
-     13.31,
-     2.503,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Runs",
-     14.51,
-     14.23,
-     2.478,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Snaps",
-     3.0,
-     3.01,
-     1.52,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.C8330.Vc",
-     0.733,
-     0.65,
-     1.462,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.Cuts",
-     2.0,
-     3.65,
-     1.551,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.Model",
-     2.0,
-     2.16,
-     1.462,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.Snap",
      1.0,
-     0.85,
-     1.349,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.Spec",
-     1.5,
-     1.43,
-     1.455,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Rotate.Tac",
-     1.3,
-     0.95,
+     0.6,
      1.451,
      true
     ],
     [
+     "ZesuExec.Fn.Rotate.C12629.SnapCheck",
+     22.0,
+     21.9,
+     3.794,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Snaps",
+     3.1,
+     3.07,
+     1.47,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Spec",
+     0.588,
+     0.18,
+     0.749,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C12629.Vc",
+     0.692,
+     0.58,
+     1.368,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Addr",
+     0.518,
+     0.23,
+     0.841,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Auto",
+     0.497,
+     0.01,
+     0.062,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Auto1",
+     9.0,
+     36.01,
+     2.138,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Axioms",
+     1.7,
+     1.3,
+     1.552,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Final",
+     0.66,
+     0.47,
+     1.457,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Forms",
+     0.718,
+     0.22,
+     0.935,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Image",
+     0.622,
+     0.17,
+     0.646,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Leaves",
+     2.9,
+     5.72,
+     1.681,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Proof",
+     0.979,
+     0.52,
+     1.435,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Runs",
+     1.0,
+     0.76,
+     1.455,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.SnapCheck",
+     13.0,
+     13.05,
+     2.938,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Snaps",
+     2.5,
+     2.46,
+     1.439,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Spec",
+     0.572,
+     0.13,
+     0.406,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.C8330.Vc",
+     0.636,
+     0.07,
+     0.265,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Cuts",
+     1.5,
+     2.94,
+     1.511,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Final",
+     0.859,
+     0.33,
+     1.226,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Model",
+     1.4,
+     1.93,
+     1.457,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Snap",
+     0.595,
+     0.18,
+     0.803,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Spec",
+     0.734,
+     0.37,
+     1.274,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Steps",
+     0.577,
+     0.26,
+     1.045,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Rotate.Tac",
+     1.2,
+     1.07,
+     1.409,
+     true
+    ],
+    [
      "ZesuExec.Fn.Scratch.AllocNonVacuous",
-     4.4,
+     4.2,
      3.96,
-     2.033,
+     2.048,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.AllocProof",
-     26.0,
-     31.69,
-     3.741,
+     25.0,
+     31.46,
+     3.646,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.AllocRuns",
-     25.52,
-     24.87,
-     3.3,
+     23.0,
+     23.14,
+     3.216,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.AllocSpec",
-     0.683,
-     0.16,
-     0.451,
+     0.663,
+     0.18,
+     0.723,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.AllocVc",
-     1.8,
-     3.61,
-     1.67,
+     1.9,
+     3.64,
+     1.676,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.Axioms",
-     3.1,
-     2.77,
-     1.58,
+     2.9,
+     2.66,
+     1.583,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.FreeProof",
      4.7,
-     4.79,
-     2.415,
+     4.55,
+     2.424,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.NonVacuous",
-     0.776,
-     0.35,
-     1.342,
+     0.764,
+     0.53,
+     1.535,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.RemapProof",
-     9.6,
-     10.16,
-     3.299,
+     9.5,
+     9.89,
+     3.329,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.Runs",
-     12.01,
-     11.83,
+     11.0,
+     11.21,
      3.164,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.Snap",
      0.775,
-     0.57,
-     1.537,
+     0.71,
+     1.541,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.SnapsAlloc",
-     1.5,
-     1.2,
-     1.412,
+     0.857,
+     0.52,
+     1.409,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.SnapsFree",
-     1.0,
-     0.9,
-     1.35,
+     0.65,
+     0.34,
+     1.23,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.SnapsRemap",
-     1.0,
-     0.97,
-     1.354,
+     0.67,
+     0.19,
+     0.711,
      true
     ],
     [
      "ZesuExec.Fn.Scratch.Spec",
-     1.0,
-     0.83,
-     1.347,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Scratch.Vc",
-     0.701,
-     0.16,
-     0.429,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Body",
-     1.5,
-     1.79,
-     1.474,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Facts",
-     2.5,
-     3.15,
-     1.429,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Loop",
-     17.51,
-     19.37,
-     2.971,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Mid",
-     1.5,
-     1.85,
-     1.475,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Model",
-     1.5,
-     1.6,
-     1.449,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Out",
-     23.51,
-     24.84,
-     7.214,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Pad",
-     19.51,
-     20.32,
-     3.58,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Pro",
-     13.01,
-     14.07,
-     2.554,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Proof",
-     1.0,
-     0.83,
-     1.412,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Sail",
-     1.5,
-     1.03,
-     1.498,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Seg",
-     1.0,
-     0.87,
-     1.365,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Snap",
-     12.01,
-     11.85,
-     3.201,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.SnapData",
-     1.5,
-     0.97,
-     1.352,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Spec",
-     1.0,
-     0.85,
-     1.35,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Svc",
-     1.0,
-     1.06,
-     1.366,
-     true
-    ],
-    [
-     "ZesuExec.Fn.Sha256.Tail",
-     9.51,
-     10.96,
-     2.02,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto",
-     0.575,
-     0.5,
-     1.548,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto1",
-     21.0,
-     248.57,
-     2.356,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto2",
-     20.0,
-     221.38,
-     2.347,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto3",
-     21.0,
-     216.32,
-     2.447,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto4",
-     20.0,
-     206.18,
-     2.462,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Auto5",
-     12.0,
-     114.68,
-     2.21,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Axioms",
-     5.5,
-     5.0,
-     2.01,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Forms",
-     1.0,
-     1.06,
+     0.607,
+     0.44,
      1.385,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.Ip1Forms",
+     "ZesuExec.Fn.Scratch.Vc",
+     0.705,
+     0.24,
+     1.012,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Sha256.Axioms",
      1.3,
-     1.04,
-     1.573,
+     1.03,
+     1.533,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesA",
-     12.0,
-     60.65,
-     2.331,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesB",
-     19.0,
-     162.04,
-     3.064,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip1Lib",
-     1.3,
-     1.63,
-     1.629,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip1Runs",
-     310.17,
-     311.65,
-     8.584,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3Cuts",
-     0.716,
-     0.59,
-     1.546,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3CutsBK",
-     4.2,
-     11.58,
-     2.041,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3Forms",
-     0.765,
-     0.25,
-     0.981,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3FormsB",
-     25.0,
-     28.11,
-     1.88,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3Items",
-     0.691,
-     0.32,
-     1.331,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA",
-     17.0,
-     95.31,
-     3.213,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA2",
-     14.0,
-     71.54,
-     2.883,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB",
-     47.0,
-     172.8,
-     6.328,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB2",
-     22.0,
-     94.35,
-     4.202,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC",
-     36.0,
-     201.57,
-     4.919,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD",
-     32.0,
-     203.26,
-     4.471,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2",
-     19.0,
-     84.48,
-     3.588,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE",
-     33.0,
-     202.66,
-     4.69,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3Runs",
-     605.84,
-     608.39,
-     8.737,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip3States",
-     2.0,
-     1.98,
-     1.509,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4Cuts",
-     1.6,
-     3.05,
-     1.745,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4Forms",
-     1.6,
-     1.44,
-     1.515,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA",
-     5.6,
-     13.89,
-     2.188,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA2",
-     5.1,
-     9.0,
-     1.963,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesB",
-     4.3,
-     15.41,
-     2.026,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC",
-     3.6,
-     5.97,
-     1.851,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2",
-     4.6,
-     11.17,
-     1.894,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC3",
-     4.6,
-     12.25,
-     1.976,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD",
-     3.0,
-     9.34,
-     1.848,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD2",
-     4.6,
-     9.36,
-     1.936,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE",
-     12.0,
-     42.73,
-     2.597,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4Lib",
-     1.7,
-     3.83,
-     1.77,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4List",
-     0.676,
-     0.49,
-     1.504,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Ip4Runs",
-     159.59,
-     159.7,
-     3.962,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.IpCutLemmas",
-     1.2,
-     1.58,
-     1.676,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.IpCutsGen",
-     6.9,
-     22.36,
-     2.097,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.IpLeafLib",
-     1.7,
-     2.9,
-     1.762,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.IpMergeLib",
-     2.6,
-     3.85,
-     1.813,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.IpPairOk",
-     1.3,
-     1.55,
-     1.7,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Leaves",
-     8.3,
-     74.5,
-     1.958,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Lemmas",
-     1.0,
-     1.5,
-     1.644,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.LoopLeaves",
-     5.2,
-     19.3,
-     1.953,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.LvForms",
-     0.722,
-     0.48,
-     1.499,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.LvLeaves",
-     2.9,
-     4.84,
-     1.767,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.LvRuns",
-     12.01,
-     11.54,
-     3.313,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetCheck",
-     1.5,
-     1.94,
-     1.647,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetForms",
-     0.926,
-     0.72,
-     1.547,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeafLib",
-     0.994,
-     0.51,
-     1.509,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeaves4",
-     11.0,
-     102.04,
-     2.379,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeaves5",
-     27.0,
-     624.03,
-     3.302,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeaves6",
-     39.0,
-     596.34,
-     3.496,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeaves7",
-     47.0,
-     581.43,
-     3.692,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLeaves8",
-     50.0,
-     641.18,
-     3.887,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLemmas",
-     1.0,
-     0.72,
-     1.555,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetLoop",
-     0.799,
-     0.57,
-     1.534,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetRuns",
-     47.53,
-     46.9,
-     3.736,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetRuns5",
-     79.04,
-     79.86,
-     3.216,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetRuns6",
-     112.06,
-     113.33,
-     3.169,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetRuns7",
-     128.57,
-     130.18,
-     3.21,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetRuns8",
-     158.08,
-     159.96,
-     3.215,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetVc",
-     0.932,
-     0.84,
-     1.54,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetVc5",
-     1.1,
-     1.16,
-     1.557,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetVc6",
-     1.3,
-     0.82,
-     1.543,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetVc7",
-     1.5,
-     1.54,
-     1.565,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NetVc8",
-     1.5,
-     1.55,
-     1.558,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.NonVac",
-     1.0,
-     1.16,
-     1.45,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Plan",
-     44.0,
-     44.54,
-     1.627,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Pow2",
-     1.0,
-     0.96,
-     1.437,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Proof",
-     76.0,
-     90.11,
-     7.89,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.PwForms",
-     1.1,
+     "ZesuExec.Fn.Sha256.Body",
+     0.999,
      0.9,
-     1.559,
+     1.462,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves",
-     3.0,
-     7.11,
-     1.951,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves2",
+     "ZesuExec.Fn.Sha256.Facts",
      2.3,
-     4.35,
-     1.739,
+     2.77,
+     1.462,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves3",
-     1.0,
-     3.12,
-     1.752,
+     "ZesuExec.Fn.Sha256.Loop",
+     16.0,
+     17.78,
+     3.075,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves4",
-     2.4,
-     3.07,
-     1.753,
+     "ZesuExec.Fn.Sha256.Mid",
+     0.982,
+     0.52,
+     1.415,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves5",
-     4.6,
-     12.2,
-     1.946,
+     "ZesuExec.Fn.Sha256.Model",
+     1.1,
+     0.61,
+     1.41,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwLeaves6",
-     9.5,
-     19.19,
-     2.415,
+     "ZesuExec.Fn.Sha256.Out",
+     22.0,
+     24.12,
+     7.231,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.PwRuns",
-     51.03,
-     50.77,
-     3.946,
+     "ZesuExec.Fn.Sha256.Pad",
+     18.0,
+     19.31,
+     3.614,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.QwCuts",
-     1.6,
-     3.66,
-     1.789,
+     "ZesuExec.Fn.Sha256.Pro",
+     11.0,
+     12.94,
+     2.593,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.QwForms",
-     1.4,
-     1.2,
-     1.569,
+     "ZesuExec.Fn.Sha256.Proof",
+     0.603,
+     0.07,
+     0.244,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeaves1",
-     2.8,
-     3.96,
-     1.846,
+     "ZesuExec.Fn.Sha256.Sail",
+     0.77,
+     0.42,
+     1.408,
      true
     ],
     [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeaves2",
-     4.6,
-     6.73,
-     1.865,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesA",
-     6.3,
-     25.09,
-     2.376,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesB",
-     10.0,
-     42.69,
-     2.764,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesC",
-     10.0,
-     34.97,
-     2.465,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesD",
-     10.0,
-     41.2,
-     2.991,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesE",
-     5.8,
-     18.36,
-     2.075,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesF",
-     10.0,
-     38.75,
-     2.971,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLeavesG",
-     7.0,
-     30.59,
-     2.294,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwLib",
-     2.3,
-     3.39,
-     1.849,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwModel",
-     0.969,
-     0.47,
-     1.507,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.QwRuns",
-     202.62,
-     203.38,
-     5.623,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.RunAliases",
-     15.0,
-     15.75,
-     2.911,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Runs",
-     41.52,
-     41.2,
-     6.786,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.SnapCheck",
-     60.03,
-     59.62,
-     5.379,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Snaps",
-     6.01,
-     7.21,
-     1.664,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C10553.Vc",
-     0.635,
-     0.13,
-     0.392,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.Callees",
-     0.746,
+     "ZesuExec.Fn.Sha256.Seg",
+     0.627,
      0.18,
      0.672,
      true
     ],
     [
+     "ZesuExec.Fn.Sha256.Snap",
+     11.0,
+     10.5,
+     3.221,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Sha256.SnapData",
+     0.749,
+     0.19,
+     0.732,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Sha256.Spec",
+     0.548,
+     0.08,
+     0.263,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Sha256.Svc",
+     0.69,
+     0.45,
+     1.382,
+     true
+    ],
+    [
+     "ZesuExec.Fn.Sha256.Tail",
+     7.9,
+     9.17,
+     1.936,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto",
+     0.556,
+     0.49,
+     1.554,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto1",
+     22.0,
+     480.11,
+     2.405,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto2",
+     20.0,
+     428.11,
+     2.38,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto3",
+     19.0,
+     349.41,
+     2.388,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto4",
+     21.0,
+     352.75,
+     2.426,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Auto5",
+     14.0,
+     170.41,
+     2.199,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Axioms",
+     5.0,
+     5.4,
+     2.013,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Forms",
+     0.696,
+     0.21,
+     0.916,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Forms",
+     1.3,
+     1.41,
+     1.59,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesA",
+     12.0,
+     58.93,
+     2.793,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1LeavesB",
+     18.0,
+     174.17,
+     3.158,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Lib",
+     1.2,
+     1.54,
+     1.638,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R1",
+     80.0,
+     80.39,
+     8.377,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R2",
+     66.0,
+     66.65,
+     8.046,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R3",
+     75.0,
+     74.68,
+     7.635,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Run.R4",
+     72.0,
+     73.19,
+     3.114,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1RunDefs",
+     0.626,
+     0.15,
+     0.419,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip1Runs",
+     0.538,
+     0.05,
+     0.16,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Cuts",
+     0.648,
+     0.23,
+     0.993,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3CutsBK",
+     3.3,
+     9.75,
+     2.199,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Forms",
+     0.77,
+     0.61,
+     1.553,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3FormsB",
+     25.0,
+     26.74,
+     1.863,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Items",
+     0.7,
+     0.32,
+     1.347,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA",
+     15.0,
+     98.24,
+     3.154,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesA2",
+     14.0,
+     77.07,
+     3.117,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB",
+     47.0,
+     173.64,
+     6.236,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesB2",
+     23.0,
+     97.98,
+     4.253,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC",
+     36.0,
+     234.23,
+     5.072,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD",
+     32.0,
+     217.09,
+     4.866,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2",
+     18.0,
+     81.78,
+     3.69,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE",
+     32.0,
+     206.13,
+     4.613,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R1",
+     68.0,
+     68.1,
+     5.3,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R2",
+     62.0,
+     62.2,
+     5.177,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R3",
+     66.0,
+     66.06,
+     7.368,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R4",
+     69.0,
+     69.07,
+     8.273,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R5",
+     78.0,
+     78.13,
+     4.635,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R6",
+     76.0,
+     76.6,
+     6.035,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R7",
+     67.0,
+     67.61,
+     5.771,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Run.R8",
+     80.0,
+     80.66,
+     4.7,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3RunDefs",
+     0.537,
+     0.19,
+     0.749,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3Runs",
+     0.511,
+     0.47,
+     1.421,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip3States",
+     1.1,
+     1.22,
+     1.485,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Cuts",
+     1.5,
+     2.65,
+     1.758,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Forms",
+     1.6,
+     1.53,
+     1.59,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA",
+     5.4,
+     13.85,
+     2.213,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesA2",
+     4.9,
+     9.12,
+     1.96,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesB",
+     4.9,
+     17.91,
+     2.042,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC",
+     3.6,
+     6.2,
+     1.886,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC2",
+     4.2,
+     10.86,
+     1.939,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesC3",
+     4.6,
+     12.28,
+     2.057,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD",
+     4.0,
+     9.35,
+     1.87,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesD2",
+     4.4,
+     8.79,
+     2.025,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4LeavesE",
+     11.0,
+     44.07,
+     2.683,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Lib",
+     1.7,
+     3.47,
+     1.747,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4List",
+     0.607,
+     0.41,
+     1.396,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Run.R1",
+     83.0,
+     83.32,
+     3.807,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Run.R2",
+     79.0,
+     79.7,
+     3.844,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4RunDefs",
+     0.573,
+     0.14,
+     0.402,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Ip4Runs",
+     0.513,
+     0.0,
+     0.028,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.IpCutLemmas",
+     1.1,
+     1.81,
+     1.735,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.IpCutsGen",
+     6.8,
+     23.79,
+     2.154,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.IpLeafLib",
+     1.7,
+     2.66,
+     1.731,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.IpMergeLib",
+     2.6,
+     3.87,
+     1.821,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.IpPairOk",
+     1.3,
+     1.61,
+     1.712,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Leaves",
+     8.0,
+     54.85,
+     1.981,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Lemmas",
+     1.0,
+     1.25,
+     1.607,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.LoopLeaves",
+     5.6,
+     20.99,
+     1.986,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.LvForms",
+     0.714,
+     0.15,
+     0.439,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.LvLeaves",
+     2.5,
+     4.44,
+     1.722,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.LvRuns",
+     10.0,
+     10.72,
+     3.346,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetCheck",
+     1.5,
+     2.18,
+     1.653,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetForms",
+     1.0,
+     0.85,
+     1.553,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeafLib",
+     0.929,
+     1.26,
+     1.598,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeaves4",
+     13.0,
+     109.35,
+     2.267,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeaves5",
+     27.0,
+     542.35,
+     3.201,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeaves6",
+     34.0,
+     457.03,
+     3.498,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeaves7",
+     44.0,
+     549.54,
+     3.623,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLeaves8",
+     50.0,
+     883.1,
+     4.021,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLemmas",
+     1.0,
+     1.23,
+     1.595,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetLoop",
+     0.813,
+     0.56,
+     1.5,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRun7.R1",
+     64.0,
+     65.39,
+     2.664,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRun7.R2",
+     66.0,
+     67.19,
+     2.987,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRun8.R1",
+     86.0,
+     86.85,
+     3.031,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRun8.R2",
+     69.0,
+     70.08,
+     2.966,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRunDefs7",
+     0.513,
+     0.34,
+     1.249,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRunDefs8",
+     0.512,
+     0.35,
+     1.259,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRuns",
+     44.0,
+     44.09,
+     3.549,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRuns5",
+     76.0,
+     76.94,
+     3.174,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRuns6",
+     107.0,
+     108.91,
+     3.117,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRuns7",
+     0.513,
+     0.05,
+     0.173,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetRuns8",
+     0.526,
+     0.45,
+     1.401,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetVc",
+     0.889,
+     0.44,
+     1.45,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetVc5",
+     1.0,
+     1.07,
+     1.548,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetVc6",
+     1.2,
+     1.38,
+     1.586,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetVc7",
+     1.4,
+     1.7,
+     1.58,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NetVc8",
+     1.5,
+     1.33,
+     1.567,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.NonVac",
+     0.69,
+     0.78,
+     1.469,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Plan",
+     41.0,
+     40.27,
+     1.629,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Pow2",
+     0.647,
+     0.4,
+     1.343,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Proof",
+     79.0,
+     93.08,
+     7.908,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwForms",
+     1.1,
+     0.73,
+     1.556,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves",
+     3.3,
+     8.02,
+     1.948,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves2",
+     2.6,
+     5.32,
+     1.772,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves3",
+     2.1,
+     3.67,
+     1.782,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves4",
+     2.7,
+     3.64,
+     1.776,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves5",
+     6.2,
+     16.71,
+     1.999,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwLeaves6",
+     8.8,
+     18.65,
+     2.413,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.PwRuns",
+     47.0,
+     47.86,
+     3.878,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwCuts",
+     1.5,
+     3.38,
+     1.818,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwForms",
+     1.3,
+     1.07,
+     1.572,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeaves1",
+     2.8,
+     3.93,
+     1.795,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeaves2",
+     4.6,
+     6.52,
+     1.864,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesA",
+     6.8,
+     26.14,
+     2.233,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesB",
+     9.9,
+     43.97,
+     2.679,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesC",
+     10.0,
+     34.8,
+     2.357,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesD",
+     10.0,
+     40.33,
+     2.726,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesE",
+     5.4,
+     17.19,
+     2.299,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesF",
+     10.0,
+     37.09,
+     3.05,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLeavesG",
+     6.8,
+     29.97,
+     2.231,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwLib",
+     2.4,
+     3.55,
+     1.755,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwModel",
+     0.947,
+     0.4,
+     1.413,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwRun.R1",
+     70.0,
+     69.93,
+     4.805,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwRun.R2",
+     66.0,
+     66.06,
+     5.578,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwRun.R3",
+     59.0,
+     59.52,
+     4.236,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwRunDefs",
+     0.51,
+     0.06,
+     0.203,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.QwRuns",
+     0.534,
+     0.48,
+     1.412,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.RunAliases",
+     14.0,
+     14.72,
+     2.92,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Runs",
+     39.0,
+     39.18,
+     6.792,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.SnapCheck",
+     57.0,
+     57.37,
+     5.406,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Snaps",
+     5.8,
+     6.63,
+     1.695,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C10553.Vc",
+     0.633,
+     0.41,
+     1.406,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.Axioms",
+     0.607,
+     0.47,
+     1.416,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.Callees",
+     0.716,
+     0.21,
+     0.864,
+     true
+    ],
+    [
      "ZesuExec.Fn.SortBlock.C9057.Forms",
-     0.727,
-     0.71,
-     1.552,
+     0.729,
+     0.49,
+     1.494,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Forms",
-     1.2,
-     1.0,
-     1.597,
+     1.3,
+     0.88,
+     1.589,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves",
-     4.2,
-     9.33,
-     1.962,
+     4.3,
+     9.25,
+     1.901,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves10",
-     2.1,
-     3.94,
-     1.801,
+     2.2,
+     3.97,
+     1.809,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves2",
-     6.6,
-     18.35,
-     2.157,
+     5.6,
+     21.22,
+     2.143,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves3",
      3.9,
-     9.72,
-     1.911,
+     9.79,
+     1.95,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves4",
-     3.6,
-     12.07,
-     2.015,
+     3.0,
+     12.15,
+     2.029,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves5",
-     2.8,
+     2.7,
      4.8,
-     1.809,
+     1.836,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves6",
-     1.6,
-     2.41,
-     1.742,
+     1.5,
+     2.19,
+     1.726,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves7",
      3.1,
-     7.93,
-     1.866,
+     8.13,
+     1.901,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves8",
-     4.1,
-     7.5,
-     1.952,
+     4.2,
+     7.53,
+     1.914,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Leaves9",
-     2.5,
-     5.05,
-     1.86,
+     2.2,
+     4.71,
+     1.872,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R1",
-     97.0,
-     96.96,
-     8.725,
+     95.0,
+     95.16,
+     8.82,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R10",
-     51.0,
-     50.94,
-     6.317,
+     46.0,
+     45.59,
+     6.22,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R11",
-     101.0,
-     99.79,
-     11.697,
+     85.0,
+     84.87,
+     11.712,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R12",
-     119.0,
-     118.22,
-     22.895,
+     101.0,
+     99.2,
+     22.907,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R13",
-     86.0,
-     85.99,
-     13.026,
+     80.0,
+     79.79,
+     12.983,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R14",
-     88.0,
-     87.42,
-     9.906,
+     75.0,
+     75.26,
+     9.823,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R15",
-     120.0,
-     119.5,
-     13.475,
+     93.0,
+     91.91,
+     13.414,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R16",
-     91.0,
-     91.3,
-     9.858,
+     81.0,
+     81.46,
+     9.842,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R17",
-     88.0,
-     88.08,
-     8.409,
+     84.0,
+     84.15,
+     8.361,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R18",
-     94.0,
-     93.75,
-     9.735,
+     77.0,
+     76.63,
+     9.723,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R19",
-     63.0,
-     62.18,
-     9.757,
+     77.0,
+     72.32,
+     9.761,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R2",
-     85.0,
-     84.81,
-     7.266,
+     82.0,
+     81.82,
+     7.177,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R20",
-     52.0,
-     51.06,
-     9.919,
+     39.0,
+     38.32,
+     9.929,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R21",
-     118.0,
-     117.58,
-     23.97,
+     155.0,
+     148.55,
+     23.971,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R22",
-     139.0,
-     138.68,
-     23.972,
+     134.0,
+     129.93,
+     23.976,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R23",
-     131.0,
-     129.73,
-     23.972,
+     92.0,
+     91.58,
+     23.974,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R3",
-     93.0,
-     92.2,
-     7.571,
+     84.0,
+     83.62,
+     7.513,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R4",
-     117.0,
-     116.14,
-     11.907,
+     88.0,
+     87.36,
+     11.979,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R5",
-     122.0,
-     120.7,
-     9.752,
+     127.0,
+     124.11,
+     9.791,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R6",
-     71.0,
-     70.11,
-     8.251,
+     59.0,
+     58.64,
+     8.264,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R7",
-     105.0,
-     104.34,
-     11.684,
+     99.0,
+     98.74,
+     11.719,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R8",
-     155.0,
-     154.11,
-     24.017,
+     131.0,
+     129.19,
+     24.112,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Run.R9",
-     16.0,
-     15.69,
-     4.113,
+     12.0,
+     12.12,
+     4.119,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1RunDefs",
-     0.553,
-     0.19,
-     0.817,
+     0.573,
+     0.23,
+     0.878,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip1Runs",
-     0.563,
-     0.22,
-     0.877,
+     0.554,
+     0.29,
+     1.298,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip2Forms",
-     0.951,
-     0.39,
-     1.377,
+     0.9,
+     0.48,
+     1.533,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Ip2Lib",
      1.6,
-     2.59,
-     1.786,
+     2.51,
+     1.788,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpCuts",
-     7.1,
-     24.5,
-     2.087,
+     6.9,
+     24.43,
+     2.092,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpLib",
-     0.631,
-     0.24,
-     0.96,
+     0.639,
+     0.13,
+     0.382,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpP2Forms",
-     1.5,
-     1.77,
-     1.633,
+     1.1,
+     0.6,
+     1.572,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpP3Forms",
-     0.785,
-     0.71,
-     1.582,
+     0.764,
+     0.32,
+     1.372,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpPlForms",
      1.2,
-     1.65,
-     1.681,
+     1.44,
+     1.638,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRotCuts",
-     0.779,
-     0.5,
-     1.612,
+     0.777,
+     0.54,
+     1.622,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRotForms",
-     0.881,
-     0.38,
-     1.367,
+     0.845,
+     0.86,
+     1.607,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R1",
-     112.0,
-     112.6,
-     8.502,
+     95.0,
+     95.14,
+     8.595,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R2",
-     101.0,
-     100.73,
-     16.096,
+     89.0,
+     89.02,
+     16.109,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R3",
-     100.0,
-     99.69,
-     8.164,
+     97.0,
+     96.89,
+     8.336,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R4",
-     84.0,
-     84.05,
-     9.484,
+     77.0,
+     76.64,
+     9.374,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R5",
-     95.0,
-     93.92,
-     10.729,
+     78.0,
+     77.7,
+     10.77,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R6",
-     84.0,
-     84.07,
-     9.334,
+     81.0,
+     80.83,
+     9.267,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R7",
-     92.0,
-     91.74,
-     10.109,
+     81.0,
+     80.69,
+     10.269,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRun.R8",
-     91.0,
-     90.81,
-     10.536,
+     89.0,
+     88.53,
+     10.473,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRunDefs",
-     0.602,
-     0.08,
-     0.24,
+     0.582,
+     0.3,
+     1.26,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpRuns",
-     0.579,
-     0.14,
-     0.414,
+     0.55,
+     0.51,
+     1.52,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Cuts",
      1.2,
-     0.97,
-     1.69,
+     1.42,
+     1.726,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Forms",
-     0.887,
-     0.69,
-     1.58,
+     0.836,
+     0.53,
+     1.55,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves",
-     1.5,
-     1.18,
-     1.717,
+     1.4,
+     1.87,
+     1.782,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves2",
      3.5,
-     5.88,
-     1.955,
+     6.07,
+     1.946,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves3",
-     7.4,
-     15.85,
-     2.199,
+     7.1,
+     15.17,
+     2.329,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves4",
-     4.2,
-     9.19,
-     2.065,
+     4.3,
+     10.01,
+     2.103,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Leaves5",
-     3.6,
-     5.07,
-     1.875,
+     3.7,
+     5.39,
+     1.93,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1Pair",
      1.2,
-     0.99,
-     1.746,
+     1.0,
+     1.738,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS1TgCuts",
      1.2,
-     0.93,
-     1.697,
+     1.57,
+     1.723,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS2Cuts",
      1.7,
-     3.05,
-     1.808,
+     3.06,
+     1.834,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS2Forms",
-     1.5,
-     1.71,
-     1.616,
+     1.4,
+     1.49,
+     1.614,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS2Leaves1",
      2.6,
-     2.67,
-     1.796,
+     2.56,
+     1.771,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS2Leaves2",
-     4.2,
-     5.84,
-     1.936,
+     3.9,
+     5.45,
+     1.893,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS3Cuts",
-     3.8,
-     6.73,
-     2.1,
+     3.7,
+     6.69,
+     2.113,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS3Forms",
      1.2,
-     0.77,
-     1.587,
+     0.73,
+     1.59,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS3Leaves1",
      4.0,
-     5.49,
-     1.931,
+     5.61,
+     1.898,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS3Leaves2",
-     3.5,
-     7.31,
+     3.4,
+     7.03,
      1.841,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Cuts",
-     2.2,
-     3.69,
-     1.897,
+     2.1,
+     3.59,
+     1.896,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Forms",
-     1.4,
-     1.37,
-     1.613,
+     1.6,
+     1.59,
+     1.617,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Items",
-     0.676,
-     0.36,
-     1.314,
+     0.66,
+     0.3,
+     1.36,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves1",
-     2.8,
-     3.68,
-     1.889,
+     2.0,
+     3.59,
+     1.852,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves2",
-     4.9,
-     9.21,
-     2.071,
+     4.8,
+     9.08,
+     1.984,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves3",
-     1.9,
-     2.41,
-     1.765,
+     1.0,
+     2.51,
+     1.776,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Leaves4",
-     6.4,
-     15.06,
-     2.415,
+     6.3,
+     14.65,
+     2.46,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS4Lib",
-     1.1,
-     0.78,
-     1.59,
+     1.0,
+     1.29,
+     1.643,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5Cuts",
-     1.5,
-     2.09,
-     1.782,
+     1.6,
+     2.52,
+     1.874,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5Forms",
      1.3,
-     0.95,
-     1.533,
+     1.3,
+     1.605,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesA",
      2.2,
-     4.84,
-     1.963,
+     4.26,
+     1.867,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesB",
      2.3,
-     3.84,
-     1.876,
+     3.87,
+     1.834,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesC",
-     2.6,
-     4.82,
-     1.904,
+     2.7,
+     4.91,
+     1.894,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesD",
-     3.1,
-     5.27,
-     1.911,
+     2.9,
+     5.25,
+     1.853,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesE",
-     7.5,
-     15.18,
-     2.136,
+     6.7,
+     13.49,
+     2.235,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5LeavesF",
      2.6,
-     3.92,
-     1.885,
+     3.84,
+     1.866,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpS5Lib",
-     1.4,
-     1.48,
-     1.776,
+     1.3,
+     1.77,
+     1.841,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpStates",
-     1.0,
-     0.83,
-     1.371,
+     0.613,
+     0.11,
+     0.336,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpTable",
-     0.778,
-     0.51,
-     1.557,
+     0.849,
+     0.27,
+     1.165,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves1",
-     7.0,
-     16.28,
-     2.403,
+     7.2,
+     17.07,
+     2.413,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves2",
-     5.9,
-     11.17,
-     2.087,
+     6.0,
+     11.49,
+     2.133,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves3",
      5.1,
      10.76,
-     2.086,
+     2.073,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves4",
-     3.2,
-     5.26,
-     1.959,
+     3.4,
+     5.58,
+     1.977,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Leaves5",
      4.3,
-     7.02,
-     2.015,
+     7.1,
+     2.032,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW1Lib",
-     1.5,
-     1.88,
-     1.88,
+     1.4,
+     1.64,
+     1.87,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2A",
-     3.9,
-     5.85,
-     1.936,
+     3.8,
+     5.42,
+     1.916,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2B",
-     2.3,
-     4.14,
-     1.868,
+     2.2,
+     3.89,
+     1.862,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2C",
-     4.3,
-     4.7,
-     1.857,
+     4.1,
+     4.61,
+     1.873,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2D",
-     3.9,
-     4.93,
-     1.893,
+     3.8,
+     4.64,
+     1.915,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2E",
-     4.5,
-     5.26,
-     2.023,
+     4.7,
+     5.74,
+     2.035,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2F",
-     4.9,
-     5.77,
-     1.978,
+     5.1,
+     6.23,
+     1.982,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2G",
-     3.0,
-     4.96,
-     1.92,
+     4.2,
+     5.24,
+     1.962,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW2Lib",
-     0.964,
-     1.26,
-     1.724,
+     0.91,
+     1.08,
+     1.721,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Bw",
      3.3,
-     5.34,
-     1.935,
+     5.6,
+     1.949,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Bw2",
-     2.7,
-     4.37,
-     1.884,
+     2.8,
+     4.41,
+     1.854,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Cpy",
      3.1,
      4.61,
-     1.839,
+     1.815,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Fin",
-     2.1,
-     2.62,
-     1.85,
+     1.0,
+     2.07,
+     1.805,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Ir",
      4.5,
-     8.32,
-     1.973,
+     8.13,
+     1.977,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW3Ir2",
-     4.5,
-     8.52,
-     1.947,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW3Merge",
-     4.5,
-     7.57,
-     2.024,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW3Scan",
-     5.7,
-     10.42,
-     2.211,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW3Scan2",
-     3.0,
-     3.92,
-     1.872,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW3Swap",
-     2.8,
-     3.83,
-     1.826,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW4Forms",
-     0.694,
-     0.21,
-     0.887,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves1",
-     1.9,
-     2.5,
-     1.818,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves2",
-     3.0,
-     6.46,
+     4.4,
+     8.43,
      1.944,
      true
     ],
     [
+     "ZesuExec.Fn.SortBlock.C9057.IpW3Merge",
+     4.7,
+     8.04,
+     2.005,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW3Scan",
+     5.6,
+     10.13,
+     2.196,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW3Scan2",
+     2.9,
+     3.71,
+     1.852,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW3Swap",
+     2.6,
+     3.83,
+     1.881,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW4Forms",
+     0.854,
+     0.29,
+     1.047,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves1",
+     2.2,
+     2.92,
+     1.842,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves2",
+     2.0,
+     6.55,
+     1.945,
+     true
+    ],
+    [
      "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves3",
-     4.2,
-     9.46,
-     2.043,
+     4.3,
+     9.14,
+     2.049,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves4",
-     2.9,
-     6.58,
-     1.967,
+     3.0,
+     6.59,
+     1.98,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves5",
      2.3,
-     2.87,
-     1.832,
+     2.81,
+     1.816,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW4Leaves6",
      2.8,
-     4.24,
-     1.891,
+     4.14,
+     1.921,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW4Lib",
-     1.1,
-     0.85,
-     1.7,
+     1.2,
+     1.45,
+     1.756,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW5A",
-     5.0,
-     9.53,
-     2.236,
+     5.1,
+     9.86,
+     2.282,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW5B",
-     2.0,
-     2.96,
-     1.843,
+     1.9,
+     2.82,
+     1.842,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW5C",
-     2.1,
-     4.78,
-     1.906,
+     1.9,
+     4.23,
+     1.902,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW5D",
-     2.6,
-     4.8,
-     1.935,
+     2.5,
+     4.59,
+     1.94,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW5E",
      3.9,
-     8.13,
-     2.121,
+     7.54,
+     1.997,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Exit",
-     2.5,
-     3.21,
-     1.798,
+     2.4,
+     3.13,
+     1.814,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves1",
-     3.4,
-     17.75,
-     1.94,
+     3.2,
+     15.88,
+     1.993,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves2",
-     4.4,
-     8.7,
-     1.985,
+     4.0,
+     7.95,
+     2.047,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves3",
-     22.0,
-     54.93,
-     5.359,
+     21.0,
+     52.35,
+     5.37,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Leaves4",
-     21.0,
-     52.87,
-     5.3,
+     20.0,
+     51.08,
+     5.354,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpW6Lib",
      1.1,
-     1.26,
-     1.673,
+     1.41,
+     1.741,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpXBs2",
      18.0,
-     34.19,
-     4.514,
+     34.24,
+     4.462,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpXDc8",
-     3.5,
-     7.54,
-     1.961,
+     3.4,
+     7.06,
+     1.992,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.IpXIh2",
      23.0,
-     44.16,
-     4.351,
+     43.92,
+     4.336,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Leaves",
-     2.9,
-     15.27,
-     1.851,
+     2.0,
+     15.65,
+     1.835,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Lemmas",
-     2.3,
-     3.81,
-     1.836,
+     2.2,
+     3.58,
+     1.835,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvAll",
-     0.605,
-     0.35,
-     1.485,
+     0.589,
+     0.24,
+     1.02,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvCuts",
-     1.5,
-     3.49,
-     1.86,
+     1.4,
+     3.47,
+     1.873,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvElem",
-     1.0,
-     0.84,
-     1.364,
+     0.596,
+     0.36,
+     1.261,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvElemCuts",
-     4.4,
-     7.87,
-     2.193,
+     4.3,
+     7.74,
+     2.343,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvElemFacts",
      1.1,
-     1.15,
+     0.97,
      1.654,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvForms",
-     0.733,
-     0.56,
-     1.553,
+     0.756,
+     0.71,
+     1.574,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvHead",
-     1.8,
-     2.54,
-     1.743,
+     1.7,
+     2.18,
+     1.709,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvLeaves",
-     1.6,
-     2.81,
-     1.723,
+     1.5,
+     2.5,
+     1.729,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvLib",
-     0.87,
-     0.37,
-     1.377,
+     0.913,
+     0.45,
+     1.49,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvNet",
      1.5,
-     1.12,
-     1.657,
+     1.26,
+     1.667,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvRuns",
-     14.01,
-     13.91,
-     3.11,
+     13.0,
+     12.97,
+     2.993,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.LvTable",
-     0.675,
-     0.33,
-     1.35,
+     0.629,
+     0.53,
+     1.548,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetCheck",
-     1.5,
-     1.99,
-     1.664,
+     1.4,
+     1.68,
+     1.631,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetForms",
-     1.0,
-     0.61,
-     1.551,
+     0.96,
+     0.8,
+     1.572,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves",
-     0.598,
-     0.43,
-     1.433,
+     0.582,
+     0.49,
+     1.578,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves4",
-     6.1,
-     19.99,
-     2.14,
+     4.0,
+     32.22,
+     2.087,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves5",
-     11.0,
-     56.39,
-     2.692,
+     9.0,
+     145.05,
+     2.589,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves6",
      15.0,
-     110.23,
-     3.179,
+     185.04,
+     3.111,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves7",
-     18.0,
-     135.79,
-     3.2,
+     19.0,
+     223.54,
+     3.216,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLeaves8",
-     23.0,
-     193.87,
-     3.29,
+     26.0,
+     268.56,
+     3.408,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLemmas",
-     1.6,
-     2.79,
-     1.7,
+     1.5,
+     2.69,
+     1.702,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetLoop",
      3.6,
-     12.01,
-     2.021,
+     12.4,
+     1.975,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.NetRun8.R1",
+     71.0,
+     72.45,
+     2.928,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.NetRun8.R2",
+     54.0,
+     54.78,
+     3.017,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.NetRunDefs8",
+     0.539,
+     0.51,
+     1.418,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns",
-     24.52,
-     24.02,
-     4.109,
+     23.0,
+     22.68,
+     4.171,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns4",
-     18.51,
-     18.76,
-     2.2,
+     18.0,
+     18.35,
+     2.172,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns5",
-     49.03,
-     49.81,
-     2.909,
+     50.0,
+     51.42,
+     2.906,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns6",
-     80.54,
-     81.42,
-     2.97,
+     79.0,
+     80.52,
+     2.891,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns7",
-     112.56,
-     113.27,
-     3.202,
+     109.0,
+     110.37,
+     3.188,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetRuns8",
-     131.58,
-     133.86,
-     3.306,
+     0.515,
+     0.48,
+     1.418,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetTable",
-     0.733,
-     0.6,
-     1.545,
+     0.706,
+     0.27,
+     1.243,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc",
-     0.729,
-     0.46,
-     1.48,
+     0.678,
+     0.47,
+     1.513,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc4",
-     0.736,
-     0.58,
-     1.535,
+     0.676,
+     0.59,
+     1.546,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc5",
-     0.888,
-     0.7,
-     1.543,
+     0.853,
+     0.41,
+     1.433,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc6",
+     1.0,
      1.1,
-     0.95,
-     1.549,
+     1.566,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc7",
-     1.2,
-     0.89,
-     1.547,
+     1.1,
+     1.29,
+     1.582,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NetVc8",
-     1.4,
-     1.24,
-     1.556,
+     1.3,
+     0.99,
+     1.559,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.NonVac",
-     1.0,
-     1.12,
-     1.408,
+     0.672,
+     0.29,
+     1.241,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Plan",
-     11.0,
-     11.69,
-     1.596,
+     12.0,
+     12.07,
+     1.601,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Pow2",
-     1.0,
-     1.2,
-     1.405,
+     0.731,
+     0.83,
+     1.469,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwForms",
-     1.0,
-     0.78,
-     1.572,
+     0.973,
+     0.67,
+     1.574,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwLeaves1",
      1.6,
-     2.77,
-     1.75,
+     2.36,
+     1.705,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwLeaves2",
-     1.5,
-     1.62,
-     1.707,
+     1.4,
+     1.58,
+     1.719,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwLeaves3",
      1.8,
-     2.62,
-     1.78,
+     2.3,
+     1.747,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwLeaves4",
      15.0,
      49.85,
-     2.745,
+     2.789,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.PwRun.R1",
+     113.0,
+     112.4,
+     9.933,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.PwRun.R2",
+     42.0,
+     41.89,
+     6.704,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.PwRunDefs",
+     0.524,
+     0.49,
+     1.417,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.PwRuns",
-     166.1,
-     165.08,
-     9.919,
+     0.537,
+     0.42,
+     1.351,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwCpy",
-     2.6,
-     3.9,
-     1.811,
+     2.4,
+     4.08,
+     1.834,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwElem",
      1.4,
-     1.77,
-     1.67,
+     1.72,
+     1.737,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwForms",
      1.3,
-     0.94,
-     1.576,
+     1.15,
+     1.577,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves1",
      1.1,
-     1.12,
-     1.703,
+     1.48,
+     1.714,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves2",
-     2.4,
-     5.39,
-     1.792,
+     2.1,
+     4.36,
+     1.857,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves3",
-     3.1,
-     6.25,
-     1.878,
+     2.9,
+     5.96,
+     1.875,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves4",
      2.7,
-     4.38,
-     1.84,
+     4.39,
+     1.822,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves5",
      3.6,
-     5.72,
-     1.983,
+     5.76,
+     2.027,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves6",
-     16.0,
-     88.49,
-     3.418,
+     17.0,
+     90.79,
+     3.178,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLeaves7",
      11.0,
-     63.71,
-     3.115,
+     63.09,
+     2.895,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwLib",
      3.2,
-     4.45,
-     1.979,
+     4.24,
+     1.997,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.QwRun.R1",
+     66.0,
+     66.29,
+     5.009,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.QwRun.R2",
+     58.0,
+     58.56,
+     5.219,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.QwRun.R3",
+     63.0,
+     63.61,
+     4.229,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.C9057.QwRunDefs",
+     0.519,
+     0.39,
+     1.307,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.QwRuns",
-     193.11,
-     193.28,
-     5.5,
+     0.539,
+     0.29,
+     1.203,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Runs",
-     54.53,
-     54.09,
-     5.964,
+     52.0,
+     51.72,
+     5.968,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.SnapCheck",
-     15.51,
-     15.14,
-     3.554,
+     14.0,
+     13.86,
+     3.508,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Snaps",
-     5.5,
-     6.35,
-     1.65,
+     4.5,
+     5.64,
+     1.675,
      true
     ],
     [
      "ZesuExec.Fn.SortBlock.C9057.Vc",
-     0.641,
-     0.47,
-     1.491,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Cache",
-     1.0,
-     1.08,
-     1.432,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Cuts",
-     2.0,
-     3.65,
-     1.526,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.InPlace",
-     1.0,
-     0.97,
-     1.446,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Ip1Model",
-     2.0,
-     2.96,
-     1.569,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRedist",
-     2.5,
-     3.66,
-     1.637,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRoll",
-     1.5,
-     1.05,
-     1.418,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollDrop",
-     14.51,
-     23.11,
-     2.781,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollLem",
-     2.5,
-     3.55,
-     1.53,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollMerge",
-     1.5,
-     1.7,
-     1.486,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollMergeStep",
-     2.0,
-     2.1,
-     1.559,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollPair",
-     1.5,
-     1.87,
-     1.524,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.IpRollStep",
-     9.51,
-     15.87,
-     2.269,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Iter",
-     1.0,
-     1.02,
-     1.396,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Level",
-     1.5,
-     1.77,
-     1.49,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Model",
-     1.0,
-     0.9,
-     1.384,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Net",
-     6.5,
-     6.87,
-     2.486,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.NetCuts",
-     2.0,
-     3.29,
-     1.551,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Pow2",
-     1.5,
-     1.33,
-     1.431,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Quad",
-     1.5,
-     1.33,
-     1.458,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Snap",
-     1.0,
-     1.14,
-     1.389,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SortBlock.Spec",
-     1.0,
-     0.9,
-     1.344,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.Lemmas",
-     3.5,
-     3.97,
-     1.605,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.Model",
-     79.56,
-     78.92,
-     13.866,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgCall",
-     3.5,
-     4.98,
-     1.695,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgDefs",
-     8.5,
-     8.3,
-     2.448,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgLeaf",
-     2.5,
-     3.25,
-     1.47,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgProof",
-     2.5,
-     2.14,
-     1.779,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgRec",
-     4.0,
-     6.42,
-     1.764,
-     true
-    ],
-    [
-     "ZesuExec.Fn.SszRoot.ProgSnapData",
-     1.5,
-     1.03,
+     0.638,
+     0.39,
      1.356,
      true
     ],
     [
+     "ZesuExec.Fn.SortBlock.Cache",
+     0.696,
+     0.69,
+     1.467,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Cuts",
+     1.6,
+     2.78,
+     1.558,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.InPlace",
+     0.639,
+     0.21,
+     0.863,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Ip1Model",
+     1.6,
+     2.04,
+     1.553,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRedist",
+     1.9,
+     2.89,
+     1.62,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRoll",
+     0.738,
+     0.28,
+     1.229,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollDrop",
+     15.0,
+     23.78,
+     2.737,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollLem",
+     1.9,
+     2.9,
+     1.532,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollMerge",
+     0.978,
+     1.17,
+     1.5,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollMergeStep",
+     1.3,
+     1.57,
+     1.547,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollPair",
+     1.1,
+     0.64,
+     1.457,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.IpRollStep",
+     9.8,
+     16.39,
+     2.194,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Iter",
+     0.727,
+     0.2,
+     0.804,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Level",
+     0.971,
+     1.35,
+     1.494,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Model",
+     0.624,
+     0.2,
+     0.815,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Net",
+     6.0,
+     5.94,
+     2.512,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.NetCuts",
+     1.6,
+     3.16,
+     1.583,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Pow2",
+     0.766,
+     0.37,
+     1.263,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Quad",
+     0.844,
+     0.43,
+     1.368,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Snap",
+     0.708,
+     0.74,
+     1.451,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SortBlock.Spec",
+     0.645,
+     0.6,
+     1.418,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.Axioms",
+     2.7,
+     2.21,
+     1.575,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.Lemmas",
+     2.5,
+     2.87,
+     1.594,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.Model",
+     76.0,
+     76.19,
+     13.883,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgCall",
+     2.8,
+     4.28,
+     1.701,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgDefs",
+     7.7,
+     7.28,
+     2.46,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgLeaf",
+     1.9,
+     2.6,
+     1.498,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgProof",
+     1.8,
+     1.51,
+     1.798,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgRec",
+     3.5,
+     5.72,
+     1.773,
+     true
+    ],
+    [
+     "ZesuExec.Fn.SszRoot.ProgSnapData",
+     0.787,
+     0.72,
+     1.426,
+     true
+    ],
+    [
      "ZesuExec.Fn.SszRoot.ProgVc",
-     2.0,
-     2.29,
-     1.509,
+     1.2,
+     1.7,
+     1.515,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.Snap",
-     36.02,
-     35.75,
-     5.399,
+     35.0,
+     35.19,
+     3.392,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseDefs",
-     146.08,
-     145.21,
-     3.144,
+     143.0,
+     141.73,
+     3.143,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseProof",
-     2.0,
-     2.43,
-     1.516,
+     1.4,
+     1.11,
+     1.482,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseRec",
-     2.5,
-     3.59,
-     1.495,
+     1.8,
+     3.03,
+     1.55,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseSail",
-     2.0,
-     1.75,
-     1.667,
+     1.4,
+     0.91,
+     1.642,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseSnapData",
-     1.5,
-     1.02,
-     1.397,
+     0.761,
+     0.47,
+     1.387,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.SparseVc",
-     32.52,
-     40.24,
-     7.213,
+     30.0,
+     38.23,
+     7.287,
      true
     ],
     [
      "ZesuExec.Fn.SszRoot.Spec",
-     1.0,
-     1.01,
-     1.363,
+     0.643,
+     0.21,
+     0.866,
      true
     ],
     [
      "ZesuExec.Fn.Stage",
-     1.5,
-     1.95,
-     1.46,
+     1.0,
+     1.39,
+     1.406,
      true
     ],
     [
      "ZesuExec.Fn.SvcSteps",
-     2.5,
-     2.53,
-     1.39,
+     2.1,
+     1.73,
+     1.368,
      true
     ],
     [
      "ZesuExec.Fn.TX.Auto",
-     0.569,
-     0.16,
-     0.435,
+     0.553,
+     0.19,
+     0.825,
      true
     ],
     [
      "ZesuExec.Fn.TX.Auto1",
-     0.937,
-     0.92,
-     1.549,
+     0.942,
+     1.73,
+     1.636,
      true
     ],
     [
      "ZesuExec.Fn.TX.Axioms",
-     5.3,
-     4.93,
-     1.696,
+     5.0,
+     4.44,
+     1.699,
      true
     ],
     [
      "ZesuExec.Fn.TX.Calls",
-     1.4,
-     1.47,
-     1.639,
+     1.3,
+     1.82,
+     1.696,
      true
     ],
     [
      "ZesuExec.Fn.TX.Cuts",
-     2.8,
-     2.9,
-     1.752,
+     2.3,
+     2.92,
+     1.709,
      true
     ],
     [
      "ZesuExec.Fn.TX.Done",
-     1.4,
-     1.29,
-     1.662,
+     1.3,
+     0.83,
+     1.635,
      true
     ],
     [
      "ZesuExec.Fn.TX.Entry",
      1.0,
-     1.28,
-     1.658,
+     1.42,
+     1.666,
      true
     ],
     [
      "ZesuExec.Fn.TX.Err",
-     1.2,
-     1.86,
-     1.604,
+     1.3,
+     1.52,
+     1.657,
      true
     ],
     [
      "ZesuExec.Fn.TX.Facts",
      1.2,
-     1.5,
-     1.663,
+     1.02,
+     1.606,
      true
     ],
     [
      "ZesuExec.Fn.TX.Finish",
-     3.3,
-     5.36,
-     1.9,
+     3.2,
+     4.74,
+     1.88,
      true
     ],
     [
      "ZesuExec.Fn.TX.Grow",
-     7.0,
-     20.55,
-     2.324,
+     7.5,
+     19.2,
+     2.296,
      true
     ],
     [
      "ZesuExec.Fn.TX.Keys",
-     1.8,
-     2.64,
-     1.757,
+     1.6,
+     2.45,
+     1.722,
      true
     ],
     [
      "ZesuExec.Fn.TX.Leaves2",
-     2.1,
-     3.79,
-     1.735,
+     1.0,
+     3.55,
+     1.713,
      true
     ],
     [
      "ZesuExec.Fn.TX.Leaves3",
-     16.0,
-     40.81,
-     3.105,
+     14.0,
+     34.56,
+     3.034,
      true
     ],
     [
      "ZesuExec.Fn.TX.Outer",
+     1.1,
+     1.12,
+     1.635,
+     true
+    ],
+    [
+     "ZesuExec.Fn.TX.Proof",
+     7.7,
+     7.73,
+     2.109,
+     true
+    ],
+    [
+     "ZesuExec.Fn.TX.Regions",
+     0.641,
+     0.41,
+     1.405,
+     true
+    ],
+    [
+     "ZesuExec.Fn.TX.Ret",
      1.0,
      1.6,
      1.669,
      true
     ],
     [
-     "ZesuExec.Fn.TX.Proof",
-     7.9,
-     7.86,
-     2.161,
-     true
-    ],
-    [
-     "ZesuExec.Fn.TX.Regions",
-     0.664,
-     0.38,
-     1.35,
-     true
-    ],
-    [
-     "ZesuExec.Fn.TX.Ret",
-     1.0,
-     1.52,
-     1.667,
-     true
-    ],
-    [
      "ZesuExec.Fn.TX.Room",
-     2.6,
-     4.27,
-     1.776,
+     2.4,
+     4.17,
+     1.83,
      true
     ],
     [
      "ZesuExec.Fn.TX.Runs",
-     7.4,
-     7.84,
-     2.026,
+     7.1,
+     7.57,
+     2.155,
      true
     ],
     [
      "ZesuExec.Fn.TX.Sail",
-     0.652,
-     0.27,
-     1.064,
+     0.619,
+     0.13,
+     0.434,
      true
     ],
     [
      "ZesuExec.Fn.TX.Snap",
-     5.1,
-     4.8,
-     2.323,
+     4.9,
+     4.84,
+     2.33,
      true
     ],
     [
      "ZesuExec.Fn.TX.Snaps",
-     2.5,
-     2.39,
-     1.483,
+     1.0,
+     1.78,
+     1.478,
      true
     ],
     [
      "ZesuExec.Fn.TX.Spec",
-     7.4,
-     7.29,
-     2.313,
+     7.2,
+     7.26,
+     2.31,
      true
     ],
     [
      "ZesuExec.Fn.TX.Store",
-     1.0,
-     1.51,
-     1.636,
+     0.998,
+     0.45,
+     1.506,
      true
     ],
     [
      "ZesuExec.Fn.TX.Vc",
      14.0,
-     24.62,
-     2.751,
+     23.62,
+     2.756,
      true
     ],
     [
      "ZesuExec.Fn.WinSnap",
-     1.0,
-     0.78,
-     1.343,
+     0.531,
+     0.29,
+     1.209,
      true
     ],
     [
      "ZesuExec.Image",
-     1.5,
-     1.08,
-     1.348,
+     0.8,
+     0.36,
+     1.216,
+     true
+    ],
+    [
+     "ZesuExec.Image.All",
+     1.3,
+     1.13,
+     1.56,
      true
     ],
     [
@@ -14248,30 +14809,37 @@
     ],
     [
      "ZesuExec.Image.Gen",
-     19.51,
-     23.04,
-     2.237,
+     16.0,
+     19.02,
+     2.209,
+     true
+    ],
+    [
+     "ZesuExec.Image.Mono",
+     1.0,
+     1.95,
+     1.49,
      true
     ],
     [
      "ZesuExec.Image.Names",
-     1.0,
-     0.54,
-     1.396,
+     0.914,
+     0.76,
+     1.407,
      true
     ],
     [
      "ZesuExec.Logic",
-     1.0,
-     0.89,
-     1.36,
+     0.58,
+     0.2,
+     0.834,
      true
     ],
     [
      "ZesuExec.Machine",
-     0.564,
-     0.44,
-     1.37,
+     0.579,
+     0.25,
+     1.069,
      true
     ],
     [
@@ -14283,86 +14851,86 @@
     ],
     [
      "ZesuExec.Sail.Axioms",
-     2.5,
-     2.09,
+     1.8,
      1.49,
+     1.508,
      true
     ],
     [
      "ZesuExec.Sail.Decode",
-     18.51,
-     284.44,
-     3.262,
+     16.0,
+     289.26,
+     3.22,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Bitmanip",
-     8.01,
-     10.21,
-     1.81,
+     6.6,
+     8.83,
+     1.737,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Branch",
-     1.0,
-     1.0,
-     1.462,
+     0.694,
+     0.15,
+     0.448,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Common",
-     9.51,
-     14.54,
-     1.75,
+     7.0,
+     12.34,
+     1.785,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Compressed",
-     31.52,
-     123.26,
-     2.4,
+     26.0,
+     104.91,
+     2.307,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Jump",
-     1.5,
-     1.59,
-     1.58,
+     1.1,
+     0.89,
+     1.43,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Load",
-     2.0,
-     3.24,
-     1.651,
+     1.2,
+     2.75,
+     1.631,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Mem",
-     1.5,
-     1.64,
-     1.517,
+     0.908,
+     1.2,
+     1.481,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Misaligned",
-     2.0,
-     3.67,
-     1.568,
+     1.7,
+     2.95,
+     1.592,
      true
     ],
     [
      "ZesuExec.Sail.Forms.RegWrite",
-     1.5,
-     3.82,
-     1.68,
+     1.2,
+     1.47,
+     1.521,
      true
     ],
     [
      "ZesuExec.Sail.Forms.Store",
-     2.0,
-     2.44,
-     1.579,
+     1.5,
+     1.81,
+     1.563,
      true
     ],
     [
@@ -14381,191 +14949,191 @@
     ],
     [
      "ZesuExec.Sail.Rel",
-     2.0,
-     2.04,
-     1.475,
+     1.4,
+     1.63,
+     1.478,
      true
     ],
     [
      "ZesuExec.Sail.Run",
-     1.5,
-     1.58,
-     1.521,
+     0.778,
+     1.03,
+     1.55,
      true
     ],
     [
      "ZesuExec.Sail.Step",
-     1.0,
-     0.91,
-     1.46,
+     0.625,
+     0.53,
+     1.478,
      true
     ],
     [
      "ZesuExec.Service",
-     1.0,
-     0.74,
-     1.331,
+     0.542,
+     0.24,
+     1.001,
      true
     ],
     [
      "ZesuExec.Service.Arch",
-     1.0,
-     0.84,
-     1.328,
+     0.546,
+     0.42,
+     1.298,
      true
     ],
     [
      "ZesuExec.Service.Basic",
-     1.0,
-     0.9,
-     1.348,
+     0.62,
+     0.6,
+     1.42,
      true
     ],
     [
      "ZesuExec.Service.Memcpy",
-     1.0,
-     0.93,
-     1.37,
+     0.627,
+     0.43,
+     1.299,
      true
     ],
     [
      "ZesuExec.Service.Memset",
-     1.0,
-     0.81,
-     1.328,
+     0.601,
+     0.42,
+     1.309,
      true
     ],
     [
      "ZesuExec.Service.Sha256f",
-     1.0,
-     0.96,
-     1.388,
+     0.698,
+     0.42,
+     1.3,
      true
     ],
     [
      "ZesuExec.Sym.Compose",
-     1.5,
-     1.42,
-     1.403,
+     0.828,
+     0.82,
+     1.399,
      true
     ],
     [
      "ZesuExec.Sym.Env",
-     1.5,
-     1.02,
-     1.387,
+     0.703,
+     0.34,
+     1.26,
      true
     ],
     [
      "ZesuExec.Sym.Exec",
-     1.5,
-     1.25,
-     1.406,
+     0.85,
+     0.65,
+     1.364,
      true
     ],
     [
      "ZesuExec.Sym.Join",
-     1.5,
-     1.31,
-     1.451,
+     0.854,
+     1.04,
+     1.433,
      true
     ],
     [
      "ZesuExec.Sym.LoadStore",
-     1.5,
-     1.67,
-     1.454,
+     0.823,
+     0.37,
+     1.291,
      true
     ],
     [
      "ZesuExec.Sym.MemLemmas",
-     1.5,
-     1.26,
-     1.396,
+     0.703,
+     0.83,
+     1.451,
      true
     ],
     [
      "ZesuExec.Sym.Pretty",
-     1.0,
-     0.96,
-     1.338,
+     0.666,
+     0.24,
+     0.984,
      true
     ],
     [
      "ZesuExec.Sym.Smart",
-     1.0,
-     0.89,
-     1.368,
+     0.575,
+     0.15,
+     0.436,
      true
     ],
     [
      "ZesuExec.Sym.SmartLemmas",
-     1.5,
-     2.47,
-     1.495,
+     0.993,
+     1.16,
+     1.491,
      true
     ],
     [
      "ZesuExec.Sym.Sound",
-     2.5,
-     4.01,
-     1.54,
+     2.1,
+     3.49,
+     1.55,
      true
     ],
     [
      "ZesuExec.Sym.Summary",
-     2.5,
-     3.34,
-     1.615,
+     1.0,
+     2.94,
+     1.526,
      true
     ],
     [
      "ZesuExec.Sym.Tactic",
-     1.5,
-     0.99,
-     1.397,
+     0.769,
+     0.58,
+     1.404,
      true
     ],
     [
      "ZesuExec.Sym.Types",
-     2.0,
-     2.01,
-     1.43,
+     1.3,
+     1.46,
+     1.438,
      true
     ],
     [
      "ZesuExec.Test.AddrGen",
-     1.0,
-     0.88,
-     1.348,
+     0.59,
+     0.31,
+     1.204,
      true
     ],
     [
      "ZesuExec.Test.Auto",
-     16.0,
-     17.53,
-     2.412,
+     18.0,
+     20.48,
+     2.428,
      true
     ],
     [
      "ZesuExec.Test.Budget",
-     0.594,
-     0.35,
-     1.348,
+     0.66,
+     0.22,
+     0.911,
      true
     ],
     [
      "ZesuExec.Test.Census",
-     1.0,
-     0.95,
-     1.378,
+     0.703,
+     0.56,
+     1.42,
      true
     ],
     [
      "ZesuExec.Test.Decode",
-     35.52,
-     35.3,
-     4.677,
+     34.0,
+     34.08,
+     4.691,
      true
     ],
     [
@@ -14591,51 +15159,51 @@
     ],
     [
      "ZesuExec.Test.Sym",
-     3.0,
-     2.58,
-     1.684,
+     2.1,
+     2.12,
+     1.737,
      true
     ],
     [
      "ZesuExec.Test.Vc",
-     1.9,
-     1.65,
-     2.282,
+     2.2,
+     2.03,
+     2.292,
      true
     ],
     [
      "ZesuExec.Test.VcAlt",
-     2.4,
-     2.15,
-     1.472,
+     2.2,
+     1.95,
+     1.476,
      true
     ],
     [
      "ZesuExec.Top.Statement",
-     1.0,
-     0.83,
-     1.507,
+     0.56,
+     0.15,
+     0.43,
      true
     ],
     [
      "ZesuExec.Vc.Addr",
-     0.719,
-     0.24,
-     0.972,
+     1.0,
+     0.81,
+     1.414,
      true
     ],
     [
      "ZesuExec.Vc.Assemble",
-     1.7,
-     1.39,
-     1.471,
+     1.9,
+     2.17,
+     1.5,
      true
     ],
     [
      "ZesuExec.Vc.AssembleW",
-     2.1,
-     1.79,
-     1.427,
+     1.8,
+     1.59,
+     1.475,
      true
     ],
     [
@@ -14654,51 +15222,51 @@
     ],
     [
      "ZesuExec.Vc.Facts",
-     1.5,
-     1.31,
-     1.418,
+     1.0,
+     0.84,
+     1.428,
      true
     ],
     [
      "ZesuExec.Vc.Form",
-     1.5,
-     1.13,
-     1.389,
+     0.827,
+     0.84,
+     1.366,
      true
     ],
     [
      "ZesuExec.Vc.Goals",
-     1.0,
-     0.89,
-     1.342,
+     0.562,
+     0.18,
+     0.795,
      true
     ],
     [
      "ZesuExec.Vc.LeafCheck",
-     3.1,
-     3.69,
+     2.7,
+     3.16,
      1.528,
      true
     ],
     [
      "ZesuExec.Vc.Legacy",
-     1.0,
-     0.8,
-     1.369,
+     0.578,
+     0.23,
+     0.94,
      true
     ],
     [
      "ZesuExec.Vc.Regions",
-     1.5,
-     1.57,
-     1.392,
+     1.1,
+     0.86,
+     1.429,
      true
     ],
     [
      "ZesuExec.Vc.RunWith",
-     1.0,
-     0.91,
-     1.388,
+     0.665,
+     0.14,
+     0.432,
      true
     ],
     [
@@ -14710,44 +15278,44 @@
     ],
     [
      "ZesuExec.Vc.Sound",
-     1.0,
-     1.03,
-     1.396,
+     0.698,
+     0.65,
+     1.374,
      true
     ],
     [
      "ZesuExec.Vc.SoundRec",
-     1.5,
-     1.19,
-     1.421,
+     0.788,
+     0.75,
+     1.378,
      true
     ],
     [
      "ZesuExec.Vc.SoundW",
-     1.5,
-     1.06,
-     1.371,
+     0.77,
+     0.47,
+     1.388,
      true
     ],
     [
      "ZesuExec.Vc.Status",
      1.1,
-     0.98,
-     1.449,
+     0.97,
+     1.439,
      true
     ],
     [
      "ZesuExec.Vc.Tactics",
      3.2,
-     3.13,
-     1.503,
+     2.93,
+     1.457,
      true
     ],
     [
      "ZesuExec.Vc.Types",
-     1.0,
-     0.86,
-     1.375,
+     0.57,
+     0.24,
+     1.124,
      true
     ]
    ]
@@ -15921,13 +16489,13 @@
     ],
     [
      2,
-     237,
+     238,
      157,
      75,
-     1901.11,
-     5442031245.0,
-     8.02,
-     22962157,
+     1928.59,
+     5531934839.0,
+     8.1,
+     23243424,
      19,
      777,
      1.17,

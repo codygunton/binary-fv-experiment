@@ -2331,3 +2331,11 @@ Per S38.8 at most one engine merge per day; nothing else merged until its target
   module `Fn/SortBlock/C10553/Auto2` 2.47 GiB. Ledger 914 (S38Auto).
 
 ## Engine merge 2026-12-02: s38-hot1 (Vc/Assemble*.lean; zesu_auto query, Auto<k> generated files)
+## S38.4 framework (S38Frame, 2026-12-02, branch `s38-framework`) — ENGINE-WIDE merge
+Engine change (`Vc/*`, `Image/*`, `Sym/Sound`, `Sym/Summary`, `Fn/Common`): announce per S38.8;
+nothing else merged until its targeted check passes. Details in `GO.md` § S38.4.
+- Steps 1–5 done; step 6: F0 and the Rotate family (three copies) converted; F1 not converted
+  (D-S38.4h). `OPEN/convert/RECIPE.md` written from F0 and Rotate.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions equal to 54891a76; Rotate plans' cuts/callees hashes changed (D-S38.4f); every
+  axiom guard builds. Ledger 915 (S38Frame).

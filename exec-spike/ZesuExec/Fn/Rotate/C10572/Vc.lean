@@ -45,8 +45,6 @@ def mE : Word := w (2 ^ 64 - 104)
 @[rot_simp] def R2 (m : Machine) : Nat := H3 m * 737 + 13
 @[rot_simp] def R1 (m : Machine) : Nat := 11 + H2 m * 737 + R2 m
 
-@[rot_simp] def bound : Nat := 2 ^ 32 + 40
-
 @[rot_simp] def bO (H R : Machine → Nat) (ir : Nat) (m mh : Machine) : Nat := (H m - ix mh ir) * 737 + R m
 @[rot_simp] def bI (H R : Machine → Nat) (ir lo base : Nat) (m mh : Machine) : Nat :=
   (H m - ix mh ir) * 737 - 5 - 7 * kx mh lo base + R m
@@ -56,60 +54,60 @@ def mE : Word := w (2 ^ 64 - 104)
 def cE : Cut Machine where
   pc := entry
   S := S0 cfg
-  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ Pre cfg m
+  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ PreAt cfg image m
   env := fun m _ => env0 cfg m
   budget := fun _ _ => bound
 
 def cO1 : Cut Machine where
   pc := o1
   S := SO
-  A := OuterA cfg .one o1 eqO1
+  A := OuterA cfg image .one o1 eqO1
   env := fun _ mh => envO mh
   budget := bO H1 R1 14
 
 def cI1 : Cut Machine where
   pc := i1
   S := SI 7 28
-  A := InnerA cfg .one i1 7 28 eqI1
+  A := InnerA cfg image .one i1 7 28 eqI1
   env := fun _ mh => envI 7 28 mh
   budget := bI H1 R1 14 7 5
 
 def cO2 : Cut Machine where
   pc := o2
   S := SO
-  A := OuterA cfg .two o2 eqO2
+  A := OuterA cfg image .two o2 eqO2
   env := fun _ mh => envO mh
   budget := bO H2 R2 14
 
 def cI2 : Cut Machine where
   pc := i2
   S := SI 6 7
-  A := InnerA cfg .two i2 6 7 eqI2
+  A := InnerA cfg image .two i2 6 7 eqI2
   env := fun _ mh => envI 6 7 mh
   budget := bI H2 R2 14 6 15
 
 def cO3 : Cut Machine where
   pc := o3
   S := SO
-  A := OuterA cfg .three o3 eqO3
+  A := OuterA cfg image .three o3 eqO3
   env := fun _ mh => envO mh
   budget := bO H3 R3 13
 
 def cI3 : Cut Machine where
   pc := i3
   S := SI 5 6
-  A := InnerA cfg .three i3 5 6 eqI3
+  A := InnerA cfg image .three i3 5 6 eqI3
   env := fun _ mh => envI 5 6 mh
   budget := bI H3 R3 13 5 16
 
 def cEp : Cut Machine where
   pc := epi
   S := SE cfg
-  A := EpiA cfg epi
+  A := EpiA cfg image epi
   env := fun m mh => envE cfg m mh
   budget := fun _ _ => 4
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine image where
   cuts := [cE, cO1, cI1, cO2, cI2, cO3, cI3, cEp]
   fuel := 200
   leaves := fun pc =>

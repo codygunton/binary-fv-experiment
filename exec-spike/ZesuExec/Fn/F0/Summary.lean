@@ -1,4 +1,4 @@
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Spec
 import ZesuExec.Sym.Summary
 
 /-!

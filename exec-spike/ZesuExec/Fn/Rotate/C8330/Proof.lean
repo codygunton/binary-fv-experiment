@@ -1,30 +1,25 @@
 import ZesuExec.Fn.Rotate.C8330.Leaves
 import ZesuExec.Fn.Rotate.C8330.Auto
-import ZesuExec.Sail.Run
 
 /-!
-# `mem.rotate__anon_8330`: `r8330_spec` and `r8330_sail`
+# `mem.rotate__anon_8330` over its own image: `r8330_spec_of`
 
 `R8330.reach` (`zesu_assemble R8330` here: the items of `Leaves.lean` and the generated
-`Auto<k>.lean`) at the entry cut, whose assertion is `Pre` of the entry machine
-and whose budget is `bound`; `sail_reaches` lifts it to the Sail model.
+`Auto<k>.lean`; the plan is over `image`) at the entry cut, whose assertion is `PreAt cfg image`
+of the entry machine and whose budget is `bound`; then `Spec.of_sub` to any image that contains
+`image` (programme plan S38.4). `Final.lean` states it at `zesuImage`.
 -/
 
 namespace ZesuExec.Fn.Rotate.C8330
-open ZesuExec ZesuExec.Vc ZesuExec.SailLink ZesuExec.Fn.Rotate
+open ZesuExec ZesuExec.Vc ZesuExec.Fn.Rotate
 
 zesu_assemble R8330
 
-theorem r8330_spec : Spec zesuImage entry bound (Pre cfg) (Post cfg) :=
+theorem r8330_spec_image : Spec image entry bound (PreAt cfg image) (Post cfg) :=
   fun m hpc hpre =>
     R8330.reach cE (by simp [R8330.plan, vcPlan]) m m (fE_iff.mpr ⟨rfl, hpc, hpre⟩)
 
-theorem r8330_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage m s)
-    (hpc : m.pc.toNat = entry) (hpre : Pre cfg m) :
-    SailReaches zesuImage bound (fun s' => ∃ m', Rel zesuImage m' s' ∧ Post cfg m m') s :=
-  sail_reaches h (r8330_spec m hpc hpre)
-
-/-- Contract rule (a): `Pre` holds of a concrete machine (two elements, rotated by one). -/
-theorem pre_nonvacuous : ∃ m, Pre cfg m := ⟨_, pre_witness cfg (n := 2) (a := 1) (by decide) (by decide) (by decide) (by decide)⟩
+theorem r8330_spec_of (img : Image) (h : image.Sub img) : Contract img :=
+  Spec.of_sub h r8330_spec_image fun _ hp => ⟨hp.1.of_sub h, hp.2⟩
 
 end ZesuExec.Fn.Rotate.C8330

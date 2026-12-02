@@ -1309,3 +1309,67 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   ~450 modules under memory contention); keep them. **Choice:** keep them; the tests state the
   counts; no built module outside `ZesuExec/Test/` may run the query (`zmap check`). **Rule:**
   "anything else": cheaper. **Undo:** `set saved` after each item in `autoQuery`.
+
+## D-S38.4a–h. S38.4 framework (S38Frame, 2026-12-02, branch `s38-framework`)
+
+### D-S38.4a. `Image.Sub` is semantic
+- **Question:** define `Image.Sub a b` as "every segment of `a` occurs in `b`" or by what it gives.
+- **Options:** (a) segment inclusion; (b) `next a m = some r → next b m = some r` and read-only
+  bytes of `a` are bytes of `b`, with `Image.Sub.of_segs` / `of_check` proving it from segment
+  inclusion (4-aligned code bases, no earlier overlapping segment of `b`).
+- **Choice:** (b): `refl`/`trans` are immediate, and the `run`/`RunsIn`/`Spec` lemmas need exactly
+  (b); segment inclusion alone does not give it (`next` falls through to service and compressed
+  steps when a word is missing; `of_segs` proves the fall-through cannot differ).
+- **Rule:** anything else: fewer trusted lines (no new trusted definition; `Image/Mono.lean` is
+  proved). **Evidence:** `ZesuExec/Image/Mono.lean` (`Image.SegsIn.next`). **Undo:** none needed by callers; replace the structure.
+
+### D-S38.4b. `addr%`/`sym%` are term elaborators over an environment extension
+- **Question:** how `addr%` reads `zesu_fn` registrations "first" while `Image/Names.lean` stays.
+- **Options:** (a) macros generated per registration (macros cannot read the environment);
+  (b) term elaborators over `zesuAddrExt`, `Names.lean` registering its table as the fallback
+  (`zesu_names_fallback`) instead of `macro_rules`.
+- **Choice:** (b). Same numeral term as before (`AddrGen` `=ₛ` tests pass); not usable as a
+  pattern (no pattern use exists). **Rule:** the plan's text (extension, read first). **Undo:** restore the `macro_rules` lines in `names.py`.
+
+### D-S38.4c. Runs over a sub-image: `go_sound`/`goW_sound` take the evaluation image
+- **Question:** how a plan over an arbitrary image uses runs evaluated over `F.image`.
+- **Choice:** `go_sound`, `goW_sound`, `stepThen`, `stepW` take `ev` and `hev : ev.Sub img`;
+  `run_sound`, `runWith_sound`, `vc_sound`, `vc_soundW` are their `ev = img` cases (statements
+  unchanged); new `run_sound_of_sub`, `runWith_sound_of_sub`, `vc_sound_of`, `vc_soundW_of`.
+  **Rule:** plan text (S38.4 step 2/3). **Undo:** revert `Sym/Sound.lean`, `Sym/Summary.lean`, `Vc/Sound*.lean`.
+
+### D-S38.4d. `Image.RoRange` instance argument; `leaf_check` synthesizes instances
+- **Question:** family lemmas over an arbitrary image need "read-only bytes are not RAM"
+  (`zesu_rodata_range` held only for `zesuImage`).
+- **Options:** (a) a hypothesis in every lemma (tactic scripts must thread it); (b) a class
+  `Image.RoRange img`, instances generated per function image and for `zesuImage`; `leaf_check`
+  synthesizes instance premises of step lemmas.
+- **Choice:** (b). **Rule:** anything else: fewer lines changed. **Evidence:** `Vc/LeafCheck.lean`
+  `stepFor`. **Undo:** revert those lines.
+
+### D-S38.4e. `Fn/Common.lean` split into `Fn/Base.lean`
+- **Choice:** `Fn/Base.lean` holds everything but `zesu_rodata_range` and imports no global
+  image; `Fn/Common.lean` = Base + `Image/Gen` + `zesu_rodata_range` (+ `RoRange zesuImage`).
+  `Fn/Stage`, `Fn/EmuSnap`, `Fn/Rotate/Model` import Base; `Fn/MergeInPlace/Spec` gains
+  `import ZesuExec.Fn.Common` (it relied on it through `Rotate/Model`). **Rule:** S38.4 step 5
+  (no global image under a converted function). **Undo:** point the three imports back to Common.
+
+### D-S38.4f. `Pre` at `zesuImage` lives in `Final.lean`, written out
+- **Question:** keep the end theorems' statement hashes while `Spec.lean` cannot import the
+  global image. **Choice:** `Spec.lean` has `PreAt img`; `Final.lean` defines `Pre` with the old
+  text (same elaborated value, so `spec`/`pre`/`post` hashes are equal), and the end theorem is
+  `f_spec_of zesuImage image_sub`. The plans' `cuts` hashes of the converted plans change (their
+  assertions are over `F.image`). **Rule:** Rule 7 / S38.5 (statements identical). **Undo:** revert the function's directory.
+
+### D-S38.4g. `Final.lean` may import `Fn/Common` and modules of unconverted functions
+- **Rule:** anything else: smaller scope (until the callees are converted, their end theorems
+  live only in their proof modules). Enforced in `zmap check` (`gen.import_failures`).
+
+### D-S38.4h. F1 not converted in S38.4
+- **Question:** F1's plan takes callee contracts (`AllocContract`, F0) at an arbitrary image,
+  so `F1.plan` must be a function of the image; `zesu_plan`/`zesu_assemble(w)`, `zmap
+  autoleaves` and `zesu-status` accept only a closed plan.
+- **Choice:** stop at the engine lemmas (`vc_soundW_of`, `runWith_sound_of_sub`) and the
+  generated `Fn/F1/Addr.lean`, `Fn/F1/Image.lean` (with the vtable segment); the plan-binder
+  tooling and F1 itself are the next item (`OPEN/convert/RECIPE.md`, last section). **Rule:**
+  agent budget; a missed step is reported with what remains. **Undo:** n/a.

@@ -1,5 +1,5 @@
 import ZesuExec.Fn.F4.Regions
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Final
 
 /-!
 # Lemmas shared by the F4 and F5 proofs (`toOwnedSlice` for element size `eb`)

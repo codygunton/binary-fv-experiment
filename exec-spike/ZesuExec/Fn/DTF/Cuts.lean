@@ -1,7 +1,7 @@
 import ZesuExec.Fn.DTF.Runs
 import ZesuExec.Fn.DTF.Rows
 import ZesuExec.Fn.DTF.BufRows
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Final
 import ZesuExec.Fn.F1.Proof
 import ZesuExec.Fn.F2.Proof
 import ZesuExec.Fn.F4.Proof

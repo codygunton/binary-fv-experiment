@@ -5,7 +5,11 @@ import ZesuExec.Compliance.RlpItem
 import ZesuExec.Compliance.SailRun
 import ZesuExec.Decode
 import ZesuExec.Fn.Alloc.Contract
+import ZesuExec.Fn.Base
 import ZesuExec.Fn.Common
+import ZesuExec.Fn.F0.Addr
+import ZesuExec.Fn.F0.Final
+import ZesuExec.Fn.F0.Image
 import ZesuExec.Fn.F0.Proof
 import ZesuExec.Fn.F0.Regions
 import ZesuExec.Fn.F0.Sail
@@ -164,11 +168,11 @@ import ZesuExec.Fn.MergeInPlace.C7964.SnapCheck
 import ZesuExec.Fn.AeLessThan.Proof
 import ZesuExec.Fn.MemSwap.C9080.Proof
 import ZesuExec.Fn.Preserve
-import ZesuExec.Fn.Rotate.C10572.Proof
+import ZesuExec.Fn.Rotate.C10572.Final
 import ZesuExec.Fn.Rotate.C10572.SnapCheck
-import ZesuExec.Fn.Rotate.C12629.Proof
+import ZesuExec.Fn.Rotate.C12629.Final
 import ZesuExec.Fn.Rotate.C12629.SnapCheck
-import ZesuExec.Fn.Rotate.C8330.Proof
+import ZesuExec.Fn.Rotate.C8330.Final
 import ZesuExec.Fn.Rotate.C8330.SnapCheck
 import ZesuExec.Fn.Stage
 import ZesuExec.Image

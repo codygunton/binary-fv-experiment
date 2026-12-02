@@ -28,7 +28,8 @@ instance (E n : Nat) (p : Word) (m : Machine) (G : Nat → Nat → Byte) :
 /-! ## For `leaf_check`: a fact `Pre` gives, the inner loops' region bases (the step lemmas of
 `Rotate/Cuts` are tagged there) -/
 
-@[zesu_fact] theorem pre_amt {c : Cfg} {m : Machine} (h : Pre c m) : amt m ≤ len m := h.2.2.2.1
+@[zesu_fact] theorem pre_amt {c : Cfg} {img : Image} {m : Machine} (h : PreAt c img m) :
+    amt m ≤ len m := h.2.2.2.1
 
 @[zesu_simp] theorem envI_base0 (lo hi : Nat) (mh : Machine) :
     (envI lo hi mh).base 0 = mh.reg (Fin.ofNat 32 lo) := rfl
@@ -62,8 +63,8 @@ instance (E n : Nat) (p : Word) (m : Machine) (G : Nat → Nat → Byte) :
 
 /-! ## The forms -/
 
-def preF : Fact Machine := ⟨.atom, "Pre", fun m _ _ => Pre cfg m, none⟩
-def commonF : Fact Machine := ⟨.mem, "Common", fun m _ mh => Common cfg m mh, none⟩
+def preF : Fact Machine := ⟨.atom, "Pre", fun m _ _ => PreAt cfg image m, none⟩
+def commonF : Fact Machine := ⟨.mem, "Common", fun m _ mh => Common cfg image m mh, none⟩
 
 /-- The entry: the machine is the entry machine. -/
 def fE : Form Machine where
@@ -123,22 +124,22 @@ theorem regsAre_iff {mh : Machine} : ∀ {l : List (Nat × Word)}, RegsAre mh l 
 
 variable {m mh : Machine}
 
-theorem fE_iff : fE.A m mh ↔ (mh = m ∧ mh.pc.toNat = entry ∧ Pre cfg m) :=
+theorem fE_iff : fE.A m mh ↔ (mh = m ∧ mh.pc.toNat = entry ∧ PreAt cfg image m) :=
   ⟨fun ⟨hpc, _, _, he, hp, _⟩ => ⟨he, hpc, hp⟩, fun ⟨he, hpc, hp⟩ => ⟨hpc, trivial, trivial, he, hp, trivial⟩⟩
 
 theorem outer_iff {φ : Ph} {pc : Nat} {eqs : Machine → Nat → List (Nat × Word)} :
-    (outerF φ pc eqs).A m mh ↔ OuterA cfg φ pc eqs m mh :=
+    (outerF φ pc eqs).A m mh ↔ OuterA cfg image φ pc eqs m mh :=
   ⟨fun ⟨hpc, i, hr, _, hp, hc, hi, hs, _⟩ => ⟨hp, hpc, hc, i, hi, hs, regsAre_iff.mpr hr⟩,
    fun ⟨hp, hpc, hc, i, hi, hs, hr⟩ => ⟨hpc, i, regsAre_iff.mp hr, trivial, hp, hc, hi, hs, trivial⟩⟩
 
 theorem inner_iff {φ : Ph} {pc lo hi : Nat} {eqs : Machine → Nat → Nat → List (Nat × Word)} :
-    (innerF φ pc lo hi eqs).A m mh ↔ InnerA cfg φ pc lo hi eqs m mh :=
+    (innerF φ pc lo hi eqs).A m mh ↔ InnerA cfg image φ pc lo hi eqs m mh :=
   ⟨fun ⟨hpc, i, k, ⟨hlo, hhi, hr⟩, _, hp, hc, hi, hk, hs, _⟩ =>
     ⟨hp, hpc, hc, i, k, hi, hk, hs, hlo, hhi, regsAre_iff.mpr hr⟩,
    fun ⟨hp, hpc, hc, i, k, hi, hk, hs, hlo, hhi, hr⟩ =>
     ⟨hpc, i, k, ⟨hlo, hhi, regsAre_iff.mp hr⟩, trivial, hp, hc, hi, hk, hs, trivial⟩⟩
 
-theorem epi_iff {pc : Nat} : (epiF pc).A m mh ↔ EpiA cfg pc m mh :=
+theorem epi_iff {pc : Nat} : (epiF pc).A m mh ↔ EpiA cfg image pc m mh :=
   ⟨fun ⟨hpc, _, _, hp, hc, hs, _⟩ => ⟨hp, hpc, hc, hs⟩,
    fun ⟨hp, hpc, hc, hs⟩ => ⟨hpc, trivial, trivial, hp, hc, hs, trivial⟩⟩
 

@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Rotate.C12629.Vc
-import ZesuExec.Image.Names
 
 /-!
 # `mem.rotate__anon_12629`: cut lemmas and leaves

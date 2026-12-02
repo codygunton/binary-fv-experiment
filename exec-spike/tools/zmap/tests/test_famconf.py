@@ -81,7 +81,7 @@ class TestOpenItems(unittest.TestCase):
         self.assertEqual(pack.items(st), [])
         it = pack.resolve(pack.items(st, with_open=True), 'F0', 'pre_nonvacuous')
         self.assertEqual((it['kind'], it['name'], it['file']),
-                         ('nonvacuity', 'ZesuExec.Fn.F0.pre_nonvacuous', 'ZesuExec/Fn/F0/Spec.lean'))
+                         ('nonvacuity', 'ZesuExec.Fn.F0.pre_nonvacuous', 'ZesuExec/Fn/F0/Final.lean'))
         lines = pack.read_lines(it['file'])
         self.assertEqual(lines[it['lines'][0] - 1], 'theorem pre_nonvacuous : ∃ m, Pre m := by')
         self.assertEqual(lines[it['lines'][1] - 1:it['lines'][1] + 2], ['  skip', '', 'end ZesuExec.Fn.F0'])

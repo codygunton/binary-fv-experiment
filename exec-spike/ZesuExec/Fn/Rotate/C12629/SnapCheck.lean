@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Rotate.C12629.Runs
+import ZesuExec.Fn.Rotate.C12629.Spec
 import ZesuExec.Fn.Rotate.C12629.Snaps
 
 /-!

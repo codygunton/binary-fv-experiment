@@ -1,6 +1,6 @@
 import ZesuExec.Fn.F1.Regions
 import ZesuExec.Fn.Stage
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Final
 import ZesuExec.Image.Names
 
 /-!

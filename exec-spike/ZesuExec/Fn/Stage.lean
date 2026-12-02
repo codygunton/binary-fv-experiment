@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Base
 import ZesuExec.Sym.Compose
 import ZesuExec.Fn.Preserve
 

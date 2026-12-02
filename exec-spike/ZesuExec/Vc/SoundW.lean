@@ -19,7 +19,8 @@ Goals:
 
 `vc_soundW` is `vc_sound` with `runWith_sound` in place of `run_sound`. It has no alt cuts
 (`Cut.alt`, `Plan.leavesAlt`): every cut at a pc must run to `wleaves pc`, whatever its alt, so
-an alt is never assumed away; `zesu_planw` rejects plans with alt cuts.
+an alt is never assumed away; `zesu_planw` rejects plans with alt cuts. `vc_soundW_of ev hev P`
+evaluates the runs over `ev`, a sub-image of the plan's image (`runWith_sound_of_sub`).
 -/
 
 namespace ZesuExec.Vc
@@ -61,9 +62,9 @@ theorem LeafGoalW.of_calls {P : PlanW σ img} {c : Cut σ} {l : LeafW} (h : l.ca
     (hg : LeafGoalC P c l) : LeafGoalW P c l := by
   unfold LeafGoalW; rw [if_neg h]; exact hg
 
-theorem vc_soundW (P : PlanW σ img)
+theorem vc_soundW_of (ev : Image) (hev : ev.Sub img) (P : PlanW σ img)
     (hruns : ∀ c ∈ P.cuts,
-      runWith img P.sums (P.cuts.map (·.pc)) P.F0 P.fuel c.pc c.S = some (P.wleaves c.pc))
+      runWith ev P.sums (P.cuts.map (·.pc)) P.F0 P.fuel c.pc c.S = some (P.wleaves c.pc))
     (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.wleaves c.pc, c.S.steps < l.leaf.S.steps)
     (hcut : ∀ c ∈ P.cuts, CutOK P.toPlan c)
     (hcall : ∀ c ∈ P.cuts, ∀ call ∈ P.callsAt c.pc, CallGoal P c call)
@@ -81,7 +82,8 @@ theorem vc_soundW (P : PlanW σ img)
       CallHyp img (P.X g m) (P.Qc g m) (c.env g m) c.S m P.F0 call :=
     fun l hl call hcl => hcall c hc call
       (List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨l, hl, hcl⟩)) g m hA
-  obtain ⟨l, hl, env', hag, henv, hconds, hrun⟩ := runWith_sound (hruns c hc) hcalls hwf hm hpc hro
+  obtain ⟨l, hl, env', hag, henv, hconds, hrun⟩ :=
+    runWith_sound_of_sub hev (hruns c hc) hcalls hwf hm hpc hro
   have hp := hpos c hc l hl
   obtain ⟨s, hs0, hsn, m', k, hk, hr, hx⟩ : ∃ s, 0 < s ∧ s ≤ n ∧ ∃ m' k, k ≤ s ∧
       RunsIn img k m m' ∧ ExitGoal P.toPlan g m' (n - s) l.leaf.exit := by
@@ -134,5 +136,15 @@ theorem vc_soundW (P : PlanW σ img)
     exact atCut c' hc' m' hA' 0 .refl (by omega)
   | call t r => rw [hE] at hx; exact call r hx
   | callInd t r => rw [hE] at hx; exact call r hx
+
+theorem vc_soundW (P : PlanW σ img)
+    (hruns : ∀ c ∈ P.cuts,
+      runWith img P.sums (P.cuts.map (·.pc)) P.F0 P.fuel c.pc c.S = some (P.wleaves c.pc))
+    (hpos : ∀ c ∈ P.cuts, ∀ l ∈ P.wleaves c.pc, c.S.steps < l.leaf.S.steps)
+    (hcut : ∀ c ∈ P.cuts, CutOK P.toPlan c)
+    (hcall : ∀ c ∈ P.cuts, ∀ call ∈ P.callsAt c.pc, CallGoal P c call)
+    (hleaf : ∀ c ∈ P.cuts, ∀ l ∈ P.wleaves c.pc, LeafGoalW P c l) :
+    ∀ c ∈ P.cuts, ∀ g m, c.A g m → Reaches img (c.budget g m) (P.Post g) m :=
+  vc_soundW_of img (.refl img) P hruns hpos hcut hcall hleaf
 
 end ZesuExec.Vc

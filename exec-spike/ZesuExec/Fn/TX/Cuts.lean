@@ -1,5 +1,5 @@
 import ZesuExec.Fn.TX.Runs
-import ZesuExec.Fn.F0.Proof
+import ZesuExec.Fn.F0.Final
 import ZesuExec.Fn.F1.Proof
 import ZesuExec.Fn.F2.Proof
 import ZesuExec.Fn.F4.Proof

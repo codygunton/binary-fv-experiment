@@ -1,5 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.Model
 import ZesuExec.Fn.Rotate.Model
+import ZesuExec.Fn.Common
 
 /-!
 # `sort.block.mergeInPlace` copies: the contract (programme plan S16)

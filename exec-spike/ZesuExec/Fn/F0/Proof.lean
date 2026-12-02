@@ -1,11 +1,14 @@
 import ZesuExec.Fn.F0.Regions
+import ZesuExec.Fn.F0.Image
+
+/-! # F0 over its own image: `f0_spec_of`, for any image that contains `F0.image` -/
 
 namespace ZesuExec.Fn.F0
 open ZesuExec ZesuExec.Sym
 
-sym_run run0 := run zesuImage [] 20 entry S0
+sym_run run0 := run image [] 20 entry S0
 
-theorem f0_spec : Spec zesuImage entry bound Pre Post := by
+theorem f0_spec_of (img : Image) (h : image.Sub img) : Contract img := by
   intro m hpc ⟨hro, ⟨hal, hlo, hhi, hpres⟩, hra⟩
   have hsp : (m.reg 2 - 16).toNat = (m.reg 2).toNat - 16 := by
     have h16 : (16 : Word).toNat = 16 := rfl
@@ -29,7 +32,7 @@ theorem f0_spec : Spec zesuImage entry bound Pre Post := by
     · simp [frame] at hr; subst hr
       simp [entryEnv, Env.size, shape] at hj
       simpa [Env.base, entryEnv, shape] using hpres j hj
-  obtain ⟨l, hl, -, hr⟩ := run_sound run0 hwf hm hpc hro
+  obtain ⟨l, hl, -, hr⟩ := run_sound_of_sub h run0 hwf hm hpc hro
   simp [run0_leaves] at hl; subst hl
   obtain ⟨m', hrun, hm', hex, hfr⟩ := hr (by simpa [Oblig.holds, Sym.eval, entryEnv] using hra)
   refine ⟨9, m', Nat.le_refl _, by simpa [S0, entryState] using hrun, ⟨?_, ?_⟩, ?_, ?_⟩
