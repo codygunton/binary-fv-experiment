@@ -50,313 +50,313 @@
  ],
  "tried": [
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_0",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[0]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959148)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[0]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959148)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_0_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[0]! ((R9098.plan img).leaves 2147959148)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959148)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[0]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959148)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_0_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[0]! ((R9098.plan img).leaves 2147959148)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959148)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[0]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959148)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_0_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[0]! ((R9098.plan img).leaves 2147959148)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_94",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[1]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959296)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959296)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_94_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[1]! ((R9098.plan img).leaves 2147959296)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959296)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959296)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_94_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[1]! ((R9098.plan img).leaves 2147959296)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959296)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959296)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_94_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[1]! ((R9098.plan img).leaves 2147959296)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959296)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[1]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959296)[3]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_94_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[1]! ((R9098.plan img).leaves 2147959296)[3]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_bc",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[2]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[2]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959336)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[2]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959336)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_bc_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[2]! ((R9098.plan img).leaves 2147959336)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[3]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_ec",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[3]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[3]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959384)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959384)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_ec_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves 2147959384)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[3]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959384)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959384)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_ec_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves 2147959384)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[3]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959384)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959384)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_ec_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves 2147959384)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[3]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959384)[3]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[3]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959384)[3]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_ec_3",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[3]! ((R9098.plan img).leaves 2147959384)[3]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[4]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[4]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_164",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[4]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[4]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959504)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959504)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_164_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves 2147959504)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[4]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959504)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959504)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_164_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves 2147959504)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[4]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959504)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[4]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959504)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_164_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[4]! ((R9098.plan img).leaves 2147959504)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[5]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[5]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_314",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[5]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959936)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959936)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_314_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[5]! ((R9098.plan img).leaves 2147959936)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147959936)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[5]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147959936)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_314_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[5]! ((R9098.plan img).leaves 2147959936)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[6]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[6]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_460",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[6]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[6]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960268)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[6]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960268)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_460_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[6]! ((R9098.plan img).leaves 2147960268)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[6]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960268)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[6]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960268)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_460_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[6]! ((R9098.plan img).leaves 2147960268)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[7]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[7]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_4a0",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[7]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[7]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960332)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960332)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_4a0_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[7]! ((R9098.plan img).leaves 2147960332)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[7]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960332)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[7]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960332)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_4a0_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[7]! ((R9098.plan img).leaves 2147960332)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[8]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[8]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_5ec",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[8]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[8]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960664)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[8]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960664)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_5ec_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[8]! ((R9098.plan img).leaves 2147960664)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[8]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960664)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[8]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960664)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_5ec_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[8]! ((R9098.plan img).leaves 2147960664)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[9]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[9]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_614",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[9]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960704)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960704)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_614_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[9]! ((R9098.plan img).leaves 2147960704)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960704)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960704)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_614_1",
    "ok": true,
    "residual": "",
-   "tactic": "leaf_diag"
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960704)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960704)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_614_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[9]! ((R9098.plan img).leaves 2147960704)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[10]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[10]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_63c",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[10]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[10]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960744)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[10]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960744)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_63c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class callee-pre Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[10]! ((R9098.plan img).leaves 2147960744)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[11]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[11]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_66c",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[11]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[11]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960792)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960792)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_66c_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[11]! ((R9098.plan img).leaves 2147960792)[0]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[11]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960792)[1]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960792)[1]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_66c_1",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[11]! ((R9098.plan img).leaves 2147960792)[1]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[11]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960792)[2]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[11]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960792)[2]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_66c_2",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class cut Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[11]! ((R9098.plan img).leaves 2147960792)[2]!; class exit",
+   "tactic": "intro img; leaf_diag"
   },
   {
-   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[12]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.CutOK (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[12]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.cut_690",
    "ok": false,
-   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
-   "tactic": "cut_auto"
+   "residual": "1 goal; head \u2200 (img : Image), CutOK (R9098.plan img) (R9098.plan img).cuts[12]!; cut_auto: no automation before plan S4",
+   "tactic": "intro img; cut_auto"
   },
   {
-   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[12]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960828)[0]!)",
+   "goal": "\u2200 (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[12]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960828)[0]!)",
    "name": "ZesuExec.Fn.MergeInPlace.C9098.R9098.leaf_690_0",
    "ok": false,
-   "residual": "1 goal; head @LeafGoal; class post Eq",
-   "tactic": "leaf_diag"
+   "residual": "1 goal; head \u2200 (img : Image), LeafGoal (R9098.plan img) (R9098.plan img).cuts[12]! ((R9098.plan img).leaves 2147960828)[0]!; class post Eq",
+   "tactic": "intro img; leaf_diag"
   }
  ],
- "fingerprint": "26cfea67e988b56d7dd9356073ae41fda0cd50f9"
+ "fingerprint": "d095cc2b90de5a86c215f95ff45dda20925cb3c5"
 }

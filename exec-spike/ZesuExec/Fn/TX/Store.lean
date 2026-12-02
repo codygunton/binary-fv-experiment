@@ -10,6 +10,8 @@ so its bytes are the allocator's (`Priv g.L`) and apart from every base region.
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 theorem getElem?_snoc_lt {α : Type} {l : List α} {x : α} {r : Nat} (h : r < l.length) :
     (l ++ [x])[r]? = l[r]? := List.getElem?_append_left h
 
@@ -70,14 +72,14 @@ theorem wf_snoc {env env' : Env} {S S' : SState} (hwf : Env.WF env S) {x : Word 
     · subst h1; rw [hSn] at hR; cases hR; rw [hbn, hsn]; exact hrg
     · rw [hSg r h1] at hR; cases hR
 
-theorem shape_fit {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem shape_fit {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ p ∈ shapeOf σ, p.1.toNat + p.2 < 2 ^ 64 := by
   rw [← shapeFull_fst]; intro p hp
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
   exact pre_fit hpre q hq
 
 /-- The base regions' bytes are not the allocator's. -/
-theorem shape_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem shape_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ p ∈ shapeOf σ, ∀ a, InRange p.1 p.2 a → ¬ σ.A.Priv σ.g.L a := by
   have hP := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   intro p hp a ha
@@ -147,7 +149,7 @@ theorem slot_ok {σ : Sig} {m : Machine} (hc : Common σ m) {n : Nat}
     (hpres : Present m (m.reg 10) n) :
     Env.WF (envS n σ m) (entryState ovSlot (baseRegions ++ [slotR n]) [vtableKnown]) ∧
       Match (envS n σ m) (entryState ovSlot (baseRegions ++ [slotR n]) [vtableKnown]) m ∧
-      RodataLoaded zesuImage m := by
+      RodataLoaded img m := by
   have hpre := hc.2.1
   have hwf := pre_wf hpre m ovBody [vtableKnown]
   have hlen : (envB σ m).regions.length = 5 := rfl
@@ -190,8 +192,9 @@ theorem slot_ok {σ : Sig} {m : Machine} (hc : Common σ m) {n : Nat}
       rw [envS_byte0 (r := 3) (by decide)]
       exact this
 
-theorem TX.cut_230 : CutOK TX.plan TX.plan.cuts[9]! := by
-  show CutOK TX.plan cut230
+theorem TX.cut_230 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[9]! := by
+  intro img
+  show CutOK (TX.plan img) cut230
   rintro σ m ⟨hpc, o, k, L, key, kh', hIE, -, -, -, -, -, hKL, hcap, h10, -⟩
   have hc := hIE.1
   have hk0 : 0 < k.kc.toNat := by omega
@@ -202,8 +205,9 @@ theorem TX.cut_230 : CutOK TX.plan TX.plan.cuts[9]! := by
   obtain ⟨h1, h2, h3⟩ := slot_ok hc hpriv hram hpres
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_460 : CutOK TX.plan TX.plan.cuts[15]! := by
-  show CutOK TX.plan cut460
+theorem TX.cut_460 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[15]! := by
+  intro img
+  show CutOK (TX.plan img) cut460
   rintro σ m ⟨hpc, o, k, L, kp', hc, -, -, -, hEL, hcap, hlive, -, -, -, -, -, -, -, -, h10, -⟩
   have hk0 : 0 < o.ec.toNat := by omega
   obtain ⟨hpriv, hram, hpres⟩ := slot_of_block hlive (p := o.ep)

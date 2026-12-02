@@ -1,7 +1,7 @@
 import ZesuExec.Fn.DTF.Reach
 import ZesuExec.Fn.DTF.Proof
 import ZesuExec.Fn.DTF.Sail
-import ZesuExec.Fn.DTF.NonVacuous
+import ZesuExec.Fn.DTF.Final
 import ZesuExec.Compliance.DTFAgree
 import ZesuExec.Compliance.DTF
 
@@ -18,6 +18,12 @@ info: 'ZesuExec.Fn.DTF.DTF.reach' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.DTF.DTF.reach
+
+/--
+info: 'ZesuExec.Fn.DTF.dtf_contract_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.DTF.dtf_contract_of
 
 /--
 info: 'ZesuExec.Fn.DTF.dtf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

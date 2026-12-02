@@ -84,8 +84,9 @@ theorem frame_keep {mh m' : Machine} {f : Word} {keep : List Nat}
     simpa using this)
 
 /-- `sp` and `s0` of a leaf whose frame region is region `k`, and the kept registers. -/
-theorem regs_frame {c : Cfg} {m mh m' : Machine} {regs : List (Word × Nat)} {lS : SState} {k : Nat}
-    (hc : Common c m mh) (hm : Match (entryEnv mh regs) lS m') (hb : (regs.getD k (0, 0)).1 = mh.reg 2)
+theorem regs_frame {c : Cfg} {img : Image} {m mh m' : Machine} {regs : List (Word × Nat)}
+    {lS : SState} {k : Nat}
+    (hc : Common c img m mh) (hm : Match (entryEnv mh regs) lS m') (hb : (regs.getD k (0, 0)).1 = mh.reg 2)
     (hsp : lS.reg 2 = .ptr k 0) (hs0 : lS.reg 8 = .ptr k c.fs) (hkeep : keepsB lS c.kept = true) :
     ∀ i ∈ [2, 8] ++ c.kept, m'.reg (Fin.ofNat 32 i) = mh.reg (Fin.ofNat 32 i) := by
   have h2 : mh.reg 2 = frame c m := hc.2.1
@@ -215,7 +216,8 @@ theorem keep_of {mh m' : Machine} {regs : List (Word × Nat)} {S : SState} {r : 
 
 /-! ## Cut facts -/
 
-theorem cutF_facts {c : Cfg} {m mh : Machine} (h : Pre c m) (hc : Common c m mh) :
+theorem cutF_facts {c : Cfg} {img : Image} {m mh : Machine} (h : PreAt c img m)
+    (hc : Common c img m mh) :
     Env.WF (envF c mh) (SF c) ∧ Match (envF c mh) (SF c) mh := by
   obtain ⟨-, h2, h8, -, -, hpres, -⟩ := hc
   refine ⟨?_, ?_⟩
@@ -234,7 +236,8 @@ theorem cutF_facts {c : Cfg} {m mh : Machine} (h : Pre c m) (hc : Common c m mh)
       simp only [entryEnv, Env.base, Env.size, List.getD_cons_zero] at hj ⊢
       rw [h2]; exact hpres j hj
 
-theorem elem_base {m : Machine} {c : Cfg} (h : Pre c m) {e k : Nat} (he : e < bE m) (hk : k < 32)
+theorem elem_base {m : Machine} {c : Cfg} {img : Image} (h : PreAt c img m) {e k : Nat}
+    (he : e < bE m) (hk : k < 32)
     {x : Word} (hx : x = ptr m + w (32 * e + k)) : x - w k = ptr m + w (32 * e) := by
   rw [hx]; apply BitVec.eq_of_toNat_eq
   have := elem_lt (E := 32) he hk
@@ -243,8 +246,9 @@ theorem elem_base {m : Machine} {c : Cfg} (h : Pre c m) {e k : Nat} (he : e < bE
   simp; omega
 
 /-- An `SR3` cut: elements `e₁ ≠ e₂` at `lo - 15`, `hi - 16`, and the frame. -/
-theorem cutR3_facts {c : Cfg} {m mh : Machine} {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
-    (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G) (h1 : e₁ < bE m) (h2' : e₂ < bE m)
+theorem cutR3_facts {c : Cfg} {img : Image} {m mh : Machine} {G : Nat → Nat → Byte}
+    {lo hi e₁ e₂ : Nat}
+    (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G) (h1 : e₁ < bE m) (h2' : e₂ < bE m)
     (hne : e₁ ≠ e₂)
     (hlo : mh.reg (Fin.ofNat 32 lo) = ptr m + w (32 * e₁ + 15))
     (hhi : mh.reg (Fin.ofNat 32 hi) = ptr m + w (32 * e₂ + 16)) :
@@ -307,14 +311,15 @@ theorem inW_F {c : Cfg} {mh : Machine} {a : Word} (h : InWritable (envF c mh) (S
 
 /-- A run from `SF`: the items unchanged, the frame offsets `keep` (covering the saved slots)
 untouched. -/
-theorem step_frame {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {lS : SState}
-    {keep : List Nat} (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G)
+theorem step_frame {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    {G : Nat → Nat → Byte} {lS : SState}
+    {keep : List Nat} (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G)
     (hm : Match (envF c mh) lS m') (hso : SameOutside (InWritable (envF c mh) (SF c)) mh m')
     (hlen : lS.regions.length = 1)
     (hsv : ∀ s ∈ c.saved, ∀ t < 8, s.1 + t ∈ keep) (hkl : ∀ j ∈ keep, j < c.fs)
     (hkp : keepB lS.mem 0 keep = true)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs) (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ Items m m' G ∧
+    Common c img m m' ∧ Items m m' G ∧
       (∀ j ∈ keep, m'.mem (frame c m + w j) = mh.mem (frame c m + w j)) := by
   have h2 : mh.reg 2 = frame c m := hc.2.1
   have hpres := hc.2.2.2.2.2.1
@@ -334,31 +339,34 @@ theorem step_frame {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {lS 
   · exact hs.keep fun e' he' o ho => hout _ fun j hj => slice_ne_frame h he' ho hj
 
 /-- `Common` after a leaf that changes no memory and keeps `sp`, `s0` and the kept registers. -/
-theorem common_same {c : Cfg} {m mh m' : Machine} (h : Pre c m) (hc : Common c m mh)
+theorem common_same {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    (h : PreAt c img m) (hc : Common c img m mh)
     (hall : ∀ a, m'.mem a = mh.mem a)
     (hk : ∀ i ∈ [2, 8] ++ c.kept, m'.reg (Fin.ofNat 32 i) = mh.reg (Fin.ofNat 32 i)) :
-    Common c m m' :=
+    Common c img m m' :=
   common_step h hc (fun a _ _ => hall a) (fun _ _ _ _ => hall _)
     (fun j hj => by rw [hall]; exact hc.2.2.2.2.2.1 j hj) hk
 
 /-- A run from `SF` that writes nothing. -/
-theorem step_roF {c : Cfg} {m mh m' : Machine} {lS : SState} (h : Pre c m) (hc : Common c m mh)
+theorem step_roF {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine} {lS : SState}
+    (h : PreAt c img m) (hc : Common c img m mh)
     (hm : Match (envF c mh) lS m') (hso : SameOutside (InWritable (envF c mh) (SF c)) mh m')
     (hmem : lS.mem = []) (hlen : lS.regions.length = 1)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs) (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ ∀ a, m'.mem a = mh.mem a := by
+    Common c img m m' ∧ ∀ a, m'.mem a = mh.mem a := by
   have h2 : mh.reg 2 = frame c m := hc.2.1
   have hall := mem_nowrite hm hso hmem (by simpa [SF, entryState] using hlen) fun a hw => by
     obtain ⟨j, hj, rfl⟩ := inW_F hw; rw [h2]; exact hc.2.2.2.2.2.1 j hj
   exact ⟨common_same h hc hall (regs_frame (regs := [(mh.reg 2, c.fs)]) hc hm rfl hsp hs0 hkeep), hall⟩
 
 /-- A run from `SP` that writes nothing. -/
-theorem step_roP {c : Cfg} {m mh m' : Machine} {r : Nat} {extra : List (Nat × Sym)} {lS : SState}
-    (h : Pre c m) (hc : Common c m mh)
+theorem step_roP {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine} {r : Nat}
+    {extra : List (Nat × Sym)} {lS : SState}
+    (h : PreAt c img m) (hc : Common c img m mh)
     (hm : Match (envP c r mh) lS m') (hso : SameOutside (InWritable (envP c r mh) (SP c r extra)) mh m')
     (hmem : lS.mem = []) (hlen : lS.regions.length = 2)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs) (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ ∀ a, m'.mem a = mh.mem a := by
+    Common c img m m' ∧ ∀ a, m'.mem a = mh.mem a := by
   have h2 : mh.reg 2 = frame c m := hc.2.1
   have hall := mem_nowrite hm hso hmem (by simpa [SP, entryState] using hlen) fun a hw => by
     obtain ⟨j, hj, rfl⟩ := inW_P hw; rw [h2]; exact hc.2.2.2.2.2.1 j hj
@@ -378,8 +386,9 @@ theorem inW_R3 {c : Cfg} {lo hi : Nat} {mh : Machine} {a : Word}
 
 /-- A run from `SR3`: elements `e₁ ≠ e₂` exchanged (`swapB`), the frame offsets `keep` (covering
 the saved slots) untouched, nothing else outside the frame changed. -/
-theorem step_swap3 {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
-    {lS : SState} {keep : List Nat} (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G)
+theorem step_swap3 {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
+    {lS : SState} {keep : List Nat} (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G)
     (h1 : aS m ≤ e₁) (h1' : e₁ < bE m) (h2 : aS m ≤ e₂) (h2' : e₂ < bE m) (hne : e₁ ≠ e₂)
     (hlo : mh.reg (Fin.ofNat 32 lo) = ptr m + w (32 * e₁ + 15))
     (hhi : mh.reg (Fin.ofNat 32 hi) = ptr m + w (32 * e₂ + 16))
@@ -389,7 +398,7 @@ theorem step_swap3 {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {lo 
     (hsv : ∀ s ∈ c.saved, ∀ t < 8, s.1 + t ∈ keep) (hkl : ∀ j ∈ keep, j < c.fs)
     (hkp : keepB lS.mem 2 keep = true)
     (hsp : lS.reg 2 = .ptr 2 0) (hs0 : lS.reg 8 = .ptr 2 c.fs) (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ (Items m m' fun e o =>
+    Common c img m m' ∧ (Items m m' fun e o =>
       if e = e₁ then G e₂ o else if e = e₂ then G e₁ o else G e o) ∧
       (∀ j ∈ keep, m'.mem (frame c m + w j) = mh.mem (frame c m + w j)) := by
   have hfit := pre_hfit h

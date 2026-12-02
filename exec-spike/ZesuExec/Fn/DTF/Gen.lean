@@ -11,6 +11,8 @@ return site, `adv_of_A`).
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Item counts -/
 
 theorem decode_consumed_le {b : List Byte} {l : Bool} {h p : Nat}
@@ -65,7 +67,7 @@ def armsFit (arms : List Nat) (k : Nat) : Bool := !arms.isEmpty && arms.all (k <
 
 /-- The item after `k` top-level items fits, by `Pre`'s `Fits`, when every arm reaching the cut
 reads more than `k` items. -/
-theorem fit_of_arms {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {arms : List Nat} (ha : ArmOk σ arms)
+theorem fit_of_arms {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {arms : List Nat} (ha : ArmOk σ arms)
     {k : Nat} (h : armsFit arms k = true) {c : Nat} (hs : skip k σ.payload = some c) :
     TX.HeaderFits (σ.payload.drop c) := by
   simp only [armsFit, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
@@ -75,7 +77,7 @@ theorem fit_of_arms {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {arms : List Nat} (ha
   · exact absurd ha h.1
   · exact fits_at hd.2 hs (h.2 _ ha)
 
-theorem payload_len {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.payload.length = σ.len := by
+theorem payload_len {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : σ.payload.length = σ.len := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hl, -⟩ := hpre
   exact hl
 
@@ -89,7 +91,7 @@ theorem input_bytes {σ : Sig} {m : Machine} (hc : Avail σ m) {c : Nat} (hcl : 
   have hl' : σ.payload.length = σ.len := hl
   have hlt : c + i < σ.len := by omega
   rw [show σ.inp + w c + BitVec.ofNat 64 i = σ.inp + BitVec.ofNat 64 (c + i) by
-    simp only [w]; rw [F1.add_add_ofNat], hc.inp hlt, hb (c + i) (by rw [hl']; exact hlt)]
+    simp only [w]; rw [add_add_ofNat], hc.inp hlt, hb (c + i) (by rw [hl']; exact hlt)]
   simp
 
 /-! ## Frame reads -/
@@ -109,7 +111,7 @@ theorem init_frame {sh : Shape} {σ : Sig} {m : Machine} {ko : Nat} {bs : List B
     congr 1
     · simp only [Env.byte0, envOf, entryEnv, regionsOf, List.cons_append, List.getD_cons_zero]
       rw [show σ.fr + BitVec.ofNat 64 (ko + off) = σ.fr + w ko + BitVec.ofNat 64 off by
-        simp only [w]; rw [F1.add_add_ofNat], hb off (by omega)]
+        simp only [w]; rw [add_add_ofNat], hb off (by omega)]
       rfl
     · rw [show ko + off + 1 = ko + (off + 1) by omega]
       exact ih (by omega)
@@ -214,9 +216,9 @@ theorem f2_out {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc �
   have hl12 : (mc.reg 12).toNat = σ.len - c1 := by
     rw [hln]; simp only [w, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   -- the outcome bytes
-  obtain ⟨before, hbl, hbb⟩ := TX.bytes_of_present (m := mc) (a := mc.reg 10) (n := 40) fun j hj => by
+  obtain ⟨before, hbl, hbb⟩ := bytes_of_present (m := mc) (a := mc.reg 10) (n := 40) fun j hj => by
     rw [hout, show σ.fr + w ko + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (ko + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
     exact stack_present hav (by omega)
   have hkind' : s.kind = .f2 := hkind
   obtain ⟨hq, -⟩ := hpost
@@ -235,8 +237,8 @@ theorem adv_of_A {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc
   subst hs1
   have hrl : (F2.result40 (σ.inp + w c) (σ.payload.drop c) before).length = 40 := by
     simp [F2.result40]
-  rw [init_frame hres (by rw [hrl]; decide), TX.result40_err] at herr
-  have hne := (TX.err_half).mp (by simpa using herr)
+  rw [init_frame hres (by rw [hrl]; decide), result40_err] at herr
+  have hne := (err_half).mp (by simpa using herr)
   cases hd : F2.decode (σ.payload.drop c) with
   | error => exact absurd hd hne
   | success l h p =>
@@ -307,8 +309,8 @@ theorem out_ptr {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc 
   have hlen := payload_len hav.pre
   have hrl : (F2.result40 (σ.inp + w c) (σ.payload.drop c) before).length = 40 := by
     simp [F2.result40]
-  rw [init_frame hres (by rw [hrl]; omega), TX.result40_err] at herr
-  have hne := (TX.err_half).mp (by simpa using herr)
+  rw [init_frame hres (by rw [hrl]; omega), result40_err] at herr
+  have hne := (err_half).mp (by simpa using herr)
   rw [init_frame hres (by rw [hrl]; omega), result40_len] at hq0 hq ⊢
   cases hd : F2.decode (σ.payload.drop c) with
   | error => exact absurd hd hne
@@ -344,7 +346,7 @@ theorem out_ptr {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc 
       rcases hq with hq | hq
       · omega
       · have hf := fit_of_arms hav.pre (facts_of_A hpc hsrc hA).arms hq hs
-        obtain ⟨-, h2, h3⟩ := TX.fits_bounds hf hd
+        obtain ⟨-, h2, h3⟩ := fits_bounds hf hd
         simp only [List.length_drop] at h2
         rw [Nat.mod_eq_of_lt (by omega)]; omega
     refine ⟨c + h, ?_, by omega⟩
@@ -361,7 +363,7 @@ theorem out_ptr {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc 
     simp only [F2.result40, List.getElem_map, List.getElem_range, F2.resultByte, hd,
       F2.successByte, if_pos ht, hnot, if_false]
     congr 1
-    simp only [w]; rw [F1.add_add_ofNat]
+    simp only [w]; rw [add_add_ofNat]
 
 /-- A loaded frame word is what `init` reads there. -/
 theorem frame_init {sh : Shape} {σ : Sig} {m : Machine} {o : Nat} {v : Word}
@@ -421,7 +423,7 @@ theorem f2_words {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc
     split
     · rfl
     · congr 1
-      simp only [w]; rw [F1.add_add_ofNat]
+      simp only [w]; rw [add_add_ofNat]
 
 /-! ## `decodeItem`'s precondition at a call -/
 
@@ -448,7 +450,7 @@ theorem stack16 {σ : Sig} {m : Machine} (hc : Common σ m) (hsp : m.reg 2 = σ.
 theorem f2_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko c : Nat}
     (hsp : m.reg 2 = σ.fr + w 0) (hout : m.reg 10 = σ.fr + w ko) (hko : ko + 40 + 104 ≤ frameBytes)
     (hko8 : ko % 8 = 0) (hin : m.reg 11 = σ.inp + w c) (hlen : m.reg 12 = w σ.len - w c)
-    (hcl : c ≤ σ.len) (hra : RetAligned m) : F2.Pre m := by
+    (hcl : c ≤ σ.len) (hra : RetAligned m) : F2.PreAt img m := by
   have hpre := hc.2.1
   have hav := hc.avail
   obtain ⟨hlo, hhi, hal⟩ := pre_sp hpre
@@ -486,7 +488,7 @@ theorem f2_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko c : Nat}
     rw [hl12] at hj
     have := input_present hav (j := c + j) (by omega)
     rwa [hin, show σ.inp + w c + BitVec.ofNat 64 j = σ.inp + BitVec.ofNat 64 (c + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
   · rw [hfrk]
     simp only [Machine.writable, Machine.inRange, Layout.ramLo, Layout.ramHi,
       Bool.and_eq_true, decide_eq_true_eq]
@@ -494,7 +496,7 @@ theorem f2_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko c : Nat}
   · rw [hfrk, hF]; unfold frameBytes at *; omega
   · intro j hj
     rw [hout, show σ.fr + w ko + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (ko + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
     exact stack_present hav (by unfold frameBytes at *; omega)
   · unfold Fn.Disjoint; simp only; rw [hio, hfrk, hl12, hF]
     unfold stackBytes TX.stackBytes frameBytes at *; omega
@@ -517,7 +519,7 @@ theorem tx_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ro c : Nat}
     (hp : TX.wordAt m (σ.fr + w ro) = σ.inp + w c)
     (hl : TX.wordAt m (σ.fr + w (ro + 8)) = w σ.len - w c) (hcl : c ≤ σ.len)
     (hdom : TX.Domain (σ.payload.drop c)) (hra : RetAligned m) {L X : List (Word × Nat)}
-    (hlive : Live σ m L X) : TX.Pre σ.A ⟨σ.payload.drop c, L⟩ m := by
+    (hlive : Live σ m L X) : TX.PreAt img σ.A ⟨σ.payload.drop c, L⟩ m := by
   have hpre := hc.2.1
   have hav := hc.avail
   have hS := pre_sp hpre
@@ -546,7 +548,7 @@ theorem tx_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ro c : Nat}
   clear hia haoR hao8 d3 d5 d6 d8 d9 d10
   have hscr : TX.scratch.toNat = Layout.extraParams := rfl
   have e8 : σ.fr + w ro + 8 = σ.fr + w (ro + 8) := by
-    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
   have hsp0 : σ.fr + w 0 = σ.fr := by simp [w]
   have hao0 : σ.ao + w 0 = σ.ao := by simp [w]
   have efr : σ.fr - BitVec.ofNat 64 TX.stackBytes = σ.S - w stackBytes := by
@@ -557,12 +559,12 @@ theorem tx_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ko ro c : Nat}
     simp only [w, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   rw [hsp0] at hsp
   rw [hao0] at hao
-  unfold TX.Pre
+  unfold TX.PreAt
   simp only [hsp, hres, hao, hrst, e8, hp, hl, efr, elen, List.length_drop, hplen]
   have hfa : ∀ {o j : Nat}, o + j < frameBytes →
       (m.mem (σ.fr + w o + BitVec.ofNat 64 j)).isSome := fun {o j} h => by
     rw [show σ.fr + w o + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (o + j) by
-      simp only [w]; rw [F1.add_add_ofNat]]
+      simp only [w]; rw [add_add_ofNat]]
     exact stack_present hav h
   have hnp : ∀ a, InRange (σ.S - w stackBytes) stackBytes a → ¬ σ.A.Priv L a := fun a h hP' =>
     hP a (.inr (.inr (.inr (.inl h)))) (priv_sub hc.2.1 hlive hP')
@@ -774,7 +776,7 @@ theorem tx_rest_al {d : CutData} {l : Leaf} {σ : Sig} {m : Machine} (hpc : d.pc
   have hcl : c0 ≤ σ.len := by have := skip_le hs0; omega
   have hr8 : mc.reg 12 + 8 = σ.fr + w (ro + 8) := by
     rw [hrst, show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]
-    rw [F1.add_add_ofNat]
+    rw [add_add_ofNat]
   -- TX's input is the payload after `c0`
   have hidx := hsite.2.2.2.2.2.1
   rw [hkind] at hidx
@@ -790,7 +792,7 @@ theorem tx_rest_al {d : CutData} {l : Leaf} {σ : Sig} {m : Machine} (hpc : d.pc
     bytes_unique hib (input_bytes hav hcl) (by rw [hil', List.length_drop, hlen])
   -- TX's outcome
   obtain ⟨hq, -⟩ := hpost
-  replace hq : TX.Post σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
+  replace hq : TX.PostAt img σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
   obtain ⟨-, -, -, cls, consumed, hallow, hl0, hl8, himg⟩ := hq
   simp only at hl0 hl8 himg
   have hok : ∃ h p es, F2.decode (σ.payload.drop c0) = .success true h p ∧
@@ -812,7 +814,7 @@ theorem tx_rest_al {d : CutData} {l : Leaf} {σ : Sig} {m : Machine} (hpc : d.pc
       obtain ⟨-, -, h3, -⟩ := himg
       rw [hres, show σ.fr + w ko + 16 = σ.fr + w (ko + 16) by
         rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]
-        rw [F1.add_add_ofNat]] at h3
+        rw [add_add_ofNat]] at h3
       have := hc _ (List.contains_iff_mem.mp hcond)
       simp only [SBool.eval, Sym.eval_lit, beq_iff_eq, init_three h3] at this
       exact absurd this (by decide)
@@ -824,7 +826,7 @@ theorem tx_rest_al {d : CutData} {l : Leaf} {σ : Sig} {m : Machine} (hpc : d.pc
     simp only [Loc.word, Bool.false_eq_true, if_false, if_true, TX.wordAt]
   · rw [← hrst, hl0, hrst, hw0]
     simp only [Option.getD_some, w]
-    rw [F1.add_add_ofNat]
+    rw [add_add_ofNat]
   · rw [← hr8, hl8, hr8, hw1]
     simp only [Option.getD_some, w]
     bv_omega
@@ -876,7 +878,7 @@ theorem locFrom_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : 
       rw [← hlen]
       refine ⟨⟨c + ic, hs', ?_⟩, fun hl => ?_⟩
       · cases r.len
-        · simp only [Bool.false_eq_true, if_false, BinOp.eval, w]; rw [F1.add_add_ofNat]
+        · simp only [Bool.false_eq_true, if_false, BinOp.eval, w]; rw [add_add_ofNat]
         · simp only [if_true, BinOp.eval, w]
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -1911,7 +1913,7 @@ theorem fieldFrom_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
       rfl
     · rw [reg_eval C.hm' hcf.2, hfin, Sym.eval_bin, hslot, hptr, hlen]
       simp only [BinOp.eval, w]
-      rw [F1.add_add_ofNat]
+      rw [add_add_ofNat]
     · rw [h0]
       simp [Sym.eval, limb, be, F2.bigEndian, w]
   | lc _ | lt _ | lv _ | ty | cst _ | hwalk _ | awalk _ => simp at h
@@ -2394,8 +2396,8 @@ theorem f2_ok {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc �
   obtain ⟨c, before, hs, -, hko, hres⟩ := f2_out hpc hsrc hadv hA
   have hrl : (F2.result40 (σ.inp + w c) (σ.payload.drop c) before).length = 40 := by
     simp [F2.result40]
-  rw [init_frame hres (by rw [hrl]; omega), TX.result40_err] at herr
-  have hne := (TX.err_half).mp (by simpa using herr)
+  rw [init_frame hres (by rw [hrl]; omega), result40_err] at herr
+  have hne := (err_half).mp (by simpa using herr)
   cases hd : F2.decode (σ.payload.drop c) with
   | error => exact absurd hd hne
   | success l h p => exact ⟨c, l, h, p, hs, hd⟩
@@ -2509,7 +2511,7 @@ theorem chkStep_sound {d : CutData} {l : Leaf} {σ : Sig} {m : Machine} (hpc : d
     simp only [Bool.and_eq_true, hch] at hta
     obtain ⟨hfit, hcond⟩ := hta
     have hf := fit_of_arms F.common.2.1 (.inr (List.mem_singleton_self _)) hfit hs
-    obtain ⟨-, -, h64⟩ := TX.fits_bounds hf hd
+    obtain ⟨-, -, h64⟩ := fits_bounds hf hd
     exact chkCond_ok hpc hsrc hadv' hA hc hs hd h64 hcond
   · simp only [Bool.and_eq_true, List.any_eq_true, beq_iff_eq, List.all_eq_true] at h
     obtain ⟨⟨r, hr, hrk⟩, hall⟩ := h
@@ -2560,7 +2562,7 @@ def argsOk (d : CutData) (l : Leaf) (s : Site) : Bool :=
   | _ => false
 
 /-- The payload is shorter than `2^63` (it is in the input buffer or RAM). -/
-theorem len_lt {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 63 := by
+theorem len_lt {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : σ.len < 2 ^ 63 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hia, -⟩ := hpre
   have hia' : (Layout.inputLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.inputHi) ∨
       (Layout.ramLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.ramHi) := hia
@@ -2663,7 +2665,7 @@ theorem memcpy_data {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : ziskMe
   have hl12 : mc.reg 12 = w p := hlen c hs l h p hd
   have hp11 := hptr c hs l h p hd
   simp only [FieldVal.At] at hl12 hp11
-  obtain ⟨-, hle, h64⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, hle, h64⟩ := fits_bounds hf hd
   have hpl := payload_length hf hd
   have hlen' := payload_len hpre
   have hcl := skip_le hs
@@ -2705,7 +2707,7 @@ theorem memcpy_data {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hq : ziskMe
     simp only [BitVec.toNat_ofNat, Layout.extraParams] at d24 ⊢
     omega)]
   rw [hp11, show σ.inp + w (c + h) + BitVec.ofNat 64 j = σ.inp + BitVec.ofNat 64 (c + h + j) by
-    simp only [w]; rw [F1.add_add_ofNat], input_same hc (by omega),
+    simp only [w]; rw [add_add_ofNat], input_same hc (by omega),
     hbytes (c + h + j) (by rw [hlen']; omega)]
   simp only [TX.itemPayload, List.getElem_take, List.getElem_drop]
   congr 2; omega
@@ -2802,7 +2804,7 @@ theorem srcBufs_ret {d : CutData} {s : Site} {σ : Sig} {x : Idx} {mc m : Machin
       intro c hs' hf l h p hd hp
       have := hl c hs' l h p hd
       simp only [FieldVal.At] at this
-      obtain ⟨-, -, h64⟩ := TX.fits_bounds hf hd
+      obtain ⟨-, -, h64⟩ := fits_bounds hf hd
       rw [this] at h0
       simp only [w, BitVec.toNat_ofNat] at h0
       omega
@@ -3133,7 +3135,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
     rw [hrk] at hs'
     obtain ⟨c, l0, h, p, hs, hd⟩ := skip_succ_inv hs'
     have hf := fit_of_arms hpre F.arms hfit hs
-    obtain ⟨-, hhp, hhp64⟩ := TX.fits_bounds hf hd
+    obtain ⟨-, hhp, hhp64⟩ := fits_bounds hf hd
     have hlen := payload_len hpre
     have hcl := skip_le hs
     simp only [List.length_drop] at hhp
@@ -3171,7 +3173,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
       live_assoc (live_ext hpre hlive0 (fun b hb => by
         simp only [List.mem_singleton] at hb; subst hb; exact ⟨by have := hapre.2.1; omega, hram⟩)
         (List.Perm.refl _) hheap)
-    have hpM : Preserved m m' := F1.preserved_of_leaf C.wf C.hm'
+    have hpM : Preserved m m' := preserved_of_leaf C.wf C.hm'
       (Nat.le_of_eq (congrArg List.length ((show d.shape.S.regions = baseRegions from C.hS).trans
         (show l.S.regions = baseRegions from C.hS').symm))) C.so
     have hliveM' : Live σ m' (L0 ++ [(m.reg 10, p)]) (Xo0 ++ (Xl0 ++ [(m.reg 10, p)])) :=
@@ -3198,7 +3200,7 @@ theorem call_idx {d : CutData} {l : Leaf} {s : Site} {σ : Sig} {m m' : Machine}
         omega
       · have := input_present hcm.avail (j := c + h + j) (by omega)
         rwa [ha1, show σ.inp + w (c + h) + BitVec.ofNat 64 j = σ.inp + BitVec.ofNat 64 (c + h + j) by
-          simp only [w]; rw [F1.add_add_ofNat]]
+          simp only [w]; rw [add_add_ofNat]]
       · rw [ha0]; exact hram
       · rw [ha0]; exact Present.of_preserved hpres hpM
     · rw [hp12] at hj
@@ -3247,13 +3249,13 @@ theorem tx_ret_len {s : Site} {σ : Sig} {x : Idx} {r ro : Nat} {mc m : Machine}
     (TX.wordAt m (σ.fr + w (ro + 8))).toNat ≤ (TX.wordAt mc (σ.fr + w (ro + 8))).toNat := by
   have hrst : mc.reg 12 = σ.fr + w ro := hsite.2.2.1.1 _ (lookup_mem (regFr_spec h12)) _ rfl
   have hr8 : mc.reg 12 + 8 = σ.fr + w (ro + 8) := by
-    rw [hrst, show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [hrst, show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
   have hidx := hsite.2.2.2.2.2.1
   rw [hkind] at hidx
   obtain ⟨hpre, -⟩ := hidx
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hil, -⟩ := hpre
   obtain ⟨hq, -⟩ := hpost
-  replace hq : TX.Post σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
+  replace hq : TX.PostAt img σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
   obtain ⟨-, -, -, cls, consumed, hallow, -, hl8, -⟩ := hq
   have hle := allowed_le hallow
   rw [hr8] at hil hl8
@@ -3401,8 +3403,8 @@ theorem targetOf_spec {pc : Nat} {d' : CutData} (h : targetOf pc = some d') :
   have := List.find?_some h
   simpa using this
 
-theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d))
-    (hsrc : SrcOk d = true) (hck : GenCheck d l = true) : LeafGoal vcPlan (mkCut d) l := by
+theorem leaf_gen (d : CutData) (l : Leaf) (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d))
+    (hsrc : SrcOk d = true) (hck : GenCheck d l = true) : LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   have F := facts_of_A hpc hsrc hA
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA

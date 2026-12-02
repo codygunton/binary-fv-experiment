@@ -1,5 +1,4 @@
 import ZesuExec.Fn.F3.Spec
-import ZesuExec.Image.Names
 
 /-!
 # F3 regions and cut states

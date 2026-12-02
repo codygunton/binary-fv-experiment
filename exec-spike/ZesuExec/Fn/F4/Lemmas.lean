@@ -1,21 +1,23 @@
 import ZesuExec.Fn.F4.Regions
-import ZesuExec.Fn.F0.Final
+import ZesuExec.Fn.F0.Spec
 
 /-!
 # Lemmas shared by the F4 and F5 proofs (`toOwnedSlice` for element size `eb`)
 
-`Entry eb A L items m` names the facts of `ToOwned.Pre`. The entry environment `env0 m`, its
-extensions `EnvOk`, the invariant `Inv` (changes stay in `Allowed`, bytes survive), and the
-calls `alloc`, `free` and `memcpy` as reusable steps whose continuation is the next run.
+`Entry eb A L items m` names the facts of `ToOwned.PreAt img`. The entry environment `env0 m`,
+its extensions `EnvOk`, the invariant `Inv` (changes stay in `Allowed`, bytes survive), and the
+calls `alloc`, `free`, `memcpy` and `remap` (F0, from its contract `F0.Contract img`) as reusable
+steps whose continuation is the next run. Everything is generic in the image `img` (programme
+plan S38.5); `run_reaches_sub` runs a symbolic run evaluated over a sub-image of `img`.
 -/
 
 namespace ZesuExec.Fn.ToOwned
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
 
-/-- The entry facts of `Pre`, with names. -/
-structure Entry (eb : Nat) (A : AllocContract zesuImage) (L : List (Word × Nat))
+/-- The entry facts of `PreAt`, with names. -/
+structure Entry {img : Image} (eb : Nat) (A : AllocContract img) (L : List (Word × Nat))
     (items : List Byte) (m : Machine) : Prop where
-  ro : RodataLoaded zesuImage m
+  ro : RodataLoaded img m
   stack : StackOk m 112
   ra : RetAligned m
   resRam : RamRange (m.reg 10) 24
@@ -55,8 +57,8 @@ structure Entry (eb : Nat) (A : AllocContract zesuImage) (L : List (Word × Nat)
   priv : ∀ a, InRange (m.reg 10) 24 a ∨ InRange (m.reg 11) 24 a ∨ InRange (m.reg 12) 16 a ∨
     InRange (m.reg 2 - 112) 112 a ∨ InRange scratch 8 a → ¬ A.Priv L a
 
-theorem Entry.of_pre {eb : Nat} {A : AllocContract zesuImage} {L : List (Word × Nat)}
-    {items : List Byte} {m : Machine} (h : Pre eb A L items m) : Entry eb A L items m := by
+theorem Entry.of_pre {img : Image} {eb : Nat} {A : AllocContract img} {L : List (Word × Nat)}
+    {items : List Byte} {m : Machine} (h : PreAt img eb A L items m) : Entry eb A L items m := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
@@ -66,9 +68,26 @@ theorem present_of_load {m : Machine} {a v : Word} {n : Nat} (h : m.load a n = s
     (hn : n ≤ 8) : ∀ t < n, (m.mem (a + BitVec.ofNat 64 t)).isSome := by
   intro t ht; rw [load_bytes h hn t ht]; rfl
 
-/-- Every rodata byte of the image lies below RAM. -/
-theorem zesu_rodata_low {a b : Nat} (h : zesuImage.rodataByte? a = some b) : a < Layout.ramLo := by
-  have := (zesu_rodata_range h).2; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
+/-- The read-only bytes of an image with `Image.RoRange` lie below RAM. -/
+theorem rodata_low {img : Image} [Image.RoRange img] {a b : Nat} (h : img.rodataByte? a = some b) :
+    a < Layout.ramLo := by
+  have := (Image.RoRange.range h).2; unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
+
+/-- `run_reaches'` for a run evaluated over a sub-image `ev` of the machine's image `img`. -/
+theorem run_reaches_sub {ev img : Image} (hev : ev.Sub img) {cuts : List Nat} {fuel pc : Nat}
+    {S : SState} {ls : List Leaf} {env : Env} {m : Machine} {b : Nat} {Q : Machine → Prop}
+    (h : run ev cuts fuel pc S = some ls) (hwf : Env.WF env S) (hm : Match env S m)
+    (hpc : m.pc.toNat = pc) (hro : RodataLoaded img m)
+    (hleaf : ∀ l ∈ ls, (∀ c ∈ l.conds, c.eval env = true) →
+      (∀ o ∈ l.obligs, o.holds env) ∧ l.S.steps - S.steps ≤ b ∧
+      ∀ m', Match env l.S m' → ExitOk env l.exit m' → SameOutside (InWritable env S) m m' →
+        Preserved m m' → Reaches img (b - (l.S.steps - S.steps)) Q m') :
+    Reaches img b Q m := by
+  obtain ⟨l, hl, hc, hr⟩ := run_sound_of_sub hev h hwf hm hpc hro
+  obtain ⟨hob, hb, hk⟩ := hleaf l hl hc
+  obtain ⟨m', hrun, hm', hex, hfr⟩ := hr hob
+  obtain ⟨k, m'', hk', hrun', hQ⟩ := hk m' hm' hex hfr hrun.preserved
+  exact ⟨_, m'', by omega, hrun.trans hrun', hQ⟩
 
 theorem scratch_toNat (j : Nat) (hj : j < 8) :
     (scratch + BitVec.ofNat 64 j).toNat = Layout.extraParams + j := by
@@ -90,7 +109,7 @@ theorem bytes_kept {env : Env} {S : SState} {mf : Machine} {r lo hi : Nat} (hm :
   simp [memByte, this]
 
 section
-variable {eb : Nat} {A : AllocContract zesuImage} {L : List (Word × Nat)} {items : List Byte}
+variable {img : Image} {eb : Nat} {A : AllocContract img} {L : List (Word × Nat)} {items : List Byte}
   {m : Machine}
 
 /-- The entry environment. -/
@@ -296,21 +315,22 @@ theorem region_load {env : Env} {S : SState} {mf : Machine} {r : Nat} {R : Regio
   load_cst hwf hm hR hb
 
 /-- What the function may change (`Post`'s frame). -/
-def Allowed (eb : Nat) (A : AllocContract zesuImage) (L : List (Word × Nat)) (m : Machine)
+def Allowed {img : Image} (eb : Nat) (A : AllocContract img) (L : List (Word × Nat)) (m : Machine)
     (a : Word) : Prop :=
   InRange (m.reg 10) 24 a ∨ InRange (m.reg 11) 24 a ∨ InRange (m.reg 2 - 112) 112 a ∨
     InRange scratch 8 a ∨ A.Priv L a ∨
     (0 < (listCap m).toNat ∧ InRange (listPtr m) ((listCap m).toNat * eb) a)
 
 /-- What holds of every machine along the run: changes stay in `Allowed`, bytes survive. -/
-def Inv (eb : Nat) (A : AllocContract zesuImage) (L : List (Word × Nat)) (m mk : Machine) : Prop :=
+def Inv {img : Image} (eb : Nat) (A : AllocContract img) (L : List (Word × Nat)) (m mk : Machine) :
+    Prop :=
   SameOutside (Allowed eb A L m) m mk ∧ Preserved m mk
 
 theorem Inv.refl : Inv eb A L m m := ⟨fun _ _ => rfl, Preserved.refl m⟩
 
-theorem Inv.ro (E : Entry eb A L items m) {mk : Machine} (h : Inv eb A L m mk) :
-    RodataLoaded zesuImage mk :=
-  RodataLoaded.preserved E.ro h.2 fun _ _ hb => zesu_rodata_low hb
+theorem Inv.ro [Image.RoRange img] (E : Entry eb A L items m) {mk : Machine}
+    (h : Inv eb A L m mk) : RodataLoaded img mk :=
+  RodataLoaded.preserved E.ro h.2 fun _ _ hb => rodata_low hb
 
 theorem Inv.step {mk mf : Machine} {R : Word → Prop} (h : Inv eb A L m mk)
     (hfr : SameOutside R mk mf) (hR : ∀ a, R a → Allowed eb A L m a) (hp : Preserved mk mf) :
@@ -503,7 +523,8 @@ theorem Entry.scratchSafe (E : Entry eb A L items m) {j : Nat} (hj : j < 8) :
 /-! ## Calls -/
 
 /-- The allocator's answer, as `alloc_spec` states it for a request of `g` bytes. -/
-def AllocOut (A : AllocContract zesuImage) (L : List (Word × Nat)) (g : Nat) (m2 : Machine) : Prop :=
+def AllocOut {img : Image} (A : AllocContract img) (L : List (Word × Nat)) (g : Nat) (m2 : Machine) :
+    Prop :=
   (m2.reg 10 = 0 ∧ A.Heap L m2) ∨
   (m2.reg 10 ≠ 0 ∧ A.Heap (L ++ [(m2.reg 10, g)]) m2 ∧ RamRange (m2.reg 10) g ∧ Present m2 (m2.reg 10) g ∧
     (∀ a, InRange (m2.reg 10) g a → A.Priv L a) ∧ (∀ a, A.Priv (L ++ [(m2.reg 10, g)]) a → A.Priv L a))
@@ -523,8 +544,8 @@ theorem alloc_step (E : Entry eb A L items m) {env : Env} {S Sl : SState} {mk mc
     (k : ∀ m2, Match (env.setVars F fun i => m2.reg (Fin.ofNat 32 i)) (Sl.override (callOv Sl F none)) m2 →
       Env.WF (env.setVars F fun i => m2.reg (Fin.ofNat 32 i)) (Sl.override (callOv Sl F none)) →
       Returns mc m2 → Inv eb A L m m2 → ScratchSame m m2 → BytesAt m2 (listPtr m) items →
-      AllocOut A L sz m2 → Reaches zesuImage b Q m2) :
-    Reaches zesuImage (53 + b) Q mc := by
+      AllocOut A L sz m2 → Reaches img b Q m2) :
+    Reaches img (53 + b) Q mc := by
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   have hheapc : A.Heap L mc := A.heap_frame' L mk mc hheap (fun a ha => hfr a fun hw =>
     E.ownNotPriv (own a hw) ha) hp
@@ -582,8 +603,8 @@ theorem free_step (E : Entry eb A L items m) {env : Env} {S Sl : SState} {mk mc 
         A.Priv L a ∨ InRange (listPtr m) ((listCap m).toNat * eb) a) →
       (∀ x, ¬ A.Priv L' x → ¬ InRange (listPtr m) ((listCap m).toNat * eb) x →
         ¬ InRange (m.reg 2 - 112) 16 x → ¬ Own m x → m2.mem x = mk.mem x) →
-      Reaches zesuImage b Q m2) :
-    Reaches zesuImage (42 + b) Q mc := by
+      Reaches img b Q m2) :
+    Reaches img (42 + b) Q mc := by
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   have hcR := (E.buf hc0).1; unfold RamRange Layout.ramHi at hcR
   have hheapc : A.Heap L' mc := A.heap_frame' L' mk mc hheap (fun a ha => hfr a fun hw =>
@@ -650,8 +671,8 @@ theorem copy_step (E : Entry eb A L items m) {env : Env} {S Sl : SState} {m2 mc 
     (k : ∀ m3, Match env Sl m3 → Env.WF env Sl → m3.pc = (mc.reg 1 &&& ~~~(1 : Word)) →
       Inv eb A L m m3 → BytesAt m3 p' items →
       BytesAt m3 scratch (wordBytes (BitVec.ofNat 64 ((listLen m).toNat * eb))) →
-      A.Heap (L ++ [(p', (listLen m).toNat * eb)]) m3 → Reaches zesuImage b Q m3) :
-    Reaches zesuImage (3 + b) Q mc := by
+      A.Heap (L ++ [(p', (listLen m).toNat * eb)]) m3 → Reaches img b Q m3) :
+    Reaches img (3 + b) Q mc := by
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   have hnc := E.nc; have hlen := E.itemsLen
   have hc0 : 0 < (listCap m).toNat := by omega
@@ -698,7 +719,7 @@ theorem copy_step (E : Entry eb A L items m) {env : Env} {S Sl : SState} {m2 mc 
       · unfold Machine.present
         exact readBytes_isSome_of fun t ht => by
           rw [ofNat_toNat_add]; exact hp.1 _ (hpres' t ht)
-  have hcall := Reaches.preserve (memcpy_spec zesuImage mc (by simpa using hex) hdom)
+  have hcall := Reaches.preserve (memcpy_spec img mc (by simpa using hex) hdom)
   refine Reaches.trans hcall fun m3 hpost => ?_
   obtain ⟨hz, hp3⟩ := hpost
   have hz : ziskMemcpy mc = some m3 := hz
@@ -749,8 +770,10 @@ theorem copy_step (E : Entry eb A L items m) {env : Env} {S Sl : SState} {m2 mc 
         rw [g10, r12] at h; exact h⟩
     · exact E.priv a (.inr (.inr (.inr (.inr h)))) (hpriv a ha)
 
-/-- The `remap` call (F0, returns null) from the entry and the return from it. -/
-theorem remap_step (E : Entry eb A L items m) {Sl : SState} {mc : Machine} {b : Nat}
+/-- The `remap` call (F0, returns null, by its contract `hF0`) from the entry and the return
+from it. -/
+theorem remap_step_of [Image.RoRange img] (hF0 : F0.Contract img) (E : Entry eb A L items m)
+    {Sl : SState} {mc : Machine} {b : Nat}
     {Q : Machine → Prop} (hSl : Regs4 Sl) (hmc : Match (env0 m) Sl mc)
     (hex : mc.pc.toNat = F0.entry) (hfr : SameOutside (InWritable (env0 m) S0) m mc)
     (hp : Preserved m mc) (hwfB : Sl.wfB 100 = true) (hra : RetAligned mc)
@@ -760,13 +783,13 @@ theorem remap_step (E : Entry eb A L items m) {Sl : SState} {mc : Machine} {b : 
       Env.WF ((env0 m).setVars 100 fun i => m2.reg (Fin.ofNat 32 i))
         (Sl.override (callOv Sl 100 (some (.lit 0)))) →
       Returns mc m2 → Inv eb A L m m2 → A.Heap L m2 → ScratchSame m m2 →
-      BytesAt m2 (listPtr m) items → Reaches zesuImage b Q m2) :
-    Reaches zesuImage (9 + b) Q mc := by
+      BytesAt m2 (listPtr m) items → Reaches img b Q m2) :
+    Reaches img (9 + b) Q mc := by
   have own : ∀ a, InWritable (env0 m) S0 a → Own m a :=
     fun a h => E.inWritable2 (envOk0 m) rfl h
   have hinv1 : Inv eb A L m mc := Inv.refl.step hfr (fun a h => E.inWritable' (envOk0 m) rfl h) hp
-  have hpre : F0.Pre mc := ⟨hinv1.ro E, E.calleeStack hp g2, hra⟩
-  have hcall := Reaches.preserve (F0.f0_spec mc (by simpa [F0.entry] using hex) hpre)
+  have hpre : F0.PreAt img mc := ⟨hinv1.ro E, E.calleeStack hp g2, hra⟩
+  have hcall := Reaches.preserve (hF0 mc (by simpa [F0.entry] using hex) hpre)
   refine Reaches.trans hcall fun m2 hpost => ?_
   obtain ⟨⟨hret, ha0, hfrR⟩, hp2⟩ := hpost
   have hcf : mc.reg 2 - 16 = m.reg 2 - 112 := by rw [g2]; bv_omega
@@ -876,7 +899,7 @@ theorem success_post (E : Entry eb A L items m) {env : Env} {S Sf : SState} {mk 
     (hpriv : ∀ a, A.Priv (L.erase (listPtr m, (listCap m).toNat * eb) ++ [(p', (listLen m).toNat * eb)]) a →
         A.Priv L a ∨ InRange (listPtr m) ((listCap m).toNat * eb) a)
     (hblk : ∀ a, InRange p' ((listLen m).toNat * eb) a → A.Priv L a) :
-    Post eb A L items (BitVec.ofNat 64 e) m mf := by
+    PostAt img eb A L items (BitVec.ofNat 64 e) m mf := by
   obtain ⟨hret, hinvf⟩ := ret_leaf E he hS hmf hregs hsp2 hex hinv hfr hp
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   have hc0 : 0 < (listCap m).toNat := by have := E.nc; omega
@@ -920,7 +943,7 @@ theorem oom_post (E : Entry eb A L items m) {env : Env} {S Sf : SState} {mk mf :
     (h116 : readConst Sf 1 16 2 = .bytes (.lit 2) 0 2) (hpad : PadKept Sf)
     (hinv : Inv eb A L m mk) (hfr : SameOutside (InWritable env S) mk mf) (hp : Preserved mk mf)
     (hn0 : 0 < (listLen m).toNat) (hheap : A.Heap L mk) (hscr : ScratchSame m mk) :
-    Post eb A L items (BitVec.ofNat 64 e) m mf := by
+    PostAt img eb A L items (BitVec.ofNat 64 e) m mf := by
   obtain ⟨hret, hinvf⟩ := ret_leaf E he hS hmf hregs hsp2 hex hinv hfr hp
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   have hn' : ¬ (listLen m).toNat = 0 := by omega
@@ -952,7 +975,7 @@ theorem empty_post (E : Entry eb A L items m) {env : Env} {S Sf : SState} {mk mf
     (hpriv : ∀ a, A.Priv (if 0 < (listCap m).toNat then L.erase (listPtr m, (listCap m).toNat * eb) else L) a →
         A.Priv L a ∨ (0 < (listCap m).toNat ∧ InRange (listPtr m) ((listCap m).toNat * eb) a))
     (hscr : ScratchSame m mk) :
-    Post eb A L items (BitVec.ofNat 64 e) m mf := by
+    PostAt img eb A L items (BitVec.ofNat 64 e) m mf := by
   obtain ⟨hret, hinvf⟩ := ret_leaf E he hS hmf hregs hsp2 hex hinv hfr hp
   have own : ∀ a, InWritable env S a → Own m a := fun a h => E.inWritable2 he hS h
   refine ⟨hret, hinvf.1, ?_⟩

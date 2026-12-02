@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Alloc.AllocPost
-import ZesuExec.Image.Names
 
 /-!
 # `alloc`: the bump paths (`sysAllocAligned`)

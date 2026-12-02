@@ -3,7 +3,7 @@ import ZesuExec.Fn.BaLessThan.Vc
 /-!
 # `computeHash…lessThan`: lemmas for the cut lemmas and leaves
 
-* frame facts from `Pre`; `cut0_facts`, `cutF_facts`, `cutE_facts` (what `CutOK` needs at the
+* frame facts from `PreAt image`; `cut0_facts`, `cutF_facts`, `cutE_facts` (what `CutOK` needs at the
   three kinds of cut);
 * `lex_k`, `lex_19`: the result once bytes `0 … k-1` are equal;
 * `bvals`: the values of the two bytes of cut `k` in its environment, for the leaf conditions;
@@ -13,16 +13,14 @@ import ZesuExec.Fn.BaLessThan.Vc
 
 namespace ZesuExec.Fn.BaLessThan
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (lexLt lexLt_irrefl ovL FrameU64 match_ovL lex_prefix lex_step
-  byte_word_eq byte_word_ult init1_eval init_entry keepsB keeps_of reg_at inW_entry mem_nowrite
-  slot_of slotB)
+open ZesuExec.Fn.MergeInPlace (lexLt lexLt_irrefl)
 
 section
 variable {m mh : Machine}
 
 /-! ## The frame -/
 
-theorem pre_frame (h : Pre m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
+theorem pre_frame (h : PreAt image m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
     Layout.ramLo ≤ (frame m).toNat ∧ (m.reg 2).toNat ≤ Layout.ramHi ∧
     Layout.ramLo + fs ≤ (m.reg 2).toNat := by
   obtain ⟨-, ⟨-, hlo, hhi, -⟩, -⟩ := h
@@ -32,25 +30,25 @@ theorem pre_frame (h : Pre m) : (frame m).toNat = (m.reg 2).toNat - fs ∧
   have : (m.reg 2).toNat < 2 ^ 64 := (m.reg 2).isLt
   refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
-theorem frame_addr (h : Pre m) {j : Nat} (hj : j < fs) :
+theorem frame_addr (h : PreAt image m) {j : Nat} (hj : j < fs) :
     (frame m + w j).toNat = (frame m).toNat + j := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   exact toNat_add_ofNat (by unfold Layout.ramHi at hhi; omega)
 
-theorem in_frame (h : Pre m) {j : Nat} (hj : j < fs) : InRange (frame m) fs (frame m + w j) := by
+theorem in_frame (h : PreAt image m) {j : Nat} (hj : j < fs) : InRange (frame m) fs (frame m + w j) := by
   unfold InRange; rw [frame_addr h hj]; omega
 
-theorem frame_ok (h : Pre m) : RegionOk ((frame m, fs), frameR) := by
+theorem frame_ok (h : PreAt image m) : RegionOk ((frame m, fs), frameR) := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   have := h.2.1.1
   refine ⟨by simp [frameR], ?_, ?_⟩
   · simp only [frameR]; rw [hf]; unfold fs at *; omega
   · simp [frameR, Machine.writable, Machine.inRange]; unfold Layout.ramLo Layout.ramHi at *; omega
 
-theorem rodata_ne_frame (h : Pre m) {a b : Nat} (hb : zesuImage.rodataByte? a = some b) {j : Nat}
+theorem rodata_ne_frame (h : PreAt image m) {a b : Nat} (hb : image.rodataByte? a = some b) {j : Nat}
     (hj : j < fs) : BitVec.ofNat 64 a ≠ frame m + w j := by
   intro he
-  have := zesu_rodata_range hb
+  have := Image.RoRange.range hb
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   have h2 := congrArg BitVec.toNat he
   unfold Layout.rodataHi at this; unfold Layout.ramLo at hlo
@@ -65,7 +63,7 @@ theorem s0_eval (b : Word) : b - w fs + BitVec.ofInt 64 (fs : Int) = b := by
 theorem field_ok (hf : FieldOk m p) : RegionOk ((p + w off, klen), fieldR) :=
   ⟨by simp [fieldR], by simp [fieldR, Nat.mod_one], by simpa [fieldR] using hf.1⟩
 
-theorem cut0_facts (h : Pre m) : Env.WF (env0 m) S0 ∧ Match (env0 m) S0 m := by
+theorem cut0_facts (h : PreAt image m) : Env.WF (env0 m) S0 ∧ Match (env0 m) S0 m := by
   have hh := h
   obtain ⟨-, hst, -, hx, hy, hdxy, hdxf, hdyf⟩ := hh
   refine ⟨entry_wf (m := m) [((frame m, fs), frameR), ((m.reg 10 + w off, klen), fieldR),
@@ -88,7 +86,7 @@ theorem cut0_facts (h : Pre m) : Env.WF (env0 m) S0 ∧ Match (env0 m) S0 m := b
       · simpa [entryEnv, Env.base] using hx.2 j (by simpa [entryEnv, Env.size] using hj)
       · simpa [entryEnv, Env.base] using hy.2 j (by simpa [entryEnv, Env.size] using hj)
 
-theorem cutF_facts (h : Pre m) (hc : Common m mh) : Env.WF (envF mh) SF ∧ Match (envF mh) SF mh := by
+theorem cutF_facts (h : PreAt image m) (hc : Common m mh) : Env.WF (envF mh) SF ∧ Match (envF mh) SF mh := by
   obtain ⟨-, h2, h8, -, hpres, -⟩ := hc
   refine ⟨?_, ?_⟩
   · have := entry_wf (m := mh) (ov := ovL [(2, .ptr 0 0), (8, .ptr 0 fs)]) (ks := [])
@@ -109,7 +107,7 @@ theorem cutF_facts (h : Pre m) (hc : Common m mh) : Env.WF (envF mh) SF ∧ Matc
 theorem envE_vars (m mh : Machine) : ∀ i < 32, (envE m mh).vars i = mh.reg (Fin.ofNat 32 i) := by
   intro i hi; simp [envE, Env.setVars, show ¬ 32 ≤ i by omega, entryEnv]
 
-theorem cutE_facts (h : Pre m) (hc : Common m mh) : Env.WF (envE m mh) SE ∧ Match (envE m mh) SE mh := by
+theorem cutE_facts (h : PreAt image m) (hc : Common m mh) : Env.WF (envE m mh) SE ∧ Match (envE m mh) SE mh := by
   obtain ⟨-, h2, -, hsv, hpres, -⟩ := hc
   have hwf := entry_wf (m := mh) (ov := ovL [(2, .ptr 0 0)]) (ks := knownE)
     [((frame m, fs), frameR)] (by simp only [List.mem_singleton]; rintro p rfl; exact frame_ok h)
@@ -338,7 +336,7 @@ theorem inW_0 {a : Word} (h : InWritable (env0 m) S0 a) : ∃ j < fs, a = frame 
 theorem saved_le : ∀ s ∈ saved, s.1 + 8 ≤ fs := by decide
 
 /-- The prologue's saved registers in their slots: `Common` after the entry's run. -/
-theorem E_common {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m')
+theorem E_common {lS : SState} {m' : Machine} (h : PreAt image m) (hm : Match (env0 m) lS m')
     (hso : SameOutside (InWritable (env0 m) S0) m m') (hlen : lS.regions.length = 3)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 fs)
     (hsv : saved.all (fun s => slotB lS.mem 0 s.1 (.var s.2)) = true) : Common m m' := by
@@ -378,7 +376,7 @@ theorem E_loc {lS : SState} {m' : Machine} {l : Loc} {v : Sym} (hm : Match (env0
     simpa [env0, entryEnv, Env.base] using this
 
 /-- The entry's leaf to byte cut 2. -/
-theorem E_BA2 {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m')
+theorem E_BA2 {lS : SState} {m' : Machine} (h : PreAt image m) (hm : Match (env0 m) lS m')
     (hso : SameOutside (InWritable (env0 m) S0) m m') (hlen : lS.regions.length = 3)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 fs)
     (hsv : saved.all (fun s => slotB lS.mem 0 s.1 (.var s.2)) = true) (hlocs : locsB lS = true)
@@ -395,7 +393,7 @@ theorem E_BA2 {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m
     exact ⟨hx, hy⟩
 
 /-- The entry's leaf to the epilogue. -/
-theorem E_EA {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m')
+theorem E_EA {lS : SState} {m' : Machine} (h : PreAt image m) (hm : Match (env0 m) lS m')
     (hso : SameOutside (InWritable (env0 m) S0) m m') (hlen : lS.regions.length = 3)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 fs)
     (hsv : saved.all (fun s => slotB lS.mem 0 s.1 (.var s.2)) = true) (hpc : m'.pc.toNat = epi)
@@ -403,7 +401,7 @@ theorem E_EA {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m'
   ⟨h, hpc, E_common h hm hso hlen hsp hs0 hsv, ha0⟩
 
 /-- The return before the prologue (byte 0 of `a0`'s field above `a1`'s). -/
-theorem E_ret {lS : SState} {m' : Machine} (h : Pre m) (hm : Match (env0 m) lS m')
+theorem E_ret {lS : SState} {m' : Machine} (h : PreAt image m) (hm : Match (env0 m) lS m')
     (hso : SameOutside (InWritable (env0 m) S0) m m')
     (hpc : m'.pc = (Sym.bin .and (.var 1) (.lit 18446744073709551614)).eval (env0 m))
     (hsp : lS.reg 2 = .ptr 0 fs) (hcs : keepsB lS ((calleeSaved.map (·.val)).erase 2) = true)

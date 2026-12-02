@@ -1,5 +1,5 @@
 import ZesuExec.Fn.SortBlock.C10553.Forms
-import ZesuExec.Fn.BaLessThan.Proof
+import ZesuExec.Fn.BaLessThan.Final
 import ZesuExec.Vc.Assemble
 import ZesuExec.Image.Names
 

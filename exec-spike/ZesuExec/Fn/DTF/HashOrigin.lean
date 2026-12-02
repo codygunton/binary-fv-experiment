@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AlOrigin
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the versioned hashes' buffer row originates at `toOwnedSlice`'s return (programme plan S7,
@@ -15,6 +14,8 @@ the call leaf with that row proved (`leaf_call_xb`); the call site's other rows 
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-! ## The hash items: 32 bytes each -/
 
@@ -89,7 +90,7 @@ theorem f4_hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[111]!)).A σ m)
   obtain ⟨c, h, p, N, hl, hsN, hok, hdr⟩ := hsx
   -- F4's items are the header's bytes: the list's payloads
   have hpre4 := hsite.2.2.2.2.2.1.1
-  replace hpre4 : F4.Pre σ.A x.1 x.2.1 mc := by rw [hkind] at hpre4; exact hpre4
+  replace hpre4 : ToOwned.PreAt img F4.elemBytes σ.A x.1 x.2.1 mc := by rw [hkind] at hpre4; exact hpre4
   have hil := hpre4.2.2.2.2.2.2.2.2.2.2.1
   have hib := hpre4.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   rw [hkind] at hix
@@ -133,7 +134,7 @@ theorem f4_hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[111]!)).A σ m)
     rw [hsf]
     exact ⟨by rw [itemsBytes_len (hashesOk_le hok (Nat.le_refl _))]; exact hin, hby⟩
   obtain ⟨hq, -⟩ := hpost
-  replace hq : F4.Post σ.A x.1 x.2.1 mc m := by rw [hkind] at hq; exact hq
+  replace hq : ToOwned.PostAt img F4.elemBytes σ.A x.1 x.2.1 F4.emptyPtr mc m := by rw [hkind] at hq; exact hq
   rw [hL0] at hq
   obtain ⟨-, -, hbr⟩ := hq
   rw [en, hN64] at hbr
@@ -184,16 +185,17 @@ def hashOrg (l : Leaf) (r : Nat) : Bool :=
 
 /-- F4 returned without error (`DTF+0x1c74`, leaf 1): the hashes' row originates here
 (`f4_hash_ret`), the call site's other rows are carried; item 11's `decodeItem`. -/
-theorem DTF.leaf_1c74_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[111]! ((DTF.plan.leaves addr% DTF + 0x1c74)[1]!) := by
-  show LeafGoal vcPlan (mkCut (table[111]!)) ((leavesAt addr% DTF + 0x1c74)[1]!)
+theorem DTF.leaf_1c74_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[111]! (((DTF.plan img).leaves addr% DTF + 0x1c74)[1]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[111]!)) ((leavesAt addr% DTF + 0x1c74)[1]!)
   have hpc : (table[111]!).pc ≠ entry := by decide
   have hsrc : SrcOk (table[111]!) = true := by decide
   have hs' : (table[112]!).site = some (siteAt 112) := site_some (by decide)
   have hsrc' : SrcOk (table[112]!) = true := by decide
   have horg : hashOrg ((leavesAt addr% DTF + 0x1c74)[1]!) (table[112]!).pc = true := by decide
   refine leaf_call_xb (fun b => !isHashes b) (table[111]!) (table[112]!) (siteAt 112)
-    ((leavesAt addr% DTF + 0x1c74)[1]!) F2.entry hpc DTF.cut_1c74 hsrc (by decide) (by decide) rfl hs'
+    ((leavesAt addr% DTF + 0x1c74)[1]!) F2.entry hpc (DTF.cut_1c74 img) hsrc (by decide) (by decide) rfl hs'
     (by decide) fun σ m m' hA hc C CF hcar => ?_
   have hz := hc _ (show SBool.eq (.init 0 640 2) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, beq_iff_eq, Sym.eval_lit] at hz

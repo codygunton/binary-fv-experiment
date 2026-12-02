@@ -12,6 +12,8 @@ big-endian number (`limb_step0`, `limb_stepS`), `be` of one more byte (`be_take_
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine
 
+variable {img : Image}
+
 theorem be_take_succ (b : List Byte) {j : Nat} (hj : j < b.length) :
     be (b.take (j + 1)) = 256 * be (b.take j) + b[j].toNat := by
   rw [List.take_succ_eq_append_getElem hj]
@@ -171,7 +173,7 @@ theorem byteAt_sound : ∀ {s b : Sym} {j : Nat}, byteAt s j = some b → j < 8 
       simp only [Option.some.injEq] at h
       subst h
       simp only [Sym.eval]
-      rw [TX.byteOf_byteList hc.2 hc.1, TX.byteOf_byteList (by omega) (by omega), Nat.add_zero]
+      rw [byteOf_byteList hc.2 hc.1, byteOf_byteList (by omega) (by omega), Nat.add_zero]
     · cases h
   | .initx r off x s n, b, j, h, hj, env => by
     simp only [byteAt] at h
@@ -181,7 +183,7 @@ theorem byteAt_sound : ∀ {s b : Sym} {j : Nat}, byteAt s j = some b → j < 8 
       simp only [Option.some.injEq] at h
       subst h
       simp only [Sym.eval]
-      rw [TX.byteOf_byteList hn hjn, TX.byteOf_byteList (by omega) (by omega)]
+      rw [byteOf_byteList hn hjn, byteOf_byteList (by omega) (by omega)]
       congr 1
       omega
     · cases h
@@ -192,7 +194,7 @@ theorem byteAt_sound : ∀ {s b : Sym} {j : Nat}, byteAt s j = some b → j < 8 
     · next hc =>
       obtain ⟨rfl, hj4⟩ := hc
       simp only [Sym.eval]
-      rw [TX.byteOf_sext32 _ hj4]
+      rw [byteOf_sext32 _ hj4]
       exact byteAt_sound h hj env
     · cases h
   | .bytes a k n, b, j, h, hj, env => by
@@ -201,7 +203,7 @@ theorem byteAt_sound : ∀ {s b : Sym} {j : Nat}, byteAt s j = some b → j < 8 
     · next hc =>
       obtain ⟨hjn, hn, hk⟩ := hc
       simp only [Sym.eval]
-      rw [TX.byteOf_byteList hn hjn]
+      rw [byteOf_byteList hn hjn]
       exact byteAt_sound h hk env
     · cases h
   | .cat lo hi nlo, b, j, h, hj, env => by

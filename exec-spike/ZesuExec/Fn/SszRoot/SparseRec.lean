@@ -1,5 +1,4 @@
 import ZesuExec.Fn.SszRoot.SparseVc
-import ZesuExec.Image.Names
 
 /-!
 # `sparseRoot`: the recursive calls, assembly, `sparseRoot_spec`
@@ -14,24 +13,28 @@ assembles the plan.
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img]
+
 theorem cost_split {g : Machine} (hd : 1 ≤ depthOf g) :
     sparseCost (depthOf g) (lenOf g) = 25 + sparseCost (depthOf g - 1) (min (lenOf g) (half g)) +
       rest70 g := by
   obtain ⟨k, hk⟩ : ∃ k, depthOf g = k + 1 := ⟨depthOf g - 1, by omega⟩
   simp only [rest70, half, hk, Nat.add_sub_cancel, sparseCost]
 
-theorem half_toNat {g : Machine} (hpre : SparsePre g) (hd : 1 ≤ depthOf g) :
+omit [Image.RoRange img] in
+theorem half_toNat {g : Machine} (hpre : SparsePreAt img g) (hd : 1 ≤ depthOf g) :
     ((1 : Word) <<< ((g.reg 13 - 1).toNat % 64)).toNat = half g := by
   have h26 := hpre.1
   have : (g.reg 13 - 1).toNat = depthOf g - 1 := by
     simp only [depthOf] at hd ⊢; rw [BitVec.toNat_sub]; simp; omega
   rw [this, Nat.mod_eq_of_lt (by omega), shl_toNat (by omega)]
 
+omit [Image.RoRange img] in
 /-- What a caller keeps across a recursive call with its result at `fb + o`. -/
-theorem fr_after {g m' m'' : Machine} (hk : Fr g m') {o : Nat} (ho : o + 32 ≤ 0xe8)
+theorem fr_after {g m' m'' : Machine} (hk : Fr img g m') {o : Nat} (ho : o + 32 ≤ 0xe8)
     (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 o) (r13 : depthOf m' = depthOf g - 1)
     (hpost : SparsePost m' m'') (hrun : Preserved m' m'') :
-    Fr g m'' ∧ (∀ a : Word, (g.reg 2).toNat - 0x120 ≤ a.toNat → a.toNat < (g.reg 2).toNat →
+    Fr img g m'' ∧ (∀ a : Word, (g.reg 2).toNat - 0x120 ≤ a.toNat → a.toNat < (g.reg 2).toNat →
         ¬ ((g.reg 2).toNat - 0x120 + o ≤ a.toNat ∧ a.toNat < (g.reg 2).toNat - 0x120 + o + 32) →
         m''.mem a = m'.mem a) ∧ (∀ i ∈ calleeSaved, m''.reg i = m'.reg i) ∧
       m''.pc = m'.reg 1 &&& ~~~1 := by
@@ -58,10 +61,12 @@ end ZesuExec.Fn.SszRoot.Sparse
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
+
 def decS : Sym := .bin .add (.var 13) (.lit 18446744073709551615)
 
 /-- The left recursive call from the entry (`n'` chunks: `min len half`). -/
-theorem entry_call {g m' : Machine} {l : Leaf} {n' rem : Nat} (hpre : SparsePre g)
+theorem entry_call {g m' : Machine} {l : Leaf} {n' rem : Nat} (hpre : SparsePreAt img g)
     (hd : 1 ≤ depthOf g) (hn' : n' = min (lenOf g) (half g))
     (hwf : Env.WF (entryEnv g (regsE g)) SE) (hm' : Match (entryEnv g (regsE g)) l.S m')
     (hso : SameOutside (InWritable (entryEnv g (regsE g)) SE) g m') (hsh : EShape l)
@@ -69,7 +74,7 @@ theorem entry_call {g m' : Machine} {l : Leaf} {n' rem : Nat} (hpre : SparsePre 
     (r12 : lenOf m' = n') (s13 : l.S.reg 13 = decS) (s18 : l.S.reg 18 = .ptr 1 0)
     (s20 : l.S.reg 20 = decS) (s21 : l.S.reg 21 = .bin .sll (.lit 1) decS)
     (hpc : m'.pc.toNat = sparseEntry) (hrem : sparseCost (depthOf g) (lenOf g) - 25 ≤ rem) :
-    SelfGoal (plan hsha) g m' rem pc70 := by
+    SelfGoal (plan img hsha) g m' rem pc70 := by
   obtain ⟨hk, h8, h19⟩ := entry_keep hpre hwf hm' hso hsh
   have F := PreFacts.of hpre.2
   have hr : ∀ (i : Fin 32) (s : Sym), l.S.reg i.val = s → m'.reg i = s.eval (entryEnv g (regsE g)) :=
@@ -91,15 +96,16 @@ theorem entry_call {g m' : Machine} {l : Leaf} {n' rem : Nat} (hpre : SparsePre 
   have r20 : m'.reg 20 = g.reg 13 - 1 := by rw [hr 20 _ s20, rdec]
   have r21 : m'.reg 21 = (1 : Word) <<< ((g.reg 13 - 1).toNat % 64) := by
     rw [hr 21 _ s21, Sym.eval_bin, rdec]; rfl
-  have hfr : Fr g m' := ⟨hk, hd, h8, h19⟩
+  have hfr : Fr img g m' := ⟨hk, hd, h8, h19⟩
   have hcost := cost_split (g := g) hd
-  refine ⟨cE, by show cE ∈ cuts; simp [cuts], m', ⟨rfl, hpc, ?_⟩, ?_, fun k m'' hrun hk' hpost => ?_⟩
+  refine ⟨cE img, by show cE img ∈ cuts img; simp [cuts], m', ⟨rfl, hpc, ?_⟩, ?_,
+    fun k m'' hrun hk' hpost => ?_⟩
   · exact callee_pre hpre hk.2.2.1 hd hk.2.2.2.2.1 (by simp only [RetAligned, r1]; decide) r13 r10
       (by omega) r11 r12 (by omega)
   · show sparseCost (depthOf m') (lenOf m') ≤ rem
     rw [r13, r12, hn']; omega
   obtain ⟨hfr'', -, hcs, hpc''⟩ := fr_after hfr (o := 0x28) (by omega) r10 r13 hpost hrun.preserved
-  refine ⟨c70, by show c70 ∈ cuts; simp [cuts], by rw [hpc'', r1]; rfl,
+  refine ⟨c70 img, by show c70 img ∈ cuts img; simp [cuts], by rw [hpc'', r1]; rfl,
     ⟨hfr'', by rw [hpc'', r1]; rfl, by rw [hcs 18 (by decide), r18], by rw [hcs 20 (by decide), r20],
       by rw [hcs 21 (by decide), r21], ?_⟩, ?_⟩
   · have hb := hpost.2.1
@@ -151,6 +157,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
+
 theorem sll_eval (env : Env) (h : decS.eval env = x) :
     (Sym.bin .sll (.lit 1) decS).eval env = (1 : Word) <<< (x.toNat % 64) := by
   rw [Sym.eval_bin, h]; rfl
@@ -158,14 +166,13 @@ theorem sll_eval (env : Env) (h : decS.eval env = x) :
 theorem reg_eq_of {env : Env} {S : SState} {m : Machine} (hm : Match env S m) (i : Fin 32)
     {s : Sym} (h : S.reg i.val = s) : m.reg i = s.eval env := by rw [← hm.regs i, h]
 
-theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan hsha) cE l := by
+theorem leaf_E (hsub : image.Sub img) : ∀ l ∈ runE_leaves, LeafGoalR (plan img hsha) (cE img) l := by
   intro l hl
   have hsh := shE l hl
   rw [lE] at hl
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
   rintro g m ⟨rfl, hpc, hpre⟩ hc
   have hcut := cut_E hsha m m ⟨rfl, hpc, hpre⟩
-  have F := PreFacts.of hpre.2
   have hd26 := hpre.1
   have hb0 : (entryEnv m (regsE m)).base 0 = fb m := by simp [Env.base, entryEnv, regsE, fb]
   have hb1 : (entryEnv m (regsE m)).base 1 = chunkPtr m := by simp [Env.base, entryEnv, regsE]
@@ -187,17 +194,18 @@ theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan hsha) cE l := by
     refine ⟨by rw [hob]; simp, by simp [cE, SE, entryState, hst, hd0, sparseCost], fun m' hm' he hso => ?_⟩
     rw [hex] at he ⊢
     left
-    refine ExitGoal.at_cut rfl ⟨c54, by show c54 ∈ cuts; simp [cuts], he, ⟨(entry_keep hpre hcut.1 hm' hso hsh).1, he, ?_, ?_⟩,
+    refine ExitGoal.at_cut rfl ⟨c54 img, by show c54 img ∈ cuts img; simp [cuts], he,
+      ⟨(entry_keep hpre hcut.1 hm' hso hsh).1, he, ?_, ?_⟩,
       by simp [cE, SE, entryState, hst, hd0, sparseCost, c54]⟩
     · have r18 : m'.reg 18 = BitVec.ofNat 64 sym% __anon_1319 := by rw [reg_eq_of hm' 18 s18]; rfl
-      have hro := ro_of F (entry_keep hpre hcut.1 hm' hso hsh).1.2.2.1
+      have hro := ro_of hpre.2.1 (entry_keep hpre hcut.1 hm' hso hsh).1.2.2.1
       rw [r18, show ch m = [] by simp [ch, hn0, chunksOf], hd0]
       intro i hi
       simp only [sparseRoot, List.headD, zeroChunk, List.length_replicate] at hi ⊢
       have ha : (BitVec.ofNat 64 sym% __anon_1319 : Word) + BitVec.ofNat 64 i =
           BitVec.ofNat 64 (sym% __anon_1319 + 0x0 + i) := by
         apply BitVec.eq_of_toNat_eq; simp
-      rw [ha, hro _ _ (zeroChunk_ro i hi), List.getElem_replicate]; rfl
+      rw [ha, hro _ _ (zeroChunk_ro hsub i hi), List.getElem_replicate]; rfl
     · right; right; rw [reg_eq_of hm' 18 s18]; rfl
   · -- depth 0, the first chunk
     obtain ⟨hcs, hob, hex, hst, s18, hsrc⟩ := fE1
@@ -222,7 +230,8 @@ theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan hsha) cE l := by
       rw [reg_eq_of hm' 18 s18, Sym.eval_ptr]
       show (entryEnv m (regsE m)).base 0 + _ = _
       rw [hb0]; exact fb_ofInt m 8 (by omega)
-    refine ExitGoal.at_cut rfl ⟨c54, by show c54 ∈ cuts; simp [cuts], he, ⟨hk, he, ?_, .inl r18⟩,
+    refine ExitGoal.at_cut rfl ⟨c54 img, by show c54 img ∈ cuts img; simp [cuts], he,
+      ⟨hk, he, ?_, .inl r18⟩,
       by simp [cE, SE, entryState, hst, hd0, sparseCost, c54]⟩
     rw [r18, hd0]
     obtain ⟨k, hk'⟩ : ∃ k, lenOf m = k + 1 := ⟨lenOf m - 1, by omega⟩

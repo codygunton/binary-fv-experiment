@@ -1,7 +1,7 @@
 import ZesuExec.Fn.SortBlock.C9057.Runs
 import ZesuExec.Fn.AeLessThan.Proof
-import ZesuExec.Fn.MemSwap.C9080.Proof
-import ZesuExec.Fn.Memset.Proof
+import ZesuExec.Fn.MemSwap.C9080.Final
+import ZesuExec.Fn.Memset.Final
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Assemble
 import ZesuExec.Image.Names

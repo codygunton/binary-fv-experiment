@@ -3822,3 +3822,57 @@
 {"schema": 2, "rec": "stop", "id": 915, "agent": "S38Frame", "ts": "2026-12-02T08:56:06Z", "outcome": "open", "note": "S38.4 steps 1-5, F0 and Rotate converted; F1 and plan-binder tooling remain"}
 {"schema": 2, "rec": "start", "id": 916, "ts": "2026-12-02T08:58:20Z", "fn": "F1", "item": "S38.4 plan-image tooling + F1 conversion", "kind": "infra", "agent": "S38FrameF1", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:59:33Z", "fn": "FreeF", "item": "S38.5 convert FreeF", "kind": "infra", "agent": "CvFreeF", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvFreeF", "ts": "2026-12-02T11:24:00Z", "outcome": "closed", "note": "FreeF converted into Fn/Alloc/FreeF; hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T09:59:47Z", "fn": "AllocF", "item": "S38.5 convert AllocF", "kind": "infra", "agent": "CvAllocF", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvAllocF", "ts": "2026-12-02T12:22:12Z", "outcome": "closed", "note": "AllocF converted in Fn/Alloc (on FreeF 3aa0e495); spec/pre/post hashes and axiom lists unchanged; Alloc.contract into Alloc/Final"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:27:03Z", "fn": "F4", "item": "S38.5 convert F4", "kind": "infra", "agent": "CvF4", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvF4", "ts": "2026-12-02T13:14:05Z", "outcome": "closed", "note": "F4 converted; hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:27:29Z", "fn": "f_800d6554", "item": "convert-F5", "kind": "infra", "agent": "CvF5", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvF5", "ts": "2026-12-02T13:00:59Z", "outcome": "closed", "note": "F5 converted (cv-f5); hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:15Z", "fn": "F2", "item": "S38.5 convert F2", "kind": "infra", "agent": "CvF2", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvF2", "ts": "2026-12-02T11:06:06Z", "outcome": "closed", "note": "F2 converted; spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 920, "ts": "2026-12-02T13:26:49Z", "fn": "TX", "item": "S38.5 convert TX", "kind": "infra", "agent": "CvTX", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 920, "agent": "CvTX", "ts": "2026-12-02T13:56:37Z", "outcome": "closed", "note": "TX converted (cv-tx); spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 921, "ts": "2026-12-02T13:59:22Z", "fn": "DTF", "item": "S38.5 convert DTF", "kind": "infra", "agent": "CvDTF", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 921, "agent": "CvDTF", "ts": "2026-12-02T14:46:00Z", "outcome": "closed", "note": "DTF converted (cv-dtf); spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:14:32Z", "fn": "F3", "item": "S38.5 convert F3", "kind": "infra", "agent": "CvF3", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvF3", "ts": "2026-12-02T11:34:47Z", "outcome": "closed", "note": "F3 converted; spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T11:35:42Z", "fn": "F6", "item": "S38.5 convert F6", "kind": "infra", "agent": "CvF6", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvF6", "ts": "2026-12-02T12:18:24Z", "outcome": "closed", "note": "F6 converted; spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:26:21Z", "fn": "SA", "item": "S38.5 convert SA", "kind": "infra", "agent": "CvSA", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvSA", "ts": "2026-12-02T13:23:03Z", "outcome": "closed", "note": "SA converted into Fn/Scratch/SA; spec/pre/post hashes and axiom lists unchanged (lastSize._proof_1 pinned); D-S38.5-SA-a-f"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:37:40Z", "fn": "FS", "item": "S38.5 convert FS", "kind": "infra", "agent": "CvFS", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvFS", "ts": "2026-12-02T11:55:47Z", "outcome": "closed", "note": "FS converted into Fn/Scratch/FS; spec/pre/post hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:37:54Z", "fn": "f_800db944", "item": "convert-RS", "kind": "infra", "agent": "CvRS", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvRS", "ts": "2026-12-02T12:19:31Z", "outcome": "closed", "note": "RS converted into Fn/Scratch/RS; spec/pre/post hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:37Z", "fn": "zkvm_sha256", "item": "S38.5 convert Sha256", "kind": "infra", "agent": "CvSha256", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvSha256", "ts": "2026-12-02T11:12:01Z", "outcome": "closed", "note": "Fn/Sha256 converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:13:51Z", "fn": "sparseRoot", "item": "S38.5 convert SszRoot", "kind": "infra", "agent": "CvSszRoot", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvSszRoot", "ts": "2026-12-02T11:55:42Z", "outcome": "closed", "note": "Fn/SszRoot (sparseRoot, progressiveRootAt) converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:52Z", "fn": "R7964", "item": "S38.5 convert MergeInPlace", "kind": "infra", "agent": "CvMIP", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMIP", "ts": "2026-12-02T11:38:38Z", "outcome": "open", "note": "R7964/R10916/R11564 converted; R9098 WIP patch cvmip-c9098-wip.patch"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:58:36Z", "fn": "Ae", "item": "S38.5 convert AeLessThan", "kind": "infra", "agent": "CvAe", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvAe", "ts": "2026-12-02T11:34:50Z", "outcome": "closed", "note": "Ae converted; spec/pre/post hashes unchanged; D-S38.5-Ae a-g"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:55:52Z", "fn": "R9098", "item": "S38.5 convert MergeInPlace R9098 (finish)", "kind": "infra", "agent": "CvMIP2", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvMIP2", "ts": "2026-12-02T13:47:39Z", "outcome": "closed", "note": "R9098 converted; MergeInPlace family done; spec/pre/post hashes unchanged; D-S38.5-MIP e-i"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T10:31:28Z", "fn": "L5392", "item": "S38.5 convert L5392", "kind": "infra", "agent": "CvL5392", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvL5392", "ts": "2026-12-02T11:24:03Z", "outcome": "closed", "note": "L5392 converted; hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:07Z", "fn": "80074838", "item": "S38.5 convert Swap9080", "kind": "infra", "agent": "CvSwap9080", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvSwap9080", "ts": "2026-12-02T12:57:35Z", "outcome": "closed", "note": "Swap9080 converted (Fn/MemSwap/C9080); hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:14Z", "fn": "memmove", "item": "S38.5 convert Memmove", "kind": "infra", "agent": "CvMemmove", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemmove", "ts": "2026-12-02T10:41:28Z", "outcome": "closed", "note": "Memmove converted (Spec/Run/Final; Proof forwards for SortBlock C10553 Plan); hashes and axiom lists unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:30Z", "fn": "memset", "item": "S38.5 convert Memset", "kind": "infra", "agent": "CvMemset", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemset", "ts": "2026-12-02T10:29:39Z", "outcome": "closed", "note": "Memset converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T13:51:25Z", "fn": "BAD", "item": "S38.5 convert BAD", "kind": "infra", "agent": "CvBAD", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvBAD", "ts": "2026-12-02T14:26:09Z", "outcome": "closed", "note": "BAD converted (S38.5); spec/pre/post hashes unchanged; open items stay open"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T10:44:40Z", "fn": "f_800ab1b8", "item": "S38.5 convert RD", "kind": "infra", "agent": "CvRD", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvRD", "ts": "2026-12-02T10:44:47Z", "outcome": "abandoned", "note": "wrong --fn (f_800ab1b8 is an instruction, not the entry); reopened as the next id"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T10:44:47Z", "fn": "f_800ab11c", "item": "S38.5 convert RD", "kind": "infra", "agent": "CvRD", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvRD", "ts": "2026-12-02T11:34:45Z", "outcome": "closed", "note": "RD converted (Fn/Interp over its own image; no end theorem, items unchanged)"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:18Z", "fn": "zkvm_abort", "item": "S38.5 convert Abort", "kind": "infra", "agent": "CvAbort", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvAbort", "ts": "2026-12-02T11:43:37Z", "outcome": "closed", "note": "S38.5 zkvm_abort converted; hashes and axiom lists unchanged; checks pass"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:39:15Z", "fn": "_start", "item": "S38.5 convert _start", "kind": "infra", "agent": "CvStart", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvStart", "ts": "2026-12-02T12:15:01Z", "outcome": "closed", "note": "S38.5 _start converted; hashes identical; checks pass"}
+{"schema": 2, "rec": "start", "id": 922, "ts": "2026-12-02T15:04:55Z", "fn": null, "item": "S38.5 integrate cv-* branches into cv-all", "kind": "infra", "agent": "CvIntegrate", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 922, "agent": "CvIntegrate", "ts": "2026-12-02T16:16:44Z", "outcome": "closed", "note": "S38.5: 14 cv-* heads integrated on cv-all (33 of 35 converted); build, hashes, map test, verify pass"}

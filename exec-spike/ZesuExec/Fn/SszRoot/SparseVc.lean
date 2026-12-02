@@ -1,7 +1,7 @@
 import ZesuExec.Fn.SszRoot.SparseDefs
 import ZesuExec.Fn.SszRoot.Lemmas
+import ZesuExec.Fn.SszRoot.Table
 import ZesuExec.Vc.SoundRec
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -21,6 +21,8 @@ left of it.
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable (img : Image)
+
 /-! ## Entry-machine quantities -/
 
 def fb (g : Machine) : Word := g.reg 2 - BitVec.ofNat 64 0x120
@@ -39,30 +41,30 @@ def Saved (g m : Machine) : Prop :=
 def keepRegs : List (Fin 32) := [22, 23, 24, 25, 26, 27]
 
 def Keep (g m : Machine) : Prop :=
-  SparsePre g ∧ SameOutside (WrittenN (sparseNeed g) g) g m ∧ Preserved g m ∧ Saved g m ∧
+  SparsePreAt img g ∧ SameOutside (WrittenN (sparseNeed g) g) g m ∧ Preserved g m ∧ Saved g m ∧
   m.reg 2 = fb g ∧ m.reg 9 = g.reg 10 ∧ ∀ i ∈ keepRegs, m.reg i = g.reg i
 
 def Fr (g m : Machine) : Prop :=
-  Keep g m ∧ 1 ≤ depthOf g ∧ m.reg 8 = g.reg 2 ∧ m.reg 19 = g.reg 12
+  Keep img g m ∧ 1 ≤ depthOf g ∧ m.reg 8 = g.reg 2 ∧ m.reg 19 = g.reg 12
 
-def AE (g m : Machine) : Prop := m = g ∧ m.pc.toNat = sparseEntry ∧ SparsePre m
+def AE (g m : Machine) : Prop := m = g ∧ m.pc.toNat = sparseEntry ∧ SparsePreAt img m
 
 def A70 (g m : Machine) : Prop :=
-  Fr g m ∧ m.pc.toNat = pc70 ∧ m.reg 18 = g.reg 11 ∧ m.reg 20 = g.reg 13 - 1 ∧
+  Fr img g m ∧ m.pc.toNat = pc70 ∧ m.reg 18 = g.reg 11 ∧ m.reg 20 = g.reg 13 - 1 ∧
   m.reg 21 = (1 : Word) <<< ((g.reg 13 - 1).toNat % 64) ∧
   BytesAt m (fb g + BitVec.ofNat 64 0x28) (leftRoot g)
 
 def AC (k : Nat) (g m : Machine) : Prop :=
-  Fr g m ∧ m.pc.toNat = pcC4 ∧ m.reg 20 = BitVec.ofNat 64 k ∧ depthOf g = k + 1 ∧
+  Fr img g m ∧ m.pc.toNat = pcC4 ∧ m.reg 20 = BitVec.ofNat 64 k ∧ depthOf g = k + 1 ∧
   lenOf g ≤ half g ∧ BytesAt m (fb g + BitVec.ofNat 64 0x28) (leftRoot g)
 
 def A94 (g m : Machine) : Prop :=
-  Fr g m ∧ m.pc.toNat = pc94 ∧ m.reg 18 = fb g + BitVec.ofNat 64 0x68 ∧ half g < lenOf g ∧
+  Fr img g m ∧ m.pc.toNat = pc94 ∧ m.reg 18 = fb g + BitVec.ofNat 64 0x68 ∧ half g < lenOf g ∧
   BytesAt m (fb g + BitVec.ofNat 64 0x28) (leftRoot g) ∧
   BytesAt m (fb g + BitVec.ofNat 64 0x68) (rightRoot g)
 
 def A54 (g m : Machine) : Prop :=
-  Keep g m ∧ m.pc.toNat = pc54 ∧ BytesAt m (m.reg 18) (sparseRoot (ch g) (depthOf g)) ∧
+  Keep img g m ∧ m.pc.toNat = pc54 ∧ BytesAt m (m.reg 18) (sparseRoot (ch g) (depthOf g)) ∧
   (m.reg 18 = fb g + BitVec.ofNat 64 8 ∨ m.reg 18 = fb g + BitVec.ofNat 64 0x88 ∨
     m.reg 18 = BitVec.ofNat 64 sym% __anon_1319)
 
@@ -75,40 +77,47 @@ def rest70 (g : Machine) : Nat :=
 /-! ## Cuts and plan -/
 
 def cE : Cut Machine :=
-  ⟨sparseEntry, SE, AE, fun _ m => entryEnv m (regsE m), fun g _ => sparseCost (depthOf g) (lenOf g)⟩
-def c70 : Cut Machine := ⟨pc70, S70, A70, fun _ m => entryEnv m [], fun g _ => rest70 g⟩
-def c94 : Cut Machine := ⟨pc94, S94, A94, fun _ m => entryEnv m (regsF m), fun _ _ => 23 + shaCost + 17⟩
-def c54 : Cut Machine := ⟨pc54, S54, A54, fun _ m => entryEnv m (regs54 m), fun _ _ => 17⟩
+  ⟨sparseEntry, SE, AE img, fun _ m => entryEnv m (regsE m),
+    fun g _ => sparseCost (depthOf g) (lenOf g)⟩
+def c70 : Cut Machine := ⟨pc70, S70, A70 img, fun _ m => entryEnv m [], fun g _ => rest70 g⟩
+def c94 : Cut Machine :=
+  ⟨pc94, S94, A94 img, fun _ m => entryEnv m (regsF m), fun _ _ => 23 + shaCost + 17⟩
+def c54 : Cut Machine := ⟨pc54, S54, A54 img, fun _ m => entryEnv m (regs54 m), fun _ _ => 17⟩
 def ccK (k : Nat) : Cut Machine :=
-  ⟨pcC4, SC k, AC k, fun _ m => entryEnv m (regsF m), fun _ _ => 36 + shaCost + 17⟩
+  ⟨pcC4, SC k, AC img k, fun _ m => entryEnv m (regsF m), fun _ _ => 36 + shaCost + 17⟩
 
-def cuts : List (Cut Machine) := [cE, c70, c94, c54] ++ (List.range 26).map ccK
+def cuts : List (Cut Machine) :=
+  [cE img, c70 img, c94 img, c54 img] ++ (List.range 26).map (ccK img)
 
 def leaves (i : Nat) : List Leaf :=
   if i = 0 then runE_leaves else if i = 1 then run70_leaves else if i = 2 then run94_leaves
   else if i = 3 then run54_leaves else lvC.getD (i - 4) []
 
 /-- `zkvm_sha256` on 64 bytes, its result with `Preserved`. -/
-def shaC (hsha : ShaSpec) : Callee Machine zesuImage where
+def shaC (hsha : ShaAt img) : Callee Machine img where
   entry := Sha256.entry
   bound := shaCost
-  Pre := fun _ _ m => Sha256.Pre m ∧ (m.reg 11).toNat = 64
+  Pre := fun _ _ m => Sha256.PreAt img m ∧ (m.reg 11).toNat = 64
   Post := fun _ _ m m' => Sha256.Post m m' ∧ Preserved m m'
   spec := fun _ _ m hpc hpre => Reaches.preserve (hsha m hpc hpre)
 
-def plan (hsha : ShaSpec) : PlanR Machine zesuImage where
-  cuts := cuts
+/-- The plan over any image `img` (its runs are over `image`), given `zkvm_sha256`'s contract
+over `img`. -/
+def plan (hsha : ShaAt img) : PlanR Machine img where
+  cuts := cuts img
   fuel := fuel
   leaves := leaves
-  callee := fun r => if r = pc54 then some (shaC hsha) else none
+  callee := fun r => if r = pc54 then some (shaC img hsha) else none
   Post := fun g => SparsePost g
 
-theorem cuts_pcs : cuts.map (·.pc) = pcs := by decide
+theorem cuts_pcs : (cuts img).map (·.pc) = pcs := rfl
 
 end ZesuExec.Fn.SszRoot.Sparse
 
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
+
+variable {img : Image} [Image.RoRange img]
 
 /-! ## Arithmetic on the entry machine -/
 
@@ -146,8 +155,8 @@ theorem stack_present {g : Machine} (F : PreFacts (sparseNeed g) g) {x : Nat}
 theorem present_of {g m : Machine} (hp : Preserved g m) {a : Word} (h : (g.mem a).isSome) :
     (m.mem a).isSome := hp.1 a h
 
-theorem ro_of {g m : Machine} (F : PreFacts (sparseNeed g) g) (hp : Preserved g m) :
-    RodataLoaded zesuImage m := RodataLoaded.preserved F.ro hp rodata_lo
+theorem ro_of {g m : Machine} (hro : RodataLoaded img g) (hp : Preserved g m) :
+    RodataLoaded img m := RodataLoaded.preserved hro hp rodata_lo
 
 /-- The stack region of `g` is written memory. -/
 theorem written_stack {g : Machine} (F : PreFacts (sparseNeed g) g) {a : Word}
@@ -163,16 +172,17 @@ open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
 /-! ## Cut lemmas -/
 
-variable (hsha : ShaSpec)
+variable {img : Image} [Image.RoRange img] (hsha : ShaAt img)
 
-theorem cut_E : CutOK (plan hsha).toPlan cE := by
+omit [Image.RoRange img] in
+theorem cut_E : CutOK (plan img hsha).toPlan (cE img) := by
   rintro g m ⟨rfl, hpc, hpre⟩
   have F := PreFacts.of hpre.2
   have hN := need_ge m
   have hlo := F.spLo; have hhi := F.spHi
   have hsub : (m.reg 2 - BitVec.ofNat 64 0x120).toNat = (m.reg 2).toNat - 0x120 := by
     rw [BitVec.toNat_sub]; simp [Layout.ramLo] at hlo ⊢; omega
-  refine ⟨?_, ?_, F.ro, hpc⟩
+  refine ⟨?_, ?_, hpre.2.1, hpc⟩
   · refine entry_wf (shape := [((m.reg 2 - BitVec.ofNat 64 0x120, 0x120), frR),
       ((m.reg 11, 32 * lenOf m), lvR)]) ?_ ?_
     · simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -213,8 +223,9 @@ theorem cut_E : CutOK (plan hsha).toPlan cE := by
         rw [← ofNat_toNat_add]
         exact present_get F.chP hj
 
+omit [Image.RoRange img] in
 /-- The cuts after the prologue with the frame as their one region (`c94`, `ccK k`). -/
-theorem frame_wf_match {g m : Machine} {ov : Nat → Option Sym} (hk : Fr g m)
+theorem frame_wf_match {g m : Machine} {ov : Nat → Option Sym} (hk : Fr img g m)
     (hov : ∀ i : Fin 32, i.val ≠ 0 → ∀ s, ov i.val = some s → s.eval (entryEnv m (regsF m)) = m.reg i) :
     Env.WF (entryEnv m (regsF m)) (entryState ov [frR] []) ∧
       Match (entryEnv m (regsF m)) (entryState ov [frR] []) m := by
@@ -238,16 +249,14 @@ theorem frame_wf_match {g m : Machine} {ov : Nat → Option Sym} (hk : Fr g m)
       rw [← ofNat_toNat_add, hfb]
       exact present_of hp (stack_present F (by omega) (by omega))
 
-theorem cut_70 : CutOK (plan hsha).toPlan c70 := by
+theorem cut_70 : CutOK (plan img hsha).toPlan (c70 img) := by
   rintro g m ⟨hk, hpc, -⟩
-  have F := PreFacts.of hk.1.1.2
   refine ⟨entry_wf (shape := []) (by simp) (by simp),
     entry_match (by intro i _ s hs; cases hs) (by intro r j hr; simp [entryState] at hr) (by simp),
-    ro_of F hk.1.2.2.1, hpc⟩
+    ro_of hk.1.1.2.1 hk.1.2.2.1, hpc⟩
 
-theorem cut_94 : CutOK (plan hsha).toPlan c94 := by
+theorem cut_94 : CutOK (plan img hsha).toPlan (c94 img) := by
   rintro g m ⟨hk, hpc, h18, -⟩
-  have F := PreFacts.of hk.1.1.2
   have h2 := hk.1.2.2.2.2.1
   have h8 := hk.2.2.1
   obtain ⟨hwf, hm⟩ := frame_wf_match (ov := ov94) hk (by
@@ -263,11 +272,10 @@ theorem cut_94 : CutOK (plan hsha).toPlan c94 := by
         · next h => cases hs; have : i = 18 := Fin.ext h; subst this
                     simp [Sym.eval, Env.base, entryEnv, regsF, h18, h2]
         · cases hs)
-  exact ⟨hwf, hm, ro_of F hk.1.2.2.1, hpc⟩
+  exact ⟨hwf, hm, ro_of hk.1.1.2.1 hk.1.2.2.1, hpc⟩
 
-theorem cut_C (k : Nat) : CutOK (plan hsha).toPlan (ccK k) := by
+theorem cut_C (k : Nat) : CutOK (plan img hsha).toPlan (ccK img k) := by
   rintro g m ⟨hk, hpc, h20, -⟩
-  have F := PreFacts.of hk.1.1.2
   have h2 := hk.1.2.2.2.2.1
   have h8 := hk.2.2.1
   obtain ⟨hwf, hm⟩ := frame_wf_match (ov := ovC k) hk (by
@@ -283,18 +291,15 @@ theorem cut_C (k : Nat) : CutOK (plan hsha).toPlan (ccK k) := by
         · next h => cases hs; have : i = 20 := Fin.ext h; subst this
                     simp [Sym.eval, h20]
         · cases hs)
-  exact ⟨hwf, hm, ro_of F hk.1.2.2.1, hpc⟩
+  exact ⟨hwf, hm, ro_of hk.1.1.2.1 hk.1.2.2.1, hpc⟩
 
-theorem zeroChunk_ro : ∀ j < 32, zesuImage.rodataByte? (sym% __anon_1319 + 0x0 + j) = some 0 := by
-  decide +kernel
-
-theorem cut_54 : CutOK (plan hsha).toPlan c54 := by
+theorem cut_54 (hsub : image.Sub img) : CutOK (plan img hsha).toPlan (c54 img) := by
   rintro g m ⟨⟨hpre, -, hp, -, h2, h9, -⟩, hpc, -, hsrc⟩
   have F := PreFacts.of hpre.2
   have hN := need_ge g
   have hlo := F.spLo; have hhi := F.spHi
   have hfb := fb_toNat F
-  have hro := ro_of F hp
+  have hro := ro_of hpre.2.1 hp
   have hsv : (m.reg 2 + BitVec.ofNat 64 0xe8).toNat = (g.reg 2).toNat - 0x120 + 0xe8 := by
     rw [h2, toNat_add_ofNat (by simp [Layout.ramHi] at hhi; omega), hfb]
   have h9' : m.reg 9 = outOf g := h9
@@ -359,7 +364,7 @@ theorem cut_54 : CutOK (plan hsha).toPlan c54 := by
       · rw [h]; exact present_of hp (stack_present F (by omega) (by omega))
       · rw [h]; exact present_of hp (stack_present F (by omega) (by omega))
       · rw [h]
-        have := hro _ _ (zeroChunk_ro j hj)
+        have := hro _ _ (zeroChunk_ro hsub j hj)
         rw [show (BitVec.toNat (2148619456 : Word)) = sym% __anon_1319 from rfl, this]; rfl
     | 2, _ =>
       simp only [Env.size, entryEnv, regs54, List.getD_cons_succ, List.getD_cons_zero] at hj
@@ -371,6 +376,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
+
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
 
 /-! ## Leaf helpers -/
 
@@ -405,7 +412,8 @@ theorem not_one_eq : (BitVec.ofNat 64 18446744073709551614 : Word) = ~~~1 := by 
 
 /-! ## Leaf at `c54`: the return -/
 
-theorem leaf_54 : ∀ l ∈ run54_leaves, LeafGoalR (plan hsha) c54 l := by
+omit [Image.RoRange img] in
+theorem leaf_54 : ∀ l ∈ run54_leaves, LeafGoalR (plan img hsha) (c54 img) l := by
   intro l hl
   have hL : run54_leaves = [run54_leaves[0]] := rfl
   rw [hL, List.mem_singleton] at hl; subst hl
@@ -477,6 +485,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
+
 /-! ## The `zkvm_sha256` call (after the right root is in the frame) -/
 
 theorem fb_add_toNat {g : Machine} (F : PreFacts (sparseNeed g) g) {c : Nat} (hc : c ≤ 0x120) :
@@ -492,7 +502,7 @@ theorem present_keep {m m' : Machine} (hp : Preserved m m') {a n : Nat}
     (h : present m.mem a n = true) : present m'.mem a n = true :=
   present_iff.mpr fun t ht => hp.1 _ (present_iff.mp h t ht)
 
-theorem sha_exit {g m m' : Machine} (hk : Fr g m) {left right : List Byte}
+theorem sha_exit {g m m' : Machine} (hk : Fr img g m) {left right : List Byte}
     (hl : left.length = 32) (hr : right.length = 32)
     (hroot : sha2 left right = sparseRoot (ch g) (depthOf g))
     (r1 : m'.reg 1 = BitVec.ofNat 64 pc54) (r2 : m'.reg 2 = fb g) (r9 : m'.reg 9 = g.reg 10)
@@ -501,7 +511,7 @@ theorem sha_exit {g m m' : Machine} (hk : Fr g m) {left right : List Byte}
     (rk : ∀ i ∈ keepRegs, m'.reg i = g.reg i) (hpc : m'.pc.toNat = Sha256.entry)
     (hin : BytesAt m' (fb g + BitVec.ofNat 64 0xa8) (left ++ right)) (hS : Saved g m')
     (hso : SameOutside (InRange (fb g) 0x120) m m') (hp : Preserved m m') :
-    ExitGoal (plan hsha).toPlan g m' (shaCost + 17) (.call Sha256.entry pc54) := by
+    ExitGoal (plan img hsha).toPlan g m' (shaCost + 17) (.call Sha256.entry pc54) := by
   obtain ⟨⟨hpre, hso0, hp0, -, -, -, -⟩, hd1, -, -⟩ := hk
   have F := PreFacts.of hpre.2
   have hN : 0x120 * 2 + 0xe0 ≤ sparseNeed g := by
@@ -520,7 +530,8 @@ theorem sha_exit {g m m' : Machine} (hk : Fr g m) {left right : List Byte}
   have hfr : (m'.reg 2 - BitVec.ofNat 64 224).toNat = (g.reg 2).toNat - 0x120 - 0xe0 := by
     rw [r2, BitVec.toNat_sub, hfb]; simp; omega
   have hlen : (left ++ right).length = 64 := by simp [hl, hr]
-  refine ⟨shaC hsha, (), by simp [plan], hpc, ⟨⟨ro_of F hp', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨shaC img hsha, (), by simp [plan], hpc,
+    ⟨⟨ro_of hpre.2.1 hp', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
   · rw [r2, hfb]; omega
   · rw [r2, hfb]; rw [hfs]; omega
   · rw [r2, hfb]; omega
@@ -573,7 +584,7 @@ theorem sha_exit {g m m' : Machine} (hk : Fr g m) {left right : List Byte}
         exact written_stack F (by omega) (by omega)
       · exact .inr (.inr (.inl h))
       · exact .inr (.inr (.inr h))
-    refine ⟨c54, (by show c54 ∈ cuts; simp [cuts]), rfl, ?_,
+    refine ⟨c54 img, (by show c54 img ∈ cuts img; simp [cuts]), rfl, ?_,
       ⟨⟨hpre, ?_, hp'.trans hp2, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩,
       Nat.le_refl _⟩
     · rw [hpc'', r1]; rfl
@@ -608,6 +619,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
+
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
 
 /-! ## Leaves of the frame cuts (`c94`, `ccK k`): the `zkvm_sha256` call -/
 
@@ -646,7 +659,7 @@ theorem bytesAt_add {m : Machine} {a : Word} {c : Nat} {bs : List Byte}
   rw [ofNat_add_ofNat, h i hi]; simp [List.getD_eq_getElem?_getD, hi]
 
 theorem frame_call_leaf {g m : Machine} {ov : Nat → Option Sym} {l : Leaf} {right : List Byte}
-    (hk : Fr g m) (hwf : Env.WF (entryEnv m (regsF m)) (entryState ov [frR] []))
+    (hk : Fr img g m) (hwf : Env.WF (entryEnv m (regsF m)) (entryState ov [frR] []))
     (hsh : CallShape l) (hrl : right.length = 32)
     (hroot : sha2 (leftRoot g) right = sparseRoot (ch g) (depthOf g))
     (hleft : BytesAt m (fb g + BitVec.ofNat 64 0x28) (leftRoot g))
@@ -654,7 +667,7 @@ theorem frame_call_leaf {g m : Machine} {ov : Nat → Option Sym} {l : Leaf} {ri
       BytesAt m' (fb g + BitVec.ofNat 64 0xc8) right) :
     ∀ m', Match (entryEnv m (regsF m)) l.S m' → ExitOk (entryEnv m (regsF m)) l.exit m' →
       SameOutside (InWritable (entryEnv m (regsF m)) (entryState ov [frR] [])) m m' →
-      ExitGoal (plan hsha).toPlan g m' (shaCost + 17) l.exit := by
+      ExitGoal (plan img hsha).toPlan g m' (shaCost + 17) l.exit := by
   intro m' hm' he hso
   obtain ⟨hex, -, -, s1, s2, s9, s10, s11, s12, s18, sk, hreg, ha8, hsv⟩ := hsh
   have h2 := hk.1.2.2.2.2.1
@@ -716,6 +729,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img] {hsha : ShaAt img}
+
 theorem root_split {g : Machine} (hd : 1 ≤ depthOf g) :
     sparseRoot (ch g) (depthOf g) =
       sha2 (leftRoot g) (if lenOf g ≤ half g then zeroHash (depthOf g - 1) else rightRoot g) := by
@@ -726,7 +741,7 @@ theorem root_split {g : Machine} (hd : 1 ≤ depthOf g) :
 theorem leaf94_facts : ∀ l ∈ run94_leaves, CallShape l ∧ l.S.steps = 23 ∧
     ∀ j < 32, byteSrc l.S.mem 0 (0xc8 + j) = some (0, 0x68 + j) := by decide
 
-theorem leaf_94 : ∀ l ∈ run94_leaves, LeafGoalR (plan hsha) c94 l := by
+theorem leaf_94 : ∀ l ∈ run94_leaves, LeafGoalR (plan img hsha) (c94 img) l := by
   intro l hl
   obtain ⟨hsh, hst, hrt⟩ := leaf94_facts l hl
   intro g m hA _
@@ -736,7 +751,7 @@ theorem leaf_94 : ∀ l ∈ run94_leaves, LeafGoalR (plan hsha) c94 l := by
   refine ⟨by rw [hsh.2.2.1]; simp, by simp [c94, S94, entryState, hst, shaCost],
     fun m' hm' he hso => ?_⟩
   left
-  have hrem : c94.budget g m - (l.S.steps - c94.S.steps) = shaCost + 17 := by
+  have hrem : (c94 img).budget g m - (l.S.steps - (c94 img).S.steps) = shaCost + 17 := by
     simp [c94, S94, entryState, hst, shaCost]
   rw [hrem]
   refine frame_call_leaf (hsha := hsha) (right := rightRoot g) hk hcut.1 hsh
@@ -755,7 +770,8 @@ theorem leafC_facts : ∀ k ∈ List.range 26, ∀ l ∈ lvC.getD k [], CallShap
     ∀ j < 32, byteLit l.S.mem 0 (0xc8 + j) = some ((tableEntry k).getD j 0) := by
   decide +kernel
 
-theorem leaf_C (k : Nat) (hk26 : k < 26) : ∀ l ∈ lvC.getD k [], LeafGoalR (plan hsha) (ccK k) l := by
+theorem leaf_C (k : Nat) (hk26 : k < 26) :
+    ∀ l ∈ lvC.getD k [], LeafGoalR (plan img hsha) (ccK img k) l := by
   intro l hl
   obtain ⟨hsh, hst, hrt⟩ := leafC_facts k (List.mem_range.mpr hk26) l hl
   intro g m hA _
@@ -766,7 +782,7 @@ theorem leaf_C (k : Nat) (hk26 : k < 26) : ∀ l ∈ lvC.getD k [], LeafGoalR (p
   refine ⟨by rw [hsh.2.2.1]; simp, by simp [ccK, SC, entryState, hst, shaCost],
     fun m' hm' he hso => ?_⟩
   left
-  have hrem : (ccK k).budget g m - (l.S.steps - (ccK k).S.steps) = shaCost + 17 := by
+  have hrem : (ccK img k).budget g m - (l.S.steps - (ccK img k).S.steps) = shaCost + 17 := by
     simp [ccK, SC, entryState, hst, shaCost]
   rw [hrem]
   refine frame_call_leaf (hsha := hsha) (right := tableEntry k) hk hcut.1 hsh hzl ?_ hleft ?_
@@ -782,6 +798,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
+
+variable {img : Image} [Image.RoRange img]
 
 /-! ## Word facts for the entry leaves -/
 
@@ -824,10 +842,11 @@ abbrev EShape (l : Leaf) : Prop :=
   l.S.reg 19 = .var 12 ∧ (∀ i ∈ [22, 23, 24, 25, 26, 27], l.S.reg i = .var i) ∧
   l.S.regions.length = 2 ∧ ESaved l
 
-theorem entry_keep {g m' : Machine} {l : Leaf} (hpre : SparsePre g)
+omit [Image.RoRange img] in
+theorem entry_keep {g m' : Machine} {l : Leaf} (hpre : SparsePreAt img g)
     (hwf : Env.WF (entryEnv g (regsE g)) SE) (hm' : Match (entryEnv g (regsE g)) l.S m')
     (hso : SameOutside (InWritable (entryEnv g (regsE g)) SE) g m') (hsh : EShape l) :
-    Keep g m' ∧ m'.reg 8 = g.reg 2 ∧ m'.reg 19 = g.reg 12 := by
+    Keep img g m' ∧ m'.reg 8 = g.reg 2 ∧ m'.reg 19 = g.reg 12 := by
   obtain ⟨s2, s8, s9, s19, sk, hreg, hsv⟩ := hsh
   have F := PreFacts.of hpre.2
   have hN := need_ge g
@@ -872,6 +891,8 @@ end ZesuExec.Fn.SszRoot.Sparse
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
+variable {img : Image} [Image.RoRange img]
+
 /-! ## Recursive calls: the callee's precondition, and what the caller keeps -/
 
 theorem readable_sub {a n a' n' : Nat} (h : readable a n = true) (h1 : a ≤ a') (h2 : a' + n' ≤ a + n) :
@@ -893,11 +914,12 @@ theorem chunk_toNat {g : Machine} (F : PreFacts (sparseNeed g) g) {x : Nat} (hx 
 
 set_option maxHeartbeats 400000 in
 attribute [local irreducible] sparseNeed in
-theorem callee_pre {g m' : Machine} (hpre : SparsePre g) (hp : Preserved g m') (hd : 1 ≤ depthOf g)
+theorem callee_pre {g m' : Machine} (hpre : SparsePreAt img g) (hp : Preserved g m')
+    (hd : 1 ≤ depthOf g)
     {o s n' : Nat} (r2 : m'.reg 2 = fb g) (hra : RetAligned m')
     (r13 : depthOf m' = depthOf g - 1) (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 o)
     (ho : o + 32 ≤ 0x120) (r11 : m'.reg 11 = chunkPtr g + BitVec.ofNat 64 (32 * s))
-    (r12 : lenOf m' = n') (hsn : s + n' ≤ lenOf g) : SparsePre m' := by
+    (r12 : lenOf m' = n') (hsn : s + n' ≤ lenOf g) : SparsePreAt img m' := by
   have F := PreFacts.of hpre.2
   have hN := need_pred hd r13
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
@@ -913,7 +935,8 @@ theorem callee_pre {g m' : Machine} (hpre : SparsePre g) (hp : Preserved g m') (
   have hst : (m'.reg 2 - BitVec.ofNat 64 (sparseNeed m')).toNat = (g.reg 2).toNat - sparseNeed g := by
     rw [r2, BitVec.toNat_sub, hfb]; simp [Layout.ramLo] at hlo ⊢; omega
   have hlen : 32 * lenOf m' = 32 * n' := by rw [r12]
-  refine ⟨by rw [r13]; have := hpre.1; omega, ro_of F hp, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by rw [r13]; have := hpre.1; omega, ro_of hpre.2.1 hp, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_,
+    ?_, ?_⟩
   · rw [r2, hfb]; omega
   · rw [r2, hfb]; generalize sparseNeed m' = N' at hN ⊢; omega
   · rw [r2, hfb]; omega
@@ -955,9 +978,10 @@ theorem callee_pre {g m' : Machine} (hpre : SparsePre g) (hp : Preserved g m') (
     · clear dSB dSS dSC dTC; omega
     · clear dSB dSS dSC dBC; omega
 
+omit [Image.RoRange img] in
 /-- After a recursive call whose result goes to `fb + o`: memory outside the caller's written
 memory and the frame bytes outside the result are kept. -/
-theorem after_self {g m' m'' : Machine} (hpre : SparsePre g) (hd : 1 ≤ depthOf g)
+theorem after_self {g m' m'' : Machine} (hpre : SparsePreAt img g) (hd : 1 ≤ depthOf g)
     (hso : SameOutside (WrittenN (sparseNeed g) g) g m') {o : Nat}
     (r2 : m'.reg 2 = fb g) (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 o) (ho : o + 32 ≤ 0x120)
     (r13 : depthOf m' = depthOf g - 1)
@@ -993,8 +1017,9 @@ theorem after_self {g m' m'' : Machine} (hpre : SparsePre g) (hd : 1 ≤ depthOf
   refine ⟨fun a ha => ?_, fun a h1 h2 h3 => hso2 a fun h => h3 ((hw a h).2 h1 h2)⟩
   rw [hso2 a fun h => ha (hw a h).1, hso a ha]
 
+omit [Image.RoRange img] in
 /-- The chunks a caller hands to a recursive call are unchanged since the entry. -/
-theorem chunks_same {g m' : Machine} (hpre : SparsePre g)
+theorem chunks_same {g m' : Machine} (hpre : SparsePreAt img g)
     (hso : SameOutside (WrittenN (sparseNeed g) g) g m') {s n' : Nat} (hsn : s + n' ≤ lenOf g) :
     chunksOf m' (chunkPtr g + BitVec.ofNat 64 (32 * s)) n' =
       chunksOf g (chunkPtr g + BitVec.ofNat 64 (32 * s)) n' := by

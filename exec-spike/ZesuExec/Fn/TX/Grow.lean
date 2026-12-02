@@ -1,5 +1,7 @@
 import ZesuExec.Fn.TX.Leaves3
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F0.Addr
+import ZesuExec.Fn.Alloc.Addr
+import ZesuExec.Fn.Alloc.FreeF.Addr
 
 /-!
 # TX: growing the entries list (programme plan S6 step 6, third hand)
@@ -13,10 +15,12 @@ null), then `alloc` (`TX+0x3d4`), `memcpy` (`TX+0x400`), `free` of the old buffe
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Live lists from the allocator's heap -/
 
 /-- TX's live list from the allocator's heap: blocks outside `g.L` lie in `Priv g.L`. -/
-theorem live_of_heap {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem live_of_heap {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hh : σ.A.Heap L m) (hperm : L.Perm (σ.g.L ++ X)) (hpos : ∀ b ∈ X, 0 < b.2) :
     Live σ m L X := by
   have hok := σ.A.live_ok L m hh
@@ -115,19 +119,21 @@ theorem memcpy_pre {m : Machine} (hra : RetAligned m) (hscr : Present m scratch 
 theorem w_40 (n : Nat) : w (32 * n) + w (8 * n) = w (entrySize * n) := by
   simp only [w, entrySize, ← BitVec.ofNat_add]; congr 1; omega
 
-theorem TX.leaf_3d4_0 :
-    LeafGoal TX.plan TX.plan.cuts[12]! ((TX.plan.leaves addr% TX + 0x3d4)[0]!) := by
-  show LeafGoal TX.plan cut3d4 (run3d4_leaves[0]!)
+theorem TX.leaf_3d4_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[12]! (((TX.plan img).leaves addr% TX + 0x3d4)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut3d4 (run3d4_leaves[0]!)
   have hcs : (run3d4_leaves[0]!).conds = [SBool.ne (Sym.var 10) (Sym.lit 0)] := by decide
-  have hsteps : (run3d4_leaves[0]!).S.steps - cut3d4.S.steps = 9 := by decide
+  have hsteps : (run3d4_leaves[0]!).S.steps - (cut3d4 (img := img)).S.steps = 9 := by
+    simp only [cut3d4, mkCut]; decide
   intro σ m hA hc
   have hcm := A3d4_common hA
   have hpre := hcm.2.1
   refine ⟨nil_obligs (by decide), by budget_auto, ?_⟩
   intro m' hm' hex hfr
-  have hx : (run3d4_leaves[0]!).exit = .call addr% memcpy addr% TX + 0x400 := by decide
+  have hx : (run3d4_leaves[0]!).exit = .call Layout.memcpyEntry addr% TX + 0x400 := by decide
   rw [hx] at hex ⊢
-  change m'.pc.toNat = addr% memcpy at hex
+  change m'.pc.toNat = Layout.memcpyEntry at hex
   change Match (envB σ m) _ m' at hm'
   change SameOutside (InWritable (envB σ m) SBody) m m' at hfr
   obtain ⟨-, hm, -⟩ := body_cut hcm
@@ -380,11 +386,13 @@ theorem ret400_copied {σ : Sig} {m : Machine} (h : ARet memcpyC (unit Site3fc) 
   rw [← h10, memcpy_dst hmc (by rw [hlen]; exact hi) hne hdfit hsfit hsrc, h11]
   exact hbytes i (by rw [hl]; exact hi)
 
-theorem TX.leaf_400_1 :
-    LeafGoal TX.plan TX.plan.cuts[13]! ((TX.plan.leaves addr% TX + 0x400)[1]!) := by
-  show LeafGoal TX.plan cut400 (run400_leaves[1]!)
+theorem TX.leaf_400_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[13]! (((TX.plan img).leaves addr% TX + 0x400)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut400 (run400_leaves[1]!)
   have hcs : (run400_leaves[1]!).conds = [SBool.ne (Sym.var 27) (Sym.lit 0)] := by decide
-  have hsteps : (run400_leaves[1]!).S.steps - cut400.S.steps = 11 := by decide
+  have hsteps : (run400_leaves[1]!).S.steps - (cut400 (img := img)).S.steps = 11 := by
+    simp only [cut400, mkCut]; decide
   intro σ m hA hc
   obtain ⟨hcm, -, hsp⟩ := ret_400 hA
   have hpre := hcm.2.1
@@ -693,7 +701,7 @@ theorem frame_leaf_so {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common �
   · exact hfr a hw
 
 /-- A frame range inside another. -/
-theorem fr_in {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {off n k n' : Nat} {a : Word} (hk : k ≤ 576)
+theorem fr_in {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {off n k n' : Nat} {a : Word} (hk : k ≤ 576)
     (h1 : 576 - k ≤ off) (h2 : off + n ≤ 576 - k + n') (ho : off ≤ 576)
     (h : InRange (σ.sl 576 + w off) n a) :
     InRange (σ.sl k) n' a := by
@@ -706,7 +714,7 @@ theorem fr_in {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {off n k n' : Nat} {a : Wor
   rw [hk']; omega
 
 /-- `rest`'s bytes survive a change of `Rcls` bytes only. -/
-theorem rest_bytes {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem rest_bytes {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) (hR : ∀ a, R a → Rcls σ a) :
     ∀ t < 16, m.mem (σ.rest + BitVec.ofNat 64 t) = mc.mem (σ.rest + BitVec.ofNat 64 t) := by
   have hfit := pre_fit hpre ((σ.rest, 16), restR) (by simp [shapeFull])
@@ -742,10 +750,12 @@ theorem aes_of {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word × 
 
 /-! ## `TX+0x42c`: the grown list's header, to the entry store -/
 
-theorem TX.leaf_42c_0 :
-    LeafGoal TX.plan TX.plan.cuts[14]! ((TX.plan.leaves addr% TX + 0x42c)[0]!) := by
-  show LeafGoal TX.plan cut42c (run42c_leaves[0]!)
-  have hsteps : (run42c_leaves[0]!).S.steps - cut42c.S.steps = 13 := by decide
+theorem TX.leaf_42c_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[14]! (((TX.plan img).leaves addr% TX + 0x42c)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut42c (run42c_leaves[0]!)
+  have hsteps : (run42c_leaves[0]!).S.steps - (cut42c (img := img)).S.steps = 13 := by
+    simp only [cut42c, mkCut]; decide
   intro σ m hA _
   have hcm := A42c_common hA
   have hpre := hcm.2.1
@@ -849,7 +859,7 @@ theorem TX.leaf_42c_0 :
 /-! ## `TX+0x25c`: after `toOwnedSlice` of the keys -/
 
 /-- A stack range of `n` bytes at `S - k` that misses `EntryDone`'s slots. -/
-theorem slots_free {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word} (hk : k ≤ 704)
+theorem slots_free {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k n : Nat} {a : Word} (hk : k ≤ 704)
     (hn : n ≤ k)
     (hd : ∀ kn ∈ ([(0x1f0, 8), (0x1c0, 24), (0x158, 20), (0xa0, 20)] : List (Nat × Nat)),
       k + kn.2 ≤ kn.1 ∨ kn.1 + n ≤ k) (h : InRange (σ.sl k) n a) :
@@ -875,7 +885,7 @@ theorem ret25c {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m)
   have hx' : items = k.keys.flatten := hx
   subst hx'
   have hIE : InEntry σ mc o k L := hIE
-  obtain ⟨hret, hso, hcase⟩ : ToOwned.Post F4.elemBytes σ.A L k.keys.flatten F4.emptyPtr mc m :=
+  obtain ⟨hret, hso, hcase⟩ : ToOwned.PostAt img F4.elemBytes σ.A L k.keys.flatten F4.emptyPtr mc m :=
     hpost
   obtain ⟨hc0, hok, ⟨r20, r21, hi, hmag⟩, hEL, hlive, ⟨hd, hle, r26⟩, hAO, hKLO, r27⟩ := hIE
   obtain ⟨⟨hH0, hH8, hH16⟩, hkle, -, -, hkc32, -, hlens, -⟩ := hKL
@@ -979,12 +989,14 @@ theorem leaf_copy {σ : Sig} {m m' : Machine} {S' : SState} (hc : Common σ m)
   rw [leaf_bytes (BaseEnv.ofB σ m) hwf hm' hS' hn hd u hu, hv u hu]
   exact frame_byte0 hc (by omega)
 
-theorem TX.leaf_25c_1 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[1]!) := by
-  show LeafGoal TX.plan cut25c (run25c_leaves[1]!)
+theorem TX.leaf_25c_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[10]! (((TX.plan img).leaves addr% TX + 0x25c)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut25c (run25c_leaves[1]!)
   have hcs : (run25c_leaves[1]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
       SBool.ltu (Sym.init 0 136 8) (Sym.init 0 144 8)] := by decide
-  have hsteps : (run25c_leaves[1]!).S.steps - cut25c.S.steps = 23 := by decide
+  have hsteps : (run25c_leaves[1]!).S.steps - (cut25c (img := img)).S.steps = 23 := by
+    simp only [cut25c, mkCut]; decide
   intro σ m hA hc
   have hcm := (ret_25c hA).1
   have hpre := hcm.2.1
@@ -1179,7 +1191,7 @@ theorem ctx_eval {σ : Sig} {m : Machine} (hc : Common σ m) :
   · show σ.ao.toNat + 0 + 8 < 2 ^ 64; omega
 
 /-- A written frame range misses a frame range it does not meet. -/
-theorem wr_miss {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {off n k len : Nat} {a : Word}
+theorem wr_miss {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {off n k len : Nat} {a : Word}
     (ho : off + n ≤ 576) (hk : k ≤ 576) (hd : off + n ≤ 576 - k ∨ 576 - k + len ≤ off)
     (hw : InRange (σ.sl 576 + w off) n a) (ha : InRange (σ.sl k) len a) : False :=
   sl_apart hpre (k1 := 576 - off) (n1 := n) (k2 := k) (n2 := len) (by unfold stackBytes; omega)
@@ -1338,10 +1350,12 @@ theorem grow25c {σ : Sig} {m m' : Machine} {S' : SState} (hA : ARet f4C Site258
   exact ⟨o, k, _, kp', ⟨g1, g2, g3, ⟨hH', g4⟩, g5, g6, g7, g8, g9, g10, g11, g12, hB⟩, hG,
     (reg 27 _ h27).trans e144, e128, e144, hgr, hn32⟩
 
-theorem TX.leaf_25c_4 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[4]!) := by
-  show LeafGoal TX.plan cut25c (run25c_leaves[4]!)
-  have hsteps : (run25c_leaves[4]!).S.steps - cut25c.S.steps = 50 := by decide
+theorem TX.leaf_25c_4 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[10]! (((TX.plan img).leaves addr% TX + 0x25c)[4]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut25c (run25c_leaves[4]!)
+  have hsteps : (run25c_leaves[4]!).S.steps - (cut25c (img := img)).S.steps = 50 := by
+    simp only [cut25c, mkCut]; decide
   have hcs : (run25c_leaves[4]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
       SBool.geu (Sym.init 0 136 8) (Sym.init 0 144 8), SBool.eq (Sym.init 0 144 8) (Sym.lit 0),
       SBool.eq (Sym.bin .mulhu growS (Sym.lit 40)) (Sym.lit 0),
@@ -1415,10 +1429,12 @@ theorem TX.leaf_25c_4 :
     show 53 + bTail m'' 389 ≤ bTail m 539 - _
     rw [hsteps]; unfold bTail afterEntry; rw [h21, h26]; omega
 
-theorem TX.leaf_25c_5 :
-    LeafGoal TX.plan TX.plan.cuts[10]! ((TX.plan.leaves addr% TX + 0x25c)[5]!) := by
-  show LeafGoal TX.plan cut25c (run25c_leaves[5]!)
-  have hsteps : (run25c_leaves[5]!).S.steps - cut25c.S.steps = 52 := by decide
+theorem TX.leaf_25c_5 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[10]! (((TX.plan img).leaves addr% TX + 0x25c)[5]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut25c (run25c_leaves[5]!)
+  have hsteps : (run25c_leaves[5]!).S.steps - (cut25c (img := img)).S.steps = 52 := by
+    simp only [cut25c, mkCut]; decide
   have hcs : (run25c_leaves[5]!).conds = [SBool.eq (Sym.init 0 408 2) (Sym.lit 0),
       SBool.geu (Sym.init 0 136 8) (Sym.init 0 144 8), SBool.ne (Sym.init 0 144 8) (Sym.lit 0),
       SBool.eq (Sym.bin .mulhu growS (Sym.lit 40)) (Sym.lit 0)] := by decide
@@ -1514,7 +1530,7 @@ theorem TX.leaf_25c_5 :
       · exact r15.trans ((envB_var σ m 19).trans hcm.2.2.2.2.2.2.2.1)⟩
   have hcm' := hED.1
   obtain ⟨hstk, -⟩ := callee_frame hcm' hED.2.2.2.2.1
-  have hpre2 : F0.Pre m' := ⟨hcm'.2.2.1, hstk,
+  have hpre2 : F0.PreAt img m' := ⟨hcm'.2.2.1, hstk,
     by unfold RetAligned; simp only [Sym.eval] at r1; rw [r1]; decide⟩
   refine ⟨remapC, (), rfl, hex, hpre2, fun m'' hpost => ⟨cut340, by simp [TX.plan, vcPlan],
     rfl, ?_, ⟨m', (), hsite, hpost⟩, ?_⟩⟩
@@ -1564,10 +1580,12 @@ theorem edsame_frame {σ : Sig} {m m' : Machine} {S' : SState} {o : Obs} {k : Ko
   rcases hkn with rfl | rfl | rfl | rfl <;>
     exact wr_miss hpre (by omega) (by decide) (by dsimp only; omega) hin ha
 
-theorem TX.leaf_340_2 :
-    LeafGoal TX.plan TX.plan.cuts[11]! ((TX.plan.leaves addr% TX + 0x340)[2]!) := by
-  show LeafGoal TX.plan cut340 (run340_leaves[2]!)
-  have hsteps : (run340_leaves[2]!).S.steps - cut340.S.steps = 29 := by decide
+theorem TX.leaf_340_2 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[11]! (((TX.plan img).leaves addr% TX + 0x340)[2]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut340 (run340_leaves[2]!)
+  have hsteps : (run340_leaves[2]!).S.steps - (cut340 (img := img)).S.steps = 29 := by
+    simp only [cut340, mkCut]; decide
   intro σ m hA _
   obtain ⟨hcm, -, hsp⟩ := ret_340 hA
   have hpre := hcm.2.1

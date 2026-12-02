@@ -1,5 +1,7 @@
-import ZesuExec.Fn.Alloc.Contract
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F4.Addr
+import ZesuExec.Fn.Base
+import ZesuExec.Fn.Alloc.Spec
+import ZesuExec.Platform
 
 /-!
 # `array_list.Aligned(T,null).toOwnedSlice`: the shared statement, and F4
@@ -8,11 +10,13 @@ Transcribes `toOwnedSliceDomain`, `toOwnedSliceAllows` and `toOwnedSliceScratchA
 zesislar's `ZesuSsz/Contracts/ArrayListContract.v` with the call shape of
 `KeysToOwnedSliceCallSpec2.v` / `EntriesToOwnedSliceCallSpec2.v`. `a0` = 24-byte result
 `{ptr, len, err : u16}`, `a1` = list header `{items.ptr, items.len, capacity}`, `a2` = allocator
-object `{ctx, vtable}`. `ToOwned.Pre eb` and `ToOwned.Post eb empty` are generic in the element
-size `eb` and the empty-list pointer `empty`; F4 (`[32]u8`) takes 32 and 1, F5
-(`input.AccessListEntry`) 40 and 8.
+object `{ctx, vtable}`. `ToOwned.PreAt img eb` and `ToOwned.PostAt img eb empty` are generic in
+the image `img` (programme plan S38.4), the element size `eb` and the empty-list pointer `empty`;
+F4 (`[32]u8`) takes 32 and 1, F5 (`input.AccessListEntry`) 40 and 8. `F4/Final.lean` states them
+at `zesuImage` under their old names and text (`ToOwned.Pre`, `ToOwned.Post`, `F4.Pre`, `F4.Post`).
 
-F4 is `array_list.Aligned([32]u8,null).toOwnedSlice` (`F4+0x0`, 121 instructions).
+F4 is `array_list.Aligned([32]u8,null).toOwnedSlice` (`F4+0x0`, 121 instructions); `F4.Contract img`
+is its contract over `img` for every allocator meeting `AllocContract img`.
 -/
 
 namespace ZesuExec.Fn.ToOwned
@@ -61,13 +65,14 @@ def ErrorImage (m m' : Machine) (res code : Word) : Prop :=
   SameBytes m m' res 0 16 ∧ m'.load (res + 16) 2 = some code ∧ SameBytes m m' res 18 24
 
 section
-variable (eb : Nat) (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte)
+variable (img : Image) (eb : Nat) (A : AllocContract img) (L : List (Word × Nat))
+  (items : List Byte)
 
 /-- Entry: `toOwnedSliceDomain eb` plus the owned resources of `toOwnedSliceEntry`. -/
-def Pre (m : Machine) : Prop :=
+def PreAt (m : Machine) : Prop :=
   let res := m.reg 10; let hdr := m.reg 11; let ao := m.reg 12; let sp := m.reg 2
   let p := listPtr m; let n := listLen m; let c := listCap m
-  RodataLoaded zesuImage m ∧ StackOk m 112 ∧ RetAligned m ∧
+  RodataLoaded img m ∧ StackOk m 112 ∧ RetAligned m ∧
   -- result (`resultBefore`, 24 bytes)
   RamRange res 24 ∧ res.toNat % 8 = 0 ∧ Present m res 24 ∧
   -- list header and list state (`arrayListWellFormed eb`)
@@ -93,7 +98,7 @@ def Pre (m : Machine) : Prop :=
 
 /-- Exit: `toOwnedSliceAllows eb empty`, `toOwnedSliceScratchAfter eb`, the allocator state and
 the frame. -/
-def Post (empty : Word) (m m' : Machine) : Prop :=
+def PostAt (empty : Word) (m m' : Machine) : Prop :=
   let res := m.reg 10; let hdr := m.reg 11; let sp := m.reg 2
   let p := listPtr m; let n := listLen m; let c := listCap m
   Returns m m' ∧
@@ -127,9 +132,10 @@ def bound : Nat := 194
 def elemBytes : Nat := 32
 def emptyPtr : Word := BitVec.ofNat 64 1
 
-abbrev Pre (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte) :=
-  ToOwned.Pre elemBytes A L items
-abbrev Post (A : AllocContract zesuImage) (L : List (Word × Nat)) (items : List Byte) :=
-  ToOwned.Post elemBytes A L items emptyPtr
+/-- F4's contract over the image `img`, for every allocator meeting `AllocContract img`. -/
+def Contract (img : Image) : Prop :=
+  ∀ (A : AllocContract img) (L : List (Word × Nat)) (items : List Byte),
+    Spec img entry bound (ToOwned.PreAt img elemBytes A L items)
+      (ToOwned.PostAt img elemBytes A L items emptyPtr)
 
 end ZesuExec.Fn.F4

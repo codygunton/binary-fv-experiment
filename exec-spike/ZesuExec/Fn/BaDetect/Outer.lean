@@ -8,8 +8,10 @@ import ZesuExec.Fn.BaDetect.Proof
 namespace ZesuExec.Fn.BaDetect
 open ZesuExec ZesuExec.Machine ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.HashMap
 
-theorem BAD.leaf_25d0_0 :
-    LeafGoal BAD.plan BAD.plan.cuts[3]! (BAD.plan.leaves (addr% BAD + 0x25d0))[0]! := by
+theorem BAD.leaf_25d0_0 : ∀ img : Image,
+    LeafGoal (BAD.plan img) (BAD.plan img).cuts[3]!
+      ((BAD.plan img).leaves (addr% BAD + 0x25d0))[0]! := by
+  intro img
   leaf_intro
   intro σ m hA _
   obtain ⟨hC, hH, -, hemd, h10, hlt, h15, h14, h23⟩ := hA
@@ -19,9 +21,9 @@ theorem BAD.leaf_25d0_0 :
   match_regs hm'
   simp only [Sym.eval, Fin.reduceOfNat, Fin.isValue, BitVec.ofInt_ofNat, Env.base, entryEnv, frm, List.getD_cons_zero, BitVec.add_zero, BinOp.eval] at hm'_r2 hm'_r8 hm'_r9 hm'_r10 hm'_r11 hm'_r12 hm'_r13 hm'_r14 hm'_r19 hm'_r21 hm'_r23
   simp only [ExitOk] at he
-  exit_intro
+  bad_exit_at c16c
   · simpa using he
-  · dsimp only
+  · try dsimp only
     obtain ⟨hC', hH'⟩ := leaf_frame hC hH (by simp [Env.base, entryEnv, frm])
       (by simp [Env.size, entryEnv, frm])
       (by intro r R h _; rcases r with _ | r; rfl; simp [SF, entryState] at h)
@@ -47,7 +49,7 @@ theorem BAD.leaf_25d0_0 :
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
       have : σ.ecap < 2 ^ 64 := by simp only [Sig.ecap, cap]; exact BitVec.isLt _
       omega
-  · dsimp only
+  · try dsimp only
     simp only [acc, ix, hm'_r9] at *
     have : (m.reg 9 + 1#64).toNat = (m.reg 9).toNat + 1 := by
       have : σ.ecap < 2 ^ 64 := by simp only [Sig.ecap, cap]; exact BitVec.isLt _

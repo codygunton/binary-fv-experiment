@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthExit
-import ZesuExec.Image.Names
 
 /-!
 # DTF: growing the tuple buffer and the store's slot (programme plan S7 step 4)
@@ -15,13 +14,15 @@ tuples (`DTF+0x2510`, return `DTF+0x252c`), `free(bp, 0x90 n, 4)` when there was
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 set_option maxRecDepth 20000
 
 /-! ## Small tools -/
 
 /-- A leaf without obligations. -/
 theorem noObl {d : CutData} {l : Leaf} (h : l.obligs = []) :
-    ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m) := by
   intro _ _ _ _ o ho
   rw [h] at ho
@@ -248,7 +249,7 @@ theorem cap_word {σ : Sig} {m : Machine} {n : Nat} {cap : Word}
   subst h2
   simp only [w, BitVec.toNat_ofNat]; omega
 
-theorem app_n {σ : Sig} {m : Machine} {n : Nat} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4)
+theorem app_n {σ : Sig} {m : Machine} {n : Nat} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4)
     (ha : AuthApp σ m n) : n < 2 ^ 32 := by
   obtain ⟨⟨c, hh, p, j, k, ho, -⟩, -⟩ := ha
   exact (out_n hpre h4 ho).2.2
@@ -275,10 +276,11 @@ theorem remap_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[138]!)).A σ m) :
   exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh,
     ⟨n, grow_lk hk (ret_sKeep (ret_common hSF hsite hpost).1) hX hg⟩, hq.2.1⟩
 
-theorem DTF.leaf_249c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves addr% DTF + 0x249c)[0]!) := by
+theorem DTF.leaf_249c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[138]! (((DTF.plan img).leaves addr% DTF + 0x249c)[0]!) := by
+  intro img
   refine leaf_at_xo (table[138]!) (table[139]!) ((leavesAt addr% DTF + 0x249c)[0]!) (by decide)
-    DTF.cut_249c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_249c img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, h10⟩ := remap_ret hA
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inl hsh⟩,
@@ -292,10 +294,11 @@ theorem DTF.leaf_249c_0 :
   exact h10
 
 /-- F0 returned null: the non-null branch is vacuous. -/
-theorem DTF.leaf_249c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[138]! ((DTF.plan.leaves addr% DTF + 0x249c)[1]!) := by
+theorem DTF.leaf_249c_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[138]! (((DTF.plan img).leaves addr% DTF + 0x249c)[1]!) := by
+  intro img
   refine leaf_at_xo (table[138]!) (table[140]!) ((leavesAt addr% DTF + 0x249c)[1]!) (by decide)
-    DTF.cut_249c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+    (DTF.cut_249c img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨-, -, -, -, -, -, h10⟩ := remap_ret hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
@@ -305,10 +308,11 @@ theorem DTF.leaf_249c_1 :
 
 /-! ## `DTF+0x24b8`, `DTF+0x24bc`: the old block's address cleared, the allocation -/
 
-theorem DTF.leaf_24b8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[139]! ((DTF.plan.leaves addr% DTF + 0x24b8)[0]!) := by
+theorem DTF.leaf_24b8_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[139]! (((DTF.plan img).leaves addr% DTF + 0x24b8)[0]!) := by
+  intro img
   refine leaf_at_xo (table[139]!) (table[140]!) ((leavesAt addr% DTF + 0x24b8)[0]!) (by decide)
-    DTF.cut_24b8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_24b8 img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[139]!).pc = addr% DTF + 0x24b8 by decide)
@@ -334,10 +338,11 @@ theorem grow_29c8 {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   simp only [Extra, AuthExtra, Nat.reduceEqDiff, if_false, if_true] at hx
   exact ⟨L, Xo, Xl, hlive, hsh, hx⟩
 
-theorem DTF.leaf_24bc_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[0]!) := by
+theorem DTF.leaf_24bc_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[140]! (((DTF.plan img).leaves addr% DTF + 0x24bc)[0]!) := by
+  intro img
   refine leaf_at_xo (table[140]!) (table[122]!) ((leavesAt addr% DTF + 0x24bc)[0]!) (by decide)
-    DTF.cut_24bc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+    (DTF.cut_24bc img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨-, -, -, -, -, -, h10⟩ := grow_29c8 C rfl hA
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
@@ -364,10 +369,11 @@ theorem grow_size {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
   omega
 
 /-- The size is never 0: the zero-size branch is vacuous. -/
-theorem DTF.leaf_24bc_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[1]!) := by
+theorem DTF.leaf_24bc_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[140]! (((DTF.plan img).leaves addr% DTF + 0x24bc)[1]!) := by
+  intro img
   refine leaf_at_xo (table[140]!) (table[142]!) ((leavesAt addr% DTF + 0x24bc)[1]!) (by decide)
-    DTF.cut_24bc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
+    (DTF.cut_24bc img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide)
     fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, -, -, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
   obtain ⟨e, h0, h63⟩ := grow_size C hg (arm4 C.F.arms (by decide)) (by decide) (by decide)
@@ -381,10 +387,11 @@ theorem DTF.leaf_24bc_1 :
 
 /-- The allocation of the new block (`DTF+0x24bc`, leaf 2; return `DTF+0x24fc`): size
 `0x90 newCap`, log2 alignment 4. -/
-theorem DTF.leaf_24bc_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[140]! ((DTF.plan.leaves addr% DTF + 0x24bc)[2]!) := by
+theorem DTF.leaf_24bc_2 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[140]! (((DTF.plan img).leaves addr% DTF + 0x24bc)[2]!) := by
+  intro img
   refine leaf_call_xo (table[140]!) (table[141]!) (siteAt 141) ((leavesAt addr% DTF + 0x24bc)[2]!)
-    allocEntry (by decide) DTF.cut_24bc (by decide) (by decide) (noObl (by decide))
+    allocEntry (by decide) (DTF.cut_24bc img) (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, ⟨n, hg⟩, -⟩ := grow_29c8 C rfl hA
@@ -476,10 +483,11 @@ theorem alloc_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[141]!)).A σ m)
     fun hn0 => List.mem_append_left _ (by rw [← hcap]; exact hmem (by omega)), hst',
     fun hn0 => apart_last hliveM (a := (bp, n * 0x90)) (by rw [← hcap]; exact hmem (by omega))⟩
 
-theorem DTF.leaf_24fc_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[141]! ((DTF.plan.leaves addr% DTF + 0x24fc)[0]!) := by
+theorem DTF.leaf_24fc_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[141]! (((DTF.plan img).leaves addr% DTF + 0x24fc)[0]!) := by
+  intro img
   refine leaf_at_xo (table[141]!) (table[142]!) ((leavesAt addr% DTF + 0x24fc)[0]!) (by decide)
-    DTF.cut_24fc (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_24fc img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit, bne_iff_ne,
@@ -500,10 +508,11 @@ theorem DTF.leaf_24fc_0 :
     stored_blk (ctx_blk C hlive) hold (Nat.le_refl _) hst, hap⟩
 
 /-- The copy of the `n` tuples into the new block (`DTF+0x2510`; return `DTF+0x252c`). -/
-theorem DTF.leaf_2510_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[142]! ((DTF.plan.leaves addr% DTF + 0x2510)[0]!) := by
+theorem DTF.leaf_2510_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[142]! (((DTF.plan img).leaves addr% DTF + 0x2510)[0]!) := by
+  intro img
   refine leaf_call_xo (table[142]!) (table[143]!) (siteAt 143) ((leavesAt addr% DTF + 0x2510)[0]!)
-    Layout.memcpyEntry (by decide) DTF.cut_2510 (by decide) (by decide) (noObl (by decide))
+    Layout.memcpyEntry (by decide) (DTF.cut_2510 img) (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
@@ -619,10 +628,11 @@ theorem memcpy_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[143]!)).A σ m) 
   rw [← h']; exact hstN
 
 /-- No old block (`cap = 0`, `DTF+0x252c` leaf 0): straight to `DTF+0x2560`. -/
-theorem DTF.leaf_252c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves addr% DTF + 0x252c)[0]!) := by
+theorem DTF.leaf_252c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[143]! (((DTF.plan img).leaves addr% DTF + 0x252c)[0]!) := by
+  intro img
   refine leaf_at_xo (table[143]!) (table[144]!) ((leavesAt addr% DTF + 0x252c)[0]!) (by decide)
-    DTF.cut_252c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_252c img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
   obtain ⟨ha, bp, newp, -, -, l08, l50, hnew, -⟩ :=
@@ -639,10 +649,11 @@ theorem DTF.leaf_252c_0 :
 
 /-- The old block back to the allocator (`DTF+0x252c` leaf 1; return `DTF+0x2560`): `free(bp,
 0x90 n, log2 alignment 4)`. -/
-theorem DTF.leaf_252c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[143]! ((DTF.plan.leaves addr% DTF + 0x252c)[1]!) := by
+theorem DTF.leaf_252c_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[143]! (((DTF.plan img).leaves addr% DTF + 0x252c)[1]!) := by
+  intro img
   refine leaf_call_xo (table[143]!) (table[144]!) (siteAt 144) ((leavesAt addr% DTF + 0x252c)[1]!)
-    freeEntry (by decide) DTF.cut_252c (by decide) (by decide) (noObl (by decide))
+    freeEntry (by decide) (DTF.cut_252c img) (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hn, hstN⟩ := memcpy_ret hA
@@ -758,10 +769,11 @@ theorem newF_2a6c {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx 
 
 /-- The new block becomes the buffer (`DTF+0x2560` → `DTF+0x1f10`): `cap := newCap n`,
 `a0 := newp`. -/
-theorem DTF.leaf_2560_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[144]! ((DTF.plan.leaves addr% DTF + 0x2560)[0]!) := by
+theorem DTF.leaf_2560_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[144]! (((DTF.plan img).leaves addr% DTF + 0x2560)[0]!) := by
+  intro img
   refine leaf_at_xo (table[144]!) (table[122]!) ((leavesAt addr% DTF + 0x2560)[0]!) (by decide)
-    DTF.cut_2560 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_2560 img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, n, ha, newp, l08, l50, hnew, hstN⟩ := newF_2a6c C rfl hA
   have hpre := C.F.common.2.1
@@ -787,10 +799,11 @@ theorem DTF.leaf_2560_0 :
 
 /-! ## The store's slot (`DTF+0x1f10`, `DTF+0x1f14`) -/
 
-theorem DTF.leaf_1f10_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[122]! ((DTF.plan.leaves addr% DTF + 0x1f10)[0]!) := by
+theorem DTF.leaf_1f10_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[122]! (((DTF.plan img).leaves addr% DTF + 0x1f10)[0]!) := by
+  intro img
   refine leaf_at_xo (table[122]!) (table[123]!) ((leavesAt addr% DTF + 0x1f10)[0]!) (by decide)
-    DTF.cut_1f10 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_1f10 img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[122]!).pc = addr% DTF + 0x1f10 by decide)
@@ -828,13 +841,14 @@ theorem buf_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
     fun x hx => hpriv x ?_⟩
   · have := hpres (n * 0x90 + j) (by omega)
     rwa [show bp + BitVec.ofNat 64 (n * 0x90 + j) = a + BitVec.ofNat 64 j by
-      rw [ha]; simp only [w]; rw [F1.add_add_ofNat]] at this
+      rw [ha]; simp only [w]; rw [add_add_ofNat]] at this
   · simp only [InRange] at hx ⊢; omega
 
-theorem DTF.leaf_1f14_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[123]! ((DTF.plan.leaves addr% DTF + 0x1f14)[0]!) := by
+theorem DTF.leaf_1f14_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[123]! (((DTF.plan img).leaves addr% DTF + 0x1f14)[0]!) := by
+  intro img
   refine leaf_at_xo (table[123]!) (table[124]!) ((leavesAt addr% DTF + 0x1f14)[0]!) (by decide)
-    DTF.cut_1f14 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_1f14 img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[123]!).pc = addr% DTF + 0x1f14 by decide)

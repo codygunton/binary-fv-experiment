@@ -1,6 +1,6 @@
 import ZesuExec.Fn.TX.Cuts
-import ZesuExec.Fn.F1.Vc
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F2.Addr
+import ZesuExec.Sym.Join
 
 /-!
 # TX: the cut lemmas and leaves `zesu_auto` left open, by hand (programme plan S6 step 6)
@@ -8,6 +8,43 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
+
+/-! ## Facts of loads, leaves and read-only bytes (copied from `Fn/F1`, programme plan S38.5) -/
+
+theorem present_of_load {m : Machine} {a v : Word} {n : Nat} (h : m.load a n = some v)
+    (hn : n ≤ 8) : ∀ t < n, (m.mem (a + BitVec.ofNat 64 t)).isSome := by
+  intro t ht; rw [load_bytes h hn t ht]; rfl
+
+theorem add_add_ofNat (a : Word) (i j : Nat) :
+    a + BitVec.ofNat 64 i + BitVec.ofNat 64 j = a + BitVec.ofNat 64 (i + j) := by
+  rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp
+
+/-- A leaf's run keeps every present byte and every byte below RAM: it writes only inside the
+writable regions of its start state, which lie in RAM and stay present. -/
+theorem preserved_of_leaf {env : Env} {S S' : SState} {m m' : Machine} (hwf : Env.WF env S)
+    (hm' : Match env S' m') (hreg : S.regions.length ≤ S'.regions.length)
+    (hso : SameOutside (InWritable env S) m m') : Preserved m m' := by
+  refine ⟨fun a ha => ?_, fun a ha => hso a ?_⟩
+  · by_cases hw : InWritable env S a
+    · obtain ⟨r, R, j, hR, -, hj, rfl⟩ := hw
+      have hr : r < S.regions.length := (List.getElem?_eq_some_iff.mp hR).1
+      rw [hm'.mem r j (by omega) hj]; rfl
+    · rw [hso a hw]; exact ha
+  · rintro ⟨r, R, j, hR, hwR, hj, rfl⟩
+    have := hwf.range r R hR
+    simp only [hwR, if_true, Machine.writable, Machine.inRange, Bool.and_eq_true,
+      decide_eq_true_eq, Layout.ramLo, Layout.ramHi] at this
+    have e : (env.base r + BitVec.ofNat 64 j).toNat = (env.base r).toNat + j := by
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [e] at ha; unfold Layout.ramLo at ha; omega
+
+/-- The read-only bytes of an image with `Image.RoRange` lie below RAM. -/
+theorem rodata_low (ro : img.RoRange) {a b : Nat} (h : img.rodataByte? a = some b) :
+    a < Layout.ramLo := by
+  have := (@Image.RoRange.range img ro _ _ h).2; unfold Layout.rodataHi at this
+  unfold Layout.ramLo; omega
 
 /-! ## The entry's shape -/
 
@@ -20,18 +57,18 @@ theorem shapeFull_fst (σ : Sig) : (shapeFull σ).map (·.1) = shapeOf σ := rfl
 theorem shapeFull_snd (σ : Sig) : (shapeFull σ).map (·.2) = baseRegions := rfl
 
 /-- Arithmetic facts of the entry `sp`. -/
-theorem pre_sp {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_sp {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     Layout.ramLo + stackBytes ≤ σ.S.toNat ∧ σ.S.toNat ≤ Layout.ramHi ∧ σ.S.toNat % 16 = 0 := by
   obtain ⟨-, ⟨hal, hlo, hhi, -⟩, -⟩ := hpre
   exact ⟨hlo, hhi, hal⟩
 
-theorem sl_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
+theorem sl_toNat {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
     (σ.sl k).toNat = σ.S.toNat - k := by
   have := pre_sp hpre
   simp only [Sig.sl, w, BitVec.toNat_sub, BitVec.toNat_ofNat]
   unfold Layout.ramLo stackBytes at *; omega
 
-theorem pre_wf {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (mh : Machine) (ov : Nat → Option Sym)
+theorem pre_wf {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (mh : Machine) (ov : Nat → Option Sym)
     (ks : List Write) : Env.WF (entryEnv mh (shapeOf σ)) (entryState ov baseRegions ks) := by
   have hsp := pre_sp hpre
   have hfr := sl_toNat hpre (k := frameBytes) (by decide)
@@ -58,7 +95,7 @@ theorem pre_wf {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (mh : Machine) (ov : Nat �
     omega
 
 theorem isSome_of_load {m : Machine} {a v : Word} (h : m.load a 8 = some v) :
-    ∀ t < 8, (m.mem (a + BitVec.ofNat 64 t)).isSome := F1.present_of_load h (Nat.le_refl _)
+    ∀ t < 8, (m.mem (a + BitVec.ofNat 64 t)).isSome := present_of_load h (Nat.le_refl _)
 
 /-- The 16 bytes at `a` are present when its two words load. -/
 theorem present16 {m : Machine} {a : Word} (h0 : (m.load a 8).isSome) (h8 : (m.load (a + 8) 8).isSome) :
@@ -69,10 +106,10 @@ theorem present16 {m : Machine} {a : Word} (h0 : (m.load a 8).isSome) (h8 : (m.l
   rcases Nat.lt_or_ge j 8 with h | h
   · exact isSome_of_load e0 j h
   · have := isSome_of_load e8 (j - 8) (by omega)
-    rwa [show (8 : Word) = BitVec.ofNat 64 8 from rfl, F1.add_add_ofNat,
+    rwa [show (8 : Word) = BitVec.ofNat 64 8 from rfl, add_add_ofNat,
       show 8 + (j - 8) = j by omega] at this
 
-theorem pre_present {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (r j : Nat) (hr : r < 5)
+theorem pre_present {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (r j : Nat) (hr : r < 5)
     (hj : j < (envB σ σ.m).size r) :
     (σ.m.mem ((envB σ σ.m).base r + BitVec.ofNat 64 j)).isSome := by
   obtain ⟨-, ⟨-, hlo, -, hst⟩, -, -, -, hres, -, -, hao0, hao8, -, -, hr0, hr8, -, hin, hlen, -⟩ :=
@@ -90,7 +127,7 @@ theorem pre_present {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (r j : Nat) (hr : r <
   · simp only [Sig.len, Sig.rest] at hj
     rw [hin j (by omega)]; rfl
 
-theorem pre_known {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_known {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ k ∈ [vtableKnown], ∀ t < k.n,
       (envB σ σ.m).byte0 k.r (k.off + t) = byteOf (k.v.eval (envB σ σ.m)) t := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hvt, -⟩ := hpre
@@ -100,9 +137,9 @@ theorem pre_known {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
   have := load_bytes hvt (Nat.le_refl _) t ht
   simp only [Env.byte0, envB, entryEnv, shapeOf, Sym.eval, List.getD_cons_succ,
     List.getD_cons_zero]
-  rw [← F1.add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
+  rw [← add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
 
-theorem pre_match {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : Match (envB σ σ.m) SEntry σ.m := by
+theorem pre_match {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : Match (envB σ σ.m) SEntry σ.m := by
   refine Fn.entry_match ?_ (fun r j hr hj => pre_present hpre r j (by simpa [baseRegions] using hr) hj)
     (pre_known hpre)
   intro i hi s hs
@@ -115,8 +152,9 @@ theorem pre_match {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : Match (envB σ σ.m) 
     simp only at h; subst h
     simp [Sym.eval, Env.base, entryEnv, shapeOf, Sig.sl, Sig.S, w, frameBytes, BitVec.sub_add_cancel]
 
-theorem TX.cut_0 : CutOK TX.plan TX.plan.cuts[0]! := by
-  show CutOK TX.plan cutEntry
+theorem TX.cut_0 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[0]! := by
+  intro img
+  show CutOK (TX.plan img) cutEntry
   rintro σ m ⟨rfl, hpc, hpre⟩
   exact ⟨pre_wf hpre _ ovEntry _, pre_match hpre, hpre.1, hpc⟩
 
@@ -124,7 +162,7 @@ theorem sl_add (σ : Sig) {k j : Nat} (h : j ≤ k) : σ.sl k + w j = σ.sl (k -
   simp only [Sig.sl, w]; bv_omega
 
 /-- The stack below the entry `sp` is present (`StackOk`). -/
-theorem stack_present {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
+theorem stack_present {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
     Present σ.m (σ.sl k) k := by
   obtain ⟨-, ⟨-, -, -, hst⟩, -⟩ := hpre
   intro j hj
@@ -144,7 +182,7 @@ theorem wordAt_of_load {m : Machine} {a : Word} (h : (m.load a 8).isSome) :
 
 /-! ## After a leaf: what survives -/
 
-theorem pre_fit {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_fit {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ p ∈ shapeFull σ, p.1.1.toNat + p.1.2 < 2 ^ 64 := by
   have hfr := sl_toNat hpre (k := frameBytes) (by decide)
   have hsp := pre_sp hpre
@@ -157,7 +195,7 @@ theorem pre_fit {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
       Layout.ramLo, Layout.ramHi, Layout.inputLo, Layout.inputHi, stackBytes] at * <;> omega
 
 /-- The writable base regions are TX's own ranges. -/
-theorem owned_of_inWritable {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mh : Machine}
+theorem owned_of_inWritable {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {mh : Machine}
     {ov : Nat → Option Sym} {ks : List Write} {a : Word}
     (h : InWritable (entryEnv mh (shapeOf σ)) (entryState ov baseRegions ks) a) : Owned σ a := by
   rw [← shapeFull_fst, ← shapeFull_snd] at h
@@ -176,11 +214,12 @@ theorem owned_of_inWritable {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mh : Machine
   · simp [inR] at hw
 
 /-- Rodata stays loaded and present bytes stay present over a leaf. -/
-theorem after_leaf {env : Env} {S S' : SState} {m m' : Machine} (hro : RodataLoaded zesuImage m)
+theorem after_leaf (ro : img.RoRange) {env : Env} {S S' : SState} {m m' : Machine}
+    (hro : RodataLoaded img m)
     (hwf : Env.WF env S) (hm' : Match env S' m') (hreg : S.regions.length ≤ S'.regions.length)
-    (hso : SameOutside (InWritable env S) m m') : RodataLoaded zesuImage m' ∧ Preserved m m' :=
-  have hp := F1.preserved_of_leaf hwf hm' hreg hso
-  ⟨RodataLoaded.preserved hro hp fun _ _ hb => F1.zesu_rodata_low hb, hp⟩
+    (hso : SameOutside (InWritable env S) m m') : RodataLoaded img m' ∧ Preserved m m' :=
+  have hp := preserved_of_leaf hwf hm' hreg hso
+  ⟨RodataLoaded.preserved hro hp fun _ _ hb => rodata_low ro hb, hp⟩
 
 theorem frame_trans {σ : Sig} {m m' : Machine} {R : Word → Prop}
     (h : SameOutside (fun a => Owned σ a ∨ σ.A.Priv σ.g.L a) σ.m m) (h' : SameOutside R m m')
@@ -192,7 +231,7 @@ theorem Present.of_preserved {m m' : Machine} {a : Word} {n : Nat} (h : Present 
     (hp : Preserved m m') : Present m' a n := fun j hj => hp.1 _ (h j hj)
 
 /-- An owned byte is not the allocator's. -/
-theorem owned_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : Owned σ a) :
+theorem owned_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : Owned σ a) :
     ¬ σ.A.Priv σ.g.L a := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     -, -, -, -, -, hP⟩ := hpre
@@ -237,7 +276,7 @@ theorem stack_present' {σ : Sig} {m : Machine} (hc : Common σ m) {k j : Nat} (
     simp only [Sig.sl, w]; unfold stackBytes at hk ⊢; bv_omega] at this
 
 /-- Numeric facts of the entry: `S`, the input window. -/
-theorem entry_nums {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem entry_nums {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     Layout.ramLo + 704 ≤ σ.S.toNat ∧ σ.S.toNat ≤ Layout.ramHi ∧ σ.S.toNat % 16 = 0 ∧
     σ.inp.toNat + σ.len < 2 ^ 64 ∧
     ((Layout.inputLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.inputHi) ∨
@@ -263,7 +302,7 @@ a window of TX's input. -/
 theorem f2_pre {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hout : m.reg 10 = σ.sl k)
     (hk : 40 ≤ k) (hk' : k ≤ frameBytes) (hk8 : k % 8 = 0) {off : Nat}
     (hin : m.reg 11 = σ.inp + w off) (hlen : off + (m.reg 12).toNat ≤ σ.len) (hra : RetAligned m) :
-    F2.Pre m := by
+    F2.PreAt img m := by
   have hpre := hc.2.1
   obtain ⟨hlo, hhi, h16, hfit, hia, hD⟩ := entry_nums hpre
   have hS := sl_toNat hpre (k := k) (by unfold frameBytes stackBytes at *; omega)
@@ -355,7 +394,7 @@ theorem common_known_vtable {σ : Sig} {m : Machine} (hc : Common σ m) :
   have := load_bytes (common_vtable hc) (Nat.le_refl _) t ht
   simp only [Env.byte0, envB, entryEnv, shapeOf, Sym.eval, List.getD_cons_succ,
     List.getD_cons_zero]
-  rw [← F1.add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
+  rw [← add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
 
 theorem ovBody_ok {σ : Sig} {m : Machine} (hc : Common σ m) :
     ∀ i : Fin 32, i.val ≠ 0 → ∀ s, ovBody i.val = some s → s.eval (envB σ m) = m.reg i := by
@@ -378,7 +417,7 @@ theorem body_ok {σ : Sig} {m : Machine} (hc : Common σ m) {ov : Nat → Option
     (hov : ∀ i : Fin 32, i.val ≠ 0 → ∀ s, ov i.val = some s → s.eval (envB σ m) = m.reg i)
     (hks : ∀ k ∈ ks, ∀ t < k.n, (envB σ m).byte0 k.r (k.off + t) = byteOf (k.v.eval (envB σ m)) t) :
     Env.WF (envB σ m) (entryState ov baseRegions ks) ∧
-      Match (envB σ m) (entryState ov baseRegions ks) m ∧ RodataLoaded zesuImage m :=
+      Match (envB σ m) (entryState ov baseRegions ks) m ∧ RodataLoaded img m :=
   ⟨pre_wf hc.2.1 m ov ks,
    Fn.entry_match hov (fun r j hr hj => common_present hc r j (by simpa [baseRegions] using hr) hj)
      hks, hc.2.2.1⟩
@@ -392,7 +431,7 @@ theorem common_ret {σ : Sig} {mc m : Machine} (hc : Common σ mc) (hret : Retur
   obtain ⟨hpc, hpre, hro, r2, r8, r9, r18, r19, hsv, hst, hres, hrest, hscr, hfr⟩ := hc
   have hS := entry_nums hpre
   have hs : ∀ i ∈ calleeSaved, m.reg i = mc.reg i := hret.2
-  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => F1.zesu_rodata_low hb,
+  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => rodata_low σ.ro hb,
     (hs 2 (by decide)).trans r2, (hs 8 (by decide)).trans r8, (hs 9 (by decide)).trans r9,
     (hs 18 (by decide)).trans r18, (hs 19 (by decide)).trans r19, fun k hk => ?_,
     Present.of_preserved hst hp, Present.of_preserved hres hp, Present.of_preserved hrest hp,
@@ -427,9 +466,10 @@ theorem common_f2 {σ : Sig} {mc m : Machine} (hc : Common σ mc) {k : Nat}
   unfold stackBytes at h704 ⊢
   omega
 
-theorem TX.leaf_0_0 :
-    LeafGoal TX.plan TX.plan.cuts[0]! ((TX.plan.leaves addr% TX)[0]!) := by
-  show LeafGoal TX.plan cutEntry (runEntry_leaves[0]!)
+theorem TX.leaf_0_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[0]! (((TX.plan img).leaves addr% TX)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cutEntry (runEntry_leaves[0]!)
   rintro σ m ⟨rfl, hpc, hpre⟩ -
   refine ⟨by simp [runEntry_leaves], by simp [runEntry_leaves, cutEntry, mkCut, SEntry, entryState, bEntry], ?_⟩
   intro m' hm' hex hfr
@@ -439,7 +479,7 @@ theorem TX.leaf_0_0 :
   change Match (envB σ σ.m) _ m' at hm'
   change SameOutside (InWritable (envB σ σ.m) SEntry) σ.m m' at hfr
   have hwf := pre_wf hpre σ.m ovEntry [vtableKnown]
-  obtain ⟨hro, hp⟩ := after_leaf hpre.1 hwf hm' (by decide) hfr
+  obtain ⟨hro, hp⟩ := after_leaf σ.ro hpre.1 hwf hm' (by decide) hfr
   have reg : ∀ (i : Fin 32) (s : Sym), runEntry_leaves[0]!.S.reg i.val = s →
       m'.reg i = s.eval (envB σ σ.m) := fun i s h => by rw [Match.reg_eq hm' i i.val rfl, h]
   have r1 := reg 1 _ (by decide : runEntry_leaves[0]!.S.reg 1 = .lit addr% TX + 0x68)
@@ -513,7 +553,7 @@ theorem TX.leaf_0_0 :
       · exact r10
       · exact r11
       · exact r12
-  have hpre2 : F2.Pre m' := f2_pre hcommon r10 (by decide) (by decide) (by decide) (off := 0)
+  have hpre2 : F2.PreAt img m' := f2_pre hcommon r10 (by decide) (by decide) (by decide) (off := 0)
     (by rw [r11]; simp [w]) (by rw [r12]; simp [w, Sig.len]) (by unfold RetAligned; rw [r1]; decide)
   refine ⟨f2C, (), rfl, hex, hpre2, fun m'' hpost => ⟨cut068, by simp [TX.plan, vcPlan], rfl, ?_,
     ⟨m', (), hsite, hpost⟩, ?_⟩⟩
@@ -541,8 +581,9 @@ theorem ret_pc {mc m : Machine} {ret : Nat} (hret : Returns mc m) (hra : mc.reg 
 theorem Args.arg {m : Machine} {ret : Nat} {as : List Word} (h : Args m ret as) (t : Nat)
     (ht : t < as.length) : m.reg (Fin.ofNat 32 (10 + t)) = as.getD t 0 := h.2 t ht
 
-theorem TX.cut_68 : CutOK TX.plan TX.plan.cuts[1]! := by
-  show CutOK TX.plan cut068
+theorem TX.cut_68 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[1]! := by
+  intro img
+  show CutOK (TX.plan img) cut068
   rintro σ m ⟨mc, _, hs, hpost, hp⟩
   have hout : mc.reg 10 = σ.sl 0x1e8 := hs.2.2.2.2.2.2.2.arg 0 (by simp)
   have hc := common_f2 hs.1 hout (by decide) (by decide) hpost hp
@@ -550,7 +591,7 @@ theorem TX.cut_68 : CutOK TX.plan TX.plan.cuts[1]! := by
   obtain ⟨hwf, hm, hro⟩ := body_ok hc (ovRest_ok hc h22) (ks := [vtableKnown]) (by
     intro k hk t ht; simp only [List.mem_singleton] at hk; subst hk
     exact common_known_vtable hc t ht)
-  exact ⟨hwf, hm, hro, ret_pc hpost.1 hs.2.2.2.2.2.2.2.1 (by decide)⟩
+  exact ⟨hwf, hm, hro, ret_pc (ret := c068) hpost.1 hs.2.2.2.2.2.2.2.1 (by decide)⟩
 
 /-- A frame word is loadable. -/
 theorem frame_load {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hk : 8 ≤ k)
@@ -610,7 +651,7 @@ theorem payload_ok {σ : Sig} {m : Machine} (hc : Common σ m) {k : Nat} (hk : 8
     (hk' : k ≤ frameBytes) :
     Env.WF (envP k σ m) (entryState ovBody baseRegions [vtableKnown, payloadKnown k]) ∧
       Match (envP k σ m) (entryState ovBody baseRegions [vtableKnown, payloadKnown k]) m ∧
-      RodataLoaded zesuImage m := by
+      RodataLoaded img m := by
   obtain ⟨hwf, hm, hro⟩ := body_ok hc (ovBody_ok hc) (ks := []) (by simp)
   have hext : Env.Ext (envB σ m) (envP k σ m) 40 5 :=
     ⟨fun i hi => by simp [envP, Env.setVars, Nat.not_le.mpr hi], fun _ _ => rfl, fun _ _ => rfl,
@@ -632,51 +673,57 @@ theorem f2_ret {σ : Sig} {mc m : Machine} (hc : Common σ mc) {ret k : Nat} {as
   exact ⟨common_f2 hc (ha.arg 0 (by simp)) hk hk' hP hp, ret_pc hP.1 ha.1 hr⟩
 
 theorem body_cut {σ : Sig} {m : Machine} (hc : Common σ m) :
-    Env.WF (envB σ m) SBody ∧ Match (envB σ m) SBody m ∧ RodataLoaded zesuImage m :=
+    Env.WF (envB σ m) SBody ∧ Match (envB σ m) SBody m ∧ RodataLoaded img m :=
   body_ok hc (ovBody_ok hc) (ks := [vtableKnown]) (by
     intro k hk t ht; simp only [List.mem_singleton] at hk; subst hk
     exact common_known_vtable hc t ht)
 
-theorem TX.cut_d8 : CutOK TX.plan TX.plan.cuts[3]! := by
-  show CutOK TX.plan cut0d8
+theorem TX.cut_d8 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[3]! := by
+  intro img
+  show CutOK (TX.plan img) cut0d8
   rintro σ m ⟨mc, _, ⟨o, L, hs, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1 ha (by decide) (by decide) (by decide) hpost
   exact ⟨(body_cut hc).1, (body_cut hc).2.1, (body_cut hc).2.2, hpc⟩
 
-theorem TX.cut_10c : CutOK TX.plan TX.plan.cuts[4]! := by
-  show CutOK TX.plan cut10c
+theorem TX.cut_10c : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[4]! := by
+  intro img
+  show CutOK (TX.plan img) cut10c
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1.1 ha (by decide) (by decide) (by decide) hpost
   obtain ⟨h1, h2, h3⟩ := payload_ok hc (k := 0x180) (by decide) (by decide)
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_15c : CutOK TX.plan TX.plan.cuts[5]! := by
-  show CutOK TX.plan cut15c
+theorem TX.cut_15c : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[5]! := by
+  intro img
+  show CutOK (TX.plan img) cut15c
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1.1 ha (by decide) (by decide) (by decide) hpost
   exact ⟨(body_cut hc).1, (body_cut hc).2.1, (body_cut hc).2.2, hpc⟩
 
-theorem TX.cut_1a0 : CutOK TX.plan TX.plan.cuts[7]! := by
-  show CutOK TX.plan cut1a0
+theorem TX.cut_1a0 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[7]! := by
+  intro img
+  show CutOK (TX.plan img) cut1a0
   rintro σ m ⟨mc, _, ⟨o, k, L, hs, -, -, -, ha⟩, hpost⟩
   obtain ⟨hc, hpc⟩ := f2_ret hs.1 ha (by decide) (by decide) (by decide) hpost
   obtain ⟨h1, h2, h3⟩ := payload_ok hc (k := 0x100) (by decide) (by decide)
   exact ⟨h1, h2, h3, hpc⟩
 
-theorem TX.cut_c4 : CutOK TX.plan TX.plan.cuts[2]! := by
-  show CutOK TX.plan cut0c4
+theorem TX.cut_c4 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[2]! := by
+  intro img
+  show CutOK (TX.plan img) cut0c4
   rintro σ m ⟨hpc, o, L, hs⟩
   exact ⟨(body_cut hs.1).1, (body_cut hs.1).2.1, (body_cut hs.1).2.2, hpc⟩
 
-theorem TX.cut_18c : CutOK TX.plan TX.plan.cuts[6]! := by
-  show CutOK TX.plan cut18c
+theorem TX.cut_18c : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[6]! := by
+  intro img
+  show CutOK (TX.plan img) cut18c
   rintro σ m ⟨hpc, o, k, L, hs, -⟩
   exact ⟨(body_cut hs.1).1, (body_cut hs.1).2.1, (body_cut hs.1).2.2, hpc⟩
 
 /-! ## The allocator's memory and error exits -/
 
 /-- `Priv` of TX's live list lies in `Priv g.L` (`arena_split`). -/
-theorem priv_sub {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem priv_sub {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ m L X) {a : Word} (h : σ.A.Priv L a) : σ.A.Priv σ.g.L a := by
   have hheap0 : σ.A.Heap σ.g.L σ.m := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have harena := (σ.A.arena_split L m a hlive.1).mpr (.inl h)
@@ -704,7 +751,7 @@ theorem BaseEnv.size {σ : Sig} {m : Machine} {env : Env} (he : BaseEnv σ m env
     env.size r = (envB σ m).size r := by simp only [Env.size, he.regions]; rfl
 
 theorem BaseEnv.owned {σ : Sig} {m : Machine} {env : Env} (he : BaseEnv σ m env)
-    (hpre : Pre σ.A σ.g σ.m) {S : SState} (hS : S.regions = baseRegions) {a : Word}
+    (hpre : PreAt img σ.A σ.g σ.m) {S : SState} (hS : S.regions = baseRegions) {a : Word}
     (h : InWritable env S a) : Owned σ a := by
   obtain ⟨r, R, j, hR, hw, hj, rfl⟩ := h
   exact owned_of_inWritable hpre (mh := m) (ov := ovBody) (ks := [])
@@ -762,11 +809,11 @@ theorem exit_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
     {cls : OutcomeClass} {c : Nat} (hall : OutcomeAllowed σ.input cls c)
     (hr0 : m.load σ.rest 8 = some (σ.inp + w c))
     (hr8 : m.load (σ.rest + 8) 8 = some (wordAt σ.m (σ.rest + 8) - w c))
-    (himg : OutcomeImage σ.A σ.g σ.res m' cls) :
-    Post σ.A σ.g σ.m m' := by
+    (himg : OutcomeImageAt img σ.A σ.g σ.res m' cls) :
+    PostAt img σ.A σ.g σ.m m' := by
   have hpre := hc.2.1
   have hp : Preserved m m' :=
-    F1.preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
+    preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
   have hown : ∀ a, InWritable env S a → Owned σ a := fun a h => he.owned hpre hSreg h
   -- registers after the epilogue
   have hreg : ∀ i ∈ calleeSaved, m'.reg i = σ.m.reg i := by
@@ -831,11 +878,11 @@ theorem error_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
     (hall : OutcomeAllowed σ.input cls c)
     (hr0 : m.load σ.rest 8 = some (σ.inp + w c))
     (hr8 : m.load (σ.rest + 8) 8 = some (wordAt σ.m (σ.rest + 8) - w c)) :
-    Post σ.A σ.g σ.m m' := by
+    PostAt img σ.A σ.g σ.m m' := by
   have hpre := hc.2.1
   have hwf' : Env.WF env S' := hwf.congr (hS'reg.trans hSreg.symm)
   have hp : Preserved m m' :=
-    F1.preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
+    preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
   have hown : ∀ a, InWritable env S a → Owned σ a := fun a h => he.owned hpre hSreg h
   have hheap : σ.A.Heap L m' := σ.A.heap_frame' L m m' hlive.1
     (fun a ha => hfr a fun hw => owned_not_priv hpre (hown a hw) (priv_sub hpre hlive ha)) hp
@@ -854,7 +901,7 @@ def okWrites : List Write :=
   [⟨1, 16, 2, .lit 0⟩, ⟨1, 8, 8, .init 0 448 8⟩, ⟨1, 0, 8, .init 0 440 8⟩]
 
 /-- The success exit (`TX+0x4a0`, epilogue, `ret`) from a `Common` machine whose live list is
-the caller's and the returned blocks: `Post` with `OutcomeImage .ok`. -/
+the caller's and the returned blocks: `PostAt` with `OutcomeImageAt .ok`. -/
 theorem ok_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
     {L : List (Word × Nat)} {es : List EntryValue} {is : List EntryImage} {p : Word}
     (hc : Common σ m) (hlive : Live σ m L (returnedBlocks p es is)) (he : BaseEnv σ m env)
@@ -873,11 +920,11 @@ theorem ok_post {σ : Sig} {m m' : Machine} {env : Env} {S S' : SState}
     (hz : ∀ x ∈ List.zip es is, x.2.padding.length = 4 ∧
       (x.1.keys ≠ [] → RamRange x.2.keysPtr (keySize * x.1.keys.length)) ∧
       x.1.keys.flatten.length ≤ keySize * x.1.keys.length ∧ BytesAt m x.2.keysPtr x.1.keys.flatten) :
-    Post σ.A σ.g σ.m m' := by
+    PostAt img σ.A σ.g σ.m m' := by
   have hpre := hc.2.1
   have hwf' : Env.WF env S' := hwf.congr (hS'reg.trans hSreg.symm)
   have hp : Preserved m m' :=
-    F1.preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
+    preserved_of_leaf hwf hm' (by rw [hSreg, hS'reg]; exact Nat.le_refl _) hfr
   have hown : ∀ a, InWritable env S a → Owned σ a := fun a h => he.owned hpre hSreg h
   -- the returned blocks are the allocator's, not written
   have hblk : ∀ b ∈ returnedBlocks p es is, ∀ {bs : List Byte}, bs.length ≤ b.2 →

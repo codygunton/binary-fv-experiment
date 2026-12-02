@@ -15,6 +15,8 @@ these. Arms 3 and 4 also need the hash and authorization walks (`hashList`, `aut
 namespace ZesuExec.Fn.DTF
 open ZesuExec
 
+variable {img : Image}
+
 /-- The header and payload length of the item at the head of `b` (zero when it does not decode). -/
 def hdOf (b : List Byte) : Nat × Nat :=
   match F2.decode b with

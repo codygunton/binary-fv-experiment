@@ -8,13 +8,15 @@ allocator calls and `memcpy`, and of the two store sites (programme plan S6 step
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## What a callee may change, seen from `Common` -/
 
 /-- Memory a callee may change: TX's own or the allocator's, never the save area. -/
 abbrev CallR (σ : Sig) (a : Word) : Prop :=
   (Owned σ a ∨ σ.A.Priv σ.g.L a) ∧ ¬ InRange (σ.sl 104) 104 a
 
-theorem save_in_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word}
+theorem save_in_stack {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word}
     (h : InRange (σ.sl 104) 104 a) : InRange (σ.sl stackBytes) stackBytes a := by
   have h1 := sl_toNat hpre (k := 104) (by decide)
   have h2 := sl_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -22,11 +24,11 @@ theorem save_in_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word}
   simp only [InRange, h1, h2] at h ⊢
   unfold stackBytes Layout.ramLo at *; omega
 
-theorem priv_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : σ.A.Priv σ.g.L a) :
+theorem priv_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : σ.A.Priv σ.g.L a) :
     CallR σ a :=
   ⟨.inr h, fun hs => owned_not_priv hpre (.inr (.inr (.inl (save_in_stack hpre hs)))) h⟩
 
-theorem stack_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word} (hk : k ≤ stackBytes)
+theorem stack_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k n : Nat} {a : Word} (hk : k ≤ stackBytes)
     (hn : n + 104 ≤ k) (h : InRange (σ.sl k) n a) : CallR σ a := by
   have h1 := sl_toNat hpre (k := 104) (by decide)
   have h2 := sl_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -35,7 +37,7 @@ theorem stack_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word} (h
   refine ⟨.inl (.inr (.inr (.inl ?_))), ?_⟩ <;> simp only [InRange, h1, h2, h3] at h ⊢ <;>
     unfold stackBytes Layout.ramLo at * <;> omega
 
-theorem scratch_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : InRange scratch 8 a) :
+theorem scratch_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : InRange scratch 8 a) :
     CallR σ a := by
   refine ⟨.inl (.inr (.inr (.inr h))), fun hs => ?_⟩
   have hs' := save_in_stack hpre hs
@@ -49,12 +51,12 @@ theorem scratch_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : InRange
   omega
 
 /-- A block of TX's live list outside `g.L`. -/
-theorem X_R {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem X_R {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ m L X) {b : Word × Nat} (hb : b ∈ X) {a : Word} (h : InRange b.1 b.2 a) :
     CallR σ a :=
   priv_R hpre ((hlive.2.2 b hb).2.2 a h)
 
-theorem live_R {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem live_R {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ m L X) {a : Word} (h : σ.A.Priv L a) : CallR σ a :=
   priv_R hpre (priv_sub hpre hlive h)
 
@@ -85,7 +87,7 @@ theorem spill_known {σ : Sig} {m : Machine} (h : m.load (σ.sl 0x220) 8 = some 
 
 theorem spill_cut {σ : Sig} {m : Machine} (hc : Common σ m)
     (h : m.load (σ.sl 0x220) 8 = some (w vtable)) :
-    Env.WF (envB σ m) SSpill ∧ Match (envB σ m) SSpill m ∧ RodataLoaded zesuImage m :=
+    Env.WF (envB σ m) SSpill ∧ Match (envB σ m) SSpill m ∧ RodataLoaded img m :=
   body_ok hc (ovBody_ok hc) (ks := [vtableKnown, vtableSpill]) (by
     intro k hk t ht
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
@@ -118,17 +120,18 @@ theorem ret_1f8 {σ : Sig} {m : Machine} (h : ARet f1C Site1f4 σ m) :
       · simpa [Nat.mul_comm, keySize, F1.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_1f8 : CutOK TX.plan TX.plan.cuts[8]! := by
-  show CutOK TX.plan cut1f8
+theorem TX.cut_1f8 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[8]! := by
+  intro img
+  show CutOK (TX.plan img) cut1f8
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_1f8 h
   exact ⟨(body_cut hm).1, (body_cut hm).2.1, (body_cut hm).2.2, hpc⟩
 
-theorem stack_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word}
+theorem stack_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word}
     (h : InRange (σ.sl stackBytes) stackBytes a) : ¬ σ.A.Priv σ.g.L a :=
   owned_not_priv hpre (.inr (.inr (.inl h)))
 
-theorem sl_in_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word}
+theorem sl_in_stack {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k n : Nat} {a : Word}
     (hk : k ≤ stackBytes) (hn : n ≤ k) (h : InRange (σ.sl k) n a) :
     InRange (σ.sl stackBytes) stackBytes a := by
   have h2 := sl_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -137,7 +140,7 @@ theorem sl_in_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k n : Nat} {a : Word
   simp only [InRange, h2, h3] at h ⊢
   unfold stackBytes Layout.ramLo at *; omega
 
-theorem scratch_not_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word}
+theorem scratch_not_stack {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word}
     (h : InRange scratch 8 a) : ¬ InRange (σ.sl stackBytes) stackBytes a := fun hs => by
   have h2 := sl_toNat hpre (k := stackBytes) (Nat.le_refl _)
   have d15 : Apart scratch 8 (σ.sl stackBytes) stackBytes := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -149,7 +152,7 @@ theorem scratch_not_stack {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word}
   omega
 
 /-- A frame word survives a call whose frame `R` misses it. -/
-theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) {k : Nat} (hk : k ≤ 576) (hk' : 8 ≤ k)
     (hR : ∀ a, R a → InRange (σ.sl k) 8 a → False) {v : Word}
     (h : mc.load (σ.sl k) 8 = some v) : m.load (σ.sl k) 8 = some v := by
@@ -160,7 +163,7 @@ theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : 
   rw [toNat_add_ofNat (by unfold Layout.ramLo at this; omega), h3]; omega
 
 /-- Outside the stack: the allocator's memory or the scratch word. -/
-theorem frame_keep' {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem frame_keep' {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) {k : Nat} (hk : k ≤ 576) (hk' : 8 ≤ k)
     (hR : ∀ a, R a → σ.A.Priv σ.g.L a ∨ InRange scratch 8 a) {v : Word}
     (h : mc.load (σ.sl k) 8 = some v) : m.load (σ.sl k) 8 = some v :=
@@ -193,8 +196,9 @@ theorem ret_25c {σ : Sig} {m : Machine} (h : ARet f4C Site258 σ m) :
       · simpa [Nat.mul_comm, keySize, F4.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_25c : CutOK TX.plan TX.plan.cuts[10]! := by
-  show CutOK TX.plan cut25c
+theorem TX.cut_25c : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[10]! := by
+  intro img
+  show CutOK (TX.plan img) cut25c
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_25c h
   exact ⟨(body_cut hm).1, (body_cut hm).2.1, (body_cut hm).2.2, hpc⟩
@@ -220,8 +224,9 @@ theorem ret_4a0 {σ : Sig} {m : Machine} (h : ARet f5C Site49c σ m) :
       · simpa [Nat.mul_comm, entrySize, F5.elemBytes] using h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_4a0 : CutOK TX.plan TX.plan.cuts[16]! := by
-  show CutOK TX.plan cut4a0
+theorem TX.cut_4a0 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[16]! := by
+  intro img
+  show CutOK (TX.plan img) cut4a0
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_4a0 h
   exact ⟨(body_cut hm).1, (body_cut hm).2.1, (body_cut hm).2.2, hpc⟩
@@ -244,8 +249,9 @@ theorem ret_340 {σ : Sig} {m : Machine} (h : ARet remapC (unit Site33c) σ m) :
       simp only [InRange, h1, h2] at h hin; omega) hG.2.2.2.2.2.2.2.2
   exact ⟨hm, ret_pc hret ha.1 (by decide), hsp⟩
 
-theorem TX.cut_340 : CutOK TX.plan TX.plan.cuts[11]! := by
-  show CutOK TX.plan cut340
+theorem TX.cut_340 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[11]! := by
+  intro img
+  show CutOK (TX.plan img) cut340
   intro σ m h
   obtain ⟨hm, hpc, hsp⟩ := ret_340 h
   obtain ⟨h1, h2, h3⟩ := spill_cut hm hsp
@@ -263,8 +269,9 @@ theorem ret_3d4 {σ : Sig} {m : Machine} {L : List (Word × Nat)}
       exact stack_R hpre (by decide) (by decide) h
   exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_3d4 : CutOK TX.plan TX.plan.cuts[12]! := by
-  show CutOK TX.plan cut3d4
+theorem TX.cut_3d4 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[12]! := by
+  intro img
+  show CutOK (TX.plan img) cut3d4
   rintro σ m ⟨mc, L, hs, hpost⟩
   obtain ⟨hm, hpc⟩ := ret_3d4 ⟨mc, hs, hpost⟩
   exact ⟨(body_cut hm).1, (body_cut hm).2.1, (body_cut hm).2.2, hpc⟩
@@ -304,8 +311,9 @@ theorem ret_400 {σ : Sig} {m : Machine} (h : ARet memcpyC (unit Site3fc) σ m) 
       hAl.2.1.2.2.2.2.2.2.2.2
   exact ⟨hm, ret_pc hret ha.1 (by decide), hsp⟩
 
-theorem TX.cut_400 : CutOK TX.plan TX.plan.cuts[13]! := by
-  show CutOK TX.plan cut400
+theorem TX.cut_400 : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[13]! := by
+  intro img
+  show CutOK (TX.plan img) cut400
   intro σ m h
   obtain ⟨hm, hpc, hsp⟩ := ret_400 h
   obtain ⟨h1, h2, h3⟩ := spill_cut hm hsp
@@ -333,8 +341,9 @@ theorem ret_42c {σ : Sig} {m : Machine} (h : A42c σ m) : Common σ m ∧ m.pc.
         exact stack_R hpre (by decide) (by decide) h
     exact ⟨hm, ret_pc hret ha.1 (by decide)⟩
 
-theorem TX.cut_42c : CutOK TX.plan TX.plan.cuts[14]! := by
-  show CutOK TX.plan cut42c
+theorem TX.cut_42c : ∀ img : Image, CutOK (TX.plan img) (TX.plan img).cuts[14]! := by
+  intro img
+  show CutOK (TX.plan img) cut42c
   intro σ m h
   obtain ⟨hm, hpc⟩ := ret_42c h
   exact ⟨(body_cut hm).1, (body_cut hm).2.1, (body_cut hm).2.2, hpc⟩

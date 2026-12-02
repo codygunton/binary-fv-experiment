@@ -1,5 +1,5 @@
 import ZesuExec.Fn.Alloc.Snap
-import ZesuExec.Fn.Scratch.AllocSpec
+import ZesuExec.Fn.Scratch.SA.Spec
 
 /-!
 # `scratch_arena.free`, `remap` and `alloc`: `Pre` and `Post` on Unicorn snapshots (contract rule (b))
@@ -18,7 +18,7 @@ a word the check needs and the snapshot lacks fails it.
 `RetAligned`, `CtxOk`'s range, and with a chunk `StackOk`'s numeric part, the chunk words in RAM
 and apart from the frame; `Returns`, every changed byte in the chunk's `used` word (with a
 chunk) or the 16-byte frame, the new `used` and (`remap`) `a0` as `remapOut` gives them.
-`saOk` is `AllocPreS Alloc.contract L` and `AllocPostS` (`Fn/Scratch/AllocSpec.lean`) on them,
+`saOk` is `AllocPreS Alloc.contract L` and `AllocPostS` (`Fn/Scratch/SA/Spec.lean`, `Final.lean`) on them,
 with `Alloc.heapB` for `Heap` and `Alloc.Priv` by bytes (`arenaB`, `inLiveB`); `alignUp` is the
 word function itself, so the check rounds as the contract does.
 `Present` and `RodataLoaded` are not tested (the snapshot lists only the pages the run touches).

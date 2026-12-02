@@ -1,6 +1,5 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the jump-table dispatch leaf (programme plan S7 step 4)
@@ -14,6 +13,8 @@ its shape from the leaf state, `rest` unchanged and the arm `t`.
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- The arm entries of the jump table, by `tx_type`. -/
 def tgtPc (t : Nat) : Nat := [addr% DTF + 0x7c, addr% DTF + 0x310, addr% DTF + 0x190, addr% DTF + 0x250, addr% DTF + 0xd0][t]!
@@ -32,12 +33,12 @@ theorem byteList_congr {f g : Nat → Byte} : ∀ {k n : Nat},
     simp only [byteList]
     rw [h k (Nat.le_refl _) (by omega), byteList_congr fun j h1 h2 => h j (by omega) (by omega)]
 
-/-- The table word region 4 holds: the image's rodata. -/
+/-- The table word region 4 holds: the rodata of DTF's image. -/
 theorem table_word {sh : Shape} {R : Region} (hx : sh.extra = [R]) {σ : Sig} {m : Machine}
-    (hro : RodataLoaded zesuImage m) {t : Nat} (ht : t < 5)
+    (hro : RodataLoaded img m) {t : Nat} (ht : t < 5)
     (h10 : m.reg 10 = w (sym% DTF.jt0 + 0x0 + 8 * t)) :
     (Sym.init 4 0 8).eval (envOf sh σ m) = ofBytesLE (byteList
-      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) := by
+      (fun j => BitVec.ofNat 8 ((image.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) := by
   simp only [Sym.eval]
   congr 1
   refine byteList_congr fun j _ hj => ?_
@@ -46,7 +47,7 @@ theorem table_word {sh : Shape} {R : Region} (hx : sh.extra = [R]) {σ : Sig} {m
     BitVec.ofNat 64 (sym% DTF.jt0 + 0x0 + 8 * t + j) by
       simp only [w]; rw [BitVec.ofNat_add (sym% DTF.jt0 + 0x0 + 8 * t) j]]
   obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (table_rodata t ht j (by omega))
-  rw [hro _ _ hb, hb]
+  rw [hro _ _ (σ.sub.rodata _ _ hb), hb]
   rfl
 
 /-- What `decide` checks of the five arms. -/
@@ -58,7 +59,7 @@ def ArmCheck (t : Nat) : Bool :=
     d'.shape.Fine && shapeHolds l.S d'.shape && noExtra d'.pc && (budgetAt d'.pc).2.isNone &&
     decide ((budgetAt d'.pc).1 + 5 ≤ 34359750715) && decide (tgtPc t % 4 = 0) &&
     ofBytesLE (byteList
-      (fun j => BitVec.ofNat 8 ((zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) ==
+      (fun j => BitVec.ofNat 8 ((image.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).getD 0)) 0 8) ==
       w (tgtPc t) &&
     decide (tgtIdx t < table.length) && decide (tgtPc t ≠ entry) &&
     (w (tgtPc t) &&& ~~~1) == w (tgtPc t) && decide ((w (tgtPc t)).toNat % 4 = 0) &&
@@ -70,10 +71,11 @@ theorem armCheck_all : ∀ t < 5, ArmCheck t = true := by decide
 
 set_option maxRecDepth 20000 in
 /-- The jump-table dispatch leaf. -/
-theorem DTF.leaf_68_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[1]! ((DTF.plan.leaves addr% DTF + 0x68)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[1]!)) ((leavesAt addr% DTF + 0x68)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[1]!)) := DTF.cut_68
+theorem DTF.leaf_68_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[1]! (((DTF.plan img).leaves addr% DTF + 0x68)[0]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[1]!)) ((leavesAt addr% DTF + 0x68)[0]!)
+  have hcut : CutOK (vcPlan img) (mkCut (table[1]!)) := (DTF.cut_68 img)
   have hne : (table[1]!).pc ≠ entry := by decide
   have hpc : (table[1]!).pc = addr% DTF + 0x68 := by decide
   have hsite : (table[1]!).site = none := by decide
@@ -137,7 +139,7 @@ theorem DTF.leaf_68_0 :
     wf_of_regions hwf (hreg.trans hS.symm)
   have hR0 : ((leavesAt addr% DTF + 0x68)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hp : Preserved m m' :=
-    F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
+    preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   have hcm' : Common σ m' := common_leaf_of hcm hp
     (fun a h => inWritable_owned_ro hpre hS (by simp) h) hm' (by rw [hreg]; decide) hso hlow
   have hlive' := (live_leaf_of hcm hp (fun a h => inWritable_owned_ro hpre hS (by simp) h) hso
@@ -161,7 +163,7 @@ theorem DTF.leaf_68_0 :
   have e18 : m'.reg 18 = m.reg 18 := by
     rw [hreg' 18, show (18 : Fin 32).val = 18 from rfl, hr18]
     simp [Sym.eval, envOf]
-  have hmem' : mkCut (table[tgtIdx σ.t]!) ∈ vcPlan.cuts := List.mem_map_of_mem (by
+  have hmem' : mkCut (table[tgtIdx σ.t]!) ∈ (vcPlan img).cuts := List.mem_map_of_mem (by
     rw [getElem!_pos table _ hidx]; exact List.getElem_mem _)
   have hpcm' : m'.pc.toNat = tgtPc σ.t := by
     rw [hexok, htgt]; simp only [w, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h64

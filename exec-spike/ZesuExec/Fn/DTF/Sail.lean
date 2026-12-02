@@ -1,4 +1,4 @@
-import ZesuExec.Fn.DTF.Proof
+import ZesuExec.Fn.DTF.Final
 import ZesuExec.Sail.Run
 
 /-! # DTF at the Sail level: `sail_reaches` applied to `dtf_spec` -/

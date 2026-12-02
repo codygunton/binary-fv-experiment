@@ -1,5 +1,4 @@
 import ZesuExec.Fn.F2.Spec
-import ZesuExec.Image.Names
 
 /-!
 # F2 regions and cut states

@@ -1,8 +1,6 @@
 import ZesuExec.Fn.TX.Spec
 import ZesuExec.Fn.TX.Snaps
 import ZesuExec.Fn.WinSnap
-import ZesuExec.Fn.Alloc.Snap
-import ZesuExec.Fn.DTF.Snap
 
 /-!
 # TX `rlp_decode.txAccessList`: `Pre` and `Post` on Unicorn snapshots (contract rule (b))
@@ -14,7 +12,7 @@ vtable, `InputArea`, `Domain` of the input bytes (`domainB`), and the ranges apa
 `Returns`; every changed byte in the result, `rest`, the stack, the scratch word or the allocator's
 arena (`Alloc.arenaB`, standing for `A.Priv g.L`); the scratch word present; and an allowed
 outcome class with its consumed length (`outcomeB`): `ok entries` when `candidate` accepts, its
-result image read by `DTF.alB` (the entries' 40-byte images and their keys) with error code 0;
+result image read by `alB` (the entries' 40-byte images and their keys) with error code 0;
 `invalidInput` when it rejects, the error image; or `allocationFailure` after an outer list with a
 non-empty payload, the error image; each with `rest` advanced by the consumed length. The
 allocator's state (`Heap`, the returned and leaked blocks) is not tested here (the allocator's own
@@ -53,10 +51,47 @@ def restB (s : ESnap) (rest inp len c : Nat) : Bool :=
 def errB (s : ESnap) (res : Nat) : Bool :=
   s.word true res == some 0 && s.word true (res + 8) == some 0 && s.word true (res + 16) == some 3
 
-/-- The result image of `ok entries`: the slice and its entries (`DTF.alB` on the bytes after the
+/-! The access list slice in exit memory runs (`segs`), as `DTF.alB` reads it (copied from
+`Fn/DTF/Snap.lean`, programme plan S38.5). -/
+
+/-- `n` exit bytes at `a`, from one run. -/
+def segReadB (segs : List (Nat × List Nat)) (a n : Nat) : Option (List Nat) :=
+  segs.findSome? fun (b, bs) =>
+    if b ≤ a ∧ a + n ≤ b + bs.length then some ((bs.drop (a - b)).take n) else none
+
+/-- The little-endian word at `a`. -/
+def segWordB (segs : List (Nat × List Nat)) (a : Nat) : Option Nat :=
+  (segReadB segs a 8).map fun bs => bs.foldr (fun x acc => x + 256 * acc) 0
+
+/-- `leBytes n v` as numbers. -/
+def segLeN (n v : Nat) : List Nat := (List.range n).map fun j => v / 256 ^ j % 256
+
+def segBytesB (segs : List (Nat × List Nat)) (a : Nat) (bs : List Nat) : Bool :=
+  segReadB segs a bs.length == some bs
+
+/-- One access list entry at `q` (`entryBytes` with the image read off the memory: the keys
+pointer, 4 padding bytes after a 20-byte address) and its keys. -/
+def entryB (segs : List (Nat × List Nat)) (q : Nat) (e : EntryValue) : Bool :=
+  e.address.length == 20 &&
+  segBytesB segs (q + 8) (segLeN 8 e.keys.length ++ e.address.map BitVec.toNat) &&
+  (segReadB segs (q + 36) 4).isSome &&
+  match segWordB segs q with
+  | some kp => e.keys.isEmpty ||
+      (ramB kp (keySize * e.keys.length) && segBytesB segs kp (e.keys.flatten.map BitVec.toNat))
+  | none => false
+
+/-- The access list slice at `a`. -/
+def alB (segs : List (Nat × List Nat)) (a : Nat) (es : List EntryValue) : Bool :=
+  match segWordB segs a, segWordB segs (a + 8) with
+  | some p, some n => n == es.length &&
+      (es.isEmpty || ramB p (entrySize * es.length)) &&
+      (List.range es.length).all fun i => entryB segs (p + entrySize * i) (es.getD i ⟨[], []⟩)
+  | _, _ => false
+
+/-- The result image of `ok entries`: the slice and its entries (`alB` on the bytes after the
 return), error code 0. -/
 def okB (s : ESnap) (res : Nat) (es : List EntryValue) : Bool :=
-  DTF.alB (s.wins.map fun w => (w.1, w.2.2)) res es && bytesAtB s (res + 16) [0, 0]
+  alB (s.wins.map fun w => (w.1, w.2.2)) res es && bytesAtB s (res + 16) [0, 0]
 
 /-- `∃ cls consumed, OutcomeAllowed input cls consumed ∧ rest advanced ∧ OutcomeImage`, without
 the heap. -/

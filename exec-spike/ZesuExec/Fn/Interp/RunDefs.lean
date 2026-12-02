@@ -1,6 +1,5 @@
-import ZesuExec.Fn.Common
-import ZesuExec.Fn.MergeInPlace.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Interp.Spec
+import ZesuExec.Fn.Interp.Image
 
 /-!
 # `interpreter.runDispatch__anon_13271` (`RD`): cut points, states and runs (plan S34 step 3)
@@ -34,10 +33,6 @@ the region pointer (`Sym.addFold`).
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym
-open ZesuExec.Fn.MergeInPlace (ovL)
-
-/-- Frame size. -/
-def fs : Nat := 1008
 
 def frameR : Region := ⟨some fs, 16, true⟩
 def interpR : Region := ⟨some 688, 1, true⟩
@@ -93,7 +88,6 @@ def SMloadM : SState :=
 
 /-! ## Cut points -/
 
-def entry : Nat := addr% RD + 0x0
 def disp : Nat := addr% RD + 0x84
 def epi : Nat := addr% RD + 0x54ac
 

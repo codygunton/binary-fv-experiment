@@ -1,18 +1,24 @@
 import ZesuExec.Fn.Abort.Spec
+import ZesuExec.Fn.Abort.Image
 import ZesuExec.Fn.SvcSteps
-import ZesuExec.Sail.Run
 
 /-!
-# `zisk_host.zkvm_abort`: `abort_spec` and `abort_sail`
+# `zisk_host.zkvm_abort` over its own image: `abort_spec_of`
 
-Six `next` steps, each taken by hand: four compressed ones (`next_cStep`), the 4-byte
-`addi a7, x0, 93` (`next_exec`) and the compressed `c.li a0, 1`; at the `ecall` `next_cStop`
-shows that the machine stops. The two `c.sdsp` stores hit the frame `[sp-16, sp)`, whose bytes
-`Pre` makes present. `sail_reaches` lifts the result to the Sail model.
+Six `next` steps over `image`, each taken by hand: four compressed ones (`next_cStep`), the
+4-byte `addi a7, x0, 93` (`next_exec`) and the compressed `c.li a0, 1`; `RunsIn.of_sub` carries
+them to any image `img` that contains `image`. The two `c.sdsp` stores hit the frame
+`[sp-16, sp)`, whose bytes `Pre` makes present.
+
+At the `ecall` (`≡ 2 mod 4`) no image has a 4-byte instruction or a service word; given `img`'s
+two parcels there (`hh`, `hh2`: the `ecall`), `next_cStop` shows that the machine stops and
+`ziskExit` reads the `ecall`. `Image.Sub` carries transitions from `image` to `img` but not
+their absence, so these two facts about `img` are hypotheses; `Final.lean` gives them at
+`zesuImage` by kernel `decide`.
 -/
 
 namespace ZesuExec.Fn.Abort
-open ZesuExec ZesuExec.Fn ZesuExec.SailLink ZesuExec.Sym
+open ZesuExec ZesuExec.Fn ZesuExec.Sym
 
 theorem reg_advance2 (x : Machine) (j : Fin 32) : x.advance2.reg j = x.reg j := rfl
 theorem reg_advance (x : Machine) (j : Fin 32) : x.advance.reg j = x.reg j := rfl
@@ -28,7 +34,22 @@ theorem store8 {x : Machine} {a v : Word} (hw : Machine.writable a.toNat 8 = tru
   unfold Machine.store
   rw [if_pos ⟨hw, Sym.readBytes_isSome_of hp⟩]
 
-theorem abort_spec : Spec zesuImage entry bound Pre Post := by
+/-- No transition at the `ecall`. -/
+theorem cStop_ecall {img : Image} (hh : img.half? ecallPc = some 0x73) :
+    cStop img ecallPc = true := by
+  have hf : fetchI img ecallPc = none := by unfold fetchI; rw [if_neg (by decide)]
+  have hq : Svc.quiet img ecallPc = true := by
+    unfold Svc.quiet ZesuExec.Svc.fetch; rw [if_neg (by decide)]
+  unfold cStop; rw [hf, hq, hh]; decide
+
+/-- The exit `ecall` is fetched at `ecallPc`. -/
+theorem fetchAny_ecall {img : Image} (hh : img.half? ecallPc = some 0x73)
+    (hh2 : img.half? (ecallPc + 2) = some 0) : Svc.fetchAny img ecallPc = some 0x73 := by
+  unfold Svc.fetchAny; rw [if_pos (by decide), hh, hh2]
+
+/-- The contract over any image that contains `image` and has the `ecall` at `ecallPc`. -/
+theorem abort_spec_of (img : Image) (h : image.Sub img) (hh : img.half? ecallPc = some 0x73)
+    (hh2 : img.half? (ecallPc + 2) = some 0) : Contract img := by
   intro m hpc ⟨_, hlo, hhi, hpres⟩
   simp only [Layout.ramLo, Layout.ramHi] at hlo hhi
   have hsx : Machine.sx (0xff0 : BitVec 12) = -16 := by decide
@@ -57,7 +78,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   -- step 1: `c.addi sp, -16`
   obtain ⟨m1, hm1⟩ : ∃ x : Machine,
       x = (m.setReg 2 (m.reg 2 + Machine.sx (0xff0 : BitVec 12))).advance2 := ⟨_, rfl⟩
-  have n0 : next zesuImage m = some (m1, 1) := by
+  have n0 : next image m = some (m1, 1) := by
     rw [next_cStep (i := .addi 2 2 0xff0) (by rw [hpc]; decide +kernel), hm1]; rfl
   have pc1 : m1.pc.toNat = entry + 2 := by
     rw [hm1, pc_advance2, Machine.setReg_pc, BitVec.toNat_add, hpc]; decide
@@ -70,7 +91,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   obtain ⟨m2, hm2⟩ : ∃ x : Machine, x = ({ m1 with
       mem := Machine.writeBytes m.mem ((m.reg 2).toNat - 16 + 8) (m.reg 1) 8 } : Machine).advance2 :=
     ⟨_, rfl⟩
-  have n1 : next zesuImage m1 = some (m2, 1) := by
+  have n1 : next image m1 = some (m2, 1) := by
     rw [next_cStep (i := .sd 2 1 8) (by rw [pc1]; decide +kernel)]
     simp only [Machine.execC]
     rw [store8 (by rw [a2]; exact hwr 8 (by omega))
@@ -89,7 +110,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   obtain ⟨m3, hm3⟩ : ∃ x : Machine, x = ({ m2 with
       mem := Machine.writeBytes m2.mem ((m.reg 2).toNat - 16 + 0) (m.reg 8) 8 } : Machine).advance2 :=
     ⟨_, rfl⟩
-  have n2 : next zesuImage m2 = some (m3, 1) := by
+  have n2 : next image m2 = some (m3, 1) := by
     rw [next_cStep (i := .sd 2 8 0) (by rw [pc2]; decide +kernel)]
     simp only [Machine.execC]
     rw [store8 (by rw [a3]; exact hwr 0 (by omega)) (by
@@ -109,7 +130,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   -- step 4: `c.addi4spn s0, sp, 16`
   obtain ⟨m4, hm4⟩ : ∃ x : Machine,
       x = (m3.setReg 8 (m3.reg 2 + Machine.sx (16 : BitVec 12))).advance2 := ⟨_, rfl⟩
-  have n3 : next zesuImage m3 = some (m4, 1) := by
+  have n3 : next image m3 = some (m4, 1) := by
     rw [next_cStep (i := .addi 8 2 16) (by rw [pc3]; decide +kernel), hm4]; rfl
   have pc4 : m4.pc.toNat = entry + 8 := by
     rw [hm4, pc_advance2, Machine.setReg_pc, BitVec.toNat_add, pc3]; decide
@@ -117,7 +138,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   -- step 5: `addi a7, x0, 93` (a 4-byte instruction)
   obtain ⟨m5, hm5⟩ : ∃ x : Machine,
       x = (m4.setReg 17 (m4.reg 0 + Machine.sx (93 : BitVec 12))).advance := ⟨_, rfl⟩
-  have n4 : next zesuImage m4 = some (m5, 1) :=
+  have n4 : next image m4 = some (m5, 1) :=
     next_exec (i := .addi 17 0 93) (by rw [pc4]; decide) (by rw [pc4]; decide +kernel)
       (by rw [hm5]; rfl)
   have pc5 : m5.pc.toNat = entry + 0xc := by
@@ -126,7 +147,7 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
   -- step 6: `c.li a0, 1`
   obtain ⟨m6, hm6⟩ : ∃ x : Machine,
       x = (m5.setReg 10 (m5.reg 0 + Machine.sx (1 : BitVec 12))).advance2 := ⟨_, rfl⟩
-  have n5 : next zesuImage m5 = some (m6, 1) := by
+  have n5 : next image m5 = some (m6, 1) := by
     rw [next_cStep (i := .addi 10 0 1) (by rw [pc5]; decide +kernel), hm6]; rfl
   have pc6 : m6.pc.toNat = ecallPc := by
     rw [hm6, pc_advance2, Machine.setReg_pc, BitVec.toNat_add, pc5]; decide
@@ -139,18 +160,13 @@ theorem abort_spec : Spec zesuImage entry bound Pre Post := by
     rw [hm6, reg_advance2, Machine.reg_setReg, if_pos (by decide), show m5.reg 0 = 0 from rfl]
     decide
   refine ⟨6, m6, Nat.le_refl _,
-    .step n0 (.step n1 (.step n2 (.step n3 (.step n4 (.step n5 .refl))))),
-    pc6, next_cStop (by rw [pc6]; decide +kernel), r17, r10, ?_, ?_⟩
+    (RunsIn.step n0 (.step n1 (.step n2 (.step n3 (.step n4 (.step n5 .refl)))))).of_sub h,
+    pc6, next_cStop (by rw [pc6]; exact cStop_ecall hh), r17, r10, ?_, ?_⟩
   · intro a ha
     simp only [InRange, hsp16] at ha
     rw [mem6, mem3, Sym.writeBytes_apply (by omega), if_neg (by omega),
       Sym.writeBytes_apply hw8, if_neg (by omega)]
   · unfold ziskExit
-    rw [if_pos ⟨by rw [pc6]; decide +kernel, r17⟩]
-
-theorem abort_sail {m : Machine} {s : BinaryFv.RiscV.State} (h : Rel zesuImage m s)
-    (hpc : m.pc.toNat = entry) (hpre : Pre m) :
-    SailReaches zesuImage bound (fun s' => ∃ m', Rel zesuImage m' s' ∧ Post m m') s :=
-  sail_reaches h (abort_spec m hpc hpre)
+    rw [if_pos ⟨by rw [pc6]; exact fetchAny_ecall hh hh2, r17⟩]
 
 end ZesuExec.Fn.Abort

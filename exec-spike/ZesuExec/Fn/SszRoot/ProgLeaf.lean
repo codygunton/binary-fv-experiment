@@ -12,7 +12,7 @@ recursive call (`SelfGoal`). After it (`runR`): `zkvm_sha256` on the 64 bytes at
 namespace ZesuExec.Fn.SszRoot.Prog
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
-variable (hsha : ShaSpec) (hsp : SparseSpec)
+variable {img : Image} [Image.RoRange img] (hsha : ShaAt img) (hsp : Sparse.Contract img)
 
 /-! ## Leaf facts (by `decide`) -/
 
@@ -81,10 +81,11 @@ theorem fH : runH_leaves[0].conds = [] ∧
 
 /-! ## Entry leaves -/
 
-theorem entry_keep {g m' : Machine} {l : Leaf} (hpre : ProgPre g) (hn : lenOf g ≠ 0)
+omit [Image.RoRange img] in
+theorem entry_keep {g m' : Machine} {l : Leaf} (hpre : ProgPreAt img g) (hn : lenOf g ≠ 0)
     (hwf : Env.WF (entryEnv g (regsE g)) SE) (hm' : Match (entryEnv g (regsE g)) l.S m')
     (hso : SameOutside (InWritable (entryEnv g (regsE g)) SE) g m') (hsh : EShape l) :
-    Keep g m' := by
+    Keep img g m' := by
   obtain ⟨s2, s8, s9, sk, hreg, hsv, -⟩ := hsh
   have F := PreFacts.of hpre.2
   have hN := need_ge g
@@ -124,12 +125,13 @@ theorem entry_keep {g m' : Machine} {l : Leaf} (hpre : ProgPre g) (hn : lenOf g 
     rw [reg_eq_of hm' i (sk i.val hi'), Sym.eval_var, entryEnv_var]
 
 /-- `sparseRoot` from the entry, on `sz g` chunks. -/
-theorem entry_call {g m' : Machine} {l : Leaf} {rem : Nat} (hpre : ProgPre g) (hn : lenOf g ≠ 0)
+theorem entry_call {g m' : Machine} {l : Leaf} {rem : Nat} (hpre : ProgPreAt img g)
+    (hn : lenOf g ≠ 0)
     (hwf : Env.WF (entryEnv g (regsE g)) SE) (hm' : Match (entryEnv g (regsE g)) l.S m')
     (hso : SameOutside (InWritable (entryEnv g (regsE g)) SE) g m') (hsh : EShape l)
     (r12 : lenOf m' = sz g) (r19 : m'.reg 19 = BitVec.ofNat 64 (sz g))
     (hpc : m'.pc.toNat = sparseEntry) (hrem : sparseCost (depthOf g) (sz g) + restS g ≤ rem) :
-    DGoal (plan hsha hsp) g m' rem pcS := by
+    DGoal (plan img hsha hsp) g m' rem pcS := by
   have hk := entry_keep hpre hn hwf hm' hso hsh
   obtain ⟨-, -, -, -, -, -, -, -, s1, s10, s11, s13, s18, s20, s21, _⟩ := hsh
   have F := PreFacts.of hpre.2
@@ -146,13 +148,13 @@ theorem entry_call {g m' : Machine} {l : Leaf} {rem : Nat} (hpre : ProgPre g) (h
   have r20 : m'.reg 20 = g.reg 11 := by rw [reg_eq_of hm' 20 s20]; rfl
   have r21 : m'.reg 21 = g.reg 13 := by rw [reg_eq_of hm' 21 s21]; rfl
   have hns := need_sparse hn r13
-  refine ⟨sparseD hsp, by simp [plan], hpc, (), ⟨⟨by rw [r13]; exact hd26,
+  refine ⟨sparseD img hsp, by simp [plan], hpc, (), ⟨⟨by rw [r13]; exact hd26,
     callee_pre hk (by simp only [RetAligned, r1]; decide) hns r10 (by omega) r11 r12
       (by have := sz_le g; omega)⟩, r13, r12⟩, fun k m'' hrun _ hpost => ?_⟩
   obtain ⟨hk'', -⟩ := keep_after hk (o := 0x28) (by omega) (written_callee hk hns r10 (by omega))
     hpost.2.2 hpost.1.2 hrun.preserved
   have hcs := hpost.1.2
-  refine ⟨cS, by simp [plan, cuts], by rw [hpost.1.1, r1]; rfl,
+  refine ⟨cS img, by simp [plan, cuts], by rw [hpost.1.1, r1]; rfl,
     ⟨hk'', by rw [hpost.1.1, r1]; rfl, by rw [hcs 18 (by decide), r18],
       by rw [hcs 19 (by decide), r19], by rw [hcs 20 (by decide), r20],
       by rw [hcs 21 (by decide), r21], ?_⟩, ?_⟩
@@ -179,35 +181,36 @@ theorem cond_ne {m : Machine}
     show m.reg (Fin.ofNat 32 12) = m.reg 12 from rfl, this] at c1
 
 /-- An entry leaf calling `sparseRoot` on `sz` chunks. -/
-theorem call_leaf {m : Machine} {l : Leaf} (hpre : ProgPre m) (hn : lenOf m ≠ 0)
+theorem call_leaf {m : Machine} {l : Leaf} (hpre : ProgPreAt img m) (hn : lenOf m ≠ 0)
     (hwf : Env.WF (entryEnv m (regsE m)) SE) (hsh : EShape l)
     (r12 : ∀ m', Match (entryEnv m (regsE m)) l.S m' → lenOf m' = sz m)
     (r19 : ∀ m', Match (entryEnv m (regsE m)) l.S m' → m'.reg 19 = BitVec.ofNat 64 (sz m)) :
     (∀ o ∈ l.obligs, o.holds (entryEnv m (regsE m))) ∧
-    l.S.steps - cE.S.steps ≤ cE.budget m m ∧
+    l.S.steps - (cE img).S.steps ≤ (cE img).budget m m ∧
     ∀ m', Match (entryEnv m (regsE m)) l.S m' → ExitOk (entryEnv m (regsE m)) l.exit m' →
-      SameOutside (InWritable (entryEnv m (regsE m)) cE.S) m m' →
-      ExitGoalR (plan hsha hsp) m m' (cE.budget m m - (l.S.steps - cE.S.steps)) l.exit := by
+      SameOutside (InWritable (entryEnv m (regsE m)) (cE img).S) m m' →
+      ExitGoalR (plan img hsha hsp) m m'
+        ((cE img).budget m m - (l.S.steps - (cE img).S.steps)) l.exit := by
   have hob := hsh.2.2.2.2.2.2.2.1
   have hex := hsh.2.2.2.2.2.2.1
   have hst := hsh.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hcost := progCost_ne (d := depthOf m) hn
   rw [Nat.min_comm] at hcost
-  have hb : cE.budget m m = progCost (lenOf m) (depthOf m) := rfl
-  have h0 : cE.S.steps = 0 := rfl
+  have hb : (cE img).budget m m = progCost (lenOf m) (depthOf m) := rfl
+  have h0 : (cE img).S.steps = 0 := rfl
   refine ⟨by rw [hob]; simp, by rw [hb, h0]; omega, fun m' hm' he hso => ?_⟩
   rw [hex] at he ⊢
   refine ExitGoalR.dcall (entry_call hsha hsp hpre hn hwf hm' hso hsh (r12 m' hm') (r19 m' hm') he ?_)
   rw [hb, h0]; simp only [restS, sz, pw]; omega
 
-theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan hsha hsp) cE l := by
+theorem leaf_E : ∀ l ∈ runE_leaves, LeafGoalR (plan img hsha hsp) (cE img) l := by
   intro l hl
   rw [lE] at hl
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
   rintro g m ⟨rfl, hpc, hpre⟩ hc
   have hcut := cut_E hsha hsp m m ⟨rfl, hpc, hpre⟩
   have F := PreFacts.of hpre.2
-  rw [show cE.env m m = entryEnv m (regsE m) from rfl] at hc ⊢
+  rw [show (cE img).env m m = entryEnv m (regsE m) from rfl] at hc ⊢
   have hc' : ∀ b ∈ l.conds, b.eval (entryEnv m (regsE m)) = true := hc
   have hr12 : m.reg (Fin.ofNat 32 12) = m.reg 12 := rfl
   rcases hl with rfl | rfl | rfl

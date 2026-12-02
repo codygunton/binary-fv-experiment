@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Entry
-import ZesuExec.Image.Names
 
 /-!
 # TX: error exits at the keys list and the keys (programme plan S6 step 6)
@@ -10,6 +9,8 @@ string. Either makes `entryWalk` of the entry `none`.
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- Frame bytes `[S - j, S - j + n)` survive a `decodeItem` call with its outcome at `S - k`. -/
 theorem f2_bytes_keep {σ : Sig} {mc m : Machine} (hc : Common σ mc) {k : Nat}
@@ -80,9 +81,10 @@ theorem keys_list_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (W
   outer_err hcm hs.1.2.1 hs.1.2.2.2.2.2 (entries_none_entry (win_ne hs.1.2.1 hs.1.2.2.1.2.2.1 hcm.2.1)
     hs.2.1 (entry_none_keys had.1 hrej))
 
-theorem TX.leaf_15c_0 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[0]!) := by
-  show LeafGoal TX.plan cut15c (run15c_leaves[0]!)
+theorem TX.leaf_15c_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[5]! (((TX.plan img).leaves addr% TX + 0x15c)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut15c (run15c_leaves[0]!)
   have hcs : (run15c_leaves[0]!).conds = [SBool.ne (Sym.init 0 288 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A15c_common hA)) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_) (fun σ m hA hc => ?_)
@@ -96,9 +98,10 @@ theorem TX.leaf_15c_0 :
   have hdec := dec_err (by simpa [Sym.eval] using h1)
   exact keys_list_err hcm hs had fun kh kl h => by rw [hdec] at h; cases h
 
-theorem TX.leaf_15c_1 :
-    LeafGoal TX.plan TX.plan.cuts[5]! ((TX.plan.leaves addr% TX + 0x15c)[1]!) := by
-  show LeafGoal TX.plan cut15c (run15c_leaves[1]!)
+theorem TX.leaf_15c_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[5]! (((TX.plan img).leaves addr% TX + 0x15c)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut15c (run15c_leaves[1]!)
   have hcs : (run15c_leaves[1]!).conds = [SBool.eq (Sym.init 0 288 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 272 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envB_ok (A15c_common hA)) (by decide) (by decide)
@@ -206,9 +209,10 @@ theorem key_err {σ : Sig} {m : Machine} {o : Obs} {k : Kobs} {L : List (Word ×
   exact outer_err hcm hok hlive (entries_none_entry (win_ne hok hi hpre) he.1
     (entry_none_kw had hkl.1 hkp))
 
-theorem TX.leaf_1a0_0 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[0]!) := by
-  show LeafGoal TX.plan cut1a0 (run1a0_leaves[0]!)
+theorem TX.leaf_1a0_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[7]! (((TX.plan img).leaves addr% TX + 0x1a0)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1a0 (run1a0_leaves[0]!)
   have hcs : (run1a0_leaves[0]!).conds = [SBool.ne (Sym.init 0 352 2) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envP_ok (A1a0_common hA) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (fun σ m _ => ?_)
@@ -223,9 +227,10 @@ theorem TX.leaf_1a0_0 :
   have hdec := dec_err (by simpa [Sym.eval] using h1)
   exact key_err hcm hok hi hlive he had hal hkl hkw hj fun kh' h => by rw [hdec] at h; cases h
 
-theorem TX.leaf_1a0_1 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[1]!) := by
-  show LeafGoal TX.plan cut1a0 (run1a0_leaves[1]!)
+theorem TX.leaf_1a0_1 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[7]! (((TX.plan img).leaves addr% TX + 0x1a0)[1]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1a0 (run1a0_leaves[1]!)
   have hcs : (run1a0_leaves[1]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.ne (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0)] := by decide
   refine err_leaf rfl (fun σ m hA => envP_ok (A1a0_common hA) (by decide) (by decide))
@@ -250,9 +255,10 @@ theorem TX.leaf_1a0_1 :
   · simp at h2
   · exact key_err hcm hok hi hlive he had hal hkl hkw hj fun kh' h => by rw [hd] at h; cases h
 
-theorem TX.leaf_1a0_2 :
-    LeafGoal TX.plan TX.plan.cuts[7]! ((TX.plan.leaves addr% TX + 0x1a0)[2]!) := by
-  show LeafGoal TX.plan cut1a0 (run1a0_leaves[2]!)
+theorem TX.leaf_1a0_2 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[7]! (((TX.plan img).leaves addr% TX + 0x1a0)[2]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut1a0 (run1a0_leaves[2]!)
   have hcs : (run1a0_leaves[2]!).conds = [SBool.eq (Sym.init 0 352 2) (Sym.lit 0),
       SBool.eq (Sym.bin BinOp.and (Sym.init 0 336 1) (Sym.lit 1)) (Sym.lit 0),
       SBool.ne (Sym.init 0 328 8) (Sym.var 27)] := by decide

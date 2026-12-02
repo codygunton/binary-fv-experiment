@@ -1,10 +1,19 @@
-import ZesuExec.Fn.SszRoot.SparseProof
-import ZesuExec.Fn.SszRoot.SparseSail
-import ZesuExec.Fn.SszRoot.ProgRec
-import ZesuExec.Fn.SszRoot.ProgProof
+import ZesuExec.Fn.SszRoot.Final
 import ZesuExec.Fn.SszRoot.Snap
 
 /-! Axiom guards for the end theorems of `Fn/SszRoot` (plan Verification item 4). -/
+
+/--
+info: 'ZesuExec.Fn.SszRoot.Sparse.sparse_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SszRoot.Sparse.sparse_spec_of
+
+/--
+info: 'ZesuExec.Fn.SszRoot.Prog.prog_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.SszRoot.Prog.prog_spec_of
 
 /--
 info: 'ZesuExec.Fn.SszRoot.Sparse.sparseRoot_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

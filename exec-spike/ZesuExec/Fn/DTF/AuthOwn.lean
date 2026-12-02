@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthGrow
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the authorization list's `toOwnedSlice` (programme plan S7 step 4)
@@ -13,6 +12,8 @@ tuples into it (`DTF+0x29c0`, return `DTF+0x29d4`), `free(bp, 0x90 cap, 4)` of t
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -28,7 +29,7 @@ theorem done_on {σ : Sig} {m m' : Machine} {Xl : List (Word × Nat)}
     authBuf_mono (h _ (by decide)) (h _ (by decide)) hX hb, hok⟩
 
 theorem done_n {σ : Sig} {m : Machine} {Xl : List (Word × Nat)} {n : Nat}
-    (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4) (hd : AuthDone σ m Xl n) : n < 2 ^ 32 := by
+    (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4) (hd : AuthDone σ m Xl n) : n < 2 ^ 32 := by
   obtain ⟨c, hh, p, hl, -, hn, -⟩ := hd
   have := authList_le hpre h4 hl
   have := len_lt32 hpre
@@ -94,7 +95,7 @@ theorem size_eval {env : Env} {n : Nat} (h : (Sym.init 0 0x78 8).eval env = w n)
 /-! ## After `toOwnedSlice`'s remap (`DTF+0x2a48`): null -/
 
 /-- The tuple walk (`.awalk 9`, hand-supplied at `DTF+0x1dd8`) from `AuthDone`'s checked tuples. -/
-theorem awalk_done {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m) (h4 : σ.t = 4)
+theorem awalk_done {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m) (h4 : σ.t = 4)
     (hx : HeapA addr% DTF + 0x1dd8 σ m) (fs : List Field) :
     FieldsOk σ m (fs.filter fun f => !(f.v != .awalk 9)) := by
   obtain ⟨L, Xo, Xl, -, hx, -⟩ := hx
@@ -120,10 +121,11 @@ theorem remap_ret2 {σ : Sig} {m : Machine} (hA : (mkCut (table[156]!)).A σ m) 
   have hX := blk_call hsite (by decide) hlive hq.2.2 fun a h => .inr h
   exact ⟨L, Xo, Xl, remap_live hSF' hsite hq hpost.2 hlive, hsh, ⟨n, done_lk hk hX hd⟩, hq.2.1⟩
 
-theorem DTF.leaf_2a48_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[156]! ((DTF.plan.leaves addr% DTF + 0x2a48)[0]!) := by
+theorem DTF.leaf_2a48_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[156]! (((DTF.plan img).leaves addr% DTF + 0x2a48)[0]!) := by
+  intro img
   refine leaf_at_xf (fun f => f.v != .awalk 9) (table[156]!) (table[116]!)
-    ((leavesAt addr% DTF + 0x2a48)[0]!) (by decide) DTF.cut_2a48 (by decide) (by decide)
+    ((leavesAt addr% DTF + 0x2a48)[0]!) (by decide) (DTF.cut_2a48 img) (by decide) (by decide)
     (noObl (by decide)) (by decide) rfl (by decide) ?_
     (fun σ _ _ _ C hx => awalk_done C.F.common.2.1 (arm4 C.F.arms (by decide)) hx _)
   intro σ m m' hA hc C
@@ -138,10 +140,11 @@ theorem DTF.leaf_2a48_0 :
   · exact keep_budget (lenFrom_sound C (rs' := (table[116]!).rest) (by decide)) (by decide)
 
 /-- F0 returned null: the non-null branch is vacuous. -/
-theorem DTF.leaf_2a48_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[156]! ((DTF.plan.leaves addr% DTF + 0x2a48)[1]!) := by
+theorem DTF.leaf_2a48_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[156]! (((DTF.plan img).leaves addr% DTF + 0x2a48)[1]!) := by
+  intro img
   refine leaf_at_xf (fun f => f.v != .awalk 9) (table[156]!) (table[116]!)
-    ((leavesAt addr% DTF + 0x2a48)[1]!) (by decide) DTF.cut_2a48 (by decide) (by decide)
+    ((leavesAt addr% DTF + 0x2a48)[1]!) (by decide) (DTF.cut_2a48 img) (by decide) (by decide)
     (noObl (by decide)) (by decide) rfl (by decide) (fun σ m m' hA hc C => ?_)
     (fun σ _ _ _ C hx => awalk_done C.F.common.2.1 (arm4 C.F.arms (by decide)) hx _)
   obtain ⟨-, -, -, -, -, -, h10⟩ := remap_ret2 hA
@@ -162,10 +165,11 @@ theorem done_22e4 {l : Leaf} {σ : Sig} {m m' : Machine} (C : Ctx (table[116]!) 
   exact ⟨L, Xo, Xl, hlive, hsh, hx⟩
 
 /-- No tuples (`DTF+0x1dd8` leaf 0): the empty slice. -/
-theorem DTF.leaf_1dd8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[116]! ((DTF.plan.leaves addr% DTF + 0x1dd8)[0]!) := by
+theorem DTF.leaf_1dd8_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[116]! (((DTF.plan img).leaves addr% DTF + 0x1dd8)[0]!) := by
+  intro img
   refine leaf_at_xo (table[116]!) (table[153]!) ((leavesAt addr% DTF + 0x1dd8)[0]!) (by decide)
-    DTF.cut_1dd8 (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_1dd8 img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hd, -⟩ := done_22e4 C hA
   have hpre := C.F.common.2.1
@@ -194,10 +198,11 @@ theorem DTF.leaf_1dd8_0 :
   exact ⟨0, hd', r25, .inl rfl⟩
 
 /-- The owned copy's block (`DTF+0x1dd8` leaf 1; return `DTF+0x275c`): `alloc(0x90 n, 4)`. -/
-theorem DTF.leaf_1dd8_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[116]! ((DTF.plan.leaves addr% DTF + 0x1dd8)[1]!) := by
+theorem DTF.leaf_1dd8_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[116]! (((DTF.plan img).leaves addr% DTF + 0x1dd8)[1]!) := by
+  intro img
   refine leaf_call_xo (table[116]!) (table[147]!) (siteAt 147) ((leavesAt addr% DTF + 0x1dd8)[1]!)
-    allocEntry (by decide) DTF.cut_1dd8 (by decide) (by decide) (noObl (by decide))
+    allocEntry (by decide) (DTF.cut_1dd8 img) (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hsh, n, hd, -⟩ := done_22e4 C hA
@@ -313,10 +318,11 @@ theorem alloc_ret2 {σ : Sig} {m : Machine} (hA : (mkCut (table[147]!)).A σ m)
   rw [hret.2 25 (by decide)]; exact r25
 
 /-- The owned copy's block (`DTF+0x275c` leaf 0): its address at `S-0x2a8`. -/
-theorem DTF.leaf_275c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[147]! ((DTF.plan.leaves addr% DTF + 0x275c)[0]!) := by
+theorem DTF.leaf_275c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[147]! (((DTF.plan img).leaves addr% DTF + 0x275c)[0]!) := by
+  intro img
   refine leaf_at_xo (table[147]!) (table[153]!) ((leavesAt addr% DTF + 0x275c)[0]!) (by decide)
-    DTF.cut_275c (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
+    (DTF.cut_275c img) (by decide) (by decide) (noObl (by decide)) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hne := hc _ (show SBool.ne (.var 10) (.lit 0) ∈ _ by decide)
   simp only [SBool.eval, var_reg (show 10 < 32 by decide), Sym.eval_lit, bne_iff_ne,
@@ -340,10 +346,11 @@ theorem DTF.leaf_275c_0 :
   exact r25
 
 /-- The owned copy (`DTF+0x29c0`; return `DTF+0x29d4`): `memcpy(newp, bp, 0x90 n)`. -/
-theorem DTF.leaf_29c0_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[153]! ((DTF.plan.leaves addr% DTF + 0x29c0)[0]!) := by
+theorem DTF.leaf_29c0_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[153]! (((DTF.plan img).leaves addr% DTF + 0x29c0)[0]!) := by
+  intro img
   refine leaf_call_xo (table[153]!) (table[154]!) (siteAt 154) ((leavesAt addr% DTF + 0x29c0)[0]!)
-    Layout.memcpyEntry (by decide) DTF.cut_29c0 (by decide) (by decide) (noObl (by decide))
+    Layout.memcpyEntry (by decide) (DTF.cut_29c0 img) (by decide) (by decide) (noObl (by decide))
     (by decide) rfl rfl (by decide) ?_
   intro σ m m' hA hc C CF
   obtain ⟨L, Xo, Xl, hlive, hx, hsh⟩ :=
@@ -485,11 +492,12 @@ theorem memcpy_ret2 {σ : Sig} {m : Machine} (hA : (mkCut (table[154]!)).A σ m)
       hnew, hold, hap⟩
 
 /-- An empty authorization list (`DTF+0x17c0`, leaf 2): no tuples, the buffer `{16, 0}`. -/
-theorem DTF.leaf_17c0_2 :
-    LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves addr% DTF + 0x17c0)[2]!) := by
+theorem DTF.leaf_17c0_2 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[93]! (((DTF.plan img).leaves addr% DTF + 0x17c0)[2]!) := by
+  intro img
   refine leaf_at_xf (fun f => f.v != .awalk 9) (table[93]!) (table[116]!)
-    ((leavesAt addr% DTF + 0x17c0)[2]!) (by decide) DTF.cut_17c0 (by decide) (coreChk0 (by decide))
-    (fun _ _ hA hc => core_obl (by decide) DTF.cut_17c0 (by decide) (by decide) hA hc)
+    ((leavesAt addr% DTF + 0x17c0)[2]!) (by decide) (DTF.cut_17c0 img) (by decide) (coreChk0 (by decide))
+    (fun _ _ hA hc => core_obl (by decide) (DTF.cut_17c0 img) (by decide) (by decide) hA hc)
     (by decide) rfl (by decide) ?_
     (fun σ _ _ _ C hx => awalk_done C.F.common.2.1 (arm4 C.F.arms (by decide)) hx _)
   intro σ m m' hA hc C
@@ -502,7 +510,7 @@ theorem DTF.leaf_17c0_2 :
     (by decide) (by decide) (by decide) hA (by simpa using herr) (by simpa [isL] using hlist)
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
   have hf := fit_of_arms hpre (arms := [4]) (.inr (by simp [h4])) (by decide) hs
-  obtain ⟨-, -, h64⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, -, h64⟩ := fits_bounds hf hd
   have hp : p = 0 := by
     rw [hpw] at hp0
     have := congrArg BitVec.toNat hp0

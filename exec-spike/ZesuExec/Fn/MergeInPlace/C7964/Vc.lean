@@ -38,7 +38,7 @@ def eqL (m : Machine) (as ae curr : Nat) : List (Nat × Word) :=
 /-! ## Assertions -/
 
 /-- What every cut after the prologue states. -/
-def At (pc : Nat) (m mh : Machine) : Prop := Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh
+def At (pc : Nat) (m mh : Machine) : Prop := PreAt cfg image m ∧ mh.pc.toNat = pc ∧ Common cfg image m mh
 
 /-- A round of the outer loop with its `First` search. -/
 def FirstS (m : Machine) (G : Nat → Nat → Byte) (as ae curr size : Nat) : Prop :=
@@ -140,8 +140,6 @@ def Q (m mh : Machine) : Nat := Qf (bE m) (ix mh 13) (Rb m)
 /-- The same during `binaryLast` (`as` from `a7 = &items[as]`). -/
 def QL (m mh : Machine) : Nat := Qf (bE m) (dx mh 17 10 / 32) (Rb m)
 
-def bound : Nat := 4611686018427387904
-
 def bOut (m mh : Machine) : Nat := Q m mh + Rb m + 20
 def bF (m mh : Machine) : Nat := Q m mh + ROT m + LST m + 800 * ix mh 7 + 50
 def bFp (m mh : Machine) : Nat := Q m mh + ROT m + LST m + 800 * ix mh 28 + 34
@@ -166,7 +164,7 @@ def bLj (m mh : Machine) : Nat := QL m mh + 800 * ix mh 5 + 60
 def xE : Cut Machine where
   pc := entry
   S := S0 cfg
-  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ Pre cfg m
+  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ PreAt cfg image m
   env := fun m _ => env0 cfg m
   budget := fun _ _ => bound
 
@@ -195,7 +193,7 @@ def xEp : Cut Machine where
   env := fun m mh => envE cfg m mh
   budget := fun _ _ => 8
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine image where
   cuts := [xE, xOut, xFj, xF, xFp, xFc, xR0, xR1, xS0, xS1, xT0, xT1, xJ, xL, xLp, xLc, xLj, xEp]
   fuel := 400
   leaves := fun pc =>

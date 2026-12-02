@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Interp.Spec
+import ZesuExec.Fn.Interp.Runs
 import ZesuExec.Vc.Assemble
 
 /-!
@@ -6,9 +6,10 @@ import ZesuExec.Vc.Assemble
 
 `σ : Sig`. Every cut's environment is `entryEnv mh` over the regions of its state: `shapeH` (the
 frame, the `Interpreter`, the context, the code bytes, the dispatch table) plus, inside a probed
-handler, its stack slots. Assertions:
+handler, its stack slots. The plan runs over `image` (the function's code and `RD.jt0`).
+Assertions:
 
-* entry: `mh = σ.m` and `Pre σ`;
+* entry: `mh = σ.m` and `PreAt image σ`;
 * the dispatch head (`disp`, after `ld a0, 488(s1)`): `Inv`, `a0` the `pc` field, running, and the
   frame reached from the entry frame by `Steps`;
 * a handler head `pc` (`HA pc`): `Inv`, running, `Steps` to the current frame, and the table word
@@ -27,7 +28,27 @@ are not claimed.
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w)
+
+/-! ## The dispatch table and the loop registers -/
+
+/-- The dispatch table `RD.jt0`. -/
+def tbl : Nat := sym% RD.jt0
+
+/-- The table word for opcode `op`: the handler `continue :sw` jumps to. -/
+def tgt (op : Nat) : Nat :=
+  (ofBytesLE (byteList (fun j => BitVec.ofNat 8 ((image.rodataByte? (tbl + 8 * op + j)).getD 0)) 0 8)).toNat
+
+/-- The callee-saved registers and their frame slots (`ra`, `s0`–`s11` at `1000 - 8 k`). -/
+def saved : List (Nat × Nat) :=
+  [(1000, 1), (992, 8), (984, 9), (976, 18), (968, 19), (960, 20), (952, 21), (944, 22),
+    (936, 23), (928, 24), (920, 25), (912, 26), (904, 27)]
+
+/-- The registers the loop keeps. -/
+def Rg (σ : Sig) (mh : Machine) : Prop :=
+  mh.reg 2 = σ.frame ∧ mh.reg 8 = σ.m.reg 2 ∧ mh.reg 9 = σ.I ∧ mh.reg 18 = σ.C ∧
+  mh.reg 21 = codePtr mh σ.I ∧ mh.reg 22 = codeLen mh σ.I ∧ mh.reg 24 = w tbl ∧
+  mh.reg 19 = w (specB mh σ.I).toNat ∧
+  ∀ s ∈ saved, FrameU64 mh σ.frame s.1 (σ.m.reg (Fin.ofNat 32 s.2))
 
 /-! ## Environments -/
 
@@ -51,9 +72,9 @@ def envE (σ : Sig) (mh : Machine) : Env :=
 
 /-- What every cut after the prologue keeps. -/
 structure Inv (σ : Sig) (mh : Machine) : Prop where
-  pre : Pre σ
+  pre : PreAt image σ
   rg : Rg σ mh
-  lay : Lay σ mh
+  lay : Lay image σ mh
   fld : Fld σ mh
   pend : pendB mh σ.I &&& 3 = 0
   code : codePtr mh σ.I = codePtr σ.m σ.I ∧ codeLen mh σ.I = codeLen σ.m σ.I
@@ -63,7 +84,7 @@ structure Inv (σ : Sig) (mh : Machine) : Prop where
 /-- The entry frame. -/
 abbrev F0 (σ : Sig) : Frame := absF σ.m σ.I
 
-def EntA (σ : Sig) (mh : Machine) : Prop := mh = σ.m ∧ mh.pc.toNat = entry ∧ Pre σ
+def EntA (σ : Sig) (mh : Machine) : Prop := mh = σ.m ∧ mh.pc.toNat = entry ∧ PreAt image σ
 
 def DispA (σ : Sig) (mh : Machine) : Prop :=
   Inv σ mh ∧ mh.pc.toNat = disp ∧ mh.reg 10 = pcF mh σ.I ∧ contB mh σ.I ≠ 0 ∧
@@ -97,12 +118,7 @@ def PushBA (σ : Sig) (mh : Machine) : Prop :=
 
 /-! ## Budgets -/
 
-def K : Nat := 2 ^ 40
-
 def bud (r : Nat) (σ : Sig) (mh : Machine) : Nat := K * ((gasF mh σ.I).toNat + 1) + r
-
-/-- The entry's bound: `gas.remaining < 2^64`. -/
-def bound : Nat := K * (2 ^ 64 + 1) + 1000
 
 /-! ## Cuts -/
 
@@ -115,7 +131,7 @@ def cAddD : Cut Sig := ⟨addD, SH, DA addD, envH, bud 300⟩
 def cPushB : Cut Sig := ⟨push1B, SPushB, PushBA, envPushB, bud 400⟩
 def cPushD : Cut Sig := ⟨push1D, SH, DA push1D, envH, bud 300⟩
 
-def vcPlan : Plan Sig zesuImage where
+def vcPlan : Plan Sig image where
   cuts := cE :: cDisp :: cEpi :: handlers.map cH ++ [cAddB, cAddD, cPushB, cPushD]
   fuel := 200
   leaves := fun pc =>

@@ -11,7 +11,6 @@ under `Inv`); else the computed goto through `RD.jt0` to the handler of the fram
 
 namespace ZesuExec.Fn.Interp
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (w FrameU64 ovL mem_nowrite)
 
 section
 variable {σ : Sig} {mh m' : Machine}

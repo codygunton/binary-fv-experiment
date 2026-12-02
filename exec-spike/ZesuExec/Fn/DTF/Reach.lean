@@ -15,8 +15,8 @@ import ZesuExec.Fn.DTF.Dc4
 # DTF assembly (programme plan S7 step 3)
 
 `zesu_assemble DTF`: every cut lemma and leaf is proved (no open item), so it gives
-`DTF.reach : ∀ c ∈ DTF.plan.cuts, ∀ σ m, c.A σ m → Reaches …` (`txAccessList`'s callee is
-`TX.tx_spec`).
+`DTF.reach : ∀ img, image.Sub img → ∀ c ∈ (DTF.plan img).cuts, ∀ σ m, c.A σ m → Reaches …`
+(`txAccessList`'s callee is TX's contract over `img`, `σ.cTX`).
 -/
 
 namespace ZesuExec.Fn.DTF

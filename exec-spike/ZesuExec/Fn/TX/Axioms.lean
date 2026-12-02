@@ -1,4 +1,4 @@
-import ZesuExec.Fn.TX.Proof
+import ZesuExec.Fn.TX.Final
 import ZesuExec.Fn.TX.Sail
 import ZesuExec.Compliance.TX
 import ZesuExec.Fn.TX.Snap
@@ -16,6 +16,12 @@ info: 'ZesuExec.Fn.TX.tx_spec' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.TX.tx_spec
+
+/--
+info: 'ZesuExec.Fn.TX.tx_contract_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.TX.tx_contract_of
 
 /--
 info: 'ZesuExec.Fn.TX.tx_sail' depends on axioms: [propext, Classical.choice, Quot.sound]

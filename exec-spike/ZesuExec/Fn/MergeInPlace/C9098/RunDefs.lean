@@ -1,6 +1,6 @@
-import ZesuExec.Fn.MergeInPlace.C9098.Cfg
+import ZesuExec.Fn.MergeInPlace.C9098.Spec
+import ZesuExec.Fn.MergeInPlace.C9098.Image
 import ZesuExec.Fn.MergeInPlace.C9098.FamCuts
-import ZesuExec.Image.Names
 
 /-!
 # `sort.block.mergeInPlace__anon_9098` (`R9098+0x0`, 435 instructions, 6 loops): runs
@@ -15,13 +15,13 @@ Cut points: the entry; each search's value load (`cFv`, `cLv`: the address `item
 the element region), loop head (`cF`, `cL`) and the comparator's return (`cFr`, `cLr`); the three
 swap loops (`cR1`, `cS1`, `cT1`) and the joins after the second (`cJ0`) and third (`cJ`)
 reversal; the epilogue. The map's cuts `R9098+0x74` and `R9098+0x80` (the outer loop head) are
-left out: the leaves from `cLr` and the entry run through them to `cFv`.
+left out: the leaves from `cLr` and the entry run through them to `cFv`. The runs are over the
+copy's own `image` (`Image.lean`, programme plan S38.5); `cfg`, `entry` are in `Spec.lean`.
 -/
 
 namespace ZesuExec.Fn.MergeInPlace.C9098
 open ZesuExec ZesuExec.Sym
 
-def entry : Nat := addr% R9098
 /-- `binaryFirst`: the value `A[0]` (at `a1`) copied to the frame -/
 def cFv : Nat := addr% R9098 + 0x94
 /-- `binaryFirst`: loop head (the call) and the comparator's return -/

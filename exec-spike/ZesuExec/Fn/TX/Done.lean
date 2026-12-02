@@ -1,5 +1,4 @@
 import ZesuExec.Fn.TX.Room
-import ZesuExec.Image.Names
 
 /-!
 # TX: the success exit (`TX+0x4a0`, leaf 0)
@@ -12,6 +11,8 @@ blocks: the entries slice and the finished keys slices (`ok_post`).
 
 namespace ZesuExec.Fn.TX
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- A walked outer payload: the decision accepts the finished entries, consuming the item. -/
 theorem accepted_of {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o) (hip : o.i = o.p) :
@@ -28,9 +29,10 @@ theorem accepted_of {σ : Sig} {m : Machine} {o : Obs} (hok : OuterOk σ m o) (h
   rw [show (entriesWalk (itemPayload σ.input o.h o.p).length (itemPayload σ.input o.h o.p)).2 =
     some o.done from h2]
 
-theorem TX.leaf_4a0_0 :
-    LeafGoal TX.plan TX.plan.cuts[16]! ((TX.plan.leaves addr% TX + 0x4a0)[0]!) := by
-  show LeafGoal TX.plan cut4a0 (run4a0_leaves[0]!)
+theorem TX.leaf_4a0_0 : ∀ img : Image,
+    LeafGoal (TX.plan img) (TX.plan img).cuts[16]! (((TX.plan img).leaves addr% TX + 0x4a0)[0]!) := by
+  intro img
+  show LeafGoal (TX.plan img) cut4a0 (run4a0_leaves[0]!)
   have hcs : (run4a0_leaves[0]!).conds = [SBool.eq (Sym.init 0 456 2) (Sym.lit 0)] := by decide
   have hobl : (run4a0_leaves[0]!).obligs = [.aligned retTarget 4] := by decide
   intro σ m hA hc

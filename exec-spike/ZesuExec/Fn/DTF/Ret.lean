@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.Lemmas
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -22,9 +21,11 @@ Not covered: `free` (the freed block must be one of DTF's, `OPEN/DTF/CUTS.md` gr
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## Separation from the entry's `Pre` -/
 
-theorem owned_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : Owned σ a) :
+theorem owned_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : Owned σ a) :
     ¬ σ.A.Priv σ.g.L a := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hP⟩ := hpre
   rcases h with h | h | h
@@ -33,7 +34,7 @@ theorem owned_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : Ow
   · exact hP a (.inr (.inr (.inr (.inr h))))
 
 /-- `Priv` of DTF's live list lies in `Priv g.L` (`arena_split`). -/
-theorem priv_sub {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : Pre σ.A σ.g σ.m)
+theorem priv_sub {σ : Sig} {m : Machine} {L X : List (Word × Nat)} (hpre : PreAt img σ.A σ.g σ.m)
     (hlive : Live σ m L X) {a : Word} (h : σ.A.Priv L a) : σ.A.Priv σ.g.L a := by
   have hheap0 : σ.A.Heap σ.g.L σ.m := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have harena := (σ.A.arena_split L m a hlive.1).mpr (.inl h)
@@ -49,7 +50,7 @@ def CallR (σ : Sig) (a : Word) : Prop :=
   (Owned σ a ∨ σ.A.Priv σ.g.L a) ∧ ¬ InRange (σ.S - w 104) 104 a
 
 /-- A range of DTF's stack below the save area. -/
-theorem stack_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {lo : Word} {n : Nat} {a : Word}
+theorem stack_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {lo : Word} {n : Nat} {a : Word}
     (hlo : σ.S.toNat - stackBytes ≤ lo.toNat) (hhi : lo.toNat + n + 104 ≤ σ.S.toNat)
     (h : InRange lo n a) : CallR σ a ∧ ¬ σ.A.Priv σ.g.L a := by
   have h1 := S_sub_toNat hpre (k := 104) (by decide)
@@ -59,7 +60,7 @@ theorem stack_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {lo : Word} {n : Nat} {a 
   refine ⟨⟨.inl (.inr (.inl hs)), fun hs' => ?_⟩, owned_not_priv hpre (.inr (.inl hs))⟩
   simp only [InRange, h1] at h hs'; omega
 
-theorem priv_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : σ.A.Priv σ.g.L a) :
+theorem priv_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : σ.A.Priv σ.g.L a) :
     CallR σ a := by
   refine ⟨.inr h, fun hs => owned_not_priv hpre (.inr (.inl ?_)) h⟩
   have h1 := S_sub_toNat hpre (k := 104) (by decide)
@@ -134,7 +135,7 @@ theorem common_keep {σ : Sig} {mc m : Machine} (hc : Common σ mc)
     (hR : ∀ a, R a → CallR σ a) : Common σ m := by
   obtain ⟨hpc, hpre, hro, hsv, hst, hres, hscr, hfr⟩ := hc
   have hsp := pre_sp hpre
-  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => F1.zesu_rodata_low hb,
+  refine ⟨hpc, hpre, RodataLoaded.preserved hro hp fun _ _ hb => rodata_low σ.ro hb,
     fun k hk => ?_, Present.of_preserved hst hp, Present.of_preserved hres hp,
     Present.of_preserved hscr hp, fun a ha => (hso a fun hr => ha (hR a hr).1).trans (hfr a ha)⟩
   rw [load_congr fun t ht => hso _ fun h => (hR _ h).2 ?_]
@@ -147,7 +148,7 @@ theorem common_keep {σ : Sig} {mc m : Machine} (hc : Common σ mc)
     omega
 
 /-- A frame word survives a call whose writes miss it. -/
-theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : Word → Prop}
+theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : PreAt img σ.A σ.g σ.m) {R : Word → Prop}
     (hso : SameOutside R mc m) {o : Nat} (ho : o + 8 ≤ frameBytes)
     (hR : ∀ a, R a → a.toNat < σ.fr.toNat + o ∨ σ.fr.toNat + o + 8 ≤ a.toNat) :
     m.load (σ.fr + w o) 8 = mc.load (σ.fr + w o) 8 := by
@@ -159,7 +160,7 @@ theorem frame_keep {σ : Sig} {mc m : Machine} (hpre : Pre σ.A σ.g σ.m) {R : 
   have := toNat_add_ofNat (b := σ.fr + w o) (j := t) (by omega)
   rcases hR _ hr with h | h <;> omega
 
-theorem fr_add_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : k ≤ frameBytes) :
+theorem fr_add_toNat {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : k ≤ frameBytes) :
     (σ.fr + w k).toNat = σ.fr.toNat + k := by
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
@@ -167,7 +168,7 @@ theorem fr_add_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : k �
   exact toNat_add_ofNat (by omega)
 
 /-- The 16 bytes a leaf callee may use below DTF's frame (`sp = fr` at every call). -/
-theorem below_fr_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem below_fr_toNat {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     (σ.fr + w 0 - 16).toNat = σ.fr.toNat - 16 := by
   have h := S_sub_toNat hpre (k := frameBytes + 16) (by unfold stackBytes frameBytes; decide)
   have hfr := fr_toNat hpre
@@ -282,7 +283,7 @@ theorem ret_f2 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     · rw [r2] at h; simp only [InRange, e2] at h; omega
 
 /-- A frame word is DTF's stack, which the allocator's memory misses. -/
-theorem frame_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {o : Nat} (ho : o + 8 ≤ frameBytes)
+theorem frame_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {o : Nat} (ho : o + 8 ≤ frameBytes)
     {a : Word} (h : σ.A.Priv σ.g.L a) : a.toNat < σ.fr.toNat + o ∨ σ.fr.toNat + o + 8 ≤ a.toNat := by
   have hfr := fr_toNat hpre
   have h2 := S_sub_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -294,7 +295,7 @@ theorem frame_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {o : Nat} (ho : o 
 
 /-- A block a callee adds to DTF's live list lies in `Priv g.L`: it is in the allocator's arena
 and apart from the caller's blocks (`arena_split` at the entry and after the call, `live_ok`). -/
-theorem added_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {m : Machine}
+theorem added_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {m : Machine}
     {L X B L' : List (Word × Nat)} (hLX : L.Perm (σ.g.L ++ X)) (hL' : L'.Perm (L ++ B))
     (hheap : σ.A.Heap L' m) {b : Word × Nat} (hb : b ∈ B) {a : Word} (ha : InRange b.1 b.2 a) :
     σ.A.Priv σ.g.L a := by
@@ -311,7 +312,7 @@ theorem added_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {m : Machine}
     omega
 
 /-- `Live` after a callee that adds the blocks `B` to the live list. -/
-theorem live_ext {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine}
+theorem live_ext {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {mc m : Machine}
     {L X B L' : List (Word × Nat)} (hlive : Live σ mc L X)
     (hB : ∀ b ∈ B, 0 < b.2 ∧ RamRange b.1 b.2) (hL' : L'.Perm (L ++ B))
     (hheap : σ.A.Heap L' m) : Live σ m L' (X ++ B) := by
@@ -395,7 +396,7 @@ theorem ret_remap {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
 /-! ### TX -/
 
 /-- The scratch word: DTF's, outside its stack, not the allocator's. -/
-theorem scratch_R {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {a : Word} (h : InRange TX.scratch 8 a) :
+theorem scratch_R {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {a : Word} (h : InRange TX.scratch 8 a) :
     CallR σ a ∧ ¬ σ.A.Priv σ.g.L a ∧ ¬ InRange (σ.S - w stackBytes) stackBytes a := by
   have h1 := S_sub_toNat hpre (k := 104) (by decide)
   have h2 := S_sub_toNat hpre (k := stackBytes) (Nat.le_refl _)
@@ -432,7 +433,7 @@ theorem returned_ok {p : Word} {es : List TX.EntryValue} {is : List TX.EntryImag
 
 theorem ret_tx {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .tx) (hk : Kind.SiteFine .tx s = true) (hsite : SiteA s r σ x mc)
-    (hq : TX.Post σ.A x.2.2 mc m) (hp : Preserved mc m) : RetOutH σ .tx s x mc m := by
+    (hq : TX.PostAt img σ.A x.2.2 mc m) (hp : Preserved mc m) : RetOutH σ .tx s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
@@ -601,7 +602,7 @@ theorem live_drop {σ : Sig} {mc m : Machine} {L X : List (Word × Nat)} (hlive 
   ⟨hheap, live_erase hlive hb, fun b' hb' => hlive.2.2 b' (List.mem_of_mem_erase hb')⟩
 
 /-- `Live` after a callee that frees DTF's block `b` and adds the block `nb`. -/
-theorem live_swap {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine} {L X : List (Word × Nat)}
+theorem live_swap {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {mc m : Machine} {L X : List (Word × Nat)}
     (hlive : Live σ mc L X) {b nb : Word × Nat} (hb : b ∈ X) (hpos : 0 < nb.2)
     (hram : RamRange nb.1 nb.2) (hheap : σ.A.Heap (L.erase b ++ [nb]) m) :
     Live σ m (L.erase b ++ [nb]) (X.erase b ++ [nb]) := by
@@ -622,7 +623,7 @@ theorem live_dropL {σ : Sig} {mc m : Machine} {L Xo Xl : List (Word × Nat)}
   rwa [List.erase_append_right _ (xl_not_xo hlive hb)] at this
 
 /-- `live_swap` for a block of `Xl`. -/
-theorem live_swapL {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {mc m : Machine}
+theorem live_swapL {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {mc m : Machine}
     {L Xo Xl : List (Word × Nat)} (hlive : Live σ mc L (Xo ++ Xl)) {b nb : Word × Nat}
     (hb : b ∈ Xl) (hpos : 0 < nb.2) (hram : RamRange nb.1 nb.2)
     (hheap : σ.A.Heap (L.erase b ++ [nb]) m) :
@@ -678,7 +679,7 @@ theorem ret_free {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     · exact .inr (.inl (hRs a h).2)
 
 /-- The stack a callee with an `n`-byte frame uses below DTF's frame (`sp = fr`). -/
-theorem below_fr_toNat' {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {n : Nat} (hn : n ≤ TX.stackBytes) :
+theorem below_fr_toNat' {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {n : Nat} (hn : n ≤ TX.stackBytes) :
     (σ.fr + w 0 - BitVec.ofNat 64 n).toNat = σ.fr.toNat - n := by
   have h := S_sub_toNat hpre (k := frameBytes + n) (by unfold stackBytes frameBytes; omega)
   have hfr := fr_toNat hpre
@@ -688,7 +689,7 @@ theorem below_fr_toNat' {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {n : Nat} (hn : n
 
 theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .f1) (hk : Kind.SiteFine .f1 s = true) (hsite : SiteA s r σ x mc)
-    (hq : F1.PostKeep σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOutH σ .f1 s x mc m := by
+    (hq : F1.PostKeepAt img σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOutH σ .f1 s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
@@ -769,7 +770,7 @@ theorem ret_f1 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
 
 theorem ret_f4 {s : Site} {σ : Sig} {x : Idx} {r : Nat} {mc m : Machine}
     (hkd : s.kind = .f4) (hk : Kind.SiteFine .f4 s = true) (hsite : SiteA s r σ x mc)
-    (hq : F4.Post σ.A x.1 x.2.1 mc m) (hp : Preserved mc m) : RetOutH σ .f4 s x mc m := by
+    (hq : ToOwned.PostAt img F4.elemBytes σ.A x.1 x.2.1 F4.emptyPtr mc m) (hp : Preserved mc m) : RetOutH σ .f4 s x mc m := by
   have hc := hsite.2.1
   have hpre := hc.2.1
   have hfr := fr_toNat hpre
@@ -914,7 +915,7 @@ def RetCheck (d : CutData) : Bool :=
 /-- The cut lemma of a return site (not also a jump target) of a `Kind.SiteFine` callee. -/
 theorem cut_ret (d : CutData) (hpc : d.pc ≠ entry) (hpl : d.plain = false)
     (hx : d.shape.extra = []) (hfine : d.shape.Fine = true) (hck : RetCheck d = true)
-    (hra : (w d.pc &&& ~~~(1 : Word)).toNat = d.pc) : CutOK vcPlan (mkCut d) := by
+    (hra : (w d.pc &&& ~~~(1 : Word)).toNat = d.pc) : CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   cases hs : d.site with
   | none => simp [RetCheck, hs] at hck
@@ -952,7 +953,7 @@ theorem cut_ret (d : CutData) (hpc : d.pc ≠ entry) (hpl : d.plain = false)
 `cut_plain`, the return branch as `cut_ret`. -/
 theorem cut_both (d : CutData) (hpc : d.pc ≠ entry) (hx : d.shape.extra = [])
     (hfine : d.shape.Fine = true) (hck : RetCheck d = true)
-    (hra : (w d.pc &&& ~~~(1 : Word)).toNat = d.pc) : CutOK vcPlan (mkCut d) := by
+    (hra : (w d.pc &&& ~~~(1 : Word)).toNat = d.pc) : CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   have hA' := hA
   simp only [mkCut, if_neg hpc, ACut] at hA'

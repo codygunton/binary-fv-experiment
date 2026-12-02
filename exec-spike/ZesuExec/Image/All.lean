@@ -6,6 +6,41 @@ import ZesuExec.Fn.Rotate.C8330.Image
 import ZesuExec.Fn.Rotate.C10572.Image
 import ZesuExec.Fn.Rotate.C12629.Image
 import ZesuExec.Fn.F1.Image
+import ZesuExec.Fn.Alloc.FreeF.Image
+import ZesuExec.Fn.Alloc.Image
+import ZesuExec.Fn.F4.Image
+import ZesuExec.Fn.F5.Image
+import ZesuExec.Fn.F2.Image
+import ZesuExec.Fn.TX.Image
+import ZesuExec.Fn.DTF.Image
+import ZesuExec.Fn.F3.Image
+import ZesuExec.Fn.F6.Image
+import ZesuExec.Fn.Scratch.SA.Image
+import ZesuExec.Fn.Scratch.FS.Image
+import ZesuExec.Fn.Scratch.RS.Image
+import ZesuExec.Fn.Sha256.Image
+import ZesuExec.Fn.SszRoot.Image
+import ZesuExec.Fn.SszRoot.Prog.Image
+import ZesuExec.Fn.MergeInPlace.C7964.Image
+import ZesuExec.Fn.MergeInPlace.C10916.Image
+import ZesuExec.Fn.MergeInPlace.C11564.Image
+import ZesuExec.Fn.MergeInPlace.C9098.Image
+import ZesuExec.Fn.AeLessThan.Image
+import ZesuExec.Fn.BaLessThan.Image
+import ZesuExec.Fn.MemSwap.C9080.Image
+import ZesuExec.Fn.Memmove.Image
+import ZesuExec.Fn.Memset.Image
+import ZesuExec.Fn.BaDetect.Image
+import ZesuExec.Fn.BaDetect.HmPutKA.Image
+import ZesuExec.Fn.BaDetect.HmGopCS.Image
+import ZesuExec.Fn.BaDetect.HmGopU.Image
+import ZesuExec.Fn.BaDetect.HmIdxA.Image
+import ZesuExec.Fn.Interp.Image
+import ZesuExec.Fn.Abort.Image
+import ZesuExec.Fn.Entry.Image
+import ZesuExec.Fn.Entry.ZiskMain.Image
+import ZesuExec.Fn.Entry.RootMain.Image
+import ZesuExec.Fn.Entry.GuestCallee.Image
 
 /-!
 # The global image and the converted functions' images
@@ -30,3 +65,108 @@ theorem ZesuExec.Fn.Rotate.C12629.image_sub : ZesuExec.Fn.Rotate.C12629.image.Su
 
 theorem ZesuExec.Fn.F1.image_sub : ZesuExec.Fn.F1.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [1]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.Alloc.FreeF.image_sub : ZesuExec.Fn.Alloc.FreeF.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [12]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Alloc.AllocF.image_sub : ZesuExec.Fn.Alloc.AllocF.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [11]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.F4.image_sub : ZesuExec.Fn.F4.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [4]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.F5.image_sub : ZesuExec.Fn.F5.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [5]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.F2.image_sub : ZesuExec.Fn.F2.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [2]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.TX.image_sub : ZesuExec.Fn.TX.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [7]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.DTF.image_sub : ZesuExec.Fn.DTF.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [8, 9, 10]) (ri := [0, 3, 4]) (by decide +kernel)
+
+theorem ZesuExec.Fn.F3.image_sub : ZesuExec.Fn.F3.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [3]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.F6.image_sub : ZesuExec.Fn.F6.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [6]) (ri := [1, 2]) (by decide +kernel)
+
+theorem ZesuExec.Fn.Scratch.SA.image_sub : ZesuExec.Fn.Scratch.SA.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [23]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.Scratch.FS.image_sub : ZesuExec.Fn.Scratch.FS.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [24]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Scratch.RS.image_sub : ZesuExec.Fn.Scratch.RS.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [25]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Sha256.image_sub : ZesuExec.Fn.Sha256.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [26]) (ri := [5]) (by decide +kernel)
+
+theorem ZesuExec.Fn.SszRoot.Sparse.image_sub : ZesuExec.Fn.SszRoot.Sparse.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [27]) (ri := [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 6]) (by decide +kernel)
+
+theorem ZesuExec.Fn.SszRoot.Prog.image_sub : ZesuExec.Fn.SszRoot.Prog.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [28]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C7964.image_sub : ZesuExec.Fn.MergeInPlace.C7964.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [17]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C10916.image_sub : ZesuExec.Fn.MergeInPlace.C10916.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [19]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C11564.image_sub : ZesuExec.Fn.MergeInPlace.C11564.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [18]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C9098.image_sub : ZesuExec.Fn.MergeInPlace.C9098.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [50]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.AeLessThan.image_sub : ZesuExec.Fn.AeLessThan.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [48]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaLessThan.image_sub : ZesuExec.Fn.BaLessThan.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [38]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MemSwap.C9080.image_sub : ZesuExec.Fn.MemSwap.C9080.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [49]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Memmove.image_sub : ZesuExec.Fn.Memmove.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [20]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Memset.image_sub : ZesuExec.Fn.Memset.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [21, 22]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.image_sub : ZesuExec.Fn.BaDetect.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [51, 52, 53]) (ri := [100, 99]) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmPutKA.image_sub : ZesuExec.Fn.BaDetect.HmPutKA.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmGopCS.image_sub : ZesuExec.Fn.BaDetect.HmGopCS.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmGopU.image_sub : ZesuExec.Fn.BaDetect.HmGopU.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmIdxA.image_sub : ZesuExec.Fn.BaDetect.HmIdxA.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Interp.image_sub : ZesuExec.Fn.Interp.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [54, 55, 56, 57, 58, 59, 60, 61]) (ri := [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]) (by decide +kernel)
+
+theorem ZesuExec.Fn.Abort.image_sub : ZesuExec.Fn.Abort.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [63]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.image_sub : ZesuExec.Fn.Entry.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [29, 30, 31]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.ZiskMain.image_sub : ZesuExec.Fn.Entry.ZiskMain.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.RootMain.image_sub : ZesuExec.Fn.Entry.RootMain.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.GuestCallee.image_sub : ZesuExec.Fn.Entry.GuestCallee.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)

@@ -11,6 +11,8 @@ copy `cp` of a `memcpy` call site becomes `data` at its return (`BufVal.ret`).
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 def BufVal.isCp : BufVal → Bool
   | .cp _ => true
   | _ => false

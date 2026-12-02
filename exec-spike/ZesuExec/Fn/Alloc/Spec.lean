@@ -1,5 +1,5 @@
 import ZesuExec.Fn.Alloc.Inv
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Alloc.FreeF.Addr
 
 /-!
 # Contracts of `alt_fl_alloc.alloc` and `alt_fl_alloc.free` over the free-list invariant
@@ -97,6 +97,11 @@ def AllocPost (L : List (Word × Nat)) (m m' : Machine) : Prop :=
       RamRange (m'.reg 10) (m.reg 11).toNat ∧ Present m' (m'.reg 10) (m.reg 11).toNat ∧
       (∀ a, InRange (m'.reg 10) (m.reg 11).toNat a → Priv L a) ∧
       (∀ a, Priv (L ++ [(m'.reg 10, (m.reg 11).toNat)]) a → Priv L a)))
+
+/-- `alloc`'s contract over the image `img` (programme plan S38.4): `Spec` from `AllocPre L` to
+`AllocPost L` for every live list `L`. `Final.lean` states it at `zesuImage`. -/
+def AllocF.Contract (img : Image) : Prop :=
+  ∀ L, Spec img allocEntry 53 (AllocPre L) (AllocPost L)
 
 def FreePre (L : List (Word × Nat)) (m : Machine) : Prop :=
   Heap L m ∧ (m.reg 11, (m.reg 12).toNat) ∈ L ∧ 0 < (m.reg 12).toNat ∧

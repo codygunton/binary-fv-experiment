@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.Slot
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop's store (`DTF+0x1c2c`, programme plan S7 step 4)
@@ -11,6 +10,8 @@ back to `DTF+0x1ba0` when list bytes are left, leaf 1 calls `toOwnedSlice` when 
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- Bytes `[0, n)` of the slot (region 4) are, in `S`'s writes, the frame bytes at `o + j`. -/
 def slotCopy (S : SState) (o n : Nat) : Bool :=
@@ -35,10 +36,10 @@ theorem slotCopy_sound {sh : Shape} {σ : Sig} {m m' : Machine} {S : SState} {n 
     simp only [hf, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h1 ⊢
     rw [byteAt_sound h1.2 h1.1]
     simp only [Sym.eval]
-    rw [TX.byteOf_byteList (by decide) (by decide)]
+    rw [byteOf_byteList (by decide) (by decide)]
     have := hb j hj
     rw [show σ.fr + w o + BitVec.ofNat 64 j = σ.fr + BitVec.ofNat 64 (o + j + 0) by
-      simp only [w, Nat.add_zero]; rw [F1.add_add_ofNat]] at this
+      simp only [w, Nat.add_zero]; rw [add_add_ofNat]] at this
     simp only [Env.byte0, envOf, entryEnv, regionsOf, List.cons_append, List.getD_cons_zero, this,
       Option.getD_some]
 
@@ -83,7 +84,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
       m'.load (σ.fr + w 336) 8 = m.load (σ.fr + w 336) 8 ∧
       m'.load (σ.fr + w 344) 8 = m.load (σ.fr + w 344) 8 ∧
       HashesOk (TX.itemPayload (σ.payload.drop c) h p) (n + 1) := by
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
+  have hcut : CutOK (vcPlan img) (mkCut (table[110]!)) := (DTF.cut_1c2c img)
   obtain ⟨hwf, hm, -, -⟩ := hcut σ m hA
   simp only [mkCut] at hwf hm
   have hx : (table[110]!).shape.extra = [slotR 32] := by decide
@@ -101,7 +102,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
   have hwf' : Env.WF (envOf (table[110]!).shape σ m) l.S := wf_of_regions hwf (hreg.trans hS.symm)
   have hR0 : l.S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hR0s : (table[110]!).shape.S.regions[0]? = some frameR := by rw [hS]; rfl
-  have hp : Preserved m m' := F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
+  have hp : Preserved m m' := preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   obtain ⟨p0, cap, l0, l8, l16, hnr, hp0, hbuf, hlen, hbb⟩ := hdr
   obtain ⟨p1, lp1, h10⟩ := hhs
   rw [l0, Option.some.injEq] at lp1
@@ -161,7 +162,7 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
     rw [show (Fin.ofNat 32 20 : Fin 32) = 20 from rfl, r23, r20]
     rw [show σ.inp + w (c + h + j) - σ.inp = w (c + h + j) by
       rw [BitVec.add_comm, BitVec.add_sub_cancel]]
-    simp only [w]; rw [F1.add_add_ofNat, Nat.add_assoc (c + h)]
+    simp only [w]; rw [add_add_ofNat, Nat.add_assoc (c + h)]
   · rw [hreg' 22, show (22 : Fin 32).val = 22 from rfl, h22]
     simp only [Sym.eval_bin, BinOp.eval, hv 22 (by decide), hv 20 (by decide)]
     exact hsub
@@ -187,17 +188,18 @@ theorem store_out {σ : Sig} {m m' : Machine} {l : Leaf}
           rw [toNat_add_ofNat (by omega), toNat_add_ofNat (by omega)] at h'
           omega
     rw [itemsBytes_split hsk hok]
-    refine TX.bytesAt_append (fun i hi => ?_) ?_
+    refine bytesAt_append (fun i hi => ?_) ?_
     · rw [hkeepB i (by rw [hlen] at hi; exact hi)]; exact hbb i hi
-    · rw [show p0 + TX.w (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)).length = m.reg 10 by
+    · rw [show p0 + w (itemsBytes n (TX.itemPayload (σ.payload.drop c) h p)).length = m.reg 10 by
         rw [hlen, h10, r25, h32n, Nat.mul_comm]]
       exact hslotB
 
 /-- List bytes left after the item (`DTF+0x1c2c`, leaf 0): back to the loop head. -/
-theorem DTF.leaf_1c2c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves addr% DTF + 0x1c2c)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
+theorem DTF.leaf_1c2c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[110]! (((DTF.plan img).leaves addr% DTF + 0x1c2c)[0]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[0]!)
+  have hcut : CutOK (vcPlan img) (mkCut (table[110]!)) := (DTF.cut_1c2c img)
   have hob : ((leavesAt addr% DTF + 0x1c2c)[0]!).obligs = [] := by decide
   have hexit : ((leavesAt addr% DTF + 0x1c2c)[0]!).exit = .at addr% DTF + 0x1ba0 := by decide
   have hsteps : ((leavesAt addr% DTF + 0x1c2c)[0]!).S.steps - (table[110]!).shape.S.steps = 13 := by
@@ -270,10 +272,11 @@ theorem DTF.leaf_1c2c_0 :
     omega
 
 /-- The list payload used up (`DTF+0x1c2c`, leaf 1): `toOwnedSlice` on the header. -/
-theorem DTF.leaf_1c2c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[110]! ((DTF.plan.leaves addr% DTF + 0x1c2c)[1]!) := by
-  show LeafGoal vcPlan (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[1]!)
-  have hcut : CutOK vcPlan (mkCut (table[110]!)) := DTF.cut_1c2c
+theorem DTF.leaf_1c2c_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[110]! (((DTF.plan img).leaves addr% DTF + 0x1c2c)[1]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[110]!)) ((leavesAt addr% DTF + 0x1c2c)[1]!)
+  have hcut : CutOK (vcPlan img) (mkCut (table[110]!)) := (DTF.cut_1c2c img)
   have hob : ((leavesAt addr% DTF + 0x1c2c)[1]!).obligs = [] := by decide
   have hexit : ((leavesAt addr% DTF + 0x1c2c)[1]!).exit = .call F4.entry addr% DTF + 0x1c74 := by decide
   have hsteps : ((leavesAt addr% DTF + 0x1c2c)[1]!).S.steps - (table[110]!).shape.S.steps = 18 := by
@@ -329,7 +332,7 @@ theorem DTF.leaf_1c2c_1 :
   have hhdr : m'.reg 11 = σ.fr + w 0x258 := hshp.1 (11, .fr 0x258) (by decide) _ rfl
   have hao : m'.reg 12 = σ.ao + w 0 := hshp.1 (12, .ao 0) (by decide) _ rfl
   have hra : RetAligned m' := by unfold RetAligned; rw [hr1]; decide
-  obtain ⟨items, hpre4, hbuf⟩ : ∃ items, F4.Pre σ.A L items m' ∧
+  obtain ⟨items, hpre4, hbuf⟩ : ∃ items, ToOwned.PreAt img F4.elemBytes σ.A L items m' ∧
       BufOwn Xl (ToOwned.listPtr m') (ToOwned.listCap m') :=
     ⟨_, f4_pre_dtf hcm' hsp hres hhdr hao (by decide) (by decide) (by decide) (by decide)
       (by decide) hlive' hdr hra⟩
@@ -371,7 +374,7 @@ theorem DTF.leaf_1c2c_1 :
   have hpc'' : m''.pc.toNat = addr% DTF + 0x1c74 := by rw [hret.1, hr1]; decide
   refine ⟨mkCut (table[111]!),
     List.mem_map_of_mem (targetOf_spec (pc := addr% DTF + 0x1c74) (d' := table[111]!) rfl).1,
-    by decide, hpc'', ?_, ?_⟩
+    by simp only [mkCut]; decide, hpc'', ?_, ?_⟩
   · simp only [mkCut, if_neg hne', ACut]
     exact .inr ⟨siteAt 111, rfl, m', _, hsite, hpost⟩
   -- the budget: no list bytes left

@@ -1,4 +1,9 @@
 import ZesuExec.Fn.BaDetect.HashMap
+import ZesuExec.Fn.BaDetect.Addr
+import ZesuExec.Fn.BaDetect.HmPutKA.Addr
+import ZesuExec.Fn.BaDetect.HmGopCS.Addr
+import ZesuExec.Fn.BaDetect.HmGopU.Addr
+import ZesuExec.Fn.BaDetect.HmIdxA.Addr
 
 /-!
 # Draft contracts of the hash-map callees of `detectAndRecord`'s multi-entry region
@@ -18,12 +23,13 @@ A result `GetOrPutResult` is `{key_ptr, value_ptr, found_existing: u8}` with the
 (`u16`, `0` on success) at `+0x18`; `getIndex`'s `?usize` is `{index, is_some: u8}`.
 
 Common to the three that may allocate (`MapPre`, `MapFoot`, `HeapStep`): the allocator object is
-`alt_fl_alloc`'s (`TX.vtable`), its state `Heap L`; the map is `Wf`, its block live in `L`; `512`
+`alt_fl_alloc`'s (`vtable`), its state `Heap L`; the map is `Wf`, its block live in `L`; `512`
 bytes of stack below `sp` (the deepest call chain: `HmPutKA`'s 464) outside the allocator's
 arena. Memory changes only in the allocator's private memory, the stack, the header, the result
 and the map's old block; the new live list replaces at most the map's block, a new block coming
 from `Priv L`; `Priv` only shrinks, except by the freed old block. The bound `hmBound = 2^80`
-covers a grow of a `2^31`-slot map (every probe loop is bounded by the capacity).
+covers a grow of a `2^31`-slot map (every probe loop is bounded by the capacity). Each contract
+is over any image `img` (programme plan S38.5): `BAD`'s plan takes them as hypotheses at `img`.
 -/
 
 namespace ZesuExec.Fn.BaDetect
@@ -34,10 +40,13 @@ def hmStk : Nat := 512
 /-- Instruction bound of every hash-map callee. -/
 def hmBound : Nat := 2 ^ 80
 
-/-- The 16-byte allocator object `{ctx, vtable}` at `p` is `alt_fl_alloc`'s. -/
-def AllocObj (m : Machine) (p : Word) : Prop := Present m p 16 ∧ rd m p 8 8 = w TX.vtable
+/-- `alt_fl_alloc`'s allocator vtable. -/
+def vtable : Nat := sym% alt_fl_alloc.vtable
 
-variable (A : AllocContract zesuImage)
+/-- The 16-byte allocator object `{ctx, vtable}` at `p` is `alt_fl_alloc`'s. -/
+def AllocObj (m : Machine) (p : Word) : Prop := Present m p 16 ∧ rd m p 8 8 = w vtable
+
+variable {img : Image} (A : AllocContract img)
 
 def StackFree (m : Machine) : Prop :=
   StackOk m hmStk ∧ RetAligned m ∧ ∀ a, InRange (m.reg 2 - w hmStk) hmStk a → ¬ A.Arena a
@@ -79,7 +88,7 @@ def ValsFrom (l : Lay) (m m' : Machine) (h : Word) (fresh : Nat → Prop) : Prop
 
 /-- `committed.put` (`[20]u8 → KnownAcct`). -/
 def PutKASpec : Prop :=
-  ∀ L, Spec zesuImage addr% HmPutKA hmBound
+  ∀ L, Spec img addr% HmPutKA hmBound
     (fun m => MapPre A knownLay L (m.reg 10) (m.reg 11) m ∧ Present m (m.reg 12) 20 ∧
       Present m (m.reg 13) 0x50 ∧ m.reg 10 ≠ 0)
     (fun m m' => Returns m m' ∧ SameOutside (MapFoot A knownLay L (m.reg 10) 0 0 m) m m' ∧
@@ -88,7 +97,7 @@ def PutKASpec : Prop :=
 /-- `committed_storage.getOrPut` (`[20]u8 → SlotMapUnmanaged(u256)`): besides the slot, the used
 values of the new map are the old used values (byte for byte), except a fresh slot. -/
 def GopCSSpec : Prop :=
-  ∀ L, Spec zesuImage addr% HmGopCS hmBound
+  ∀ L, Spec img addr% HmGopCS hmBound
     (fun m => MapPre A csLay L (m.reg 11) (m.reg 12) m ∧ Present m (m.reg 13) 20 ∧
       Present m (m.reg 10) 32 ∧ RamRange (m.reg 10) 32 ∧
       (∀ a, InRange (m.reg 10) 32 a → ¬ A.Arena a ∧ ¬ InRange (m.reg 2 - w hmStk) hmStk a ∧
@@ -102,7 +111,7 @@ def GopCSSpec : Prop :=
 
 /-- `SlotMapUnmanaged(u256).getOrPutContext` (`u256 → u256`, the key in `a3..a6`). -/
 def GopUSpec : Prop :=
-  ∀ L, Spec zesuImage addr% HmGopU hmBound
+  ∀ L, Spec img addr% HmGopU hmBound
     (fun m => MapPre A slotLay L (m.reg 11) (m.reg 12) m ∧
       Present m (m.reg 10) 32 ∧ RamRange (m.reg 10) 32 ∧
       (∀ a, InRange (m.reg 10) 32 a → ¬ A.Arena a ∧ ¬ InRange (m.reg 2 - w hmStk) hmStk a ∧
@@ -113,8 +122,8 @@ def GopUSpec : Prop :=
       (rd m' (m.reg 10) 24 2 = 0 → ∃ i, GopRes slotLay m' (m.reg 11) (m.reg 10) i))
 
 /-- `getIndex` on a `[20]u8`-keyed map whose header (a copy) is at `a1`: reads only. -/
-def IdxASpec : Prop :=
-  ∀ l : Lay, l.ksz = 20 → l.kal = 1 → Spec zesuImage addr% HmIdxA hmBound
+def IdxASpec (img : Image) : Prop :=
+  ∀ l : Lay, l.ksz = 20 → l.kal = 1 → Spec img addr% HmIdxA hmBound
     (fun m => Wf l m (m.reg 11) ∧ StackOk m hmStk ∧ RetAligned m ∧ Present m (m.reg 12) 20 ∧
       Present m (m.reg 10) 16 ∧ RamRange (m.reg 10) 16 ∧
       ∀ a, InRange (m.reg 10) 16 a → ¬ InRange (m.reg 2 - w hmStk) hmStk a)
