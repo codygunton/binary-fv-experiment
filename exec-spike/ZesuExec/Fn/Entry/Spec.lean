@@ -1,5 +1,9 @@
-import ZesuExec.Fn.Alloc.Inv
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Entry.Addr
+import ZesuExec.Fn.Entry.ZiskMain.Addr
+import ZesuExec.Fn.Entry.RootMain.Addr
+import ZesuExec.Fn.Entry.GuestCallee.Addr
+import ZesuExec.Fn.Base
+import ZesuExec.Fn.Alloc.Spec
 import ZesuExec.Platform
 
 /-!
@@ -28,6 +32,12 @@ End state (`GuestCall m0 m`): the machine at `root.guestMain`'s first instructio
 exception to rule 11): no theorem here says what it does. The return path (`root.main`'s tail,
 `zkvm_log`, `__cxa_finalize`, the empty `.fini_array` loop, `_start`'s `marchid` test and the
 exit `ecall`) is outside S19.
+
+`Contract img` (programme plan S38.5): the chain over any image `img`, with a contract of
+`guestMain` over `img` (any `Pre`, `Post`, bound `B`, so also `GuestMain.Contract P inp B` with
+its parameter record `P`, S35) and the hypothesis that the call state meets its `Pre`.
+`Final.lean` states it at `zesuImage` (`start_call`, `start_spec`); `GuestPre.lean` instantiates
+it for `guestMain`'s drafted contract (`start_guestMain`).
 -/
 
 namespace ZesuExec.Fn.Entry
@@ -100,5 +110,13 @@ structure GuestCall (m0 m : Machine) : Prop where
   ram : ZiskRam m
   /-- The allocator's start-up state (S13's `Init`). -/
   alloc : Init m
+
+/-- `_start`'s contract over the image `img`: for a contract of `guestMain` over `img` whose `Pre`
+holds at the call, the run from `StartPre` at `entry` ends, within `32 + B` instructions, in a
+state `guestMain`'s `Post` relates to the call state `GuestCall`. -/
+def Contract (img : Image) : Prop :=
+  ∀ {Pre : Machine → Prop} {Post : Machine → Machine → Prop} {B : Nat},
+    Spec img guestMainEntry B Pre Post → (∀ m0 m, StartPre m0 → GuestCall m0 m → Pre m) →
+    Spec img entry (32 + B) StartPre (fun m0 m' => ∃ m, GuestCall m0 m ∧ Post m m')
 
 end ZesuExec.Fn.Entry

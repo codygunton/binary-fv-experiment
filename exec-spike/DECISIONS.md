@@ -2471,3 +2471,41 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `witness`, `pre_nonvacuous`. No caller imports `Abort.Proof` (only `Abort/Axioms.lean`, now on
   `Final`, and `ZesuExec.lean`; `Vc/Legacy.lean` names the theorems, unchanged). **Rule:** S38.5
   layout; D-S38.4f (statements identical). **Undo:** revert `Fn/Abort`.
+
+### D-S38.5-Start-a. `_start`: one item, the chain's three code symbols, four `addr%` names
+- **Question:** the entry chain runs through `_start`, `_zisk_main` and `root.main` and names
+  `root.guestMain`; a converted module may name `addr% X` only when `X` has a generated
+  `Addr.lean` (no `Image/Names` fallback), and `addr% _start + off` cannot reach the others
+  (`off < 0x68`). **Options:** (a) hand-written `zesu_fn` lines (absolute addresses, rule 19);
+  (b) separate items for `_zisk_main`, `main`, `root.guestMain` (none is a function of
+  `zmap convert status`; `guestMain` is never proved); (c) the `_start` item lists the three
+  code symbols for `_start`'s image and three more functions, `ZiskMain`, `RootMain`,
+  `GuestCallee` under `Fn/Entry/`, with no code (`symbols: []`), for their generated
+  `Addr.lean`. **Choice:** (c). **Rule:** anything else: fewer trusted lines, smaller scope
+  (all inside `Fn/Entry`, all generated). **Evidence:** `map/map.json` (`_start` 0x68 bytes,
+  callee `_zisk_main`, which calls `main`). **Undo:** drop the three entries from
+  `map/convert.json`, `zmap gen`.
+
+### D-S38.5-Start-b. `_start`: `Contract img` takes any `guestMain` contract
+- **Question:** `guestMain`'s `Pre`/`Post` (`Fn/GuestMain/Spec.lean`, not a converted function,
+  imports `Entry/Spec`) mention `zesuImage`, so `Entry/Spec.lean` cannot name them (cycle) nor
+  state them over `img`. **Options:** (a) `Contract img := Spec img entry 32 StartPre GuestCall`
+  (the chain alone); (b) `start_spec`'s shape over `img`: for any `Spec img guestMainEntry B
+  Pre Post` whose `Pre` holds at `GuestCall`, `Spec img entry (32 + B) StartPre …`.
+  **Choice:** (b): it keeps `_start`'s contract taking `guestMain`'s contract; `GuestMain.Contract
+  P inp B` with its record `P` is the instance used by `start_guestMain` (unchanged).
+  **Rule:** keep the strongest statement. **Undo:** restate `Contract`, `start_spec_of`.
+
+### D-S38.5-Start-c. `_start`: the allocator start state from the loaded bytes, not `Alloc.initM`
+- **Question:** `guest_call` proved `Init` from `Alloc.init_initM` (`Alloc/NonVacuous`, a module of
+  another function, not importable outside `Final.lean`). **Options:** (a) copy `heapByte`,
+  `initM`, `init_initM`; (b) `Lemmas.lean` `elfM` (memory `rwByte` everywhere) with `init_elfM`
+  by `decide`, `arena_elf`. **Choice:** (b) (no copy). `alloc_initM` (statement unchanged) moves
+  to `Final.lean`, which imports `Alloc/NonVacuous` while `Alloc` is unconverted; once `Alloc` is
+  converted that import becomes `Alloc/Final` (it imports `NonVacuous`). **Rule:** anything else:
+  fewer lines. **Undo:** revert `Fn/Entry`.
+
+### D-S38.5-Start-d. `_start`: `zesuCorrect_of_guestMain` names `GuestMain.Contract`
+- **Choice:** `Entry.Contract` now exists, so the hypothesis `Contract P inp B` is written
+  `GuestMain.Contract P inp B` (the same constant; statement unchanged). **Rule:** D-S38.4f.
+  **Undo:** n/a.

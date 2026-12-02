@@ -37,6 +37,10 @@ import ZesuExec.Fn.BaDetect.HmGopU.Image
 import ZesuExec.Fn.BaDetect.HmIdxA.Image
 import ZesuExec.Fn.Interp.Image
 import ZesuExec.Fn.Abort.Image
+import ZesuExec.Fn.Entry.Image
+import ZesuExec.Fn.Entry.ZiskMain.Image
+import ZesuExec.Fn.Entry.RootMain.Image
+import ZesuExec.Fn.Entry.GuestCallee.Image
 
 /-!
 # The global image and the converted functions' images
@@ -154,3 +158,15 @@ theorem ZesuExec.Fn.Interp.image_sub : ZesuExec.Fn.Interp.image.Sub ZesuExec.zes
 
 theorem ZesuExec.Fn.Abort.image_sub : ZesuExec.Fn.Abort.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [63]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.image_sub : ZesuExec.Fn.Entry.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [29, 30, 31]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.ZiskMain.image_sub : ZesuExec.Fn.Entry.ZiskMain.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.RootMain.image_sub : ZesuExec.Fn.Entry.RootMain.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Entry.GuestCallee.image_sub : ZesuExec.Fn.Entry.GuestCallee.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)

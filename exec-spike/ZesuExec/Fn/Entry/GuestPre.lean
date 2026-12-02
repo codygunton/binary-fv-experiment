@@ -126,7 +126,7 @@ theorem outcome_of_post {P : Params} {inp : List Byte} {m0 m m' : Machine} (hc :
 
 /-- `Top.ZesuCorrect P` from `guestMain`'s contract for every input: the top statement's only
 open obligation is that contract. -/
-theorem zesuCorrect_of_guestMain {P : Params} (hG : ∀ inp, ∃ B, Contract P inp B) :
+theorem zesuCorrect_of_guestMain {P : Params} (hG : ∀ inp, ∃ B, GuestMain.Contract P inp B) :
     ZesuCorrect P := by
   intro inp m s hR hpc hs
   obtain ⟨B, hB⟩ := hG inp
