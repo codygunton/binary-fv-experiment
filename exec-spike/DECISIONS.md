@@ -1481,3 +1481,55 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   **Choice:** the attribute: the elaborated value equals the old one (checked: equals `PreAt`'s
   body at `zesuImage`; `zesu-status` hashes equal). **Rule:** D-S38.4f (statements identical).
   **Undo:** drop the attribute line.
+
+## D-S38.5-SszRoot. `sparseRoot` and `progressiveRootAt` converted (CvSszRoot, 2026-12-02, branch `cv-sszroot`)
+
+### SszRoot-a. Two functions in one directory: `progressiveRootAt`'s generated files in `Prog/`
+- **Question:** `zmap gen` writes `<dir>/Addr.lean` and `<dir>/Image.lean` per function of an item;
+  both functions' proofs share `Fn/SszRoot/`. **Options:** (a) `sparseRoot`'s `dir` is
+  `Fn/SszRoot` (its `Addr.lean` registers the data names of the shared files, `own_files`
+  non-recursive), `progressiveRootAt`'s is `Fn/SszRoot/Prog` holding only its generated files;
+  (b) move every file into `Sparse/` and `Prog/` subdirectories (module renames, and the data
+  names of shared files would be registered by neither); (c) one function entry (no `zesu_fn
+  progressiveRootAt`, `addr% progressiveRootAt` fails `zmap check`). **Choice:** (a).
+  **Rule:** anything else: fewer changed lines. **Undo:** move the `Prog/` entry's `dir`.
+
+### SszRoot-b. `vc_sound_rec_of` proved in `Fn/SszRoot/SoundRec.lean`, not in the engine
+- **Question:** both plans are `PlanR`s; the framework has `vc_sound_of` (plans) and
+  `vc_soundW_of` but no sub-image form of `Vc.vc_sound_rec`. **Options:** (a) add it to
+  `Vc/SoundRec.lean` (engine; outside this item; engine merges are batched); (b) prove it in the
+  item's directory (the proof of `vc_sound_rec` with `run_sound_of_sub`, 90 lines, no new trusted
+  line). **Choice:** (b). **Rule:** scope (touch only the item's directory); anything else: smaller
+  scope. **Undo:** move the theorem to `Vc/SoundRec.lean` with the next engine batch and delete
+  the file.
+
+### SszRoot-c. Plans take `zkvm_sha256`'s contract on 64 bytes (`ShaAt img`); `prog_spec` kept
+- **Question:** the end theorems' proofs take `Sha256.Contract img` (all lengths), but the old
+  guarded theorem `prog_spec (hsha : ShaSpec) (hsp : Prog.SparseSpec) : ProgSpec` assumes only the
+  64-byte case at `zesuImage`. **Options:** (a) plans over `ShaAt img` (`Contract img 64`),
+  `sparse_spec_of`/`prog_spec_of` take `Sha256.Contract img` and apply it at 64, `prog_spec` keeps
+  its statement (`prog_spec_at zesuImage image_sub`, defeq); (b) plans over `Sha256.Contract img`
+  and drop or restate `prog_spec`. **Choice:** (a): every statement and axiom guard unchanged.
+  **Rule:** the stronger statement; statements of existing theorems are not weakened (rule 7).
+  **Undo:** n/a.
+
+### SszRoot-d. `PreN`, `ShaSpec` in `Final.lean` reuse `outOf._proof_1`
+- **Question:** `PreN`/`ShaSpec` with their old text in `Final.lean` would elaborate `m.reg`'s
+  `NeZero 32` proof as new auxiliary lemmas, changing the spec hashes (pitfall 2).
+  **Options:** accept (not allowed); `attribute [local instance high] outOf._proof_1 in`.
+  **Choice:** the attribute (as Sha256-c). Checked: `zesu-status` spec/pre/post hashes, hyps,
+  `spec_callees`, `post_consts` of all 35 functions equal to `15dd7242`. **Rule:** D-S38.4f
+  (statements identical). **Undo:** drop the two attribute lines.
+
+### SszRoot-e. Old statement-level definitions moved to `Final.lean`; internal theorems recut
+- **Question:** `Sparse.SparseSpec`, `Prog.SparseSpec`, `Prog.ProgSpec`, `ShaSpec`, `PreN`,
+  `SparsePre`, `ProgPre` name `zesuImage`. **Choice:** moved with their old text to `Final.lean`
+  (`Spec.lean` has `PreNAt img`, `SparsePreAt img`, `ProgPreAt img`, `Sparse.Contract img`,
+  `Prog.Contract img`); `SparseSail.lean` merged into `Final.lean` (Sail theorem, witness);
+  `sparse_spec_of` is now the image-generic theorem (the old one, with a `ShaSpec` hypothesis,
+  and `Sparse.shaSpec` are gone, clean cutover); `PreFacts` lost its `ro` field (`ro_of` takes
+  `RodataLoaded img g`); `tableEntry` is over `Sparse.image` (`Table.lean`; the unused
+  `tableEntry_present` dropped); `cut_54` and `leaf_E` take `image.Sub img` for the zero chunk
+  (`zeroChunk_ro`). `sparseRoot_spec` discharges `zkvm_sha256` with `Sha256.sha256_spec` (not
+  `sha256_spec_of`), so its `spec_callees` stay `[zkvm_sha256]`. **Rule:** RECIPE steps 3–7;
+  anything else: fewer changed lines. **Undo:** revert the branch.

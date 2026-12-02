@@ -3824,3 +3824,5 @@
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:37Z", "fn": "zkvm_sha256", "item": "S38.5 convert Sha256", "kind": "infra", "agent": "CvSha256", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvSha256", "ts": "2026-12-02T11:12:01Z", "outcome": "closed", "note": "Fn/Sha256 converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:13:51Z", "fn": "sparseRoot", "item": "S38.5 convert SszRoot", "kind": "infra", "agent": "CvSszRoot", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvSszRoot", "ts": "2026-12-02T11:55:42Z", "outcome": "closed", "note": "Fn/SszRoot (sparseRoot, progressiveRootAt) converted (S38.5); hashes and axioms unchanged"}

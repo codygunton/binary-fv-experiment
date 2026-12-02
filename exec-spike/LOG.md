@@ -2364,3 +2364,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to 8cbbc61a; `make -C tools/zmap map test` rc 0, 181 tests OK;
   `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check` PASS);
   `zmap convert status`: `zkvm_sha256` converted (6 of 35). Ledger 917 (CvSha256).
+
+## S38.5 convert `sparseRoot` and `progressiveRootAt` (CvSszRoot, 2026-12-02, branch `cv-sszroot`)
+- `Fn/SszRoot` converted by `OPEN/convert/RECIPE.md` on `cv-sha256` (`15dd7242`);
+  `Image/All.lean` regenerated (`Sparse.image_sub`, `Prog.image_sub`); `zkvm_sha256` used only
+  through `Sha256/Spec.lean` and `Sha256.Contract img` (DECISIONS SszRoot-a … -e).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` facts of all 35 functions equal to
+  15dd7242; `make -C tools/zmap map test` rc 0, 181 tests OK (regenerated map outputs not
+  committed); `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: both converted (8 of 35). Ledger 918 (CvSszRoot).

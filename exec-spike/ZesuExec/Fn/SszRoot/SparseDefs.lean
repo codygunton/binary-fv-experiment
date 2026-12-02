@@ -1,11 +1,12 @@
 import ZesuExec.Fn.SszRoot.Spec
 import ZesuExec.Sym.Tactic
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SszRoot.Image
 
 /-!
 # `sparseRoot` in the recursive obligation framework: plan
 
-Plan `plan hsha` (a `PlanR`, `σ` = the entry machine): cuts at the entry (`cE`), after the left
+Plan `plan img hsha` (a `PlanR` over any image `img`, `σ` = the entry machine; its runs are over
+`sparseRoot`'s own image `image`): cuts at the entry (`cE`), after the left
 recursive call (`c70`, `sparseRoot+0x64`), after the right recursive call (`c94`), after `zkvm_sha256`
 (`c54`, also reached by the depth-0 paths, so its state reads the 32 result bytes through a
 region at `s2`: the frame or the zero chunk in rodata), and 26 cuts at `sparseRoot+0xb8` (`ccK k`,
@@ -59,36 +60,36 @@ def regsF (m : Machine) : List (Word × Nat) := [(m.reg 2, 0x120)]
 def regs54 (m : Machine) : List (Word × Nat) :=
   [(m.reg 2 + BitVec.ofNat 64 0xe8, 0x38), (m.reg 18, 32), (m.reg 9, 32)]
 
-sym_run runE := run zesuImage pcs fuel sparseEntry SE
-sym_run run70 := run zesuImage pcs fuel pc70 S70
-sym_run run94 := run zesuImage pcs fuel pc94 S94
-sym_run run54 := run zesuImage pcs fuel pc54 S54
-sym_run runC0 := run zesuImage pcs fuel pcC4 (SC 0)
-sym_run runC1 := run zesuImage pcs fuel pcC4 (SC 1)
-sym_run runC2 := run zesuImage pcs fuel pcC4 (SC 2)
-sym_run runC3 := run zesuImage pcs fuel pcC4 (SC 3)
-sym_run runC4 := run zesuImage pcs fuel pcC4 (SC 4)
-sym_run runC5 := run zesuImage pcs fuel pcC4 (SC 5)
-sym_run runC6 := run zesuImage pcs fuel pcC4 (SC 6)
-sym_run runC7 := run zesuImage pcs fuel pcC4 (SC 7)
-sym_run runC8 := run zesuImage pcs fuel pcC4 (SC 8)
-sym_run runC9 := run zesuImage pcs fuel pcC4 (SC 9)
-sym_run runC10 := run zesuImage pcs fuel pcC4 (SC 10)
-sym_run runC11 := run zesuImage pcs fuel pcC4 (SC 11)
-sym_run runC12 := run zesuImage pcs fuel pcC4 (SC 12)
-sym_run runC13 := run zesuImage pcs fuel pcC4 (SC 13)
-sym_run runC14 := run zesuImage pcs fuel pcC4 (SC 14)
-sym_run runC15 := run zesuImage pcs fuel pcC4 (SC 15)
-sym_run runC16 := run zesuImage pcs fuel pcC4 (SC 16)
-sym_run runC17 := run zesuImage pcs fuel pcC4 (SC 17)
-sym_run runC18 := run zesuImage pcs fuel pcC4 (SC 18)
-sym_run runC19 := run zesuImage pcs fuel pcC4 (SC 19)
-sym_run runC20 := run zesuImage pcs fuel pcC4 (SC 20)
-sym_run runC21 := run zesuImage pcs fuel pcC4 (SC 21)
-sym_run runC22 := run zesuImage pcs fuel pcC4 (SC 22)
-sym_run runC23 := run zesuImage pcs fuel pcC4 (SC 23)
-sym_run runC24 := run zesuImage pcs fuel pcC4 (SC 24)
-sym_run runC25 := run zesuImage pcs fuel pcC4 (SC 25)
+sym_run runE := run image pcs fuel sparseEntry SE
+sym_run run70 := run image pcs fuel pc70 S70
+sym_run run94 := run image pcs fuel pc94 S94
+sym_run run54 := run image pcs fuel pc54 S54
+sym_run runC0 := run image pcs fuel pcC4 (SC 0)
+sym_run runC1 := run image pcs fuel pcC4 (SC 1)
+sym_run runC2 := run image pcs fuel pcC4 (SC 2)
+sym_run runC3 := run image pcs fuel pcC4 (SC 3)
+sym_run runC4 := run image pcs fuel pcC4 (SC 4)
+sym_run runC5 := run image pcs fuel pcC4 (SC 5)
+sym_run runC6 := run image pcs fuel pcC4 (SC 6)
+sym_run runC7 := run image pcs fuel pcC4 (SC 7)
+sym_run runC8 := run image pcs fuel pcC4 (SC 8)
+sym_run runC9 := run image pcs fuel pcC4 (SC 9)
+sym_run runC10 := run image pcs fuel pcC4 (SC 10)
+sym_run runC11 := run image pcs fuel pcC4 (SC 11)
+sym_run runC12 := run image pcs fuel pcC4 (SC 12)
+sym_run runC13 := run image pcs fuel pcC4 (SC 13)
+sym_run runC14 := run image pcs fuel pcC4 (SC 14)
+sym_run runC15 := run image pcs fuel pcC4 (SC 15)
+sym_run runC16 := run image pcs fuel pcC4 (SC 16)
+sym_run runC17 := run image pcs fuel pcC4 (SC 17)
+sym_run runC18 := run image pcs fuel pcC4 (SC 18)
+sym_run runC19 := run image pcs fuel pcC4 (SC 19)
+sym_run runC20 := run image pcs fuel pcC4 (SC 20)
+sym_run runC21 := run image pcs fuel pcC4 (SC 21)
+sym_run runC22 := run image pcs fuel pcC4 (SC 22)
+sym_run runC23 := run image pcs fuel pcC4 (SC 23)
+sym_run runC24 := run image pcs fuel pcC4 (SC 24)
+sym_run runC25 := run image pcs fuel pcC4 (SC 25)
 
 /-- The leaves of `ccK k`, by `k`. -/
 def lvC : List (List Leaf) :=
@@ -99,7 +100,7 @@ def lvC : List (List Leaf) :=
     runC24_leaves, runC25_leaves]
 
 theorem runC (k : Nat) (hk : k < 26) :
-    run zesuImage pcs fuel pcC4 (SC k) = some (lvC.getD k []) := by
+    run image pcs fuel pcC4 (SC k) = some (lvC.getD k []) := by
   match k, hk with
   | 0, _ => exact runC0
   | 1, _ => exact runC1

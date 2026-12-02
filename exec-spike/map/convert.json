@@ -17,6 +17,18 @@
     "rodata": [["0x801136d8", 32]]}]},
   {"item": "Sha256", "dir": "ZesuExec/Fn/Sha256", "converted": true, "functions": [
    {"ns": "zkvm_sha256", "lean_ns": "ZesuExec.Fn.Sha256", "dir": "ZesuExec/Fn/Sha256",
-    "symbols": ["zkvm_sha256"], "rodata": [["0x801153e0", 32]]}]}
+    "symbols": ["zkvm_sha256"], "rodata": [["0x801153e0", 32]]}]},
+  {"item": "SszRoot", "dir": "ZesuExec/Fn/SszRoot", "converted": true, "functions": [
+   {"ns": "sparseRoot", "lean_ns": "ZesuExec.Fn.SszRoot.Sparse", "dir": "ZesuExec/Fn/SszRoot",
+    "symbols": ["ssz_output.sparseRoot"],
+    "rodata": [["0x80113728", 32], ["0x80113748", 32], ["0x80113768", 32], ["0x80113788", 32],
+     ["0x801137a8", 32], ["0x801137c8", 32], ["0x801137e8", 32], ["0x80113808", 32],
+     ["0x80113828", 32], ["0x80113848", 32], ["0x80113868", 32], ["0x80113888", 32],
+     ["0x801138a8", 32], ["0x801138c8", 32], ["0x801138e8", 32], ["0x80113908", 32],
+     ["0x80113928", 32], ["0x80113948", 32], ["0x80113968", 32], ["0x80113988", 32],
+     ["0x801139a8", 32], ["0x801139c8", 32], ["0x801139e8", 32], ["0x80113a08", 32],
+     ["0x80113a28", 32], ["0x80113a48", 32], ["0x801154c0", 32]]},
+   {"ns": "progressiveRootAt", "lean_ns": "ZesuExec.Fn.SszRoot.Prog", "dir": "ZesuExec/Fn/SszRoot/Prog",
+    "symbols": ["ssz_output.progressiveRootAt"], "rodata": []}]}
  ]
 }

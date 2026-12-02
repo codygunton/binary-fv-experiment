@@ -2113,3 +2113,24 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
   (SszRoot imports `Final.lean` until it is converted, D-S38.5-Sha256 a).
 - **Build:** modules rebuilt 259 + 22, build minutes 11 + 22 (whole tree under admission);
   slowest new module `Fn/Sha256/Final` 0.8 s; hungriest new module `Fn/Sha256/Final` 1.45 GiB.
+
+## S38.5 convert `sparseRoot` and `progressiveRootAt` (CvSszRoot, 2026-12-02, branch `cv-sszroot`)
+- **Converted** (`map/convert.json` item `SszRoot`: `sparseRoot` with the 26 `ZERO_HASHES`
+  segments and the zero chunk, dir `Fn/SszRoot`; `progressiveRootAt`, no rodata, generated files in
+  `Fn/SszRoot/Prog`): `Spec.lean` `PreNAt img`, `SparsePreAt img`, `ProgPreAt img`,
+  `Sparse.Contract img`, `Prog.Contract img`, importing only `Sha256/Spec.lean` of `zkvm_sha256`;
+  both plans over any `img` with runs over the function's own image (`vc_sound_rec_of`, proved in
+  `SoundRec.lean`); `sparse_spec_of img h (Sha256.Contract img)`, `prog_spec_of img h
+  (Sha256.Contract img) (Sparse.Contract img)`; `Final.lean` the old `PreN`/`SparsePre`/`ProgPre`/
+  `ShaSpec`/`SparseSpec`/`ProgSpec`, `sparseRoot_spec`, `progressiveRootAt_spec`, `prog_spec`,
+  the Sail theorems and witnesses (DECISIONS D-S38.5-SszRoot a–e).
+- **Hashes and axioms:** `zesu-status` spec/pre/post hashes, hyps, `spec_callees`, `post_consts`
+  of all 35 functions equal to `15dd7242`; axiom lists unchanged; `sparse_spec_of`,
+  `prog_spec_of` guarded (`[propext, Classical.choice, Quot.sound]`).
+- **Cones (`build.py --cone`, before → after):** `SszRoot/Spec` 19 → 19, `Model` 20 → 21,
+  `SparseDefs` 11 → 10, `SparseVc` 10 → 9, `ProgDefs` 11 → 12, `ProgRec` 7 → 8; `Sha256/Loop`
+  27 → 14 (SszRoot no longer imports `Sha256/Final`); `Image/All.lean` (generated) 265.
+- **Build:** whole tree 6.1 min, then 3.1 min after `Final.lean` changes (1081 jobs); slowest
+  new module `Fn/SszRoot/Table` 54 s (the `ZERO_HASHES` kernel `decide`, before in `Model`, 76 s);
+  hungriest new module `Fn/SszRoot/Table` 11.2 GiB (`Model` before: 13.9 GiB, over the 8 GiB
+  module budget then and now); `SparseDefs` 143 s → 20 s (runs over the own image).
