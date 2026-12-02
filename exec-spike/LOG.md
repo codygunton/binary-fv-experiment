@@ -2254,3 +2254,21 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   whole tree (22.8 MB of sources hashed). Unit tests: Lake hash values, targeted-build importers,
   early cutoff, a change two levels down, missing `.olean`, rc 143/−15.
 - Decisions D-S38.3g, D-S38.3h.
+
+## S38.2 item 2: `sym_run` in parallel (S38SymRun, 2026-12-01, branch `s38-hot2`)
+
+- `tools/splitruns.py` (`times`, `split`, `join`, `split --check`): every `Runs` file whose runs
+  exceed 120 s becomes `<P>RunDefs<S>.lean` + `<P>Run<S>/R<k>.lean` + an import-only
+  `<P>Runs<S>.lean`; 16 of 45 files, 74 parts, 90 new modules; importers unchanged.
+  `map/runtimes.json`: seconds per run (S37 DeclTime, else module time shared, then measured
+  parts). `C9057/Ip1Runs` re-partitioned once after its first parts measured 14–331 s.
+- All parts measured at most 120 s (Lake log, `N=1`; slowest `C9057/Ip1Run/R8` 119–120 s).
+  Hungriest: `C9057/Ip1Run/R8`, `R21`–`R23` about 24 GiB, one `sym_run` each (not reducible by
+  splitting files).
+- Found: `build.py` dropped Lake's `ℹ` lines (no measurement of any module with info output);
+  fixed by the coordinator on `s38-buildfix` (merged here with `exec-spike` 675d9cac).
+- Checks: `build.py` whole tree rc 0 (349 modules after the merge); `zesu-status` identical to
+  the 0a441984 baseline up to order (35 functions' statement hashes equal); axiom guards build;
+  `make -C tools/zmap map test` 181 tests OK; `tools/verify.sh`: forbidden, layering, image,
+  map freshness, `zmap check` PASS.
+- Decisions D-S38.2.2a–e. Ledger 914 (S38SymRun).

@@ -3813,3 +3813,4 @@
 {"schema": 2, "rec": "start", "id": 914, "ts": "2026-12-01T17:18:29Z", "fn": null, "item": "S38.2.2 sym_run in parallel (split Runs files)", "kind": "infra", "agent": "S38SymRun", "tier": 2}
 {"schema": 2, "rec": "start", "id": 914, "ts": "2026-12-01T17:14:22Z", "fn": null, "item": "S38.2.4-5 tables, snapshots, Axioms split", "kind": "infra", "agent": "S38Tables", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 914, "agent": "S38Tables", "ts": "2026-12-01T18:43:41Z", "outcome": "closed", "note": "S38.2 items 4-5: Memset/Table 41.4->3.56 GiB; Rotate/SszRoot post_snapshot per snapshot; 145 guards into 30 Fn/<F>/Axioms.lean"}
+{"schema": 2, "rec": "stop", "id": 914, "agent": "S38SymRun", "ts": "2026-12-02T03:52:54Z", "outcome": "closed", "note": "S38.2.2: 16 Runs files split into RunDefs + parts <=120 s (tools/splitruns.py); C9057/Ip1Runs 2041 s -> 23 parts <=120 s"}
