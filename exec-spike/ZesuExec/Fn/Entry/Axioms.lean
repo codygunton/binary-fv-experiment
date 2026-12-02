@@ -1,8 +1,20 @@
-import ZesuExec.Fn.Entry.Proof
+import ZesuExec.Fn.Entry.Final
 import ZesuExec.Fn.Entry.Sail
 import ZesuExec.Fn.Entry.GuestPre
 
 /-! Axiom guards for the end theorems of `Fn/Entry` (plan Verification item 4). -/
+
+/--
+info: 'ZesuExec.Fn.Entry.start_call_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_call_of
+
+/--
+info: 'ZesuExec.Fn.Entry.start_spec_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZesuExec.Fn.Entry.start_spec_of
 
 /--
 info: 'ZesuExec.Fn.Entry.start_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

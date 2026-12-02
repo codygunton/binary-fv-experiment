@@ -14,6 +14,15 @@
   {"item": "F1", "dir": "ZesuExec/Fn/F1", "converted": true, "functions": [
    {"ns": "F1", "lean_ns": "ZesuExec.Fn.F1", "dir": "ZesuExec/Fn/F1",
     "symbols": ["array_list.Aligned([32]u8,null).ensureTotalCapacity"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "_start", "dir": "ZesuExec/Fn/Entry", "converted": true, "functions": [
+   {"ns": "_start", "lean_ns": "ZesuExec.Fn.Entry", "dir": "ZesuExec/Fn/Entry",
+    "symbols": ["_start", "_zisk_main", "root.main"], "rodata": []},
+   {"ns": "_zisk_main", "lean_ns": "ZesuExec.Fn.Entry.ZiskMain", "dir": "ZesuExec/Fn/Entry/ZiskMain",
+    "symbols": [], "rodata": []},
+   {"ns": "main", "lean_ns": "ZesuExec.Fn.Entry.RootMain", "dir": "ZesuExec/Fn/Entry/RootMain",
+    "symbols": [], "rodata": []},
+   {"ns": "root.guestMain", "lean_ns": "ZesuExec.Fn.Entry.GuestCallee",
+    "dir": "ZesuExec/Fn/Entry/GuestCallee", "symbols": [], "rodata": []}]}
  ]
 }

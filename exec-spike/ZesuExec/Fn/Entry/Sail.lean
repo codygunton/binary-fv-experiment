@@ -1,4 +1,4 @@
-import ZesuExec.Fn.Entry.Proof
+import ZesuExec.Fn.Entry.Final
 import ZesuExec.Sail.Run
 
 /-!

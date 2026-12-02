@@ -2100,3 +2100,21 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+
+## S38.5 `_start` converted (CvStart, 2026-12-02, branch `cv-start`)
+
+- **Layout:** `Addr.lean`, `Image.lean` (generated; `_start`'s image holds the code of `_start`,
+  `_zisk_main`, `root.main`; `ZiskMain/`, `RootMain/`, `GuestCallee/` only register `addr%`
+  names, D-S38.5-Start-a); `Spec.lean` (`Contract img`: any `guestMain` contract over `img`,
+  D-S38.5-Start-b); `Step.lean`, `Runs.lean` (32 fetches and `run` over `image`), `Lemmas.lean`
+  (`elfM`, `init_elfM`, D-S38.5-Start-c), `Proof.lean` (`start_call_of`, `start_spec_of`);
+  `Final.lean` (`start_call`, `start_spec`, `alloc_initM` at `zesuImage`); `Sail.lean`,
+  `GuestPre.lean` (`start_guestMain`, the `P`/`guestMain`-contract statement) unchanged but
+  for imports.
+- **Cones (`build.py --cone`, before → after):** `Spec.lean` 11 → 15, `Proof.lean` 8 → 9,
+  `Sail.lean` 7 → 7, `GuestPre.lean` 6 → 6; new `Step` 11, `Runs` 10, `Lemmas` 10, `Final` 8.
+- **Hashes:** `lake exe zesu-status` byte-identical to `map/status.json` (all 35 functions);
+  axiom lists unchanged; new guards `start_call_of`, `start_spec_of` `[propext,
+  Classical.choice, Quot.sound]`.
+- **Build:** whole tree 15.3 min (1084 jobs, after the directory build); slowest new module
+  `Fn/Entry/Runs` 2.3 s; hungriest new module `Fn/Entry/Runs` 1.51 GiB.
