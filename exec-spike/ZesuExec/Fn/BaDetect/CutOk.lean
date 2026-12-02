@@ -11,7 +11,7 @@ and `s0`), from `Core`.
 
 namespace ZesuExec.Fn.BaDetect
 open ZesuExec ZesuExec.Machine ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.HashMap
-open ZesuExec.Fn.MergeInPlace (ovL)
+variable {img : Image}
 
 theorem ovL_mem {l : List (Nat × Sym)} {i : Nat} {s : Sym} (h : ovL l i = some s) : (i, s) ∈ l := by
   unfold ovL at h
@@ -29,7 +29,7 @@ theorem hov_of {env : Env} {m : Machine} {l : List (Nat × Sym)}
   have := h _ (ovL_mem hs)
   simpa using this
 
-theorem frame_regionOk {σ : Sig} (hpre : Pre σ) : RegionOk ((σ.fb, frameN), frameR) := by
+theorem frame_regionOk {σ : Sig img} (hpre : Pre σ) : RegionOk ((σ.fb, frameN), frameR) := by
   have h1 := (fp_ge hpre).1
   have h2 := (fp_ge hpre).2
   have h3 := fb_toNat hpre
@@ -39,7 +39,7 @@ theorem frame_regionOk {σ : Sig} (hpre : Pre σ) : RegionOk ((σ.fb, frameN), f
   · simp only [frameR, if_true, writable, inRange, decide_eq_true_eq, Bool.and_eq_true]
     rw [h3]; simp only [frameN, stackN, hmStk, Layout.ramLo, Layout.ramHi] at h1 h2 ⊢; omega
 
-theorem frame_present {σ : Sig} {m : Machine} (hc : Core σ m) :
+theorem frame_present {σ : Sig img} {m : Machine} (hc : Core σ m) :
     ∀ j < frameN, (m.mem (σ.fb + w j)).isSome := by
   intro j hj
   have hpre := hc.1
@@ -53,7 +53,7 @@ theorem frame_present {σ : Sig} {m : Machine} (hc : Core σ m) :
     omega
   simpa [this] using hs
 
-theorem frm_eval {σ : Sig} {m : Machine} (hc : Core σ m) (regs : List (Word × Nat)) :
+theorem frm_eval {σ : Sig img} {m : Machine} (hc : Core σ m) (regs : List (Word × Nat)) :
     (Sym.ptr 0 0).eval (entryEnv m (frm σ :: regs)) = m.reg 2 ∧
     (Sym.ptr 0 frameN).eval (entryEnv m (frm σ :: regs)) = m.reg 8 := by
   have hpre := hc.1
@@ -67,9 +67,9 @@ theorem frm_eval {σ : Sig} {m : Machine} (hc : Core σ m) (regs : List (Word ×
     omega
 
 /-- `CutOK`'s premises for a frame-only cut. -/
-theorem cutF {σ : Sig} {m : Machine} (hc : Core σ m) :
+theorem cutF {σ : Sig img} {m : Machine} (hc : Core σ m) :
     Env.WF (entryEnv m [frm σ]) SF ∧ Match (entryEnv m [frm σ]) SF m ∧
-      RodataLoaded zesuImage m := by
+      RodataLoaded img m := by
   refine ⟨entry_wf [((σ.fb, frameN), frameR)] (by simpa using frame_regionOk hc.1) (by simp),
     entry_match ?_ ?_ (by simp), hc.2.1⟩
   · refine hov_of ?_

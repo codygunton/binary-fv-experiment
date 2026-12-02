@@ -7,6 +7,11 @@ import ZesuExec.Fn.Rotate.C10572.Image
 import ZesuExec.Fn.Rotate.C12629.Image
 import ZesuExec.Fn.F1.Image
 import ZesuExec.Fn.Memset.Image
+import ZesuExec.Fn.BaDetect.Image
+import ZesuExec.Fn.BaDetect.HmPutKA.Image
+import ZesuExec.Fn.BaDetect.HmGopCS.Image
+import ZesuExec.Fn.BaDetect.HmGopU.Image
+import ZesuExec.Fn.BaDetect.HmIdxA.Image
 
 /-!
 # The global image and the converted functions' images
@@ -34,3 +39,18 @@ theorem ZesuExec.Fn.F1.image_sub : ZesuExec.Fn.F1.image.Sub ZesuExec.zesuImage :
 
 theorem ZesuExec.Fn.Memset.image_sub : ZesuExec.Fn.Memset.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [21, 22]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.image_sub : ZesuExec.Fn.BaDetect.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [51, 52, 53]) (ri := [100, 99]) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmPutKA.image_sub : ZesuExec.Fn.BaDetect.HmPutKA.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmGopCS.image_sub : ZesuExec.Fn.BaDetect.HmGopCS.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmGopU.image_sub : ZesuExec.Fn.BaDetect.HmGopU.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.BaDetect.HmIdxA.image_sub : ZesuExec.Fn.BaDetect.HmIdxA.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := []) (ri := []) (by decide +kernel)

@@ -10,7 +10,7 @@ are unchanged has the same metadata, counts, capacity, arrays and used slots, so
 
 namespace ZesuExec.Fn.BaDetect
 open ZesuExec ZesuExec.Machine ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.HashMap
-open ZesuExec.Fn.MergeInPlace (FrameU64)
+variable {img : Image}
 
 theorem rd_congr {m m' : Machine} {b : Word} {off n : Nat}
     (h : ∀ t < n, m'.mem (b + w (off + t)) = m.mem (b + w (off + t))) :
@@ -209,7 +209,7 @@ theorem valAt_inBlock {l : Lay} {m : Machine} {h : Word} (hl : l.Ok) (hw : WfB l
 
 /-- The bytes `TrackOkX` reads: the two headers in `self`, the heads of the two maps' blocks,
 and each live inner map's header (in `committed_storage`'s values) and block head. -/
-def TRead (σ : Sig) (m : Machine) (exA : Nat → Prop) (a : Word) : Prop :=
+def TRead (σ : Sig img) (m : Machine) (exA : Nat → Prop) (a : Word) : Prop :=
   InRange σ.hK 16 a ∨ InRange σ.hC 16 a ∨ InHead m σ.hK a ∨ InHead m σ.hC a ∨
     ∃ i, Live σ m exA i ∧ MapBytes m (inner σ m i) a
 
@@ -221,7 +221,7 @@ theorem inHead_inBlock {l : Lay} {m : Machine} {h a : Word} (hl : l.Ok) (ha : In
   omega
 
 /-- A byte `TrackOkX` reads is in one of the two headers or in a tracker block. -/
-theorem tread_tblk {σ : Sig} {L : List (Word × Nat)} {m : Machine} {exA exW : Nat → Prop}
+theorem tread_tblk {σ : Sig img} {L : List (Word × Nat)} {m : Machine} {exA exW : Nat → Prop}
     (ht : TrackOkX σ L m exA exW) {a : Word} (ha : TRead σ m exA a) :
     InRange σ.hK 16 a ∨ InRange σ.hC 16 a ∨ TBlk σ m exA a := by
   rcases ha with h | h | h | h | ⟨i, hl, h | h⟩
@@ -232,7 +232,7 @@ theorem tread_tblk {σ : Sig} {L : List (Word × Nat)} {m : Machine} {exA exW : 
   · exact .inr (.inr (.inr (.inl (valAt_inBlock csLay_ok ht.2.2.1.1 hl.1 hl.2.1 h))))
   · exact .inr (.inr (.inr (.inr ⟨i, hl, inHead_inBlock slotLay_ok h⟩)))
 
-theorem live_iff {σ : Sig} {m m' : Machine} {exA : Nat → Prop} (sC : Same csLay m m' σ.hC)
+theorem live_iff {σ : Sig img} {m m' : Machine} {exA : Nat → Prop} (sC : Same csLay m m' σ.hC)
     (i : Nat) : Live σ m' exA i ↔ Live σ m exA i := by
   unfold Live
   by_cases hne : mdp m σ.hC = 0
@@ -242,7 +242,7 @@ theorem live_iff {σ : Sig} {m m' : Machine} {exA : Nat → Prop} (sC : Same csL
     · rintro ⟨h1, h2, h3, h4⟩; exact ⟨h1, h2, (sC.used hne h2).mp h3, h4⟩
     · rintro ⟨h1, h2, h3, h4⟩; exact ⟨h1, h2, (sC.used hne h2).mpr h3, h4⟩
 
-theorem trackOk_frame {σ : Sig} {L : List (Word × Nat)} {m m' : Machine}
+theorem trackOk_frame {σ : Sig img} {L : List (Word × Nat)} {m m' : Machine}
     {exA exW : Nat → Prop} (ht : TrackOkX σ L m exA exW)
     (hp : ∀ a, (m.mem a).isSome → (m'.mem a).isSome)
     (hmem : ∀ a, TRead σ m exA a → m'.mem a = m.mem a) : TrackOkX σ L m' exA exW := by

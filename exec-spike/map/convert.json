@@ -17,6 +17,18 @@
     "rodata": [["0x801136d8", 32]]}]},
   {"item": "Memset", "dir": "ZesuExec/Fn/Memset", "converted": true, "functions": [
    {"ns": "memset", "lean_ns": "ZesuExec.Fn.Memset", "dir": "ZesuExec/Fn/Memset",
-    "symbols": ["memset"], "rodata": []}]}
+    "symbols": ["memset"], "rodata": []}]},
+  {"item": "BAD", "dir": "ZesuExec/Fn/BaDetect", "converted": true, "functions": [
+   {"ns": "BAD", "lean_ns": "ZesuExec.Fn.BaDetect", "dir": "ZesuExec/Fn/BaDetect",
+    "symbols": ["transition.BaTracker.detectAndRecord__anon_2554"],
+    "rodata": [["0x8010fdb0", 8], ["0x80115680", 32]]},
+   {"ns": "HmPutKA", "lean_ns": "ZesuExec.Fn.BaDetect.HmPutKA", "dir": "ZesuExec/Fn/BaDetect/HmPutKA",
+    "symbols": [], "rodata": []},
+   {"ns": "HmGopCS", "lean_ns": "ZesuExec.Fn.BaDetect.HmGopCS", "dir": "ZesuExec/Fn/BaDetect/HmGopCS",
+    "symbols": [], "rodata": []},
+   {"ns": "HmGopU", "lean_ns": "ZesuExec.Fn.BaDetect.HmGopU", "dir": "ZesuExec/Fn/BaDetect/HmGopU",
+    "symbols": [], "rodata": []},
+   {"ns": "HmIdxA", "lean_ns": "ZesuExec.Fn.BaDetect.HmIdxA", "dir": "ZesuExec/Fn/BaDetect/HmIdxA",
+    "symbols": [], "rodata": []}]}
  ]
 }

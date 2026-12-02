@@ -2112,3 +2112,16 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 346 (whole tree) + 10 (directory), build minutes 21 (wall);
   slowest new module `Fn/Memset/Image` 1.4 s; hungriest new module `Fn/Memset/Image` 1.41 GiB.
   Ledger 917 (CvMemset).
+## S38.5 BAD (CvBAD, 2026-12-02, branch `cv-bad`)
+
+- **Converted:** `transition.BaTracker.detectAndRecord__anon_2554` (plan and proved items over any
+  image; four draft hash-map contracts and `memset`'s contract as hypotheses in `Sig img`). No
+  end theorem yet, so no statement hashes; item states unchanged.
+- **Cones (`build.py --cone`, modules before → after):** `Spec.lean` 9 → 14, `Plan.lean` 8 → 8,
+  `Proof.lean` 4 → 4, `RunDefs.lean` 14 → 13, `HashMap.lean` 16 → 17, `Contracts.lean` 15 → 15
+  (estimated wall of `RunDefs`' cone 119 s → 18 s); new `Frame.lean` 14.
+- Runs over `BAD.image` instead of `zesuImage`: `Run/R1..R3` 92 / 109 / 94 s, 13.0 / 14.4 /
+  5.5 GiB → 4.5 / 9.7 / 9.8 s, 1.8 / 2.7 / 2.2 GiB.
+- **Build:** modules rebuilt 346 (whole tree), build minutes 20 (wall); slowest new module
+  `Fn/BaDetect/Image` 1.8 s; hungriest new module `Fn/BaDetect/Image` 1.47 GiB. Ledger 918
+  (CvBAD).

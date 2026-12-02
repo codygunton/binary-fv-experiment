@@ -3824,3 +3824,5 @@
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:30Z", "fn": "memset", "item": "S38.5 convert Memset", "kind": "infra", "agent": "CvMemset", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemset", "ts": "2026-12-02T10:29:39Z", "outcome": "closed", "note": "Memset converted (S38.5); hashes and axioms unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T13:51:25Z", "fn": "BAD", "item": "S38.5 convert BAD", "kind": "infra", "agent": "CvBAD", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvBAD", "ts": "2026-12-02T14:26:09Z", "outcome": "closed", "note": "BAD converted (S38.5); spec/pre/post hashes unchanged; open items stay open"}

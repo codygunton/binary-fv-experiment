@@ -2367,3 +2367,16 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions unchanged (memset `3441b0952bab8e7b`/`f88371003e3ed891`/`c1002285e1c75410`); axiom
   guards unchanged plus `memset_spec_of`; `make -C tools/zmap map test` rc 0 (181 OK);
   `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: memset converted. Ledger 917.
+
+## S38.5 BAD converted (CvBAD, 2026-12-02, branch `cv-bad`)
+- `map/convert.json` item `BAD`: `BAD` (rodata `0x8010fdb0:8`, `0x80115680:32`) and the four
+  assumed hash-map callees `HmPutKA`, `HmGopCS`, `HmGopU`, `HmIdxA` (no code; D-S38.5-BAD-a);
+  `zmap gen`: `Fn/BaDetect/{,Hm*/}Addr.lean`, `Image.lean`, `Image/All.lean`. Contracts, `Sig
+  img` (callee contracts incl. `Memset.Contract img`, `img.RoRange`), `Pre`, plan
+  (`zesu_plan BAD (img) over image`), runs over `BAD.image`, lemmas and the 12 proved items over
+  any image; no end theorem, so no `Final.lean` (D-S38.5-BAD-b). `Frame.lean`: `ovL`, `FrameU64`
+  copied from `MergeInPlace`. Open items stay open.
+- Checks: `tools/build.py` whole tree rc 0 (346 rebuilt); `zesu-status`: spec/pre/post hashes of
+  all 35 functions unchanged, BAD's cuts/callees hashes changed (plan over image), BAD item states
+  unchanged (8 cut lemmas, 4 leaves); `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: BAD converted. Ledger 918.
