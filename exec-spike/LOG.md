@@ -2589,3 +2589,11 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
   layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: `_start`
   converted (6 of 35).
+## S38.5 integration (CvIntegrate, 2026-12-02, branch `cv-all`)
+- Fourteen `cv-*` heads merged on `8cbbc61a` (D-S38.5-Int-a–h); `Entry/Final` imports
+  `Alloc/Final`.
+- Checks: `tools/build.py` whole tree rc 0 (708 of 1212 rebuilt, 55 min wall with memory waits);
+  `zesu-status`: spec/pre/post hashes, theorem flags, hypotheses and open lists of all 35
+  functions equal to `8cbbc61a`'s `map/status.json`; `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (forbidden, layering, image check, map freshness, `zmap check` PASS);
+  `zmap convert status`: 33 of 35 converted, ready B10553, B9057.

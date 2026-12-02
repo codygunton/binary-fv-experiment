@@ -3874,3 +3874,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvAbort", "ts": "2026-12-02T11:43:37Z", "outcome": "closed", "note": "S38.5 zkvm_abort converted; hashes and axiom lists unchanged; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:39:15Z", "fn": "_start", "item": "S38.5 convert _start", "kind": "infra", "agent": "CvStart", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvStart", "ts": "2026-12-02T12:15:01Z", "outcome": "closed", "note": "S38.5 _start converted; hashes identical; checks pass"}
+{"schema": 2, "rec": "start", "id": 922, "ts": "2026-12-02T15:04:55Z", "fn": null, "item": "S38.5 integrate cv-* branches into cv-all", "kind": "infra", "agent": "CvIntegrate", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 922, "agent": "CvIntegrate", "ts": "2026-12-02T16:16:44Z", "outcome": "closed", "note": "S38.5: 14 cv-* heads integrated on cv-all (33 of 35 converted); build, hashes, map test, verify pass"}

@@ -1,6 +1,6 @@
 import ZesuExec.Fn.Entry.Proof
 import ZesuExec.Image.All
-import ZesuExec.Fn.Alloc.NonVacuous
+import ZesuExec.Fn.Alloc.Final
 
 /-!
 # The entry chain at the global image (programme plan S38.5)
