@@ -1,5 +1,5 @@
 import ZesuExec.Fn.Scratch.FreeProof
-import ZesuExec.Fn.Scratch.RemapProof
+import ZesuExec.Fn.Scratch.RS.Axioms
 import ZesuExec.Fn.Scratch.NonVacuous
 import ZesuExec.Fn.Scratch.AllocProof
 import ZesuExec.Fn.Scratch.AllocNonVacuous
@@ -11,12 +11,6 @@ info: 'ZesuExec.Fn.Scratch.FS.fs_sail' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms ZesuExec.Fn.Scratch.FS.fs_sail
-
-/--
-info: 'ZesuExec.Fn.Scratch.RS.rs_sail' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms ZesuExec.Fn.Scratch.RS.rs_sail
 
 /--
 info: 'ZesuExec.Fn.Scratch.FS.pre_nonvacuous' depends on axioms: [propext, Quot.sound]

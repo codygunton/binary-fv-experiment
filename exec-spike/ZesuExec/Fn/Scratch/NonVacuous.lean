@@ -1,4 +1,5 @@
-import ZesuExec.Fn.Scratch.RemapProof
+import ZesuExec.Fn.Scratch.FreeProof
+import ZesuExec.Fn.Scratch.RS.Spec
 import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsFree
