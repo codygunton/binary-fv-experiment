@@ -2443,3 +2443,13 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   7b910a6f (all 35 functions; F6 `cuts`/`callees` and item locations changed); `make -C tools/zmap
   map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness,
   `zmap check` PASS); `zmap convert status`: F6 converted (8 of 35). Ledger 919 (CvF6).
+
+## S38.5 SA (CvSA, 2026-12-02, branch `cv-sa`)
+- SA (`scratch_arena.alloc`) converted into `Fn/Scratch/SA` on `fefe0307`; outside the directory
+  only import lines and SA's own lines: `Scratch/Snap` (`AllocSpec` → `SA.Spec`),
+  `Scratch/AllocNonVacuous` (`AllocProof` → `SA.Final`), `Scratch/Axioms` (`AllocProof` →
+  `SA.Axioms`; the `sa_spec`/`sa_sail` guards moved there), `Image/All.lean` (generated).
+- Checks: `tools/build.py` whole tree rc 0 (1086 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `fefe0307` (SA cuts/callees changed); `make -C tools/zmap map test` rc 0,
+  181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
+  PASS); `zmap convert status`: SA converted (8 of 35). Ledger 919 (CvSA).

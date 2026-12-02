@@ -40,6 +40,9 @@
     "symbols": ["rlp_decode.nextUint64"], "rodata": []}]},
   {"item": "F6", "dir": "ZesuExec/Fn/F6", "converted": true, "functions": [
    {"ns": "F6", "lean_ns": "ZesuExec.Fn.F6", "dir": "ZesuExec/Fn/F6",
-    "symbols": ["rlp_decode.decodeParentHeader"], "rodata": [["0x80114fb8", 80], ["0x801152b0", 16]]}]}
+    "symbols": ["rlp_decode.decodeParentHeader"], "rodata": [["0x80114fb8", 80], ["0x801152b0", 16]]}]},
+  {"item": "SA", "dir": "ZesuExec/Fn/Scratch/SA", "converted": true, "functions": [
+   {"ns": "SA", "lean_ns": "ZesuExec.Fn.Scratch.SA", "dir": "ZesuExec/Fn/Scratch/SA",
+    "symbols": ["scratch_arena.alloc"], "rodata": [["0x801136d8", 32]]}]}
   ]
  }

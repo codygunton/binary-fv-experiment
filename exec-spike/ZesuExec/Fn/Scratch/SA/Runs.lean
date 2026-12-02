@@ -1,8 +1,11 @@
-import ZesuExec.Fn.Scratch.Runs
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Scratch.SA.Lemmas
+import ZesuExec.Fn.Scratch.SA.Image
 
 /-!
 # `scratch_arena.alloc` (`SA+0x0`): symbolic runs
+
+On `SA.image`: the function's code and `alt_fl_alloc`'s vtable (rodata), from which the run reads
+the child's `alloc`.
 
 Regions: 0 the 64-byte frame below the entry `sp`, 1 the `ScratchArena` at `ctx = a0` (`child.ptr`
 at 0, `child.vtable` at 8, known to hold `alt_fl_alloc.vtable+0x0`, `chunks` at 16, `last_chunk_size` at 24);
@@ -15,9 +18,7 @@ its null test.
 -/
 
 namespace ZesuExec.Fn.Scratch
-open ZesuExec ZesuExec.Sym ZesuExec.Fn.Alloc
-
-def allocEntryS : Nat := addr% SA
+open ZesuExec ZesuExec.Sym ZesuExec.Fn.Scratch.SA
 
 def aCutsS : List Nat := [addr% SA, addr% SA + 0x40, addr% SA + 0x7c, addr% SA + 0xd8, addr% SA + 0xdc]
 
@@ -42,10 +43,10 @@ def SAJ : SState := Fn.entryState ovAJ [frame64R, arenaR, capR] knownS
 def SAS : SState := Fn.entryState ovIn [frame64R, arenaR] knownS
 def SAN : SState := Fn.entryState ovAN [frame64R, arenaR, hdrR] knownS
 
-sym_run saRunE := run zesuImage aCutsS 64 addr% SA SAE
-sym_run saRunJ := run zesuImage aCutsS 64 addr% SA + 0x40 SAJ
-sym_run saRunS := run zesuImage aCutsS 64 addr% SA + 0x7c SAS
-sym_run saRunR := run zesuImage aCutsS 64 addr% SA + 0xd8 SAS
-sym_run saRunN := run zesuImage aCutsS 64 addr% SA + 0xdc SAN
+sym_run saRunE := run SA.image aCutsS 64 addr% SA SAE
+sym_run saRunJ := run SA.image aCutsS 64 addr% SA + 0x40 SAJ
+sym_run saRunS := run SA.image aCutsS 64 addr% SA + 0x7c SAS
+sym_run saRunR := run SA.image aCutsS 64 addr% SA + 0xd8 SAS
+sym_run saRunN := run SA.image aCutsS 64 addr% SA + 0xdc SAN
 
 end ZesuExec.Fn.Scratch

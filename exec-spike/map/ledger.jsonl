@@ -3840,3 +3840,5 @@
 {"schema": 2, "rec": "stop", "id": 918, "agent": "CvF3", "ts": "2026-12-02T11:34:47Z", "outcome": "closed", "note": "F3 converted; spec/pre/post hashes unchanged"}
 {"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T11:35:42Z", "fn": "F6", "item": "S38.5 convert F6", "kind": "infra", "agent": "CvF6", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 919, "agent": "CvF6", "ts": "2026-12-02T12:18:24Z", "outcome": "closed", "note": "F6 converted; spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:26:21Z", "fn": "SA", "item": "S38.5 convert SA", "kind": "infra", "agent": "CvSA", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvSA", "ts": "2026-12-02T13:23:03Z", "outcome": "closed", "note": "SA converted into Fn/Scratch/SA; spec/pre/post hashes and axiom lists unchanged (lastSize._proof_1 pinned); D-S38.5-SA-a-f"}
