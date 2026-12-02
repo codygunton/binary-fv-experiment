@@ -93,7 +93,9 @@ def fingerprint(package, cfg, graph=None):
     with open(os.path.join(package, 'lean-toolchain'), 'rb') as f:
         h.update(f.read())
     for m in sorted(g.closure(cfg['imports'])):
-        h.update(f'{m}\0{b.sha1(os.path.join(package, g.file[m]))}\0'.encode())
+        with open(os.path.join(package, g.file[m]), 'rb') as f:
+            src = hashlib.sha1(f.read()).hexdigest()
+        h.update(f'{m}\0{src}\0'.encode())
     return h.hexdigest()
 
 
