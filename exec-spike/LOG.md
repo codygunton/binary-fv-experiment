@@ -2329,3 +2329,5 @@ Per S38.8 at most one engine merge per day; nothing else merged until its target
 - **Build:** modules rebuilt 452 (engine change: `Vc/Assemble`), build minutes ≈ 171 (wall,
   including memory waits, `N=1`); slowest new module `Fn/Alloc/Auto1` 26 s; hungriest new
   module `Fn/SortBlock/C10553/Auto2` 2.47 GiB. Ledger 914 (S38Auto).
+
+## Engine merge 2026-12-02: s38-hot1 (Vc/Assemble*.lean; zesu_auto query, Auto<k> generated files)
