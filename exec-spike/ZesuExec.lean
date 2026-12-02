@@ -39,6 +39,9 @@ import ZesuExec.Fn.F3.Proof
 import ZesuExec.Fn.F3.Regions
 import ZesuExec.Fn.F3.Sail
 import ZesuExec.Fn.F3.Spec
+import ZesuExec.Fn.F4.Addr
+import ZesuExec.Fn.F4.Final
+import ZesuExec.Fn.F4.Image
 import ZesuExec.Fn.F4.Lemmas
 import ZesuExec.Fn.F4.Proof
 import ZesuExec.Fn.F4.Regions

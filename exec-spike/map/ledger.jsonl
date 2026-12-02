@@ -3826,3 +3826,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvFreeF", "ts": "2026-12-02T11:24:00Z", "outcome": "closed", "note": "FreeF converted into Fn/Alloc/FreeF; hashes and axioms unchanged"}
 {"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T09:59:47Z", "fn": "AllocF", "item": "S38.5 convert AllocF", "kind": "infra", "agent": "CvAllocF", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 918, "agent": "CvAllocF", "ts": "2026-12-02T12:22:12Z", "outcome": "closed", "note": "AllocF converted in Fn/Alloc (on FreeF 3aa0e495); spec/pre/post hashes and axiom lists unchanged; Alloc.contract into Alloc/Final"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T12:27:03Z", "fn": "F4", "item": "S38.5 convert F4", "kind": "infra", "agent": "CvF4", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 919, "agent": "CvF4", "ts": "2026-12-02T13:14:05Z", "outcome": "closed", "note": "F4 converted; hashes unchanged"}

@@ -1,14 +1,14 @@
 import ZesuExec.Fn.F4.Lemmas
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
-# `ToOwned.Pre` is satisfiable
+# `ToOwned.PreAt` is satisfiable
 
-Given the allocator's assumptions `A`, a machine `m0` with the allocator state `A.Heap [] m0` and
-the image's rodata loaded, and a window of RAM (4 KiB at `ramAddr+0x0` and the 8-byte memcpy
+Given an image `img` whose read-only bytes lie below RAM (`Image.RoRange`), the allocator's
+assumptions `A`, a machine `m0` with the allocator state `A.Heap [] m0` and the image's rodata
+loaded, and a window of RAM (4 KiB at `ramAddr+0x0` and the 8-byte memcpy
 staging word `Layout.extraParams = extraParamsAddr+0x0`) outside the allocator's memory `A.Priv []`,
-the machine `wit m0` satisfies `Pre eb A [] []` for every element size `eb`: it is `m0` with the
+the machine `wit m0` satisfies `PreAt img eb A [] []` for every element size `eb`: it is `m0` with the
 window overwritten by an empty list `{items.ptr = 1, 0, 0}` at `ramAddr+0x300`, an allocator object
 `{0, vtable}` at `ramAddr+0x400`, a 24-byte result at `ramAddr+0x200`, the stack below
 `sp = ramAddr+0x100`, and a zero staging word.
@@ -55,9 +55,9 @@ theorem win_add_scratch {a : Word} {k n t : Nat} (ha : a.toNat = k)
     Win (a + BitVec.ofNat 64 t) := by
   unfold Win; rw [toNat_add_ofNat (by omega), ha]; omega
 
-theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
-    (h0 : A.Heap [] m0) (hro : RodataLoaded zesuImage m0)
-    (hwin : ∀ a, Win a → ¬ A.Priv [] a) : Pre eb A [] [] (wit m0) := by
+theorem pre_satisfiable (eb : Nat) {img : Image} [Image.RoRange img] (A : AllocContract img)
+    (m0 : Machine) (h0 : A.Heap [] m0) (hro : RodataLoaded img m0)
+    (hwin : ∀ a, Win a → ¬ A.Priv [] a) : PreAt img eb A [] [] (wit m0) := by
   have r2 : (wit m0).reg 2 = plat% ramAddr + 0x100 := rfl
   have r10 : (wit m0).reg 10 = plat% ramAddr + 0x200 := rfl
   have r11 : (wit m0).reg 11 = plat% ramAddr + 0x300 := rfl
@@ -89,7 +89,7 @@ theorem pre_satisfiable (eb : Nat) (A : AllocContract zesuImage) (m0 : Machine)
   refine ⟨?_, ?_, by unfold RetAligned; rw [show (wit m0).reg 1 = plat% romAddr from rfl]; decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a b h
-    have ha := zesu_rodata_low h; unfold Layout.ramLo at ha
+    have ha := rodata_low h; unfold Layout.ramLo at ha
     have hw : ¬ Win (BitVec.ofNat 64 a) := by
       unfold Win; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
     simp only [wit, hw, if_false]; exact hro a b h

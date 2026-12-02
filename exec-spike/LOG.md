@@ -2373,3 +2373,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
   PASS); `zmap convert status`: AllocF converted (7 of 35). Ledger 918 (CvAllocF; the start
   record first got id 917, already used by CvFreeF on its branch, renumbered).
+
+## S38.5 F4 (CvF4, 2026-12-02, branch `cv-f4`)
+- F4 converted on `fefe0307` (AllocF, FreeF): `Addr`/`Image` generated, `Spec` (`ToOwned.PreAt`,
+  `PostAt`, `F4.Contract img`), runs over `F4.image`, `Lemmas`/`Witness` generic in the image,
+  `Proof` (`f4_contract_of`), `Final` (`ToOwned.Pre`/`Post`, `F4.Pre`/`Post`, `f4_spec_of`,
+  `f4_spec`, `pre_nonvacuous`, `ToOwned.remap_step` for F5). Outside the directory only import
+  lines: `TX/Cuts`, `DTF/Cuts` (`F4.Proof` → `F4.Final`), `F5/Spec` (`F4.Spec` → `F4.Final`),
+  `ZesuExec.lean` (D-S38.5-F4-a–f).
+- Checks: see the commit message. Ledger 919 (CvF4).

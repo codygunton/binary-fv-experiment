@@ -2129,3 +2129,19 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - Modules rebuilt ≈ 330 (the cones of `Alloc/Inv` and the regenerated `Image/All.lean`); build
   minutes ≈ 71 (whole tree 45, under memory admission); slowest new module `Alloc/Final` 0.7 s;
   hungriest new module `Alloc/Final` 1.10 GiB. Ledger 918 (CvAllocF).
+
+## S38.5 F4 converted (CvF4, 2026-12-02, branch `cv-f4`)
+- `array_list.Aligned([32]u8,null).toOwnedSlice` converted (on AllocF's `fefe0307`): generated
+  `Addr.lean`/`Image.lean` (`F4.image` with the `alt_fl_alloc.vtable` segment), `Spec`
+  (`ToOwned.PreAt img`, `PostAt img`, `F4.Contract img`), runs over `F4.image`, `Lemmas`/`Witness`
+  generic in the image, `Proof` (`f4_contract_of`), `Final` (`ToOwned.Pre`/`Post`, `F4.Pre`/`Post`
+  with their old text; `f4_spec_of`, `f4_spec`, `pre_nonvacuous` unchanged) (D-S38.5-F4-a–f).
+- Hashes: spec/pre/post of all 35 functions unchanged, TX/DTF cuts/callees unchanged (after
+  pinning the old `NeZero` auxiliary proof, D-S38.5-F4-b). Axiom lists unchanged (`f4_spec`,
+  `f4_sail`, `f4_spec_of`, new `f4_contract_of`: propext, Classical.choice, Quot.sound;
+  `post_snapshot`: propext).
+- Cones: `F4/Spec` 83 → 84, `F4/Proof` 71 → 78, new `F4/Final` 77 (no reduction until F5, TX,
+  DTF import only `F4/Spec`).
+- Modules rebuilt ≈ 540 (F4's cone, then the regenerated `Image/All.lean` and `F4/Final`'s
+  importers); build minutes ≈ 34 (whole tree 30, under memory admission); slowest new module
+  `F4/Final` 0.7 s; hungriest new module `F4/Addr` 0.88 GiB. Ledger 919 (CvF4).

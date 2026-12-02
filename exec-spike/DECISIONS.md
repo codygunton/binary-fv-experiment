@@ -1559,3 +1559,52 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `Alloc/Final` 135. The outside modules come through `Contract`/`Final`/`NonVacuous` (F1, F4,
   F5, TX, DTF, Scratch, Entry, Top). **Choice:** leave them; they shrink when those callers import
   `Alloc/Spec` only. **Rule:** a gate fails: record the measured value. **Undo:** n/a.
+
+## D-S38.5-F4-a–f. `array_list.Aligned([32]u8,null).toOwnedSlice` converted (CvF4, 2026-12-02, branch `cv-f4`)
+
+### D-S38.5-F4-a. The shared statement `ToOwned`: generic part in `F4/Spec`, old text in `F4/Final`
+- **Question:** `ToOwned.Pre`/`Post` (F4/Spec) are F4's and F5's statement; `Spec.lean` cannot
+  name `zesuImage`. **Options:** (a) move them to a module of F5 (F5 not converted, a second copy
+  clashes where both are imported); (b) `ToOwned.PreAt img`/`PostAt img` in `F4/Spec`, `ToOwned.Pre`,
+  `ToOwned.Post`, `F4.Pre`, `F4.Post` with their old names and text in `F4/Final`; the helpers
+  (`listPtr` … `vtable`) stay in `F4/Spec` under their names. **Choice:** (b), agreed with CvF5
+  (F5's `Final` imports `F4/Final` for `ToOwned.Pre`/`Post`). `F5/Spec`'s import line `F4.Spec` →
+  `F4.Final` (cone 74). **Rule:** S38.5 layout; Rule 7 (statements identical). **Undo:** move the
+  two definitions back into `F4/Spec`.
+
+### D-S38.5-F4-b. `Pre`/`Post` in `Final` take the old auxiliary `NeZero 32` proof
+- **Question:** moved into `Final.lean`, `ToOwned.Pre`'s register literals abstracted a new
+  `Pre._proof_1 : NeZero (31 + 1)` (the old `Pre` reused `listPtr._proof_1` of `Spec.lean`): F4 and
+  F5 spec/pre/post hashes changed (F4 pre `0c01966448399c85` → `0ed069ac06345ff4`). **Choice:**
+  `attribute [local instance high] listPtr._proof_1` in `Final`'s section (as Ae-g, F2b, L5392-b);
+  all hashes equal again. **Rule:** Rule 7. **Undo:** n/a.
+
+### D-S38.5-F4-c. The image-generic theorem is `f4_contract_of`; `f4_spec_of` keeps its statement
+- **Question:** RECIPE step 5 names the image theorem `f_spec_of`, but `F4.f4_spec_of (A) L items`
+  (at `zesuImage`, generic in the allocator) is the end theorem TX and DTF call, and callers may
+  change only import lines. **Choice:** `f4_contract_of (img) [RoRange img] (h : image.Sub img)
+  (hF0 : F0.Contract img) : Contract img` in `Proof.lean`; `f4_spec_of`, `f4_spec` in `Final`
+  with unchanged statements; both guarded in `F4/Axioms.lean`. **Rule:** anything else: fewer
+  trusted lines (no caller edits). **Undo:** rename.
+
+### D-S38.5-F4-d. Shared lemmas generalised in place; `remap_step` kept at `zesuImage` for F5
+- **Question:** `F4/Lemmas`, `Witness`, `Regions` are imported by the unconverted F5 proof.
+  **Choice:** generic in `{img}` with the same names (`Entry`, `Inv`, `alloc_step`, … ,
+  `pre_satisfiable` with `[RoRange img]`; `rodata_low` replaces `zesu_rodata_low`); the F0 call
+  is `remap_step_of (hF0 : F0.Contract img)`; `ToOwned.remap_step` (old statement at `zesuImage`,
+  by `F0.f0_spec_of zesuImage F0.image_sub`) is in `F4/Final` for F5's proof, which then builds with
+  no edit; delete it when F5 is converted (CvF5 copies the lemmas into `Fn/F5`). `run_reaches_sub`
+  (`run_reaches'` for a run over a sub-image) is in `F4/Lemmas`. **Rule:** smaller scope.
+  **Undo:** revert `F4/Lemmas`, `Witness`.
+
+### D-S38.5-F4-e. `F4.image` carries `alt_fl_alloc.vtable`; `Snap` imports `Alloc/Spec`
+- **Choice:** `rodata [["0x801136d8", 32]]` (F4 loads `remap`/`alloc`/`free` from the vtable,
+  as F1); `F4/Snap` imported `Alloc/Snap` only for `Alloc.arenaB`, now in `Alloc/Spec`.
+  **Rule:** S38.5 layout. **Undo:** n/a.
+
+### D-S38.5-F4-f. Cones until F5, TX, DTF are converted
+- **Measured:** `build.py --cone` before → after: `F4/Spec` 83 → 84, `Regions` 79 → 82, `Lemmas`
+  76 → 80, `Runs` 72 → 79, `Proof` 71 → 78, `Witness` 75 → 78, new `Final` 77; `Snap` 8, `Sail` 6.
+  The 74 outside modules come through `F4/Final` (F5, TX, DTF and their importers). **Choice:** leave them;
+  they shrink when F5, TX and DTF import only `F4/Spec`. **Rule:** a gate fails: record the measured
+  value. **Undo:** n/a.

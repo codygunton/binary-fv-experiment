@@ -4,7 +4,7 @@ import ZesuExec.Fn.DTF.BufRows
 import ZesuExec.Fn.F0.Final
 import ZesuExec.Fn.F1.Final
 import ZesuExec.Fn.F2.Proof
-import ZesuExec.Fn.F4.Proof
+import ZesuExec.Fn.F4.Final
 import ZesuExec.Fn.TX.Proof
 import ZesuExec.Fn.Preserve
 import ZesuExec.Vc.Tactics
