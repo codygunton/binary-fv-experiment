@@ -13,6 +13,7 @@ import ZesuExec.Fn.MergeInPlace.C9098.Image
 import ZesuExec.Fn.AeLessThan.Image
 import ZesuExec.Fn.BaLessThan.Image
 import ZesuExec.Fn.Memmove.Image
+import ZesuExec.Fn.Memset.Image
 
 /-!
 # The global image and the converted functions' images
@@ -58,3 +59,6 @@ theorem ZesuExec.Fn.BaLessThan.image_sub : ZesuExec.Fn.BaLessThan.image.Sub Zesu
 
 theorem ZesuExec.Fn.Memmove.image_sub : ZesuExec.Fn.Memmove.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [20]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Memset.image_sub : ZesuExec.Fn.Memset.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [21, 22]) (ri := []) (by decide +kernel)

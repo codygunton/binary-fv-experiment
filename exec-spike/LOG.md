@@ -2396,3 +2396,15 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
   layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: memmove
   converted (6 of 35).
+
+## S38.5 Memset converted (CvMemset, 2026-12-02, branch `cv-memset`)
+- `map/convert.json` item `Memset` (`ns memset`, symbol `memset`, no rodata), `converted: true`;
+  `zmap gen`: `Fn/Memset/Addr.lean`, `Image.lean` (two segments), `Image/All.lean`
+  (`Memset.image_sub`). `Spec.lean` imports `Addr`, `Fn/Base`; `Contract img` (D-S38.5-Memset-a).
+  `Table.lean`, `Proof.lean` over `image`: `memset_spec_image`, `memset_spec_of`; `Final.lean`:
+  `memset_spec := memset_spec_of zesuImage image_sub`, `nvMachine`, `pre_nonvacuous`. Callers
+  `BaDetect/Plan`, `C10553/Ip1Lib`, `C9057/Callees`, `ZesuExec.lean` import `Memset.Final`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions unchanged (memset `3441b0952bab8e7b`/`f88371003e3ed891`/`c1002285e1c75410`); axiom
+  guards unchanged plus `memset_spec_of`; `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: memset converted. Ledger 917.

@@ -3832,3 +3832,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvL5392", "ts": "2026-12-02T11:24:03Z", "outcome": "closed", "note": "L5392 converted; hashes and axioms unchanged"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:14Z", "fn": "memmove", "item": "S38.5 convert Memmove", "kind": "infra", "agent": "CvMemmove", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemmove", "ts": "2026-12-02T10:41:28Z", "outcome": "closed", "note": "Memmove converted (Spec/Run/Final; Proof forwards for SortBlock C10553 Plan); hashes and axiom lists unchanged"}
+{"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:30Z", "fn": "memset", "item": "S38.5 convert Memset", "kind": "infra", "agent": "CvMemset", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemset", "ts": "2026-12-02T10:29:39Z", "outcome": "closed", "note": "Memset converted (S38.5); hashes and axioms unchanged"}

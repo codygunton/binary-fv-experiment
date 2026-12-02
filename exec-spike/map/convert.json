@@ -32,6 +32,9 @@
     "symbols": ["transition.BaTracker.computeHash__anon_5051__struct_5392.lessThan"], "rodata": []}]},
   {"item": "Memmove", "dir": "ZesuExec/Fn/Memmove", "converted": true, "functions": [
    {"ns": "memmove", "lean_ns": "ZesuExec.Fn.Memmove", "dir": "ZesuExec/Fn/Memmove",
-    "symbols": ["memmove"], "rodata": []}]}
+    "symbols": ["memmove"], "rodata": []}]},
+  {"item": "Memset", "dir": "ZesuExec/Fn/Memset", "converted": true, "functions": [
+   {"ns": "memset", "lean_ns": "ZesuExec.Fn.Memset", "dir": "ZesuExec/Fn/Memset",
+    "symbols": ["memset"], "rodata": []}]}
  ]
 }
