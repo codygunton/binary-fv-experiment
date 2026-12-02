@@ -57,6 +57,18 @@
    {"ns": "sparseRoot", "lean_ns": "ZesuExec.Fn.SszRoot.Sparse", "dir": "ZesuExec/Fn/SszRoot",
     "symbols": ["ssz_output.sparseRoot"], "rodata": [["0x80113728", 32], ["0x80113748", 32], ["0x80113768", 32], ["0x80113788", 32], ["0x801137a8", 32], ["0x801137c8", 32], ["0x801137e8", 32], ["0x80113808", 32], ["0x80113828", 32], ["0x80113848", 32], ["0x80113868", 32], ["0x80113888", 32], ["0x801138a8", 32], ["0x801138c8", 32], ["0x801138e8", 32], ["0x80113908", 32], ["0x80113928", 32], ["0x80113948", 32], ["0x80113968", 32], ["0x80113988", 32], ["0x801139a8", 32], ["0x801139c8", 32], ["0x801139e8", 32], ["0x80113a08", 32], ["0x80113a28", 32], ["0x80113a48", 32], ["0x801154c0", 32]]},
    {"ns": "progressiveRootAt", "lean_ns": "ZesuExec.Fn.SszRoot.Prog", "dir": "ZesuExec/Fn/SszRoot/Prog",
-    "symbols": ["ssz_output.progressiveRootAt"], "rodata": []}]}
+    "symbols": ["ssz_output.progressiveRootAt"], "rodata": []}]},
+  {"item": "MergeInPlace", "dir": "ZesuExec/Fn/MergeInPlace", "converted": true, "functions": [
+   {"ns": "R7964", "lean_ns": "ZesuExec.Fn.MergeInPlace.C7964", "dir": "ZesuExec/Fn/MergeInPlace/C7964",
+    "symbols": ["sort.block.mergeInPlace__anon_7964"], "rodata": []},
+   {"ns": "R10916", "lean_ns": "ZesuExec.Fn.MergeInPlace.C10916", "dir": "ZesuExec/Fn/MergeInPlace/C10916",
+    "symbols": ["sort.block.mergeInPlace__anon_10916"], "rodata": []},
+   {"ns": "R11564", "lean_ns": "ZesuExec.Fn.MergeInPlace.C11564", "dir": "ZesuExec/Fn/MergeInPlace/C11564",
+    "symbols": ["sort.block.mergeInPlace__anon_11564"], "rodata": []},
+   {"ns": "R9098", "lean_ns": "ZesuExec.Fn.MergeInPlace.C9098", "dir": "ZesuExec/Fn/MergeInPlace/C9098",
+    "symbols": ["sort.block.mergeInPlace__anon_9098"], "rodata": []}]},
+  {"item": "Ae", "dir": "ZesuExec/Fn/AeLessThan", "converted": true, "functions": [
+   {"ns": "Ae", "lean_ns": "ZesuExec.Fn.AeLessThan", "dir": "ZesuExec/Fn/AeLessThan",
+    "symbols": ["main.buildAccessedEntries__struct_5732.lt"], "rodata": []}]}
   ]
  }

@@ -6,6 +6,6 @@ namespace ZesuExec.Fn.MergeInPlace.C9098
 open ZesuExec ZesuExec.Sym ZesuExec.Vc
 open ZesuExec.Fn.Rotate (revAt rev)
 
-theorem R9098.leaf_614_1 : ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan.leaves 2147960704)[1]!) := by leaf_diag
+theorem R9098.leaf_614_1 : ∀ (img : ZesuExec.Image), ZesuExec.Vc.LeafGoal (_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img) ((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).cuts[9]!) (((_root_.ZesuExec.Fn.MergeInPlace.C9098.R9098.plan img).leaves 2147960704)[1]!) := by intro img; leaf_diag
 
 end ZesuExec.Fn.MergeInPlace.C9098

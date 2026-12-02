@@ -1,7 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.C7964.Vc
 import ZesuExec.Fn.MergeInPlace.C7964.Auto
-import ZesuExec.Fn.Rotate.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.MergeInPlace.Words
 
 /-!
 # `sort.block.mergeInPlace__anon_7964`: cut lemmas and leaves
@@ -39,7 +38,7 @@ macro "rgoal" : tactic => `(tactic| (
   rw [reg_at hm' _]
   simp (disch := decide) only [SState.reg, Sym.eval, BinOp.eval, envN, envP, envC, envR, envE, env0,
     entryEnv, Env.base, Env.setVars, List.getD_cons_succ, List.getD_cons_zero, Nat.reduceEqDiff,
-    if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, Rotate.add_big, Rotate.mul_big, Rotate.add_neg',
+    if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, add_big, mul_big, add_neg',
     Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]))
 
 set_option hygiene false in
@@ -56,13 +55,13 @@ macro "conds_tac" : tactic => `(tactic| (
     BitVec.ult, bne_iff_ne, beq_iff_eq, ne_eq, Bool.not_eq_true, decide_eq_true_eq,
     decide_eq_false_iff_not, Bool.not_eq_true', Fin.reduceOfNat, Fin.isValue,
     List.getD_cons_succ, List.getD_cons_zero] at hc
-  try simp (disch := decide) only [ofInt_m16, Rotate.add_big, Rotate.mul_big, Rotate.add_neg', Nat.reducePow,
+  try simp (disch := decide) only [ofInt_m16, add_big, mul_big, add_neg', Nat.reducePow,
     Nat.reduceSub] at hc
   try simp only [BitVec.ofInt_ofNat, BitVec.toNat_eq] at hc
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod] at hc
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod] at hc))
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod] at hc))
 
 set_option hygiene false in
 /-- Name the facts every leaf uses: bounds, `sp`, the registers `hR`, the conditions `hc`. -/
@@ -87,7 +86,7 @@ macro "conds_tac0" : tactic => `(tactic| (
     BitVec.ult, bne_iff_ne, beq_iff_eq, ne_eq, Bool.not_eq_true, decide_eq_true_eq,
     decide_eq_false_iff_not, Bool.not_eq_true', Fin.reduceOfNat, Fin.isValue,
     List.getD_cons_succ, List.getD_cons_zero] at hc
-  try simp (disch := decide) only [ofInt_m16, Rotate.add_big, Rotate.mul_big, Rotate.add_neg', Nat.reducePow,
+  try simp (disch := decide) only [ofInt_m16, add_big, mul_big, add_neg', Nat.reducePow,
     Nat.reduceSub] at hc
   try simp only [BitVec.ofInt_ofNat, BitVec.toNat_eq] at hc
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
@@ -115,15 +114,15 @@ macro "bud" : tactic => `(tactic| (
   try dsimp only
   simp only [bOut, bF, bFp, bFc, bFj, bR0, bR1, bS0, bS1, bT0, bT1, bJ, bL, bLp, bLc, bLj, Q, QL,
     Rb, LST, ROT, N, ix, dx, bound]
-  try simp (disch := decide) only [Rotate.reg_of_lt hm']
+  try simp (disch := decide) only [reg_of_lt hm']
   try simp (disch := decide) only [SState.reg, Sym.eval, BinOp.eval, envN, envP, envC, envR, envE,
     env0, entryEnv, Env.base, Env.setVars, List.getD_cons_succ, List.getD_cons_zero,
-    Nat.reduceEqDiff, if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]
+    Nat.reduceEqDiff, if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, add_big, mul_big,
+    add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod]
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod]
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod]
   try simp (disch := omega) only [Nat.add_zero, Nat.add_sub_cancel_left, Nat.mul_div_cancel_left, Nat.mul_div_cancel]
   omega))
 
@@ -134,15 +133,15 @@ macro "bud0" : tactic => `(tactic| (
   try dsimp only
   simp only [bOut, bF, bFp, bFc, bFj, bR0, bR1, bS0, bS1, bT0, bT1, bJ, bL, bLp, bLc, bLj, Q, QL,
     Rb, LST, ROT, N, ix, dx, bound]
-  try simp (disch := decide) only [Rotate.reg_of_lt hm']
+  try simp (disch := decide) only [reg_of_lt hm']
   try simp (disch := decide) only [SState.reg, Sym.eval, BinOp.eval, envN, envP, envC, envR, envE,
     env0, entryEnv, Env.base, Env.setVars, List.getD_cons_succ, List.getD_cons_zero,
-    Nat.reduceEqDiff, if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]
+    Nat.reduceEqDiff, if_false, Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, add_big, mul_big,
+    add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod]
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod]))
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod]))
 
 set_option hygiene false in
 /-- `rgoal` for the entry's leaves: the loads of `A` and `B` first. -/
@@ -152,7 +151,7 @@ macro "rgoal0" : tactic => `(tactic| (
     Nat.reduceEqDiff, if_false]
   try simp only [env0_aS, env0_aE, env0_bS, env0_bE]
   try simp (disch := decide) only [Sym.eval, BinOp.eval, env0, entryEnv, Env.base,
-    Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, Rotate.add_big, Rotate.mul_big, Rotate.add_neg',
+    Fin.reduceOfNat, Fin.isValue, hR, ofInt_m16, add_big, mul_big, add_neg',
     Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat]))
 
 set_option hygiene false in
@@ -1148,24 +1147,24 @@ theorem R7964.leaf_78c_5 : LeafGoal R7964.plan R7964.plan.cuts[15]! (R7964.plan.
 
 /-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
 compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
-theorem R7964.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
-theorem R7964.run_54 : run zesuImage cutPcs 400 cOut SN = some runOut_leaves := runOut
-theorem R7964.run_70 : run zesuImage cutPcs 400 cFj SN = some runFj_leaves := runFj
-theorem R7964.run_74 : run zesuImage cutPcs 400 cF (SP cfg 6 []) = some runF_leaves := runF
-theorem R7964.run_b4 : run zesuImage cutPcs 400 cFp (SP cfg 20 [(30, .ptr 0 0x20)]) = some runFp_leaves := runFp
-theorem R7964.run_d8 : run zesuImage cutPcs 400 cFc (SC 31 30) = some runFc_leaves := runFc
-theorem R7964.run_124 : run zesuImage cutPcs 400 cR0 SN = some runR0_leaves := runR0
-theorem R7964.run_148 : run zesuImage cutPcs 400 cR1 (SR 28 29) = some runR1_leaves := runR1
-theorem R7964.run_314 : run zesuImage cutPcs 400 cS0 SN = some runS0_leaves := runS0
-theorem R7964.run_33c : run zesuImage cutPcs 400 cS1 (SR 29 30) = some runS1_leaves := runS1
-theorem R7964.run_508 : run zesuImage cutPcs 400 cT0 SN = some runT0_leaves := runT0
-theorem R7964.run_524 : run zesuImage cutPcs 400 cT1 (SR 6 7) = some runT1_leaves := runT1
-theorem R7964.run_6f0 : run zesuImage cutPcs 400 cJ SN = some runJ_leaves := runJ
-theorem R7964.run_728 : run zesuImage cutPcs 400 cL (SP cfg 17 []) = some runL_leaves := runL
-theorem R7964.run_768 : run zesuImage cutPcs 400 cLp (SP cfg 18 [(28, .ptr 0 0x20)]) = some runLp_leaves := runLp
-theorem R7964.run_78c : run zesuImage cutPcs 400 cLc (SC 29 28) = some runLc_leaves := runLc
-theorem R7964.run_724 : run zesuImage cutPcs 400 cLj SN = some runLj_leaves := runLj
-theorem R7964.run_7cc : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+theorem R7964.run_0 : run image cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R7964.run_54 : run image cutPcs 400 cOut SN = some runOut_leaves := runOut
+theorem R7964.run_70 : run image cutPcs 400 cFj SN = some runFj_leaves := runFj
+theorem R7964.run_74 : run image cutPcs 400 cF (SP cfg 6 []) = some runF_leaves := runF
+theorem R7964.run_b4 : run image cutPcs 400 cFp (SP cfg 20 [(30, .ptr 0 0x20)]) = some runFp_leaves := runFp
+theorem R7964.run_d8 : run image cutPcs 400 cFc (SC 31 30) = some runFc_leaves := runFc
+theorem R7964.run_124 : run image cutPcs 400 cR0 SN = some runR0_leaves := runR0
+theorem R7964.run_148 : run image cutPcs 400 cR1 (SR 28 29) = some runR1_leaves := runR1
+theorem R7964.run_314 : run image cutPcs 400 cS0 SN = some runS0_leaves := runS0
+theorem R7964.run_33c : run image cutPcs 400 cS1 (SR 29 30) = some runS1_leaves := runS1
+theorem R7964.run_508 : run image cutPcs 400 cT0 SN = some runT0_leaves := runT0
+theorem R7964.run_524 : run image cutPcs 400 cT1 (SR 6 7) = some runT1_leaves := runT1
+theorem R7964.run_6f0 : run image cutPcs 400 cJ SN = some runJ_leaves := runJ
+theorem R7964.run_728 : run image cutPcs 400 cL (SP cfg 17 []) = some runL_leaves := runL
+theorem R7964.run_768 : run image cutPcs 400 cLp (SP cfg 18 [(28, .ptr 0 0x20)]) = some runLp_leaves := runLp
+theorem R7964.run_78c : run image cutPcs 400 cLc (SC 29 28) = some runLc_leaves := runLc
+theorem R7964.run_724 : run image cutPcs 400 cLj SN = some runLj_leaves := runLj
+theorem R7964.run_7cc : run image cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
 
 zesu_assemble R7964
 

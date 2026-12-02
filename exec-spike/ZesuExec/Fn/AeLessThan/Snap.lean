@@ -12,7 +12,7 @@ evaluates it on the snapshots by `decide`.
 -/
 
 namespace ZesuExec.Fn.AeLessThan
-open ZesuExec.Fn.MergeInPlace
+open ZesuExec.Fn.MergeInPlace (lexLt)
 
 structure Snap where
   /-- `x1 … x31` at entry -/

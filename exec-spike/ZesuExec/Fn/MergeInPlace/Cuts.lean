@@ -16,7 +16,7 @@ Cut states (regions in order):
   `mem.rotate`; the compiled loop addresses an element pair by these biased pointers).
 * `SE c`: the frame with the saved registers as `known` words `var (32 + r)` (the epilogue).
 
-`Common c m mh` is what every cut after the prologue keeps; `Items m mh G` states the items.
+`Common c img m mh` is what every cut after the prologue keeps; `Items m mh G` states the items.
 The step lemmas (`Steps.lean`) turn a leaf's `Match` into these: `step_none` (no writable
 region), `step_copy` (an element copied into the frame), `step_swap` (two elements exchanged);
 `Lemmas.lean` has `entry_step` (the prologue), `early_post` and `epi_post` (the returns).
@@ -64,14 +64,14 @@ def envE (c : Cfg) (m mh : Machine) : Env :=
 /-! ## What every cut keeps -/
 
 section
-variable (c : Cfg)
+variable (c : Cfg) (img : Image)
 
 /-- `sp` and `s0` as the prologue sets them, the kept registers unchanged (`ra` is not: a copy may
 use it as scratch and reload it from its slot), the saved
 registers in their slots, the frame present, memory changed only in the output range and the
 frame, rodata loaded. -/
 def Common (m mh : Machine) : Prop :=
-  RodataLoaded zesuImage mh ∧ mh.reg 2 = frame c m ∧ mh.reg 8 = m.reg 2 ∧
+  RodataLoaded img mh ∧ mh.reg 2 = frame c m ∧ mh.reg 8 = m.reg 2 ∧
   (∀ i ∈ c.kept, mh.reg (Fin.ofNat 32 i) = m.reg (Fin.ofNat 32 i)) ∧
   (∀ s ∈ c.saved, ∀ t < 8, mh.mem (frame c m + w (s.1 + t)) =
     some (byteOf (m.reg (Fin.ofNat 32 s.2)) t)) ∧
@@ -98,19 +98,19 @@ def JoinR (m : Machine) (G : Nat → Nat → Byte) (as ae : Nat) : Prop :=
 
 end
 
-/-! ## Facts from `Pre` -/
+/-! ## Facts from `PreAt` -/
 
 section
-variable {c : Cfg} {m : Machine}
+variable {c : Cfg} {img : Image} {m : Machine}
 
-theorem pre_items (h : Pre c m) : Layout.ramLo ≤ (ptr m).toNat ∧ (ptr m).toNat + 32 * bE m ≤ Layout.ramHi := by
+theorem pre_items (h : PreAt c img m) : Layout.ramLo ≤ (ptr m).toNat ∧ (ptr m).toNat + 32 * bE m ≤ Layout.ramHi := by
   have := h.2.2.2.2.2.2.2.2.2.2.1
   simp [Machine.writable, Machine.inRange] at this; exact ⟨this.1, this.2⟩
 
-theorem pre_hfit (h : Pre c m) : (ptr m).toNat + 32 * bE m < 2 ^ 64 := by
+theorem pre_hfit (h : PreAt c img m) : (ptr m).toNat + 32 * bE m < 2 ^ 64 := by
   have := (pre_items h).2; unfold Layout.ramHi at this; omega
 
-theorem pre_frame (h : Pre c m) : (frame c m).toNat = (m.reg 2).toNat - c.fs ∧
+theorem pre_frame (h : PreAt c img m) : (frame c m).toNat = (m.reg 2).toNat - c.fs ∧
     Layout.ramLo ≤ (frame c m).toNat ∧ (m.reg 2).toNat ≤ Layout.ramHi ∧
     Layout.ramLo + c.fs ≤ (m.reg 2).toNat := by
   obtain ⟨-, ⟨-, hlo, hhi, -⟩, -⟩ := h
@@ -120,10 +120,10 @@ theorem pre_frame (h : Pre c m) : (frame c m).toNat = (m.reg 2).toNat - c.fs ∧
   have : (m.reg 2).toNat < 2 ^ 64 := (m.reg 2).isLt
   refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
-theorem pre_runs (h : Pre c m) : aS m ≤ aE m ∧ aE m = bS m ∧ bS m ≤ bE m :=
+theorem pre_runs (h : PreAt c img m) : aS m ≤ aE m ∧ aE m = bS m ∧ bS m ≤ bE m :=
   ⟨h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1⟩
 
-theorem pre_disj (h : Pre c m) : Disjoint (ptr m, 32 * bE m) (frame c m, c.fs) :=
+theorem pre_disj (h : PreAt c img m) : Disjoint (ptr m, 32 * bE m) (frame c m, c.fs) :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem slice_addr32 {n e o : Nat} {p : Word} (hfit : p.toNat + 32 * n < 2 ^ 64) (he : e < n)
@@ -132,7 +132,7 @@ theorem slice_addr32 {n e o : Nat} {p : Word} (hfit : p.toNat + 32 * n < 2 ^ 64)
   exact toNat_add_ofNat (by omega)
 
 /-- An element of the output range is written only inside it. -/
-theorem in_out (h : Pre c m) {e o : Nat} (he1 : aS m ≤ e) (he : e < bE m) (ho : o < 32) :
+theorem in_out (h : PreAt c img m) {e o : Nat} (he1 : aS m ≤ e) (he : e < bE m) (ho : o < 32) :
     Writes c m (ptr m + w (32 * e + o)) := by
   left
   have hfit := pre_hfit h
@@ -141,16 +141,16 @@ theorem in_out (h : Pre c m) {e o : Nat} (he1 : aS m ≤ e) (he : e < bE m) (ho 
   rw [slice_addr32 hfit he ho, toNat_add_ofNat (by omega)]
   omega
 
-theorem frame_addr (h : Pre c m) {j : Nat} (hj : j < c.fs) :
+theorem frame_addr (h : PreAt c img m) {j : Nat} (hj : j < c.fs) :
     (frame c m + w j).toNat = (frame c m).toNat + j := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   exact toNat_add_ofNat (by unfold Layout.ramHi at hhi; omega)
 
-theorem in_frame (h : Pre c m) {j : Nat} (hj : j < c.fs) : Writes c m (frame c m + w j) := by
+theorem in_frame (h : PreAt c img m) {j : Nat} (hj : j < c.fs) : Writes c m (frame c m + w j) := by
   right; unfold InRange; rw [frame_addr h hj]; omega
 
 /-- A slice address is not a frame address. -/
-theorem slice_ne_frame (h : Pre c m) {e o j : Nat} (he : e < bE m) (ho : o < 32) (hj : j < c.fs) :
+theorem slice_ne_frame (h : PreAt c img m) {e o j : Nat} (he : e < bE m) (ho : o < 32) (hj : j < c.fs) :
     ptr m + w (32 * e + o) ≠ frame c m + w j := by
   intro heq
   have h1 := congrArg BitVec.toNat heq
@@ -160,10 +160,11 @@ theorem slice_ne_frame (h : Pre c m) {e o j : Nat} (he : e < bE m) (ho : o < 32)
   have := elem_lt (E := 32) he ho
   omega
 
-theorem rodata_not_items (h : Pre c m) {a b : Nat} (hb : zesuImage.rodataByte? a = some b) {e o : Nat}
+theorem rodata_not_items [Image.RoRange img] (h : PreAt c img m) {a b : Nat}
+    (hb : img.rodataByte? a = some b) {e o : Nat}
     (he : e < bE m) (ho : o < 32) : BitVec.ofNat 64 a ≠ ptr m + w (32 * e + o) := by
   intro heq
-  have := zesu_rodata_range hb
+  have := Image.RoRange.range hb
   have hr := (pre_items h).1
   have h1 := congrArg BitVec.toNat heq
   rw [slice_addr32 (pre_hfit h) he ho, BitVec.toNat_ofNat] at h1
@@ -171,10 +172,11 @@ theorem rodata_not_items (h : Pre c m) {a b : Nat} (hb : zesuImage.rodataByte? a
   rw [Nat.mod_eq_of_lt (by omega)] at h1
   omega
 
-theorem rodata_ne_frame (h : Pre c m) {a b : Nat} (hb : zesuImage.rodataByte? a = some b) {j : Nat}
+theorem rodata_ne_frame [Image.RoRange img] (h : PreAt c img m) {a b : Nat}
+    (hb : img.rodataByte? a = some b) {j : Nat}
     (hj : j < c.fs) : BitVec.ofNat 64 a ≠ frame c m + w j := by
   intro he
-  have := zesu_rodata_range hb
+  have := Image.RoRange.range hb
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   have h2 := congrArg BitVec.toNat he
   unfold Layout.rodataHi at this; unfold Layout.ramLo at hlo
@@ -213,13 +215,14 @@ theorem reg_at {env : Env} {S : SState} {m' : Machine} (hm : Match env S m') (r 
 /-- The items as a byte function hold `G`. -/
 abbrev Items (m mh : Machine) (G : Nat → Nat → Byte) : Prop := SliceIs 32 (bE m) (ptr m) mh G
 
-theorem common_step {c : Cfg} {m mh m' : Machine} (h : Pre c m) (hc : Common c m mh)
+theorem common_step {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    (h : PreAt c img m) (hc : Common c img m mh)
     (hso : ∀ a, (∀ j < c.fs, a ≠ frame c m + w j) →
       ¬ (∃ e o, aS m ≤ e ∧ e < bE m ∧ o < 32 ∧ a = ptr m + w (32 * e + o)) → m'.mem a = mh.mem a)
     (hfr : ∀ s ∈ c.saved, ∀ t < 8, m'.mem (frame c m + w (s.1 + t)) = mh.mem (frame c m + w (s.1 + t)))
     (hpres : ∀ j < c.fs, (m'.mem (frame c m + w j)).isSome)
     (hk : ∀ i ∈ [2, 8] ++ c.kept, m'.reg (Fin.ofNat 32 i) = mh.reg (Fin.ofNat 32 i)) :
-    Common c m m' := by
+    Common c img m m' := by
   obtain ⟨hro, h2, h8, hkept, hsv, -, hout⟩ := hc
   refine ⟨fun a b hb => ?_, ?_, ?_, fun i hi => ?_, fun s hs t ht => ?_, hpres,
     fun a ha => ?_⟩

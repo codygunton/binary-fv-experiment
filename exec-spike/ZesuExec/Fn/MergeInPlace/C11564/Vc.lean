@@ -46,7 +46,7 @@ abbrev f (m : Machine) : Word := frame cfg m
 
 /-- What every cut after the prologue states. -/
 def At (pc : Nat) (m mh : Machine) : Prop :=
-  Pre cfg m ∧ mh.pc.toNat = pc ∧ Common cfg m mh ∧ SlotsAre mh (f m) (baseS m)
+  PreAt cfg image m ∧ mh.pc.toNat = pc ∧ Common cfg image m mh ∧ SlotsAre mh (f m) (baseS m)
 
 def FirstS (m : Machine) (G : Nat → Nat → Byte) (as ae curr size : Nat) : Prop :=
   Round cfg m G as ae ∧ as < ae ∧ First (cfg.key m) G (el G as) ae (bE m) curr size
@@ -176,7 +176,7 @@ def aLj (m mh : Machine) : Prop := At cLj m mh ∧ ∃ G as ae curr size, Items 
   LastS m G as ae curr (size / 2) ∧ 0 < size ∧ AsL mh as ∧
   RegsAre mh (eqL m G as ae ++ [(9, w curr), (6, w (size / 2)), (7, w size)])
 
-def aEp (m mh : Machine) : Prop := Pre cfg m ∧ mh.pc.toNat = cEp ∧ Common cfg m mh ∧ ∃ G,
+def aEp (m mh : Machine) : Prop := PreAt cfg image m ∧ mh.pc.toNat = cEp ∧ Common cfg image m mh ∧ ∃ G,
   Items m mh G ∧ MergeOf (cfg.key m) (X m) (Y m) (win G (aS m) (bE m))
 
 /-! ## Budgets -/
@@ -193,8 +193,6 @@ def Q (m mh : Machine) : Nat := Qf (bE m) (ix mh 9) (Rb m)
 def QS (m mh : Machine) : Nat := Qf (bE m) (sl mh 0x50) (Rb m)
 /-- …during `binaryLast`. -/
 def QL (m mh : Machine) : Nat := Qf (bE m) (sl mh 0x48 - sl mh 0x30 + sl mh 0x50) (Rb m)
-
-def bound : Nat := 2 ^ 100
 
 def bOut (m mh : Machine) : Nat := Q m mh + Rb m + 20
 def bFv (m mh : Machine) : Nat := Q m mh + ROT m + LST m + K m * (ix mh 31 - ix mh 10) + 40
@@ -225,7 +223,7 @@ def bLj (m mh : Machine) : Nat := QL m mh + K m * ix mh 6 + 45
 def xE : Cut Machine where
   pc := entry
   S := S0 cfg
-  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ Pre cfg m
+  A := fun m mh => mh = m ∧ mh.pc.toNat = entry ∧ PreAt cfg image m
   env := fun m _ => env0 cfg m
   budget := fun _ _ => bound
 
@@ -256,7 +254,7 @@ def xEp : Cut Machine where
   env := fun m mh => envE cfg m mh
   budget := fun _ _ => 15
 
-def vcPlan : Plan Machine zesuImage where
+def vcPlan : Plan Machine image where
   cuts := [xE, xOut, xFv, xF, xFn, xFj, xFp, xFc, xR0, xR1, xS0, xS1, xT0, xT1, xJ, xLv, xL, xLn,
     xLj, xLp, xLc, xEp]
   fuel := 400

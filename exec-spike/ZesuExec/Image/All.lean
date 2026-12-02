@@ -21,6 +21,11 @@ import ZesuExec.Fn.Scratch.RS.Image
 import ZesuExec.Fn.Sha256.Image
 import ZesuExec.Fn.SszRoot.Image
 import ZesuExec.Fn.SszRoot.Prog.Image
+import ZesuExec.Fn.MergeInPlace.C7964.Image
+import ZesuExec.Fn.MergeInPlace.C10916.Image
+import ZesuExec.Fn.MergeInPlace.C11564.Image
+import ZesuExec.Fn.MergeInPlace.C9098.Image
+import ZesuExec.Fn.AeLessThan.Image
 
 /-!
 # The global image and the converted functions' images
@@ -90,3 +95,18 @@ theorem ZesuExec.Fn.SszRoot.Sparse.image_sub : ZesuExec.Fn.SszRoot.Sparse.image.
 
 theorem ZesuExec.Fn.SszRoot.Prog.image_sub : ZesuExec.Fn.SszRoot.Prog.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [28]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C7964.image_sub : ZesuExec.Fn.MergeInPlace.C7964.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [17]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C10916.image_sub : ZesuExec.Fn.MergeInPlace.C10916.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [19]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C11564.image_sub : ZesuExec.Fn.MergeInPlace.C11564.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [18]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C9098.image_sub : ZesuExec.Fn.MergeInPlace.C9098.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [50]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.AeLessThan.image_sub : ZesuExec.Fn.AeLessThan.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [48]) (ri := []) (by decide +kernel)

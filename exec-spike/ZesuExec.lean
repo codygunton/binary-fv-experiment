@@ -64,7 +64,7 @@ import ZesuExec.Fn.F5.Final
 import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
-import ZesuExec.Fn.MergeInPlace.C10916.Proof
+import ZesuExec.Fn.MergeInPlace.C10916.Final
 import ZesuExec.Fn.BaLessThan.Proof
 import ZesuExec.Fn.SortBlock.C10553.Leaves
 import ZesuExec.Fn.SortBlock.C10553.NetLeaves4
@@ -102,7 +102,7 @@ import ZesuExec.Fn.SortBlock.IpRollDrop
 import ZesuExec.Fn.SortBlock.C10553.SnapCheck
 import ZesuExec.Fn.SortBlock.C10553.NonVac
 import ZesuExec.Fn.SortBlock.C10553.Proof
-import ZesuExec.Fn.MergeInPlace.C9098.Proof
+import ZesuExec.Fn.MergeInPlace.C9098.Final
 import ZesuExec.Fn.MergeInPlace.C9098.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.Leaves
 import ZesuExec.Fn.SortBlock.C9057.NetLeaves
@@ -178,11 +178,11 @@ import ZesuExec.Fn.SortBlock.C9057.IpXBs2
 import ZesuExec.Fn.SortBlock.C9057.SnapCheck
 import ZesuExec.Fn.SortBlock.C9057.NonVac
 import ZesuExec.Fn.MergeInPlace.C10916.SnapCheck
-import ZesuExec.Fn.MergeInPlace.C11564.Proof
+import ZesuExec.Fn.MergeInPlace.C11564.Final
 import ZesuExec.Fn.MergeInPlace.C11564.SnapCheck
-import ZesuExec.Fn.MergeInPlace.C7964.Proof
+import ZesuExec.Fn.MergeInPlace.C7964.Final
 import ZesuExec.Fn.MergeInPlace.C7964.SnapCheck
-import ZesuExec.Fn.AeLessThan.Proof
+import ZesuExec.Fn.AeLessThan.Final
 import ZesuExec.Fn.MemSwap.C9080.Proof
 import ZesuExec.Fn.Preserve
 import ZesuExec.Fn.Rotate.C10572.Final

@@ -1,6 +1,7 @@
 import ZesuExec.Fn.MergeInPlace.Spill
 import ZesuExec.Fn.MergeInPlace.Slice
 import ZesuExec.Fn.AeLessThan.Spec
+import ZesuExec.Fn.Base
 
 /-!
 # `sort.block.mergeInPlace__anon_9098`: the family contract for 24-byte elements
@@ -16,7 +17,8 @@ the element size and a callee stack replaces both files; the generic parts of th
 (`Cfg`, `u64`, `ptr`, `aS`…`bE`, `frame`, the model, `rot`, the cut states without elements, the
 frame slots of `Spill`) are used as they are.
 
-`Pre` and `Post` are the shared ones with these changes (see `Fn/MergeInPlace/Spec.lean`).
+`PreAt c img` (over the image `img`; programme plan S38.5) and `Post` are the shared ones with these
+changes (see `Fn/MergeInPlace/Spec.lean`); `Final.lean` states `Pre c` (`PreAt c zesuImage`).
 -/
 
 namespace ZesuExec.Fn.MergeInPlace.C9098
@@ -45,8 +47,9 @@ def stk : Nat := c.fs + cs
 /-- The lowest stack byte the copy or its callee writes. -/
 def low (m : Machine) : Word := m.reg 2 - BitVec.ofNat 64 (stk c)
 
-def Pre (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m (stk c) ∧ RetAligned m ∧
+/-- The precondition over the image `img` (`Final.lean`: `Pre c` is `PreAt c zesuImage`). -/
+def PreAt (img : Image) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m (stk c) ∧ RetAligned m ∧
   Machine.readable (m.reg 11).toNat 16 = true ∧ (∀ j < 16, (m.mem (m.reg 11 + BitVec.ofNat 64 j)).isSome) ∧
   Machine.readable (m.reg 12).toNat 16 = true ∧ (∀ j < 16, (m.mem (m.reg 12 + BitVec.ofNat 64 j)).isSome) ∧
   aS m ≤ aE m ∧ aE m = bS m ∧ bS m ≤ bE m ∧

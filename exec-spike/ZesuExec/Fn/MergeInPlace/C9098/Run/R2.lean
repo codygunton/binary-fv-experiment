@@ -8,7 +8,7 @@ namespace ZesuExec.Fn.MergeInPlace.C9098
 open ZesuExec ZesuExec.Sym
 
 -- (runs)
-sym_run runR1 := run zesuImage cutPcs 400 cR1 (SR cfg 13 14)
-sym_run runS1 := run zesuImage cutPcs 400 cS1 (SR cfg 10 11)
+sym_run runR1 := run image cutPcs 400 cR1 (SR cfg 13 14)
+sym_run runS1 := run image cutPcs 400 cS1 (SR cfg 10 11)
 
 end ZesuExec.Fn.MergeInPlace.C9098
