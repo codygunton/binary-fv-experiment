@@ -2599,3 +2599,22 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to `8cbbc61a`'s `map/status.json`; `make -C tools/zmap map test` rc 0 (181 OK);
   `tools/verify.sh` rc 0 (forbidden, layering, image check, map freshness, `zmap check` PASS);
   `zmap convert status`: 33 of 35 converted, ready B10553, B9057.
+
+## S34 step 2 resumed: `BAD` in the converted layout (S34BadResume, 2026-12-02, branch `s34-bad-resume`)
+- Base `exec-spike` 58e6e555 (BAD converted). Ledger 923 (`--agent S34BadResume --tier 2`,
+  stopped `open`).
+- New helper module `Fn/BaDetect/Leaf.lean` (frame reads as `rd`, a leaf without stores keeps
+  memory, `frame_keep`/`leaf_regs` macros, region lemmas `ctx_ok`/`head_ok`/`sto_head`,
+  `cutHead`/`cutHeadSV` with `entry_match_sv` for `setVars` environments, `Ri_succ`, `sext8_rd`).
+- Proofs (modules `Loop`, `Ctx`, `Acct`, `Sto`, `Slot`; ≤ 40 theorems each): cut lemmas
+  `25b8`, `28e4`, `259c`, `26e8`, `2730`; leaves `26dc_0..4`, `2780_0..1`, `27dc_0..1`,
+  `287c_1`, `28f4_0`, `25b8_0..2`, `28e4_0..1`, `259c_0..2`, `26e8_0..1`, `2730_0` (28 items).
+- Cut points closed (cut lemma and every leaf): `+0x26dc`, `+0x2780`, `+0x27dc`, `+0x287c`,
+  `+0x28f4`, `+0x25b8`, `+0x28e4`, `+0x259c`, `+0x26e8` (9); with S34Irreducible's 3: **12**.
+- Open in the region: `2730_1/2` (drafted, not checked: budget arithmetic and the loop counter),
+  the call leaves (`262c_2/3`, `275c_1`, `278c_*`, `2858_0`, `28a4_0`), the store leaves
+  (`27e4_0`, `28b4_*`), the cut lemmas of `25f8`, `262c`, `275c`, `278c`, `27e4`, `2858`,
+  `2884`, `28a4`, `28b4`; the entry leaf exits to `+0x110`, outside the plan.
+- Checks: `python3 tools/build.py` whole tree rc 0 (new modules only); `make -C tools/zmap map
+  test` under the systemd scope rc 0 (181 OK; regenerated outputs restored); `tools/verify.sh`
+  rc 0 (forbidden, layering, image check, map freshness, `zmap check` PASS).

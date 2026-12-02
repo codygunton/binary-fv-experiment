@@ -2473,3 +2473,25 @@ Critical path now: Sail model (`InstsEnd` 90 s) → `Sail/Forms` (`Compressed` 2
 - Modules rebuilt 708; build 55 min wall (245 CPU min); slowest and hungriest module
   `SortBlock.C9057.Ip1Run.R21` (197 s) / `Ip1Run.R8` (24.0 GiB), both unconverted SortBlock runs
   rebuilt through the image change, not new modules.
+
+## S34 step 2 resumed (`BAD`, converted layout)
+
+**Measured.** 9 more cut points of the multi-entry region closed (12 in total), all
+closed-on-assumptions against the four draft hash-map contracts and `memset`'s contract in
+`Sig img`; 5 cut lemmas and 23 leaves, by hand (tier 2). The checkpoint (40) was not reached:
+the run stopped at its request budget. The region plan holds 22 non-entry cut points, so 40
+needs the plan extended past the region.
+
+| | value |
+|---|---|
+| spend (`zmap cost agents`) | S34BadResume $17.31; probe total $45.63 (with S34Irreducible's $28.32) |
+| $ per closed cut point | this run $1.92 (9); probe $3.80 (12), under the $6 line |
+| tokens per closed cut point (this run) | 6.27 M (6.21 M cache reads, 16.6 k output, 44 k cache writes) |
+| tier-1 share | 0% |
+| automatic share | 0% |
+
+**Implication for the forecast.** The marginal cost per closed cut point fell to about a fifth of
+the first run's once the region lemmas existed; leaves after a call (callee framing) are still
+unmeasured and the most expensive remaining class.
+- Modules rebuilt: 6 new (`Leaf`, `Loop`, `Ctx`, `Acct`, `Sto`, `Slot`) and `ZesuExec`; build
+  under 1 min; slowest/hungriest new module `Loop` (1.3 s in the build log).

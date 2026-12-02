@@ -2567,3 +2567,26 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
 - **Choice:** `Memmove/Proof.lean` and `AeLessThan/Proof.lean` (forwards to `Final.lean`) stay
   until SortBlock (B9057, B10553) converts; those two are the only unconverted functions.
   **Rule:** dispatch. **Undo:** n/a.
+
+## S34b-7 … S34b-10. S34 step 2 resumed (S34BadResume, 2026-12-02, branch `s34-bad-resume`)
+
+### S34b-7. The $6 stop rule is evaluated on the running probe total after work resumes
+- **Question:** the probe stood at $9.44 per cut point ($28.32 / 3) before this run; stop at once?
+- **Options:** stop immediately; or evaluate the probe total after each batch and stop when it
+  exceeds $6 with no way down.
+- **Choice:** the second; measured $3.80 per cut point at the end. **Rule:** the assignment says
+  continue; smaller scope of the stop (a gate not reached is reported with its value).
+- **Undo:** treat the probe as stopped at 3 cut points.
+
+### S34b-8. Helpers in a function-local module `Fn/BaDetect/Leaf.lean`
+- **Choice:** `setVars_wf` and an `entry_match` for `setVars` environments copied locally instead
+  of importing `Fn/F2`'s (S38.5 import rule). **Rule:** fewer trusted lines touched (no engine
+  change). **Undo:** delete the module and its importers.
+
+### S34b-9. Leaves `2730_1`, `2730_2` left out
+- **Question:** their drafts did not check before the budget stop. **Choice:** remove them; cut
+  point `+0x2730` stays open (its cut lemma and leaf 0 are proved). **Rule:** nothing unproved
+  on disk. **Undo:** write them in `Slot.lean`.
+
+### S34b-10. Stopped at the request budget, before the checkpoint
+- **Choice:** report 12 closed cut points and the cost; hand-off in `LOG.md`. **Undo:** continue.

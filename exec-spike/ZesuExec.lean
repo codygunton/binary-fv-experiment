@@ -430,3 +430,8 @@ import ZesuExec.Fn.TX.Snap
 import ZesuExec.Fn.Interp.ItemsD
 import ZesuExec.Fn.BaDetect.Outer
 import ZesuExec.Fn.BaDetect.Inner
+import ZesuExec.Fn.BaDetect.Loop
+import ZesuExec.Fn.BaDetect.Ctx
+import ZesuExec.Fn.BaDetect.Acct
+import ZesuExec.Fn.BaDetect.Sto
+import ZesuExec.Fn.BaDetect.Slot

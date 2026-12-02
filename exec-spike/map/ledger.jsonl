@@ -3876,3 +3876,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvStart", "ts": "2026-12-02T12:15:01Z", "outcome": "closed", "note": "S38.5 _start converted; hashes identical; checks pass"}
 {"schema": 2, "rec": "start", "id": 922, "ts": "2026-12-02T15:04:55Z", "fn": null, "item": "S38.5 integrate cv-* branches into cv-all", "kind": "infra", "agent": "CvIntegrate", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 922, "agent": "CvIntegrate", "ts": "2026-12-02T16:16:44Z", "outcome": "closed", "note": "S38.5: 14 cv-* heads integrated on cv-all (33 of 35 converted); build, hashes, map test, verify pass"}
+{"schema": 2, "rec": "start", "id": 923, "ts": "2026-12-02T16:22:17Z", "fn": "f_800cbb74", "item": "S34.2 BAD resume: multi-entry region cut points", "kind": "leaf", "agent": "S34BadResume", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 923, "agent": "S34BadResume", "ts": "2026-12-02T16:46:43Z", "outcome": "open", "note": "9 cut points closed (26dc 2780 27dc 287c 28f4 25b8 28e4 259c 26e8); 5 cut lemmas + 23 leaves; stopped at run budget"}
