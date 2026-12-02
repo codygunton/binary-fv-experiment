@@ -2347,3 +2347,76 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   **Rule:** S38.8 (no outside edit rebuilding more than 100 modules). **Undo:** when SortBlock is
   converted (or its import is switched), delete `Memmove/Proof.lean` and rename `Run.lean` to
   `Proof.lean` (update `Final.lean`, `ZesuExec.lean`).
+
+## Memset: D-S38.5-Memset-a–c. `memset` converted (CvMemset, 2026-12-02, branch `cv-memset`)
+
+### Memset D-S38.5-Memset-a. `Pre` stays in `Spec.lean`; no `PreAt`
+- **Question:** RECIPE step 3 turns `Pre` into `PreAt img`; memset's `Pre` (return address
+  aligned, destination empty or present RAM) mentions no image. **Options:** (a) `PreAt img :=`
+  the same body, `Pre` restated in `Final.lean`; (b) keep `Pre` in `Spec.lean`, `Contract img :=
+  Spec img entry bound Pre Post`. **Choice:** (b). **Rule:** anything else: fewer trusted lines.
+  **Evidence:** `Fn/Memset/Spec.lean` `Pre`. **Undo:** add `PreAt` and move `Pre` to `Final.lean`.
+
+### Memset D-S38.5-Memset-b. `nvMachine`, `pre_nonvacuous` moved from `Sail.lean` to `Final.lean`
+- **Choice:** as RECIPE step 6 (`Final.lean` holds the witness); `Sail.lean` imports `Final.lean`.
+  Names, statements and axiom lists unchanged. **Rule:** S38.5 layout. **Undo:** move them back.
+
+### Memset D-S38.5-Memset-c. Callers' import lines with cones above 100
+- **Question:** `memset_spec` moved to `Final.lean`, so `SortBlock/C10553/Ip1Lib.lean` (cone 175)
+  and `SortBlock/C9057/Callees.lean` (cone 186) must import `Memset.Final` instead of
+  `Memset.Proof`; the per-edit limit is 100 modules. **Options:** (a) leave them (they no longer
+  build); (b) change the one import line. **Choice:** (b): both import `Memset.Proof`, whose cone
+  (264) this conversion rebuilds anyway, so their cones are subsets and the branch's rebuild set
+  does not grow (whole-tree build: 346 rebuilt). `BaDetect/Plan.lean` (cone 8) likewise.
+  **Rule:** anything else: smaller scope. **Undo:** revert the three import lines with the
+  conversion.
+
+## BAD: D-S38.5-BAD-a–h. `detectAndRecord` converted (CvBAD, 2026-12-02, branch `cv-bad`)
+
+`BAD` has no end theorem (closed-on-assumptions draft, partly proved); its open items stay open.
+
+### BAD D-S38.5-BAD-a. The four hash-map callees are functions of the `BAD` item
+- **Question:** `addr% HmPutKA` (and `HmGopCS`, `HmGopU`, `HmIdxA`) need an `Addr.lean`; the four
+  are unproved, assumed by draft contracts, and not in the target set. **Options:** (a) items of
+  their own; (b) functions of the `BAD` item with `symbols: []` (empty images), as `_start` does
+  for `root.guestMain`. **Choice:** (b): `Fn/BaDetect/Hm*/Addr.lean`, `Image.lean`. **Rule:**
+  anything else: smaller scope. **Undo:** drop the four entries from `map/convert.json`, `zmap gen`.
+
+### BAD D-S38.5-BAD-b. No `Contract`, `Final.lean` or axiom guard; `Pre` keeps its name
+- **Question:** RECIPE steps 3, 5, 6 assume an end theorem. `BAD` has none, and `Pre σ` takes the
+  image from `σ : Sig img`. **Choice:** `Pre (σ : Sig img)` (`RodataLoaded img`) in `Spec.lean`;
+  no `Contract`, `Final.lean`, `Axioms.lean` entry. **Rule:** anything else: fewer trusted lines.
+  **Undo:** add them with the end theorem.
+
+### BAD D-S38.5-BAD-c. `Sig img` carries `memset`'s contract and `img`'s rodata bounds
+- **Choice:** fields `hms : Memset.Contract img` (was `Memset.memset_spec` from `Memset.Final`)
+  and `ro : img.RoRange` (was `zesu_rodata_range` from `Fn/Common`, `Step.lean` `step_frame`);
+  the four draft contracts become `PutKASpec A`, … over `A : AllocContract img`, `IdxASpec img`.
+  **Rule:** S38.5 layout (callee contracts as hypotheses over `img`). **Undo:** revert the branch.
+
+### BAD D-S38.5-BAD-d. `vtable` in `Contracts.lean` instead of `TX.vtable`
+- **Choice:** `def vtable := sym% alt_fl_alloc.vtable` (the value of `TX.vtable`); `HashMap.lean`
+  imports `Fn/Alloc/Spec` instead of `Fn/TX/Spec`. **Rule:** anything else: smaller scope (no
+  TX import). **Undo:** use `TX.vtable`, import `Fn/TX/Spec`.
+
+### BAD D-S38.5-BAD-e. `ovL`, `FrameU64`, `FrameU64.keep` copied into `Fn/BaDetect/Frame.lean`
+- **Choice:** copies of `Fn/MergeInPlace/Cuts.lean` and `Spill.lean` (same text), as pitfall 3
+  says; `zmap check` forbids importing them. **Rule:** S38.4 step 5. **Undo:** n/a.
+
+### BAD D-S38.5-BAD-f. Read-only data of `BAD.image`: `0x8010fdb0:8`, `0x80115680:32`
+- **Evidence:** `BAD+0x28c4` `auipc a1, 0x42; ld a1, -0x688(a1)` (the `mulhu` constant of
+  `available = capacity · 80 / 100` after `memset`, run `run428`) and `BAD+0x2814` `auipc a0,
+  0x47; addi a0, a0, 0x2f8; ld × 4` (32 bytes copied into the frame before `committed.put`, run
+  `run1a0`); without them both runs return `none`. **Rule:** S38.4
+  (an image holds the read-only data the function reads). **Undo:** n/a.
+
+### BAD D-S38.5-BAD-g. File layout
+- **Choice:** `entry`, `frameN` moved from `RunDefs.lean` to `Spec.lean` (RunDefs imports Spec);
+  `Saved`, `Slots`, `Core`, `Heaped`, `PS`, `Ri`, `PA` moved from `Spec.lean` to `Plan.lean`
+  (Spec holds what `Pre`/`Post` need). **Rule:** S38.5 layout. **Undo:** move them back.
+
+### BAD D-S38.5-BAD-h. `bad_exit_at` in `Proof.lean` (pitfall 5)
+- **Choice:** a local macro (cut named, membership by `simp [BAD.plan, vcPlan]`) instead of
+  `exit_intro`; named apart from `MergeInPlace`'s `exit_at` (both modules are in `ZesuExec.lean`).
+  Item names unchanged; statements now `∀ img : Image, CutOK (BAD.plan img) …` / `LeafGoal …`.
+  **Rule:** S38.5 layout. **Undo:** revert the branch.

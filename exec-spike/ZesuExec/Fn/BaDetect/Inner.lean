@@ -2,10 +2,11 @@ import ZesuExec.Fn.BaDetect.Proof
 
 namespace ZesuExec.Fn.BaDetect
 open ZesuExec ZesuExec.Machine ZesuExec.Sym ZesuExec.Vc ZesuExec.Fn.HashMap
-open ZesuExec.Fn.MergeInPlace (FrameU64)
 
-theorem BAD.leaf_26d8_0 :
-    LeafGoal BAD.plan BAD.plan.cuts[7]! (BAD.plan.leaves (addr% BAD + 0x26d8))[0]! := by
+theorem BAD.leaf_26d8_0 : ∀ img : Image,
+    LeafGoal (BAD.plan img) (BAD.plan img).cuts[7]!
+      ((BAD.plan img).leaves (addr% BAD + 0x26d8))[0]! := by
+  intro img
   leaf_intro
   intro σ m hA _
   obtain ⟨hC, hH, -, j, hacc, hsto, hk1, hk2⟩ := hA
@@ -15,9 +16,9 @@ theorem BAD.leaf_26d8_0 :
   match_regs hm'
   simp only [Sym.eval, Fin.reduceOfNat, Fin.isValue, BitVec.ofInt_ofNat, Env.base, entryEnv, frm, List.getD_cons_zero, BitVec.add_zero] at hm'_r2 hm'_r8 hm'_r9 hm'_r19 hm'_r21 hm'_r24 hm'_r25 hm'_r26
   simp only [ExitOk] at he
-  exit_intro
+  bad_exit_at c250
   · simpa using he
-  · dsimp only
+  · try dsimp only
     obtain ⟨hC', hH'⟩ := leaf_frame hC hH (by simp [Env.base, entryEnv, frm])
         (by simp [Env.size, entryEnv, frm])
         (by intro r R h _; rcases r with _ | r; rfl; simp [SF, entryState] at h)
@@ -29,12 +30,14 @@ theorem BAD.leaf_26d8_0 :
       ⟨by rw [hm'_r24]; exact hsto.1, by rw [hm'_r25]; exact hsto.2⟩, ?_, fun h => ?_⟩
     · simpa [sk, hm'_r26] using hk1
     · simpa [sk, hm'_r26] using hk2 h
-  · dsimp only
+  · try dsimp only
     simp only [acc, ix, hm'_r9, sk, hm'_r26]
     omega
 
-theorem BAD.leaf_287c_0 :
-    LeafGoal BAD.plan BAD.plan.cuts[17]! (BAD.plan.leaves (addr% BAD + 0x287c))[0]! := by
+theorem BAD.leaf_287c_0 : ∀ img : Image,
+    LeafGoal (BAD.plan img) (BAD.plan img).cuts[17]!
+      ((BAD.plan img).leaves (addr% BAD + 0x287c))[0]! := by
+  intro img
   leaf_intro
   intro σ m hA _
   obtain ⟨hC, hH, -, h23, ⟨j, ha1, ha2, ha3, ha4⟩, -⟩ := hA
@@ -44,9 +47,9 @@ theorem BAD.leaf_287c_0 :
   match_regs hm'
   simp only [Sym.eval, Fin.reduceOfNat, Fin.isValue, BitVec.ofInt_ofNat, Env.base, entryEnv, frm, List.getD_cons_zero, BitVec.add_zero] at hm'_r2 hm'_r8 hm'_r9 hm'_r19 hm'_r21 hm'_r23
   simp only [ExitOk] at he
-  exit_intro
+  bad_exit_at c458
   · simpa using he
-  · dsimp only
+  · try dsimp only
     obtain ⟨hC', hH'⟩ := leaf_frame hC hH (by simp [Env.base, entryEnv, frm])
         (by simp [Env.size, entryEnv, frm])
         (by intro r R h _; rcases r with _ | r; rfl; simp [SF, entryState] at h)
@@ -57,7 +60,7 @@ theorem BAD.leaf_287c_0 :
     refine ⟨hC', hH', by simpa using he, by rw [hm'_r23]; exact h23, ha1, ?_⟩
     simp only [ix, hm'_r9, ha4, BitVec.toNat_ofNat]
     rw [Nat.mod_eq_of_lt (by omega)]; omega
-  · dsimp only
+  · try dsimp only
     simp only [acc, ix, hm'_r9]
     omega
 

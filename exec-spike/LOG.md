@@ -2546,3 +2546,28 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0 (forbidden,
   layering, image check, map freshness, `zmap check` PASS); `zmap convert status`: memmove
   converted (6 of 35).
+
+## S38.5 Memset converted (CvMemset, 2026-12-02, branch `cv-memset`)
+- `map/convert.json` item `Memset` (`ns memset`, symbol `memset`, no rodata), `converted: true`;
+  `zmap gen`: `Fn/Memset/Addr.lean`, `Image.lean` (two segments), `Image/All.lean`
+  (`Memset.image_sub`). `Spec.lean` imports `Addr`, `Fn/Base`; `Contract img` (D-S38.5-Memset-a).
+  `Table.lean`, `Proof.lean` over `image`: `memset_spec_image`, `memset_spec_of`; `Final.lean`:
+  `memset_spec := memset_spec_of zesuImage image_sub`, `nvMachine`, `pre_nonvacuous`. Callers
+  `BaDetect/Plan`, `C10553/Ip1Lib`, `C9057/Callees`, `ZesuExec.lean` import `Memset.Final`.
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` spec/pre/post hashes of all 35
+  functions unchanged (memset `3441b0952bab8e7b`/`f88371003e3ed891`/`c1002285e1c75410`); axiom
+  guards unchanged plus `memset_spec_of`; `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: memset converted. Ledger 917.
+
+## S38.5 BAD converted (CvBAD, 2026-12-02, branch `cv-bad`)
+- `map/convert.json` item `BAD`: `BAD` (rodata `0x8010fdb0:8`, `0x80115680:32`) and the four
+  assumed hash-map callees `HmPutKA`, `HmGopCS`, `HmGopU`, `HmIdxA` (no code; D-S38.5-BAD-a);
+  `zmap gen`: `Fn/BaDetect/{,Hm*/}Addr.lean`, `Image.lean`, `Image/All.lean`. Contracts, `Sig
+  img` (callee contracts incl. `Memset.Contract img`, `img.RoRange`), `Pre`, plan
+  (`zesu_plan BAD (img) over image`), runs over `BAD.image`, lemmas and the 12 proved items over
+  any image; no end theorem, so no `Final.lean` (D-S38.5-BAD-b). `Frame.lean`: `ovL`, `FrameU64`
+  copied from `MergeInPlace`. Open items stay open.
+- Checks: `tools/build.py` whole tree rc 0 (346 rebuilt); `zesu-status`: spec/pre/post hashes of
+  all 35 functions unchanged, BAD's cuts/callees hashes changed (plan over image), BAD item states
+  unchanged (8 cut lemmas, 4 leaves); `make -C tools/zmap map test` rc 0 (181 OK);
+  `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: BAD converted. Ledger 918.

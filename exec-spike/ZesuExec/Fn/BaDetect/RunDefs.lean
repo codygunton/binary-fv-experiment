@@ -1,5 +1,6 @@
-import ZesuExec.Fn.BaDetect.Contracts
-import ZesuExec.Fn.MergeInPlace.Cuts
+import ZesuExec.Fn.BaDetect.Spec
+import ZesuExec.Fn.BaDetect.Frame
+import ZesuExec.Fn.BaDetect.Image
 
 /-!
 # `detectAndRecord`: cut points, start states and runs of the multi-entry region
@@ -25,9 +26,6 @@ States (region 0 is always the frame `[fp - 0x820, fp)`, `fp` the entry `sp`; `s
 
 namespace ZesuExec.Fn.BaDetect
 open ZesuExec ZesuExec.Sym
-open ZesuExec.Fn.MergeInPlace (ovL)
-
-def frameN : Nat := 0x820
 
 def frameR : Region := ⟨some frameN, 16, true⟩
 /-- `evm_state`'s header in the context (`ctx + 0x328`). -/
@@ -77,8 +75,6 @@ def S428 : SState :=
 def S458 : SState := entryState (ovL (fr ++ [(23, .ptr 1 (-0x328))])) [frameR, ctxR] []
 
 /-! ## Cut points -/
-
-def entry : Nat := addr% BAD
 
 /-- The map's cut set (S17), then the hand-placed cuts. -/
 def cutPcs : List Nat :=
