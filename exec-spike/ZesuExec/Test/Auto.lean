@@ -1,7 +1,7 @@
 import ZesuExec.Vc.Tactics
 import ZesuExec.Vc.LeafCheck
 import ZesuExec.Test.Vc
-import ZesuExec.Image.Names
+import ZesuExec.Vc.Addr
 import ZesuExec.Platform
 
 /-!

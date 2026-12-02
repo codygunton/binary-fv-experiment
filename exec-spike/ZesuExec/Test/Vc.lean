@@ -2,7 +2,6 @@ import ZesuExec.Vc.Assemble
 import ZesuExec.Sym.Tactic
 import ZesuExec.Vc.Legacy
 import ZesuExec.Axioms
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!

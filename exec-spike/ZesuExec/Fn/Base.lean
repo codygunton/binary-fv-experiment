@@ -10,7 +10,7 @@ variable `var i`; the regions are `shape`. `entryEnv m shape` instantiates it at
 `var i` is `m.reg i`, the initial memory is `m.mem`. `entry_match` and `entry_wf` discharge
 `run_sound`'s premises from facts about `m`.
 
-This module does not import the global image (`Image/Gen.lean`), so the modules of a converted
+This module does not import the global image (`Image/All.lean`), so the modules of a converted
 function (programme plan S38.4) import it; `Fn/Common.lean` adds the facts about `zesuImage`.
 -/
 

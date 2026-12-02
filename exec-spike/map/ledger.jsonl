@@ -3890,3 +3890,5 @@
 {"schema": 2, "rec": "start", "id": 920, "ts": "2026-12-02T16:13:03Z", "fn": "SortBlock", "item": "S38.5 SortBlock: finish conversion (build, fix, checks, records)", "kind": "infra", "agent": "CvSortBlock2", "tier": 2, "escalates": 919}
 {"schema": 2, "rec": "stop", "id": 919, "agent": "CvSortBlock", "ts": "2026-12-02T16:59:36Z", "outcome": "closed", "note": "SortBlock conversion; finished by CvSortBlock2 (item 920)"}
 {"schema": 2, "rec": "stop", "id": 920, "agent": "CvSortBlock2", "ts": "2026-12-02T16:59:36Z", "outcome": "closed", "note": "SortBlock S38.5 conversion built, checked, recorded; cv-sortblock fast-forwarded"}
+{"schema": 2, "rec": "start", "id": 924, "ts": "2026-12-02T17:34:26Z", "fn": null, "item": "S38.6-globals", "kind": "infra", "agent": "S38Globals", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 924, "agent": "S38Globals", "ts": "2026-12-02T18:05:33Z", "outcome": "closed", "note": "S38.6: Image/Names, Image/Gen, addr% fallback, image_sensitive.json removed; zesu-status identical to base"}

@@ -1,6 +1,6 @@
-import ZesuExec.Image.Gen
+import ZesuExec.Image.All
 import ZesuExec.Image.Expected
-import ZesuExec.Image.Names
+import ZesuExec.Test.Addrs
 
 /-!
 Every emitted word decodes, and to the constructor `llvm-objdump -M no-aliases` names.

@@ -194,7 +194,7 @@ import ZesuExec.Fn.Stage
 import ZesuExec.Image
 import ZesuExec.Image.Cfg
 import ZesuExec.Image.Expected
-import ZesuExec.Image.Gen
+import ZesuExec.Image.All
 import ZesuExec.Logic
 import ZesuExec.Machine
 import ZesuExec.Sail.Axioms

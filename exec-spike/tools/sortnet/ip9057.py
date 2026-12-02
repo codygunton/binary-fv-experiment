@@ -186,7 +186,7 @@ One run per cut of `DUP` (the cuts reachable only with duplicate keys), from the
     runs.append(END)
     formed = [pc for pc in REACH if pc in FORMS]
     runs1 = ['import ZesuExec.Fn.SortBlock.C9057.IpLib', 'import ZesuExec.Fn.SortBlock.C9057.IpStates',
-             'import ZesuExec.Image.Names', '',
+             'import ZesuExec.Fn.SortBlock.C9057.Addr', '',
              HEAD.format(what='runs of the in-place branch\'s reachable cuts', vc='', more='''
 One run per reachable cut whose form exists (`FORMS`; `C9057/Ip1Forms.lean`, `Ip2Forms.lean`,
 `IpP2Forms.lean`, `IpPlForms.lean`, `IpRotForms.lean`), from `SF cfg`, a state of `IpStates.lean`,
@@ -215,7 +215,7 @@ the other %d are placeholders (`ipX` with no leaves) until theirs is added.''' %
     tab.append('\ntheorem ipTable_length : ipTable.length = %d := rfl' % (53 + len(REACH) + len(ALTS)))
     tab.append(END)
     cuts = ['import ZesuExec.Fn.SortBlock.C9057.Plan', 'import ZesuExec.Fn.SortBlock.C9057.IpRotCuts',
-            'import ZesuExec.Vc.Tactics', 'import ZesuExec.Image.Names'] + \
+            'import ZesuExec.Vc.Tactics', 'import ZesuExec.Fn.SortBlock.C9057.Addr'] + \
            ['import %s' % m for m in CUT_IMPORTS] + ['',
             HEAD.format(what='the in-place branch\'s unreachable cuts: cut lemmas and leaves',
                         vc=' ZesuExec.Vc', more='''

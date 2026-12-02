@@ -4,7 +4,7 @@ import BinaryFv.RiscV.Step.Call
 import BinaryFv.RiscV.Instruction.Execute.Arithmetic
 import BinaryFv.RiscV.Instruction.Execute.Memory
 import BinaryFv.RiscV.Instruction.Execute.StoreByte
-import ZesuExec.Image.Names
+import ZesuExec.Vc.Addr
 import ZesuExec.Platform
 
 /-!

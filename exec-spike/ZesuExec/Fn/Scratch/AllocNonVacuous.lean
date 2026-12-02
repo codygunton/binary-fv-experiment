@@ -1,7 +1,7 @@
 import ZesuExec.Fn.Scratch.SA.Final
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsAlloc
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Scratch.Addrs
 
 /-!
 # Non-vacuity and snapshots of the `scratch_arena.alloc` contract (programme plan S13)

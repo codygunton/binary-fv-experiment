@@ -9,13 +9,13 @@ family (`mem.rotate__anon_8330`, `_10572`, `_12629`; plans without callees) and 
 
 1. **Register the item** in `map/convert.json`: `item`, `dir`, `converted: false`, and per
    function `ns` (its `addr%` namespace), `lean_ns`, `dir`, `symbols` (ELF symbols of its code),
-   `rodata` (`["0x<addr>", len]` of every read-only segment of `Image/Gen.lean` it reads; a
+   `rodata` (`["0x<addr>", len]` of every read-only segment of `zesuImage` it reads; a
    function that loads a constant table or a vtable, e.g. F1's `alt_fl_alloc.vtable`, needs it).
 2. **Generate** `python3 -m zmap gen`: writes `<dir>/Addr.lean` (`zesu_fn NS := (entry, size)
    [data names its files use]`) and `<dir>/Image.lean` (`image`, its segments copied from
-   `Image/Gen.lean`, and `instance : Image.RoRange image`). Never edit them.
-3. **Spec.lean**: import `<dir>/Addr.lean`, `Fn/Base.lean` (not `Fn/Common`, `Image/Names`,
-   `Image/Gen`). Keep `entry`, `bound`, `Post` unchanged; turn `Pre` into `PreAt (img : Image)`
+   `zesuImage` in `Image/All.lean`, and `instance : Image.RoRange image`). Never edit them.
+3. **Spec.lean**: import `<dir>/Addr.lean`, `Fn/Base.lean` (not `Fn/Common` or
+   `Image/All`). Keep `entry`, `bound`, `Post` unchanged; turn `Pre` into `PreAt (img : Image)`
    (the same body with `zesuImage` replaced by `img`); add
    `def Contract (img : Image) : Prop := Spec img entry bound (PreAt img) Post`.
    Definitions that mention `zesuImage` (the non-vacuity witness) move to `Final.lean`.

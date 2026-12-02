@@ -1,6 +1,6 @@
 import ZesuExec.Sail.Run
 import ZesuExec.Sail.ModelInit
-import ZesuExec.Image.Gen
+import ZesuExec.Image.All
 
 /-!
 # Engine A of `zesu-difftest`: the specialised Sail model

@@ -16,15 +16,16 @@ the term the literal gives. An unknown name, or an offset outside the function
 (`offset < size`) or the data name (`offset ≤ size`: the end of a section is allowed), is an
 error.
 
-Where the numbers come from (`zesuAddrExt`, an environment extension):
+Where the numbers come from (`zesuAddrExt`, an environment extension), all registered by
+modules that `python3 -m zmap gen` writes:
 
-1. `zesu_fn NS := (entry, size)` and `zesu_fn NS := (entry, size) [(name, addr, size), …]`
-   register one function and the data names it uses. The generated `Fn/<F>/Addr.lean`
-   (`python3 -m zmap gen`) holds one such command; a module that names `F`'s addresses imports
-   it. These registrations are read first.
-2. `zesu_names_fallback fns syms` registers the whole names table of the generated
-   `ZesuExec/Image/Names.lean`; read when no registration of step 1 names the entry. It goes
-   away with `Image/Names.lean` (S38.6).
+* `zesu_fn NS := (entry, size)` and `zesu_fn NS := (entry, size) [(name, addr, size), …]`
+  register one function and the data names it uses. The generated `Fn/<F>/Addr.lean` holds
+  one such command; a module that names `F`'s addresses imports it.
+* `zesu_data [(name, addr, size), …]` registers data names only. The generated
+  `<dir>/Addrs.lean` registers the names that the hand-written modules of `<dir>` outside a
+  converted function use (with a `zesu_fn` for each function that is not converted); those
+  modules import it.
 
 * `plat% name` and `plat% name + <offset numeral>`: the value of the platform constant
   `ZesuExec.Platform.name` (`ZesuExec/Platform.lean`; import it too) plus the offset.
@@ -42,31 +43,24 @@ syntax:max (name := platForm) "plat% " ident (" + " num)? : term
 /-- `0x` and the lower-case hex digits of `n`. -/
 def hexLit (n : Nat) : String := "0x" ++ String.ofList (Nat.toDigits 16 n)
 
-/-- One registered name: a function (`fn`) or a data name; `fallback` when it comes from the
-names table. -/
+/-- One registered name: a function (`fn`) or a data name. -/
 structure AddrEntry where
   fn : Bool
   name : String
   base : Nat
   size : Nat
-  fallback : Bool
   deriving Inhabited, Repr
 
-/-- Lookup tables: registrations first, then the names table. -/
+/-- Lookup tables of the registrations. -/
 structure AddrTables where
   fns : Std.HashMap String (Nat × Nat) := {}
   syms : Std.HashMap String (Nat × Nat) := {}
-  fbFns : Std.HashMap String (Nat × Nat) := {}
-  fbSyms : Std.HashMap String (Nat × Nat) := {}
   deriving Inhabited
 
 def AddrTables.add (t : AddrTables) (e : AddrEntry) : AddrTables :=
   let v := (e.base, e.size)
-  match e.fn, e.fallback with
-  | true, false => { t with fns := t.fns.insertIfNew e.name v }
-  | false, false => { t with syms := t.syms.insertIfNew e.name v }
-  | true, true => { t with fbFns := t.fbFns.insertIfNew e.name v }
-  | false, true => { t with fbSyms := t.fbSyms.insertIfNew e.name v }
+  if e.fn then { t with fns := t.fns.insertIfNew e.name v }
+  else { t with syms := t.syms.insertIfNew e.name v }
 
 initialize zesuAddrExt :
     SimplePersistentEnvExtension AddrEntry AddrTables ←
@@ -75,10 +69,10 @@ initialize zesuAddrExt :
     addImportedFn := fun as => as.foldl (fun t a => a.foldl AddrTables.add t) {}
   }
 
-/-- `(base, size)` of `n`: a registration, else the names table. -/
+/-- `(base, size)` of the registered `n`. -/
 def lookupAddr (env : Environment) (fn : Bool) (n : String) : Option (Nat × Nat) :=
   let t := zesuAddrExt.getState env
-  if fn then t.fns[n]?.orElse fun _ => t.fbFns[n]? else t.syms[n]?.orElse fun _ => t.fbSyms[n]?
+  if fn then t.fns[n]? else t.syms[n]?
 
 /-- The optional `" + " num` of the three forms (a null node with both atoms, or empty). -/
 def formOffset (stx : Syntax) : Nat :=
@@ -89,7 +83,7 @@ def elabAddrForm (form : String) (fn endOk : Bool) : TermElab := fun stx ty? => 
   let x : Ident := ⟨stx[1]⟩
   let n := x.getId.toString (escape := false)
   let some (base, size) := lookupAddr (← getEnv) fn n
-    | throwErrorAt x "{form}: no entry {n} (no zesu_fn registration imported, and not in the names table ZesuExec/Image/Names.lean)"
+    | throwErrorAt x "{form}: no entry {n} (import the generated Addr.lean or Addrs.lean that registers it)"
   let off := formOffset stx
   unless off < size || (endOk && off == size) do
     throwErrorAt x "{form}: offset {hexLit off} is outside {n} (size {hexLit size})"
@@ -111,7 +105,7 @@ def elabAddrForm (form : String) (fn endOk : Bool) : TermElab := fun stx ty? => 
 
 syntax zesuSym := "(" ident ", " num ", " num ")"
 /-- `zesu_fn NS := (entry, size) [(name, addr, size), …]`: register the function `NS` and
-the data names its proofs use (generated in `Fn/<F>/Addr.lean`). -/
+the data names its proofs use (generated in `Fn/<F>/Addr.lean`, `<dir>/Addrs.lean`). -/
 syntax (name := zesuFnCmd)
   "zesu_fn " ident " := " "(" num ", " num ")" (" [" zesuSym,* "]")? : command
 
@@ -121,38 +115,29 @@ def addAddrEntry (ref : Syntax) (e : AddrEntry) : CommandElabM Unit := do
   let old := if e.fn then t.fns[e.name]? else t.syms[e.name]?
   if let some (b, s) := old then
     unless b == e.base && s == e.size do
-      throwErrorAt ref "zesu_fn: {e.name} is registered as ({hexLit b}, {hexLit s}) already"
+      throwErrorAt ref "{e.name} is registered as ({hexLit b}, {hexLit s}) already"
   modifyEnv (zesuAddrExt.addEntry · e)
+
+/-- Register each `(name, addr, size)` of `ss` as a data name. -/
+def addSyms (ss : Array Syntax) : CommandElabM Unit := do
+  for s in ss do
+    addAddrEntry s[1] ⟨false, s[1].getId.toString (escape := false), s[3].isNatLit?.getD 0,
+      s[5].isNatLit?.getD 0⟩
 
 @[command_elab zesuFnCmd] def elabZesuFn : CommandElab := fun stx => do
   let x := stx[1]
   let fnName := x.getId.toString (escape := false)
   let e : AddrEntry :=
-    ⟨true, fnName, stx[4].isNatLit?.getD 0, stx[6].isNatLit?.getD 0, false⟩
+    ⟨true, fnName, stx[4].isNatLit?.getD 0, stx[6].isNatLit?.getD 0⟩
   addAddrEntry x e
   if stx[8].getNumArgs > 0 then
-    for s in stx[8][1].getSepArgs do
-      let d : AddrEntry :=
-        ⟨false, s[1].getId.toString (escape := false), s[3].isNatLit?.getD 0,
-          s[5].isNatLit?.getD 0, false⟩
-      addAddrEntry s[1] d
+    addSyms stx[8][1].getSepArgs
 
-/-- `zesu_names_fallback fns syms`: register the names table (`(name, base, size)` lists, the
-constants of the generated `Image/Names.lean`) as the fallback of `addr%` and `sym%`. -/
-syntax (name := zesuNamesFallbackCmd) "zesu_names_fallback " ident ppSpace ident : command
+/-- `zesu_data [(name, addr, size), …]`: register data names only (generated in
+`<dir>/Addrs.lean`). -/
+syntax (name := zesuDataCmd) "zesu_data " "[" zesuSym,* "]" : command
 
-unsafe def evalTable (n : Name) : CommandElabM (List (String × Nat × Nat)) := do
-  let env ← getEnv
-  match env.evalConst (List (String × Nat × Nat)) (← getOptions) n with
-  | .ok v => pure v
-  | .error e => throwError "zesu_names_fallback: {n}: {e}"
-
-@[command_elab zesuNamesFallbackCmd] unsafe def elabZesuNamesFallback : CommandElab := fun stx => do
-  let fnT ← evalTable (← liftCoreM <| realizeGlobalConstNoOverload stx[1])
-  let symT ← evalTable (← liftCoreM <| realizeGlobalConstNoOverload stx[2])
-  for (n, b, s) in fnT do
-    modifyEnv (zesuAddrExt.addEntry · ⟨true, n, b, s, true⟩)
-  for (n, b, s) in symT do
-    modifyEnv (zesuAddrExt.addEntry · ⟨false, n, b, s, true⟩)
+@[command_elab zesuDataCmd] def elabZesuData : CommandElab := fun stx =>
+  addSyms stx[2].getSepArgs
 
 end ZesuExec.Vc

@@ -3,7 +3,7 @@ metrics.
 
 Run from `P/tools`: `python3 -m zmap <command> ...` (build, merge, queue, show, next, site,
 ledger start/stop, cost backfill/agents, metrics, brief, check, platform, costmodel, varloc
-build/validate, names gen/check/resolve/rel, relocate, upgrade, autoleaves, gen, convert status).
+build/validate, names check/resolve/rel, relocate, upgrade, autoleaves, gen, convert status).
 """
 import argparse
 import json

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Render `ZesuExec/Image/Gen.lean` (the program image), `ZesuExec/Image/Cfg.lean` (block
-starts, loop heads, call sites) and `ZesuExec/Image/Expected.lean` (the mnemonic
-`llvm-objdump -M no-aliases` prints at each address) from the pinned Zesu ELF.
+"""Render the program image (the segments `ZesuExec.Gen.<id>` and `zesuImage`, which
+`python3 -m zmap gen` puts into `ZesuExec/Image/All.lean`), `Cfg.lean` (block starts, loop
+heads, call sites) and `Expected.lean` (the mnemonic `llvm-objdump -M no-aliases` prints at each
+address) from the pinned Zesu ELF. Run through `tools/gen_image.sh` by `zmap gen`.
 
 Usage:
-  gen_image.py --elf E --sha256 H --cfg cfg.json --functions SYM... --rodata ADDR:LEN... --out ZesuExec/Image/Gen.lean
+  gen_image.py --elf E --sha256 H --cfg cfg.json --functions SYM... --rodata ADDR:LEN... --out OUT
+  (Cfg.lean and Expected.lean are written beside OUT)
 """
 import argparse
 import hashlib

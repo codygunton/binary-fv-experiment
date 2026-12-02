@@ -1,6 +1,7 @@
 import ZesuExec.Fn.GuestMain.Model
 import ZesuExec.Fn.Entry.Spec
 import ZesuExec.Fn.Common
+import ZesuExec.Fn.GuestMain.Addrs
 
 /-!
 # `root.guestMain` (`root.guestMain+0x0`): contract, draft (plan S35 step 2)

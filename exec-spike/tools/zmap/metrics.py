@@ -1147,12 +1147,12 @@ def check(package_dir, now=None):
 
 def names_failures(package_dir):
     """Plan S31 step 7: one failure per address literal `zmap names check` rejects. Plan S38.4:
-    one per generated file `zmap gen` would change (the names table among them, S38.1), and the
-    import rules of converted functions (`gen.import_failures`)."""
+    one per generated file `zmap gen` would change, and the import rules of converted functions
+    (`gen.import_failures`)."""
     from . import gen, names
     fails = [f'{rel}:{line}: address literal {lit} in a hand-written Lean file (zmap names check)'
              for rel, xs in sorted(names.check_count(package_dir).items()) for line, lit in xs]
-    if os.path.exists(os.path.join(package_dir, names.NAMES_LEAN)):
+    if os.path.exists(os.path.join(package_dir, gen.ALL_LEAN)):
         fails += gen.gen_failures(package_dir)
     return fails + gen.import_failures(package_dir)
 

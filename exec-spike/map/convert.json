@@ -1,5 +1,5 @@
 {
- "_doc": "Conversion items of programme plan S38.4/S38.5 (python3 -m zmap gen, zmap convert status): each a function or a family directory; `converted` once its modules follow the S38.5 layout. Per function: `ns` (the addr% namespace), `lean_ns`, `dir`, `symbols` (ELF symbols of its code), `rodata` ([address, length] read-only ranges it reads, each a segment of Image/Gen.lean).",
+ "_doc": "Conversion items of programme plan S38.4/S38.5 (python3 -m zmap gen, zmap convert status): each a function or a family directory; `converted` once its modules follow the S38.5 layout. Per function: `ns` (the addr% namespace), `lean_ns`, `dir`, `symbols` (ELF symbols of its code), `rodata` ([address, length] read-only ranges it reads, each a segment of zesuImage, Image/All.lean).",
  "items": [
   {
    "item": "F0",

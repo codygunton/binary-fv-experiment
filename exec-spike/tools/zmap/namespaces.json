@@ -1,5 +1,5 @@
 {
- "comment": "Namespaces of functions without a plan, registered by zmap relocate (programme plan S31 step 4): ELF symbol -> namespace for addr%. Read by zmap merge and zmap names gen.",
+ "comment": "Namespaces of functions without a plan, registered by zmap relocate (programme plan S31 step 4): ELF symbol -> namespace for addr%. Read by zmap merge and zmap gen.",
  "namespaces": {
   "_RINvNtCs9sX5DrS8I8v_4core9panicking13assert_failedjjEB4_": "core.panicking.assert_failed",
   "_RNvNtCs9sX5DrS8I8v_4core9panicking18panic_bounds_check": "core.panicking.panic_bounds_check",

@@ -10,9 +10,12 @@ Over every Lean file under `ZesuExec/`:
   (`names.register_name`, written to `tools/zmap/namespaces.json`); inside a data name of the
   table -> `sym% name + 0x<off>`; a bit-vector literal `0x…#w` -> `(BitVec.ofNat w (…))`, what
   its notation unfolds to. In comments and doc strings the same names as the text
-  `NS+0x<off>` / `name+0x<off>`. A file that gets a form imports `ZesuExec.Image.Names` (and
-  `ZesuExec.Platform` for `plat%`). Unchanged: the constants' literals in `Platform.lean`, the
-  listed non-addresses, and the expected output of `#guard_msgs` (Lean's messages);
+  `NS+0x<off>` / `name+0x<off>`. A file that gets a form imports the module that registers its
+  names (`gen.addr_module`: its function's `Addr.lean`, else its directory's `Addrs.lean`; a
+  function's file that names another function imports that one's `Addr.lean` by hand, which
+  `zmap check` asks for) and `ZesuExec.Platform` for `plat%`. Unchanged: the constants'
+  literals in `Platform.lean`, the listed non-addresses, and the expected output of
+  `#guard_msgs` (Lean's messages);
 * every file (generated ones too): item names `cut_<pc>`, `leaf_<pc>…`, `run_<pc>…`,
   `call_<pc>…` -> the offset form (`names.cut_name` …), the offset taken from the entry of the
   function containing `pc` (a plan's entry is its function's entry, `zesu-status`).
@@ -21,17 +24,17 @@ Left unchanged and reported (`unclassified`): a literal nothing above names, a b
 literal whose width is no numeral, a literal in a string.
 
 Without `--write` nothing is written but the report. With `--write`: the files, `map/renames.json`
-(old full item name -> new, every cut and leaf of `map/status.json`), the namespaces, the names
-table (`zmap names gen`), and the report at `map/relocate.md`.
+(old full item name -> new, every cut and leaf of `map/status.json`), the namespaces, the
+generated files (`zmap gen --no-image`), and the report at `map/relocate.md`.
 """
 import collections
 import json
 import os
 import re
 
-from . import names
+from . import gen, names
 
-IMPORTS = {'names': 'import ZesuExec.Image.Names', 'platform': 'import ZesuExec.Platform'}
+PLATFORM_IMPORT = 'import ZesuExec.Platform'
 FORM = {'plat': 'plat%', 'fn': 'addr%', 'fn-registered': 'addr%', 'sym': 'sym%'}
 RULE = {'plat': 'plat% (platform constant)', 'fn': 'addr% (plan namespace)',
         'fn-registered': 'addr% (registered namespace)', 'sym': 'sym% (data name)'}
@@ -44,6 +47,7 @@ class Run:
         self.platform = names.Platform()
         self.registered = dict(names.load_registered())
         self.res = names.Resolver(m, self.registered)
+        self.addr_mods = gen.addr_modules(package)
         self.status = status
         self.counts = collections.Counter()
         self.unclassified = []   # (file, line, literal, why, context)
@@ -177,8 +181,10 @@ class Run:
         if names.is_hand_written(rel, text):
             new, forms = self.rewrite_literals(rel, new)
             for k in sorted(forms):
-                new, added = self.add_import(new, IMPORTS[k])
-                self.counts[f'imports added: {IMPORTS[k]}'] += added
+                line = PLATFORM_IMPORT if k == 'platform' else \
+                    f'import {gen.addr_module(rel, self.addr_mods)}'
+                new, added = self.add_import(new, line)
+                self.counts[f'imports added: {line}'] += added
         new = self.rename_items(rel, new)
         return rel, text, new
 
@@ -247,7 +253,7 @@ def run(package, write=False, report_path=None):
         with open(names.NAMESPACES, 'w') as f:
             json.dump({'comment': 'Namespaces of functions without a plan, registered by zmap '
                                   'relocate (programme plan S31 step 4): ELF symbol -> namespace '
-                                  'for addr%. Read by zmap merge and zmap names gen.',
+                                  'for addr%. Read by zmap merge and zmap gen.',
                        'namespaces': dict(sorted(reg.items()))}, f, indent=1)
             f.write('\n')
         with open(os.path.join(package, 'map', 'renames.json'), 'w') as f:
@@ -256,7 +262,7 @@ def run(package, write=False, report_path=None):
                                   'history resolves through this table (zmap names resolve).',
                        'items': r.renames()}, f, indent=1)
             f.write('\n')
-        names.write_gen(package, m, reg)
+        gen.write_all(package, image=False)
         report_path = report_path or os.path.join(package, 'map', 'relocate.md')
     if report_path:
         with open(report_path, 'w') as f:

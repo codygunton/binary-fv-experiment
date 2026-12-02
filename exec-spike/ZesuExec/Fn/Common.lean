@@ -1,10 +1,10 @@
 import ZesuExec.Fn.Base
-import ZesuExec.Image.Gen
+import ZesuExec.Image.All
 
 /-!
 # Shared definitions for the function proofs `ZesuExec.Fn.<Id>`
 
-`Fn/Base.lean` and the facts about the global image `zesuImage` (`Image/Gen.lean`). A converted
+`Fn/Base.lean` and the facts about the global image `zesuImage` (`Image/All.lean`). A converted
 function (programme plan S38.4) imports `Fn/Base.lean` instead.
 -/
 

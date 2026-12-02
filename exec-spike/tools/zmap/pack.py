@@ -269,8 +269,8 @@ def resolve(all_items, fn, item):
 
 def open_statement(it):
     """The statement of an open leaf or cut lemma, relative to the plan's namespace; the leaf
-    list is addressed `addr% NS + 0x<off>` (plan rule 19; the module imports
-    `ZesuExec.Image.Names`). A non-vacuity item: contract rule (a) for a unary `Pre`."""
+    list is addressed `addr% NS + 0x<off>` (plan rule 19; the module imports the function's
+    `Addr.lean`). A non-vacuity item: contract rule (a) for a unary `Pre`."""
     if it['kind'] == 'nonvacuity':
         return 'theorem pre_nonvacuous : ∃ m, Pre m := by'
     r = it['plan'].split('.')[-1]

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Regenerates ZesuExec/Image/{Gen,Cfg,Expected}.lean.
+# The image arguments; run by `python3 -m zmap gen` as `tools/gen_image.sh OUT`: writes the image
+# text to OUT and Cfg.lean, Expected.lean beside it (zmap gen puts them into ZesuExec/Image/).
 cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesislar/build/stock-zisk/zesu-zisk.elf \
   --sha256 e44c18d54ae3d77832df92aceb6eb7119de8eb2e8f1f1b4e585a6e33ea04ff95 --cfg /home/cody/zesislar/build/stock-zisk/cfg.json \
   --functions alt_fl_alloc.remap 'array_list.Aligned([32]u8,null).ensureTotalCapacity' rlp.decodeItem \
@@ -31,4 +32,4 @@ cd "$(dirname "$0")/.." && exec python3 tools/gen_image.py --elf /home/cody/zesi
     0x801137e8:32 0x80113808:32 0x80113828:32 0x80113848:32 0x80113868:32 0x80113888:32 \
     0x801138a8:32 0x801138c8:32 0x801138e8:32 0x80113908:32 0x80113928:32 0x80113948:32 \
     0x80113968:32 0x80113988:32 0x801139a8:32 0x801139c8:32 0x801139e8:32 0x80113a08:32 \
-    0x80113a28:32 0x80113a48:32 0x80115680:32 0x8010fdb0:8 --out ZesuExec/Image/Gen.lean
+    0x80113a28:32 0x80113a48:32 0x80115680:32 0x8010fdb0:8 --out "$1"

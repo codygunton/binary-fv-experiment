@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Verification item 9: the image tables in ZesuExec/Image/Gen.lean match the ELF,
+# Verification item 9: the image tables in ZesuExec/Image/All.lean match the ELF,
 # checked by a second extraction path (llvm-objdump / llvm-objcopy, not gen_image.py).
-# Usage: tools/check_image.sh [GEN.lean] [ELF]
+# Usage: tools/check_image.sh [All.lean] [ELF]
 # Exits 0 iff every text word and every rodata byte matches.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GEN="${1:-$HERE/ZesuExec/Image/Gen.lean}"
+GEN="${1:-$HERE/ZesuExec/Image/All.lean}"
 ELF="${2:-/home/cody/zesislar/build/stock-zisk/zesu-zisk.elf}"
 OBJDUMP="${OBJDUMP:-llvm-objdump}"
 OBJCOPY="${OBJCOPY:-llvm-objcopy}"

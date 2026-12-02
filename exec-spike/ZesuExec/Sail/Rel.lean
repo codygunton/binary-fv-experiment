@@ -1,6 +1,6 @@
 import BinaryFv.RiscV.Logic.Framing
 import ZesuExec.Image
-import ZesuExec.Image.Names
+import ZesuExec.Vc.Addr
 import ZesuExec.Platform
 
 /-!

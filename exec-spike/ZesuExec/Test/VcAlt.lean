@@ -1,6 +1,6 @@
 import ZesuExec.Vc.AssembleW
 import ZesuExec.Sym.Tactic
-import ZesuExec.Image.Names
+import ZesuExec.Vc.Addr
 import ZesuExec.Platform
 
 /-!

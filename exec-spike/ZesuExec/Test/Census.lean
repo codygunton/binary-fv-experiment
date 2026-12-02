@@ -1,6 +1,11 @@
 import ZesuExec.Census.Exec
-import ZesuExec.Image.Gen
-import ZesuExec.Image.Names
+import ZesuExec.Image.All
+import ZesuExec.Fn.Alloc.Addr
+import ZesuExec.Fn.Alloc.FreeF.Addr
+import ZesuExec.Fn.MergeInPlace.C7964.Addr
+import ZesuExec.Fn.Rotate.C8330.Addr
+import ZesuExec.Fn.SszRoot.Addr
+import ZesuExec.Fn.Sha256.Addr
 
 /-!
 # Census executor test (programme plan S18)

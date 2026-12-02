@@ -2715,3 +2715,33 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: B10553, B9057 converted (16 of 35).
   Cones: `SortBlock/Spec.lean` 365 → 368, `C10553/NetLeaves4.lean` 7 → 8. Ledger 919
   (CvSortBlock), 920 (CvSortBlock2), closed.
+
+## S38.6 old globals removed (S38Globals, 2026-12-02, branch `s38-globals`)
+- **Announcement (S38.8): engine merge, `Image/*`.** `Machine.lean` imports the generated
+  `ZesuExec/Addrs.lean` instead of `Image/Names.lean`, and `Vc/Addr.lean` changes: the whole
+  tree rebuilds once. Merge alone; no other engine merge in flight with it.
+- Deleted: `ZesuExec/Image/Names.lean`, `ZesuExec/Image/Gen.lean`, `map/image_sensitive.json`;
+  in `Vc/Addr.lean` the names-table fallback (`zesu_names_fallback`, `evalTable`, the fallback
+  tables); `zmap names gen` (`names.gen_names`, `write_gen`). Added `zesu_data [...]`.
+- `zmap gen` now writes: `Image/All.lean` with `zesuImage` and its segments verbatim from
+  `tools/gen_image.py` (D-S38.6-a; without the ELF the segments are read back from `All.lean`);
+  `<dir>/Addrs.lean` for the modules outside converted functions (`ZesuExec/`, `Test/`,
+  `Fn/GuestMain/`, `Fn/Scratch/`; D-S38.6-b); `Test/AddrGen.lean` over every function's
+  `Addr.lean` (D-S38.6-d); function `Image.lean` headers name `All.lean`.
+  `tools/gen_image.sh` takes the output path; `tools/check_image.sh` reads `All.lean`;
+  `tools/imagecheck.py` is `gen.image_failures` (D-S38.6-c); `zmap check`'s import rule keeps
+  `Fn/Common` only (D-S38.6-e); `zmap relocate`, `metrics.names_failures`, `tools/sortnet`
+  follow. Imports edited in 19 hand-written modules (`Machine`, `Vc/Legacy`, `Sail/Rel`,
+  `Sail/Forms/Common`, `Service/Basic`, `Fn/Common`, `Fn/GuestMain/Spec`, three `Fn/Scratch`
+  files, eight `Test/*`, `ZesuExec.lean`); `Fn/Base`'s doc names `Image/All.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1023 of 1228 modules rebuilt, 1231 jobs, 17.9 min
+  wall); `lake exe zesu-status` byte-identical to `map/status.json` at base `3b03cf0f` (35 of
+  35: spec, pre, post, cuts, callees); every `#guard_msgs` axiom list builds unchanged;
+  `make -C tools/zmap map test` (in `zesuworkloads.slice`, 48G) rc 0 (`zmap gen --check` pass,
+  181 tests OK);
+  `tools/verify.sh` rc 0 (2, 3, 9, map freshness, zmap check: PASS); `tools/imagecheck.py` PASS;
+  `zmap names check` 0; `zmap convert status` 35 of 35.
+- Cones (`build.py --cone`, before → after): `Image/All.lean` 99 → 108 (it now holds `Gen`'s
+  content; `Gen.lean` was 109), `Fn/F1/Image.lean` 105 → 114, `Fn/F1/Addr.lean` 83 → 86;
+  `Image/Names.lean` (986) is gone; `ZesuExec/Addrs.lean` 983 changes only when `Machine`'s
+  four names change. Ledger 924, closed.

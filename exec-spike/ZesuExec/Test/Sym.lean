@@ -1,5 +1,6 @@
 import ZesuExec.Sym.Exec
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F2.Addr
+import ZesuExec.Test.Addrs
 import ZesuExec.Platform
 
 /-!

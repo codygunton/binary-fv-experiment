@@ -2786,3 +2786,84 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `/home/cody/zesislar` for a moment; it was moved back and the directories it created removed.
 - CvSortBlock's WIP commit `90477183` staged with `git add -A` restricted to explicit paths,
   against rule 4's wording; this branch's later commits stage explicit paths only.
+
+## D-S38.6 a–g. Old globals removed (S38Globals, 2026-12-02, branch `s38-globals`)
+
+### D-S38.6-a. `zesuImage` and its segments live in the generated `Image/All.lean`
+- **Question:** `Image/Gen.lean` defined `zesuImage` and its 165 segments `ZesuExec.Gen.<id>`;
+  where do they live once it is deleted, with `zesuImage`'s value and every end theorem's hash
+  unchanged?
+- **Options:** (a) `zmap gen` writes them verbatim (the text `tools/gen_image.py` renders) into
+  `Image/All.lean`, above the `image_sub` theorems; (b) define `zesuImage` as the union of the
+  function images (S38.5's wording); (c) a new generated module holding only the image.
+- **Choice:** (a). (b) changes `zesuImage`'s value: `zesu-status` hashes a definition by its value
+  and the constants it names, transitively (`Vc/Status.lean` `deepHash`/`constHash`), so every
+  spec hash would change; and two code segments are in no function's image (`memcpy`,
+  `fn_instruction_context_expandMemory`; all 101 read-only segments are). (c) is `Gen.lean`
+  under another name, a second global module.
+- **Rule:** the assignment's hash constraint, then "anything else": fewer trusted lines, smaller
+  scope. **Evidence:** `tools/gen_image.sh` output equals the old `Gen.lean` byte for byte;
+  `lake exe zesu-status` output is byte-identical to `map/status.json` at the base `3b03cf0f`
+  (all 35 functions: spec, pre, post, cuts, callees). `Fn/Common`, `Test/Census`,
+  `Test/Decode`, `Test/Difftest`, `Test/DifftestSail` and `ZesuExec.lean` import `Image/All`
+  instead of `Image/Gen`. **Undo:** restore `Gen.lean` from `3b03cf0f`, make `render_all` import
+  it instead of embedding the body.
+
+### D-S38.6-b. Names outside converted functions: generated `<dir>/Addrs.lean` and `zesu_data`
+- **Question:** without the names table, where do the modules outside a converted function's own
+  files get `addr%`/`sym%` names (`Machine`: `memcpy`, `.text`, `.rodata`, `__fini_array_end`;
+  `Test/Decode`, `Test/Sym`: 21 functions not among the 35; `Fn/GuestMain/Spec`, `Fn/Scratch`
+  non-vacuity files: data symbols)?
+- **Options:** (a) `zmap gen` writes `<dir>/Addrs.lean` per directory of such modules: a
+  `zesu_fn` per named function that is not in `map/convert.json`, a new command `zesu_data [...]`
+  for data names; a converted function's names still come from its `Addr.lean`
+  (`Vc/Legacy`, `Test/Census`, `Test/Sym` import those); (b) one generated module for all such
+  names (the names table again, imported through `Machine` by every module); (c) hand-written
+  `zesu_fn` lines (address literals in hand-written Lean, rule 19).
+- **Choice:** (a): four files (`ZesuExec/Addrs.lean`, `Test/Addrs.lean`, `Fn/GuestMain/Addrs.lean`,
+  `Fn/Scratch/Addrs.lean`). **Rule:** rule 19 excludes (c); (b) keeps the global S38.6 removes;
+  "anything else": smaller scope. Files that used only `plat%` (`Sail/Rel`, `Sail/Forms/Common`,
+  `Service/Basic`, `Test/Auto`, `Test/VcAlt`) import `Vc/Addr` for the syntax; `Test/Vc`,
+  `Fn/Scratch/Runs` drop the import. **Undo:** revert the branch.
+
+### D-S38.6-c. `tools/imagecheck.py` is a thin call; its other checks are dropped
+- **Question:** what rule 24's `imagecheck.py` checks after S38.6.
+- **Options:** (a) delete it (`zmap gen --check` in `make map` and `zmap check` already compares
+  every function's `Image.lean`); (b) keep the command, reduced to "every image file is fresh"
+  (`gen.image_failures`: `Image/All.lean`, `Cfg.lean`, `Expected.lean` rendered from the ELF,
+  every `Image.lean`); (c) keep its range-size, decode-count and module-build checks.
+- **Choice:** (b): rules 24 and 25 name the command. The 32-byte read-only range check (with
+  its `legacy_rodata` list), the decode-count check (`Test/Decode` checks the count when it builds)
+  and the build of `map/image_sensitive.json`'s modules go with that file. **Rule:** plan S38.6
+  ("shrinks to each function's image file is fresh"). **Undo:** restore `imagecheck.py` and
+  `map/image_sensitive.json` from `3b03cf0f`.
+
+### D-S38.6-d. `zmap names gen` removed; `Test/AddrGen.lean` written by `zmap gen`
+- **Choice:** `zmap names gen` wrote `Image/Names.lean` and `Test/AddrGen.lean`; it is deleted
+  with `names.gen_names`/`write_gen`. `zmap gen` writes `Test/AddrGen.lean` over every
+  function's `Addr.lean`: `addr% TX + 0xc4` by `rfl` (Verification 4), each function's entry and
+  last offset, each registered data name at its end, the out-of-range and unknown-name errors.
+  `zmap relocate --write` runs `zmap gen --no-image` and adds the import of the file's
+  registration module (`gen.addr_module`). `tools/sortnet/ip9057.py` and `runaliases.py` read
+  and import the copies' `Addr.lean` (their outputs already differ from the converted files; not
+  rerun). **Rule:** clean cutover. **Undo:** revert the branch.
+
+### D-S38.6-e. `zmap check`'s import rule after S38.6
+- **Question:** the rule forbade a converted function's modules to import `Image/Names` or
+  `Image/Gen`; neither exists. Should `Image/All` (now `zesuImage`) take `Image/Gen`'s place?
+- **Choice:** no: only `Fn/Common` stays forbidden outside `Final.lean`. Importing `Image/All` was
+  allowed before and reached `Gen` through it (`Fn/Alloc/NonVacuous.lean:2` does so).
+  **Rule:** "anything else": smaller scope; the change would fail a module that passes today.
+  **Undo:** add `ZesuExec.Image.All` to `gen.COMMON`'s check. Open for the build review.
+
+### D-S38.6-f. Fallback code removed from `Vc/Addr.lean`
+- **Choice:** `zesu_names_fallback` and `evalTable` (the two `unsafe` definitions there), the
+  `fallback` field and tables are deleted; `zesu_data` added; the unknown-name error now reads
+  "import the generated Addr.lean or Addrs.lean that registers it". An engine change (`Machine`
+  imports `ZesuExec.Addrs`): the whole tree rebuilt once (1023 of 1228 modules). **Rule:** plan
+  S38.6. **Undo:** revert the branch.
+
+### D-S38.6-g. Left as is
+- `map/build.json` keeps its measured rows for `Image.Gen` and `Image.Names` (measurement history;
+  `tools/build.py` owns the file). The plan file names `Image/Names.lean` among generated files and
+  in rules 24 and 25; it is outside W (rule 1) and is not edited.

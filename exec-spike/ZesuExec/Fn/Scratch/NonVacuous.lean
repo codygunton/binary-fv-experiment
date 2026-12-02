@@ -4,7 +4,7 @@ import ZesuExec.Fn.Alloc.NonVacuous
 import ZesuExec.Fn.Scratch.Snap
 import ZesuExec.Fn.Scratch.SnapsFree
 import ZesuExec.Fn.Scratch.SnapsRemap
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Scratch.Addrs
 
 /-!
 # Non-vacuity and snapshots of the `scratch_arena.free` / `remap` contracts (programme plan S13)

@@ -1,5 +1,22 @@
 import Lean
-import ZesuExec.Image.Names
+import ZesuExec.Fn.F0.Addr
+import ZesuExec.Fn.F1.Addr
+import ZesuExec.Fn.F2.Addr
+import ZesuExec.Fn.F3.Addr
+import ZesuExec.Fn.F4.Addr
+import ZesuExec.Fn.F5.Addr
+import ZesuExec.Fn.F6.Addr
+import ZesuExec.Fn.Memmove.Addr
+import ZesuExec.Fn.Memset.Addr
+import ZesuExec.Fn.Sha256.Addr
+import ZesuExec.Fn.SszRoot.Addr
+import ZesuExec.Fn.SszRoot.Prog.Addr
+import ZesuExec.Fn.MergeInPlace.C7964.Addr
+import ZesuExec.Fn.MergeInPlace.C10916.Addr
+import ZesuExec.Fn.MergeInPlace.C11564.Addr
+import ZesuExec.Fn.MergeInPlace.C9098.Addr
+import ZesuExec.Fn.Entry.Addr
+import ZesuExec.Fn.Abort.Addr
 
 /-!
 # Functions proved in the spike without a plan (programme plan S2 step 5)

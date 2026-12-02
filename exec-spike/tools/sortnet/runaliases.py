@@ -24,12 +24,12 @@ STOPS = 'netStops'
 # the pc is `addr% B10553 + 0x<off>` (S31 names) or, in some generated run files, a literal address
 SYM = re.compile(r'^sym_run (\w+) := run zesuImage (\w+) (\d+) '
                  r'(addr% B10553(?: \+ 0x[0-9a-fA-F]+)?|0x[0-9a-fA-F]+) (.*)$')
-NAMES = pathlib.Path('ZesuExec/Image/Names.lean')
+ADDR = D / 'Addr.lean'
 
 
 def entry():
-    """The entry address of `B10553` in the names table."""
-    m = re.search(r'\("B10553", (0x[0-9a-fA-F]+),', NAMES.read_text())
+    """The entry address of `B10553` in its generated `Addr.lean`."""
+    m = re.search(r'^zesu_fn B10553 := \((0x[0-9a-fA-F]+),', ADDR.read_text(), re.M)
     return int(m.group(1), 16)
 
 
@@ -65,7 +65,7 @@ def main():
                    f'    run zesuImage (B10553.plan.cuts.map (·.pc)) {fuel} addr% B10553 + 0x{n:x} {state} = some {name}_leaves :=\n'
                    f'  (run_stops plan_stops _ _ _).trans {name}\n')
     head = ('\n'.join(f'import {m}' for m in files) + '\nimport ZesuExec.Fn.SortBlock.C10553.Plan\n'
-            'import ZesuExec.Image.Names\n')
+            'import ZesuExec.Fn.SortBlock.C10553.Addr\n')
     text = head + '''
 /-!
 # `sort.block.block__anon_10553`: the plan's run equations by name (for `zesu_assemble`)

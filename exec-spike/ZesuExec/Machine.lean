@@ -1,4 +1,4 @@
-import ZesuExec.Image.Names
+import ZesuExec.Addrs
 import ZesuExec.Platform
 /-!
 # Concrete RV64 machine for the Zesu spike

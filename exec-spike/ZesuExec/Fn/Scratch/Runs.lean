@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Alloc.Final
-import ZesuExec.Image.Names
 
 /-!
 # `scratch_arena.free` and `scratch_arena.remap`: symbolic runs
