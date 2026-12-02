@@ -1,6 +1,7 @@
-import ZesuExec.Fn.AeLessThan.Spec
-import ZesuExec.Fn.MergeInPlace.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.AeLessThan.Lib
+import ZesuExec.Fn.AeLessThan.Image
+import ZesuExec.Sym.Compose
+import ZesuExec.Sym.MemLemmas
 
 /-!
 # `buildAccessedEntries…lt`: cut points, states and runs
@@ -20,7 +21,6 @@ the saved registers as `known` words `var (32 + r)`).
 
 namespace ZesuExec.Fn.AeLessThan
 open ZesuExec ZesuExec.Sym
-open ZesuExec.Fn.MergeInPlace (ovL)
 
 def frameR : Region := ⟨some fs, 16, true⟩
 def fieldR : Region := ⟨some klen, 1, false⟩

@@ -1,19 +1,20 @@
 import ZesuExec.Fn.AeLessThan.Lemmas
 import ZesuExec.Vc.Tactics
-import ZesuExec.Image.Names
 
 /-!
-# `buildAccessedEntries…lt`: cut lemmas and leaves
+# `buildAccessedEntries…lt`: cut lemmas, the entry's and the epilogue's leaves
 
 As `BaLessThan/Leaves.lean`. `bleaf` closes every leaf of a byte cut: the leaf's conditions
 become facts about the two bytes (`bvals`), then the exit is the next byte cut (`B_next`, bytes
 equal), the epilogue with the comparison's result (`B_epi`, by `lex_k`, or `lex_19` for the last
-byte), or the path is infeasible (`sltu` neither `0` nor `1`).
+byte), or the path is infeasible (`sltu` neither `0` nor `1`). The byte cuts' leaves are in
+`LeavesB.lean` (bytes 2–10) and `LeavesC.lean` (bytes 11–19), at most 40 theorems a file
+(programme plan S38.8).
 -/
 
 namespace ZesuExec.Fn.AeLessThan
 open ZesuExec ZesuExec.Sym ZesuExec.Vc ZesuExec.Machine
-open ZesuExec.Fn.MergeInPlace (lexLt keepsB reg_at)
+open ZesuExec.Fn.MergeInPlace (lexLt)
 
 set_option hygiene false in
 macro "bleaf" : tactic => `(tactic| (
@@ -77,80 +78,6 @@ theorem Ae.cut_3a0 : CutOK Ae.plan Ae.plan.cuts[19]! := by
   cut_intro; intro m mh hA
   exact ⟨(cutE_facts hA.1 hA.2.2.1).1, (cutE_facts hA.1 hA.2.2.1).2, hA.2.2.1.1, hA.2.1⟩
 
-/-! ## Byte cuts -/
-
-theorem Ae.leaf_158_0 : LeafGoal Ae.plan Ae.plan.cuts[1]! (Ae.plan.leaves addr% Ae + 0x158)[0]! := by bleaf
-theorem Ae.leaf_158_1 : LeafGoal Ae.plan Ae.plan.cuts[1]! (Ae.plan.leaves addr% Ae + 0x158)[1]! := by bleaf
-theorem Ae.leaf_158_2 : LeafGoal Ae.plan Ae.plan.cuts[1]! (Ae.plan.leaves addr% Ae + 0x158)[2]! := by bleaf
-theorem Ae.leaf_158_3 : LeafGoal Ae.plan Ae.plan.cuts[1]! (Ae.plan.leaves addr% Ae + 0x158)[3]! := by bleaf
-theorem Ae.leaf_178_0 : LeafGoal Ae.plan Ae.plan.cuts[2]! (Ae.plan.leaves addr% Ae + 0x178)[0]! := by bleaf
-theorem Ae.leaf_178_1 : LeafGoal Ae.plan Ae.plan.cuts[2]! (Ae.plan.leaves addr% Ae + 0x178)[1]! := by bleaf
-theorem Ae.leaf_178_2 : LeafGoal Ae.plan Ae.plan.cuts[2]! (Ae.plan.leaves addr% Ae + 0x178)[2]! := by bleaf
-theorem Ae.leaf_178_3 : LeafGoal Ae.plan Ae.plan.cuts[2]! (Ae.plan.leaves addr% Ae + 0x178)[3]! := by bleaf
-theorem Ae.leaf_194_0 : LeafGoal Ae.plan Ae.plan.cuts[3]! (Ae.plan.leaves addr% Ae + 0x194)[0]! := by bleaf
-theorem Ae.leaf_194_1 : LeafGoal Ae.plan Ae.plan.cuts[3]! (Ae.plan.leaves addr% Ae + 0x194)[1]! := by bleaf
-theorem Ae.leaf_194_2 : LeafGoal Ae.plan Ae.plan.cuts[3]! (Ae.plan.leaves addr% Ae + 0x194)[2]! := by bleaf
-theorem Ae.leaf_194_3 : LeafGoal Ae.plan Ae.plan.cuts[3]! (Ae.plan.leaves addr% Ae + 0x194)[3]! := by bleaf
-theorem Ae.leaf_1b0_0 : LeafGoal Ae.plan Ae.plan.cuts[4]! (Ae.plan.leaves addr% Ae + 0x1b0)[0]! := by bleaf
-theorem Ae.leaf_1b0_1 : LeafGoal Ae.plan Ae.plan.cuts[4]! (Ae.plan.leaves addr% Ae + 0x1b0)[1]! := by bleaf
-theorem Ae.leaf_1b0_2 : LeafGoal Ae.plan Ae.plan.cuts[4]! (Ae.plan.leaves addr% Ae + 0x1b0)[2]! := by bleaf
-theorem Ae.leaf_1b0_3 : LeafGoal Ae.plan Ae.plan.cuts[4]! (Ae.plan.leaves addr% Ae + 0x1b0)[3]! := by bleaf
-theorem Ae.leaf_1cc_0 : LeafGoal Ae.plan Ae.plan.cuts[5]! (Ae.plan.leaves addr% Ae + 0x1cc)[0]! := by bleaf
-theorem Ae.leaf_1cc_1 : LeafGoal Ae.plan Ae.plan.cuts[5]! (Ae.plan.leaves addr% Ae + 0x1cc)[1]! := by bleaf
-theorem Ae.leaf_1cc_2 : LeafGoal Ae.plan Ae.plan.cuts[5]! (Ae.plan.leaves addr% Ae + 0x1cc)[2]! := by bleaf
-theorem Ae.leaf_1cc_3 : LeafGoal Ae.plan Ae.plan.cuts[5]! (Ae.plan.leaves addr% Ae + 0x1cc)[3]! := by bleaf
-theorem Ae.leaf_1e8_0 : LeafGoal Ae.plan Ae.plan.cuts[6]! (Ae.plan.leaves addr% Ae + 0x1e8)[0]! := by bleaf
-theorem Ae.leaf_1e8_1 : LeafGoal Ae.plan Ae.plan.cuts[6]! (Ae.plan.leaves addr% Ae + 0x1e8)[1]! := by bleaf
-theorem Ae.leaf_1e8_2 : LeafGoal Ae.plan Ae.plan.cuts[6]! (Ae.plan.leaves addr% Ae + 0x1e8)[2]! := by bleaf
-theorem Ae.leaf_1e8_3 : LeafGoal Ae.plan Ae.plan.cuts[6]! (Ae.plan.leaves addr% Ae + 0x1e8)[3]! := by bleaf
-theorem Ae.leaf_204_0 : LeafGoal Ae.plan Ae.plan.cuts[7]! (Ae.plan.leaves addr% Ae + 0x204)[0]! := by bleaf
-theorem Ae.leaf_204_1 : LeafGoal Ae.plan Ae.plan.cuts[7]! (Ae.plan.leaves addr% Ae + 0x204)[1]! := by bleaf
-theorem Ae.leaf_204_2 : LeafGoal Ae.plan Ae.plan.cuts[7]! (Ae.plan.leaves addr% Ae + 0x204)[2]! := by bleaf
-theorem Ae.leaf_204_3 : LeafGoal Ae.plan Ae.plan.cuts[7]! (Ae.plan.leaves addr% Ae + 0x204)[3]! := by bleaf
-theorem Ae.leaf_220_0 : LeafGoal Ae.plan Ae.plan.cuts[8]! (Ae.plan.leaves addr% Ae + 0x220)[0]! := by bleaf
-theorem Ae.leaf_220_1 : LeafGoal Ae.plan Ae.plan.cuts[8]! (Ae.plan.leaves addr% Ae + 0x220)[1]! := by bleaf
-theorem Ae.leaf_220_2 : LeafGoal Ae.plan Ae.plan.cuts[8]! (Ae.plan.leaves addr% Ae + 0x220)[2]! := by bleaf
-theorem Ae.leaf_220_3 : LeafGoal Ae.plan Ae.plan.cuts[8]! (Ae.plan.leaves addr% Ae + 0x220)[3]! := by bleaf
-theorem Ae.leaf_23c_0 : LeafGoal Ae.plan Ae.plan.cuts[9]! (Ae.plan.leaves addr% Ae + 0x23c)[0]! := by bleaf
-theorem Ae.leaf_23c_1 : LeafGoal Ae.plan Ae.plan.cuts[9]! (Ae.plan.leaves addr% Ae + 0x23c)[1]! := by bleaf
-theorem Ae.leaf_23c_2 : LeafGoal Ae.plan Ae.plan.cuts[9]! (Ae.plan.leaves addr% Ae + 0x23c)[2]! := by bleaf
-theorem Ae.leaf_23c_3 : LeafGoal Ae.plan Ae.plan.cuts[9]! (Ae.plan.leaves addr% Ae + 0x23c)[3]! := by bleaf
-theorem Ae.leaf_258_0 : LeafGoal Ae.plan Ae.plan.cuts[10]! (Ae.plan.leaves addr% Ae + 0x258)[0]! := by bleaf
-theorem Ae.leaf_258_1 : LeafGoal Ae.plan Ae.plan.cuts[10]! (Ae.plan.leaves addr% Ae + 0x258)[1]! := by bleaf
-theorem Ae.leaf_258_2 : LeafGoal Ae.plan Ae.plan.cuts[10]! (Ae.plan.leaves addr% Ae + 0x258)[2]! := by bleaf
-theorem Ae.leaf_258_3 : LeafGoal Ae.plan Ae.plan.cuts[10]! (Ae.plan.leaves addr% Ae + 0x258)[3]! := by bleaf
-theorem Ae.leaf_274_0 : LeafGoal Ae.plan Ae.plan.cuts[11]! (Ae.plan.leaves addr% Ae + 0x274)[0]! := by bleaf
-theorem Ae.leaf_274_1 : LeafGoal Ae.plan Ae.plan.cuts[11]! (Ae.plan.leaves addr% Ae + 0x274)[1]! := by bleaf
-theorem Ae.leaf_274_2 : LeafGoal Ae.plan Ae.plan.cuts[11]! (Ae.plan.leaves addr% Ae + 0x274)[2]! := by bleaf
-theorem Ae.leaf_274_3 : LeafGoal Ae.plan Ae.plan.cuts[11]! (Ae.plan.leaves addr% Ae + 0x274)[3]! := by bleaf
-theorem Ae.leaf_290_0 : LeafGoal Ae.plan Ae.plan.cuts[12]! (Ae.plan.leaves addr% Ae + 0x290)[0]! := by bleaf
-theorem Ae.leaf_290_1 : LeafGoal Ae.plan Ae.plan.cuts[12]! (Ae.plan.leaves addr% Ae + 0x290)[1]! := by bleaf
-theorem Ae.leaf_290_2 : LeafGoal Ae.plan Ae.plan.cuts[12]! (Ae.plan.leaves addr% Ae + 0x290)[2]! := by bleaf
-theorem Ae.leaf_290_3 : LeafGoal Ae.plan Ae.plan.cuts[12]! (Ae.plan.leaves addr% Ae + 0x290)[3]! := by bleaf
-theorem Ae.leaf_2b4_0 : LeafGoal Ae.plan Ae.plan.cuts[13]! (Ae.plan.leaves addr% Ae + 0x2b4)[0]! := by bleaf
-theorem Ae.leaf_2b4_1 : LeafGoal Ae.plan Ae.plan.cuts[13]! (Ae.plan.leaves addr% Ae + 0x2b4)[1]! := by bleaf
-theorem Ae.leaf_2b4_2 : LeafGoal Ae.plan Ae.plan.cuts[13]! (Ae.plan.leaves addr% Ae + 0x2b4)[2]! := by bleaf
-theorem Ae.leaf_2b4_3 : LeafGoal Ae.plan Ae.plan.cuts[13]! (Ae.plan.leaves addr% Ae + 0x2b4)[3]! := by bleaf
-theorem Ae.leaf_2e0_0 : LeafGoal Ae.plan Ae.plan.cuts[14]! (Ae.plan.leaves addr% Ae + 0x2e0)[0]! := by bleaf
-theorem Ae.leaf_2e0_1 : LeafGoal Ae.plan Ae.plan.cuts[14]! (Ae.plan.leaves addr% Ae + 0x2e0)[1]! := by bleaf
-theorem Ae.leaf_2e0_2 : LeafGoal Ae.plan Ae.plan.cuts[14]! (Ae.plan.leaves addr% Ae + 0x2e0)[2]! := by bleaf
-theorem Ae.leaf_2e0_3 : LeafGoal Ae.plan Ae.plan.cuts[14]! (Ae.plan.leaves addr% Ae + 0x2e0)[3]! := by bleaf
-theorem Ae.leaf_30c_0 : LeafGoal Ae.plan Ae.plan.cuts[15]! (Ae.plan.leaves addr% Ae + 0x30c)[0]! := by bleaf
-theorem Ae.leaf_30c_1 : LeafGoal Ae.plan Ae.plan.cuts[15]! (Ae.plan.leaves addr% Ae + 0x30c)[1]! := by bleaf
-theorem Ae.leaf_30c_2 : LeafGoal Ae.plan Ae.plan.cuts[15]! (Ae.plan.leaves addr% Ae + 0x30c)[2]! := by bleaf
-theorem Ae.leaf_30c_3 : LeafGoal Ae.plan Ae.plan.cuts[15]! (Ae.plan.leaves addr% Ae + 0x30c)[3]! := by bleaf
-theorem Ae.leaf_338_0 : LeafGoal Ae.plan Ae.plan.cuts[16]! (Ae.plan.leaves addr% Ae + 0x338)[0]! := by bleaf
-theorem Ae.leaf_338_1 : LeafGoal Ae.plan Ae.plan.cuts[16]! (Ae.plan.leaves addr% Ae + 0x338)[1]! := by bleaf
-theorem Ae.leaf_338_2 : LeafGoal Ae.plan Ae.plan.cuts[16]! (Ae.plan.leaves addr% Ae + 0x338)[2]! := by bleaf
-theorem Ae.leaf_338_3 : LeafGoal Ae.plan Ae.plan.cuts[16]! (Ae.plan.leaves addr% Ae + 0x338)[3]! := by bleaf
-theorem Ae.leaf_364_0 : LeafGoal Ae.plan Ae.plan.cuts[17]! (Ae.plan.leaves addr% Ae + 0x364)[0]! := by bleaf
-theorem Ae.leaf_364_1 : LeafGoal Ae.plan Ae.plan.cuts[17]! (Ae.plan.leaves addr% Ae + 0x364)[1]! := by bleaf
-theorem Ae.leaf_364_2 : LeafGoal Ae.plan Ae.plan.cuts[17]! (Ae.plan.leaves addr% Ae + 0x364)[2]! := by bleaf
-theorem Ae.leaf_364_3 : LeafGoal Ae.plan Ae.plan.cuts[17]! (Ae.plan.leaves addr% Ae + 0x364)[3]! := by bleaf
-theorem Ae.leaf_390_0 : LeafGoal Ae.plan Ae.plan.cuts[18]! (Ae.plan.leaves addr% Ae + 0x390)[0]! := by bleaf
-theorem Ae.leaf_390_1 : LeafGoal Ae.plan Ae.plan.cuts[18]! (Ae.plan.leaves addr% Ae + 0x390)[1]! := by bleaf
-
-
 /-! ## The entry and the epilogue -/
 
 set_option hygiene false in
@@ -163,7 +90,7 @@ macro "eprep" : tactic => `(tactic| (
   simp [zx_eq, zx_ult] at hc
   try (exfalso; omega)))
 
-theorem ret_al {m : Machine} (h : Pre m) :
+theorem ret_al {m : Machine} (h : PreAt image m) :
     ((m.reg 1 &&& BitVec.ofNat 64 18446744073709551614).toNat % 4 = 0) := h.2.2.1
 
 theorem Ae.leaf_0_0 : LeafGoal Ae.plan Ae.plan.cuts[0]! (Ae.plan.leaves addr% Ae)[0]! := by
