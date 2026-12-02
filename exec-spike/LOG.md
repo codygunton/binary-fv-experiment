@@ -2297,3 +2297,35 @@ Per S38.8 at most one engine merge per day; nothing else merged until its target
   `make -C tools/zmap map test` 181 tests OK; `tools/verify.sh`: forbidden, layering, image,
   map freshness, `zmap check` PASS.
 - Decisions D-S38.2.2a–e. Ledger 914 (S38SymRun).
+
+## S38.2 item 1: `zesu_auto` out of the build (S38Auto, 2026-12-01, branch `s38-hot1`)
+
+- **What:** `zesu_auto F` / `zesu_autow F` are queries (`Vc/Assemble*.lean`): they try every item
+  without a theorem, add no theorem, print what closes (and the residual of the rest), write JSON
+  with `set_option zesu.autoJson`, shard with `zesu.autoShards`/`zesu.autoShard`.
+  `python3 -m zmap autoleaves F…|--all [--jobs N] [--render|--check]` (`tools/zmap/autoleaves.py`,
+  config `map/autoleaves.json`, results `map/autoleaves/<F>.json`) runs them (imports built by
+  `build.py`, queries admitted by its ledger) and writes `Fn/<F>/Auto<k>.lean` (≤ 40 theorems,
+  `theorem F.<item> : <statement> := by leaf_diag|cut_auto|leafc_auto`) and `Auto.lean`, which the
+  plan's assembling module imports. A theorem from an `Auto<k>` module counts `auto` in
+  `zesu_assemble` and `zesu-status`.
+- **Plans (14):** generated B10553 186 (5 files), FreeF 29, R8330 14, F1 10, TX 10,
+  R7964/R9098/R10916/R11564 1 each; no file for DTF, F2, F6, R10572, R12629 (query closes 0; DTF's
+  647-item `set_option maxRecDepth 20000 in zesu_auto` left the build). Every query's closed set
+  equals the `auto` items of `map/status.json` at `0a441984`.
+- **Moves:** `zesu_assemble` of F1/F2/F6/R8330 into their `Proof.lean`; FreeF's three hand leaves
+  from `FreeProof.lean` to `FreeLeaves.lean`. Statement hashes of all 35 functions unchanged; every
+  `#guard_msgs` axiom check builds.
+- **`zmap check`:** fails on a stale or unaccounted `Auto*.lean`, a missing/extra `Auto` import, a
+  plan whose items differ from the stored query, a stored-closed item without theorem, and any
+  `zesu_auto` outside `ZesuExec/Test/`; warns when a query's input fingerprint changed.
+  `zmap merge` fills status residuals from the stored queries.
+- **C10553/Leaves alone:** before (S37) 1,486 s wall, 1,571 s CPU, 4.36 GiB; after (build.py,
+  N=1) 7.6 s wall, 69 s CPU, 1.96 GiB. Its 186 items now in `C10553/Auto1..5`: 14–21 s wall each
+  (in parallel inside the file), 2,196 s CPU together, peak ≤ 2.47 GiB.
+- **Query cost:** B10553 1,437 attempts in 8 shards, slowest shard 13 min; DTF 647 attempts.
+- **Decisions:** D-S38.2.1a–h (generated text is `by leaf_diag`, not `leaf_auto`: 182 of 186
+  B10553 items fail with `leaf_auto`).
+- **Build:** modules rebuilt 452 (engine change: `Vc/Assemble`), build minutes ≈ 171 (wall,
+  including memory waits, `N=1`); slowest new module `Fn/Alloc/Auto1` 26 s; hungriest new
+  module `Fn/SortBlock/C10553/Auto2` 2.47 GiB. Ledger 914 (S38Auto).

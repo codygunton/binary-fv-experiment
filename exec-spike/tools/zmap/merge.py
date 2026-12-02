@@ -3,7 +3,9 @@ map.json (programme plan S3, S10).
 
 Per function, besides the static fields: proof fields from the status, `state` (S10.6), `rests_on`,
 `classes` (S10.5), `stem`, `meaning` (S10.4), `meaning_links` and `post_mentions_model` (S10.2),
-`proof_callees`, `cost` (S10.1), `auto_share`. `forecast` is added by `metrics`.
+`proof_callees`, `cost` (S10.1), `auto_share`. `forecast` is added by `metrics`. Status items
+without a residual take the one the stored `zesu_auto` query records (`autoleaves.residuals`,
+S38.2).
 """
 import bisect
 import os
@@ -320,7 +322,7 @@ def merge(static, status, reviews, items, status_source='', registered=None):
 def register(sub, package, load, dump):
     """`zmap merge`: map.json, then metrics.json and one line of history.jsonl."""
     import sys
-    from . import cost, ledger, metrics, names
+    from . import autoleaves, cost, ledger, metrics, names
     mp = os.path.join(package, 'map')
     mg = sub.add_parser('merge', help='merge static map, status, reviews, costed ledger; metrics')
     mg.add_argument('--static', required=True)
@@ -339,6 +341,7 @@ def register(sub, package, load, dump):
         status = load(args.status)
         if status.get('schema') != 'zmap.status.v1':
             sys.exit(f'zmap: {args.status} is not zmap.status.v1')
+        autoleaves.fill_residuals(status, autoleaves.residuals(package))
         reviews = load(args.reviews) if args.reviews else {}
         rows = ledger.read(args.ledger)
         agents = cost.Agents(cost.read_rows(cost.load_sessions(args.sessions)))

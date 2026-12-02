@@ -3,7 +3,7 @@ import ZesuExec.Fn.Alloc.AllocPost
 import ZesuExec.Fn.Alloc.AllocJ
 import ZesuExec.Image.Names
 
-/-! # `free`: leaf lemmas and the plan's 32 leaves -/
+/-! # `free`: leaf lemmas and the three hand-written leaves of the plan's 32 -/
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
@@ -267,5 +267,23 @@ theorem leafFPush {l : Leaf}
   rw [hwo a fun hw => (hwr a hw).elim (fun hc => ha (.inl (hcellPa a hc))) fun h8 =>
     (word_split hg hbL h8).elim (fun hb => ha (.inr (.inl hb))) fun hp => ha (.inl hp)]
   exact hs.2.2 a fun hf => ha (.inr (.inr hf))
+
+theorem FreeF.leaf_1fc_0 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[0]! := by
+  leaf_intro
+  exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
+
+theorem FreeF.leaf_1fc_3 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[3]! := by
+  leaf_intro
+  exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
+
+theorem FreeF.leaf_238_0 :
+    LeafGoal FreeF.plan FreeF.plan.cuts[3]! (FreeF.plan.leaves addr% FreeF + 0x238)[0]! := by
+  leaf_intro
+  exact leafFPush (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
 
 end ZesuExec.Fn.Alloc

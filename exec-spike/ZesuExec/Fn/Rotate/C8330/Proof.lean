@@ -1,15 +1,19 @@
 import ZesuExec.Fn.Rotate.C8330.Leaves
+import ZesuExec.Fn.Rotate.C8330.Auto
 import ZesuExec.Sail.Run
 
 /-!
 # `mem.rotate__anon_8330`: `r8330_spec` and `r8330_sail`
 
-`R8330.reach` (`zesu_assemble`) at the entry cut, whose assertion is `Pre` of the entry machine
+`R8330.reach` (`zesu_assemble R8330` here: the items of `Leaves.lean` and the generated
+`Auto<k>.lean`) at the entry cut, whose assertion is `Pre` of the entry machine
 and whose budget is `bound`; `sail_reaches` lifts it to the Sail model.
 -/
 
 namespace ZesuExec.Fn.Rotate.C8330
 open ZesuExec ZesuExec.Vc ZesuExec.SailLink ZesuExec.Fn.Rotate
+
+zesu_assemble R8330
 
 theorem r8330_spec : Spec zesuImage entry bound (Pre cfg) (Post cfg) :=
   fun m hpc hpre =>

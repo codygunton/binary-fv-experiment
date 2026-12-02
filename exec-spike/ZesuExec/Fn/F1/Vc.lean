@@ -254,9 +254,8 @@ def vcPlan : PlanW Sig zesuImage where
 
 zesu_planw F1 := vcPlan
 
-zesu_autow F1
-
-/-! ## Items `zesu_auto` left open, by hand -/
+/-! ## Items `zesu_autow F1` does not close, by hand (the others: generated `Auto<k>.lean`,
+`zmap autoleaves F1`; assembled in `Proof.lean`) -/
 
 /-- A leaf's run keeps every present byte and every byte below RAM: it writes only inside the
 writable regions of its start state, which lie in RAM and stay present. -/
@@ -867,7 +866,5 @@ theorem F1.leaf_19c_0 :
     · rcases Nat.eq_zero_or_pos (capOf m) with hc0 | hc0
       · simp only [InRange, capOf] at h hc0; rw [hc0] at h; omega
       · exact E.oldNotOwn hc0 h (own a hw)
-
-zesu_assemblew F1
 
 end ZesuExec.Fn.F1

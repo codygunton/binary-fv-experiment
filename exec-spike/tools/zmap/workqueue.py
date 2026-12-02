@@ -140,7 +140,7 @@ def next_action(f, by_id):
     if s == 'conditional':
         return f'close {f["open_items"]} open items (zmap next)'
     if s == 'in-proof':
-        return 'run zesu_auto and zesu_assemble'
+        return 'run zmap autoleaves and zesu_assemble'
     if s == 'contract-draft':
         return 'review the draft contract'
     if s in ('service', 'assumed'):

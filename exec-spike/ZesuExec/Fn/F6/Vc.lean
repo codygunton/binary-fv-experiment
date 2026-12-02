@@ -12,8 +12,8 @@ the spike's per-cut theorem took (`DSt`/`NSt`/`SSt`/`OSt` plus registers, frame 
 position), with the entry facts `Entry m`; its budget is the spike's constant. At a loop head the
 assertion is `LInv` plus what the loop's exit needs, with budget `((a2 - a1) - 1) * 5 + E` read
 off the machine. The callees: decodeItem (`kD`) and nextUint64 (`kN`) by return address; the
-error paths tail-call `memcpy` (`tail`). `zesu_assemble F6` gives `F6.reach`, from which
-`Fn/F6/Proof.lean` derives `f6_spec`.
+error paths tail-call `memcpy` (`tail`). `zesu_assemble F6` (in `Fn/F6/Proof.lean`) gives
+`F6.reach`, from which `Fn/F6/Proof.lean` derives `f6_spec`.
 -/
 
 namespace ZesuExec.Fn.F6
@@ -2118,10 +2118,8 @@ theorem leavesE : ∀ l ∈ runE_leaves, LeafGoal F6.plan cE l := by
 
 /-! ## Leaf items
 
-`zesu_auto` (run on the plan with no item proved) closes none of the 98 items; the leaves need
-the walk position and callee outcomes the assertions carry. -/
-
-zesu_auto F6
+`zesu_auto F6` (a query, programme plan S38.2; run on the plan with no item proved) closes none
+of the 98 items; the leaves need the walk position and callee outcomes the assertions carry. -/
 
 theorem F6.leaf_0_0 : LeafGoal F6.plan F6.plan.cuts[0]! ((F6.plan.leaves addr% F6)[0]!) :=
   leavesE _ (getElem!_mem _ 0 (by decide))
@@ -2271,7 +2269,5 @@ theorem F6.leaf_39c_1 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves addr
   leavesL11 _ (getElem!_mem _ 1 (by decide))
 theorem F6.leaf_39c_2 : LeafGoal F6.plan F6.plan.cuts[23]! ((F6.plan.leaves addr% F6 + 0x39c)[2]!) :=
   leavesL11 _ (getElem!_mem _ 2 (by decide))
-
-zesu_assemble F6
 
 end ZesuExec.Fn.F6

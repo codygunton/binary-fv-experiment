@@ -1,0 +1,99 @@
+{
+ "schema": "zmap.autoleaves.v1",
+ "fn": "ZesuExec.Fn.F1.F1",
+ "command": "zesu_autow",
+ "items": [
+  "ZesuExec.Fn.F1.F1.cut_0",
+  "ZesuExec.Fn.F1.F1.leaf_0_0",
+  "ZesuExec.Fn.F1.F1.leaf_0_1",
+  "ZesuExec.Fn.F1.F1.leaf_0_2",
+  "ZesuExec.Fn.F1.F1.leaf_0_3",
+  "ZesuExec.Fn.F1.F1.leaf_0_4",
+  "ZesuExec.Fn.F1.F1.leaf_0_5",
+  "ZesuExec.Fn.F1.F1.leaf_0_6",
+  "ZesuExec.Fn.F1.F1.leaf_0_7",
+  "ZesuExec.Fn.F1.F1.leaf_0_8",
+  "ZesuExec.Fn.F1.F1.leaf_0_9",
+  "ZesuExec.Fn.F1.F1.cut_150",
+  "ZesuExec.Fn.F1.F1.leaf_150_0",
+  "ZesuExec.Fn.F1.F1.leaf_150_1",
+  "ZesuExec.Fn.F1.F1.cut_17c",
+  "ZesuExec.Fn.F1.F1.leaf_17c_0",
+  "ZesuExec.Fn.F1.F1.leaf_17c_1",
+  "ZesuExec.Fn.F1.F1.cut_19c",
+  "ZesuExec.Fn.F1.F1.leaf_19c_0"
+ ],
+ "tried": [
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[1]!).leaf)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_1",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[3]!).leaf)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_3",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoalC _root_.ZesuExec.Fn.F1.F1.plan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) ((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[4]!)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_4",
+   "ok": true,
+   "residual": "",
+   "tactic": "leafc_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoalC _root_.ZesuExec.Fn.F1.F1.plan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) ((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[6]!)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_6",
+   "ok": true,
+   "residual": "",
+   "tactic": "leafc_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[7]!).leaf)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_7",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[8]!).leaf)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_8",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[0]!) (((_root_.ZesuExec.Fn.F1.F1.plan.wleaves 2148316172)[9]!).leaf)",
+   "name": "ZesuExec.Fn.F1.F1.leaf_0_9",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[1]!)",
+   "name": "ZesuExec.Fn.F1.F1.cut_150",
+   "ok": true,
+   "residual": "",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[2]!)",
+   "name": "ZesuExec.Fn.F1.F1.cut_17c",
+   "ok": true,
+   "residual": "",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.F1.F1.plan.toPlan (_root_.ZesuExec.Fn.F1.F1.plan.cuts[3]!)",
+   "name": "ZesuExec.Fn.F1.F1.cut_19c",
+   "ok": true,
+   "residual": "",
+   "tactic": "cut_auto"
+  }
+ ],
+ "fingerprint": "e1210a9d1619600b1978a5e7559febe7aaa27158"
+}

@@ -1,5 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.C9098.LeavesS
 import ZesuExec.Fn.MergeInPlace.C9098.LeavesR
+import ZesuExec.Fn.MergeInPlace.C9098.Auto
 import ZesuExec.Image.Names
 
 /-!
@@ -7,7 +8,7 @@ import ZesuExec.Image.Names
 
 The cut lemmas are in `Lib.lean`, the searches' leaves in `LeavesS.lean`, the rotation's in
 `LeavesR.lean`; `leaf_614_1` (a `binaryLast` value leaf with a contradictory condition) is
-closed by `zesu_auto` in `Vc.lean`.
+closed by `zesu_auto` (a query on `Vc.lean`, the generated `Auto1.lean`).
 -/
 
 namespace ZesuExec.Fn.MergeInPlace.C9098

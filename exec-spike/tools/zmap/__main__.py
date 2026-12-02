@@ -3,15 +3,15 @@ metrics.
 
 Run from `P/tools`: `python3 -m zmap <command> ...` (build, merge, queue, show, next, site,
 ledger start/stop, cost backfill/agents, metrics, brief, check, platform, costmodel, varloc
-build/validate, names gen/check/resolve/rel, relocate, upgrade).
+build/validate, names gen/check/resolve/rel, relocate, upgrade, autoleaves).
 """
 import argparse
 import json
 import os
 import sys
 
-from . import (analyze, census, cost, costmodel, elfread, ledger, merge, metrics, names, pack,
-               platform, relocate, replay, report, site, upgrade, varloc, workqueue)
+from . import (analyze, autoleaves, census, cost, costmodel, elfread, ledger, merge, metrics,
+               names, pack, platform, relocate, replay, report, site, upgrade, varloc, workqueue)
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_LEDGER = os.path.join(PACKAGE, 'map', 'ledger.jsonl')
@@ -132,6 +132,7 @@ def main(argv=None):
     upgrade.register(sub, PACKAGE, load)
     platform.register(sub, PACKAGE)
     names.register(sub, PACKAGE)
+    autoleaves.register(sub, PACKAGE)
     relocate.register(sub, PACKAGE)
 
     args = p.parse_args(argv)

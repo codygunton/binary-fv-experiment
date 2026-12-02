@@ -6,7 +6,8 @@ import ZesuExec.Image.Names
 
 `zesu_plan DTF`, the run equations under the names `zesu_assemble` takes (`DTF.run_<pc>`, the
 `sym_run` theorems of `Runs.lean`; without them the kernel would re-evaluate all 161 runs in
-`DTF.reach_from`), and `zesu_auto DTF`. Hand-written items are in `Leaves.lean`, the assembly in
+`DTF.reach_from`). `zesu_auto DTF` is a query on this module (`zmap autoleaves DTF`, programme
+plan S38.2); it closes no item. Hand-written items are in `Leaves.lean`, the assembly in
 `Reach.lean`.
 -/
 
@@ -176,10 +177,5 @@ theorem DTF.run_2a84 : run zesuImage cutPcs 300 addr% DTF + 0x2a84 (stateAt addr
 theorem DTF.run_2ae4 : run zesuImage cutPcs 300 addr% DTF + 0x2ae4 (stateAt addr% DTF + 0x2ae4) = some run_2ae4_leaves := _root_.ZesuExec.Fn.DTF.run_2ae4
 theorem DTF.run_2b58 : run zesuImage cutPcs 300 addr% DTF + 0x2b58 (stateAt addr% DTF + 0x2b58) = some run_2b58_leaves := _root_.ZesuExec.Fn.DTF.run_2b58
 theorem DTF.run_2bc8 : run zesuImage cutPcs 300 addr% DTF + 0x2bc8 (stateAt addr% DTF + 0x2bc8) = some run_2bc8_leaves := _root_.ZesuExec.Fn.DTF.run_2bc8
-
--- `leaf_auto`'s `simp` on the 161-row cut table exceeds the default recursion depth (a runtime
--- exception `zesu_auto` cannot catch); 647 items take 262 s.
-set_option maxRecDepth 20000 in
-zesu_auto DTF
 
 end ZesuExec.Fn.DTF

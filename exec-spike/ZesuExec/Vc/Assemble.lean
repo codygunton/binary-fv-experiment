@@ -6,14 +6,23 @@ import ZesuExec.Vc.Sound
 
 * `zesu_plan F := P` adds `def F.plan := P` (a `Plan σ img`), evaluates its cut points and the
   leaves of each with compiled code, and records them in `zesuExt`.
-* `zesu_auto F` tries `cut_auto` on `CutOK` of every cut point and `leaf_diag` (`leaf_auto`'s
-  stages in one pass that names the first stage left open) on `LeafGoal` of every leaf that has
-  no theorem yet; a success becomes the theorem `F.cut_<off>` or `F.leaf_<off>_<i>` and is
-  recorded `auto`; a failure is recorded with the number of remaining goals and the head symbol
-  of the first, or the tactic's error (for a leaf, its residual class).
+* `zesu_auto F` is a query, run on demand and never in a built module (programme plan S38.2):
+  it tries `cut_auto` on `CutOK` of every cut point and `leaf_diag` (`leaf_auto`'s stages in one
+  pass that names the first stage left open) on `LeafGoal` of every leaf that has no theorem yet,
+  adds nothing, and prints which items close (with the tactic of their generated theorem, the
+  one it tried) and, for the others, the number of remaining goals and the head symbol of the
+  first, or the tactic's error (for a leaf, its residual class). `python3 -m zmap autoleaves F`
+  runs it and writes the closed items as the generated files `Fn/<F>/Auto<k>.lean`, each item the
+  fixed text `theorem F.leaf_<off>_<i> : LeafGoal … := by leaf_diag` (or `cut_auto`): `leaf_diag`
+  is what `zesu_auto` always proved its leaves with, and `leaf_auto` is not a superset of it (it
+  fails when `dsimp` already closes the goal, e.g. at a cut whose assertion is `False`). The options
+  `zesu.autoJson` (a file for the result as JSON), `zesu.autoShards` and `zesu.autoShard` (try
+  only the items whose index among those without a theorem is `autoShard` modulo `autoShards`)
+  serve that tool.
 * `zesu_assemble F` takes the theorems `F.cut_<off>` / `F.leaf_<off>_<i>` that exist (hand-written
-  ones are `manual`), makes the missing ones the fields of `structure F.Open : Prop`, and adds
-  `theorem F.reach_from (o : F.Open)` by `vc_sound`, and `theorem F.reach` when nothing is missing.
+  ones are `manual`, those of a generated `Auto<k>` module `auto`), makes the missing ones the
+  fields of `structure F.Open : Prop`, and adds `theorem F.reach_from (o : F.Open)` by
+  `vc_sound`, and `theorem F.reach` when nothing is missing.
   `vc_sound`'s four hypotheses are the theorems `F.reach_runs`, `F.reach_pos`, `F.reach_cuts` and
   `F.reach_leaves` (the last two take `o`), each its own declaration.
 
@@ -200,11 +209,12 @@ unsafe def elabZesuPlan : CommandElab := fun stx => do
     msg := msg ++ s!"\n  0x{hexNat c.pc}{if c.alt == 0 then "" else s!" alt {c.alt}"}: {c.leaves.size} leaves"
   logInfo msg
 
-/-- Try `tac` on the goal `goalTxt`; on success add theorem `name`. A proof with a placeholder (an
-error recovered inside the tactic) is a failure, and so is a tactic stopped by a runtime limit
-(heartbeats, recursion depth). A failure leaves no messages and records the remaining goals'
-count and the first one's head symbol, or the tactic's error. -/
-def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) : CommandElabM Unit := do
+/-- Try `tac` on the goal `goalTxt`; on success add theorem `name` (only with `add`). A proof with
+a placeholder (an error recovered inside the tactic) is a failure, and so is a tactic stopped by a
+runtime limit (heartbeats, recursion depth). A failure leaves no messages and records the
+remaining goals' count and the first one's head symbol, or the tactic's error. -/
+def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) (add : Bool := true) :
+    CommandElabM Unit := do
   let (ok, residual) ← liftTermElabM do
     let ty ← elabClosed goalTxt (mkSort .zero)
     let mv ← mkFreshExprMVar ty
@@ -222,7 +232,7 @@ def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) : CommandElabM Un
     | .ok [] =>
       let v ← instantiateMVars mv
       if v.hasMVar || v.hasSorry then return ← fail "1 goal; incomplete proof"
-      addDecl (.thmDecl { name, levelParams := [], type := ty, value := v })
+      if add then addDecl (.thmDecl { name, levelParams := [], type := ty, value := v })
       return (true, "")
     | .ok (g :: gs) =>
       let head ← ppExpr ((← instantiateMVars (← g.getType)).getAppFn)
@@ -232,27 +242,84 @@ def tryItem (fn name : Name) (goalTxt : String) (tac : Syntax) : CommandElabM Un
       fail s!"1 goal; head {← ppExpr ty.getAppFn}; {String.ofList (msg.toList.take 160)}"
   modifyEnv (zesuExt.addEntry · (.attempt fn name ok residual))
 
+/-- A theorem of a generated `Auto<k>` module (`zmap autoleaves`, programme plan S38.2). -/
+def autoModule (env : Environment) (n : Name) : Bool :=
+  match (env.getModuleIdxFor? n).bind (env.header.moduleNames[·.toNat]?) with
+  | some (.str _ s) =>
+    let cs := s.toList
+    cs.take 4 == "Auto".toList && cs.length > 4 && (cs.drop 4).all Char.isDigit
+  | _ => false
+
+/-- One item `zesu_auto` tries: its name and statement, the tactic tried, and the tactic of the
+theorem `zmap autoleaves` generates when it closes. -/
+structure AutoItem where
+  name : Name
+  goal : String
+  tac : Syntax
+  genTac : String
+
+register_option zesu.autoJson : String := {
+  defValue := ""
+  descr := "zesu_auto: write the query's result as JSON to this file (zmap autoleaves)" }
+register_option zesu.autoShards : Nat := {
+  defValue := 1
+  descr := "zesu_auto: the number of shards the items are split into" }
+register_option zesu.autoShard : Nat := {
+  defValue := 0
+  descr := "zesu_auto: the shard this run tries (index modulo zesu.autoShards)" }
+
+/-- The query of `zesu_auto` (`cmd`) over `items`: tries each item without a theorem (of this
+run's shard) and adds nothing; prints the items that close and the residual of the others;
+writes the JSON of `zesu.autoJson`. A runtime exception of one item is its residual. -/
+def autoQuery (cmd : String) (fn : Name) (items : Array AutoItem) : CommandElabM Unit := do
+  let opts ← getOptions
+  let n := max 1 (zesu.autoShards.get opts)
+  let k := zesu.autoShard.get opts
+  let mut rows : Array Json := #[]
+  let mut lines := ""
+  let mut nOk := 0
+  let mut idx := 0
+  for it in items do
+    if (← getEnv).contains it.name then continue
+    idx := idx + 1
+    if (idx - 1) % n != k then continue
+    let saved ← get
+    let (ok, res) ← try
+        tryItem fn it.name it.goal it.tac (add := false)
+        pure <| match (zesuExt.getEntries (← getEnv)).head? with
+          | some (.attempt _ m ok r) => if m == it.name then (ok, r) else (false, "no attempt")
+          | _ => (false, "no attempt")
+      catch e =>
+        set saved
+        let msg := ((← e.toMessageData.toString).splitOn "\n").headD ""
+        pure (false, "1 goal; error; " ++ String.ofList (msg.toList.take 160))
+    if ok then nOk := nOk + 1
+    lines := lines ++ (if ok then s!"\n  closed {it.name} by {it.genTac}" else s!"\n  open {it.name}: {res}")
+    rows := rows.push <| Json.mkObj [("name", toJson it.name.toString), ("goal", toJson it.goal),
+      ("tactic", toJson it.genTac), ("ok", toJson ok), ("residual", toJson res)]
+  let shard := if n == 1 then "" else s!" (shard {k} of {n})"
+  logInfo s!"{fn}: {cmd} would close {nOk} of {rows.size} items{shard}{lines}"
+  let path := zesu.autoJson.get opts
+  unless path.isEmpty do
+    IO.FS.writeFile path <| (Json.mkObj [("fn", toJson fn.toString), ("shard", toJson k),
+      ("shards", toJson n), ("items", toJson (items.map (·.name.toString))),
+      ("tried", Json.arr rows)]).compress ++ "\n"
+
 @[command_elab zesuAutoCmd]
 def elabZesuAuto : CommandElab := fun stx => do
   let fn ← fnName stx[1]
   let some cuts := planOf? (← getEnv) fn | throwError "zesu_auto: no plan for {fn}"
-  let mut nAuto := 0
-  let mut nTried := 0
   let entry := planEntry cuts
+  let mut items : Array AutoItem := #[]
   for h : i in [0:cuts.size] do
     let c := cuts[i]
-    let cn := cutItem fn (c.pc - entry) c.alt
-    unless (← getEnv).contains cn do
-      nTried := nTried + 1
-      tryItem fn cn (cutGoalTxt fn i) (← `(tactic| cut_auto))
-      if (← getEnv).contains cn then nAuto := nAuto + 1
+    items := items.push { name := cutItem fn (c.pc - entry) c.alt, goal := cutGoalTxt fn i,
+                          tac := ← `(tactic| cut_auto), genTac := "cut_auto" }
     for j in [0:c.leaves.size] do
-      let ln := leafItem fn (c.pc - entry) j c.alt
-      unless (← getEnv).contains ln do
-        nTried := nTried + 1
-        tryItem fn ln (leafGoalTxt fn i c.pc j c.alt) (← `(tactic| leaf_diag))
-        if (← getEnv).contains ln then nAuto := nAuto + 1
-  logInfo s!"{fn}: zesu_auto closed {nAuto} of {nTried} items"
+      items := items.push { name := leafItem fn (c.pc - entry) j c.alt,
+                            goal := leafGoalTxt fn i c.pc j c.alt,
+                            tac := ← `(tactic| leaf_diag), genTac := "leaf_diag" }
+  autoQuery "zesu_auto" fn items
 
 /-- A proof of `∀ x ∈ l, Q x` (by `forall_mem_of_idx`) from the proofs `pf i : Q l[i]!` for
 `i < n`, where `n` is the length of `l`; the kernel checks that the length is `n`. -/
@@ -351,7 +418,7 @@ def elabZesuAssemble : CommandElab := fun stx => do
         let ty ← elabClosed txt (mkSort .zero)
         isDefEq ci.type ty
       unless ok do throwError "zesu_assemble: {n} does not state `{txt}`"
-      unless autos.contains n do manual := manual.push n
+      unless autos.contains n || autoModule env n do manual := manual.push n
     | none => opens := opens.push n
   -- the structure of open items
   let openName := fn ++ `Open

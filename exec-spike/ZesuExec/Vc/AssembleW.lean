@@ -17,8 +17,9 @@ for a `PlanW` (runs by `runWith`). The items and their statements:
 `<off>` is the cut's offset from the plan's entry in hex (`Vc/Assemble`, `planEntry`).
 `F.reach_from` / `F.reach` come from `vc_soundW`; the run equations are checked by `Eq.refl`, or
 by the theorem `F.run_<off>` when it exists (`runProof?`), and `hpos` and the call-free test of
-each leaf by kernel `decide`. `zesu_autow` tries `cut_auto`, `leaf_diag` (`leaf_auto` in one
-pass) on leaves without calls and `leafc_auto` on the others. `unsafe` only evaluates the plan to
+each leaf by kernel `decide`. `zesu_autow` is the query of `zesu_auto` (`Vc/Assemble`, programme
+plan S38.2): it tries `cut_auto`, `leaf_diag` (`leaf_auto` in one pass) on leaves without calls
+and `leafc_auto` on the others, and adds nothing. `unsafe` only evaluates the plan to
 list its items. A `PlanW` has no alt cuts (`Cut.alt`; `vc_soundW` gives every cut at a pc the
 leaves `wleaves pc`): the commands reject a cut with alt `k > 0`.
 -/
@@ -108,27 +109,19 @@ unsafe def elabZesuAutoW : CommandElab := fun stx => do
   let fn ← fnName stx[1]
   unless (planOf? (← getEnv) fn).isSome do throwError "zesu_autow: no plan for {fn}"
   let (ws, _) ← liftTermElabM (evalCutsW fn)
-  let mut nAuto := 0
-  let mut nTried := 0
+  let mut items : Array AutoItem := #[]
   for h : i in [0:ws.size] do
     let c := ws[i]
     let off := c.pc - ws[0]!.pc
-    let cn := cutItem fn off
-    unless (← getEnv).contains cn do
-      nTried := nTried + 1
-      tryItem fn cn (cutGoalTxtW fn i) (← `(tactic| cut_auto))
-      if (← getEnv).contains cn then nAuto := nAuto + 1
+    items := items.push { name := cutItem fn off, goal := cutGoalTxtW fn i,
+                          tac := ← `(tactic| cut_auto), genTac := "cut_auto" }
     for h : j in [0:c.plain.size] do
-      let ln := leafItem fn off j
-      if !(← getEnv).contains ln then
-        nTried := nTried + 1
-        if c.plain[j] then
-          tryItem fn ln (leafGoalTxtW fn i c.pc j true) (← `(tactic| leaf_diag))
-          if (← getEnv).contains ln then nAuto := nAuto + 1
-        else
-          tryItem fn ln (leafGoalTxtW fn i c.pc j false) (← `(tactic| leafc_auto))
-          if (← getEnv).contains ln then nAuto := nAuto + 1
-  logInfo s!"{fn}: zesu_autow closed {nAuto} of {nTried} items"
+      let plain := c.plain[j]
+      let tac ← if plain then `(tactic| leaf_diag) else `(tactic| leafc_auto)
+      let genTac := if plain then "leaf_diag" else "leafc_auto"
+      items := items.push { name := leafItem fn off j, goal := leafGoalTxtW fn i c.pc j plain,
+                            tac, genTac }
+  autoQuery "zesu_autow" fn items
 
 /-- A kernel `decide` proof of the proposition `txt`. -/
 def decideTxt (txt : String) : TermElabM Expr := do
@@ -167,7 +160,7 @@ unsafe def elabZesuAssembleW : CommandElab := fun stx => do
         let ty ← elabClosed txt (mkSort .zero)
         isDefEq ci.type ty
       unless ok do throwError "zesu_assemblew: {n} does not state `{txt}`"
-      unless autos.contains n do manual := manual.push n
+      unless autos.contains n || autoModule env n do manual := manual.push n
     | none => opens := opens.push n
   let openName := fn ++ `Open
   let fields := items.filter (opens.contains ·.1) |>.map fun (_, f, txt) => s!"\n  {f} : {txt}"

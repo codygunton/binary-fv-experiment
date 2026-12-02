@@ -121,6 +121,4 @@ def vcPlan : Plan Machine zesuImage where
 
 zesu_plan R12629 := vcPlan
 
-zesu_auto R12629
-
 end ZesuExec.Fn.Rotate.C12629

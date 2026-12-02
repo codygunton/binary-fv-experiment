@@ -12,10 +12,13 @@ the state of each item, then the spike functions of `legacyFns` with `"legacy": 
 Per function: `id` (`f_<entry hex>`, the static map's id), `fn` (Lean namespace or spike id),
 `entry` (integer), `legacy`, `assembled` (`F.reach_from` exists), `cuts`, `open` (open items of
 the last `zesu_assemble`), `theorems` (`reach`, `spec`, `sail`, `compliance`: the constants
-exist) and `names` (the constants looked up). An item is `auto` when `zesu_auto` proved it,
-`manual` when its theorem exists otherwise, `open` else; `residual` (manual and open items) is
-the last failed `zesu_auto` attempt's message: for a leaf the `leaf_diag` class (`class <c>
-<head>`), else the remaining-goal count and head symbol. Leaf `target` is the exit address
+exist) and `names` (the constants looked up). An item is `auto` when its theorem comes from a
+generated `Auto<k>` module (`zmap autoleaves`, programme plan S38.2) or a `zesu_auto` attempt
+in the environment proved it, `manual` when its theorem exists otherwise, `open` else;
+`residual` (manual and open items) is the last failed attempt's message recorded in the
+environment (none in a build since S38.2: `zmap merge` fills it from the stored query
+`map/autoleaves/<F>.json`): for a leaf the `leaf_diag` class (`class <c> <head>`), else the
+remaining-goal count and head symbol. Leaf `target` is the exit address
 (integer) when it is literal, else `null` with `target_sym` holding the symbolic target; `steps`
 counts from the cut point. Item names carry the cut's offset from the entry (`cut_<off>`,
 `leaf_<off>_<j>`, `Vc/Assemble`). An alt cut (`Cut.alt` `k > 0`, S28-engine-2) has `"alt": k`
@@ -24,7 +27,7 @@ after `pc` and items `cut_<off>_a<k>`, `leaf_<off>_a<k>_<j>`; a cut with alt `0`
 Facts measured for the tracking (plan S10.2), per function:
 
 * per cut lemma and leaf, `thm`: the theorem name, `file` (its module's source path), `lines`
-  (declaration range, `null` for theorems `zesu_auto` added) and `rule`: `manual`, or
+  (declaration range) and `rule`: `manual`, or
   `auto:<rule>` read from the proof term: `auto:join` (uses `JoinIn.ok`), `auto:cut`,
   `auto:infeasible` (the leaf proof is `False.elim` under the binders), `auto:path`; `+facts`
   when it uses a `@[zesu_fact]` lemma. `null` for open items.
@@ -243,7 +246,7 @@ def itemJson (entries : Array Entry) (env : Environment) (fn item : Name) : Stri
   let tried := entries.filterMap fun
     | .attempt f n ok r => if f == fn && n == item then some (ok, r) else none
     | _ => none
-  if tried.any (·.1) then ("auto", "")
+  if tried.any (·.1) || (env.contains item && autoModule env item) then ("auto", "")
   else if env.contains item then ("manual", (tried.back?.map (·.2)).getD "")
   else ("open", (tried.back?.map (·.2)).getD "not attempted")
 
