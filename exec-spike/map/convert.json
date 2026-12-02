@@ -14,6 +14,13 @@
   {"item": "F1", "dir": "ZesuExec/Fn/F1", "converted": true, "functions": [
    {"ns": "F1", "lean_ns": "ZesuExec.Fn.F1", "dir": "ZesuExec/Fn/F1",
     "symbols": ["array_list.Aligned([32]u8,null).ensureTotalCapacity"],
-    "rodata": [["0x801136d8", 32]]}]}
+    "rodata": [["0x801136d8", 32]]}]},
+  {"item": "MergeInPlace", "dir": "ZesuExec/Fn/MergeInPlace", "converted": true, "functions": [
+   {"ns": "R7964", "lean_ns": "ZesuExec.Fn.MergeInPlace.C7964", "dir": "ZesuExec/Fn/MergeInPlace/C7964",
+    "symbols": ["sort.block.mergeInPlace__anon_7964"], "rodata": []},
+   {"ns": "R10916", "lean_ns": "ZesuExec.Fn.MergeInPlace.C10916", "dir": "ZesuExec/Fn/MergeInPlace/C10916",
+    "symbols": ["sort.block.mergeInPlace__anon_10916"], "rodata": []},
+   {"ns": "R11564", "lean_ns": "ZesuExec.Fn.MergeInPlace.C11564", "dir": "ZesuExec/Fn/MergeInPlace/C11564",
+    "symbols": ["sort.block.mergeInPlace__anon_11564"], "rodata": []}]}
  ]
 }

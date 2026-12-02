@@ -6,6 +6,9 @@ import ZesuExec.Fn.Rotate.C8330.Image
 import ZesuExec.Fn.Rotate.C10572.Image
 import ZesuExec.Fn.Rotate.C12629.Image
 import ZesuExec.Fn.F1.Image
+import ZesuExec.Fn.MergeInPlace.C7964.Image
+import ZesuExec.Fn.MergeInPlace.C10916.Image
+import ZesuExec.Fn.MergeInPlace.C11564.Image
 
 /-!
 # The global image and the converted functions' images
@@ -30,3 +33,12 @@ theorem ZesuExec.Fn.Rotate.C12629.image_sub : ZesuExec.Fn.Rotate.C12629.image.Su
 
 theorem ZesuExec.Fn.F1.image_sub : ZesuExec.Fn.F1.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [1]) (ri := [0]) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C7964.image_sub : ZesuExec.Fn.MergeInPlace.C7964.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [17]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C10916.image_sub : ZesuExec.Fn.MergeInPlace.C10916.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [19]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.MergeInPlace.C11564.image_sub : ZesuExec.Fn.MergeInPlace.C11564.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [18]) (ri := []) (by decide +kernel)

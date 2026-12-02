@@ -1,6 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.Model
-import ZesuExec.Fn.Rotate.Model
-import ZesuExec.Fn.Common
+import ZesuExec.Fn.Rotate.Spec
+import ZesuExec.Fn.Base
 
 /-!
 # `sort.block.mergeInPlace` copies: the contract (programme plan S16)
@@ -10,7 +10,8 @@ import ZesuExec.Fn.Common
 frame size, saved slots, kept registers, and the element order as a key (`key m x`: the byte
 string an element `x` is compared by, read in the entry machine `m`).
 
-`Pre`: the two ranges readable, `A.start ≤ A.end = B.start ≤ B.end`, `items[0..B.end]` present
+`PreAt c img` (over the image `img`; programme plan S38.5; `Final.lean`: `Pre c` is
+`PreAt c zesuImage`): the two ranges readable, `A.start ≤ A.end = B.start ≤ B.end`, `items[0..B.end]` present
 writable RAM disjoint from the frame and the ranges, both runs sorted (`Sorted`), the copy's
 extra condition `c.pre` (what its key needs). `Post`: a return, memory changed only in
 `items[A.start..B.end]` and the frame, and the output range is a sorted permutation of the two
@@ -60,8 +61,9 @@ variable (c : Cfg)
 
 def frame (m : Machine) : Word := m.reg 2 - BitVec.ofNat 64 c.fs
 
-def Pre (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m c.fs ∧ RetAligned m ∧
+/-- The precondition over the image `img` (`Final.lean`: `Pre c` is `PreAt c zesuImage`). -/
+def PreAt (img : Image) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m c.fs ∧ RetAligned m ∧
   Machine.readable (m.reg 11).toNat 16 = true ∧ (∀ j < 16, (m.mem (m.reg 11 + BitVec.ofNat 64 j)).isSome) ∧
   Machine.readable (m.reg 12).toNat 16 = true ∧ (∀ j < 16, (m.mem (m.reg 12 + BitVec.ofNat 64 j)).isSome) ∧
   aS m ≤ aE m ∧ aE m = bS m ∧ bS m ≤ bE m ∧

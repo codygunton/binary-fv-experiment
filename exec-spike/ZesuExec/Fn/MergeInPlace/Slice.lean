@@ -163,7 +163,8 @@ theorem str_addr {fs : Nat} {m : Machine} {x : List Byte} (hx : StrOk fs m x) {j
   exact toNat_add_ofNat (by unfold Layout.ramHi at this; omega)
 
 /-- A string byte is not written by the copy. -/
-theorem str_not_writes {c : Cfg} {m : Machine} {x : List Byte} (h : Pre c m) (hx : StrOk c.fs m x)
+theorem str_not_writes {c : Cfg} {img : Image} {m : Machine} {x : List Byte} (h : PreAt c img m)
+    (hx : StrOk c.fs m x)
     {j : Nat} (hj : j < sliceLen x) : ¬ Writes c m (slicePtr x + w j) := by
   have ha := str_addr hx hj
   obtain ⟨-, -, hdi, hdf⟩ := hx
@@ -180,13 +181,15 @@ theorem str_not_writes {c : Cfg} {m : Machine} {x : List Byte} (h : Pre c m) (hx
     omega
 
 /-- A `StrOk` element's key in a `Common` machine is its key at entry. -/
-theorem key_stable {c : Cfg} {m mh : Machine} {x : List Byte} (h : Pre c m) (hc : Common c m mh)
+theorem key_stable {c : Cfg} {img : Image} {m mh : Machine} {x : List Byte} (h : PreAt c img m)
+    (hc : Common c img m mh)
     (hx : StrOk c.fs m x) : sliceKey mh x = sliceKey m x :=
   sliceKey_congr fun _ hj => hc.2.2.2.2.2.2 _ (str_not_writes h hx hj)
 
 
 /-- A string byte of a `StrOk` element in a `Common` machine is its entry byte. -/
-theorem str_byte {c : Cfg} {m mh : Machine} {x : List Byte} (h : Pre c m) (hc : Common c m mh)
+theorem str_byte {c : Cfg} {img : Image} {m mh : Machine} {x : List Byte} (h : PreAt c img m)
+    (hc : Common c img m mh)
     (hx : StrOk c.fs m x) {j : Nat} (hj : j < sliceLen x) :
     mh.mem (slicePtr x + w j) = m.mem (slicePtr x + w j) :=
   hc.2.2.2.2.2.2 _ (str_not_writes h hx hj)
@@ -206,7 +209,8 @@ theorem foldr_max_le : ∀ {l : List Nat} {B : Nat}, (∀ x ∈ l, x ≤ B) → 
   | x :: l, B, h => Nat.max_le.mpr ⟨h x (.head _), foldr_max_le fun y hy => h y (.tail _ hy)⟩
 
 /-- Every element of a round's items is an input element. -/
-theorem round_el {c : Cfg} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat} (h : Pre c m)
+theorem round_el {c : Cfg} {img : Image} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat}
+    (h : PreAt c img m)
     (hR : Round c m G as ae) (he : aS m ≤ e) (he' : e < bE m) :
     ∃ e₀, aS m ≤ e₀ ∧ e₀ < bE m ∧ el G e = el (items m (ptr m)) e₀ := by
   obtain ⟨h1, h2, h3, hinv⟩ := hR
@@ -217,13 +221,15 @@ theorem round_el {c : Cfg} {m : Machine} {G : Nat → Nat → Byte} {as ae e : N
   obtain ⟨e₀, h4, h5, h6⟩ := mem_win.mp this
   exact ⟨e₀, h4, h5, h6.symm⟩
 
-theorem strOk_round {c : Cfg} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat} (h : Pre c m)
+theorem strOk_round {c : Cfg} {img : Image} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat}
+    (h : PreAt c img m)
     (hp : SlicePre c.fs m) (hR : Round c m G as ae) (he : aS m ≤ e) (he' : e < bE m) :
     StrOk c.fs m (el G e) := by
   obtain ⟨e₀, h1, h2, h3⟩ := round_el h hR he he'
   rw [h3]; exact hp e₀ h1 h2
 
-theorem len_round {c : Cfg} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat} (h : Pre c m)
+theorem len_round {c : Cfg} {img : Image} {m : Machine} {G : Nat → Nat → Byte} {as ae e : Nat}
+    (h : PreAt c img m)
     (hR : Round c m G as ae) (he : aS m ≤ e) (he' : e < bE m) : sliceLen (el G e) ≤ Lmax m := by
   obtain ⟨e₀, h1, h2, h3⟩ := round_el h hR he he'
   rw [h3]
@@ -257,8 +263,9 @@ theorem readable_sub {a n k : Nat} (h : readable a n = true) (hk : k < n) :
   omega
 
 /-- An `SC` cut on byte `k` of two strings at different addresses. -/
-theorem cutCS_facts {c : Cfg} {m mh : Machine} {x y : List Byte} {a b k : Nat} (h : Pre c m)
-    (hc : Common c m mh) (hx : StrOk c.fs m x) (hy : StrOk c.fs m y) (hkx : k < sliceLen x)
+theorem cutCS_facts {c : Cfg} {img : Image} {m mh : Machine} {x y : List Byte} {a b k : Nat}
+    (h : PreAt c img m)
+    (hc : Common c img m mh) (hx : StrOk c.fs m x) (hy : StrOk c.fs m y) (hkx : k < sliceLen x)
     (hky : k < sliceLen y) (hne : slicePtr x ≠ slicePtr y)
     (ha : mh.reg (Fin.ofNat 32 a) = slicePtr x + w k) (hb : mh.reg (Fin.ofNat 32 b) = slicePtr y + w k) :
     Env.WF (envC a b mh) (SC a b) ∧ Match (envC a b mh) (SC a b) mh := by
@@ -295,8 +302,9 @@ theorem cutCS_facts {c : Cfg} {m mh : Machine} {x y : List Byte} {a b k : Nat} (
         rw [hb, str_byte h hc hy hky]; exact hy.2.1 k hky
 
 /-- The byte at register `x` of an `SC` cut on string byte `k`. -/
-theorem envC_byte0 {c : Cfg} {m mh : Machine} {s : List Byte} {x y r k : Nat} (h : Pre c m)
-    (hc : Common c m mh) (hs : StrOk c.fs m s) (hk : k < sliceLen s) (hr : r < 2)
+theorem envC_byte0 {c : Cfg} {img : Image} {m mh : Machine} {s : List Byte} {x y r k : Nat}
+    (h : PreAt c img m)
+    (hc : Common c img m mh) (hs : StrOk c.fs m s) (hk : k < sliceLen s) (hr : r < 2)
     (hreg : mh.reg (Fin.ofNat 32 ([x, y].getD r 0)) = slicePtr s + w k) :
     (envC x y mh).byte0 r 0 = strByte m (slicePtr s) k := by
   rcases (show r = 0 ∨ r = 1 by omega) with rfl | rfl

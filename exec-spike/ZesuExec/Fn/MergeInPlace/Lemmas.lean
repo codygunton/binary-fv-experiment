@@ -72,25 +72,25 @@ theorem match_ovL {m : Machine} {regs : List (Word × Nat)} {l : List (Nat × Sy
 /-! ## Region facts -/
 
 section
-variable {c : Cfg} {m : Machine}
+variable {c : Cfg} {img : Image} {m : Machine}
 
-theorem frame_align (h : Pre c m) : (frame c m).toNat % 16 = 0 := by
+theorem frame_align (h : PreAt c img m) : (frame c m).toNat % 16 = 0 := by
   have := (pre_frame h).1
   have := h.2.1.1
   have := c.fs_align
   omega
 
-theorem frame_ok (h : Pre c m) : RegionOk ((frame c m, c.fs), frameR c.fs) := by
+theorem frame_ok (h : PreAt c img m) : RegionOk ((frame c m, c.fs), frameR c.fs) := by
   obtain ⟨hf, hlo, hhi, hsp⟩ := pre_frame h
   refine ⟨by simp [frameR], frame_align h, ?_⟩
   simp [frameR, Machine.writable, Machine.inRange]; unfold Layout.ramLo Layout.ramHi at *; omega
 
-theorem elem_addr (h : Pre c m) {e : Nat} (he : e < bE m) :
+theorem elem_addr (h : PreAt c img m) {e : Nat} (he : e < bE m) :
     (ptr m + w (32 * e)).toNat = (ptr m).toNat + 32 * e := by
   have := elem_lt (E := 32) he (show 0 < 32 by omega)
   exact toNat_add_ofNat (by have := pre_hfit h; omega)
 
-theorem elem_ok (h : Pre c m) {e : Nat} (he : e < bE m) (R : Region) (hs : R.size = some 32)
+theorem elem_ok (h : PreAt c img m) {e : Nat} (he : e < bE m) (R : Region) (hs : R.size = some 32)
     (ha : R.align = 1) : RegionOk ((ptr m + w (32 * e), 32), R) := by
   have hi := pre_items h
   have := elem_lt (E := 32) he (show 31 < 32 by omega)
@@ -113,7 +113,7 @@ theorem cutN_facts {mh : Machine} : Env.WF (envN mh) SN ∧ Match (envN mh) SN m
 theorem s0_eval (c : Cfg) (b : Word) : b - w c.fs + BitVec.ofInt 64 (c.fs : Int) = b := by
   rw [BitVec.ofInt_natCast]; exact BitVec.sub_add_cancel b _
 
-theorem cut0_facts {c : Cfg} {m : Machine} (h : Pre c m) :
+theorem cut0_facts {c : Cfg} {img : Image} {m : Machine} (h : PreAt c img m) :
     Env.WF (env0 c m) (S0 c) ∧ Match (env0 c m) (S0 c) m := by
   have hh := h
   obtain ⟨-, hst, -, hr1, hp1, hr2, hp2, -, -, -, -, -, -, hd12, hd1f, hd2f, -⟩ := hh
@@ -138,8 +138,8 @@ theorem cut0_facts {c : Cfg} {m : Machine} (h : Pre c m) :
       · simpa [entryEnv, Env.base] using hst.2.2.2 j (by simpa [entryEnv, Env.size] using hj)
 
 /-- An `SP` cut: the frame at `sp` (`s0 = sp + fs`) and the element `e` at register `r`. -/
-theorem cutP_facts {c : Cfg} {m mh : Machine} {G : Nat → Nat → Byte} {r e : Nat}
-    {extra : List (Nat × Sym)} (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G)
+theorem cutP_facts {c : Cfg} {img : Image} {m mh : Machine} {G : Nat → Nat → Byte} {r e : Nat}
+    {extra : List (Nat × Sym)} (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G)
     (he : e < bE m) (hr : mh.reg (Fin.ofNat 32 r) = ptr m + w (32 * e))
     (hx : ∀ p ∈ extra, p.2.eval (envP c r mh) = mh.reg (Fin.ofNat 32 p.1)) :
     Env.WF (envP c r mh) (SP c r extra) ∧ Match (envP c r mh) (SP c r extra) mh := by
@@ -177,7 +177,8 @@ theorem cutP_facts {c : Cfg} {m mh : Machine} {G : Nat → Nat → Byte} {r e : 
         rw [hr, items_add, hs e he j hj]; rfl
 
 /-- An `SC` cut: the bytes at frame offsets `jx ≠ jy`. -/
-theorem cutC_facts {c : Cfg} {m mh : Machine} {x y jx jy : Nat} (h : Pre c m) (hc : Common c m mh)
+theorem cutC_facts {c : Cfg} {img : Image} {m mh : Machine} {x y jx jy : Nat} (h : PreAt c img m)
+    (hc : Common c img m mh)
     (hjx : jx < c.fs) (hjy : jy < c.fs) (hne : jx ≠ jy)
     (hx : mh.reg (Fin.ofNat 32 x) = frame c m + w jx) (hy : mh.reg (Fin.ofNat 32 y) = frame c m + w jy) :
     Env.WF (envC x y mh) (SC x y) ∧ Match (envC x y mh) (SC x y) mh := by
@@ -215,8 +216,9 @@ theorem cutC_facts {c : Cfg} {m mh : Machine} {x y jx jy : Nat} (h : Pre c m) (h
         rw [hy]; exact hpres jy hjy
 
 /-- An `SR` cut: elements `e₁ ≠ e₂` at registers `lo - 15` and `hi - 16`. -/
-theorem cutR_facts {c : Cfg} {m mh : Machine} {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
-    (h : Pre c m) (hs : Items m mh G) (h1 : e₁ < bE m) (h2 : e₂ < bE m) (hne : e₁ ≠ e₂)
+theorem cutR_facts {c : Cfg} {img : Image} {m mh : Machine} {G : Nat → Nat → Byte}
+    {lo hi e₁ e₂ : Nat}
+    (h : PreAt c img m) (hs : Items m mh G) (h1 : e₁ < bE m) (h2 : e₂ < bE m) (hne : e₁ ≠ e₂)
     (hlo : mh.reg (Fin.ofNat 32 lo) = ptr m + w (32 * e₁ + 15))
     (hhi : mh.reg (Fin.ofNat 32 hi) = ptr m + w (32 * e₂ + 16)) :
     Env.WF (envR lo hi mh) (SR lo hi) ∧ Match (envR lo hi mh) (SR lo hi) mh := by
@@ -264,7 +266,8 @@ theorem envE_vars (c : Cfg) (m mh : Machine) :
     ∀ i < 32, (envE c m mh).vars i = mh.reg (Fin.ofNat 32 i) := by
   intro i hi; simp [envE, Env.setVars, show ¬ 32 ≤ i by omega, entryEnv]
 
-theorem cutE_facts {c : Cfg} {m mh : Machine} (h : Pre c m) (hc : Common c m mh) :
+theorem cutE_facts {c : Cfg} {img : Image} {m mh : Machine} (h : PreAt c img m)
+    (hc : Common c img m mh) :
     Env.WF (envE c m mh) (SE c) ∧ Match (envE c m mh) (SE c) mh := by
   obtain ⟨-, h2, -, -, hsv, hpres, -⟩ := hc
   have hwf := entry_wf (m := mh) (ov := ovL [(2, .ptr 0 0)]) (ks := knownE c)
@@ -331,13 +334,14 @@ theorem memByte_slot (env : Env) (r : Nat) (v : Nat × Nat → Sym) (L : List (N
 /-- The entry run to the first loop head: the prologue stores the saved registers in the frame
 (region 2), after them the frame writes `ex` (which miss the saved slots); the items are the
 entry's. -/
-theorem entry_step_ex {c : Cfg} {m m' : Machine} {lS : SState} {ex : List Write} (h : Pre c m)
+theorem entry_step_ex {c : Cfg} {img : Image} [Image.RoRange img] {m m' : Machine} {lS : SState}
+    {ex : List Write} (h : PreAt c img m)
     (hm : Match (env0 c m) lS m') (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hw : lS.mem = ex ++ c.saved.map fun s => (⟨2, s.1, 8, .var s.2⟩ : Write))
     (hex : (ex.all fun x => c.saved.all fun s => (List.range 8).all fun t => !x.covers 2 (s.1 + t)) = true)
     (hr : lS.regions.length = 3) (hsp : lS.reg 2 = .ptr 2 0) (hs0 : lS.reg 8 = .ptr 2 c.fs)
     (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ Items m m' (items m (ptr m)) := by
+    Common c img m m' ∧ Items m m' (items m (ptr m)) := by
   have hk := keeps_of hm (entryEnv_vars_lt _ _) hkeep
   have hb2 : (env0 c m).base 2 = frame c m := by simp [env0, entryEnv, Env.base, frame]
   have hmem : ∀ j < c.fs, m'.mem (frame c m + w j) = some (memByte (env0 c m) lS.mem 2 j) := by
@@ -376,12 +380,13 @@ theorem entry_step_ex {c : Cfg} {m m' : Machine} {lS : SState} {ex : List Write}
     obtain ⟨j, hj, he'⟩ := inW_0 hw'
     exact slice_ne_frame h he ho hj he'
 
-theorem entry_step {c : Cfg} {m m' : Machine} {lS : SState} (h : Pre c m)
+theorem entry_step {c : Cfg} {img : Image} [Image.RoRange img] {m m' : Machine} {lS : SState}
+    (h : PreAt c img m)
     (hm : Match (env0 c m) lS m') (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hw : lS.mem = c.saved.map fun s => (⟨2, s.1, 8, .var s.2⟩ : Write))
     (hr : lS.regions.length = 3) (hsp : lS.reg 2 = .ptr 2 0) (hs0 : lS.reg 8 = .ptr 2 c.fs)
     (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ Items m m' (items m (ptr m)) :=
+    Common c img m m' ∧ Items m m' (items m (ptr m)) :=
   entry_step_ex (ex := []) h hm hso (by rw [hw]; rfl) rfl hr hsp hs0 hkeep
 
 /-- The items of `m'` are `G` on `[0, bE)`: their window. -/
@@ -390,19 +395,19 @@ theorem win_items {m m' : Machine} {G : Nat → Nat → Byte} (hs : Items m m' G
   win_congr fun e _ he => el_congr fun o ho => by
     simp only [items, bytesOf]; rw [hs e he o ho]; rfl
 
-theorem pre_sorted {c : Cfg} {m : Machine} (h : Pre c m) :
+theorem pre_sorted {c : Cfg} {img : Image} {m : Machine} (h : PreAt c img m) :
     Sorted (c.key m) (X m) ∧ Sorted (c.key m) (Y m) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hx, hy, -⟩ := h
   exact ⟨hx, hy⟩
 
 /-- `X ++ Y` is the whole range. -/
-theorem xy_win {c : Cfg} {m : Machine} (h : Pre c m) :
+theorem xy_win {c : Cfg} {img : Image} {m : Machine} (h : PreAt c img m) :
     win (items m (ptr m)) (aS m) (bE m) = X m ++ Y m := by
   obtain ⟨h1, h2, h3⟩ := pre_runs h
   rw [win_split h1 (by omega)]; unfold X Y; rw [h2]
 
 /-- A return before the prologue (`A` or `B` empty): memory untouched. -/
-theorem early_post {c : Cfg} {m m' : Machine} {lS : SState} (h : Pre c m)
+theorem early_post {c : Cfg} {img : Image} {m m' : Machine} {lS : SState} (h : PreAt c img m)
     (hm : Match (env0 c m) lS m') (hso : SameOutside (InWritable (env0 c m) (S0 c)) m m')
     (hpc : m'.pc = (Sym.bin .and (.var 1) (.lit 18446744073709551614)).eval (env0 c m))
     (hsp : lS.reg 2 = .ptr 2 c.fs) (hcs : keepsB lS ((calleeSaved.map (·.val)).erase 2) = true)
@@ -472,8 +477,8 @@ def retRegsB (c : Cfg) (lS : SState) : Bool :=
       (c.kept.contains i.val && lS.reg i.val == .var i.val)
 
 /-- The epilogue's return is `Post`. -/
-theorem epi_post {c : Cfg} {m mh m' : Machine} {lS : SState} {G : Nat → Nat → Byte}
-    (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G)
+theorem epi_post {c : Cfg} {img : Image} {m mh m' : Machine} {lS : SState} {G : Nat → Nat → Byte}
+    (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G)
     (hmg : MergeOf (c.key m) (X m) (Y m) (win G (aS m) (bE m)))
     (hm : Match (envE c m mh) lS m') (hso : SameOutside (InWritable (envE c m mh) (SE c)) mh m')
     (hpc : m'.pc = (Sym.bin .and (.var 33) (.lit 18446744073709551614)).eval (envE c m mh))
@@ -594,15 +599,15 @@ theorem Qf_entry {be as : Nat} (h : be - as ≤ 16777216) :
   generalize (be - as - 1) * (2000 * (be - as) + 400) = X at h1 ⊢
   omega
 
-theorem pre_bE {c : Cfg} {m : Machine} (h : Pre c m) : bE m ≤ 16777216 := by
+theorem pre_bE {c : Cfg} {img : Image} {m : Machine} (h : PreAt c img m) : bE m ≤ 16777216 := by
   have := pre_items h; unfold Layout.ramLo Layout.ramHi at this; omega
 
 /-! ## The rounds -/
 
 section
-variable {c : Cfg} {m : Machine} {G : Nat → Nat → Byte}
+variable {c : Cfg} {img : Image} {m : Machine} {G : Nat → Nat → Byte}
 
-theorem round_init (h : Pre c m) : Round c m (items m (ptr m)) (aS m) (aE m) := by
+theorem round_init (h : PreAt c img m) : Round c m (items m (ptr m)) (aS m) (aE m) := by
   obtain ⟨h1, h2, h3⟩ := pre_runs h
   have hs := pre_sorted h
   refine ⟨Nat.le_refl _, h1, by omega, ?_⟩

@@ -1,7 +1,6 @@
 import ZesuExec.Fn.MergeInPlace.C11564.Vc
 import ZesuExec.Fn.MergeInPlace.C11564.Auto
-import ZesuExec.Fn.Rotate.Cuts
-import ZesuExec.Image.Names
+import ZesuExec.Fn.MergeInPlace.Words
 
 /-!
 # `sort.block.mergeInPlace__anon_11564`: cut lemmas and leaves
@@ -17,7 +16,7 @@ theorem cfg_fs : cfg.fs = 272 := rfl
 theorem cfg_key (m : Machine) : cfg.key m = sliceKey m := rfl
 theorem ofInt_m16 : BitVec.ofInt 64 (-16) = w 18446744073709551600 := rfl
 
-theorem pre_sl {m : Machine} (h : Pre cfg m) : SlicePre cfg.fs m := by
+theorem pre_sl {m : Machine} (h : PreAt cfg image m) : SlicePre cfg.fs m := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hp⟩ := h; exact hp
 
 /-! ## Environments, as `simp` sees them -/
@@ -79,8 +78,8 @@ set_option hygiene false in
 macro "sevl" : tactic => `(tactic| (
   simp (disch := decide) only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, Sym.eval_ptr, BinOp.eval,
     eN_v, eF_v, eF_b0, eP_v, eP_b0, eP_b1, eC_v, eC_b0, eC_b1, eR_v, eR_b0, eR_b1, eR_b2, e0_v,
-    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m16, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat, mask0, mask1, ↓reduceIte,
+    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m16, add_big, mul_big,
+    add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat, mask0, mask1, ↓reduceIte,
     Bool.false_eq_true]))
 
 set_option hygiene false in
@@ -103,15 +102,15 @@ macro "conds_tac" : tactic => `(tactic| (
     List.not_mem_nil, false_implies, implies_true, and_true] at hc
   try simp (disch := decide) only [Sym.eval_bin, Sym.eval_var, Sym.eval_lit, Sym.eval_ptr, BinOp.eval,
     eN_v, eF_v, eF_b0, eP_v, eP_b0, eP_b1, eC_v, eC_b0, eC_b1, eR_v, eR_b0, eR_b1, eR_b2, e0_v,
-    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m16, Rotate.add_big, Rotate.mul_big,
-    Rotate.add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
+    hI, hR, Fin.reduceOfNat, Fin.isValue, ofInt_m16, add_big, mul_big,
+    add_neg', Nat.reducePow, Nat.reduceSub, BitVec.ofInt_ofNat,
     BitVec.ult, bne_iff_ne, beq_iff_eq, ne_eq, Bool.not_eq_true, decide_eq_true_eq,
     decide_eq_false_iff_not, Bool.not_eq_true'] at hc
   try simp only [BitVec.toNat_eq] at hc
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod] at hc
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod] at hc))
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod] at hc))
 
 set_option hygiene false in
 /-- A budget inequality: the budget definitions unfolded, the registers of the cut's machine
@@ -121,14 +120,14 @@ macro "bud" : tactic => `(tactic| (
   simp only [bOut, bFv, bF, bFp, bFc, bFn, bFj, bR0, bR1, bS0, bS1, bT0, bT1, bJ, bLv, bL, bLp, bLc,
     bLn, bLj, Q, QS, QL, ROT, LST, Rb, N, ix, bound]
   try simp only [hQ]
-  try simp (disch := decide) only [Rotate.reg_of_lt hm']
+  try simp (disch := decide) only [reg_of_lt hm']
   try simp (disch := decide) only [SState.reg, List.getD_cons_succ, List.getD_cons_zero,
     Nat.reduceEqDiff, if_false]
   try sevl
   try simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_shiftLeft,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat,
     BitVec.toNat_and, Nat.and_one_is_mod, Nat.reducePow, Nat.reduceMod]
-  try simp (disch := omega) only [Nat.mod_eq_of_lt, Rotate.wsub_mod]
+  try simp (disch := omega) only [Nat.mod_eq_of_lt, wsub_mod]
   try simp (disch := omega) only [Nat.add_sub_cancel_left, Nat.mul_div_cancel_left, Nat.mul_div_cancel]
   omega))
 
@@ -211,15 +210,16 @@ macro "lcprep" : tactic => `(tactic| (
   have hLx := len_round hpre hRd (e := curr + size / 2) (by omega) (by omega)
   have hLv := len_round hpre hRd (e := as) (by omega) (by omega)))
 
-theorem sl_same {m mh m' : Machine} (hc : Common cfg m mh) (hc' : Common cfg m m')
+theorem sl_same {m mh m' : Machine} (hc : Common cfg image m mh) (hc' : Common cfg image m m')
     (hall : ∀ a, m'.mem a = mh.mem a) (off : Nat) : sl m' off = sl mh off := by
   unfold sl u64; rw [hc'.2.1, hc.2.1]; simp only [hall]
 
-theorem AsL.same {m mh m' : Machine} {as : Nat} (hc : Common cfg m mh) (hc' : Common cfg m m')
+theorem AsL.same {m mh m' : Machine} {as : Nat} (hc : Common cfg image m mh)
+    (hc' : Common cfg image m m')
     (hall : ∀ a, m'.mem a = mh.mem a) (h : AsL mh as) : AsL m' as := by
   unfold AsL at *; rw [sl_same hc hc' hall, sl_same hc hc' hall, sl_same hc hc' hall]; exact h
 
-theorem sl_of {m m' : Machine} {off : Nat} {v : Word} (hc : Common cfg m m')
+theorem sl_of {m m' : Machine} {off : Nat} {v : Word} (hc : Common cfg image m m')
     (hv : FrameU64 m' (f m) off v) : sl m' off = v.toNat := by
   unfold sl; rw [hc.2.1]; exact u64_frame hv
 
@@ -1651,7 +1651,8 @@ theorem w_inj {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) (h : w a = w b) : 
   simp only [BitVec.toNat_ofNat] at this
   rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this
 
-theorem entry_bound {m : Machine} (h : Pre cfg m) : Qf (bE m) (aS m) (Rb m) + Rb m + 100 ≤ bound := by
+theorem entry_bound {m : Machine} (h : PreAt cfg image m) :
+    Qf (bE m) (aS m) (Rb m) + Rb m + 100 ≤ bound := by
   have hbe := pre_bE h
   have hL := Lmax_le (pre_sl h)
   unfold Layout.ramHi at hL
@@ -1754,28 +1755,28 @@ theorem R11564.leaf_0_2 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan
 
 /-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
 compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
-theorem R11564.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
-theorem R11564.run_84 : run zesuImage cutPcs 400 cOut (SF cfg) = some runOut_leaves := runOut
-theorem R11564.run_9c : run zesuImage cutPcs 400 cFv (SP cfg 11 []) = some runFv_leaves := runFv
-theorem R11564.run_cc : run zesuImage cutPcs 400 cF SN = some runF_leaves := runF
-theorem R11564.run_e4 : run zesuImage cutPcs 400 cFp (SP cfg 10 []) = some runFp_leaves := runFp
-theorem R11564.run_104 : run zesuImage cutPcs 400 cFc (SC 11 13) = some runFc_leaves := runFc
-theorem R11564.run_b0 : run zesuImage cutPcs 400 cFn SN = some runFn_leaves := runFn
-theorem R11564.run_c8 : run zesuImage cutPcs 400 cFj SN = some runFj_leaves := runFj
-theorem R11564.run_150 : run zesuImage cutPcs 400 cR0 (SF cfg) = some runR0_leaves := runR0
-theorem R11564.run_19c : run zesuImage cutPcs 400 cR1 (SR3 cfg 28 29) = some runR1_leaves := runR1
-theorem R11564.run_3ac : run zesuImage cutPcs 400 cS0 (SF cfg) = some runS0_leaves := runS0
-theorem R11564.run_3fc : run zesuImage cutPcs 400 cS1 (SR3 cfg 29 30) = some runS1_leaves := runS1
-theorem R11564.run_60c : run zesuImage cutPcs 400 cT0 (SF cfg) = some runT0_leaves := runT0
-theorem R11564.run_640 : run zesuImage cutPcs 400 cT1 (SR3 cfg 6 7) = some runT1_leaves := runT1
-theorem R11564.run_858 : run zesuImage cutPcs 400 cJ (SF cfg) = some runJ_leaves := runJ
-theorem R11564.run_88c : run zesuImage cutPcs 400 cLv (SP cfg 11 []) = some runLv_leaves := runLv
-theorem R11564.run_8b0 : run zesuImage cutPcs 400 cL SN = some runL_leaves := runL
-theorem R11564.run_8c8 : run zesuImage cutPcs 400 cLp (SP cfg 10 []) = some runLp_leaves := runLp
-theorem R11564.run_8e8 : run zesuImage cutPcs 400 cLc (SC 13 11) = some runLc_leaves := runLc
-theorem R11564.run_91c : run zesuImage cutPcs 400 cLn SN = some runLn_leaves := runLn
-theorem R11564.run_8ac : run zesuImage cutPcs 400 cLj SN = some runLj_leaves := runLj
-theorem R11564.run_92c : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+theorem R11564.run_0 : run image cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R11564.run_84 : run image cutPcs 400 cOut (SF cfg) = some runOut_leaves := runOut
+theorem R11564.run_9c : run image cutPcs 400 cFv (SP cfg 11 []) = some runFv_leaves := runFv
+theorem R11564.run_cc : run image cutPcs 400 cF SN = some runF_leaves := runF
+theorem R11564.run_e4 : run image cutPcs 400 cFp (SP cfg 10 []) = some runFp_leaves := runFp
+theorem R11564.run_104 : run image cutPcs 400 cFc (SC 11 13) = some runFc_leaves := runFc
+theorem R11564.run_b0 : run image cutPcs 400 cFn SN = some runFn_leaves := runFn
+theorem R11564.run_c8 : run image cutPcs 400 cFj SN = some runFj_leaves := runFj
+theorem R11564.run_150 : run image cutPcs 400 cR0 (SF cfg) = some runR0_leaves := runR0
+theorem R11564.run_19c : run image cutPcs 400 cR1 (SR3 cfg 28 29) = some runR1_leaves := runR1
+theorem R11564.run_3ac : run image cutPcs 400 cS0 (SF cfg) = some runS0_leaves := runS0
+theorem R11564.run_3fc : run image cutPcs 400 cS1 (SR3 cfg 29 30) = some runS1_leaves := runS1
+theorem R11564.run_60c : run image cutPcs 400 cT0 (SF cfg) = some runT0_leaves := runT0
+theorem R11564.run_640 : run image cutPcs 400 cT1 (SR3 cfg 6 7) = some runT1_leaves := runT1
+theorem R11564.run_858 : run image cutPcs 400 cJ (SF cfg) = some runJ_leaves := runJ
+theorem R11564.run_88c : run image cutPcs 400 cLv (SP cfg 11 []) = some runLv_leaves := runLv
+theorem R11564.run_8b0 : run image cutPcs 400 cL SN = some runL_leaves := runL
+theorem R11564.run_8c8 : run image cutPcs 400 cLp (SP cfg 10 []) = some runLp_leaves := runLp
+theorem R11564.run_8e8 : run image cutPcs 400 cLc (SC 13 11) = some runLc_leaves := runLc
+theorem R11564.run_91c : run image cutPcs 400 cLn SN = some runLn_leaves := runLn
+theorem R11564.run_8ac : run image cutPcs 400 cLj SN = some runLj_leaves := runLj
+theorem R11564.run_92c : run image cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
 
 zesu_assemble R11564
 

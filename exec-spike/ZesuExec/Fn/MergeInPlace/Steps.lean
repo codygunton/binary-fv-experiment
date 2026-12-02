@@ -29,12 +29,13 @@ theorem mem_of_src {env : Env} {S : SState} {m' : Machine} (hm : Match env S m')
 
 /-! ## No writable region -/
 
-theorem step_none {c : Cfg} {m mh m' : Machine} {env : Env} {S lS : SState}
-    (h : Pre c m) (hc : Common c m mh) (hnw : ∀ a, ¬ InWritable env S a)
+theorem step_none {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine} {env : Env}
+    {S lS : SState}
+    (h : PreAt c img m) (hc : Common c img m mh) (hnw : ∀ a, ¬ InWritable env S a)
     (hm : Match env lS m') (hv : ∀ i < 32, env.vars i = mh.reg (Fin.ofNat 32 i))
     (hso : SameOutside (InWritable env S) mh m')
     (hkeep : keepsB lS ([2, 8] ++ c.kept) = true) :
-    Common c m m' ∧ ∀ a, m'.mem a = mh.mem a := by
+    Common c img m m' ∧ ∀ a, m'.mem a = mh.mem a := by
   have hall : ∀ a, m'.mem a = mh.mem a := fun a => hso a (hnw a)
   refine ⟨common_step h hc (fun a _ _ => hall a) (fun s _ t _ => hall _) (fun j hj => ?_)
     (keeps_of hm hv hkeep), hall⟩
@@ -70,9 +71,10 @@ theorem inW_P {c : Cfg} {r : Nat} {extra : List (Nat × Sym)} {mh : Machine} {a 
   · simp at hR; subst hR; simp [elemR] at hw
   · simp at hR
 
-theorem step_copy {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {r e d : Nat}
+theorem step_copy {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    {G : Nat → Nat → Byte} {r e d : Nat}
     {extra : List (Nat × Sym)} {lS : SState} {keep : List Nat}
-    (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G) (he : e < bE m)
+    (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G) (he : e < bE m)
     (hr : mh.reg (Fin.ofNat 32 r) = ptr m + w (32 * e))
     (hm : Match (envP c r mh) lS m') (hso : SameOutside (InWritable (envP c r mh) (SP c r extra)) mh m')
     (hlen : lS.regions.length = 2) (hd : d + 32 ≤ c.fs)
@@ -80,7 +82,7 @@ theorem step_copy {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {r e 
     (hcp : copyB lS.mem d keep = true)
     (hsp : lS.reg 2 = .ptr 0 0) (hs0 : lS.reg 8 = .ptr 0 c.fs)
     (hkeep : keepsB lS c.kept = true) :
-    Common c m m' ∧ Items m m' G ∧
+    Common c img m m' ∧ Items m m' G ∧
       (∀ j < 32, m'.mem (frame c m + w (d + j)) = some (G e j)) ∧
       (∀ j ∈ keep, m'.mem (frame c m + w j) = mh.mem (frame c m + w j)) := by
   have h2 : mh.reg 2 = frame c m := hc.2.1
@@ -132,15 +134,16 @@ theorem inW_R {lo hi : Nat} {mh : Machine} {a : Word} (h : InWritable (envR lo h
   · simp at hR
 
 /-- Elements `e₁ ≠ e₂` exchanged, nothing else changed. -/
-theorem step_swap {c : Cfg} {m mh m' : Machine} {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
-    {lS : SState} (h : Pre c m) (hc : Common c m mh) (hs : Items m mh G)
+theorem step_swap {c : Cfg} {img : Image} [Image.RoRange img] {m mh m' : Machine}
+    {G : Nat → Nat → Byte} {lo hi e₁ e₂ : Nat}
+    {lS : SState} (h : PreAt c img m) (hc : Common c img m mh) (hs : Items m mh G)
     (h1 : aS m ≤ e₁) (h1' : e₁ < bE m) (h2 : aS m ≤ e₂) (h2' : e₂ < bE m) (hne : e₁ ≠ e₂)
     (hlo : mh.reg (Fin.ofNat 32 lo) = ptr m + w (32 * e₁ + 15))
     (hhi : mh.reg (Fin.ofNat 32 hi) = ptr m + w (32 * e₂ + 16))
     (hm : Match (envR lo hi mh) lS m') (hso : SameOutside (InWritable (envR lo hi mh) (SR lo hi)) mh m')
     (hlen : lS.regions.length = 2) (hsw : swapB lS.mem = true)
     (hkeep : keepsB lS ([2, 8] ++ c.kept) = true) :
-    Common c m m' ∧ Items m m' fun e o =>
+    Common c img m m' ∧ Items m m' fun e o =>
       if e = e₁ then G e₂ o else if e = e₂ then G e₁ o else G e o := by
   have hfit := pre_hfit h
   have hb0 : (envR lo hi mh).base 0 = ptr m + w (32 * e₁) := by
