@@ -18,6 +18,9 @@ import ZesuExec.Fn.F6.Image
 import ZesuExec.Fn.Scratch.SA.Image
 import ZesuExec.Fn.Scratch.FS.Image
 import ZesuExec.Fn.Scratch.RS.Image
+import ZesuExec.Fn.Sha256.Image
+import ZesuExec.Fn.SszRoot.Image
+import ZesuExec.Fn.SszRoot.Prog.Image
 
 /-!
 # The global image and the converted functions' images
@@ -78,3 +81,12 @@ theorem ZesuExec.Fn.Scratch.FS.image_sub : ZesuExec.Fn.Scratch.FS.image.Sub Zesu
 
 theorem ZesuExec.Fn.Scratch.RS.image_sub : ZesuExec.Fn.Scratch.RS.image.Sub ZesuExec.zesuImage :=
   ZesuExec.Image.Sub.of_check (ti := [25]) (ri := []) (by decide +kernel)
+
+theorem ZesuExec.Fn.Sha256.image_sub : ZesuExec.Fn.Sha256.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [26]) (ri := [5]) (by decide +kernel)
+
+theorem ZesuExec.Fn.SszRoot.Sparse.image_sub : ZesuExec.Fn.SszRoot.Sparse.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [27]) (ri := [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 6]) (by decide +kernel)
+
+theorem ZesuExec.Fn.SszRoot.Prog.image_sub : ZesuExec.Fn.SszRoot.Prog.image.Sub ZesuExec.zesuImage :=
+  ZesuExec.Image.Sub.of_check (ti := [28]) (ri := []) (by decide +kernel)

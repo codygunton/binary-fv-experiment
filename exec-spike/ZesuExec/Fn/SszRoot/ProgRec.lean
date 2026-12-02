@@ -1,5 +1,5 @@
 import ZesuExec.Fn.SszRoot.ProgLeaf
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SszRoot.SoundRec
 import ZesuExec.Platform
 
 /-!
@@ -7,14 +7,15 @@ import ZesuExec.Platform
 
 After `sparseRoot` (`leaf_S`): the recursive call on the rest of the chunks at depth `+ 2`, a
 `SelfGoal` back to `cE`. After it (`leaf_R`): `zkvm_sha256` on both roots (`sha_exit`). After it
-(`leaf_H`): the root copied to the result, the registers restored, return. `vc_sound_rec`
-assembles the plan (`prog_spec`, with `sparseRoot`'s contract as the hypothesis `SparseSpec`).
+(`leaf_H`): the root copied to the result, the registers restored, return. `vc_sound_rec_of`
+assembles the plan over any image `img` that contains `image` (`prog_reaches`, with the contracts
+of `zkvm_sha256` and `sparseRoot` over `img` as hypotheses).
 -/
 
 namespace ZesuExec.Fn.SszRoot.Prog
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
-variable (hsha : ShaSpec) (hsp : SparseSpec)
+variable {img : Image} [Image.RoRange img] (hsha : ShaAt img) (hsp : Sparse.Contract img)
 
 /-! ## Leaves without memory (`cS`, `cR`) -/
 
@@ -32,8 +33,9 @@ theorem mid_regs {m m' : Machine} {l : Leaf} (hm' : Match (entryEnv m []) l.S m'
       decide
   rw [reg_eq_of hm' i (h _ hi'), Sym.eval_var, entryEnv_var]
 
-theorem keep_same {g m m' : Machine} (hk : Keep g m) (hmem : ∀ a, m'.mem a = m.mem a)
-    (hcs : ∀ i ∈ calleeSaved, m'.reg i = m.reg i) : Keep g m' :=
+omit [Image.RoRange img] in
+theorem keep_same {g m m' : Machine} (hk : Keep img g m) (hmem : ∀ a, m'.mem a = m.mem a)
+    (hcs : ∀ i ∈ calleeSaved, m'.reg i = m.reg i) : Keep img g m' :=
   (keep_after (W := fun _ => False) (o := 0) hk (by omega) (fun _ h => h.elim) (fun a _ => hmem a)
     hcs (Preserved.of_mem_eq (funext hmem))).1
 
@@ -55,7 +57,7 @@ theorem len32 {g : Machine} (F : PreFacts (progNeed g) g) : 32 * lenOf g < 2 ^ 6
   simp only [readable, inRange, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at this
   simp [Layout.rodataHi, Layout.inputHi, Layout.ramHi] at this; omega
 
-theorem leaf_S : ∀ l ∈ runS_leaves, LeafGoalR (plan hsha hsp) cS l := by
+theorem leaf_S : ∀ l ∈ runS_leaves, LeafGoalR (plan img hsha hsp) (cS img) l := by
   intro l hl
   rw [lS, List.mem_singleton] at hl; subst hl
   obtain ⟨⟨hex, -, hob, hst, s1, sk⟩, s10, s11, s12, s13⟩ := fS
@@ -67,8 +69,8 @@ theorem leaf_S : ∀ l ∈ runS_leaves, LeafGoalR (plan hsha hsp) cS l := by
   have hfit := progFits_ne hn hpre.1
   have hL := len32 F
   have hszl := sz_le g
-  have hb : cS.budget g m = restS g := rfl
-  have h0 : cS.S.steps = 0 := rfl
+  have hb : (cS img).budget g m = restS g := rfl
+  have h0 : (cS img).S.steps = 0 := rfl
   refine ⟨by rw [hob]; simp, by rw [hb, h0, hst]; unfold restS; omega, fun m' hm' he hso => ?_⟩
   rw [hex] at he ⊢
   apply ExitGoalR.self
@@ -105,14 +107,14 @@ theorem leaf_S : ∀ l ∈ runS_leaves, LeafGoalR (plan hsha hsp) cS l := by
     simp only [depthOf] at this ⊢
     simp; omega
   have hnp := need_prog hn r12 r13
-  have hpre' : ProgPre m' := ⟨by rw [r12, r13, sub_sz]; exact hfit.2,
+  have hpre' : ProgPreAt img m' := ⟨by rw [r12, r13, sub_sz]; exact hfit.2,
     callee_pre hk' (by simp only [RetAligned, r1]; decide) hnp r10 (by omega) r11 r12 (by omega)⟩
-  refine ⟨cE, by simp [plan, cuts], m', ⟨rfl, he, hpre'⟩, ?_, fun k m'' hrun _ hpost => ?_⟩
+  refine ⟨cE img, by simp [plan, cuts], m', ⟨rfl, he, hpre'⟩, ?_, fun k m'' hrun _ hpost => ?_⟩
   · show progCost (lenOf m') (depthOf m') ≤ restS g - (runS_leaves[0].S.steps - 0)
     rw [hst, r12, r13, sub_sz]; unfold restS; omega
   obtain ⟨hk'', hfr⟩ := keep_after hk' (o := 0x48) (by omega) (written_callee hk' hnp r10 (by omega))
     hpost.2.2 hpost.1.2 hrun.preserved
-  refine ⟨cR, by simp [plan, cuts], by rw [hpost.1.1, r1]; rfl,
+  refine ⟨cR img, by simp [plan, cuts], by rw [hpost.1.1, r1]; rfl,
     ⟨hk'', by rw [hpost.1.1, r1]; rfl, ?_, ?_⟩, ?_⟩
   · exact bytes_keep F hleft (sparseRoot_length _ _ chunksOf_take_mem) (by omega) (by omega)
       fun a h1 h2 => (hfr a h1 h2).trans (hmem a)
@@ -127,11 +129,11 @@ theorem leaf_S : ∀ l ∈ runS_leaves, LeafGoalR (plan hsha hsp) cS l := by
 
 /-! ## `zkvm_sha256` on both roots -/
 
-theorem sha_exit {g m' : Machine} (hk : Keep g m') (r1 : m'.reg 1 = BitVec.ofNat 64 pcH)
+theorem sha_exit {g m' : Machine} (hk : Keep img g m') (r1 : m'.reg 1 = BitVec.ofNat 64 pcH)
     (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 0x28) (r11 : m'.reg 11 = 64)
     (r12 : m'.reg 12 = fb g + BitVec.ofNat 64 8) (hpc : m'.pc.toNat = Sha256.entry)
     (hin : BytesAt m' (fb g + BitVec.ofNat 64 0x28) (leftRoot g ++ restRoot g)) :
-    ExitGoal (plan hsha hsp).toPlan g m' (shaCost + 18) (.call Sha256.entry pcH) := by
+    ExitGoal (plan img hsha hsp).toPlan g m' (shaCost + 18) (.call Sha256.entry pcH) := by
   have hk0 := hk
   obtain ⟨hpre, hn, -, hp', -, r2, -⟩ := hk
   have F := PreFacts.of hpre.2
@@ -151,8 +153,8 @@ theorem sha_exit {g m' : Machine} (hk : Keep g m') (r1 : m'.reg 1 = BitVec.ofNat
   have hll : (leftRoot g).length = 32 := sparseRoot_length _ _ chunksOf_take_mem
   have hrl : (restRoot g).length = 32 := progressiveRootAt_length _ _
   have hlen : (leftRoot g ++ restRoot g).length = 64 := by simp [hll, hrl]
-  refine ⟨shaC hsha, (), by simp [plan], hpc,
-    ⟨⟨ro_of F hp', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨shaC img hsha, (), by simp [plan], hpc,
+    ⟨⟨ro_of hpre.2.1 hp', ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
   · rw [r2, hfb]; omega
   · rw [r2, hfb]; rw [hfs]; omega
   · rw [r2, hfb]; omega
@@ -211,7 +213,7 @@ theorem sha_exit {g m' : Machine} (hk : Keep g m') (r1 : m'.reg 1 = BitVec.ofNat
           show (BitVec.ofNat 64 Layout.extraParams).toNat = Layout.extraParams from rfl] at h
         simp only [InFrame] at h1; omega
     obtain ⟨hk'', -⟩ := keep_after hk0 (o := 8) (by omega) hW hso2 hcs hp2
-    refine ⟨cH, by simp [plan, cuts], rfl, by rw [hpc'', r1]; rfl,
+    refine ⟨cH img, by simp [plan, cuts], rfl, by rw [hpc'', r1]; rfl,
       ⟨hk'', by rw [hpc'', r1]; rfl, ?_⟩, Nat.le_refl _⟩
     rw [root_split hn, ← r12]
     have hmsg : Sha256.msgOf m' = leftRoot g ++ restRoot g := by
@@ -229,14 +231,14 @@ theorem bytesAt_append {m : Machine} {a : Word} {xs ys : List Byte} (hx : BytesA
     rw [ofNat_add_ofNat, show xs.length + (i - xs.length) = i by omega] at this
     rw [this, List.getElem_append_right (by omega)]
 
-theorem leaf_R : ∀ l ∈ runR_leaves, LeafGoalR (plan hsha hsp) cR l := by
+theorem leaf_R : ∀ l ∈ runR_leaves, LeafGoalR (plan img hsha hsp) (cR img) l := by
   intro l hl
   rw [lR, List.mem_singleton] at hl; subst hl
   obtain ⟨⟨hex, -, hob, hst, s1, sk⟩, s10, s11, s12⟩ := fR
   rintro g m ⟨hk, hpc, hleft, hrest⟩ -
   have h8 := hk.2.2.2.2.2.2.1
-  have hb : cR.budget g m = 5 + shaCost + 18 := rfl
-  have h0 : cR.S.steps = 0 := rfl
+  have hb : (cR img).budget g m = 5 + shaCost + 18 := rfl
+  have h0 : (cR img).S.steps = 0 := rfl
   refine ⟨by rw [hob]; simp, by rw [hb, h0, hst]; omega, fun m' hm' he hso => ?_⟩
   rw [hex] at he ⊢
   left
@@ -276,7 +278,8 @@ theorem saved_init {g m : Machine} (hS : Saved g m) (h2 : m.reg 2 = fb g) {q o :
     rw [hS q hq t ht]
     simp
 
-theorem leaf_H : ∀ l ∈ runH_leaves, LeafGoalR (plan hsha hsp) cH l := by
+omit [Image.RoRange img] in
+theorem leaf_H : ∀ l ∈ runH_leaves, LeafGoalR (plan img hsha hsp) (cH img) l := by
   intro l hl
   rw [lH, List.mem_singleton] at hl; subst hl
   obtain ⟨-, hob, hex, hst, s2, s8, s9, s18, s19, s20, s21, sk, hreg, hsrc⟩ := fH
@@ -290,9 +293,9 @@ theorem leaf_H : ∀ l ∈ runH_leaves, LeafGoalR (plan hsha hsp) cH l := by
   have hand : (Sym.bin .and (.init 0 152 8) (.lit M2)).eval (entryEnv m (regsH m)) =
       g.reg 1 &&& ~~~1 := by
     rw [Sym.eval_bin, hra]; simp only [Sym.eval_lit, BinOp.eval, M2, not_one_eq]
-  have hb : cH.budget g m = 18 := rfl
-  have h0 : cH.S.steps = 0 := rfl
-  have henv : cH.env g m = entryEnv m (regsH m) := rfl
+  have hb : (cH img).budget g m = 18 := rfl
+  have h0 : (cH img).S.steps = 0 := rfl
+  have henv : (cH img).env g m = entryEnv m (regsH m) := rfl
   rw [henv]
   refine ⟨?_, by rw [hb, h0, hst]; omega, fun m' hm' he hso => ?_⟩
   · rw [hob]; intro o ho; rw [List.mem_singleton] at ho; subst ho
@@ -340,13 +343,15 @@ open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
 /-! ## Assembly -/
 
-variable (hsha : ShaSpec) (hsp : SparseSpec)
+variable {img : Image} [Image.RoRange img] (hsha : ShaAt img) (hsp : Sparse.Contract img)
 
-theorem hruns : ∀ i (h : i < (plan hsha hsp).cuts.length),
-    run zesuImage ((plan hsha hsp).cuts.map (·.pc)) (plan hsha hsp).fuel (plan hsha hsp).cuts[i].pc
-      (plan hsha hsp).cuts[i].S = some ((plan hsha hsp).leaves i) := by
+omit [Image.RoRange img] in
+theorem hruns : ∀ i (h : i < (plan img hsha hsp).cuts.length),
+    run image ((plan img hsha hsp).cuts.map (·.pc)) (plan img hsha hsp).fuel
+      (plan img hsha hsp).cuts[i].pc (plan img hsha hsp).cuts[i].S =
+        some ((plan img hsha hsp).leaves i) := by
   intro i h
-  show run zesuImage (cuts.map (·.pc)) fuel cuts[i].pc cuts[i].S = some (leaves i)
+  show run image ((cuts img).map (·.pc)) fuel (cuts img)[i].pc (cuts img)[i].S = some (leaves i)
   rw [cuts_pcs]
   match i, h with
   | 0, _ => exact runE
@@ -359,8 +364,9 @@ theorem posS : ∀ l ∈ runS_leaves, 0 < l.S.steps := by decide
 theorem posR : ∀ l ∈ runR_leaves, 0 < l.S.steps := by decide
 theorem posH : ∀ l ∈ runH_leaves, 0 < l.S.steps := by decide
 
-theorem hpos : ∀ i (h : i < (plan hsha hsp).cuts.length), ∀ l ∈ (plan hsha hsp).leaves i,
-    (plan hsha hsp).cuts[i].S.steps < l.S.steps := by
+omit [Image.RoRange img] in
+theorem hpos : ∀ i (h : i < (plan img hsha hsp).cuts.length), ∀ l ∈ (plan img hsha hsp).leaves i,
+    (plan img hsha hsp).cuts[i].S.steps < l.S.steps := by
   intro i h
   match i, h with
   | 0, _ => exact posE
@@ -368,7 +374,7 @@ theorem hpos : ∀ i (h : i < (plan hsha hsp).cuts.length), ∀ l ∈ (plan hsha
   | 2, _ => exact posR
   | 3, _ => exact posH
 
-theorem hcut : ∀ c ∈ (plan hsha hsp).cuts, CutOK (plan hsha hsp).toPlan c := by
+theorem hcut : ∀ c ∈ (plan img hsha hsp).cuts, CutOK (plan img hsha hsp).toPlan c := by
   intro c hc
   simp only [plan, cuts, List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl | rfl | rfl
@@ -377,8 +383,8 @@ theorem hcut : ∀ c ∈ (plan hsha hsp).cuts, CutOK (plan hsha hsp).toPlan c :=
   · exact cut_R hsha hsp
   · exact cut_H hsha hsp
 
-theorem hleaf : ∀ i (h : i < (plan hsha hsp).cuts.length), ∀ l ∈ (plan hsha hsp).leaves i,
-    LeafGoalR (plan hsha hsp) (plan hsha hsp).cuts[i] l := by
+theorem hleaf : ∀ i (h : i < (plan img hsha hsp).cuts.length), ∀ l ∈ (plan img hsha hsp).leaves i,
+    LeafGoalR (plan img hsha hsp) (plan img hsha hsp).cuts[i] l := by
   intro i h
   match i, h with
   | 0, _ => exact leaf_E hsha hsp
@@ -386,17 +392,12 @@ theorem hleaf : ∀ i (h : i < (plan hsha hsp).cuts.length), ∀ l ∈ (plan hsh
   | 2, _ => exact leaf_R hsha hsp
   | 3, _ => exact leaf_H hsha hsp
 
-/-- The `progressiveRootAt` contract, per depth and length. -/
-def ProgSpec : Prop :=
-  ∀ d n, Spec zesuImage progEntry (progCost n d)
-    (fun m => ProgPre m ∧ depthOf m = d ∧ lenOf m = n) ProgPost
-
 include hsha hsp in
-/-- `progressiveRootAt` against `ProgPre`/`ProgPost`, given the contracts of `zkvm_sha256` and
-`sparseRoot`. -/
-theorem prog_spec : ProgSpec := by
-  rintro d n m hpc ⟨hpre, rfl, rfl⟩
-  exact vc_sound_rec (plan hsha hsp) (hruns hsha hsp) (hpos hsha hsp) (hcut hsha hsp)
-    (hleaf hsha hsp) cE (by simp [plan, cuts]) m m ⟨rfl, hpc, hpre⟩
+/-- `progressiveRootAt` against `ProgPreAt img`/`ProgPost` over any image `img` that contains
+`image`, given the contracts of `zkvm_sha256` and `sparseRoot` over `img`. -/
+theorem prog_reaches (hsub : image.Sub img) : ∀ m, m.pc.toNat = progEntry → ProgPreAt img m →
+    Reaches img (progCost (lenOf m) (depthOf m)) (ProgPost m) m := fun m hpc hpre =>
+  vc_sound_rec_of image hsub (plan img hsha hsp) (hruns hsha hsp) (hpos hsha hsp) (hcut hsha hsp)
+    (hleaf hsha hsp) (cE img) (by simp [plan, cuts]) m m ⟨rfl, hpc, hpre⟩
 
 end ZesuExec.Fn.SszRoot.Prog

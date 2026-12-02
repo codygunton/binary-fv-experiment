@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Sha256.Svc
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -25,7 +24,7 @@ structure InNums (m0 : Machine) : Prop where
   db : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ sym% ZISK_BUMP_HEAP_POS ∨ sym% _RNvNvNtNtCs1r1jF4enR2T_6ziskos5alloc5alloc21sys_alloc_heap_bounds4HEAP ≤ (m0.reg 10).toNat
   ds : (m0.reg 10).toNat + (m0.reg 11).toNat ≤ plat% extraParamsAddr ∨ plat% extraParamsAddr + 0x8 ≤ (m0.reg 10).toNat
 
-theorem inNums {m0 : Machine} (h : Pre m0) (h0 : (m0.reg 11).toNat ≠ 0) : InNums m0 := by
+theorem inNums {m0 : Machine} (h : PreAt image m0) (h0 : (m0.reg 11).toNat ≠ 0) : InNums m0 := by
   obtain ⟨-, -, -, hin, -, -, -, -, hdis⟩ := h
   have hin := hin.resolve_left h0
   have hdis := hdis.resolve_left h0
@@ -59,10 +58,10 @@ theorem input_at {m0 m : Machine} (hn : Nums m0) (hi : InNums m0) (hmid : Mid m0
   exact readBytes_get hi.rd t ht
 
 /-- Rodata after the prologue is the entry's. -/
-theorem ro_mid {m0 m : Machine} (hpre : Pre m0) (hn : Nums m0) (hmid : Mid m0 m) :
-    RodataLoaded zesuImage m := by
+theorem ro_mid {m0 m : Machine} (hpre : PreAt image m0) (hn : Nums m0) (hmid : Mid m0 m) :
+    RodataLoaded image m := by
   intro a b hb
-  have hr := zesu_rodata_range hb
+  have hr := Image.RoRange.range hb
   unfold Layout.rodataLo Layout.rodataHi at hr
   have := hn.lo
   rw [hmid.same _ (by
@@ -173,8 +172,8 @@ theorem frameAt_of {m0 m : Machine} (hsp : m.reg 2 = spM m0) {off : Nat}
 `8` and the block at `blkA`. -/
 theorem compress_step {m0 m : Machine} {w0 : Nat} {P : Nat} {H : List Sha256.W32} {blkA : Word}
     {blk : List Byte} (hn : Nums m0) (hmid : Mid m0 m)
-    (hmc : m.pc.toNat ≠ Layout.memcpyEntry) (hf : fetchI zesuImage m.pc.toNat = none)
-    (h0 : Svc.fetch zesuImage m.pc.toNat = some w0)
+    (hmc : m.pc.toNat ≠ Layout.memcpyEntry) (hf : fetchI image m.pc.toNat = none)
+    (h0 : Svc.fetch image m.pc.toNat = some w0)
     (hw : Svc.isCsrs w0 0x813 = false ∧ Svc.isCsrs w0 0x816 = false ∧ Svc.isCsrsi816 w0 = false ∧
       Svc.isCsrs w0 0x805 = true)
     (hp : m.reg (Decode.reg w0 15) = spM m0 + BitVec.ofNat 64 P) (hP : P % 8 = 0) (hP' : P + 16 ≤ 0x78)
@@ -183,7 +182,7 @@ theorem compress_step {m0 m : Machine} {w0 : Nat} {P : Nat} {H : List Sha256.W32
     (hH : H.length = 8) (hst : FrameAt m 8 (Sha256.leBytes H))
     (hb8 : blkA.toNat % 8 = 0) (hbs : srcOk m.mem blkA.toNat 64 = true)
     (hblk : readBytes m.mem blkA.toNat 64 = some blk) :
-    ∃ m', next zesuImage m = some (m', 1) ∧ m'.pc = m.pc + 4 ∧ Mid m0 m' ∧ (∀ r, m'.reg r = m.reg r) ∧
+    ∃ m', next image m = some (m', 1) ∧ m'.pc = m.pc + 4 ∧ Mid m0 m' ∧ (∀ r, m'.reg r = m.reg r) ∧
       FrameAt m' 8 (Sha256.leBytes (Sha256.sha256Compress H blk)) ∧
       (∀ x : Word, ¬ ((spM m0).toNat + 8 ≤ x.toNat ∧ x.toNat < (spM m0).toNat + 8 + 32) →
         m'.mem x = m.mem x) := by

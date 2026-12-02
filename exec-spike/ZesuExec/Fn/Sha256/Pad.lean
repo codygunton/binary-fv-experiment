@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Sha256.Tail
-import ZesuExec.Image.Names
 
 /-!
 # `zkvm_sha256`: the padding blocks (`zkvm_sha256+0x138` → `zkvm_sha256+0x214`)
@@ -74,10 +73,10 @@ theorem frameAt_word {m m' : Machine} {S : SState} (hm' : Match (envM m) S m')
   rw [hsp, this, le8_get]
   simp only [Nat.add_sub_cancel_left, hv]
 
-sym_run runT3 := run zesuImage [addr% zkvm_sha256 + 0x170, addr% zkvm_sha256 + 0x210] 60 addr% zkvm_sha256 + 0x138 SM
-sym_run runT4 := run zesuImage [addr% zkvm_sha256 + 0x178] 10 addr% zkvm_sha256 + 0x174 SM
-sym_run runT5 := run zesuImage [addr% zkvm_sha256 + 0x1b4] 40 addr% zkvm_sha256 + 0x184 SM
-sym_run runT6 := run zesuImage [addr% zkvm_sha256 + 0x214] 10 addr% zkvm_sha256 + 0x1b8 SM
+sym_run runT3 := run image [addr% zkvm_sha256 + 0x170, addr% zkvm_sha256 + 0x210] 60 addr% zkvm_sha256 + 0x138 SM
+sym_run runT4 := run image [addr% zkvm_sha256 + 0x178] 10 addr% zkvm_sha256 + 0x174 SM
+sym_run runT5 := run image [addr% zkvm_sha256 + 0x1b4] 40 addr% zkvm_sha256 + 0x184 SM
+sym_run runT6 := run image [addr% zkvm_sha256 + 0x214] 10 addr% zkvm_sha256 + 0x1b8 SM
 
 /-- `rev8 (a1 << 3)`. -/
 def ySym : Sym := .bin .rev8 (.bin .sll (.var 11) (.lit 3)) (.lit 0)
@@ -141,7 +140,7 @@ theorem pad_fill {m0 m : Machine} (hn : Nums m0) (hmid : Mid m0 m) (hpc : m.pc.t
     (h13 : m.reg 13 = spM m0 + 0x28) {ST : List Byte} (hst : FrameAt m 8 ST) (hSTl : ST.length = 32)
     {P1 P2 : List Byte} (hp1 : FrameAt m 0x68 P1) (hp1l : P1.length = 8) (hp2 : FrameAt m 0x70 P2)
     (hp2l : P2.length = 8) :
-    ∃ m1, next zesuImage m = some (m1, 3) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x184 ∧ Mid m0 m1 ∧
+    ∃ m1, next image m = some (m1, 3) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x184 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧ FrameAt m1 8 ST ∧ FrameAt m1 0x28 (List.replicate 56 0) ∧
       FrameAt m1 0x68 P1 ∧ FrameAt m1 0x70 P2 := by
   have := hn.lo; have := hn.hi; have := hn.al
@@ -200,8 +199,8 @@ theorem lenSym_eval {m : Machine} {k : Nat} (hk : k < 8) :
     rw [ySym_eval]; congr 1; simp; omega
 
 /-- `zkvm_sha256+0x138` → `zkvm_sha256+0x214`. -/
-theorem pad {m0 m : Machine} (hpre : Pre m0) (h : PAt m0 m) :
-    ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 33 ∧ OAt m0 m' := by
+theorem pad_blocks {m0 m : Machine} (hpre : PreAt image m0) (h : PAt m0 m) :
+    ∃ k m', RunsIn image k m m' ∧ k ≤ 33 ∧ OAt m0 m' := by
   have hn := nums hpre
   have := hn.lo; have := hn.hi; have := hn.al
   have hlen := msg_len hpre

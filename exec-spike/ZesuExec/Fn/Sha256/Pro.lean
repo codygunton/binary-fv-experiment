@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Sha256.Svc
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
@@ -13,14 +12,14 @@ CSR `0x813` copy of the initial hash value from rodata to `sp + 8`.
 namespace ZesuExec.Fn.Sha256
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Fn
 
-sym_run runPro := run zesuImage [addr% zkvm_sha256 + 0x44] 40 entry SE
+sym_run runPro := run image [addr% zkvm_sha256 + 0x44] 40 entry SE
 
 def envE (m : Machine) : Env := entryEnv m ((shapeE m).map (·.1))
 
 @[simp] theorem envE_vars (m : Machine) (i : Nat) : (envE m).vars i = m.reg (Fin.ofNat 32 i) := rfl
 
 /-- The initial hash value at `.rodata+0x5660`, as the image holds it. -/
-theorem h0_rodata : ∀ i < 32, zesuImage.rodataByte? (sym% «.rodata» + 0x5660 + i) =
+theorem h0_rodata : ∀ i < 32, image.rodataByte? (sym% «.rodata» + 0x5660 + i) =
     some ((Sha256.leBytes Sha256.H0).getD i 0).toNat := by decide +kernel
 
 theorem pro_saved : ∀ p ∈ savedRegs, ∀ t < 8,
@@ -35,8 +34,8 @@ theorem bumpBytes_get : ∀ i (h : i < bumpBytes.length), bumpBytes[i] =
 
 theorem pro_low : ∀ j < 0x78, (runPro_leaves[0]!).S.mem.find? (·.covers 0 j) = none := by decide
 
-theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
-    ∃ m, RunsIn zesuImage 27 m0 m ∧ m.pc.toNat = addr% zkvm_sha256 + 0x6c ∧ Mid m0 m ∧
+theorem pro {m0 : Machine} (hpre : PreAt image m0) (hpc : m0.pc.toNat = entry) :
+    ∃ m, RunsIn image 27 m0 m ∧ m.pc.toNat = addr% zkvm_sha256 + 0x6c ∧ Mid m0 m ∧
       FrameAt m 8 (Sha256.leBytes Sha256.H0) ∧ m.reg 10 = m0.reg 10 ∧ m.reg 11 = m0.reg 11 := by
   have hpre' := hpre
   obtain ⟨hro, ⟨hal, hlo, hhi, hpres⟩, hra, hin, hout, hbump, hstage, hdis, hindis⟩ := hpre'
@@ -107,7 +106,7 @@ theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
   have ha2 : (m1.reg 13 + Machine.sx (0xf00 : BitVec 12)).toNat = sym% ZISK_BUMP_HEAP_POS := by rw [r13]; decide
   obtain ⟨m2, hm2⟩ : ∃ x : Machine,
       x = { m1 with mem := writeBytes m1.mem sym% ZISK_BUMP_HEAP_POS (m1.reg 14) 8, pc := m1.pc + 4 } := ⟨_, rfl⟩
-  have hn1 : next zesuImage m1 = some (m2, 1) := by
+  have hn1 : next image m1 = some (m2, 1) := by
     refine next_exec (i := .sd 13 14 0xf00) (by rw [hpc1]; decide) (by rw [hpc1]; decide +kernel) ?_
     show m1.storeFrom 13 14 0xf00 8 = _
     rw [exec_store (by rw [ha2]; decide) (by
@@ -120,13 +119,13 @@ theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
   -- `lui a3, 0x800; add a3, a4, a3; auipc a4, 0x2044a`
   obtain ⟨m3, hm3⟩ : ∃ x : Machine,
       x = (m2.setReg 13 (Machine.sx ((0x00800 : BitVec 20) ++ (0 : BitVec 12)))).advance := ⟨_, rfl⟩
-  have hn2 : next zesuImage m2 = some (m3, 1) :=
+  have hn2 : next image m2 = some (m3, 1) :=
     next_exec (i := .lui 13 0x00800) (by rw [hpc2]; decide) (by rw [hpc2]; decide +kernel)
       (by rw [hm3]; rfl)
   have hpc3 : m3.pc.toNat = addr% zkvm_sha256 + 0x4c := by
     rw [hm3]; simp only [advance_pc, setReg_pc, BitVec.toNat_add, hpc2]; rfl
   obtain ⟨m4, hm4⟩ : ∃ x : Machine, x = (m3.setReg 13 (m3.reg 14 + m3.reg 13)).advance := ⟨_, rfl⟩
-  have hn3 : next zesuImage m3 = some (m4, 1) :=
+  have hn3 : next image m3 = some (m4, 1) :=
     next_exec (i := .add 13 14 13) (by rw [hpc3]; decide) (by rw [hpc3]; decide +kernel)
       (by rw [hm4]; rfl)
   have hpc4 : m4.pc.toNat = addr% zkvm_sha256 + 0x50 := by
@@ -134,7 +133,7 @@ theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
   obtain ⟨m5, hm5⟩ : ∃ x : Machine,
       x = (m4.setReg 14 (m4.pc + Machine.sx ((0x2044a : BitVec 20) ++ (0 : BitVec 12)))).advance :=
     ⟨_, rfl⟩
-  have hn4 : next zesuImage m4 = some (m5, 1) :=
+  have hn4 : next image m4 = some (m5, 1) :=
     next_exec (i := .auipc 14 0x2044a) (by rw [hpc4]; decide) (by rw [hpc4]; decide +kernel)
       (by rw [hm5]; rfl)
   have hpc5 : m5.pc.toNat = addr% zkvm_sha256 + 0x54 := by
@@ -153,7 +152,7 @@ theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
   have ha6 : (m5.reg 14 + Machine.sx (0xef0 : BitVec 12)).toNat = sym% ZISK_BUMP_HEAP_TOP := by rw [r5_14]; decide
   obtain ⟨m6, hm6⟩ : ∃ x : Machine,
       x = { m5 with mem := writeBytes m5.mem sym% ZISK_BUMP_HEAP_TOP (m5.reg 13) 8, pc := m5.pc + 4 } := ⟨_, rfl⟩
-  have hn5 : next zesuImage m5 = some (m6, 1) := by
+  have hn5 : next image m5 = some (m6, 1) := by
     refine next_exec (i := .sd 14 13 0xef0) (by rw [hpc5]; decide) (by rw [hpc5]; decide +kernel) ?_
     show m5.storeFrom 14 13 0xef0 8 = _
     rw [exec_store (by rw [ha6]; decide) (by
@@ -168,21 +167,21 @@ theorem pro {m0 : Machine} (hpre : Pre m0) (hpc : m0.pc.toNat = entry) :
   obtain ⟨m7, hm7⟩ : ∃ x : Machine,
       x = (m6.setReg 13 (m6.pc + Machine.sx ((0x0002b : BitVec 20) ++ (0 : BitVec 12)))).advance :=
     ⟨_, rfl⟩
-  have hn6 : next zesuImage m6 = some (m7, 1) :=
+  have hn6 : next image m6 = some (m7, 1) :=
     next_exec (i := .auipc 13 0x0002b) (by rw [hpc6]; decide) (by rw [hpc6]; decide +kernel)
       (by rw [hm7]; rfl)
   have hpc7 : m7.pc.toNat = addr% zkvm_sha256 + 0x5c := by
     rw [hm7]; simp only [advance_pc, setReg_pc, BitVec.toNat_add, hpc6]; rfl
   obtain ⟨m8, hm8⟩ : ∃ x : Machine, x = (m7.setReg 13 (m7.reg 13 + Machine.sx (0x208 : BitVec 12))).advance :=
     ⟨_, rfl⟩
-  have hn7 : next zesuImage m7 = some (m8, 1) :=
+  have hn7 : next image m7 = some (m8, 1) :=
     next_exec (i := .addi 13 13 0x208) (by rw [hpc7]; decide) (by rw [hpc7]; decide +kernel)
       (by rw [hm8]; rfl)
   have hpc8 : m8.pc.toNat = addr% zkvm_sha256 + 0x60 := by
     rw [hm8]; simp only [advance_pc, setReg_pc, BitVec.toNat_add, hpc7]; rfl
   obtain ⟨m9, hm9⟩ : ∃ x : Machine, x = (m8.setReg 14 (m8.reg 2 + Machine.sx (0x008 : BitVec 12))).advance :=
     ⟨_, rfl⟩
-  have hn8 : next zesuImage m8 = some (m9, 1) :=
+  have hn8 : next image m8 = some (m9, 1) :=
     next_exec (i := .addi 14 2 0x008) (by rw [hpc8]; decide) (by rw [hpc8]; decide +kernel)
       (by rw [hm9]; rfl)
   have hpc9 : m9.pc.toNat = addr% zkvm_sha256 + 0x64 := by

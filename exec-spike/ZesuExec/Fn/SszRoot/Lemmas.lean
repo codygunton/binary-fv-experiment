@@ -1,6 +1,7 @@
 import ZesuExec.Fn.SszRoot.Spec
 import ZesuExec.Fn.Stage
 import ZesuExec.Fn.Preserve
+import ZesuExec.Image.Mono
 
 /-!
 # Lemmas for the SSZ root proofs
@@ -134,10 +135,11 @@ theorem preserved_of_leaf {env : Env} {S S' : SState} {m m' : Machine} (hwf : En
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     rw [e] at ha; unfold Layout.ramLo at ha; omega
 
-/-- Every rodata byte of the image lies below RAM. -/
-theorem rodata_lo : ∀ a b, zesuImage.rodataByte? a = some b → a < Layout.ramLo := by
+/-- Every rodata byte of an image whose read-only bytes lie in `.rodata` lies below RAM. -/
+theorem rodata_lo {img : Image} [Image.RoRange img] :
+    ∀ a b, img.rodataByte? a = some b → a < Layout.ramLo := by
   intro a b h
-  have := (zesu_rodata_range h).2
+  have := (Image.RoRange.range h).2
   unfold Layout.rodataHi at this; unfold Layout.ramLo; omega
 
 /-! ## Chunks -/
@@ -223,14 +225,13 @@ end ZesuExec.Fn.SszRoot
 namespace ZesuExec.Fn.SszRoot
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym
 
-/-! ## `PreN` as facts on numbers -/
+/-! ## `PreNAt` as facts on numbers (all but `RodataLoaded`) -/
 
 structure PreFacts (need : Nat) (m : Machine) : Prop where
   sp16 : (m.reg 2).toNat % 16 = 0
   spLo : Layout.ramLo + need ≤ (m.reg 2).toNat
   spHi : (m.reg 2).toNat ≤ Layout.ramHi
   stack : ∀ j < need, (m.mem (m.reg 2 - BitVec.ofNat 64 need + BitVec.ofNat 64 j)).isSome
-  ro : RodataLoaded zesuImage m
   ra : RetAligned m
   outLo : Layout.ramLo ≤ (outOf m).toNat
   outHi : (outOf m).toNat + 32 ≤ Layout.ramHi
@@ -252,8 +253,9 @@ structure PreFacts (need : Nat) (m : Machine) : Prop where
   dTC : Layout.extraParams + 8 ≤ (chunkPtr m).toNat ∨
     (chunkPtr m).toNat + 32 * lenOf m ≤ Layout.extraParams
 
-theorem PreFacts.of {need : Nat} {m : Machine} (h : PreN need m) : PreFacts need m := by
-  obtain ⟨hro, ⟨h16, hlo, hhi, hst⟩, hra, hsrc, hout, hbump, hstage, hd⟩ := h
+theorem PreFacts.of {img : Image} {need : Nat} {m : Machine} (h : PreNAt img need m) :
+    PreFacts need m := by
+  obtain ⟨-, ⟨h16, hlo, hhi, hst⟩, hra, hsrc, hout, hbump, hstage, hd⟩ := h
   have hsub : (m.reg 2 - BitVec.ofNat 64 need).toNat = (m.reg 2).toNat - need := by
     rw [BitVec.toNat_sub]; simp [Layout.ramLo, Layout.ramHi] at hlo hhi ⊢; omega
   simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
@@ -268,8 +270,14 @@ theorem PreFacts.of {need : Nat} {m : Machine} (h : PreN need m) : PreFacts need
   have hs : (BitVec.ofNat 64 Layout.extraParams).toNat = Layout.extraParams := by decide
   rw [hb, hs] at hd
   obtain ⟨⟨d1, d2, d3, d4⟩, ⟨d5, d6, d7⟩, ⟨-, d8⟩, d9, -⟩ := hd
-  exact ⟨h16, hlo, hhi, hst, hro, hra, hw.1, hw.2, hout.2, hbump.2, hstage.2, hsrc.1,
+  exact ⟨h16, hlo, hhi, hst, hra, hw.1, hw.2, hout.2, hbump.2, hstage.2, hsrc.1,
     hsrc.2, by omega, by omega, by omega, by omega, d5, d6, d7, d8, d9⟩
+
+/-- `zkvm_sha256`'s contract on 64 bytes over `img`: `Sha256.Contract img 64`, the case both
+plans call. -/
+def ShaAt (img : Image) : Prop :=
+  Spec img Sha256.entry (Sha256.bound 64) (fun m => Sha256.PreAt img m ∧ (m.reg 11).toNat = 64)
+    Sha256.Post
 
 end ZesuExec.Fn.SszRoot
 

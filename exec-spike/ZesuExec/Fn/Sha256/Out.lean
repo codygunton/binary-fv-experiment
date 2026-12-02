@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Sha256.Pad
-import ZesuExec.Image.Names
 
 /-!
 # `zkvm_sha256`: the output (`zkvm_sha256+0x214` → return)
@@ -15,7 +14,7 @@ open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Fn
 def envO (m : Machine) : Env := entryEnv m ((shapeO m).map (·.1))
 
 /-- `out` is present RAM after the prologue. -/
-theorem out_present {m0 m : Machine} (hpre : Pre m0) (hn : Nums m0) (hmid : Mid m0 m) :
+theorem out_present {m0 m : Machine} (hpre : PreAt image m0) (hn : Nums m0) (hmid : Mid m0 m) :
     ∀ j < 32, (m.mem (m0.reg 12 + BitVec.ofNat 64 j)).isSome := by
   intro j hj
   have hout := hpre.2.2.2.2.1
@@ -32,11 +31,11 @@ theorem out_present {m0 m : Machine} (hpre : Pre m0) (hn : Nums m0) (hmid : Mid 
 
 /-- A symbolic piece in shape `shapeO` from a machine satisfying `Mid`. -/
 theorem segO {cuts : List Nat} {fuel pc : Nat} {ls : List Leaf}
-    (h : run zesuImage cuts fuel pc SO = some ls) {m0 m : Machine} (hpre : Pre m0)
-    (hmid : Mid m0 m) (hro : RodataLoaded zesuImage m) (hpc : m.pc.toNat = pc) :
+    (h : run image cuts fuel pc SO = some ls) {m0 m : Machine} (hpre : PreAt image m0)
+    (hmid : Mid m0 m) (hro : RodataLoaded image m) (hpc : m.pc.toNat = pc) :
     ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval (envO m) = true) ∧
       ((∀ o ∈ l.obligs, o.holds (envO m)) →
-        ∃ m', RunsIn zesuImage l.S.steps m m' ∧ Match (envO m) l.S m' ∧
+        ∃ m', RunsIn image l.S.steps m m' ∧ Match (envO m) l.S m' ∧
           ExitOk (envO m) l.exit m' ∧
           SameOutside (fun a => InRange (m.reg 2) 0xe0 a ∨ InRange (m.reg 12) 32 a) m m') := by
   have hn := nums hpre
@@ -93,7 +92,7 @@ theorem segO {cuts : List Nat} {fuel pc : Nat} {ls : List Leaf}
   · exact Or.inl hin
   · exact Or.inr hin
 
-sym_run runO := run zesuImage [] 200 addr% zkvm_sha256 + 0x214 SO
+sym_run runO := run image [] 200 addr% zkvm_sha256 + 0x214 SO
 
 /-- `ra` as the return reads it. -/
 def raSym : Sym := .bin .and (.init 0 216 8) (.lit 18446744073709551614)
@@ -184,8 +183,8 @@ theorem finish_length (msg : List Byte) (H : List Sha256.W32) : (Sha256.finish m
 theorem calleeSaved_saved : ∀ i ∈ calleeSaved, i = 2 ∨ ∃ p ∈ savedRegs, p.1 = i := by decide
 
 /-- `zkvm_sha256+0x214` → return, and `Post`. -/
-theorem out_post {m0 m : Machine} (hpre : Pre m0) (h : OAt m0 m) :
-    ∃ m', RunsIn zesuImage 96 m m' ∧ Post m0 m' := by
+theorem out_post {m0 m : Machine} (hpre : PreAt image m0) (h : OAt m0 m) :
+    ∃ m', RunsIn image 96 m m' ∧ Post m0 m' := by
   have hn := nums hpre
   have := hn.lo; have := hn.hi; have := hn.al; have := hn.fo; have := hn.fb; have := hn.ob
   have := hn.olo; have := hn.ohi; have := hn.fs; have := hn.os

@@ -1,6 +1,6 @@
 import ZesuExec.Fn.SszRoot.Spec
 import ZesuExec.Sym.Tactic
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SszRoot.Prog.Image
 
 /-!
 # `progressiveRootAt` in the recursive obligation framework: runs
@@ -8,7 +8,8 @@ import ZesuExec.Image.Names
 Cuts at the entry (`cE`), after the `sparseRoot` call (`cS`, `progressiveRootAt+0x58`), after the recursive
 call (`cR`, `progressiveRootAt+0x74`) and after `zkvm_sha256` (`cH`, `progressiveRootAt+0x88`). The entry state has the
 frame (`0xa0` bytes below `sp`) and the result as regions; `cS` and `cR` touch no memory; `cH`
-reads the frame (at `sp`) and writes the result (at `s1`).
+reads the frame (at `sp`) and writes the result (at `s1`). The runs are over `progressiveRootAt`'s
+own image `image`.
 -/
 
 namespace ZesuExec.Fn.SszRoot.Prog
@@ -39,9 +40,9 @@ def regsE (m : Machine) : List (Word × Nat) :=
   [(m.reg 2 - BitVec.ofNat 64 0xa0, 0xa0), (m.reg 10, 32)]
 def regsH (m : Machine) : List (Word × Nat) := [(m.reg 2, 0xa0), (m.reg 9, 32)]
 
-sym_run runE := run zesuImage pcs fuel progEntry SE
-sym_run runS := run zesuImage pcs fuel pcS S0
-sym_run runR := run zesuImage pcs fuel pcR S0
-sym_run runH := run zesuImage pcs fuel pcH SH
+sym_run runE := run image pcs fuel progEntry SE
+sym_run runS := run image pcs fuel pcS S0
+sym_run runR := run image pcs fuel pcR S0
+sym_run runH := run image pcs fuel pcH SH
 
 end ZesuExec.Fn.SszRoot.Prog

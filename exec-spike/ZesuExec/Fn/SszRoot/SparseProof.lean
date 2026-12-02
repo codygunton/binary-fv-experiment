@@ -1,22 +1,23 @@
 import ZesuExec.Fn.SszRoot.SparseRec
-import ZesuExec.Fn.Sha256.Proof
-import ZesuExec.Image.Names
+import ZesuExec.Fn.SszRoot.SoundRec
 import ZesuExec.Platform
 
 /-!
-# `sparseRoot` (`sparseRoot+0x0`): the leaves after the left call, assembly, `sparseRoot_spec`
+# `sparseRoot` (`sparseRoot+0x0`): the leaves after the left call, assembly, `sparse_spec_of`
 
 The leaves of `c70` (after the left recursive call): `ccK (depth - 1)` when no chunk reaches the
 right half (the right root is `ZERO_HASHES[depth - 1]`), else the right recursive call (a
-`SelfGoal` on the chunks from `half`, its root at `fb + 0x68`, then `c94`). `vc_sound_rec`
-assembles the plan into `sparse_spec_of`, with `zkvm_sha256`'s contract as the hypothesis
-`ShaSpec`; `sparseRoot_spec` discharges it with `Sha256.sha256_spec 64` (`shaSpec`).
+`SelfGoal` on the chunks from `half`, its root at `fb + 0x68`, then `c94`). `vc_sound_rec_of`
+assembles the plan over any image `img` that contains `image` into `sparse_reaches`, with
+`zkvm_sha256`'s contract over `img` as the hypothesis `ShaAt img`; `sparse_spec_of`: the contract
+for any such image, given `Sha256.Contract img` (programme plan S38.5). `Final.lean` discharges it
+at `zesuImage`.
 -/
 
 namespace ZesuExec.Fn.SszRoot.Sparse
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
 
-variable (hsha : ShaSpec)
+variable {img : Image} [Image.RoRange img] (hsha : ShaAt img)
 
 /-! ## Leaves of `c70` -/
 
@@ -47,8 +48,9 @@ theorem reg70 {m m' : Machine} {S : SState} (hm : Match (entryEnv m []) S m') (i
     (h : S.reg i.val = .var i.val) : m'.reg i = m.reg i := by
   rw [reg_eq_of hm i h, Sym.eval_var, entryEnv_var]
 
-theorem fr_move {g m m' : Machine} (hk : Fr g m) (hmem : m'.mem = m.mem)
-    (hr : ∀ i : Fin 32, i.val ∈ keep70 → m'.reg i = m.reg i) : Fr g m' := by
+omit [Image.RoRange img] in
+theorem fr_move {g m m' : Machine} (hk : Fr img g m) (hmem : m'.mem = m.mem)
+    (hr : ∀ i : Fin 32, i.val ∈ keep70 → m'.reg i = m.reg i) : Fr img g m' := by
   obtain ⟨⟨hpre, hso, hp, hS, h2, h9, hkeep⟩, hd, h8, h19⟩ := hk
   refine ⟨⟨hpre, fun a ha => by rw [hmem]; exact hso a ha, hp.trans (Preserved.of_mem_eq hmem),
     fun q hq t ht => by rw [hmem]; exact hS q hq t ht, by rw [hr 2 (by decide), h2],
@@ -58,7 +60,8 @@ theorem fr_move {g m m' : Machine} (hk : Fr g m) (hmem : m'.mem = m.mem)
   simp only [keepRegs, List.mem_cons, List.not_mem_nil, or_false] at hi
   rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem depth_dec {g : Machine} (hpre : SparsePre g) (hd : 1 ≤ depthOf g) :
+omit [Image.RoRange img] in
+theorem depth_dec {g : Machine} (hpre : SparsePreAt img g) (hd : 1 ≤ depthOf g) :
     (g.reg 13 - 1).toNat = depthOf g - 1 := by
   have h26 := hpre.1
   simp only [depthOf] at hd ⊢; rw [BitVec.toNat_sub]; simp; omega
@@ -67,7 +70,7 @@ theorem sub_b8 (x : Word) :
     x + BitVec.ofNat 64 18446744073709551432 = x - BitVec.ofNat 64 0x120 + BitVec.ofNat 64 0x68 := by
   bv_omega
 
-theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
+theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan img hsha) (c70 img) l := by
   intro l hl
   rw [l70] at hl
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -97,7 +100,7 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
     left
     have hmem := mem70 hso
     have hr : ∀ i : Fin 32, i.val ∈ keep70 → m'.reg i = m.reg i := fun i hi => reg70 hm' i (hregs _ hi)
-    refine ExitGoal.at_cut rfl ⟨ccK (depthOf g - 1),
+    refine ExitGoal.at_cut rfl ⟨ccK img (depthOf g - 1),
       List.mem_append_right _ (List.mem_map.mpr ⟨_, List.mem_range.mpr (by omega), rfl⟩), he,
       ⟨fr_move hk hmem hr, he, ?_, by omega, hle, fun i hi => by rw [hmem]; exact hleft i hi⟩, ?_⟩
     · rw [hr 20 (by decide), h20]
@@ -118,7 +121,7 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
     rw [hex] at he ⊢
     have hmem := mem70 hso
     have hr : ∀ i : Fin 32, i.val ∈ keep70 → m'.reg i = m.reg i := fun i hi => reg70 hm' i (hregs _ hi)
-    have hfr : Fr g m' := fr_move hk hmem hr
+    have hfr : Fr img g m' := fr_move hk hmem hr
     have hp : Preserved g m' := hk.1.2.2.1.trans (Preserved.of_mem_eq hmem)
     have hfb := fb_toNat F
     have hlo := F.spLo; have hhi := F.spHi
@@ -154,7 +157,7 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
       simp only [depthOf]; rw [reg_eq_of hm' 13 s13]
       show (m.reg 20).toNat = _
       rw [h20]; exact depth_dec hpre hd
-    refine ExitGoalR.self ⟨cE, by show cE ∈ cuts; simp [cuts], m', ⟨rfl, he, ?_⟩, ?_,
+    refine ExitGoalR.self ⟨cE img, by show cE img ∈ cuts img; simp [cuts], m', ⟨rfl, he, ?_⟩, ?_,
       fun k m'' hrun hk' hpost => ?_⟩
     · exact callee_pre hpre hp hd r2 (by simp only [RetAligned, r1]; decide) r13 r10 (by omega) r11
         r12 (by omega)
@@ -163,7 +166,7 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
     obtain ⟨hfr'', hframe, hcs', hpc''⟩ := fr_after hfr (o := 0x68) (by omega) r10 r13 hpost
       hrun.preserved
     have hll : (leftRoot g).length = 32 := sparseRoot_length _ _ chunksOf_take_mem
-    refine ⟨c94, by show c94 ∈ cuts; simp [cuts], by rw [hpc'', r1]; rfl,
+    refine ⟨c94 img, by show c94 img ∈ cuts img; simp [cuts], by rw [hpc'', r1]; rfl,
       ⟨hfr'', by rw [hpc'', r1]; rfl, by rw [hcs' 18 (by decide), r18], hlt, ?_, ?_⟩, ?_⟩
     · intro i hi
       have hi' : i < 32 := hll ▸ hi
@@ -181,9 +184,11 @@ theorem leaf_70 : ∀ l ∈ run70_leaves, LeafGoalR (plan hsha) c70 l := by
 
 /-! ## Assembly -/
 
-theorem cuts_length : cuts.length = 30 := rfl
+omit [Image.RoRange img] in
+theorem cuts_length : (cuts img).length = 30 := rfl
 
-theorem cuts_C (k : Nat) (h : k + 4 < cuts.length) : cuts[k + 4] = ccK k := by
+omit [Image.RoRange img] in
+theorem cuts_C (k : Nat) (h : k + 4 < (cuts img).length) : (cuts img)[k + 4] = ccK img k := by
   simp [cuts]
 
 theorem leaves_C (k : Nat) : leaves (k + 4) = lvC.getD k [] := by
@@ -194,12 +199,13 @@ theorem steps_70 : ∀ l ∈ run70_leaves, 0 < l.S.steps := by decide
 theorem steps_54 : ∀ l ∈ run54_leaves, 0 < l.S.steps := by decide
 
 include hsha in
-theorem sparse_reaches : ∀ m, m.pc.toNat = sparseEntry → SparsePre m →
-    Reaches zesuImage (sparseCost (depthOf m) (lenOf m)) (SparsePost m) m := by
+theorem sparse_reaches (hsub : image.Sub img) : ∀ m, m.pc.toNat = sparseEntry → SparsePreAt img m →
+    Reaches img (sparseCost (depthOf m) (lenOf m)) (SparsePost m) m := by
   intro m hpc hpre
-  refine vc_sound_rec (plan hsha) ?_ ?_ ?_ ?_ cE (by show cE ∈ cuts; simp [cuts]) m m ⟨rfl, hpc, hpre⟩
+  refine vc_sound_rec_of image hsub (plan img hsha) ?_ ?_ ?_ ?_ (cE img)
+    (by show cE img ∈ cuts img; simp [cuts]) m m ⟨rfl, hpc, hpre⟩
   · intro i hi
-    show run zesuImage (cuts.map (·.pc)) fuel cuts[i].pc cuts[i].S = some (leaves i)
+    show run image ((cuts img).map (·.pc)) fuel (cuts img)[i].pc (cuts img)[i].S = some (leaves i)
     rw [cuts_pcs]
     match i, hi with
     | 0, _ => exact runE
@@ -210,7 +216,7 @@ theorem sparse_reaches : ∀ m, m.pc.toNat = sparseEntry → SparsePre m →
       rw [cuts_C k hi, leaves_C]
       exact runC k (by have : k + 4 < 30 := hi; omega)
   · intro i hi l hl
-    show cuts[i].S.steps < l.S.steps
+    show (cuts img)[i].S.steps < l.S.steps
     change l ∈ leaves i at hl
     match i, hi with
     | 0, _ => exact steps_E l hl
@@ -223,43 +229,40 @@ theorem sparse_reaches : ∀ m, m.pc.toNat = sparseEntry → SparsePre m →
       have := (leafC_facts k (List.mem_range.mpr (by have : k + 4 < 30 := hi; omega)) l hl).2.1
       show 0 < _; omega
   · intro c hc
-    change c ∈ cuts at hc
+    change c ∈ cuts img at hc
     simp only [cuts, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map,
       List.mem_range] at hc
     rcases hc with (rfl | rfl | rfl | rfl) | ⟨k, -, rfl⟩
     · exact cut_E hsha
     · exact cut_70 hsha
     · exact cut_94 hsha
-    · exact cut_54 hsha
+    · exact cut_54 hsha hsub
     · exact cut_C hsha k
   · intro i hi l hl
     change l ∈ leaves i at hl
     match i, hi with
-    | 0, _ => exact leaf_E l hl
+    | 0, _ => exact leaf_E hsub l hl
     | 1, _ => exact leaf_70 hsha l hl
     | 2, _ => exact leaf_94 l hl
     | 3, _ => exact leaf_54 l hl
     | k + 4, hi =>
       rw [leaves_C] at hl
-      show LeafGoalR (plan hsha) cuts[k + 4] l
+      show LeafGoalR (plan img hsha) (cuts img)[k + 4] l
       rw [cuts_C k hi]
       exact leaf_C k (by have : k + 4 < 30 := hi; omega) l hl
 
-/-! ## `sparseRoot_spec` -/
+end ZesuExec.Fn.SszRoot.Sparse
 
-/-- The `sparseRoot` contract at depth `d` on `n` chunks, budget `sparseCost d n`. -/
-def SparseSpec : Prop :=
-  ∀ d n, Spec zesuImage sparseEntry (sparseCost d n)
-    (fun m => SparsePre m ∧ depthOf m = d ∧ lenOf m = n) SparsePost
+namespace ZesuExec.Fn.SszRoot.Sparse
+open ZesuExec ZesuExec.Machine ZesuExec.Fn
 
-include hsha in
-theorem sparse_spec_of : SparseSpec := by
+/-! ## The contract over any image that contains `image` -/
+
+/-- `sparseRoot`'s contract for any image `img` that contains its own image, given
+`zkvm_sha256`'s contract over `img`. -/
+theorem sparse_spec_of (img : Image) [Image.RoRange img] (h : image.Sub img)
+    (hsha : Sha256.Contract img) : Contract img := by
   rintro d n m hpc ⟨hpre, rfl, rfl⟩
-  exact sparse_reaches hsha m hpc hpre
-
-/-- `zkvm_sha256`'s contract on 64 bytes (`Fn/Sha256/Proof.lean`). -/
-theorem shaSpec : ShaSpec := Sha256.sha256_spec 64
-
-theorem sparseRoot_spec : SparseSpec := sparse_spec_of shaSpec
+  exact sparse_reaches (hsha 64) h m hpc hpre
 
 end ZesuExec.Fn.SszRoot.Sparse

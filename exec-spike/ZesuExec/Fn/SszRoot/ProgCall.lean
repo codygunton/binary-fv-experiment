@@ -1,11 +1,10 @@
 import ZesuExec.Fn.SszRoot.ProgVc
-import ZesuExec.Image.Names
 import ZesuExec.Platform
 
 /-!
 # `progressiveRootAt`: calls
 
-What a callee needs (`callee_pre`: `PreN` for a callee whose stack lies below the frame and whose
+What a callee needs (`callee_pre`: `PreNAt` for a callee whose stack lies below the frame and whose
 result goes into the frame) and what the caller keeps across a call (`keep_after`, with
 `written_callee` for the callees `sparseRoot` and `progressiveRootAt` and `written_sha` for
 `zkvm_sha256`); the chunks a callee reads are unchanged since the entry (`chunks_same`).
@@ -13,6 +12,8 @@ result goes into the frame) and what the caller keeps across a call (`keep_after
 
 namespace ZesuExec.Fn.SszRoot.Prog
 open ZesuExec ZesuExec.Machine ZesuExec.Fn ZesuExec.Sym ZesuExec.Vc
+
+variable {img : Image} [Image.RoRange img]
 
 /-- In the frame `[sp₀ - 0xa0, sp₀)`. -/
 abbrev InFrame (g : Machine) (a : Word) : Prop :=
@@ -22,12 +23,13 @@ abbrev InFrame (g : Machine) (a : Word) : Prop :=
 abbrev InSlot (g : Machine) (o : Nat) (a : Word) : Prop :=
   (g.reg 2).toNat - 0xa0 + o ≤ a.toNat ∧ a.toNat < (g.reg 2).toNat - 0xa0 + o + 32
 
-theorem keep_after {g m' m'' : Machine} {W : Word → Prop} {o : Nat} (hk : Keep g m')
+omit [Image.RoRange img] in
+theorem keep_after {g m' m'' : Machine} {W : Word → Prop} {o : Nat} (hk : Keep img g m')
     (ho : o + 32 ≤ 0x68)
     (hW : ∀ a, W a → WrittenN (progNeed g) g a ∧ (InFrame g a → InSlot g o a))
     (hso2 : SameOutside W m' m'') (hcs : ∀ i ∈ calleeSaved, m''.reg i = m'.reg i)
     (hrun : Preserved m' m'') :
-    Keep g m'' ∧ ∀ a : Word, InFrame g a → ¬ InSlot g o a → m''.mem a = m'.mem a := by
+    Keep img g m'' ∧ ∀ a : Word, InFrame g a → ¬ InSlot g o a → m''.mem a = m'.mem a := by
   obtain ⟨hpre, hn, hso, hp, hS, h2, h8, h9, hkeep⟩ := hk
   have F := PreFacts.of hpre.2
   have hN := need_ge g
@@ -48,9 +50,10 @@ theorem keep_after {g m' m'' : Machine} {W : Word → Prop} {o : Nat} (hk : Keep
   · intro i hi
     rw [hcs i (by simp [keepRegs, calleeSaved] at hi ⊢; omega), hkeep i hi]
 
-/-- The memory a callee of `PreN need'` writes, with its stack below the frame and its result at
+omit [Image.RoRange img] in
+/-- The memory a callee of `PreNAt img need'` writes, with its stack below the frame and its result at
 `fb + o`. -/
-theorem written_callee {g m' : Machine} (hk : Keep g m') {need' o : Nat}
+theorem written_callee {g m' : Machine} (hk : Keep img g m') {need' o : Nat}
     (hneed : need' + 0xa0 ≤ progNeed g) (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 o)
     (ho : o + 32 ≤ 0xa0) :
     ∀ a, WrittenN need' m' a → WrittenN (progNeed g) g a ∧ (InFrame g a → InSlot g o a) := by
@@ -77,8 +80,9 @@ theorem written_callee {g m' : Machine} (hk : Keep g m') {need' o : Nat}
     simp only [InRange, show (BitVec.ofNat 64 Layout.extraParams).toNat = Layout.extraParams from rfl] at h
     omega
 
+omit [Image.RoRange img] in
 /-- The chunks a callee reads are unchanged since the entry. -/
-theorem chunks_same {g m' : Machine} (hpre : ProgPre g)
+theorem chunks_same {g m' : Machine} (hpre : ProgPreAt img g)
     (hso : SameOutside (WrittenN (progNeed g) g) g m') {s n' : Nat} (hsn : s + n' ≤ lenOf g) :
     chunksOf m' (chunkPtr g + BitVec.ofNat 64 (32 * s)) n' =
       chunksOf g (chunkPtr g + BitVec.ofNat 64 (32 * s)) n' := by
@@ -100,12 +104,12 @@ theorem chunks_same {g m' : Machine} (hpre : ProgPre g)
   · omega
 
 set_option maxHeartbeats 400000 in
-/-- `PreN need'` for a callee with its stack below the frame, its result at `fb + o`, and the
+/-- `PreNAt img need'` for a callee with its stack below the frame, its result at `fb + o`, and the
 chunks `[s, s + n')` of the caller's. -/
-theorem callee_pre {g m' : Machine} (hk : Keep g m') (hra : RetAligned m') {need' o s n' : Nat}
+theorem callee_pre {g m' : Machine} (hk : Keep img g m') (hra : RetAligned m') {need' o s n' : Nat}
     (hneed : need' + 0xa0 ≤ progNeed g) (r10 : m'.reg 10 = fb g + BitVec.ofNat 64 o)
     (ho : o + 32 ≤ 0xa0) (r11 : m'.reg 11 = chunkPtr g + BitVec.ofNat 64 (32 * s))
-    (r12 : lenOf m' = n') (hsn : s + n' ≤ lenOf g) : PreN need' m' := by
+    (r12 : lenOf m' = n') (hsn : s + n' ≤ lenOf g) : PreNAt img need' m' := by
   obtain ⟨hpre, -, -, hp, -, r2, -⟩ := hk
   have F := PreFacts.of hpre.2
   have hlo := F.spLo; have hhi := F.spHi; have h16 := F.sp16
@@ -121,7 +125,7 @@ theorem callee_pre {g m' : Machine} (hk : Keep g m') (hra : RetAligned m') {need
   have hst : (m'.reg 2 - BitVec.ofNat 64 need').toNat = (g.reg 2).toNat - 0xa0 - need' := by
     rw [r2, BitVec.toNat_sub, hfb]; simp [Layout.ramLo] at hlo ⊢; omega
   have hlen : 32 * lenOf m' = 32 * n' := by rw [r12]
-  refine ⟨ro_of F hp, ⟨?_, ?_, ?_, ?_⟩, hra, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨ro_of hpre.2.1 hp, ⟨?_, ?_, ?_, ?_⟩, hra, ?_, ?_, ?_, ?_, ?_⟩
   · rw [r2, hfb]; omega
   · rw [r2, hfb]; omega
   · rw [r2, hfb]; omega

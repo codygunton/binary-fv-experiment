@@ -1,5 +1,4 @@
 import ZesuExec.Fn.Sha256.Body
-import ZesuExec.Image.Names
 
 /-!
 # `zkvm_sha256`: the whole blocks (`zkvm_sha256+0x6c` → `zkvm_sha256+0x100`)
@@ -41,8 +40,8 @@ structure TAt (m0 m : Machine) : Prop where
   a5 : m.reg 15 = spM m0 + 0x28
   a6 : m.reg 16 = 65
 
-sym_run runU2 := run zesuImage [addr% zkvm_sha256 + 0xa0] 10 addr% zkvm_sha256 + 0x98 SM
-sym_run runU3 := run zesuImage [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xa4 SM
+sym_run runU2 := run image [addr% zkvm_sha256 + 0xa0] 10 addr% zkvm_sha256 + 0x98 SM
+sym_run runU3 := run image [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xa4 SM
 
 theorem u2_facts : keepsM (runU2_leaves[0]!).S = true ∧ (runU2_leaves[0]!).S.regions.length = 1 ∧
     (∀ t < 32, (runU2_leaves[0]!).S.mem.find? (·.covers 0 (8 + t)) = none) ∧
@@ -62,8 +61,8 @@ theorem blk_get {msg : List Byte} {i t : Nat} (h : 64 * (i + 1) ≤ msg.length) 
   simp
 
 /-- The unaligned loop's CSR `0x813` step: block `i` copied to `sp + 0x28`. -/
-theorem u_copy {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
-    ∃ m1, next zesuImage m = some (m1, 2) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x98 ∧ Mid m0 m1 ∧
+theorem u_copy {m0 m : Machine} {i : Nat} (hpre : PreAt image m0) (h : UAt m0 m i) :
+    ∃ m1, next image m = some (m1, 2) ∧ m1.pc.toNat = addr% zkvm_sha256 + 0x98 ∧ Mid m0 m1 ∧
       (∀ r, m1.reg r = m.reg r) ∧
       FrameAt m1 8 (Sha256.leBytes (Sha256.foldBlocks (msgOf m0) i)) ∧
       FrameAt m1 0x28 (((msgOf m0).drop (64 * i)).take 64) := by
@@ -130,8 +129,8 @@ theorem u3_facts : keepsM (runU3_leaves[0]!).S = true ∧ (runU3_leaves[0]!).S.r
     (runU3_leaves[1]!).S.regions.length = 1 ∧ (runU3_leaves[1]!).S.mem = [] := by decide
 
 /-- One block of the unaligned loop. -/
-theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
-    ∃ k m', RunsIn zesuImage k m m' ∧
+theorem u_iter {m0 m : Machine} {i : Nat} (hpre : PreAt image m0) (h : UAt m0 m i) :
+    ∃ k m', RunsIn image k m m' ∧
       ((k = 10 ∧ UAt m0 m' (i + 1)) ∨ (k = 13 ∧ TAt m0 m')) := by
   have hn := nums hpre
   have := hn.lo; have := hn.hi; have := hn.al
@@ -190,7 +189,7 @@ theorem u_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : UAt m0 m i) :
   have hR3 : ∀ r : Fin 32, r.val ≠ 2 → m3.reg r = m.reg r := fun r hr2 => by
     rw [hreg3, hreg2 r hr2, hreg1]
   have hsp3 : m3.reg 2 = spM m0 := hmid3.sp
-  have hrun3 : RunsIn zesuImage 5 m m3 :=
+  have hrun3 : RunsIn image 5 m m3 :=
     RunsIn.step hn1 (hrun2.trans (RunsIn.step hn3 .refl))
   -- `addi a3, a4, 64; addi t0, a4, 128; mv a4, a3; bgeu a1, t0, …`
   obtain ⟨l, hl, hc, hr⟩ := segM runU3 hpre hmid3 (ro_mid hpre hn hmid3) hpc3'
@@ -279,7 +278,7 @@ structure AAt (m0 m : Machine) (i : Nat) : Prop where
   al : (m0.reg 10).toNat % 8 = 0
   lt : 64 * (i + 1) ≤ (m0.reg 11).toNat
 
-sym_run runA2 := run zesuImage [addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xe4 SM
+sym_run runA2 := run image [addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 20 addr% zkvm_sha256 + 0xe4 SM
 
 theorem a2_facts : keepsM (runA2_leaves[0]!).S = true ∧ (runA2_leaves[0]!).S.regions.length = 1 ∧
     (∀ t < 32, (runA2_leaves[0]!).S.mem.find? (·.covers 0 (8 + t)) = none) ∧
@@ -301,8 +300,8 @@ theorem input_blk {m0 m : Machine} {i : Nat} (hn : Nums m0) (hi : InNums m0) (hm
   rwa [blk_len (by omega)] at this
 
 /-- One block of the aligned loop. -/
-theorem a_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : AAt m0 m i) :
-    ∃ k m', RunsIn zesuImage k m m' ∧
+theorem a_iter {m0 m : Machine} {i : Nat} (hpre : PreAt image m0) (h : AAt m0 m i) :
+    ∃ k m', RunsIn image k m m' ∧
       ((k = 8 ∧ AAt m0 m' (i + 1)) ∨ (k = 8 ∧ TAt m0 m')) := by
   have hn := nums hpre
   have := hn.lo; have := hn.hi; have := hn.al
@@ -412,9 +411,9 @@ theorem a_iter {m0 m : Machine} {i : Nat} (hpre : Pre m0) (h : AAt m0 m i) :
       rw [hsp1]; rfl
     · rw [reg_of_match hm2]; rfl
 
-theorem u_loop {m0 : Machine} (hpre : Pre m0) :
+theorem u_loop {m0 : Machine} (hpre : PreAt image m0) :
     ∀ d i m, (m0.reg 11).toNat / 64 = i + 1 + d → UAt m0 m i →
-      ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 10 * (d + 1) + 3 ∧ TAt m0 m' := by
+      ∃ k m', RunsIn image k m m' ∧ k ≤ 10 * (d + 1) + 3 ∧ TAt m0 m' := by
   intro d
   induction d with
   | zero =>
@@ -431,9 +430,9 @@ theorem u_loop {m0 : Machine} (hpre : Pre m0) :
       exact ⟨10 + k', m'', hr.trans hr', by omega, ht⟩
     · exact ⟨13, m', hr, by omega, ht⟩
 
-theorem a_loop {m0 : Machine} (hpre : Pre m0) :
+theorem a_loop {m0 : Machine} (hpre : PreAt image m0) :
     ∀ d i m, (m0.reg 11).toNat / 64 = i + 1 + d → AAt m0 m i →
-      ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 8 * (d + 1) ∧ TAt m0 m' := by
+      ∃ k m', RunsIn image k m m' ∧ k ≤ 8 * (d + 1) ∧ TAt m0 m' := by
   intro d
   induction d with
   | zero =>
@@ -450,7 +449,7 @@ theorem a_loop {m0 : Machine} (hpre : Pre m0) :
       exact ⟨8 + k', m'', hr.trans hr', by omega, ht⟩
     · exact ⟨8, m', hr, by omega, ht⟩
 
-sym_run runD := run zesuImage [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 40 addr% zkvm_sha256 + 0x6c SM
+sym_run runD := run image [addr% zkvm_sha256 + 0x90, addr% zkvm_sha256 + 0xe0, addr% zkvm_sha256 + 0x100] 40 addr% zkvm_sha256 + 0x6c SM
 
 theorem d_facts : runD_leaves = [runD_leaves[0]!, runD_leaves[1]!, runD_leaves[2]!, runD_leaves[3]!] ∧
     keepsM (runD_leaves[0]!).S = true ∧ (runD_leaves[0]!).S.regions.length = 1 ∧
@@ -465,9 +464,9 @@ theorem d_facts : runD_leaves = [runD_leaves[0]!, runD_leaves[1]!, runD_leaves[2
     (runD_leaves[3]!).S.mem = [] := by decide
 
 /-- From the end of the prologue to `zkvm_sha256+0x100`, through the loop `a0 & 7` selects. -/
-theorem blocks {m0 m : Machine} (hpre : Pre m0) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x6c) (hb : Body m0 m)
+theorem blocks {m0 m : Machine} (hpre : PreAt image m0) (hpc : m.pc.toNat = addr% zkvm_sha256 + 0x6c) (hb : Body m0 m)
     (hst : FrameAt m 8 (Sha256.leBytes Sha256.H0)) :
-    ∃ k m', RunsIn zesuImage k m m' ∧ k ≤ 22 + 10 * ((m0.reg 11).toNat / 64) ∧ TAt m0 m' := by
+    ∃ k m', RunsIn image k m m' ∧ k ≤ 22 + 10 * ((m0.reg 11).toNat / 64) ∧ TAt m0 m' := by
   have hn := nums hpre
   have := hn.lo; have := hn.hi; have := hn.al
   obtain ⟨l, hl, hc, hr⟩ := segM runD hpre hb.mid (ro_mid hpre hn hb.mid) hpc

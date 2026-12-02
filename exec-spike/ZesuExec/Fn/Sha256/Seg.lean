@@ -1,4 +1,5 @@
 import ZesuExec.Fn.Sha256.Spec
+import ZesuExec.Fn.Sha256.Image
 import ZesuExec.Fn.Sha256.Model
 import ZesuExec.Fn.Stage
 import ZesuExec.Fn.Preserve
@@ -37,16 +38,16 @@ def SO : SState := entryState ovO [frameRg, outRg] []
 
 /-- `run_sound` from a fresh entry state of `shape` at the machine `m`. -/
 theorem seg_sound {ov : Nat → Option Sym} {shape : Shape} {cuts : List Nat} {fuel pc : Nat}
-    {ls : List Leaf} (h : run zesuImage cuts fuel pc (entryState ov (shape.map (·.2)) []) = some ls)
+    {ls : List Leaf} (h : run image cuts fuel pc (entryState ov (shape.map (·.2)) []) = some ls)
     {m : Machine} (hok : ∀ p ∈ shape, RegionOk p) (hdis : (shape.map (·.1)).Pairwise Disjoint)
     (hpres : ∀ r j, r < shape.length → j < (entryEnv m (shape.map (·.1))).size r →
       (m.mem ((entryEnv m (shape.map (·.1))).base r + BitVec.ofNat 64 j)).isSome)
     (hov : ∀ i : Fin 32, i.val ≠ 0 → ∀ s, ov i.val = some s →
       s.eval (entryEnv m (shape.map (·.1))) = m.reg i)
-    (hpc : m.pc.toNat = pc) (hro : RodataLoaded zesuImage m) :
+    (hpc : m.pc.toNat = pc) (hro : RodataLoaded image m) :
     ∃ l ∈ ls, (∀ c ∈ l.conds, c.eval (entryEnv m (shape.map (·.1))) = true) ∧
       ((∀ o ∈ l.obligs, o.holds (entryEnv m (shape.map (·.1)))) →
-        ∃ m', RunsIn zesuImage l.S.steps m m' ∧ Match (entryEnv m (shape.map (·.1))) l.S m' ∧
+        ∃ m', RunsIn image l.S.steps m m' ∧ Match (entryEnv m (shape.map (·.1))) l.S m' ∧
           ExitOk (entryEnv m (shape.map (·.1))) l.exit m' ∧
           SameOutside (InWritable (entryEnv m (shape.map (·.1)))
             (entryState ov (shape.map (·.2)) [])) m m') := by

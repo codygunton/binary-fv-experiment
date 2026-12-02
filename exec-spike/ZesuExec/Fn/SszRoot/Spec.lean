@@ -1,6 +1,8 @@
 import ZesuExec.Fn.SszRoot.Model
+import ZesuExec.Fn.SszRoot.Addr
+import ZesuExec.Fn.SszRoot.Prog.Addr
 import ZesuExec.Fn.Sha256.Spec
-import ZesuExec.Image.Names
+import ZesuExec.Fn.Base
 
 /-!
 # `ssz_output.sparseRoot` (`sparseRoot+0x0`) and `ssz_output.progressiveRootAt` (`progressiveRootAt+0x0`):
@@ -33,6 +35,11 @@ words, staging word and chunks pairwise disjoint.
 
 `Post` (each): return (`Returns`); the 32 bytes at `a0` are the model's root of the chunks;
 memory changed only in the stack below `sp`, the result, the bump words and the staging word.
+
+The contracts are stated over any image `img` (programme plan S38.5): `PreNAt img`,
+`SparsePreAt img`, `ProgPreAt img`; `Sparse.Contract img` and `Prog.Contract img` are `Spec` over
+`img` per depth and length. `Final.lean` states them at `zesuImage` (`PreN`, `SparsePre`,
+`ProgPre`, `sparseRoot_spec`, `progressiveRootAt_spec`).
 -/
 
 namespace ZesuExec.Fn.SszRoot
@@ -95,8 +102,8 @@ def WrittenN (need : Nat) (m : Machine) (a : Word) : Prop :=
   InRange (m.reg 2 - BitVec.ofNat 64 need) need a ∨ InRange (outOf m) 32 a ∨
     InRange (BitVec.ofNat 64 Sha256.bump) 16 a ∨ InRange (BitVec.ofNat 64 Layout.extraParams) 8 a
 
-def PreN (need : Nat) (m : Machine) : Prop :=
-  RodataLoaded zesuImage m ∧ StackOk m need ∧ RetAligned m ∧
+def PreNAt (img : Image) (need : Nat) (m : Machine) : Prop :=
+  RodataLoaded img m ∧ StackOk m need ∧ RetAligned m ∧
   srcOk m.mem (chunkPtr m).toNat (32 * lenOf m) = true ∧
   dstOk m.mem (outOf m).toNat 32 = true ∧ dstOk m.mem Sha256.bump 16 = true ∧
   dstOk m.mem Layout.extraParams 8 = true ∧
@@ -110,7 +117,7 @@ def PostN (need : Nat) (root : List Byte) (m m' : Machine) : Prop :=
 
 def sparseNeed (m : Machine) : Nat := sparseStack (depthOf m)
 
-def SparsePre (m : Machine) : Prop := depthOf m ≤ 26 ∧ PreN (sparseNeed m) m
+def SparsePreAt (img : Image) (m : Machine) : Prop := depthOf m ≤ 26 ∧ PreNAt img (sparseNeed m) m
 
 def SparsePost (m m' : Machine) : Prop :=
   PostN (sparseNeed m) (sparseRoot (chunksOf m (chunkPtr m) (lenOf m)) (depthOf m)) m m'
@@ -119,14 +126,22 @@ def SparsePost (m m' : Machine) : Prop :=
 
 def progNeed (m : Machine) : Nat := progStack (lenOf m) (depthOf m)
 
-def ProgPre (m : Machine) : Prop := progFits (lenOf m) (depthOf m) = true ∧ PreN (progNeed m) m
+def ProgPreAt (img : Image) (m : Machine) : Prop :=
+  progFits (lenOf m) (depthOf m) = true ∧ PreNAt img (progNeed m) m
 
 def ProgPost (m m' : Machine) : Prop :=
   PostN (progNeed m) (progressiveRootAt (chunksOf m (chunkPtr m) (lenOf m)) (depthOf m)) m m'
 
-/-- The `zkvm_sha256` contract the proofs use (`Fn/Sha256/Proof.lean`: `sha256_spec 64`). -/
-def ShaSpec : Prop :=
-  Spec zesuImage Sha256.entry (Sha256.bound 64)
-    (fun m => Sha256.Pre m ∧ (m.reg 11).toNat = 64) Sha256.Post
+/-! ## Contracts over an image -/
+
+/-- `sparseRoot`'s contract over the image `img`, per depth `d` and length `n`. -/
+def Sparse.Contract (img : Image) : Prop :=
+  ∀ d n, Spec img sparseEntry (sparseCost d n)
+    (fun m => SparsePreAt img m ∧ depthOf m = d ∧ lenOf m = n) SparsePost
+
+/-- `progressiveRootAt`'s contract over the image `img`, per depth `d` and length `n`. -/
+def Prog.Contract (img : Image) : Prop :=
+  ∀ d n, Spec img progEntry (progCost n d)
+    (fun m => ProgPreAt img m ∧ depthOf m = d ∧ lenOf m = n) ProgPost
 
 end ZesuExec.Fn.SszRoot
