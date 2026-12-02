@@ -2424,3 +2424,14 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   axiom guards unchanged plus `swap9080_spec_of` (all three); `make -C tools/zmap map test` rc 0
   (181 OK); `tools/verify.sh` rc 0 (all PASS); `zmap convert status`: Swap9080 converted.
   Ledger 917 (CvSwap9080).
+
+## S38.5 SortBlock integration base (CvSortBlock, 2026-12-02, branch `cv-sortblock`)
+- From `cv-mip` (aabac5fd, with `cv-ae`), merged `cv-l5392`, `cv-memmove`, `cv-memset`,
+  `cv-swap9080`: `map/convert.json` the union, `Image/All.lean` by `zmap gen`, `DECISIONS`/`LOG`/
+  `GO` and `ZesuExec.lean` imports the union; `C9057/Callees.lean` imports both callees' `Final`;
+  regenerated `map/` outputs (`build.json`, `metrics.json`, `map.json`, `COSTMODEL.md`) kept from
+  `cv-mip`; `map/autoleaves/R9098.json` (the `∀ img` query result `cv-mip` left uncommitted) so
+  that `zmap gen` keeps `C9098/Auto1.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1112 jobs); `zesu-status` B10553 spec/pre/post
+  `072f3db2f8549b44`/`78de45794af7f810`/`8d11026a115e832f` (= `map/status.json`); `zmap check`
+  pass. Cones: `SortBlock/Spec.lean` 365 modules, `C10553/NetLeaves4.lean` 7. Ledger 919.

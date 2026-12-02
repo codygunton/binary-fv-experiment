@@ -3836,3 +3836,4 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvMemset", "ts": "2026-12-02T10:29:39Z", "outcome": "closed", "note": "Memset converted (S38.5); hashes and axioms unchanged"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T11:26:07Z", "fn": "80074838", "item": "S38.5 convert Swap9080", "kind": "infra", "agent": "CvSwap9080", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvSwap9080", "ts": "2026-12-02T12:57:35Z", "outcome": "closed", "note": "Swap9080 converted (Fn/MemSwap/C9080); hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 919, "ts": "2026-12-02T13:49:12Z", "fn": "SortBlock", "item": "S38.5 convert SortBlock (B10553, B9057) incl. integration base", "kind": "infra", "agent": "CvSortBlock", "tier": 2}
