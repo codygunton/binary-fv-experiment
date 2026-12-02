@@ -2073,3 +2073,14 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 452 (engine change: `Vc/Assemble`), build minutes ≈ 171 (wall,
   including memory waits, `N=1`); slowest new module `Fn/Alloc/Auto1` 26 s; hungriest new
   module `Fn/SortBlock/C10553/Auto2` 2.47 GiB. Ledger 914 (S38Auto).
+
+## S38.2 + S38.3 re-measurement (clean build at 54891a76, build.py --profile, 150 GiB budget)
+
+| Measure | S37 | Now | Target |
+|---|---|---|---|
+| Clean full build, wall | 89.6 min | 39.5 min (2,368 s) | ≤ 20 min |
+| Critical path | 35.3 min | 8.3 min (497 s) | ≤ 6 min |
+| Highest module peak | 45.6 GiB | 24.1 GiB (`C9057/Ip1Run/R8`; R21–R23 each one run at 24.0) | ≤ 8 GiB |
+| Slowest module alone | 1,486 s | 159 s (`C9057/Ip1Run/R22`) | ≤ 300 s |
+
+Critical path now: Sail model (`InstsEnd` 90 s) → `Sail/Forms` (`Compressed` 25 s) → function proofs → `Test/Auto` 16 s. Next hungriest: `Interp/Run/R4` 17.6 GiB. Data: `map/buildprofile/54891a76/`. Missed targets stay open; the stage goes on (S38 text).
