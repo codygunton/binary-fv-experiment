@@ -3,7 +3,7 @@ import ZesuExec.Fn.F0.Final
 import ZesuExec.Fn.F1.Final
 import ZesuExec.Fn.F2.Proof
 import ZesuExec.Fn.F4.Proof
-import ZesuExec.Fn.F5.Proof
+import ZesuExec.Fn.F5.Final
 import ZesuExec.Vc.Tactics
 
 /-!

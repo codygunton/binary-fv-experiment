@@ -46,7 +46,7 @@ import ZesuExec.Fn.F4.Runs
 import ZesuExec.Fn.F4.Sail
 import ZesuExec.Fn.F4.Spec
 import ZesuExec.Fn.F4.Witness
-import ZesuExec.Fn.F5.Proof
+import ZesuExec.Fn.F5.Final
 import ZesuExec.Fn.F5.Runs
 import ZesuExec.Fn.F5.Sail
 import ZesuExec.Fn.F5.Spec
