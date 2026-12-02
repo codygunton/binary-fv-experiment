@@ -1,15 +1,19 @@
 import ZesuExec.Fn.F1.Vc
+import ZesuExec.Fn.F1.Auto
 
 /-!
 # F1 proof: `f1_spec : Spec zesuImage F1+0x0 197 (Pre Alloc.contract L items) (Post …)`
 
-From `F1.reach` (`Fn/F1/Vc.lean`) at the entry cut, whose assertion is `Pre` of the entry
+From `F1.reach` (`zesu_assemblew F1` here: the items of `Fn/F1/Vc.lean` and the generated
+`Auto<k>.lean`) at the entry cut, whose assertion is `Pre` of the entry
 machine and whose budget is `bound`; generic in the allocator contract (`f1_spec_keep`, which TX
 and DTF call), closed with the proved instance `Alloc.contract` (`f1_spec`).
 -/
 
 namespace ZesuExec.Fn.F1
 open ZesuExec ZesuExec.Vc
+
+zesu_assemblew F1
 
 /-- F1 meets its contract with the stronger exit `PostKeep` (the items unchanged when the list
 does not grow), for any allocator meeting `AllocContract`. -/

@@ -12,7 +12,7 @@ each: back edge, error return, success return). The loops read the 1..8 big-endi
 bytes; the loop-head assertion is `Inv` after `j` of `w` bytes, with `w` and `j` read off the
 machine (`wOf`, `jOf`), and budget `(w - 1 - j) * 5 + 17`; the entry budget is
 23 + 7 * 5 + 17 = 75. `entry_leaves` and `loop_leaves` prove every leaf goal; `zesu_assemble F2`
-gives `F2.reach`, from which `Fn/F2/Proof.lean` derives `f2_spec`.
+(in `Fn/F2/Proof.lean`) gives `F2.reach`, from which `Fn/F2/Proof.lean` derives `f2_spec`.
 -/
 
 namespace ZesuExec.Fn.F2
@@ -363,8 +363,6 @@ def vcPlan : Plan Machine zesuImage where
   exact hra
 
 zesu_plan F2 := vcPlan
-
-zesu_auto F2
 
 /-- Every leaf of a loop run: the back edge re-establishes the assertion at `j + 1` with
 5 less budget; the exits satisfy `Post`. -/
@@ -813,7 +811,7 @@ theorem cutL_ok (pre head : Nat) : CutOK F2.plan (cutL pre head) := by
   exact ⟨(setVars_wf (pre_wf hpre mh ovL knownL) 32 _ : Env.WF (envL m mh (jOf m mh)) SL),
     inv_match hpre hI, fun a v h => by rw [hso _ (pre_rodata hpre h)]; exact hpre.1 a v h, hI.1⟩
 
-/-! ## Items `zesu_auto` left open, by hand -/
+/-! ## Items, by hand (`zesu_auto F2`, a query on this module, closes none) -/
 
 theorem F2.cut_0 : CutOK F2.plan F2.plan.cuts[0]! := by
   show CutOK F2.plan cE
@@ -875,7 +873,5 @@ theorem F2.leaf_164_1 :
 theorem F2.leaf_164_2 :
     LeafGoal F2.plan F2.plan.cuts[2]! ((F2.plan.leaves addr% F2 + 0x164)[2]!) :=
   loop_leaves leavesL2 (.inr ⟨rfl, rfl⟩) (by simp [F2.plan, vcPlan, cL2]) _ (getElem!_mem _ 2 (by decide))
-
-zesu_assemble F2
 
 end ZesuExec.Fn.F2

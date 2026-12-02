@@ -259,9 +259,8 @@ so the facts stated over `envB`, such as `common_ra`, apply at the cuts with `en
 @[zesu_simp] theorem envS_init (k : Nat) (σ : Sig) (m : Machine) (off n : Nat) :
     Sym.eval (envS k σ m) (Sym.init 0 off n) = Sym.eval (envB σ m) (Sym.init 0 off n) := rfl
 
-/-! `zesu_auto TX` runs here, with the facts above and before the hand-written leaf modules, so
-every leaf is attempted with the facts and its residual class is recorded with them. -/
-
-zesu_auto TX
+/-! `zesu_auto TX` is a query on this module, with the facts above and before the hand-written
+leaf modules (`zmap autoleaves TX`, programme plan S38.2): the items it closes are the generated
+`Auto<k>.lean`, which `Proof.lean` imports. -/
 
 end ZesuExec.Fn.TX

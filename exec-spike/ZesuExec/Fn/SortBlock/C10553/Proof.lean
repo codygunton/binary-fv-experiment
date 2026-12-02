@@ -46,6 +46,7 @@ import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesC
 import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD
 import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesD2
 import ZesuExec.Fn.SortBlock.C10553.Ip3LeavesE
+import ZesuExec.Fn.SortBlock.C10553.Auto
 import ZesuExec.Sail.Run
 
 /-!

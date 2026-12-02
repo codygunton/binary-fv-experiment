@@ -1,42 +1,23 @@
 import ZesuExec.Fn.Alloc.FreeLeaves
-import ZesuExec.Vc.LeafCheck
+import ZesuExec.Fn.Alloc.Auto
 import ZesuExec.Sail.Run
 import ZesuExec.Image.Names
 
 /-!
 # `FreeF.freef_spec`: `alt_fl_alloc.free` meets its contract over the free-list invariant
 
-Three leaves by hand: the second join's two returns of an oversized block (`leafFRet`) and the
-push leaf (`leafFPush`). `zesu_auto FreeF` closes the other 29 leaves by `leaf_check`
-(programme plan S25): the 26 entry leaves of the size-class search, the first join's leaf and
-the second join's two leaves to the push. `zesu_assemble FreeF` takes the 4 cut theorems
+Three leaves by hand (`FreeLeaves.lean`): the second join's two returns of an oversized block
+(`leafFRet`) and the push leaf (`leafFPush`). `zesu_auto FreeF` (a query on `FreeLeaves.lean`
+with `Vc/LeafCheck`, `zmap autoleaves FreeF`, programme plan S38.2) closes the other 29 leaves by
+`leaf_check` (programme plan S25), the generated `Auto<k>.lean`: the 26 entry leaves of the
+size-class search, the first join's leaf and the second join's two leaves to the push.
+`zesu_assemble FreeF` takes the 4 cut theorems
 (`FreeVc.lean`) and 32 leaf theorems and gives `FreeF.reach` on `allocImage`; `runsIn_text`
 moves the run to `zesuImage`. `FreeF.freef_sail`: the same at the Sail level.
 -/
 
 namespace ZesuExec.Fn.Alloc
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc ZesuExec.SailLink
-
-theorem FreeF.leaf_1fc_0 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[0]! := by
-  leaf_intro
-  exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide)
-
-theorem FreeF.leaf_1fc_3 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[2]! (FreeF.plan.leaves addr% FreeF + 0x1fc)[3]! := by
-  leaf_intro
-  exact leafFRet (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide)
-
-theorem FreeF.leaf_238_0 :
-    LeafGoal FreeF.plan FreeF.plan.cuts[3]! (FreeF.plan.leaves addr% FreeF + 0x238)[0]! := by
-  leaf_intro
-  exact leafFPush (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide)
-
-set_option maxHeartbeats 400000 in
-zesu_auto FreeF
 
 zesu_assemble FreeF
 

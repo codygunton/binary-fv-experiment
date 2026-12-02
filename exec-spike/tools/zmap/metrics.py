@@ -1238,12 +1238,16 @@ def register(sub, package, load):
                                                   '(zmap varloc build)')
     br.set_defaults(func=go_brief)
 
-    ck = sub.add_parser('check', help='tracking check (plan S10.7, S30.1, S30.2, S30.5); exit 1 '
+    ck = sub.add_parser('check', help='tracking check (plan S10.7, S30.1, S30.2, S30.5, S38.2); exit 1 '
                                       'on a failure')
 
     def go_check(a):
-        from . import platform, snapcheck
+        from . import autoleaves, platform, snapcheck
         fails = check(package) + hook_failures(worktrees(package))
+        af, aw = autoleaves.failures(package)
+        fails += af
+        for w in aw:
+            print('WARN ' + w)
         if os.path.exists(os.path.join(mp, 'map.json')):
             fails += snapcheck.failures(package, load(os.path.join(mp, 'map.json')))
         pf, pw, _ = platform.findings(package, platform.STRICT_IN_CHECK)

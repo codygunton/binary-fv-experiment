@@ -1,0 +1,234 @@
+{
+ "schema": "zmap.autoleaves.v1",
+ "fn": "ZesuExec.Fn.Rotate.C12629.R12629",
+ "command": "zesu_auto",
+ "items": [
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_1",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_2",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_3",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_2c",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_2c_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_40",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_1",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_2",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_3",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_4",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_8c",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_8c_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_a0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_1",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_2",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_3",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_e4",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_e4_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_f8",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_0",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_1",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_2",
+  "ZesuExec.Fn.Rotate.C12629.R12629.cut_124",
+  "ZesuExec.Fn.Rotate.C12629.R12629.leaf_124_0"
+ ],
+ "tried": [
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_0",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[0]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175664)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[0]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175664)[1]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[0]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175664)[2]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[0]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175664)[3]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_0_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[1]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_2c",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[1]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175708)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_2c_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_40",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175728)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175728)[1]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175728)[2]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175728)[3]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[2]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175728)[4]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_40_4",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[3]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_8c",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[3]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175804)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_8c_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[4]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_a0",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[4]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175824)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[4]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175824)[1]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[4]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175824)[2]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[4]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175824)[3]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_a0_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[5]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_e4",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[5]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175892)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_e4_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[6]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_f8",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[6]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175912)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[6]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175912)[1]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[6]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175912)[2]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_f8_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[7]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.cut_124",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.Rotate.C12629.R12629.plan (_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.cuts[7]!) ((_root_.ZesuExec.Fn.Rotate.C12629.R12629.plan.leaves 2148175956)[0]!)",
+   "name": "ZesuExec.Fn.Rotate.C12629.R12629.leaf_124_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class post Eq",
+   "tactic": "leaf_diag"
+  }
+ ],
+ "fingerprint": "0dabe40c60a516fb06bb6d45f07d4fd048e09f35"
+}

@@ -9,9 +9,10 @@ import ZesuExec.Platform
 # Obligation framework tests (programme plan S2 step 6)
 
 A toy function from four words: `li a0,3; L: addi a0,a0,-1; bnez a0,L; ret`. Cut points at the
-entry and at the loop head `L`; three leaves. `zesu_auto` closes the return leaf of `L`
-(obligation, budget and postcondition, programme plan S11); with every other item proved by hand
-`zesu_assemble Toy` yields `Toy.reach`; a copy `Toy2` of the plan without the theorem for leaf 1
+entry and at the loop head `L`; three leaves. The query `zesu_auto` (programme plan S38.2), run
+after the hand-written items, closes the return leaf of `L` (obligation, budget and
+postcondition, programme plan S11) and adds nothing; with that leaf's generated text
+(`by leaf_diag`) `zesu_assemble Toy` yields `Toy.reach`; a copy `Toy2` of the plan without the theorem for leaf 1
 of `L` yields `Toy2.Open` with exactly that field. Last, the legacy table's theorem names exist.
 -/
 
@@ -92,12 +93,6 @@ info: ZesuExec.Test.VcTest.Toy: 2 cut points
 #guard_msgs in
 zesu_plan Toy := toyPlan
 
-/--
-info: ZesuExec.Test.VcTest.Toy: zesu_auto closed 1 of 5 items
--/
-#guard_msgs in
-zesu_auto Toy
-
 theorem Toy.cut_0 : CutOK Toy.plan Toy.plan.cuts[0]! := by
   show CutOK Toy.plan c0
   intro _ m hA
@@ -136,6 +131,21 @@ theorem Toy.leaf_4_0 :
   simp [Sym.eval, BinOp.eval, envOf, c1] at r1 r10
   refine ⟨c1, by simp [Toy.plan, toyPlan, cuts], he, ⟨he, r1 ▸ h1, ?_, ?_⟩, ?_⟩ <;>
     simp only [c1, ← r10] <;> bv_omega
+
+/-! The query (programme plan S38.2) tries the one item without a theorem and adds no theorem;
+it records its attempt, so `zesu_assemble` in the same file counts the item `auto`. -/
+
+/--
+info: ZesuExec.Test.VcTest.Toy: zesu_auto would close 1 of 1 items
+  closed ZesuExec.Test.VcTest.Toy.leaf_4_1 by leaf_diag
+-/
+#guard_msgs in
+zesu_auto Toy
+
+/-- The text `zmap autoleaves` generates for it. -/
+theorem Toy.leaf_4_1 :
+    LeafGoal Toy.plan Toy.plan.cuts[1]! ((Toy.plan.leaves plat% romAddr + 0x4)[1]!) := by
+  leaf_diag
 
 /--
 info: ZesuExec.Test.VcTest.Toy: 5 items, 1 auto, 4 manual, 0 open

@@ -1,0 +1,498 @@
+{
+ "schema": "zmap.autoleaves.v1",
+ "fn": "ZesuExec.Fn.MergeInPlace.C7964.R7964",
+ "command": "zesu_auto",
+ "items": [
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_2",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_54",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_54_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_54_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_70",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_70_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_70_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_74",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_74_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_b4",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_b4_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_d8",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_2",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_3",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_4",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_5",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_124",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_124_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_124_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_148",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_148_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_148_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_314",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_314_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_314_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_33c",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_33c_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_33c_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_508",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_508_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_508_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_524",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_524_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_524_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_6f0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_2",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_3",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_728",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_728_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_768",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_768_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_78c",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_2",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_3",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_4",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_5",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_724",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_0",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_1",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_2",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_7cc",
+  "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_7cc_0"
+ ],
+ "tried": [
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_0",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808136)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class oblig ?",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808136)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class post Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[0]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808136)[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_0_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_54",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808220)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_54_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[1]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808220)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_54_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_70",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[2]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808248)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_70_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[2]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808248)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_70_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[3]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_74",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[3]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808252)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_74_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[4]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_b4",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[4]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808316)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_b4_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_d8",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[3]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[4]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_4",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[5]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808352)[5]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_d8_5",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[6]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_124",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[6]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808428)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_124_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[6]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808428)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_124_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[7]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_148",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[7]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808464)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_148_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[7]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808464)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_148_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[8]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_314",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[8]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808924)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_314_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[8]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808924)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_314_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[9]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_33c",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808964)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_33c_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[9]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147808964)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_33c_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[10]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_508",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[10]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809424)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_508_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[10]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809424)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_508_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[11]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_524",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[11]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809452)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_524_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[11]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809452)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_524_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[12]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_6f0",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[12]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809912)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[12]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809912)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[12]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809912)[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_2",
+   "ok": true,
+   "residual": "",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[12]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809912)[3]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_6f0_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[13]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_728",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[13]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809968)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_728_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[14]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_768",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[14]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810032)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_768_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_78c",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[3]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_3",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[4]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_4",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[15]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810068)[5]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_78c_5",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class budget LE.le",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[16]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_724",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[16]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809964)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[16]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809964)[1]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_1",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[16]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147809964)[2]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_724_2",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class cut Eq",
+   "tactic": "leaf_diag"
+  },
+  {
+   "goal": "ZesuExec.Vc.CutOK _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[17]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.cut_7cc",
+   "ok": false,
+   "residual": "1 goal; head @CutOK; cut_auto: no automation before plan S4",
+   "tactic": "cut_auto"
+  },
+  {
+   "goal": "ZesuExec.Vc.LeafGoal _root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan (_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.cuts[17]!) ((_root_.ZesuExec.Fn.MergeInPlace.C7964.R7964.plan.leaves 2147810132)[0]!)",
+   "name": "ZesuExec.Fn.MergeInPlace.C7964.R7964.leaf_7cc_0",
+   "ok": false,
+   "residual": "1 goal; head @LeafGoal; class post Eq",
+   "tactic": "leaf_diag"
+  }
+ ],
+ "fingerprint": "0d73a6f8d54eb235d20b38ebc70f438846ba9cfb"
+}

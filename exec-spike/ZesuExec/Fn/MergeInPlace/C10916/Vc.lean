@@ -190,6 +190,4 @@ def vcPlan : Plan Machine zesuImage where
 
 zesu_plan R10916 := vcPlan
 
-zesu_auto R10916
-
 end ZesuExec.Fn.MergeInPlace.C10916

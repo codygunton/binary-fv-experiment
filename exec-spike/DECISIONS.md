@@ -993,3 +993,95 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   `buildstat.py` (2026-11-28, 116 modules) are replaced by S37's 885. `zmap metrics`' `build` group
   reads the new fields. **Rule:** plan S38.3 ("seed from S37"); smaller scope. **Undo:**
   `git checkout 2d53c3d2 -- map/build.json tools/zmap/metrics.py`.
+
+## D-S38.2.1a–h. `zesu_auto` out of the build (S38Auto, 2026-12-01, branch `s38-hot1`)
+
+### D-S38.2.1a. Where the query runs for each plan
+
+- **Question:** the environment `zesu_auto F` sees, now that no built module runs it.
+  **Options:** the module that held it, unchanged (split files where it sat mid-file); or the
+  position just before `zesu_assemble F`. **Choice:** the module that held it (the generated
+  `Auto<k>.lean` import it, so they build beside the hand-written leaf modules, off the critical
+  path). Where `zesu_auto` and `zesu_assemble` shared a file, `zesu_assemble` moved to the
+  function's `Proof.lean` (`F1`, `F2`, `F6`, `R8330`: one line each; `Axioms.lean` already
+  imports those `Proof.lean`) and `FreeF`'s three hand leaves moved from `FreeProof.lean` to the
+  end of `FreeLeaves.lean` (the query imports `FreeLeaves` and `Vc/LeafCheck`). `F1`/`F2`/`F6`'s
+  query now runs after their hand items instead of before; it closes the same items.
+  **Rule:** "anything else": fewer trusted lines. **Evidence:** every stored query closes exactly
+  the items `map/status.json` at `0a441984` lists as `auto` (B10553 186, FreeF 29, R8330 14, F1 10,
+  TX 10, R7964/R9098/R10916/R11564 1 each, DTF/F2/F6/R10572/R12629 0). **Undo:** move the
+  `zesu_assemble` lines back and change `imports` in `map/autoleaves.json`.
+
+### D-S38.2.1b. Which tactic the query tries and which the generated text names
+
+- **Question:** the plan's fixed text is `… := by leaf_auto`, but `zesu_auto` always proved
+  leaves with `leaf_diag`. **Options:** write `leaf_auto`; query with `leaf_auto` (closes fewer
+  items, the rest would need hand proofs); write `leaf_diag`. **Choice:** the query tries
+  `leaf_diag` (as before; it names a failure's residual class, which `zmap merge` keeps) and the
+  generated text names `leaf_diag`, the tactic the query checked; cuts keep `cut_auto`, call
+  leaves `leafc_auto`. **Evidence:** with `leaf_auto` 182 of the 186 B10553 theorems failed to
+  build (`Auto1.lean:12`, `leaf_5aac_0`: the cut's assertion is `False`, `try dsimp only at
+  hA hc ⊢` closes the goal and `leaf_auto`'s next step `zesu_facts` fails on no goals, while
+  `leaf_diag` runs `try (dsimp …; zesu_facts)`); R8330's 14 and the MergeInPlace leaves built
+  with either. **Rule:** "the
+  model disagrees" spirit (generate what was checked) and "anything else": fewer trusted lines (no
+  change to `leaf_auto`, which hand proofs use). **Undo:** `genTac` in `Vc/Assemble*.lean`, then
+  `zmap autoleaves --all`.
+
+### D-S38.2.1c. Item names, statements, auto/manual
+
+- **Choice:** the query prints each item's name (`cutItem`/`leafItem`, the names
+  `zesu_assemble` takes) and its statement text (the text `zesu_assemble` checks by `isDefEq`),
+  and the generator writes them verbatim. A theorem from a module named `Auto<digits>` counts as
+  `auto` in `zesu_assemble`'s counts and in `zesu-status` (`autoModule`), so the auto/manual split
+  of the map does not change. **Rule:** "anything else": fewer trusted lines (no attribute, no
+  second registration). **Undo:** `autoModule` in `Vc/Assemble.lean`.
+
+### D-S38.2.1d. What "stale" means in `zmap check`
+
+- **Options:** rerun every query in `zmap check` (B10553 alone is 1,437 attempts); fail when the
+  input fingerprint changed; check the generated text against the stored result and the stored
+  items against `map/status.json`, and only warn on a changed fingerprint. **Choice:** the last.
+  `zmap check` fails on a generated file that differs from the rendering of
+  `map/autoleaves/<F>.json` or an unaccounted `Auto*.lean`, an `assemble` module that does not
+  import `Auto` exactly when there is one, a plan whose items differ from the stored query's, an
+  item the stored query closes that is `open` in the status, and any `zesu_auto` command in a
+  module outside `ZesuExec/Test/`; a fingerprint change (any source in the query's import closure,
+  e.g. `Image/Names.lean`) is a `WARN` naming `zmap autoleaves F --check`, which reruns the query.
+  **Rule:** "anything else": cheaper (a fingerprint fail would fail every image change until
+  ~30 min of queries rerun). **Undo:** move the fingerprint line in `autoleaves.failures` from
+  `warns` to `fails`.
+
+### D-S38.2.1e. Which plans
+
+- **Choice:** the 14 plans whose module ran `zesu_auto`/`zesu_autow` (`map/autoleaves.json`),
+  including the five whose query closes nothing (DTF, F2, F6, R10572, R12629: no generated file,
+  the command just leaves the build). Not the three in-proof plans that never ran it (B9057, RD,
+  BAD): their proof work is paused (S38 header); one config line adds a plan. **Rule:** rule 22
+  (scope); smaller scope. **Undo:** add entries.
+
+### D-S38.2.1f. Generated layout
+
+- **Choice:** `Auto1.lean` … `Auto<k>.lean` (≤ 40 theorems, plan order) and `Auto.lean` importing
+  them; the `assemble` module imports `Auto`, so a change in the count edits no hand-written
+  file. The config holds `imports`, `open`, `options` (`maxRecDepth 4000` for B10553 from its file,
+  `maxRecDepth 20000` for DTF and `maxHeartbeats 400000` for FreeF from the former
+  `set_option … in zesu_auto`). Plans run in dependency order (TX's query imports FreeF's
+  assembled proof). **Rule:** "anything else": fewer trusted lines. **Undo:** `render`.
+
+### D-S38.2.1g. Residuals
+
+- **Choice:** the build records no `zesu_auto` attempt, so `zesu-status` has no residual for
+  manual and open items; `zmap merge` fills them from the stored queries
+  (`autoleaves.fill_residuals`) so the cost model's residual classes stay. **Rule:** "anything
+  else": smaller scope (no Lean JSON reader). **Undo:** the line in `merge.go`.
+
+### D-S38.2.1h. The query's attempt records
+
+- **Question:** the query adds no theorem but still records each attempt in `zesuExt` (as
+  `zesu_auto` did; the census reads them), so a `zesu_assemble` later in the same file counts the
+  items it closed `auto` (seen in `Test/VcAlt`: `2 auto, 5 manual`). **Options:** drop the
+  records (restore the state after each item: one more engine edit, a third full rebuild of
+  ~450 modules under memory contention); keep them. **Choice:** keep them; the tests state the
+  counts; no built module outside `ZesuExec/Test/` may run the query (`zmap check`). **Rule:**
+  "anything else": cheaper. **Undo:** `set saved` after each item in `autoQuery`.

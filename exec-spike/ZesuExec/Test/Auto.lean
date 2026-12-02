@@ -7,8 +7,11 @@ import ZesuExec.Platform
 /-!
 # Automation tests (programme plan S4, Verification item 4)
 
-1. `zesu_auto` on the toy plan of `ZesuExec.Test.Vc` (with the toy's `Env` and constants as
-   `zesu_simp` lemmas) proves every cut and leaf, and `zesu_assemble` yields `Toy3.reach`.
+1. The query `zesu_auto` (programme plan S38.2) on the toy plan of `ZesuExec.Test.Vc` (with the
+   toy's `Env` and constants as `zesu_simp` lemmas) closes every cut and leaf and adds no theorem
+   (its attempts are recorded, so `zesu_assemble` counts the items `auto`);
+   with the text `zmap autoleaves` generates for them (`by cut_auto`, `by leaf_diag`)
+   `zesu_assemble` yields `Toy3.reach`.
 2. Not unsound by construction: a reachable leaf of the toy asserted infeasible, and a leaf
    goal made false by a wrong postcondition (`Toy5`), are not proved (`fail_if_success`);
    `zesu_auto Toy5` leaves exactly that leaf open.
@@ -19,8 +22,9 @@ import ZesuExec.Platform
    `oblig_auto` (an index bound and a masked return alignment over `rEnv`) close their goals
    and fail on false ones (`fail_if_success`) (programme plan S11, Verification item 3).
 6. `leaf_check` (programme plan S25 step 3): the toy with its assertions written as `Vc.Form`s
-   (`ToyF`): `zesu_auto` closes its three leaves by `leaf_check` (the loop counter a variable
-   read off `a0`); with the loop invariant `n ≤ 2` (false at the entry leaf, where `a0 = 3`)
+   (`ToyF`): `zesu_auto` closes its three leaves by `leaf_check` (their generated text is
+   `by leaf_diag`; the loop counter a variable read off `a0`); with the loop invariant `n ≤ 2`
+   (false at the entry leaf, where `a0 = 3`)
    `leaf_check` fails (`fail_if_success`).
 7. Chained `leaf_check` (programme plan S33 step 1, Verification item 7): a fact `TA a0` at the
    loop head closes only through two tagged lemmas in sequence (`ta_of`, then `tb_of`, whose
@@ -36,9 +40,27 @@ attribute [local zesu_simp] envOf retAddr toy_ro
 
 zesu_plan Toy3 := toyPlan
 
-/-- info: ZesuExec.Test.AutoTest.Toy3: zesu_auto closed 5 of 5 items -/
+/--
+info: ZesuExec.Test.AutoTest.Toy3: zesu_auto would close 5 of 5 items
+  closed ZesuExec.Test.AutoTest.Toy3.cut_0 by cut_auto
+  closed ZesuExec.Test.AutoTest.Toy3.leaf_0_0 by leaf_diag
+  closed ZesuExec.Test.AutoTest.Toy3.cut_4 by cut_auto
+  closed ZesuExec.Test.AutoTest.Toy3.leaf_4_0 by leaf_diag
+  closed ZesuExec.Test.AutoTest.Toy3.leaf_4_1 by leaf_diag
+-/
 #guard_msgs in
 zesu_auto Toy3
+
+theorem Toy3.cut_0 : CutOK Toy3.plan Toy3.plan.cuts[0]! := by cut_auto
+theorem Toy3.leaf_0_0 :
+    LeafGoal Toy3.plan Toy3.plan.cuts[0]! ((Toy3.plan.leaves plat% romAddr)[0]!) := by leaf_diag
+theorem Toy3.cut_4 : CutOK Toy3.plan Toy3.plan.cuts[1]! := by cut_auto
+theorem Toy3.leaf_4_0 :
+    LeafGoal Toy3.plan Toy3.plan.cuts[1]! ((Toy3.plan.leaves plat% romAddr + 0x4)[0]!) := by
+  leaf_diag
+theorem Toy3.leaf_4_1 :
+    LeafGoal Toy3.plan Toy3.plan.cuts[1]! ((Toy3.plan.leaves plat% romAddr + 0x4)[1]!) := by
+  leaf_diag
 
 /-- info: ZesuExec.Test.AutoTest.Toy3: 5 items, 5 auto, 0 manual, 0 open -/
 #guard_msgs in
@@ -82,9 +104,24 @@ example : True := by
       leaf_auto
   trivial
 
-/-- info: ZesuExec.Test.AutoTest.Toy5: zesu_auto closed 4 of 5 items -/
+/--
+info: ZesuExec.Test.AutoTest.Toy5: zesu_auto would close 4 of 5 items
+  closed ZesuExec.Test.AutoTest.Toy5.cut_0 by cut_auto
+  closed ZesuExec.Test.AutoTest.Toy5.leaf_0_0 by leaf_diag
+  closed ZesuExec.Test.AutoTest.Toy5.cut_4 by cut_auto
+  closed ZesuExec.Test.AutoTest.Toy5.leaf_4_0 by leaf_diag
+  open ZesuExec.Test.AutoTest.Toy5.leaf_4_1: 1 goal; head @LeafGoal; class post Eq
+-/
 #guard_msgs in
 zesu_auto Toy5
+
+theorem Toy5.cut_0 : CutOK Toy5.plan Toy5.plan.cuts[0]! := by cut_auto
+theorem Toy5.leaf_0_0 :
+    LeafGoal Toy5.plan Toy5.plan.cuts[0]! ((Toy5.plan.leaves plat% romAddr)[0]!) := by leaf_diag
+theorem Toy5.cut_4 : CutOK Toy5.plan Toy5.plan.cuts[1]! := by cut_auto
+theorem Toy5.leaf_4_0 :
+    LeafGoal Toy5.plan Toy5.plan.cuts[1]! ((Toy5.plan.leaves plat% romAddr + 0x4)[0]!) := by
+  leaf_diag
 
 /-- info: ZesuExec.Test.AutoTest.Toy5: 5 items, 4 auto, 0 manual, 1 open -/
 #guard_msgs in
@@ -258,9 +295,23 @@ theorem ToyF.cut_0 : CutOK ToyF.plan ToyF.plan.cuts[0]! := by
 theorem ToyF.cut_4 : CutOK ToyF.plan ToyF.plan.cuts[1]! := by
   cut_intro; intro _ m hA; exact ⟨S0_wf m, S0_match m, toy_ro m, hA.1⟩
 
-/-- info: ZesuExec.Test.AutoTest.ToyF: zesu_auto closed 3 of 3 items -/
+/--
+info: ZesuExec.Test.AutoTest.ToyF: zesu_auto would close 3 of 3 items
+  closed ZesuExec.Test.AutoTest.ToyF.leaf_0_0 by leaf_diag
+  closed ZesuExec.Test.AutoTest.ToyF.leaf_4_0 by leaf_diag
+  closed ZesuExec.Test.AutoTest.ToyF.leaf_4_1 by leaf_diag
+-/
 #guard_msgs in
 zesu_auto ToyF
+
+theorem ToyF.leaf_0_0 :
+    LeafGoal ToyF.plan ToyF.plan.cuts[0]! ((ToyF.plan.leaves plat% romAddr)[0]!) := by leaf_diag
+theorem ToyF.leaf_4_0 :
+    LeafGoal ToyF.plan ToyF.plan.cuts[1]! ((ToyF.plan.leaves plat% romAddr + 0x4)[0]!) := by
+  leaf_diag
+theorem ToyF.leaf_4_1 :
+    LeafGoal ToyF.plan ToyF.plan.cuts[1]! ((ToyF.plan.leaves plat% romAddr + 0x4)[1]!) := by
+  leaf_diag
 
 /-- info: ZesuExec.Test.AutoTest.ToyF: 5 items, 3 auto, 2 manual, 0 open -/
 #guard_msgs in

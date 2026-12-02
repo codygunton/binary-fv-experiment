@@ -1,4 +1,5 @@
 import ZesuExec.Fn.MergeInPlace.C10916.Vc
+import ZesuExec.Fn.MergeInPlace.C10916.Auto
 import ZesuExec.Fn.Rotate.Cuts
 import ZesuExec.Image.Names
 

@@ -9,8 +9,9 @@ import ZesuExec.Platform
 The toy loop of `ZesuExec.Test.Vc` with two cuts at the loop head `L`: alt `0` (`c1`, `a0` a
 variable in `[2, 3]`, the run takes the loop edge or the exit) and alt `1` (`c2`, `a0 = 1` as a
 literal in its start state, the run only returns). The entry enters alt `0`; the loop edge of
-alt `0` enters alt `0` (`a0 = 3`) or alt `1` (`a0 = 2`). `zesu_auto` closes the infeasible exit of
-alt `0` and the return of alt `1` (`Alt.leaf_4_a1_0`); with the rest by hand
+alt `0` enters alt `0` (`a0 = 3`) or alt `1` (`a0 = 2`). The query `zesu_auto` (programme plan
+S38.2) closes the infeasible exit of alt `0` and the return of alt `1` (`Alt.leaf_4_a1_0`) and
+adds nothing; with their generated text (`by leaf_diag`) and the rest by hand
 `zesu_assemble Alt` yields `Alt.reach`. Negatives: two cuts with the same (pc, alt); a leaf
 theorem with the alt-0 leaves for the alt-1 cut; the alt-0 run theorem as `run_<pc>_a1`; alt
 cuts in a `PlanW`.
@@ -92,17 +93,6 @@ info: ZesuExec.Test.VcAltTest.Alt: 3 cut points
 #guard_msgs in
 zesu_plan Alt := altPlan
 
-/--
-info: ZesuExec.Test.VcAltTest.Alt: zesu_auto closed 2 of 7 items
--/
-#guard_msgs in
-zesu_auto Alt
-
-run_cmd do
-  for n in [`ZesuExec.Test.VcAltTest.Alt.leaf_4_1,
-      `ZesuExec.Test.VcAltTest.Alt.leaf_4_a1_0] do
-    unless (← Lean.getEnv).contains n do throwError "zesu_auto did not close {n}"
-
 theorem S_wf (m : Machine) (S : SState) (hS : S.regions = []) : Env.WF (envOf m) S where
   len := by simp [hS, envOf]
   disjoint := by intro r r' j j' _ hj; simp [Env.size, envOf] at hj
@@ -180,6 +170,31 @@ theorem Alt.leaf_4_0 :
       simp only [c1, ← r10] <;> bv_omega
   · refine ⟨c2, by simp [Alt.plan, altPlan, cuts], he, ⟨he, r1 ▸ h1, ?_⟩, ?_⟩ <;>
       simp only [c1, c2, ← r10] <;> bv_omega
+
+/-! The query (programme plan S38.2) closes the two items without a theorem and adds no
+theorem (it records its attempts, so `zesu_assemble` counts them `auto`); then their generated
+text. -/
+
+/--
+info: ZesuExec.Test.VcAltTest.Alt: zesu_auto would close 2 of 2 items
+  closed ZesuExec.Test.VcAltTest.Alt.leaf_4_1 by leaf_diag
+  closed ZesuExec.Test.VcAltTest.Alt.leaf_4_a1_0 by leaf_diag
+-/
+#guard_msgs in
+zesu_auto Alt
+
+run_cmd do
+  for n in [`ZesuExec.Test.VcAltTest.Alt.leaf_4_1,
+      `ZesuExec.Test.VcAltTest.Alt.leaf_4_a1_0] do
+    if (← Lean.getEnv).contains n then throwError "the query zesu_auto added {n}"
+
+theorem Alt.leaf_4_1 :
+    LeafGoal Alt.plan Alt.plan.cuts[1]! ((Alt.plan.leaves plat% romAddr + 0x4)[1]!) := by
+  leaf_diag
+
+theorem Alt.leaf_4_a1_0 :
+    LeafGoal Alt.plan Alt.plan.cuts[2]! ((Alt.plan.leavesAlt (plat% romAddr + 0x4) 1)[0]!) := by
+  leaf_diag
 
 /--
 info: ZesuExec.Test.VcAltTest.Alt: 7 items, 2 auto, 5 manual, 0 open

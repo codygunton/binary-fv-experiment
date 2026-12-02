@@ -720,6 +720,4 @@ theorem B10553.leaf_5d50_0 : LeafGoal B10553.plan B10553.plan.cuts[9]! (B10553.p
   simp only [ExitOk] at he
   exact epi_post hpre hcom hs hsp hm' hso he (by decide)
 
-zesu_auto B10553
-
 end ZesuExec.Fn.SortBlock.C10553

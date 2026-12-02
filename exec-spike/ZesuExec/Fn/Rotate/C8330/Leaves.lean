@@ -8,7 +8,9 @@ import ZesuExec.Image.Names
 Every item by the shared lemmas of `Fn/Rotate/Cuts.lean` and tactics of `Fn/Rotate/Tac.lean`;
 what is this copy's: the cut indices, the inner loops' byte registers, the new loop counters.
 The assertions are forms (`C8330/Forms.lean`); the hand-written leaves below go through the
-`_iff` lemmas. `zesu_auto R8330` closes the other 14 by `leaf_check` (programme plan S25, S33):
+`_iff` lemmas. `zesu_auto R8330` (a query on this module, `zmap autoleaves R8330`, programme
+plan S38.2) closes the other 14 by `leaf_check` (programme plan S25, S33; generated
+`Auto<k>.lean`, assembled in `Proof.lean`):
 the three outer loop heads to their inner loop, the three inner back edges (one `inner_step`),
 the epilogue (`epi_post`), and through the slice step lemmas of `Fn/Rotate/Steps.lean` the next
 element pair (`slice_next_k`) and four reversal ends (`slice_end_k`, `slice_rev_short`,
@@ -144,9 +146,5 @@ theorem R8330.leaf_50_3 : LeafGoal R8330.plan R8330.plan.cuts[2]! (R8330.plan.le
     rw [G2, rev_short _ (by omega)]
     exact hend
   · bud
-
-zesu_auto R8330
-
-zesu_assemble R8330
 
 end ZesuExec.Fn.Rotate.C8330
