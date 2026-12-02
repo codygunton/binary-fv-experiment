@@ -2355,3 +2355,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   hashes of all 35 functions equal to 54891a76 (cuts/callees changed: F1, TX, DTF and the three
   Rotate plans); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh` rc 0
   (forbidden, layering, image, map freshness, `zmap check` PASS). Ledger 916 (S38FrameF1).
+
+## S38.5 FS (CvFS, 2026-12-02, branch `cv-fs`)
+- FS (`scratch_arena.free`) converted into `Fn/Scratch/FS` (own item, D-S38.5-FS-a–d); shared
+  files: FS's lines removed from `Scratch/Runs.lean`, `FreeProof.lean` deleted, import lines only
+  in `RemapProof.lean`, `NonVacuous.lean`, `Scratch/Axioms.lean`, `ZesuExec.lean`.
+- Checks: `tools/build.py` whole tree rc 0 (1080 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to 8cbbc61a (cuts/callees changed: FS); `make -C tools/zmap map test` rc 0, 181
+  tests OK; `tools/verify.sh` (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap
+  convert status`: 6 of 35 converted, FS among them. Ledger 917 (CvFS).

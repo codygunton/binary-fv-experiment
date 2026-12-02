@@ -17,25 +17,18 @@ the chunk's `cap` and `used` words, `a3 = ptr 0 (-8)`; region 1 the 16 bytes bel
 namespace ZesuExec.Fn.Scratch
 open ZesuExec ZesuExec.Sym ZesuExec.Fn.Alloc
 
-def freeEntry : Nat := addr% FS
-def freeJ : Nat := addr% FS + 0x8
 def remapEntry : Nat := addr% RS
 def remapJ : Nat := addr% RS + 0x8
 
 def capR : Region := ⟨some 16, 1, true⟩
 
 def ovE (i : Nat) : Option Sym := if i = 10 then some (.ptr 0 (-16)) else none
-def ovFJ (i : Nat) : Option Sym :=
-  if i = 10 then some (.ptr 0 (-16)) else if i = 2 then some (.ptr 1 16) else none
 def ovRJ (i : Nat) : Option Sym :=
   if i = 13 then some (.ptr 0 (-8)) else if i = 2 then some (.ptr 1 16) else none
 
 def SE : SState := Fn.entryState ovE [wordR] []
-def SFJ : SState := Fn.entryState ovFJ [wordR, frameR] []
 def SRJ : SState := Fn.entryState ovRJ [capR, frameR] []
 
-sym_run fsRunE := run allocImage [freeEntry, freeJ] 32 freeEntry SE
-sym_run fsRunJ := run allocImage [freeEntry, freeJ] 32 freeJ SFJ
 sym_run rsRunE := run allocImage [remapEntry, remapJ] 48 remapEntry SE
 sym_run rsRunJ := run allocImage [remapEntry, remapJ] 48 remapJ SRJ
 

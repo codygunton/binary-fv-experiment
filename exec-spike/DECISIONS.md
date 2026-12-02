@@ -1456,3 +1456,37 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   input fingerprint (`zmap check` warns, does not fail). **Choice:** re-run the F1 query only
   (its items changed); the others' items and statements are unchanged, their generated files
   still build. **Rule:** anything else: cheaper. **Undo:** n/a (run `zmap autoleaves --all`).
+
+## D-S38.5-FS-a–d. `scratch_arena.free` converted (CvFS, 2026-12-02, branch `cv-fs`)
+
+### D-S38.5-FS-a. FS gets its own item and directory `Fn/Scratch/FS`
+- **Question:** FS shares `Fn/Scratch` with RS (`remap`) and SA (`alloc`); `zmap gen` writes
+  `Addr.lean`/`Image.lean` per function directory. **Options:** (a) one item `Scratch` for all
+  three; (b) item `FS`, directory `Fn/Scratch/FS`. **Choice:** (b), as D-S38.5-FreeF-a; RS takes
+  `Fn/Scratch/RS` (agreed with CvRS). `FreeProof.lean` split into `FS/Runs`, `FS/Vc` (plan, cuts),
+  `FS/Proof` (leaves, `FS.fs_spec_of`), `FS/Final`, `FS/Axioms`; new `FS/Spec`, `FS/Lemmas`.
+  Shared files: `Scratch/Runs.lean` loses `freeEntry`, `freeJ`, `ovFJ`, `SFJ`, `fsRunE`, `fsRunJ`
+  (`freeEntry` moves to `FS/Spec.lean`, same name and value); `FreeProof.lean` deleted (cone 8
+  modules); import lines only in `RemapProof.lean` (`Scratch.Vc`, `Sail.Run` in place of
+  `FreeProof`), `NonVacuous.lean` (`FS.Spec`), `Scratch/Axioms.lean` (`FS.Axioms`, the `fs_sail`
+  guard moves there), `ZesuExec.lean` (`FS.Final`). **Rule:** anything else: smaller scope.
+  **Undo:** revert the commit.
+
+### D-S38.5-FS-b. Helpers copied into `FS/Lemmas.lean`
+- **Choice:** `envS`, `cutOK_S` (over `FS.image`), `word_cst`, `returns_S`, `cutE`, `chunks_eval`,
+  `SE`, … from `Scratch/Runs.lean`/`Vc.lean` and `wordR`, `frameR`, `written_only`, `reg_var`,
+  `regionOk_word`, `regionOk_frame`, `sp16`, … from AllocF's modules are copied under
+  `ZesuExec.Fn.Scratch.FS` (no clash where `Scratch.Vc` is also imported); the originals stay for
+  RS and SA. **Rule:** S38.5 layout (another function's non-`Spec` modules are not imported).
+  **Undo:** delete the copies, import the old modules.
+
+### D-S38.5-FS-c. `FreePre`, `FreePost` stay in `Scratch/Spec.lean`
+- **Choice:** they mention no image and share `chunks`, `used`, `CtxOk` with `remap`'s contract;
+  `FS/Spec.lean` imports `Scratch/Spec.lean` and adds `freeEntry`, `FS.bound`, `FS.Contract img`.
+  Spec/pre/post hashes unchanged; FS cuts/callees hashes change (plan over `FS.image`).
+  **Rule:** fewer trusted lines (as D-S38.5-FreeF-c). **Undo:** n/a.
+
+### D-S38.5-FS-d. Non-vacuity and snapshot stay in `Scratch/NonVacuous.lean`
+- **Choice:** `FS.pre_nonvacuous`, `FS.post_snapshot` (joint with RS's, `scrM` witness) and
+  `SnapsFree.lean` are not moved; `NonVacuous.lean` imports `FS/Spec.lean` (all it needs), so an
+  edit to FS's proofs no longer rebuilds it. **Rule:** smaller scope. **Undo:** n/a.

@@ -2100,3 +2100,17 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 760 (engine), build minutes 57 (whole tree, `N=3` under memory
   admission) plus ≈ 5 incremental; slowest new module `Fn/F0/Final` 2.1 s; hungriest new module
   `Fn/F0/Final` 1.85 GiB. Ledger 915 (S38Frame).
+
+## S38.5 FS converted (CvFS, 2026-12-02, branch `cv-fs`)
+- `scratch_arena.free` in its own item and directory `Fn/Scratch/FS`: `Spec` (`FS.Contract img`),
+  `Lemmas` (helpers copied from `Scratch/Runs`, `Scratch/Vc` and AllocF's modules), `Runs`, `Vc`
+  (plan over `FS.image`), `Proof` (4 hand leaves, `FS.fs_spec_of`), `Final` (`fs_spec`, `fs_sail`
+  unchanged), `Axioms` (D-S38.5-FS-a–d).
+- Hashes: spec/pre/post of all 35 functions unchanged; FS cuts/callees changed. Axiom lists
+  unchanged (`fs_sail`: propext, Classical.choice, Quot.sound; `fs_spec`, `fs_spec_of` the same).
+- Cones (`build.py --cone`): `FreeProof` 8 → `FS/Proof` 8 (5 outside `FS/`: `Scratch/Axioms`,
+  `Axioms`, `ZesuExec`, `Test.Auto`, `Test.Vc`; budget 5), new `FS/Spec` 13; `Scratch/Spec`
+  15 → 21, `Scratch/Runs` 14 → 13, `Scratch/Vc` 12 → 11.
+- Modules rebuilt 1080 (whole tree: regenerated `Image/All.lean`); build minutes ≈ 9 (408 s +
+  45 s); slowest new module `FS/Lemmas` 1.8 s; hungriest new module `FS/Axioms` 1.52 GiB.
+  Ledger 917 (CvFS).
