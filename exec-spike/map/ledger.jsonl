@@ -3824,3 +3824,5 @@
 {"schema": 2, "rec": "stop", "id": 916, "agent": "S38FrameF1", "ts": "2026-12-02T09:54:20Z", "outcome": "closed", "note": "S38.4 plan-over-image tooling; F1 converted; checks pass"}
 {"schema": 2, "rec": "start", "id": 917, "ts": "2026-12-02T09:56:15Z", "fn": "F2", "item": "S38.5 convert F2", "kind": "infra", "agent": "CvF2", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvF2", "ts": "2026-12-02T11:06:06Z", "outcome": "closed", "note": "F2 converted; spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 918, "ts": "2026-12-02T11:14:32Z", "fn": "F3", "item": "S38.5 convert F3", "kind": "infra", "agent": "CvF3", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 918, "agent": "CvF3", "ts": "2026-12-02T11:34:47Z", "outcome": "closed", "note": "F3 converted; spec/pre/post hashes unchanged"}

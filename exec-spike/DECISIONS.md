@@ -1488,3 +1488,55 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   build over `F2.image`). No callees, so as for Rotate the plan is `Plan Machine image` with
   `PreAt image` (no image binder) and `f2_spec_of` lifts by `Spec.of_sub`. **Rule:** anything
   else: fewer trusted lines. **Undo:** n/a.
+
+## D-S38.5-F3a–f. F3 converted (CvF3, 2026-12-02, branch `cv-f3` from `cv-f2` fca9b143)
+
+### D-S38.5-F3a. F3: `Proof.lean` split by cut point
+- **Question:** `Proof.lean` held 58 theorems; S38.8 allows 40 per file. **Options:** (a) keep
+  it; (b) split: `Entry` (runs `runW`/`runL`, entry facts, the call: 27), `Loop` (state after the
+  call, returns, outcome read back, the loop: 26), `Proof` (leaves of `runW` after the call,
+  `f3_spec_of`: 7). **Choice:** (b), proofs moved unchanged but for D-S38.5-F3d. **Rule:**
+  S38.8 (split by cut point). **Undo:** merge `Entry.lean` and `Loop.lean` back into `Proof.lean`.
+
+### D-S38.5-F3b. F3: the nested proof `Pre._proof_1` pinned in `Spec.lean`
+- **Question:** `Post` and `Pre` referred to the auxiliary `F3.Pre._proof_1` (`NeZero 32` of
+  `m.reg i`); with `Pre` moved to `Final.lean` its name would change and with it the
+  `zesu-status` hashes. **Choice:** as D-S38.5-F2b: `theorem Pre._proof_1 : NeZero (31 + 1)` in
+  `Spec.lean`, local instance there and in `Final.lean`. **Evidence:** probe of the used constants
+  of `F3.Pre`/`F3.Post` at fca9b143: `[ZesuExec.Fn.F3.Pre._proof_1]`; after: spec/pre/post
+  hashes of all 35 functions equal (`zesu-status` vs `map/status.json`, no field changed).
+  **Rule:** D-S38.4f (statements identical). **Undo:** remove the theorem and the two
+  `attribute [local instance high]` lines.
+
+### D-S38.5-F3c. F3: decodeItem's generic lemmas copied, not imported
+- **Question:** F3 used 14 declarations of `Fn/F2/Lemmas.lean` (`bytesOf`, `eq_bytesOf`, `wview`,
+  `memByte_wview`, `entry_match_vars`, `setVars_wf`, `match_nowrite`, `mem_eq_of_nowrite`,
+  `ofBytes1`, `bigEndian_append`, `foldl_lt`, `bigEndian_lt`, `shl_or`, `notOne`); `zmap check`
+  forbids a converted function importing a callee module other than `Spec`/`Addr`/`Image`.
+  **Options:** (a) move them into `Fn/F2/Spec.lean` (outside this item's files); (b) copy them
+  into `Fn/F3/Lemmas.lean` under `F3`. **Choice:** (b); `F3.bytesAt_bytesOf` now names
+  `F3.bytesOf` (F6 uses it by `exact`, definitionally equal to `F2.bytesOf`; F6 builds).
+  **Rule:** S38.5 layout, files of this item only. **Undo:** delete the copies and import
+  `F2.Lemmas` (fails `zmap check`), or move them to a shared non-function module.
+
+### D-S38.5-F3d. F3: contract over `img` with decodeItem's contract as a hypothesis
+- **Choice:** runs over `F3.image` (`rodata: []`; they read no read-only data); no
+  `f3_spec_image` (F3 calls F2, whose code is not in `F3.image`); end theorem `f3_spec_of (img)
+  [RoRange img] (h : image.Sub img) (hF2 : F2.Contract img) : Contract img`, the call discharged
+  by `hF2` with `pre_call … : F2.PreAt img`. `Entry` no longer holds `RodataLoaded`; it is passed
+  as `hro` where needed (`pre_call`, `Entry.ro_of`, `loop_step`, `leavesW`); `rodata_lt` from
+  `Image.RoRange`. Local `run_reaches_of_sub` and `runWith_reaches_of_sub` (`Entry.lean`; the
+  engine has only the `_sound_of_sub` forms; engine files are outside this item). `Final.lean`:
+  `f3_spec := f3_spec_of zesuImage image_sub (F2.f2_spec_of zesuImage F2.image_sub)`.
+  **Rule:** S38.5, RECIPE "Functions with callees". **Undo:** n/a.
+
+### D-S38.5-F3e. F3: callers' imports
+- **Choice:** `F6/Lemmas` imports `F3.Final` in place of `F3.Proof` (cone 10); `F6/Spec` gets
+  `import ZesuExec.Fn.Common` (it used `zesuImage` through F3's `Spec`; cone 15); `F3/Sail` and
+  `F3/Axioms` import `F3.Final`; `Axioms` also guards `f3_spec_of`. **Rule:** S38.5 layout, import
+  lines only. **Undo:** restore the import lines.
+
+### D-S38.5-F3f. F3: `memByte_view` drops a trailing `rfl`
+- **Question:** with `memByte_wview` in F3's namespace, `rw` closes `memByte_view` itself and the
+  old trailing `rfl` failed ("no goals"). **Choice:** remove it. **Rule:** anything else:
+  cheaper. **Undo:** n/a.

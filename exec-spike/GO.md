@@ -2114,3 +2114,18 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Build:** modules rebuilt 137 (last whole-tree build), build minutes ≈ 38 wall in all (four
   builds, one cold `.lake` replay); slowest new module `Fn/F2/Final` 7.4 s; hungriest new
   module `Fn/F2/Final` 2.41 GiB. Ledger 917 (CvF2).
+
+## S38.5 convert F3 `rlp_decode.nextUint64` (CvF3, 2026-12-02, branch `cv-f3`)
+
+- **Converted:** `Fn/F3` (`converted: true`, no rodata): `Spec` (`PreAt img`, `Contract img`),
+  runs over `F3.image`, `Proof` `f3_spec_of (img) [RoRange img] (h) (hF2 : F2.Contract img)`,
+  `Final` (`Pre` with its old text, `f3_spec`, `pre_nonvacuous`); `Proof.lean` (58 theorems)
+  split into `Entry`, `Loop`, `Proof`; F2's generic lemmas copied into `F3/Lemmas`. Callers:
+  `F6/Lemmas` imports `F3.Final`, `F6/Spec` imports `Fn/Common` (D-S38.5-F3a–f).
+- **Hashes / axioms:** `zesu-status` output equal to `map/status.json` of fca9b143 for all 35
+  functions (`Pre._proof_1` pinned). Axiom guards unchanged, plus `f3_spec_of`.
+- **Cones (before → after):** `Spec` 23 → 26, `Proof` 14 → 15, `Lemmas` 15 → 18; new `Final`
+  14, `Entry` 17, `Loop` 16.
+- **Build:** modules rebuilt 110 (whole tree), build minutes ≈ 10 wall (three builds); slowest
+  new module `Fn/F3/Final` 24.0 s (the witness, moved from `Spec`, which falls 25.0 → 0.7 s);
+  hungriest new module `Fn/F3/Final` 3.63 GiB. Ledger 918 (CvF3).

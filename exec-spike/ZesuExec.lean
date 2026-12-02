@@ -39,7 +39,12 @@ import ZesuExec.Fn.F2.Proof
 import ZesuExec.Fn.F2.Regions
 import ZesuExec.Fn.F2.Sail
 import ZesuExec.Fn.F2.Spec
+import ZesuExec.Fn.F3.Addr
+import ZesuExec.Fn.F3.Entry
+import ZesuExec.Fn.F3.Final
+import ZesuExec.Fn.F3.Image
 import ZesuExec.Fn.F3.Lemmas
+import ZesuExec.Fn.F3.Loop
 import ZesuExec.Fn.F3.Proof
 import ZesuExec.Fn.F3.Regions
 import ZesuExec.Fn.F3.Sail

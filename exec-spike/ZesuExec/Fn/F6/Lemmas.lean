@@ -1,5 +1,5 @@
 import ZesuExec.Fn.F6.Regions
-import ZesuExec.Fn.F3.Proof
+import ZesuExec.Fn.F3.Final
 import ZesuExec.Image.Names
 import ZesuExec.Platform
 

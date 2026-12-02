@@ -2364,3 +2364,12 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to 8cbbc61a (F2 cuts/callees changed); `make -C tools/zmap map test` rc 0,
   181 tests OK; `tools/verify.sh` rc 0 (forbidden, layering, image, map freshness, `zmap check`
   PASS); `zmap convert status`: F2 converted. Ledger 917 (CvF2).
+
+## S38.5 convert F3 (CvF3, 2026-12-02, branch `cv-f3` from `cv-f2` fca9b143)
+- F3 converted per `OPEN/convert/RECIPE.md`; `Proof` split into `Entry`/`Loop`/`Proof`; F2's
+  generic lemmas copied; callers `F6/Lemmas` (`F3.Final`), `F6/Spec` (`Fn/Common`)
+  (D-S38.5-F3a–f).
+- Checks: `tools/build.py` whole tree rc 0; `zesu-status` equal to `map/status.json` (all 35
+  functions, every field); `make -C tools/zmap map test` rc 0, 181 tests OK; `tools/verify.sh`
+  rc 0 (forbidden, layering, image, map freshness, `zmap check` PASS); `zmap convert status`: F3
+  converted, F6 ready. Ledger 918 (CvF3).
