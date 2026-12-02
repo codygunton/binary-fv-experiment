@@ -1,19 +1,89 @@
-import ZesuExec.Fn.DTF.Spec
-import ZesuExec.Image.Names
-import ZesuExec.Platform
+import ZesuExec.Fn.DTF.Proof
+import ZesuExec.Fn.F0.Final
+import ZesuExec.Fn.F1.Final
+import ZesuExec.Fn.F2.Final
+import ZesuExec.Fn.F4.Final
+import ZesuExec.Fn.TX.Final
+import ZesuExec.Fn.Alloc.Final
+import ZesuExec.Image.All
+import ZesuExec.Fn.Common
 
 /-!
-# DTF: `Pre` is satisfiable (contract rule (a))
+# DTF at the global image (programme plan S38.5)
 
-The witness: `sp = ramAddr+0x1800` (the frame and TX's stack below it zeroed), the result at
-`ramAddr+0x2000` (`0x128` zero bytes), the allocator object `{0, alt_fl_alloc.vtable}` at
-`ramAddr+0x2200`, `tx_type = 0` and the empty payload at `ramAddr+0x2300`, the scratch word zeroed, the
-rodata of the image, over any machine with an empty heap. `pre_nonvacuous` takes the proved
-allocator's initial machine (`Alloc.initM`).
+`Pre` and `Post`, DTF's contract at `zesuImage` under its names and statements (the text of
+`PreAt` and `PostAt` at `zesuImage`), and the end theorems `dtf_spec_of` (generic in the allocator
+contract) and `dtf_spec` (over the proved allocator `Alloc.contract`): `dtf_contract_of` at
+`zesuImage` (`image_sub`, `Image/All.lean`), with the callees' contracts from their end theorems
+at `zesuImage`.
+
+The non-vacuity witness of `Pre` (contract rule (a)): `sp = ramAddr+0x1800` (the frame and TX's
+stack below it zeroed), the result at `ramAddr+0x2000` (`0x128` zero bytes), the allocator object
+`{0, alt_fl_alloc.vtable}` at `ramAddr+0x2200`, `tx_type = 0` and the empty payload at
+`ramAddr+0x2300`, the scratch word zeroed, the rodata of the image, over any machine with an empty
+heap. `pre_nonvacuous` takes the proved allocator's initial machine (`Alloc.initM`).
 -/
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec
+
+section
+variable (A : AllocContract zesuImage) (g : Params)
+
+/-- Entry (draft): result 0x128 bytes in RAM, the allocator object `{ctx, alt_fl_alloc.vtable}`,
+`tx_type ≤ 4` (the binary has no range check before its jump table), the payload in the input
+buffer or RAM and in the domain, the scratch word, the allocator state, separation. -/
+def Pre (m : Machine) : Prop :=
+  let res := m.reg 10; let ao := m.reg 11; let t := (m.reg 12).toNat
+  let inp := m.reg 13; let len := (m.reg 14).toNat; let sp := m.reg 2
+  let fr := sp - BitVec.ofNat 64 stackBytes
+  RodataLoaded zesuImage m ∧ StackOk m stackBytes ∧ RetAligned m ∧
+  RamRange res resultBytes ∧ Present m res resultBytes ∧
+  RamRange ao 16 ∧ ao.toNat % 8 = 0 ∧ (m.load ao 8).isSome ∧
+  m.load (ao + 8) 8 = some (BitVec.ofNat 64 TX.vtable) ∧
+  t ≤ 4 ∧
+  TX.InputArea inp len ∧ BytesAt m inp g.payload ∧ g.payload.length = len ∧ Domain t g.payload ∧
+  Present m TX.scratch 8 ∧ A.Heap g.L m ∧
+  TX.Apart res resultBytes ao 16 ∧ TX.Apart inp len res resultBytes ∧ TX.Apart inp len ao 16 ∧
+  TX.Apart fr stackBytes res resultBytes ∧ TX.Apart fr stackBytes ao 16 ∧
+  TX.Apart fr stackBytes inp len ∧
+  TX.Apart TX.scratch 8 res resultBytes ∧ TX.Apart TX.scratch 8 ao 16 ∧
+  TX.Apart TX.scratch 8 inp len ∧ TX.Apart TX.scratch 8 fr stackBytes ∧
+  (∀ a, InRange res resultBytes a ∨ InRange ao 16 a ∨ InRange inp len a ∨
+    InRange fr stackBytes a ∨ InRange TX.scratch 8 a → ¬ A.Priv g.L a)
+
+/-- Exit (draft): on success the error code is 0 and the result holds the reference decoder's
+transaction; otherwise the error code is 3 (`error.InvalidBlock`, which the source also returns for
+every allocation failure). The heap gains blocks (returned slices, or leaked ones on error). -/
+def Post (m m' : Machine) : Prop :=
+  let res := m.reg 10; let sp := m.reg 2
+  Returns m m' ∧
+  SameOutside (fun a => InRange res resultBytes a ∨
+    InRange (sp - BitVec.ofNat 64 stackBytes) stackBytes a ∨ InRange TX.scratch 8 a ∨
+    A.Priv g.L a) m m' ∧
+  Present m' TX.scratch 8 ∧
+  (∃ fresh : List (Word × Nat), (∀ b ∈ fresh, 0 < b.2 ∧ RamRange b.1 b.2) ∧
+    ∃ L', L'.Perm (g.L ++ fresh) ∧ A.Heap L' m') ∧
+  ((∃ tx, decode (m.reg 12).toNat g.payload = some tx ∧
+      m'.load (res + BitVec.ofNat 64 errOff) 2 = some 0 ∧ TxAt m' res tx) ∨
+   m'.load (res + BitVec.ofNat 64 errOff) 2 = some 3)
+
+end
+
+/-- DTF meets its contract for any allocator meeting `AllocContract`. The callees' contracts at
+`zesuImage` are their end theorems (their `Pre`/`Post` are the text of `PreAt`/`PostAt` at
+`zesuImage`). -/
+theorem dtf_spec_of (A : AllocContract zesuImage) (g : Params) :
+    Spec zesuImage entry bound (Pre A g) (Post A g) :=
+  dtf_contract_of zesuImage image_sub F0.f0_spec (fun A L items => F1.f1_spec_keep A L items)
+    F2.f2_spec (fun A L items => F4.f4_spec_of A L items) (fun A g => TX.tx_spec_of A g) A g
+
+/-- DTF meets its contract over the proved allocator. -/
+theorem dtf_spec (g : Params) :
+    Spec zesuImage entry bound (Pre Alloc.contract g) (Post Alloc.contract g) :=
+  dtf_spec_of Alloc.contract g
+
+/-! ## Non-vacuity -/
 
 def nvByte (a : Nat) : Option Nat :=
   if plat% ramAddr + 0x1800 - stackBytes ≤ a ∧ a < plat% ramAddr + 0x1800 then some 0

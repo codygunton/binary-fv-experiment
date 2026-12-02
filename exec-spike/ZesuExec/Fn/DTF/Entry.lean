@@ -1,6 +1,5 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the entry leaf (programme plan S7 step 4)
@@ -15,19 +14,21 @@ payload after no items, and the table address follows from `tx_type ≤ 4`.
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-- `Common` after the prologue: the entry's `Pre`, a step that writes only DTF's own memory and
 keeps present bytes, and the save area holding the entry's `ra`, `s0`–`s11`. -/
 theorem common_entry {σ : Sig} {m' : Machine} (hpc : σ.m.pc.toNat = entry)
-    (hpre : Pre σ.A σ.g σ.m) (hp : Preserved σ.m m') (hso : SameOutside (Owned σ) σ.m m')
+    (hpre : PreAt img σ.A σ.g σ.m) (hp : Preserved σ.m m') (hso : SameOutside (Owned σ) σ.m m')
     (hsv : ∀ k < 13, m'.load (σ.S - w (8 * (k + 1))) 8 = some (σ.m.reg (savedReg k))) :
     Common σ m' := by
   have hscr : Present σ.m TX.scratch 8 := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  exact ⟨hpc, hpre, RodataLoaded.preserved hpre.1 hp fun _ _ hb => F1.zesu_rodata_low hb, hsv,
+  exact ⟨hpc, hpre, RodataLoaded.preserved hpre.1 hp fun _ _ hb => rodata_low σ.ro hb, hsv,
     Present.of_preserved hpre.2.1.2.2.2 hp, Present.of_preserved hpre.2.2.2.2.1 hp,
     Present.of_preserved hscr hp, fun a ha => hso a fun h => ha (.inl h)⟩
 
 /-- The live list after the prologue: the caller's, with no block of DTF's. -/
-theorem live_entry {σ : Sig} {m' : Machine} (hpre : Pre σ.A σ.g σ.m) (hp : Preserved σ.m m')
+theorem live_entry {σ : Sig} {m' : Machine} (hpre : PreAt img σ.A σ.g σ.m) (hp : Preserved σ.m m')
     (hso : SameOutside (Owned σ) σ.m m') : Live σ m' σ.g.L ([] ++ []) := by
   have hheap : σ.A.Heap σ.g.L σ.m := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   exact ⟨σ.A.heap_frame' _ _ _ hheap
@@ -42,10 +43,11 @@ theorem entry_var {sh : Shape} {σ : Sig} {m : Machine} (i : Fin 32) :
 set_option maxRecDepth 20000 in
 
 /-- The entry leaf. -/
-theorem DTF.leaf_0_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[0]! ((DTF.plan.leaves addr% DTF)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[0]!)) ((leavesAt addr% DTF)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[0]!)) := DTF.cut_0
+theorem DTF.leaf_0_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[0]! (((DTF.plan img).leaves addr% DTF)[0]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[0]!)) ((leavesAt addr% DTF)[0]!)
+  have hcut : CutOK (vcPlan img) (mkCut (table[0]!)) := (DTF.cut_0 img)
   have hpc : (table[0]!).pc = entry := by decide
   have hx : (table[0]!).shape.extra = [] := by decide
   have hreg : ((leavesAt addr% DTF)[0]!).S.regions = baseRegions := by decide
@@ -77,7 +79,7 @@ theorem DTF.leaf_0_0 :
   have hb1 : (budgetAt addr% DTF + 0x68).1 = 34359750715 := by decide
   have hi0 : (budgetAt addr% DTF).2 = .none := rfl
   have hi1 : (budgetAt addr% DTF + 0x68).2 = .none := rfl
-  have hmem1 : mkCut (table[1]!) ∈ vcPlan.cuts := List.mem_map_of_mem (by
+  have hmem1 : mkCut (table[1]!) ∈ (vcPlan img).cuts := List.mem_map_of_mem (by
     rw [getElem!_pos table 1 (by decide)]; exact List.getElem_mem _)
   intro σ m hA _
   obtain ⟨hwf, -, -, -⟩ := hcut σ m hA
@@ -98,7 +100,7 @@ theorem DTF.leaf_0_0 :
     wf_of_regions hwf (hreg.trans hS.symm)
   have hR0 : ((leavesAt addr% DTF)[0]!).S.regions[0]? = some frameR := by rw [hreg]; rfl
   have hp : Preserved σ.m m' :=
-    F1.preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
+    preserved_of_leaf hwf hm' (Nat.le_of_eq (by rw [hS, hreg])) hso
   have hso' : SameOutside (Owned σ) σ.m m' := fun a ha =>
     hso a fun h => ha (inWritable_owned hpre hS h).1
   have hreg' : ∀ i : Fin 32, m'.reg i = (((leavesAt addr% DTF)[0]!).S.reg i.val).eval

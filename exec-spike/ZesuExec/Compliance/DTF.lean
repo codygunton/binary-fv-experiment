@@ -1,6 +1,6 @@
 import ZesuExec.Compliance.DTFAgree
 import ZesuExec.Compliance.DTFEval
-import ZesuExec.Fn.DTF.Proof
+import ZesuExec.Fn.DTF.Final
 import ZesuExec.Sail.Run
 
 /-!

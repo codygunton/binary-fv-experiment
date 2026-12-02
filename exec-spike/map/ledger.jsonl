@@ -3834,3 +3834,5 @@
 {"schema": 2, "rec": "stop", "id": 917, "agent": "CvF2", "ts": "2026-12-02T11:06:06Z", "outcome": "closed", "note": "F2 converted; spec/pre/post hashes unchanged"}
 {"schema": 2, "rec": "start", "id": 920, "ts": "2026-12-02T13:26:49Z", "fn": "TX", "item": "S38.5 convert TX", "kind": "infra", "agent": "CvTX", "tier": 2}
 {"schema": 2, "rec": "stop", "id": 920, "agent": "CvTX", "ts": "2026-12-02T13:56:37Z", "outcome": "closed", "note": "TX converted (cv-tx); spec/pre/post hashes unchanged"}
+{"schema": 2, "rec": "start", "id": 921, "ts": "2026-12-02T13:59:22Z", "fn": "DTF", "item": "S38.5 convert DTF", "kind": "infra", "agent": "CvDTF", "tier": 2}
+{"schema": 2, "rec": "stop", "id": 921, "agent": "CvDTF", "ts": "2026-12-02T14:46:00Z", "outcome": "closed", "note": "DTF converted (cv-dtf); spec/pre/post hashes unchanged"}

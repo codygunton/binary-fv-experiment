@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthLib
-import ZesuExec.Image.Names
 
 /-!
 # DTF: into the `txAuthList` loop and the tuple's `decodeItem` (programme plan S7 step 4)
@@ -11,6 +10,8 @@ import ZesuExec.Image.Names
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- A list item's `decodeItem` at a return site of `rest` after `k` items, outcome at `ko`. -/
 theorem list_out_at {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d.pc ≠ entry)
@@ -32,10 +33,11 @@ theorem list_out_at {d : CutData} {σ : Sig} {m : Machine} {ko k : Nat} (hpc : d
   rw [hptr, if_neg fun h128 => hp0 ((decode_hdr hd).2 h128)]
 
 /-- Into the loop (`DTF+0x17c0`, leaf 3): a nonempty list, no tuples, the buffer `{16, 0}`. -/
-theorem DTF.leaf_17c0_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[93]! ((DTF.plan.leaves addr% DTF + 0x17c0)[3]!) := by
+theorem DTF.leaf_17c0_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[93]! (((DTF.plan img).leaves addr% DTF + 0x17c0)[3]!) := by
+  intro img
   refine leaf_at_x (table[93]!) (table[125]!) ((leavesAt addr% DTF + 0x17c0)[3]!) (by decide)
-    DTF.cut_17c0 (by decide) (by decide) (by decide) rfl (by decide) ?_
+    (DTF.cut_17c0 img) (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hpre := C.F.common.2.1
   have h4 : σ.t = 4 := arm4 C.F.arms (by decide)
@@ -47,7 +49,7 @@ theorem DTF.leaf_17c0_3 :
     (by decide) (by decide) (by decide) hA (by simpa using herr) (by simpa [isL] using hlist)
   have hlen64 : σ.len < 2 ^ 64 := (σ.m.reg 14).isLt
   have hf := fit_of_arms hpre (arms := [4]) (.inr (by simp [h4])) (by decide) hs
-  obtain ⟨-, hle, h64⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, hle, h64⟩ := fits_bounds hf hd
   rw [List.length_drop, payload_len hpre] at hle
   have hpn : p ≠ 0 := fun h0 => hp0 (by rw [hpw, h0]; rfl)
   have hptr' := hptr hpn

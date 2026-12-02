@@ -1,8 +1,6 @@
 import ZesuExec.Fn.DTF.Cuts
 import ZesuExec.Fn.Stage
-import ZesuExec.Fn.F1.Lemmas
 import ZesuExec.Sym.Summary
-import ZesuExec.Image.Names
 
 /-!
 # DTF: lemmas for the cut lemmas and leaves (programme plan S7 step 4)
@@ -16,20 +14,134 @@ slots as known facts) and `RodataLoaded`.
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
+/-! ## Facts of loads, leaves, read-only bytes and `decodeItem` outcomes (copied from `Fn/F1`
+and `Fn/TX`, programme plan S38.5) -/
+
+theorem present_of_load {m : Machine} {a v : Word} {n : Nat} (h : m.load a n = some v)
+    (hn : n ≤ 8) : ∀ t < n, (m.mem (a + BitVec.ofNat 64 t)).isSome := by
+  intro t ht; rw [load_bytes h hn t ht]; rfl
+
+theorem add_add_ofNat (a : Word) (i j : Nat) :
+    a + BitVec.ofNat 64 i + BitVec.ofNat 64 j = a + BitVec.ofNat 64 (i + j) := by
+  rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp
+
+/-- A leaf's run keeps every present byte and every byte below RAM: it writes only inside the
+writable regions of its start state, which lie in RAM and stay present. -/
+theorem preserved_of_leaf {env : Env} {S S' : SState} {m m' : Machine} (hwf : Env.WF env S)
+    (hm' : Match env S' m') (hreg : S.regions.length ≤ S'.regions.length)
+    (hso : SameOutside (InWritable env S) m m') : Preserved m m' := by
+  refine ⟨fun a ha => ?_, fun a ha => hso a ?_⟩
+  · by_cases hw : InWritable env S a
+    · obtain ⟨r, R, j, hR, -, hj, rfl⟩ := hw
+      have hr : r < S.regions.length := (List.getElem?_eq_some_iff.mp hR).1
+      rw [hm'.mem r j (by omega) hj]; rfl
+    · rw [hso a hw]; exact ha
+  · rintro ⟨r, R, j, hR, hwR, hj, rfl⟩
+    have := hwf.range r R hR
+    simp only [hwR, if_true, Machine.writable, Machine.inRange, Bool.and_eq_true,
+      decide_eq_true_eq, Layout.ramLo, Layout.ramHi] at this
+    have e : (env.base r + BitVec.ofNat 64 j).toNat = (env.base r).toNat + j := by
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [e] at ha; unfold Layout.ramLo at ha; omega
+
+/-- The read-only bytes of an image with `Image.RoRange` lie below RAM. -/
+theorem rodata_low (ro : img.RoRange) {a b : Nat} (h : img.rodataByte? a = some b) :
+    a < Layout.ramLo := by
+  have := (@Image.RoRange.range img ro _ _ h).2; unfold Layout.rodataHi at this
+  unfold Layout.ramLo; omega
+
+/-- A fitting header: `decodeItem`'s header plus payload is nonempty, lies in the input and does
+not wrap. -/
+theorem fits_bounds {xs : List Byte} (hf : TX.HeaderFits xs) {b : Bool} {h q : Nat}
+    (hd : F2.decode xs = .success b h q) : 0 < h + q ∧ h + q ≤ xs.length ∧ h + q < 2 ^ 64 := by
+  cases xs with
+  | nil => simp [F2.decode] at hd
+  | cons x rest =>
+    have hb : x.toNat < 256 := x.isLt
+    simp only [TX.HeaderFits, TX.longLengthWidth] at hf
+    simp only [F2.decode, F2.checkedPayload] at hd
+    simp only [List.length_cons]
+    repeat' (split at hd)
+    all_goals first
+      | (simp at hd; done)
+      | (simp only [F2.Item.success.injEq] at hd
+         obtain ⟨-, rfl, rfl⟩ := hd
+         first
+           | omega
+           | (rename_i hc
+              first
+                | (rw [Nat.mod_eq_of_lt (by omega)] at hc; omega)
+                | (rw [if_pos (by omega)] at hf; rw [Nat.mod_eq_of_lt (by omega)] at hc; omega)
+                | (rw [if_neg (by omega), if_pos (by omega)] at hf
+                   rw [Nat.mod_eq_of_lt (by omega)] at hc; omega)))
+
+theorem byteList_getElem (f : Nat → Byte) : ∀ (k n u : Nat) (h : u < (byteList f k n).length),
+    (byteList f k n)[u] = f (k + u)
+  | k, 0, u, h => by simp [byteList] at h
+  | k, n + 1, 0, _ => by simp [byteList]
+  | k, n + 1, u + 1, h => by
+    simp only [byteList, List.getElem_cons_succ]
+    rw [byteList_getElem f (k + 1) n u (by simp only [byteList, List.length_cons] at h; omega)]
+    congr 1; omega
+
+theorem byteOf_byteList {f : Nat → Byte} {k n u : Nat} (hn : n ≤ 8) (hu : u < n) :
+    byteOf (ofBytesLE (byteList f k n)) u = f (k + u) := by
+  rw [byteOf_ofBytesLE _ (by rw [byteList_length]; exact hn) u (by rw [byteList_length]; exact hu),
+    byteList_getElem]
+
+theorem byteOf_sext32 (x : Word) {u : Nat} (hu : u < 4) :
+    byteOf ((x.setWidth 32).signExtend 64) u = byteOf x u := by
+  apply BitVec.eq_of_getLsbD_eq; intro b hb
+  simp only [byteOf, BitVec.getLsbD_extractLsb', hb, decide_true, Bool.true_and,
+    BitVec.getLsbD_signExtend, BitVec.getLsbD_setWidth]
+  have h1 : 8 * u + b < 32 := by omega
+  simp [h1, show 8 * u + b < 64 by omega]
+
+theorem bytes_of_present {m : Machine} {a : Word} {n : Nat} (h : Present m a n) :
+    ∃ bs : List Byte, bs.length = n ∧ BytesAt m a bs := by
+  refine ⟨(List.range n).map fun j => (m.mem (a + BitVec.ofNat 64 j)).getD 0, by simp, ?_⟩
+  intro i hi
+  simp only [List.length_map, List.length_range] at hi
+  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (h i hi)
+  simp [hb]
+
+/-- Bytes `32, 33` (the error halfword) of an outcome. -/
+theorem result40_err (p : Word) (input before : List Byte) :
+    ((F2.result40 p input before).drop 32).take 2 =
+      [F2.resultByte p input before 32, F2.resultByte p input before 33] := rfl
+
+/-- The error halfword of an outcome is zero iff `decodeItem` succeeded. -/
+theorem err_half {p : Word} {input before : List Byte} :
+    ofBytesLE [F2.resultByte p input before 32, F2.resultByte p input before 33] = 0 ↔
+      F2.decode input ≠ .error := by
+  unfold F2.resultByte
+  cases F2.decode input <;> simp [F2.errorByte, F2.successByte] <;> decide
+
+theorem bytesAt_append {m : Machine} {a : Word} {xs ys : List Byte} (h1 : BytesAt m a xs)
+    (h2 : BytesAt m (a + w xs.length) ys) : BytesAt m a (xs ++ ys) := fun i hi => by
+  rcases Nat.lt_or_ge i xs.length with h | h
+  · rw [List.getElem_append_left h]; exact h1 i h
+  · rw [List.getElem_append_right h]
+    have := h2 (i - xs.length) (by simp at hi; omega)
+    rwa [show a + w xs.length + BitVec.ofNat 64 (i - xs.length) = a + BitVec.ofNat 64 i by
+      simp only [w, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; omega] at this
+
 /-! ## The entry's numbers -/
 
-theorem pre_sp {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_sp {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     Layout.ramLo + stackBytes ≤ σ.S.toNat ∧ σ.S.toNat ≤ Layout.ramHi ∧ σ.S.toNat % 16 = 0 := by
   obtain ⟨-, ⟨hal, hlo, hhi, -⟩, -⟩ := hpre
   exact ⟨hlo, hhi, hal⟩
 
-theorem S_sub_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
+theorem S_sub_toNat {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {k : Nat} (hk : k ≤ stackBytes) :
     (σ.S - w k).toNat = σ.S.toNat - k := by
   have := pre_sp hpre
   simp only [w, BitVec.toNat_sub, BitVec.toNat_ofNat]
   unfold Layout.ramLo stackBytes TX.stackBytes at *; omega
 
-theorem fr_toNat {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.fr.toNat = σ.S.toNat - frameBytes :=
+theorem fr_toNat {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : σ.fr.toNat = σ.S.toNat - frameBytes :=
   S_sub_toNat hpre (by decide)
 
 /-- The base regions with their executor view. -/
@@ -43,7 +155,7 @@ theorem regionsOf_base {sh : Shape} (hx : sh.extra = []) (σ : Sig) (m : Machine
 
 theorem shapeFull_snd (σ : Sig) : (shapeFull σ).map (·.2) = baseRegions := rfl
 
-theorem pre_ok {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : ∀ p ∈ shapeFull σ, RegionOk p := by
+theorem pre_ok {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : ∀ p ∈ shapeFull σ, RegionOk p := by
   have hsp := pre_sp hpre
   have hfr := fr_toNat hpre
   obtain ⟨-, -, -, hres, -, hao, -, -, -, -, hin, -⟩ := hpre
@@ -56,7 +168,7 @@ theorem pre_ok {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : ∀ p ∈ shapeFull σ, 
       Layout.rodataHi, Layout.inputLo, Layout.inputHi, stackBytes, TX.stackBytes, Sig.res,
       Sig.ao, Sig.inp, Sig.len, Sig.S, Sig.fr] at * <;> omega
 
-theorem pre_disj {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_disj {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ((shapeFull σ).map (·.1)).Pairwise Fn.Disjoint := by
   have hsp := pre_sp hpre
   have hfr := fr_toNat hpre
@@ -73,13 +185,13 @@ theorem pre_disj {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
   simp only [Layout.ramLo, Layout.ramHi] at hsp
   omega
 
-theorem pre_wf {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (mh : Machine) (ov : Nat → Option Sym)
+theorem pre_wf {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (mh : Machine) (ov : Nat → Option Sym)
     (ks : List Write) :
     Env.WF (entryEnv mh ((shapeFull σ).map (·.1))) (entryState ov baseRegions ks) := by
   rw [← shapeFull_snd]
   exact entry_wf (shapeFull σ) (pre_ok hpre) (pre_disj hpre)
 
-theorem pre_fit {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem pre_fit {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ p ∈ shapeFull σ, p.1.1.toNat + p.1.2 < 2 ^ 64 := by
   have hfr := fr_toNat hpre
   have hsp := pre_sp hpre
@@ -97,7 +209,7 @@ theorem Present.of_preserved {m m' : Machine} {a : Word} {n : Nat} (h : Present 
     (hp : Preserved m m') : Present m' a n := fun j hj => hp.1 _ (h j hj)
 
 theorem isSome_of_load {m : Machine} {a v : Word} (h : m.load a 8 = some v) :
-    ∀ t < 8, (m.mem (a + BitVec.ofNat 64 t)).isSome := F1.present_of_load h (Nat.le_refl _)
+    ∀ t < 8, (m.mem (a + BitVec.ofNat 64 t)).isSome := present_of_load h (Nat.le_refl _)
 
 theorem present16 {m : Machine} {a : Word} (h0 : (m.load a 8).isSome)
     (h8 : (m.load (a + 8) 8).isSome) : Present m a 16 := by
@@ -107,7 +219,7 @@ theorem present16 {m : Machine} {a : Word} (h0 : (m.load a 8).isSome)
   rcases Nat.lt_or_ge j 8 with h | h
   · exact isSome_of_load e0 j h
   · have := isSome_of_load e8 (j - 8) (by omega)
-    rwa [show (8 : Word) = BitVec.ofNat 64 8 from rfl, F1.add_add_ofNat,
+    rwa [show (8 : Word) = BitVec.ofNat 64 8 from rfl, add_add_ofNat,
       show 8 + (j - 8) = j by omega] at this
 
 /-- A byte outside DTF's owned memory and the allocator's private memory is as at the entry. -/
@@ -160,7 +272,7 @@ theorem input_same {σ : Sig} {m : Machine} (hc : Common σ m) {j : Nat} (hj : j
 /-- What `Match` needs of a machine: the entry's `Pre`, the stack and the result present, the
 allocator object and the input as at the entry. `Common` gives it, and so does the entry. -/
 structure Avail (σ : Sig) (m : Machine) : Prop where
-  pre : Pre σ.A σ.g σ.m
+  pre : PreAt img σ.A σ.g σ.m
   stack : Present m (σ.S - w stackBytes) stackBytes
   res : Present m σ.res resultBytes
   ao : ∀ {j}, j < 16 → m.mem (σ.ao + BitVec.ofNat 64 j) = σ.m.mem (σ.ao + BitVec.ofNat 64 j)
@@ -169,7 +281,7 @@ structure Avail (σ : Sig) (m : Machine) : Prop where
 theorem Common.avail {σ : Sig} {m : Machine} (hc : Common σ m) : Avail σ m :=
   ⟨hc.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2.1, ao_same hc, input_same hc⟩
 
-theorem avail_entry {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : Avail σ σ.m :=
+theorem avail_entry {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : Avail σ σ.m :=
   ⟨hpre, hpre.2.1.2.2.2, hpre.2.2.2.2.1, fun _ => rfl, fun _ => rfl⟩
 
 theorem input_present {σ : Sig} {m : Machine} (hc : Avail σ m) {j : Nat} (hj : j < σ.len) :
@@ -221,7 +333,7 @@ theorem frame_load {σ : Sig} {m : Machine} (hc : Avail σ m) {o : Nat} (ho : o 
   have hb : (readBytes m.mem (σ.fr + w o).toNat 8).isSome := readBytes_isSome_of fun t ht => by
     rw [ofNat_toNat_add]
     have := stack_present hc (j := o + t) (by omega)
-    rwa [← F1.add_add_ofNat] at this
+    rwa [← add_add_ofNat] at this
   obtain ⟨bs, hbs⟩ := Option.isSome_iff_exists.mp hb
   have hl : m.load (σ.fr + w o) 8 = some (ofBytesLE bs) := by
     unfold Machine.load; rw [if_pos hr, hbs]; rfl
@@ -347,13 +459,13 @@ theorem match_gen {sh : Shape} {σ : Sig} {m : Machine} (hc : Avail σ m) (hs : 
     · have := load_bytes (common_vtable hc) (Nat.le_refl _) t ht
       simp only [vtableKnown, Env.byte0, envOf, entryEnv, regionsOf, shapeFull, List.map_cons,
         List.cons_append, List.getD_cons_succ, List.getD_cons_zero, Sym.eval]
-      rw [← F1.add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
+      rw [← add_add_ofNat, show BitVec.ofNat 64 8 = (8 : Word) from rfl, this]; rfl
     · obtain ⟨⟨h8, hle⟩, hv⟩ := hfs _ hov
       simp only at h8 hle hv ⊢
       have hl := frame_load hc hle
       have hbyte := load_bytes hl (Nat.le_refl _) t ht
       have ha : σ.fr + BitVec.ofNat 64 (o + t) = σ.fr + w o + BitVec.ofNat 64 t := by
-        rw [F1.add_add_ofNat]
+        rw [add_add_ofNat]
       simp only [Env.byte0, envOf, entryEnv, regionsOf, shapeFull, List.map_cons,
         List.cons_append, List.getD_cons_zero]
       rw [ha, hbyte]
@@ -381,7 +493,7 @@ theorem match_plain {sh : Shape} {σ : Sig} {m : Machine} (hc : Avail σ m) (hs 
 
 /-- The cut lemma of a cut reached only by jumps and branches, with no extra region. -/
 theorem cut_plain (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
-    (hx : d.shape.extra = []) (hfine : d.shape.Fine = true) : CutOK vcPlan (mkCut d) := by
+    (hx : d.shape.extra = []) (hfine : d.shape.Fine = true) : CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
@@ -399,7 +511,7 @@ def EntryShape (sh : Shape) : Bool :=
 
 /-- The cut lemma of the entry. -/
 theorem cut_entry (d : CutData) (hpc : d.pc = entry) (hx : d.shape.extra = [])
-    (hfine : d.shape.Fine = true) (hes : EntryShape d.shape = true) : CutOK vcPlan (mkCut d) := by
+    (hfine : d.shape.Fine = true) (hes : EntryShape d.shape = true) : CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_pos hpc] at hA
   obtain ⟨rfl, hpcm, hpre⟩ := hA
@@ -475,7 +587,7 @@ theorem entry_wf' {m : Machine} {ov : Nat → Option Sym} {ks : List Write} (sha
     simpa [entryEnv] using (hok _ (List.getElem_mem _)).2.2
 
 /-- `Env.WF` at a cut with region 4: the region is fine and apart from the base regions. -/
-theorem wf_slot {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (m : Machine) {sh : Shape} {R : Region}
+theorem wf_slot {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (m : Machine) {sh : Shape} {R : Region}
     (hx : sh.extra = [R]) (hok : RegionOk ((m.reg 10, R.size.getD 0), R))
     (hap : ∀ p ∈ (shapeFull σ).map (·.1), PDisjoint p (m.reg 10, R.size.getD 0)) :
     Env.WF (envOf sh σ m) sh.S := by
@@ -497,7 +609,7 @@ theorem inRange_self {b : Word} {n j : Nat} (hfit : b.toNat + n < 2 ^ 64) (hj : 
   simp only [InRange]; rw [toNat_add_ofNat (by omega)]; omega
 
 /-- A byte of a base region is not the allocator's. -/
-theorem base_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
+theorem base_not_priv {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) :
     ∀ p ∈ (shapeFull σ).map (·.1), ∀ j < p.2,
       ¬ σ.A.Priv σ.g.L (p.1 + BitVec.ofNat 64 j) := by
   have hfit := pre_fit hpre
@@ -527,7 +639,7 @@ theorem base_not_priv {σ : Sig} (hpre : Pre σ.A σ.g σ.m) :
   · exact .inr (.inr (.inl (inRange_self hi hj)))
 
 /-- A slot of the allocator's private memory is apart from the base regions. -/
-theorem slot_apart {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {m : Machine} {n : Nat}
+theorem slot_apart {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) {m : Machine} {n : Nat}
     (hs : SlotOk σ m n) : ∀ p ∈ (shapeFull σ).map (·.1), PDisjoint p (m.reg 10, n) := by
   intro p hp j hj j' hj' he
   have hfit := pre_fit hpre
@@ -553,7 +665,7 @@ theorem slot_apart {σ : Sig} (hpre : Pre σ.A σ.g σ.m) {m : Machine} {n : Nat
 theorem cut_slot (d : CutData) (n : Nat) (hpc : d.pc ≠ entry) (hs : d.site = none)
     (hx : d.shape.extra = [⟨some n, 1, true⟩]) (hfine : d.shape.Fine = true)
     (hext : (d.pc = addr% DTF + 0x1c2c ∧ n = 32) ∨ (d.pc = addr% DTF + 0x1f28 ∧ n = 0x90)) :
-    CutOK vcPlan (mkCut d) := by
+    CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
@@ -570,14 +682,14 @@ theorem cut_slot (d : CutData) (n : Nat) (hpc : d.pc ≠ entry) (hs : d.site = n
   exact ⟨hwf, match_gen hc.avail hsh (by simp [hx]) (by simpa [hx] using hslot.2.1) hfine,
     hc.2.2.1, hpcm⟩
 
-/-- The five jump-table words are rodata. -/
-theorem table_rodata : ∀ t < 5, ∀ j < 8, (zesuImage.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).isSome := by
+/-- The five jump-table words are read-only bytes of DTF's image. -/
+theorem table_rodata : ∀ t < 5, ∀ j < 8, (image.rodataByte? (sym% DTF.jt0 + 0x0 + 8 * t + j)).isSome := by
   decide
 
 /-- The cut lemma of the jump-table load `DTF+0x68`: region 4 is the table word. -/
 theorem cut_table (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
     (hx : d.shape.extra = [⟨some 8, 1, false⟩]) (hfine : d.shape.Fine = true)
-    (hp : d.pc = addr% DTF + 0x68) : CutOK vcPlan (mkCut d) := by
+    (hp : d.pc = addr% DTF + 0x68) : CutOK (vcPlan img) (mkCut d) := by
   intro σ m hA
   simp only [mkCut, if_neg hpc, ACut, hs, reduceCtorEq, false_and, exists_false,
     or_false] at hA
@@ -607,7 +719,7 @@ theorem cut_table (d : CutData) (hpc : d.pc ≠ entry) (hs : d.site = none)
         TX.stackBytes at * <;> omega
   have hpres : Present m (m.reg 10) 8 := fun j hj => by
     obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (table_rodata σ.t (by omega) j hj)
-    have := hc.2.2.1 _ _ hb
+    have := hc.2.2.1 _ _ (σ.sub.rodata _ _ hb)
     rw [show m.reg 10 + BitVec.ofNat 64 j = BitVec.ofNat 64 (sym% DTF.jt0 + 0x0 + 8 * σ.t + j) by
       rw [h10]; simp only [w]; rw [BitVec.ofNat_add (sym% DTF.jt0 + 0x0 + 8 * σ.t) j]]
     rw [this]; rfl

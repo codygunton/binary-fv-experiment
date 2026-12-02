@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.Ret
-import ZesuExec.Image.Names
 
 /-!
 # DTF: facts at a cut and at the end of a leaf (programme plan S7 step 4)
@@ -14,6 +13,8 @@ below the save area (`common_leaf`); and the target checks `shapeHolds`, `armsKe
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-! ## Facts at a cut -/
 
@@ -222,7 +223,7 @@ theorem writesLow_nocover {S : SState} (h : writesLow S = true) {j : Nat}
   omega
 
 /-- An address of a writable base region is DTF's own. -/
-theorem inWritable_owned {sh : Shape} {σ : Sig} {m : Machine} {S : SState} (hpre : Pre σ.A σ.g σ.m)
+theorem inWritable_owned {sh : Shape} {σ : Sig} {m : Machine} {S : SState} (hpre : PreAt img σ.A σ.g σ.m)
     (hS : BaseRegs S) {a : Word} (h : InWritable (envOf sh σ m) S a) :
     Owned σ a ∧ ∃ r j, r < 2 ∧ j < (envOf sh σ m).size r ∧ a = (envOf sh σ m).base r + BitVec.ofNat 64 j := by
   obtain ⟨r, R, j, hR, hwr, hj, rfl⟩ := h
@@ -258,7 +259,7 @@ theorem inWritable_owned {sh : Shape} {σ : Sig} {m : Machine} {S : SState} (hpr
 /-- An address of a writable region of a state whose regions beyond the base ones are read-only
 is DTF's own. -/
 theorem inWritable_owned_ro {sh : Shape} {σ : Sig} {m : Machine} {S : SState}
-    (hpre : Pre σ.A σ.g σ.m) {ex : List Region} (hS : S.regions = baseRegions ++ ex)
+    (hpre : PreAt img σ.A σ.g σ.m) {ex : List Region} (hS : S.regions = baseRegions ++ ex)
     (hex : ∀ R ∈ ex, R.writable = false) {a : Word} (h : InWritable (envOf sh σ m) S a) :
     Owned σ a := by
   obtain ⟨r, R, j, hR, hwr, hj, rfl⟩ := h
@@ -322,7 +323,7 @@ theorem common_leaf {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc
     (hwf : Env.WF (envOf sh σ m) S) (hS : BaseRegs S) (hS' : BaseRegs S')
     (hm' : Match (envOf sh σ m) S' m') (hso : SameOutside (InWritable (envOf sh σ m) S) m m')
     (hlow : writesLow S' = true) : Common σ m' :=
-  common_leaf_of hc (F1.preserved_of_leaf hwf hm'
+  common_leaf_of hc (preserved_of_leaf hwf hm'
     (Nat.le_of_eq (congrArg List.length ((show S.regions = baseRegions from hS).trans
       (show S'.regions = baseRegions from hS').symm))) hso)
     (fun a h => (inWritable_owned hc.2.1 hS h).1) hm' (by rw [hS']; decide) hso hlow
@@ -333,7 +334,7 @@ theorem live_leaf {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc :
     (hm' : Match (envOf sh σ m) S' m') (hso : SameOutside (InWritable (envOf sh σ m) S) m m')
     {L X : List (Word × Nat)} (hlive : Live σ m L X) :
     Live σ m' L X ∧ ∀ b ∈ X, ∀ a, InRange b.1 b.2 a → m'.mem a = m.mem a :=
-  live_leaf_of hc (F1.preserved_of_leaf hwf hm'
+  live_leaf_of hc (preserved_of_leaf hwf hm'
     (Nat.le_of_eq (congrArg List.length ((show S.regions = baseRegions from hS).trans
       (show S'.regions = baseRegions from hS').symm))) hso)
     (fun a h => (inWritable_owned hc.2.1 hS h).1) hso hlive

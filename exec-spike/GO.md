@@ -2185,3 +2185,15 @@ module times, all at `N=1`): 43.5 + 1.1 + 54.3 + 95.7 + 102.8 = 297. Slowest new
 - **Cones (before → after):** `Spec` 102 → 103, `Cuts` 68 → 69, `Proof` 50 → 51; new `Final` 50.
 - **Build:** last whole-tree build 1100 jobs, ≈ 3 min; slowest new module `TX/Vc` 16 s
   (`Leaves3` 15 s). Ledger 920 (CvTX).
+
+## S38.5 convert DTF `rlp_decode.decodeTxFields` (CvDTF, 2026-12-02, branch `cv-dtf`)
+
+- **Converted:** `Fn/DTF` (647 items, 0 open) over `DTF.image` (code in three parts; rodata
+  vtable, jump table, one constant); `dtf_contract_of` takes F0, F1, F2, F4, TX contracts over
+  `img`. Compliance modules: import lines only.
+- **Hashes / axioms:** spec/pre/post of all 35 functions unchanged; DTF cuts/callees changed.
+  Guards unchanged, plus `dtf_contract_of` (propext, Classical.choice, Quot.sound).
+- **Cones (before → after):** `Spec` 61 → 61, `Cuts` 45 → 46, `Proof` 8 → 9; new `Final` 8;
+  callees' `Final`: TX 50 → 13, F1 53 → 16, F4 56 → 19, F2 66 → 29, F0 62 → 25.
+- **Build:** last whole-tree build 125 of 1099 modules, ≈ 2 min; slowest new module
+  `DTF/Final` 4.3 s (slowest changed: `Run/R3` 65 s); hungriest not measured. Ledger 921 (CvDTF).

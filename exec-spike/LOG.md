@@ -2413,3 +2413,15 @@ nothing else merged until its targeted check passes. Details in `GO.md` § S38.4
   functions equal to `exec-spike` and `b5236459` (TX cuts/callees changed); `make -C tools/zmap
   map test` rc 0; `tools/verify.sh` PASS; `zmap convert status`: TX converted (11 of 35).
   Ledger 920 (CvTX).
+
+## S38.5 convert DTF (CvDTF, 2026-12-02, branch `cv-dtf`)
+- Base `43c45ba8` (`cv-tx`). DTF converted: `Addr`/`Image` generated (rodata vtable, `DTF.jt0`,
+  `0x8010fe00`), `Spec` (`bound`, `PreAt`, `PostAt`, `Contract img`), plan over `img` with callee
+  contracts, `RoRange` and `image.Sub img` in `Sig img`, `Proof` (`dtf_contract_of`), `Final`
+  (`Pre`, `Post`, `dtf_spec_of`, `dtf_spec`, non-vacuity; `NonVacuous.lean` merged). Outside
+  the directory only import lines: `Compliance/DTF`, `ZesuExec.lean` (D-S38.5-DTF-a–k).
+- Checks: `tools/build.py` whole tree rc 0 (1102 jobs); `zesu-status` spec/pre/post of all 35
+  functions equal to `map/status.json` at `b5236459` and to `cv-tx`'s (DTF cuts/callees changed,
+  line numbers only otherwise); DTF axiom guards unchanged (incl. `dtf_compliance`,
+  `dtf_compliance_sail`) plus `dtf_contract_of`; `make -C tools/zmap map test` rc 0, 181 OK;
+  `tools/verify.sh` PASS; `zmap convert status`: DTF converted (12 of 35). Ledger 921 (CvDTF).

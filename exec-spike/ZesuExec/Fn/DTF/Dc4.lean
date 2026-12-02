@@ -1,6 +1,5 @@
 import ZesuExec.Fn.DTF.Success
 import ZesuExec.Fn.DTF.HashOrigin
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the success write's slices (`DTF+0x28b8 → DTF+0xcec`, programme plan S7 stage B)
@@ -15,6 +14,8 @@ write (`heap_leaf`); `ram_of_in` puts them in RAM.
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- A nonempty stretch inside one of DTF's result blocks lies in RAM. -/
 theorem ram_of_in {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
@@ -39,7 +40,7 @@ theorem ram_of_in {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
 
 /-- The word after a result word. -/
 theorem res_add8 (σ : Sig) (o : Nat) : σ.res + w o + 8 = σ.res + w (o + 8) := by
-  rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+  rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
 
 /-! ## The four slices from their rows -/
 
@@ -326,10 +327,11 @@ theorem dc4_bufs {σ : Sig} {m m' : Machine} {L Xo Xl : List (Word × Nat)}
       dc4_auths hlive hk hB hF hck ht t0 t8⟩
 
 /-- The success write (`DTF+0x28b8`, leaf 0): the result is `txOf` of the payload, error 0. -/
-theorem DTF.leaf_28b8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[152]! ((DTF.plan.leaves addr% DTF + 0x28b8)[0]!) := by
+theorem DTF.leaf_28b8_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[152]! (((DTF.plan img).leaves addr% DTF + 0x28b8)[0]!) := by
+  intro img
   refine leaf_at_x (table[152]!) (table[58]!) ((leavesAt addr% DTF + 0x28b8)[0]!) (by decide)
-    DTF.cut_28b8 (by decide) (by decide) (by decide) rfl (by decide) ?_
+    (DTF.cut_28b8 img) (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   obtain ⟨hF, L, Xo, Xl, hlive, hchk, hB⟩ := dc4_src hA
   have hpre := C.F.common.2.1

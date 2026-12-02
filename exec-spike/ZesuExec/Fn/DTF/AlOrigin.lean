@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthOwn
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the access list's buffer row originates at TX's return (programme plan S7, stage B)
@@ -14,6 +13,8 @@ machine TX's returned blocks join the result blocks (`Xo ++ R`) and its result w
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-! ## The walk's entries: addresses of at most 20 bytes, keys of at most 32 -/
 
@@ -170,10 +171,10 @@ theorem tx_al_ret {d : CutData} {s : Site} {σ : Sig} {m : Machine} {ko ro k : N
   have hcl : c0 ≤ σ.len := by have := skip_le hs0; omega
   have hr8 : mc.reg 12 + 8 = σ.fr + w (ro + 8) := by
     rw [hrst, show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]
-    rw [F1.add_add_ofNat]
+    rw [add_add_ofNat]
   have hres8 : mc.reg 10 + 8 = σ.fr + w (ko + 8) := by
     rw [hres, show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]
-    rw [F1.add_add_ofNat]
+    rw [add_add_ofNat]
   -- TX's input is the payload after `c0`
   have hidx := hsite.2.2.2.2.2.1
   rw [hkind] at hidx
@@ -190,7 +191,7 @@ theorem tx_al_ret {d : CutData} {s : Site} {σ : Sig} {m : Machine} {ko ro k : N
   rw [hkind] at hix
   obtain ⟨hgL, hL0⟩ : x.2.2.L = x.1 ∧ x.1 = L := hix
   obtain ⟨hq, -⟩ := hpost
-  replace hq : TX.Post σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
+  replace hq : TX.PostAt img σ.A x.2.2 mc m := by rw [hkind] at hq; exact hq
   obtain ⟨-, -, -, cls, consumed, hallow, -, -, himg⟩ := hq
   simp only at himg
   cases cls with
@@ -199,7 +200,7 @@ theorem tx_al_ret {d : CutData} {s : Site} {σ : Sig} {m : Machine} {ko ro k : N
     obtain ⟨-, -, h3, -⟩ := himg
     rw [hres, show σ.fr + w ko + 16 = σ.fr + w (ko + 16) by
       rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]
-      rw [F1.add_add_ofNat]] at h3
+      rw [add_add_ofNat]] at h3
     rw [init_three h3] at hz
     exact absurd hz (by decide)
   | ok es =>
@@ -246,7 +247,7 @@ def alOrg (l : Leaf) (r ko k : Nat) : Bool :=
 /-- The call leaf of a TX return site testing TX's error halfword zero: the call site's access
 list rows originate here (`tx_al_ret`), its other rows are carried. -/
 theorem leaf_tx_al (d d' : CutData) (s s' : Site) (l : Leaf) (t ko ro k : Nat)
-    (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true)
+    (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true)
     (hck : CoreChk d l = true) (hs : d.site = some s) (hpl : d.plain = false)
     (hts : txSite s = some (ko, ro)) (hr0 : (⟨.slot ro, false, k⟩ : RestLoc) ∈ s.rest)
     (hr1 : (⟨.slot (ro + 8), true, k⟩ : RestLoc) ∈ s.rest)
@@ -259,7 +260,7 @@ theorem leaf_tx_al (d d' : CutData) (s s' : Site) (l : Leaf) (t ko ro k : Nat)
     (hcl : CallChkB (fun b => !isAl b) d l d' s' t d'.pc = true) (hargs : argsOk d l s' = true)
     (hnsx : noSiteX d'.pc = true) (hlr : retLen d l s' d' = true)
     (hbud : budgetCall d.pc d'.pc s'.kind.bound (l.S.steps - d.shape.S.steps) = true)
-    (horg : alOrg l d'.pc ko k = true) : LeafGoal vcPlan (mkCut d) l := by
+    (horg : alOrg l d'.pc ko k = true) : LeafGoal (vcPlan img) (mkCut d) l := by
   refine leaf_call_xb (fun b => !isAl b) d d' s' l t hpc hcut hsrc hck hex ht hs' hcl
     fun σ m m' hA hc C CF hcar => ?_
   have hz := hc _ hcond
@@ -300,34 +301,34 @@ theorem leaf_tx_al (d d' : CutData) (s s' : Site) (l : Leaf) (t ko ro k : Nat)
     exact call_keep_budget C hSF hsite hpost hlr hinner hbud
   · cases hbud
 
-theorem DTF.leaf_1564_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves addr% DTF + 0x1564)[1]!) :=
-  leaf_tx_al (table[84]!) (table[85]!) (siteAt 84) (siteAt 85) ((leavesAt addr% DTF + 0x1564)[1]!)
-    F2.entry 400 336 7 (by decide) DTF.cut_1564 (by decide) (by decide) rfl
+theorem DTF.leaf_1564_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[84]! (((DTF.plan img).leaves addr% DTF + 0x1564)[1]!) :=
+  fun img => leaf_tx_al (table[84]!) (table[85]!) (siteAt 84) (siteAt 85) ((leavesAt addr% DTF + 0x1564)[1]!)
+    F2.entry 400 336 7 (by decide) (DTF.cut_1564 img) (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_178c_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves addr% DTF + 0x178c)[1]!) :=
-  leaf_tx_al (table[92]!) (table[93]!) (siteAt 92) (siteAt 93) ((leavesAt addr% DTF + 0x178c)[1]!)
-    F2.entry 544 336 8 (by decide) DTF.cut_178c (by decide) (by decide) rfl
+theorem DTF.leaf_178c_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[92]! (((DTF.plan img).leaves addr% DTF + 0x178c)[1]!) :=
+  fun img => leaf_tx_al (table[92]!) (table[93]!) (siteAt 92) (siteAt 93) ((leavesAt addr% DTF + 0x178c)[1]!)
+    F2.entry 544 336 8 (by decide) (DTF.cut_178c img) (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_1848_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves addr% DTF + 0x1848)[1]!) :=
-  leaf_tx_al (table[95]!) (table[96]!) (siteAt 95) (siteAt 96) ((leavesAt addr% DTF + 0x1848)[1]!)
-    F2.entry 448 336 8 (by decide) DTF.cut_1848 (by decide) (by decide) rfl
+theorem DTF.leaf_1848_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[95]! (((DTF.plan img).leaves addr% DTF + 0x1848)[1]!) :=
+  fun img => leaf_tx_al (table[95]!) (table[96]!) (siteAt 95) (siteAt 96) ((leavesAt addr% DTF + 0x1848)[1]!)
+    F2.entry 448 336 8 (by decide) (DTF.cut_1848 img) (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem DTF.leaf_19b8_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves addr% DTF + 0x19b8)[1]!) :=
-  leaf_tx_al (table[101]!) (table[102]!) (siteAt 101) (siteAt 102) ((leavesAt addr% DTF + 0x19b8)[1]!)
-    F2.entry 496 336 8 (by decide) DTF.cut_19b8 (by decide) (by decide) rfl
+theorem DTF.leaf_19b8_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[101]! (((DTF.plan img).leaves addr% DTF + 0x19b8)[1]!) :=
+  fun img => leaf_tx_al (table[101]!) (table[102]!) (siteAt 101) (siteAt 102) ((leavesAt addr% DTF + 0x19b8)[1]!)
+    F2.entry 496 336 8 (by decide) (DTF.cut_19b8 img) (by decide) (by decide) rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)

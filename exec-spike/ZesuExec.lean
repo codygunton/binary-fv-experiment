@@ -348,7 +348,7 @@ import ZesuExec.Fn.DTF.HashOrigin
 import ZesuExec.Fn.DTF.AuthOrigin
 import ZesuExec.Fn.DTF.Dc4
 import ZesuExec.Fn.DTF.Reach
-import ZesuExec.Fn.DTF.NonVacuous
+import ZesuExec.Fn.DTF.Final
 import ZesuExec.Fn.DTF.Snap
 import ZesuExec.Fn.DTF.Snaps
 import ZesuExec.Fn.DTF.Proof

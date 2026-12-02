@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.HashF1
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop after `ensureTotalCapacity` (programme plan S7 step 4)
@@ -12,13 +11,15 @@ Leaf 1 (no error) loads the slot `p + 32 n` and goes to the store cut `DTF+0x1c2
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## List headers in F1's terms -/
 
 theorem fr_add8 (σ : Sig) (o : Nat) : σ.fr + w o + 8 = σ.fr + w (o + 8) := by
-  rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+  rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
 
 theorem fr_add16 (σ : Sig) (o : Nat) : σ.fr + w o + 16 = σ.fr + w (o + 16) := by
-  rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+  rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [add_add_ofNat]
 
 theorem hdr_words {σ : Sig} {m : Machine} {o : Nat} {p n cap : Word}
     (l0 : m.load (σ.fr + w o) 8 = some p) (l8 : m.load (σ.fr + w (o + 8)) 8 = some n)
@@ -59,7 +60,7 @@ theorem hdr_slot {σ : Sig} {m : Machine} {L Xo Xl : List (Word × Nat)}
   refine ⟨⟨by unfold Layout.ramLo at *; omega, by unfold Layout.ramHi; omega⟩, fun j hj => ?_,
     fun b hb' => hpriv b (hin b hb'), _, hmemXl, hin⟩
   rw [show p + w (32 * n) + BitVec.ofNat 64 j = p + BitVec.ofNat 64 (32 * n + j) by
-    simp only [w]; rw [F1.add_add_ofNat]]
+    simp only [w]; rw [add_add_ofNat]]
   exact hpres _ (by simp only; omega)
 
 /-! ## The return from `ensureTotalCapacity` -/
@@ -92,14 +93,14 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
   obtain ⟨⟨c, h, p, n, j, k, hl, hsk, hsk1, hnk, hk32, r23, r22, r25, r20, hdr, hok, hcp⟩, a12⟩ :=
     hsx
   have hpre1 := hsite.2.2.2.2.2.1.1
-  replace hpre1 : F1.Pre σ.A x.1 x.2.1 mc := by rw [hkind] at hpre1; exact hpre1
+  replace hpre1 : F1.PreAt img σ.A x.1 x.2.1 mc := by rw [hkind] at hpre1; exact hpre1
   have hil := hpre1.2.2.2.2.2.2.2.1
   have hib := hpre1.2.2.2.2.2.2.2.2.2.2.1
   rw [hkind] at hix
   obtain ⟨hL, hbuf⟩ : x.1 = L ∧ BufOwn Xl (F1.wordAt mc (mc.reg 10))
     (F1.wordAt mc (mc.reg 10 + 16)) := hix
   obtain ⟨hq, -⟩ := hpost
-  replace hq : F1.PostKeep σ.A x.1 x.2.1 mc m := by rw [hkind] at hq; exact hq
+  replace hq : F1.PostKeepAt img σ.A x.1 x.2.1 mc m := by rw [hkind] at hq; exact hq
   rw [hL] at hq
   obtain ⟨⟨-, -, hbr⟩, hkB⟩ := hq
   have hhdr : mc.reg 10 = σ.fr + w 0x258 := hsite.2.2.1.1 (10, .fr 0x258) (by decide) _ rfl
@@ -164,10 +165,11 @@ theorem hash_f1 {σ : Sig} {m : Machine} (hA : (mkCut (table[109]!)).A σ m) :
     · exact .inl h2
 
 /-- No error from F1 (`DTF+0x1c10`, leaf 1): the slot `p + 32 n`, then the store cut. -/
-theorem DTF.leaf_1c10_1 :
-    LeafGoal DTF.plan DTF.plan.cuts[109]! ((DTF.plan.leaves addr% DTF + 0x1c10)[1]!) := by
+theorem DTF.leaf_1c10_1 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[109]! (((DTF.plan img).leaves addr% DTF + 0x1c10)[1]!) := by
+  intro img
   refine leaf_at_x (table[109]!) (table[110]!) ((leavesAt addr% DTF + 0x1c10)[1]!) (by decide)
-    DTF.cut_1c10 (by decide) (by decide) (by decide) rfl (by decide) ?_
+    (DTF.cut_1c10 img) (by decide) (by decide) (by decide) rfl (by decide) ?_
   intro σ m m' hA hc C
   have hcond := hc _ (show SBool.eq (.bin .srl (.bin .sll (.var 10) (.lit 48)) (.lit 48)) (.lit 0)
     ∈ _ by decide)

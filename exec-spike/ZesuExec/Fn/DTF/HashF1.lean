@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.Hash
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the `txHashList` loop's item and `ensureTotalCapacity` (programme plan S7 step 4)
@@ -12,6 +11,8 @@ input `a1`/`a2` is `s7`/`s6`). Leaf 3 (a 32-byte string) reads the item's four w
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-! ## `decodeItem`'s outcome on any input -/
 
 /-- The outcome at `ko` of a `decodeItem` on `input` at `q` that failed or not. -/
@@ -20,8 +21,8 @@ theorem res_ok {sh : Shape} {σ : Sig} {m : Machine} {ko : Nat} {q : Word}
     (hres : BytesAt m (σ.fr + w ko) (F2.result40 q input before))
     (herr : (Sym.init 0 (ko + 32) 2).eval (envOf sh σ m) = 0) : F2.decode input ≠ .error := by
   have hrl : (F2.result40 q input before).length = 40 := by simp [F2.result40]
-  rw [init_frame hres (by rw [hrl]; omega), TX.result40_err] at herr
-  exact (TX.err_half).mp (by simpa using herr)
+  rw [init_frame hres (by rw [hrl]; omega), result40_err] at herr
+  exact (err_half).mp (by simpa using herr)
 
 /-- The words of the outcome at `ko` of a successful `decodeItem` on `input` at `q`. -/
 theorem res_words {sh : Shape} {σ : Sig} {m : Machine} {ko : Nat} {q : Word}
@@ -187,10 +188,10 @@ theorem hash_ret {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m) :
   have e25 : m.reg 25 = mc.reg 25 := hret.2 25 (by decide)
   -- the outcome
   have hout : mc.reg 10 = σ.fr + w 0x2e0 := hsite.2.2.1.1 (10, .fr 0x2e0) (by decide) _ rfl
-  obtain ⟨before, hbl, hbb⟩ := TX.bytes_of_present (m := mc) (a := mc.reg 10) (n := 40)
+  obtain ⟨before, hbl, hbb⟩ := bytes_of_present (m := mc) (a := mc.reg 10) (n := 40)
     fun i hi => by
       rw [hout, show σ.fr + w 0x2e0 + BitVec.ofNat 64 i = σ.fr + BitVec.ofNat 64 (0x2e0 + i) by
-        simp only [w]; rw [F1.add_add_ofNat]]
+        simp only [w]; rw [add_add_ofNat]]
       exact stack_present hav (by unfold frameBytes; omega)
   have hin : BytesAt mc (mc.reg 11) ((σ.payload.drop (c + h + j)).take (p - j)) := by
     rw [a11, r23]; exact bytesAt_take (input_bytes hav (by omega)) _
@@ -213,7 +214,7 @@ theorem f1_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ho n : Nat}
     (hreq : m.reg 12 = w (n + 1)) (hn : n + 1 < 2 ^ 32) (hho : ho + 24 + 128 ≤ frameBytes)
     (hho8 : ho % 8 = 0) {L Xo Xl : List (Word × Nat)} {bs : List Byte}
     (hlive : Live σ m L (Xo ++ Xl)) (hh : ListHdr σ m Xl ho n 0 bs) (hra : RetAligned m) :
-    F1.Pre σ.A L bs m ∧
+    F1.PreAt img σ.A L bs m ∧
       BufOwn Xl (F1.wordAt m (m.reg 10)) (F1.wordAt m (m.reg 10 + 16)) := by
   obtain ⟨p, cap, l0, l8, l16, hnr, hp0, hbuf, hb, hlen, hbs⟩ := hdr_facts hlive hh
   have hpre := hc.2.1
@@ -223,9 +224,9 @@ theorem f1_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ho n : Nat}
   have hst : (σ.S - w stackBytes).toNat = σ.S.toNat - stackBytes :=
     S_sub_toNat hpre (Nat.le_refl _)
   have e8 : σ.fr + w ho + 8 = σ.fr + w (ho + 8) := by
-    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [show (8 : Word) = BitVec.ofNat 64 8 from rfl]; simp only [w]; rw [add_add_ofNat]
   have e16 : σ.fr + w ho + 16 = σ.fr + w (ho + 16) := by
-    rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [F1.add_add_ofNat]
+    rw [show (16 : Word) = BitVec.ofNat 64 16 from rfl]; simp only [w]; rw [add_add_ofNat]
   have ep : F1.wordAt m (σ.fr + w ho) = p := by simp [F1.wordAt, l0]
   have en : F1.wordAt m (σ.fr + w ho + 8) = w n := by rw [e8]; simp [F1.wordAt, l8]
   have ec : F1.wordAt m (σ.fr + w ho + 16) = cap := by rw [e16]; simp [F1.wordAt, l16]
@@ -260,7 +261,7 @@ theorem f1_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ho n : Nat}
       simp only [InRange, hst, eho, esp] at ha ⊢
       simp only [hsb] at hfS ⊢; omega)))))
   refine ⟨?_, by rw [hhdr, ep, ec]; exact hbuf⟩
-  unfold F1.Pre
+  unfold F1.PreAt
   simp only [hsp, hhdr, hao, hreq, hao0, hsp0, ep, en, ec]
   unfold F1.Apart RamRange InRange
   simp only [eho, esp, hscr, hn', hreq', F1.elemBytes]
@@ -319,7 +320,7 @@ theorem f1_pre_dtf {σ : Sig} {m : Machine} (hc : Common σ m) {ho n : Nat}
 /-! ## The item (`DTF+0x1bb4`, leaf 3) -/
 
 /-- The payload is below `2^32` bytes (it lies in the input area or in RAM). -/
-theorem len_lt32 {σ : Sig} (hpre : Pre σ.A σ.g σ.m) : σ.len < 2 ^ 32 := by
+theorem len_lt32 {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) : σ.len < 2 ^ 32 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hia, -⟩ := hpre
   have hia' : (Layout.inputLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.inputHi) ∨
       (Layout.ramLo ≤ σ.inp.toNat ∧ σ.inp.toNat + σ.len ≤ Layout.ramHi) := hia
@@ -382,7 +383,7 @@ theorem hash_item {σ : Sig} {m : Machine} (hA : (mkCut (table[108]!)).A σ m)
   · rw [hK]; apply BitVec.eq_of_toNat_eq; simp only [w, BitVec.toNat_ofNat]; omega
   · have hp0 : p' ≠ 0 := fun h0 => by rw [h0] at hp32; simp at hp32
     rw [hW, if_neg (fun h1 => hp0 (h128 h1)), show h' + 32 - 32 = h' by omega]
-    simp only [w]; rw [F1.add_add_ofNat]
+    simp only [w]; rw [add_add_ofNat]
   · rw [hl0, hp32'] at hd
     rw [itemsBytes_succ hsk (by rw [itemPayload_drop]; exact hd), List.drop_left,
       itemPayload_drop, TX.itemPayload, List.drop_take, List.take_take, List.drop_drop,
@@ -420,7 +421,7 @@ theorem frameCopy_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
   have hm := C.hm'.mem 0 (o + i) (by rw [C.hS']; decide) (by rw [envOf_size0]; omega)
   rw [env_base0] at hm
   rw [show σ.fr + w o + BitVec.ofNat 64 i = σ.fr + BitVec.ofNat 64 (o + i) by
-    simp only [w]; rw [F1.add_add_ofNat], hm]
+    simp only [w]; rw [add_add_ofNat], hm]
   simp only [List.getElem_take, List.getElem_drop]
   unfold memByte
   cases hf : l.S.mem.find? (·.covers 0 (o + i)) with
@@ -432,10 +433,11 @@ theorem frameCopy_sound {d : CutData} {l : Leaf} {σ : Sig} {m m' : Machine}
     omega
 
 /-- A 32-byte item (`DTF+0x1bb4`, leaf 3): its four words read, `ensureTotalCapacity(n + 1)`. -/
-theorem DTF.leaf_1bb4_3 :
-    LeafGoal DTF.plan DTF.plan.cuts[108]! ((DTF.plan.leaves addr% DTF + 0x1bb4)[3]!) := by
+theorem DTF.leaf_1bb4_3 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[108]! (((DTF.plan img).leaves addr% DTF + 0x1bb4)[3]!) := by
+  intro img
   refine leaf_call_xo (table[108]!) (table[109]!) (siteAt 109) ((leavesAt addr% DTF + 0x1bb4)[3]!)
-    F1.entry (by decide) DTF.cut_1bb4 (by decide) (by decide) ?_ (by decide) rfl rfl
+    F1.entry (by decide) (DTF.cut_1bb4 img) (by decide) (by decide) ?_ (by decide) rfl rfl
     (by decide) ?_
   · intro σ m hA hc
     obtain ⟨he, hli, hln⟩ := hash_conds hc

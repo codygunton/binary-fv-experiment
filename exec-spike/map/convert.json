@@ -34,6 +34,10 @@
     "symbols": ["rlp.decodeItem"], "rodata": []}]},
   {"item": "TX", "dir": "ZesuExec/Fn/TX", "converted": true, "functions": [
    {"ns": "TX", "lean_ns": "ZesuExec.Fn.TX", "dir": "ZesuExec/Fn/TX",
-    "symbols": ["rlp_decode.txAccessList"], "rodata": [["0x801136d8", 32]]}]}
+    "symbols": ["rlp_decode.txAccessList"], "rodata": [["0x801136d8", 32]]}]},
+  {"item": "DTF", "dir": "ZesuExec/Fn/DTF", "converted": true, "functions": [
+   {"ns": "DTF", "lean_ns": "ZesuExec.Fn.DTF", "dir": "ZesuExec/Fn/DTF",
+    "symbols": ["rlp_decode.decodeTxFields"],
+    "rodata": [["0x801136d8", 32], ["0x80110050", 40], ["0x8010fe00", 8]]}]}
  ]
 }

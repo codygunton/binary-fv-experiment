@@ -1,6 +1,5 @@
 import ZesuExec.Fn.DTF.ErrWrite
 import ZesuExec.Fn.DTF.Bridge
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the success write (`DTF+0x28b8 → DTF+0xcec`, programme plan S7 step 4)
@@ -13,6 +12,8 @@ values are the item values of the decoded transaction (`checksL_at`, `restN`).
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -126,7 +127,7 @@ theorem checksL_at : ∀ {chs : List Chk} {b : List Byte} {k : Nat}, ChecksL chs
     · rw [← List.drop_drop, ← hro]; exact hch ch' (by simpa using hch')
 
 /-- The full checks of arm `σ.t` from `ChecksOk` and `Pre`'s `Fits`. -/
-theorem checksL_full {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (hchk : ChecksOk σ (fieldCount σ.t)) :
+theorem checksL_full {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (hchk : ChecksOk σ (fieldCount σ.t)) :
     ChecksL (armChecks σ.t) σ.payload := by
   have h4 : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1
   have hlen : (armChecks σ.t).length = fieldCount σ.t := by
@@ -561,7 +562,7 @@ def txOf (t : Nat) (b : List Byte) : Tx :=
 
 /-- At `DTF+0x28b8`: every item checked (`Extra`), the header fits (`Pre`) and, on arms 3 and 4,
 the list walk (the row's `.hwalk 10`, `.awalk 9`) make `decode` succeed with `txOf`. -/
-theorem decode_dc4 {σ : Sig} {m : Machine} (hpre : Pre σ.A σ.g σ.m)
+theorem decode_dc4 {σ : Sig} {m : Machine} (hpre : PreAt img σ.A σ.g σ.m)
     (hF : FieldsOk σ m (cutFields addr% DTF + 0x28b8)) (hchk : ChecksOk σ (fieldCount σ.t)) :
     decode σ.t σ.payload = some (txOf σ.t σ.payload) := by
   have hck := checksL_full hpre hchk

@@ -13,6 +13,8 @@ frame below the save area, `sp = fr`), the `rest` slice after the head and DTF's
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-- The item after `k` top-level items fits (`Fits`'s `ItemsFit`, `k` below its count). -/
 theorem fits_at {inner : List Byte → Prop} : ∀ {k n : Nat} {b : List Byte} {c : Nat},
     ItemsFit inner n b → skip k b = some c → k < n → TX.HeaderFits (b.drop c)
@@ -78,7 +80,7 @@ theorem item_run {b : List Byte} {l : Bool} {h p : Nat} (hd : F2.decode b = .suc
 
 theorem payload_length {b : List Byte} {l : Bool} {h p : Nat} (hf : TX.HeaderFits b)
     (hd : F2.decode b = .success l h p) : (TX.itemPayload b h p).length = p := by
-  obtain ⟨-, hle, -⟩ := TX.fits_bounds hf hd
+  obtain ⟨-, hle, -⟩ := fits_bounds hf hd
   simp only [TX.itemPayload, List.length_take, List.length_drop]
   omega
 
@@ -172,7 +174,7 @@ theorem checksL_of : ∀ {chs : List Chk} {b : List Byte},
       rwa [TX.itemRest, List.drop_drop]
 
 /-- The typed head's checked items leave `accessListInput` the payload after them. -/
-theorem al_input {σ : Sig} (hpre : Pre σ.A σ.g σ.m) (h1 : 1 ≤ σ.t)
+theorem al_input {σ : Sig} (hpre : PreAt img σ.A σ.g σ.m) (h1 : 1 ≤ σ.t)
     (hchk : ChecksOk σ (alIdx σ.t)) {c : Nat} (hs : skip (alIdx σ.t) σ.payload = some c) :
     accessListInput σ.t σ.payload = some (σ.payload.drop c) := by
   have h4 : σ.t ≤ 4 := hpre.2.2.2.2.2.2.2.2.2.1

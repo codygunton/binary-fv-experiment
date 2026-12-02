@@ -1,5 +1,4 @@
 import ZesuExec.Fn.DTF.AuthOwn
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the error write (`DTF+0xef4`, programme plan S7 step 4)
@@ -12,6 +11,8 @@ item, `a0 := 3`; the four TX return sites: TX's error code is not 0, and TX writ
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 set_option maxRecDepth 20000
 
@@ -37,7 +38,7 @@ theorem tx_err {σ : Sig} {m : Machine} {i ka : Nat} (hne : (table[i]!).pc ≠ e
     m.load (σ.fr + w (ka + 16)) 2 = some 0 ∨ m.load (σ.fr + w (ka + 16)) 2 = some 3 := by
   obtain ⟨mc, x, hsite, hpost⟩ := ret_parts hne hpl hA
   have r10 : mc.reg 10 = σ.fr + w ka := hsite.2.2.1.1 _ h10 _ rfl
-  have hq : TX.Post σ.A x.2.2 mc m := by have := hpost.1; rw [hkd] at this; exact this
+  have hq : TX.PostAt img σ.A x.2.2 mc m := by have := hpost.1; rw [hkd] at this; exact this
   have ha : σ.fr + w ka + 16 = σ.fr + w (ka + 16) := by simp only [w]; bv_omega
   obtain ⟨-, -, -, cls, -, -, -, -, himg⟩ := hq
   rw [r10] at himg
@@ -81,10 +82,11 @@ theorem tx_err_a0 {i ka : Nat} {l : Leaf} {σ : Sig} {m m' : Machine}
       Option.some.injEq] at h
     exact h
 
-theorem DTF.leaf_1564_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[84]! ((DTF.plan.leaves addr% DTF + 0x1564)[0]!) := by
+theorem DTF.leaf_1564_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[84]! (((DTF.plan img).leaves addr% DTF + 0x1564)[0]!) := by
+  intro img
   refine leaf_at_x (table[84]!) (table[64]!) ((leavesAt addr% DTF + 0x1564)[0]!) (by decide)
-    DTF.cut_1564 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_1564 img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
@@ -93,10 +95,11 @@ theorem DTF.leaf_1564_0 :
   exact tx_err_a0 (ka := 400) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_178c_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[92]! ((DTF.plan.leaves addr% DTF + 0x178c)[0]!) := by
+theorem DTF.leaf_178c_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[92]! (((DTF.plan img).leaves addr% DTF + 0x178c)[0]!) := by
+  intro img
   refine leaf_at_x (table[92]!) (table[64]!) ((leavesAt addr% DTF + 0x178c)[0]!) (by decide)
-    DTF.cut_178c (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_178c img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
@@ -105,10 +108,11 @@ theorem DTF.leaf_178c_0 :
   exact tx_err_a0 (ka := 544) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_1848_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[95]! ((DTF.plan.leaves addr% DTF + 0x1848)[0]!) := by
+theorem DTF.leaf_1848_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[95]! (((DTF.plan img).leaves addr% DTF + 0x1848)[0]!) := by
+  intro img
   refine leaf_at_x (table[95]!) (table[64]!) ((leavesAt addr% DTF + 0x1848)[0]!) (by decide)
-    DTF.cut_1848 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_1848 img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
@@ -117,10 +121,11 @@ theorem DTF.leaf_1848_0 :
   exact tx_err_a0 (ka := 448) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) hA hc C
 
-theorem DTF.leaf_19b8_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[101]! ((DTF.plan.leaves addr% DTF + 0x19b8)[0]!) := by
+theorem DTF.leaf_19b8_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[101]! (((DTF.plan img).leaves addr% DTF + 0x19b8)[0]!) := by
+  intro img
   refine leaf_at_x (table[101]!) (table[64]!) ((leavesAt addr% DTF + 0x19b8)[0]!) (by decide)
-    DTF.cut_19b8 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_19b8 img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
@@ -130,10 +135,11 @@ theorem DTF.leaf_19b8_0 :
     (by decide) (by decide) (by decide) hA hc C
 
 /-- OOM or an invalid item (`DTF+0xef0`): error code 3 in `a0`. -/
-theorem DTF.leaf_ef0_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[63]! ((DTF.plan.leaves addr% DTF + 0xef0)[0]!) := by
+theorem DTF.leaf_ef0_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[63]! (((DTF.plan img).leaves addr% DTF + 0xef0)[0]!) := by
+  intro img
   refine leaf_at_x (table[63]!) (table[64]!) ((leavesAt addr% DTF + 0xef0)[0]!) (by decide)
-    DTF.cut_ef0 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_ef0 img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive⟩ := C.F.heap
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,
     keep_budget (lenFrom_sound C (rs' := (table[64]!).rest) (by decide)) (by decide)⟩
@@ -144,10 +150,11 @@ theorem DTF.leaf_ef0_0 :
   rfl
 
 /-- The error write (`DTF+0xef4`): code 3 into the result. -/
-theorem DTF.leaf_ef4_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[64]! ((DTF.plan.leaves addr% DTF + 0xef4)[0]!) := by
+theorem DTF.leaf_ef4_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[64]! (((DTF.plan img).leaves addr% DTF + 0xef4)[0]!) := by
+  intro img
   refine leaf_at_x (table[64]!) (table[58]!) ((leavesAt addr% DTF + 0xef4)[0]!) (by decide)
-    DTF.cut_ef4 (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
+    (DTF.cut_ef4 img) (by decide) (by decide) (by decide) rfl (by decide) fun σ m m' hA hc C => ?_
   obtain ⟨L, Xo, Xl, hlive, hx, -⟩ :=
     src_extra C (by decide) (by decide) hA (show (table[64]!).pc = addr% DTF + 0xef4 by decide)
   refine ⟨⟨L, Xo, Xl, (heap_leaf C hlive).1, ?_, .inr (bufsOk_nil rfl)⟩,

@@ -13,6 +13,8 @@ shared checks (`CoreChk`, `AtChk`, `CallChk`) are decided per leaf. The list loo
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
 
+variable {img : Image}
+
 /-- The source-side checks of `leaf_gen` but the obligations: no extra region at the source,
 base regions in the leaf, writes below the save area. -/
 def CoreChk0 (d : CutData) (l : Leaf) : Bool :=
@@ -23,7 +25,7 @@ def CoreChk (d : CutData) (l : Leaf) : Bool :=
   CoreChk0 d l && l.obligs.all (fun o => curObl d o || outObl d l o)
 
 /-- What a leaf of `d` knows before its exit: any machine matching its final state is a `Ctx`. -/
-theorem core_ctx0 {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d))
+theorem core_ctx0 {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d))
     (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true) {σ : Sig} {m : Machine}
     (hA : (mkCut d).A σ m) (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) :
     Match (envOf d.shape σ m) d.shape.S m ∧
@@ -59,7 +61,7 @@ theorem core_ctx0 {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK 
 
 /-- What a leaf of `d` knows before its exit: the obligations hold, and any machine matching its
 final state is a `Ctx`. -/
-theorem core_ctx {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d))
+theorem core_ctx {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d))
     (hsrc : SrcOk d = true) (hck : CoreChk d l = true) {σ : Sig} {m : Machine}
     (hA : (mkCut d).A σ m) (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) :
     (∀ o ∈ l.obligs, o.holds (envOf d.shape σ m)) ∧ Match (envOf d.shape σ m) d.shape.S m ∧
@@ -81,7 +83,7 @@ theorem core_ctx {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK v
   exact h.elim (curObl_holds hpc hA hm) (outObl_holds hpc hsrc hA hwf hm hS hc)
 
 /-- The obligations `CoreChk` decides. -/
-theorem core_obl {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d))
+theorem core_obl {d : CutData} {l : Leaf} (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d))
     (hsrc : SrcOk d = true) (hck : CoreChk d l = true) {σ : Sig} {m : Machine}
     (hA : (mkCut d).A σ m) (hc : ∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) :
     ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m) :=
@@ -177,14 +179,14 @@ def AtChk (d : CutData) (l : Leaf) (d' : CutData) : Bool :=
 
 /-- `leaf_at_x` with the leaf's obligations a hypothesis. -/
 theorem leaf_at_xo (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
-    (hO : ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
+    (hO : ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m))
     (hex : l.exit = .at d'.pc) (ht : targetOf d'.pc = some d') (hat : AtChk d l d' = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → HeapT d σ m d'.pc m' ∧ CurOk σ m' (budgetAt d'.pc).2 ∧
         budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
-    LeafGoal vcPlan (mkCut d) l := by
+    LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   simp only [mkCut] at hc
   obtain ⟨-, hctx⟩ := core_ctx0 hpc hcut hsrc hck hA hc
@@ -216,12 +218,12 @@ theorem leaf_at_xo (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
   | _ => rw [hexit] at hex; cases hex
 
 theorem leaf_at_x (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
     (hex : l.exit = .at d'.pc) (ht : targetOf d'.pc = some d') (hat : AtChk d l d' = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → HeapT d σ m d'.pc m' ∧ CurOk σ m' (budgetAt d'.pc).2 ∧
         budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
-    LeafGoal vcPlan (mkCut d) l :=
+    LeafGoal (vcPlan img) (mkCut d) l :=
   leaf_at_xo d d' l hpc hcut hsrc (coreChk0 hck)
     (fun _ _ hA hc => core_obl hpc hcut hsrc hck hA hc) hex ht hat hX
 
@@ -243,16 +245,16 @@ def AtChkF (keep : Field → Bool) (d : CutData) (l : Leaf) (d' : CutData) : Boo
 /-- `leaf_at_x` with the target's entries `keep` rejects proved by hand (`hH`, from the target's
 `Extra`). -/
 theorem leaf_at_xf (keep : Field → Bool) (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
-    (hO : ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
+    (hO : ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m))
     (hex : l.exit = .at d'.pc) (ht : targetOf d'.pc = some d') (hat : AtChkF keep d l d' = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → HeapT d σ m d'.pc m' ∧ CurOk σ m' (budgetAt d'.pc).2 ∧
         budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m)
-    (hH : ∀ σ m m', (mkCut d).A σ m → Ctx d l σ m m' → HeapA d'.pc σ m' →
+    (hH : ∀ (σ : Sig) m m', (mkCut d).A σ m → Ctx d l σ m m' → HeapA d'.pc σ m' →
       FieldsOk σ m' ((cutFields d'.pc).filter fun f => !keep f)) :
-    LeafGoal vcPlan (mkCut d) l := by
+    LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   simp only [mkCut] at hc
   obtain ⟨-, hctx⟩ := core_ctx0 hpc hcut hsrc hck hA hc
@@ -315,19 +317,19 @@ structure CallFacts (s : Site) (r : Nat) (σ : Sig) (m' : Machine) : Prop where
 rejects proved by hand (`hH`). -/
 theorem leaf_call_xfo (keep : Field → Bool) (d d' : CutData) (s : Site) (l : Leaf) (t : Nat)
     (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
-    (hO : ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
+    (hO : ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m))
     (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
     (hcl : CallChkF keep d l d' s t d'.pc = true)
-    (hH : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hH : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → FieldsOk σ m' ((siteFields d'.pc).filter fun f => !keep f))
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → CallFacts s d'.pc σ m' →
       ∃ x, IdxT d σ m s.kind d'.pc x m' ∧ (IdxOk s.kind d'.pc σ x m' → ∀ m'',
         (calleeOf s.kind).Post σ x m' m'' →
         s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m)) :
-    LeafGoal vcPlan (mkCut d) l := by
+    LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   simp only [mkCut] at hc
   obtain ⟨-, hctx⟩ := core_ctx0 hpc hcut hsrc hck hA hc
@@ -376,47 +378,47 @@ theorem leaf_call_xfo (keep : Field → Bool) (d d' : CutData) (s : Site) (l : L
 
 /-- `leaf_call_xfo` with every call-site entry by the carry rules. -/
 theorem leaf_call_xo (d d' : CutData) (s : Site) (l : Leaf) (t : Nat) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
-    (hO : ∀ σ m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk0 d l = true)
+    (hO : ∀ (σ : Sig) m, (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       ∀ o ∈ l.obligs, o.holds (envOf d.shape σ m))
     (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
     (hcl : CallChk d l d' s t d'.pc = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → CallFacts s d'.pc σ m' →
       ∃ x, IdxT d σ m s.kind d'.pc x m' ∧ (IdxOk s.kind d'.pc σ x m' → ∀ m'',
         (calleeOf s.kind).Post σ x m' m'' →
         s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m)) :
-    LeafGoal vcPlan (mkCut d) l :=
+    LeafGoal (vcPlan img) (mkCut d) l :=
   leaf_call_xfo (fun _ => true) d d' s l t hpc hcut hsrc hck hO hex ht hs hcl
     (fun _ _ _ _ _ _ => fieldsOk_nil (by simp)) hX
 
 /-- `leaf_call_xfo` with the obligations `CoreChk` decides. -/
 theorem leaf_call_xf (keep : Field → Bool) (d d' : CutData) (s : Site) (l : Leaf) (t : Nat)
-    (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true)
+    (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true)
     (hck : CoreChk d l = true)
     (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
     (hcl : CallChkF keep d l d' s t d'.pc = true)
-    (hH : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hH : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → FieldsOk σ m' ((siteFields d'.pc).filter fun f => !keep f))
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → CallFacts s d'.pc σ m' →
       ∃ x, IdxT d σ m s.kind d'.pc x m' ∧ (IdxOk s.kind d'.pc σ x m' → ∀ m'',
         (calleeOf s.kind).Post σ x m' m'' →
         s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m)) :
-    LeafGoal vcPlan (mkCut d) l :=
+    LeafGoal (vcPlan img) (mkCut d) l :=
   leaf_call_xfo keep d d' s l t hpc hcut hsrc (coreChk0 hck)
     (fun _ _ hA hc => core_obl hpc hcut hsrc hck hA hc) hex ht hs hcl hH hX
 
 theorem leaf_call_x (d d' : CutData) (s : Site) (l : Leaf) (t : Nat) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
     (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
     (hcl : CallChk d l d' s t d'.pc = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → CallFacts s d'.pc σ m' →
       ∃ x, IdxT d σ m s.kind d'.pc x m' ∧ (IdxOk s.kind d'.pc σ x m' → ∀ m'',
         (calleeOf s.kind).Post σ x m' m'' →
         s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m)) :
-    LeafGoal vcPlan (mkCut d) l :=
+    LeafGoal (vcPlan img) (mkCut d) l :=
   leaf_call_xo d d' s l t hpc hcut hsrc (coreChk0 hck)
     (fun _ _ hA hc => core_obl hpc hcut hsrc hck hA hc) hex ht hs hcl hX
 
@@ -435,16 +437,16 @@ def CallChkB (keepB : BufRow → Bool) (d : CutData) (l : Leaf) (d' : CutData) (
 /-- A call leaf whose call site's rows `keepB` rejects originate at the leaf: the hand proof
 (`hX`) gets the carried rows over any source `Xo` and returns the callee's index directly. -/
 theorem leaf_call_xb (keepB : BufRow → Bool) (d d' : CutData) (s : Site) (l : Leaf) (t : Nat)
-    (hpc : d.pc ≠ entry) (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true)
+    (hpc : d.pc ≠ entry) (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true)
     (hck : CoreChk d l = true)
     (hex : l.exit = .call t d'.pc) (ht : targetOf d'.pc = some d') (hs : d'.site = some s)
     (hcl : CallChkB keepB d l d' s t d'.pc = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' → CallFacts s d'.pc σ m' →
       (∀ Xo, SrcHeap d σ m Xo → BufsOk σ m' Xo ((siteBufs d'.pc).filter keepB)) →
       ∃ x, IdxOk s.kind d'.pc σ x m' ∧ ∀ m'', (calleeOf s.kind).Post σ x m' m'' →
         s.kind.bound + budgetOf d' σ m'' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
-    LeafGoal vcPlan (mkCut d) l := by
+    LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   simp only [mkCut] at hc
   obtain ⟨hob, -, hctx⟩ := core_ctx hpc hcut hsrc hck hA hc
@@ -500,14 +502,14 @@ def AtChkB (keepB : BufRow → Bool) (d : CutData) (l : Leaf) (d' : CutData) : B
 /-- An `.at` leaf whose target rows `keepB` rejects originate at the leaf: the hand proof (`hX`)
 gets the carried rows over any source `Xo` and returns the target's heap assertion directly. -/
 theorem leaf_at_xb (keepB : BufRow → Bool) (d d' : CutData) (l : Leaf) (hpc : d.pc ≠ entry)
-    (hcut : CutOK vcPlan (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
+    (hcut : CutOK (vcPlan img) (mkCut d)) (hsrc : SrcOk d = true) (hck : CoreChk d l = true)
     (hex : l.exit = .at d'.pc) (ht : targetOf d'.pc = some d') (hat : AtChkB keepB d l d' = true)
-    (hX : ∀ σ m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
+    (hX : ∀ (σ : Sig) m m', (mkCut d).A σ m → (∀ b ∈ l.conds, b.eval (envOf d.shape σ m) = true) →
       Ctx d l σ m m' →
       (∀ Xo, SrcHeap d σ m Xo → BufsOk σ m' Xo ((cutBufs d'.pc).filter keepB)) →
       HeapA d'.pc σ m' ∧ CurOk σ m' (budgetAt d'.pc).2 ∧
         budgetOf d' σ m' + (l.S.steps - d.shape.S.steps) ≤ budgetOf d σ m) :
-    LeafGoal vcPlan (mkCut d) l := by
+    LeafGoal (vcPlan img) (mkCut d) l := by
   intro σ m hA hc
   simp only [mkCut] at hc
   obtain ⟨hob, -, hctx⟩ := core_ctx hpc hcut hsrc hck hA hc

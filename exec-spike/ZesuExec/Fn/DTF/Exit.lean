@@ -1,6 +1,5 @@
 import ZesuExec.Fn.DTF.Leaves
 import ZesuExec.Fn.DTF.Gen
-import ZesuExec.Image.Names
 
 /-!
 # DTF: the return leaf (programme plan S7 step 4)
@@ -13,6 +12,8 @@ restores `sp` and returns, writing nothing. `Post` follows from `Common` at its 
 
 namespace ZesuExec.Fn.DTF
 open ZesuExec ZesuExec.Sym ZesuExec.Machine ZesuExec.Vc
+
+variable {img : Image}
 
 /-- A leaf without writes leaves the memory as it was. -/
 theorem mem_same {sh : Shape} {σ : Sig} {m m' : Machine} {S S' : SState} (hc : Common σ m)
@@ -53,10 +54,11 @@ theorem done_congr {σ : Sig} {m m' : Machine} (h : m'.mem = m.mem) (hd : Done �
 abbrev retT : Sym := .bin .and (.init 0 872 8) (.lit 18446744073709551614)
 
 /-- The return leaf of `DTF+0xcec`. -/
-theorem DTF.leaf_cec_0 :
-    LeafGoal DTF.plan DTF.plan.cuts[58]! ((DTF.plan.leaves addr% DTF + 0xcec)[0]!) := by
-  show LeafGoal vcPlan (mkCut (table[58]!)) ((leavesAt addr% DTF + 0xcec)[0]!)
-  have hcut : CutOK vcPlan (mkCut (table[58]!)) := DTF.cut_cec
+theorem DTF.leaf_cec_0 : ∀ img : Image,
+    LeafGoal (DTF.plan img) (DTF.plan img).cuts[58]! (((DTF.plan img).leaves addr% DTF + 0xcec)[0]!) := by
+  intro img
+  show LeafGoal (vcPlan img) (mkCut (table[58]!)) ((leavesAt addr% DTF + 0xcec)[0]!)
+  have hcut : CutOK (vcPlan img) (mkCut (table[58]!)) := (DTF.cut_cec img)
   have hpc : (table[58]!).pc = addr% DTF + 0xcec := by decide
   have hne : (table[58]!).pc ≠ entry := by decide
   have hsite : (table[58]!).site = none := by decide
@@ -114,7 +116,7 @@ theorem DTF.leaf_cec_0 :
   simp only [mkCut] at hm' hso
   rw [hexit] at hexok ⊢
   simp only [ExitOk, mkCut] at hexok
-  show Post σ.A σ.g σ.m m'
+  show PostAt img σ.A σ.g σ.m m'
   have hcm := common_leaf hc0 hwf hS hS' hm' hso hlow
   have hlive' := (live_leaf hc0 hwf hS hS' hm' hso hlive).1
   have hmem := mem_same hc0 hS hS' hnw hm' hso

@@ -1765,3 +1765,81 @@ revert those two files and the `distinct_keys` key of `map/reviews.json`, regene
   (`zesuImage`, `Alloc.contract`, `zesu_rodata_range`). **Choice:** add `import
   ZesuExec.Fn.Alloc.Contract` (and `Image.Names` for `HashMap`) to those two files (import lines
   only; cones 16 and 61). **Rule:** fewer changed lines. **Undo:** remove when they convert.
+
+## D-S38.5-DTF-a–k. `rlp_decode.decodeTxFields` converted (CvDTF, 2026-12-02, branch `cv-dtf`)
+
+### D-S38.5-DTF-a. Base `cv-tx` `43c45ba8`; one agent, no sub-agents
+- **Question:** DTF's callees (AllocF, FreeF, F0, F1, F2, F4, TX) are converted on `cv-tx`; the
+  dispatch allowed three sub-agents. **Choice:** worktree `wt-cv-dtf` from `43c45ba8`; all files
+  by one agent (the conversion was mechanical and the module chain is sequential, so sub-agents
+  would have waited on each other's builds). **Rule:** anything else: cheaper. **Undo:** n/a.
+
+### D-S38.5-DTF-b. `Sig img` carries the callees' contracts, `RoRange` and `image.Sub img`
+- **Choice:** `Sig img` = `{A, g, m, c0 : F0.Contract img, c1 : F1.Contract img, c2 :
+  F2.Contract img, c4 : F4.Contract img, cTX : TX.Contract img, ro : img.RoRange, sub :
+  image.Sub img}`. `sub` is for the jump-table leaf and cut (`DTF+0x68`): the five table words are
+  checked by `decide` over `DTF.image` (`table_rodata`, `ArmCheck`) and carried to `img` by
+  `sub.rodata`. Callee `Pre`/`Post` are the callees' `PreAt img`, `PostAt`/`PostKeepAt` (F4:
+  `ToOwned.PreAt img F4.elemBytes`, `ToOwned.PostAt … F4.emptyPtr`); `Kind.spec` takes them from
+  `σ`. `zesu_plan DTF (img) over image := vcPlan img`; `Sig` is a scoped notation for `Sig img`
+  (as D-S38.5-TX-c). **Rule:** S38.5 layout. **Undo:** n/a.
+
+### D-S38.5-DTF-c. `DTF.image` rodata: vtable, jump table, one division constant
+- `rodata [["0x801136d8", 32], ["0x80110050", 40], ["0x8010fe00", 8]]`: `alt_fl_alloc.vtable`
+  (allocator calls), `DTF.jt0` (`table_rodata`), and the 8-byte constant `ld` at `DTF+0x2a54`
+  (`auipc`/`ld` → `0x8010fe00`; without it `run_2a48` over `DTF.image` returned `none`). All 161
+  runs build over `DTF.image` (R1–R3 54–65 s each). **Rule:** S38.5 layout; evidence: ELF.
+  **Undo:** n/a.
+
+### D-S38.5-DTF-d. Image-generic theorem `dtf_contract_of`; end theorems keep their statements
+- `Proof.lean`: `dtf_contract_of (img) [RoRange img] (h : image.Sub img) (hF0 hF1 hF2 hF4 hTX) :
+  Contract img`; `Final.lean`: `Pre`, `Post` (old text at `zesuImage`, `Pre` the first
+  definition), `dtf_spec_of`, `dtf_spec` from the callees' end theorems at `zesuImage`. `bound`
+  moved from `Proof.lean` to `Spec.lean` (same name and value; `Contract` needs it). Callers
+  (`Compliance/DTF`, `Sail`, `Axioms`, `ZesuExec.lean`) change only import lines. **Rule:**
+  Rule 7; pitfall 4. **Undo:** n/a.
+
+### D-S38.5-DTF-e. `NonVacuous.lean` merged into `Final.lean`
+- **Question:** the witness uses `zesuImage`, `zesu_rodata_range` (`Fn/Common`) and
+  `Alloc.contract`, which only a `Final.lean` may import. **Choice:** its text unchanged in
+  `Final.lean`; `NonVacuous.lean` deleted. **Rule:** S38.5 layout (RECIPE step 6). **Undo:**
+  move it back to a file importing `Final.lean`.
+
+### D-S38.5-DTF-f. Helpers copied into `DTF/Lemmas.lean`
+- `present_of_load`, `add_add_ofNat` (`F1/Lemmas`), `preserved_of_leaf` (`F1/Vc`), `rodata_low (ro
+  : img.RoRange)` (for `F1.zesu_rodata_low`), `fits_bounds` (`TX/Cuts`), `byteList_getElem`,
+  `byteOf_byteList`, `byteOf_sext32` (`TX/Leaves3`), `bytes_of_present`, `result40_err`,
+  `err_half` (`TX/Err`), `bytesAt_append` (`TX/Finish`); uses lose the `F1.`/`TX.` prefix;
+  `TX.w` → DTF's own `w`. `Snap.lean` drops `Alloc/Snap` (`Alloc.arenaB` is in `Alloc/Spec`).
+  **Rule:** S38.5 import rule (pitfall 3). **Undo:** n/a.
+
+### D-S38.5-DTF-g. Items `∀ img`; σ binders typed; two `decide`s under the image variable
+- Items state `∀ img : Image, CutOK/LeafGoal (DTF.plan img) …`; term proofs start `fun img =>`,
+  tactic proofs `intro img`, item references take `img`. `∀ σ m` in 22 hypotheses of
+  `Hand`/`Auth*` became `∀ (σ : Sig) m` (`(mkCut d).A σ m` alone does not fix `img`). Two
+  `by decide` on `mkCut` fields (`HashStore.lean:377`, `AuthStore.lean:420`) became `by simp only
+  [mkCut]; decide` (pitfall 5). No proof otherwise changed. **Rule:** fewer changed lines.
+  **Undo:** n/a.
+
+### D-S38.5-DTF-h. Bulk line edits through the edit tool
+- The ~1,900 mechanical line changes (Pre → `PreAt img`, callee names, item statements) were
+  applied as hashline `PUT` operations of the edit tool, driven from the session's eval cell;
+  no `sed`/`perl`/`python` wrote a Lean file (rule 18). `Final.lean` (new) and `Proof.lean` were
+  written whole with the write tool. **Rule:** rule 18. **Undo:** n/a.
+
+### D-S38.5-DTF-i. Files above 40 theorems stay as they are
+- `Leaves.lean` (161), `LeavesGen.lean` (408), `Vc.lean` (161 run equations) and others were
+  over S38.8's 40-theorem limit before; the conversion changes their statements, not their size,
+  and `zmap check` passes. **Rule:** anything else: smaller scope. **Undo:** n/a.
+
+### D-S38.5-DTF-j. `DTF/Spec` no longer imports `Alloc/Contract` (undoes D-S38.5-TX-j for DTF)
+- `DTF/Spec` imports `DTF/Addr`, `Fn/Base`, `TX/Spec`; `zesuImage` and `Alloc.contract` are used
+  only in `Final.lean`. **Rule:** S38.4 import rule. **Undo:** n/a.
+
+### D-S38.5-DTF-k. Cones
+- **Measured** (`build.py --cone`, before → after): `DTF/Spec` 61 → 61, `Cuts` 45 → 46, `Vc` 35
+  → 36, `Lemmas` 43 → 44, `Gen` 35 → 36, `Leaves` 34 → 35, `Proof` 8 → 9; new `Final` 8. Callees
+  (DTF now imports their `Spec.lean` only): `TX/Final` 50 → 13, `TX/Proof` 51 → 14, `TX/Vc` 68 →
+  31, `F1/Final` 53 → 16, `F4/Final` 56 → 19, `F2/Final` 66 → 29, `F0/Final` 62 → 25.
+  `DTF.autoleaves` query (closes no item) not re-run. **Rule:** record the measured value.
+  **Undo:** n/a.
