@@ -1975,3 +1975,16 @@ Modules rebuilt: 257 (`ZesuExec`, first whole-tree build of the branch) + 4 (axi
 Build minutes: 46.5 (257 modules at `N=2`, fence 68.8 GiB, admitted with S37's 42.4 GiB
 `Memset/Table` peak) + 0.3. Slowest new module: `Fn.Rotate.C10572.SnapCheck` 65 s. Hungriest new
 module: `Fn.Rotate.C10572.SnapCheck` 7.06 GiB.
+
+## S38.2 step 3: `zesu_assemble` memory (S38Assemble, 2026-12-01, ledger 914)
+
+Seven assembling modules went from 11.7 to 45.6 GiB to between 1.6 and 4.2 GiB. They now use
+`F.run_<off>` aliases of their `sym_run` theorems. `SortBlock/C10553/Proof` went from 18.1 to
+7.2 GiB in the scratch measurement through the engine change. That is an engine merge
+(`Vc/Assemble.lean`, 432 modules).
+Statement and axiom check: the whole tree built with the earlier split engine; `Axioms.lean`
+guards passed.
+Modules rebuilt: 430 (engine cone), three times. Build minutes: ≈ 76 (2nd run, N=1, 133 modules)
++ ≈ 120 (OOM-killed run). Slowest new module: `Fn.Alloc.FreeProof` 165 s (unchanged code).
+Hungriest new module: `Fn.Rotate.C10572.Proof` 17.1 GiB (`post_snapshot`, item 4); of this item's
+modules, `SortBlock/C10553/Proof` 8.4 GiB before the phased change.

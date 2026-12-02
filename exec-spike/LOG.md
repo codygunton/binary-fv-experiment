@@ -2254,3 +2254,25 @@ Image extended (D46). `ZesuExec/Fn/Interp/`: `Runs` (states, 99 cut pcs, 14 `sym
   whole tree (22.8 MB of sources hashed). Unit tests: Lake hash values, targeted-build importers,
   early cutoff, a change two levels down, missing `.olean`, rc 143/−15.
 - Decisions D-S38.3g, D-S38.3h.
+
+## S38.2 step 3, `zesu_assemble` memory (S38Assemble, 2026-12-01, branch `s38-hot3`) — ENGINE MERGE
+
+- **Engine merge (S38.8):** `Vc/Assemble.lean` changes; `build.py --cone`: 432 modules. Merge it
+  as the day's one engine merge, nothing else merged until its check passes.
+- Unverified note confirmed for the six (D-S38.2.3a): none had `F.run_<off>`. Aliases added before
+  `zesu_assemble` in `MergeInPlace/C9098|C11564|C10916|C7964/Leaves.lean`, `AeLessThan/Proof.lean`,
+  `BaLessThan/Proof.lean`, and `MemSwap/C9080/Proof.lean` (through `run_stops`).
+- Alone peaks (DeclTime or `build.py`), before → after: C9098.Leaves 45.6 → 3.4 GiB (assembly
+  265 → 0.2 s), Ae 26.4 → 3.4, C11564 24.5 → 4.2, C10916 23.8 → 3.9, Ba 21.5 → 3.4, C7964 18.1 →
+  3.7, MemSwap.Proof 11.7 → 1.6 GiB.
+- `SortBlock/C10553/Proof` (18.1 GiB, aliases present): one kernel declaration held every cache;
+  `zesu_assemble` now makes each missing run equation `F.run_<off>` (own declaration and own
+  elaboration context) and `F.reach_runs/_pos/_cuts/_leaves` (D-S38.2.3d). Measured with the
+  split but runs in the main context: 8.4 GiB (1 thread), 8.2 GiB (8); with the runs in their own
+  contexts (scratch copy of the command): 7.2 GiB, 85 s. Stop-list lemmas moved into the engine
+  (D-S38.2.3e); `tools/sortnet/runaliases.py` fixed for `addr%` pcs.
+- `map/build.json`: rows for Ae, Ba, C10916 set from DeclTime, C9057 rows raised to the s33
+  alone peaks (Ip1Runs 8.8 → 25.0 GiB; it OOM-killed a 19.7 GiB fence) (D-S38.2.3f).
+- Finding for S38.3: `build.py`'s `BUILT` regex lacks `ℹ`, so modules that print info
+  (every `zesu_assemble`/`sym_run` module) are never merged into `build.json`.
+- Ledger 914 (S38Assemble).

@@ -1751,6 +1751,31 @@ theorem R11564.leaf_0_2 : LeafGoal R11564.plan R11564.plan.cuts[0]! (R11564.plan
     have := entry_bound hpre
     omega
 
+/-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
+compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
+theorem R11564.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R11564.run_84 : run zesuImage cutPcs 400 cOut (SF cfg) = some runOut_leaves := runOut
+theorem R11564.run_9c : run zesuImage cutPcs 400 cFv (SP cfg 11 []) = some runFv_leaves := runFv
+theorem R11564.run_cc : run zesuImage cutPcs 400 cF SN = some runF_leaves := runF
+theorem R11564.run_e4 : run zesuImage cutPcs 400 cFp (SP cfg 10 []) = some runFp_leaves := runFp
+theorem R11564.run_104 : run zesuImage cutPcs 400 cFc (SC 11 13) = some runFc_leaves := runFc
+theorem R11564.run_b0 : run zesuImage cutPcs 400 cFn SN = some runFn_leaves := runFn
+theorem R11564.run_c8 : run zesuImage cutPcs 400 cFj SN = some runFj_leaves := runFj
+theorem R11564.run_150 : run zesuImage cutPcs 400 cR0 (SF cfg) = some runR0_leaves := runR0
+theorem R11564.run_19c : run zesuImage cutPcs 400 cR1 (SR3 cfg 28 29) = some runR1_leaves := runR1
+theorem R11564.run_3ac : run zesuImage cutPcs 400 cS0 (SF cfg) = some runS0_leaves := runS0
+theorem R11564.run_3fc : run zesuImage cutPcs 400 cS1 (SR3 cfg 29 30) = some runS1_leaves := runS1
+theorem R11564.run_60c : run zesuImage cutPcs 400 cT0 (SF cfg) = some runT0_leaves := runT0
+theorem R11564.run_640 : run zesuImage cutPcs 400 cT1 (SR3 cfg 6 7) = some runT1_leaves := runT1
+theorem R11564.run_858 : run zesuImage cutPcs 400 cJ (SF cfg) = some runJ_leaves := runJ
+theorem R11564.run_88c : run zesuImage cutPcs 400 cLv (SP cfg 11 []) = some runLv_leaves := runLv
+theorem R11564.run_8b0 : run zesuImage cutPcs 400 cL SN = some runL_leaves := runL
+theorem R11564.run_8c8 : run zesuImage cutPcs 400 cLp (SP cfg 10 []) = some runLp_leaves := runLp
+theorem R11564.run_8e8 : run zesuImage cutPcs 400 cLc (SC 13 11) = some runLc_leaves := runLc
+theorem R11564.run_91c : run zesuImage cutPcs 400 cLn SN = some runLn_leaves := runLn
+theorem R11564.run_8ac : run zesuImage cutPcs 400 cLj SN = some runLj_leaves := runLj
+theorem R11564.run_92c : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+
 zesu_assemble R11564
 
 end ZesuExec.Fn.MergeInPlace.C11564

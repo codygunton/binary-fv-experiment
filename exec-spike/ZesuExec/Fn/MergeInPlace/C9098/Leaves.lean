@@ -132,6 +132,22 @@ theorem R9098.leaf_0_2 : LeafGoal R9098.plan R9098.plan.cuts[0]! (R9098.plan.lea
     have h3 : ix m' 19 < 2 ^ 64 := BitVec.isLt _
     omega
 
+/-! The `sym_run` theorems under the names `zesu_assemble` takes (`F.run_<off>`), so the kernel
+compares each run equation's arguments instead of re-evaluating every run in `F.reach_from`. -/
+theorem R9098.run_0 : run zesuImage cutPcs 400 entry (S0 cfg) = some runE_leaves := runE
+theorem R9098.run_94 : run zesuImage cutPcs 400 cFv (SP cfg 11) = some runFv_leaves := runFv
+theorem R9098.run_bc : run zesuImage cutPcs 400 cF SN = some runF_leaves := runF
+theorem R9098.run_ec : run zesuImage cutPcs 400 cFr (SF cfg) = some runFr_leaves := runFr
+theorem R9098.run_164 : run zesuImage cutPcs 400 cR1 (SR cfg 13 14) = some runR1_leaves := runR1
+theorem R9098.run_314 : run zesuImage cutPcs 400 cS1 (SR cfg 10 11) = some runS1_leaves := runS1
+theorem R9098.run_460 : run zesuImage cutPcs 400 cJ0 (SF cfg) = some runJ0_leaves := runJ0
+theorem R9098.run_4a0 : run zesuImage cutPcs 400 cT1 (SR cfg 10 11) = some runT1_leaves := runT1
+theorem R9098.run_5ec : run zesuImage cutPcs 400 cJ (SF cfg) = some runJ_leaves := runJ
+theorem R9098.run_614 : run zesuImage cutPcs 400 cLv (SP cfg 12) = some runLv_leaves := runLv
+theorem R9098.run_63c : run zesuImage cutPcs 400 cL SN = some runL_leaves := runL
+theorem R9098.run_66c : run zesuImage cutPcs 400 cLr (SF cfg) = some runLr_leaves := runLr
+theorem R9098.run_690 : run zesuImage cutPcs 400 cEp (SE cfg) = some runEp_leaves := runEp
+
 zesu_assemble R9098
 
 end ZesuExec.Fn.MergeInPlace.C9098

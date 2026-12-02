@@ -14,6 +14,8 @@ import ZesuExec.Vc.Sound
 * `zesu_assemble F` takes the theorems `F.cut_<off>` / `F.leaf_<off>_<i>` that exist (hand-written
   ones are `manual`), makes the missing ones the fields of `structure F.Open : Prop`, and adds
   `theorem F.reach_from (o : F.Open)` by `vc_sound`, and `theorem F.reach` when nothing is missing.
+  `vc_sound`'s four hypotheses are the theorems `F.reach_runs`, `F.reach_pos`, `F.reach_cuts` and
+  `F.reach_leaves` (the last two take `o`), each its own declaration.
 
 Item names (programme plan S31 step 3): `<off>` is the offset of the cut point's pc from the
 plan's entry, in lower-case hex (`planEntry`: the pc of the plan's first cut, its entry cut; the
@@ -22,12 +24,17 @@ an item's name survives a move of the function; `tools/zmap/names.py` makes the 
 
 The statements are fixed: `F.cut_<off> : CutOK F.plan F.plan.cuts[i]!` and
 `F.leaf_<off>_<j> : LeafGoal F.plan F.plan.cuts[i]! (F.plan.leaves <pc>)[j]!` where `i` is the
-index of the cut point at `pc`. The run equations `run … = some (F.plan.leaves pc)` are
-re-checked by the kernel with `Eq.refl`, as `sym_run` does, unless a theorem `F.run_<off>` exists:
-then that theorem is the proof (`runProof?`; its `run` arguments and leaf list must match the
-conjunct's by `isDefEq` on the arguments, never by unfolding `run`, else assembly fails naming
-the cut), so the kernel compares arguments instead of evaluating every run again in one
-declaration; `hpos` by kernel `decide`.
+index of the cut point at `pc`. The run equation `run … = some (F.plan.leaves pc)` of a cut is
+the theorem `F.run_<off>` when it exists (`runProof?`; its `run` arguments and leaf list must match
+the conjunct's by `isDefEq` on the arguments, never by unfolding `run`, else assembly fails naming
+the cut), so the kernel compares arguments instead of evaluating the run again. Otherwise
+`zesu_assemble` adds `F.run_<off>`, stating the conjunct, proved by `Eq.refl` (the kernel
+re-evaluates the run, as `sym_run` does). `hpos` is proved by kernel `decide`.
+
+Every run equation and each of the four hypotheses is a declaration of its own (programme plan
+S38.2 step 3), so the kernel checks each with its own caches, freed after it, and in parallel
+where Lean checks theorems asynchronously; in one declaration the caches of all of them are live
+at once.
 
 Alt cuts (S28-engine-2): `zesu_plan` rejects two cuts with the same pc and alt (`Cut.alt`) and
 records the leaves per (pc, alt). A cut with alt `k > 0` names its items with `_a<k>` after the
@@ -261,6 +268,26 @@ def allOfIdx (α Q l : Expr) (n : Nat) (pf : Nat → TermElabM Expr) : TermElabM
     chain := mkApp4 (mkConst ``And.intro) (mkApp Qi (mkNatLit k)) (mkApp rest tail) (← pf k) chain
   pure (mkApp5 (mkConst ``forall_mem_of_idx) α inst Q l chain)
 
+/-! A run depends on its stop list only through membership, so a `sym_run` theorem over another
+list with the same members as the plan's cut pcs states the plan's run equation `F.run_<off>`
+(`(run_stops (contains_eq h₁ h₂) _ _ _).trans thm`). -/
+
+theorem go_stops {img : Image} {c c' : List Nat} (h : ∀ p, c.contains p = c'.contains p) :
+    ∀ fuel st pc S cs os, go img c fuel st pc S cs os = go img c' fuel st pc S cs os := by
+  intro fuel
+  induction fuel with
+  | zero => intro st pc S cs os; rfl
+  | succ n ih => intro st pc S cs os; simp only [go, h pc, ih]
+
+theorem run_stops {img : Image} {c c' : List Nat} (h : ∀ p, c.contains p = c'.contains p)
+    (fuel pc : Nat) (S : SState) : run img c fuel pc S = run img c' fuel pc S :=
+  go_stops h fuel false pc S [] []
+
+theorem contains_eq {a b : List Nat} (h1 : ∀ x ∈ a, x ∈ b) (h2 : ∀ x ∈ b, x ∈ a) (p : Nat) :
+    a.contains p = b.contains p := by
+  rw [Bool.eq_iff_iff, List.contains_iff_mem, List.contains_iff_mem]
+  exact ⟨h1 p, h2 p⟩
+
 /-- The proof of the run equation `want` of the cut at `pc` (offset `off` from the plan's entry)
 with alt `alt` by the theorem `fn.run_<off>` (`fn.run_<off>_a<k>` for alt `k > 0`), if it
 exists. Both statements must be `f a₁ … aₙ = some l` with the same head `f` (`run` or
@@ -284,6 +311,18 @@ def runProof? (fn : Name) (pc off alt : Nat) (want ls : Expr) : TermElabM (Optio
     unless ← isDefEq a b do return ← fail
   unless ← isDefEq ls l₂ do return ← fail
   return some (mkConst rn)
+
+/-- `vc_sound` at the plan `fn.plan`: `σ`, `img`, `P`, `vc_sound σ img P` and its type. -/
+def vcOf (fn : Name) : TermElabM (Expr × Expr × Expr × Expr × Expr) := do
+  let P := mkConst (fn ++ `plan)
+  let pty ← whnfR (← inferType P)
+  let #[σ, img] := pty.getAppArgs | throwError "zesu_assemble: {fn}.plan is not a Plan"
+  let vc := mkApp3 (mkConst ``vc_sound) σ img P
+  return (σ, img, P, vc, ← inferType vc)
+
+/-- The predicate of `∀ c ∈ P.cuts, Q c` (a hypothesis of `vc_sound`), as `fun c => Q c`. -/
+def cutPred (t : Expr) : MetaM Expr :=
+  forallBoundedTelescope t (some 2) fun xs b => mkLambdaFVars #[xs[0]!] b
 
 @[command_elab zesuAssembleCmd]
 def elabZesuAssemble : CommandElab := fun stx => do
@@ -320,43 +359,52 @@ def elabZesuAssemble : CommandElab := fun stx => do
   let structTxt := s!"structure {rootTxt openName} : Prop" ++
     (if fields.isEmpty then "" else " where" ++ String.join fields.toList)
   elabCommand (← liftCoreM (parseTxt `command structTxt))
+  -- each run equation without a theorem: `F.run_<off>` by `Eq.refl`, a declaration and an
+  -- elaboration context of its own
+  for h : i in [0:cuts.size] do
+    let c := cuts[i]
+    let rn := runItem fn (c.pc - planEntry cuts) c.alt
+    unless (← getEnv).contains rn do
+      liftTermElabM do
+        let (_, _, _, _, vcTy) ← vcOf fn
+        let want := (← cutPred vcTy.bindingDomain!).beta #[← elabClosed (cutTxt fn i)]
+        let leafListTy := mkApp (mkConst ``List [0]) (mkConst ``Leaf)
+        let ls ← elabClosed (leavesTxt fn c.pc c.alt)
+        let pf := mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
+          (mkApp2 (mkConst ``Option.some [0]) leafListTy ls)
+        addDecl (.thmDecl { name := rn, levelParams := [], type := want, value := pf })
   liftTermElabM do
-    let P := mkConst (fn ++ `plan)
-    let pty ← whnfR (← inferType P)
-    let #[σ, img] := pty.getAppArgs | throwError "zesu_assemble: {fn}.plan is not a Plan"
-    let vc := mkApp3 (mkConst ``vc_sound) σ img P
-    let vcTy ← inferType vc
+    let (σ, img, P, vc, vcTy) ← vcOf fn
     let cutTy := mkApp (mkConst ``Cut) σ
     let cutsE := mkApp3 (mkConst ``Plan.cuts) σ img P
     let n := cuts.size
     let cutE (i : Nat) : TermElabM Expr := elabClosed (cutTxt fn i)
-    -- the predicate of `∀ c ∈ P.cuts, Q c` in each hypothesis of `vc_sound`
-    let predOf (t : Expr) : TermElabM Expr :=
-      forallBoundedTelescope t (some 2) fun xs b => mkLambdaFVars #[xs[0]!] b
     let hrunsTy := vcTy.bindingDomain!
     let hposTy := vcTy.bindingBody!.bindingDomain!
     let hcutTy := vcTy.bindingBody!.bindingBody!.bindingDomain!
     let hleafTy := vcTy.bindingBody!.bindingBody!.bindingBody!.bindingDomain!
-    let leafListTy := mkApp (mkConst ``List [0]) (mkConst ``Leaf)
-    let hruns ← allOfIdx cutTy (← predOf hrunsTy) cutsE n fun i => do
+    let addThm (name : Name) (type value : Expr) : TermElabM Unit :=
+      addDecl (.thmDecl { name, levelParams := [], type, value })
+    let hruns ← allOfIdx cutTy (← cutPred hrunsTy) cutsE n fun i => do
       let c := cuts[i]!
       let ls ← elabClosed (leavesTxt fn c.pc c.alt)
-      match ← runProof? fn c.pc (c.pc - planEntry cuts) c.alt ((← predOf hrunsTy).beta #[← cutE i]) ls with
-      | some p => pure p
-      | none =>
-        pure (mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) leafListTy)
-          (mkApp2 (mkConst ``Option.some [0]) leafListTy ls))
+      let some p ← runProof? fn c.pc (c.pc - planEntry cuts) c.alt
+          ((← cutPred hrunsTy).beta #[← cutE i]) ls
+        | throwError "zesu_assemble: no run theorem for the cut at 0x{hexNat c.pc}"
+      pure p
+    addThm (fn ++ `reach_runs) hrunsTy hruns
     let hposInst ← synthInstance (mkApp (mkConst ``Decidable) hposTy)
-    let hpos := mkApp3 (mkConst ``of_decide_eq_true) hposTy hposInst
-      (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true))
+    addThm (fn ++ `reach_pos) hposTy (mkApp3 (mkConst ``of_decide_eq_true) hposTy hposInst
+      (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)))
     let openTy := mkConst openName
     withLocalDeclD `o openTy fun o => do
       let proofOf (name : Name) : Expr :=
         if opens.contains name then mkApp (mkConst (openName ++ Name.mkSimple name.getString!)) o
         else mkConst name
-      let hcut ← allOfIdx cutTy (← predOf hcutTy) cutsE n fun i =>
+      let hcut ← allOfIdx cutTy (← cutPred hcutTy) cutsE n fun i =>
         pure (proofOf (cutItem fn (cuts[i]!.pc - planEntry cuts) cuts[i]!.alt))
-      let hleaf ← allOfIdx cutTy (← predOf hleafTy) cutsE n fun i => do
+      addThm (fn ++ `reach_cuts) (← mkForallFVars #[o] hcutTy) (← mkLambdaFVars #[o] hcut)
+      let hleaf ← allOfIdx cutTy (← cutPred hleafTy) cutsE n fun i => do
         let c := cuts[i]!
         let ci ← cutE i
         let Q ← withLocalDeclD `l (mkConst ``Leaf) fun l => do
@@ -364,13 +412,15 @@ def elabZesuAssemble : CommandElab := fun stx => do
         let ls ← elabClosed (leavesTxt fn c.pc c.alt)
         allOfIdx (mkConst ``Leaf) Q ls c.leaves.size fun j =>
           pure (proofOf (leafItem fn (c.pc - planEntry cuts) j c.alt))
+      addThm (fn ++ `reach_leaves) (← mkForallFVars #[o] hleafTy) (← mkLambdaFVars #[o] hleaf)
       let concl := vcTy.bindingBody!.bindingBody!.bindingBody!.bindingBody!
-      let val ← mkLambdaFVars #[o] (mkApp4 vc hruns hpos hcut hleaf)
+      let val ← mkLambdaFVars #[o] (mkApp4 vc (mkConst (fn ++ `reach_runs))
+        (mkConst (fn ++ `reach_pos)) (mkApp (mkConst (fn ++ `reach_cuts)) o)
+        (mkApp (mkConst (fn ++ `reach_leaves)) o))
       let ty ← mkForallFVars #[o] concl
-      addDecl (.thmDecl { name := fn ++ `reach_from, levelParams := [], type := ty, value := val })
+      addThm (fn ++ `reach_from) ty val
       if opens.isEmpty then
-        let v := mkApp (mkConst (fn ++ `reach_from)) (mkConst (openName ++ `mk))
-        addDecl (.thmDecl { name := fn ++ `reach, levelParams := [], type := concl, value := v })
+        addThm (fn ++ `reach) concl (mkApp (mkConst (fn ++ `reach_from)) (mkConst (openName ++ `mk)))
   modifyEnv (zesuExt.addEntry · (.assembled fn manual opens))
   logInfo s!"{fn}: {items.size} items, {items.size - manual.size - opens.size} auto, \
     {manual.size} manual, {opens.size} open"
